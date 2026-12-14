@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Pipeline schedules</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f4-3-pipeline-schedules"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,28 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 4.3 additions to kit/css/module.css (as 1.1). Role colours: slate --decay = forward passes and memory; teal --write =
-   backward (input-gradient) passes and the zero-bubble family; ochre --read = weight-gradient passes and the 1F1B
-   reference; magenta --erase = idle time. */
-canvas.hist { width: 100%; display: block; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f4-3-pipeline-schedules"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -479,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -527,6 +515,25 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 4.3 additions to kit/css/module.css (as 1.1). Role colours: slate --decay = forward passes and memory; teal --write =
+   backward (input-gradient) passes and the zero-bubble family; ochre --read = weight-gradient passes and the 1F1B
+   reference; magenta --erase = idle time. */
+canvas.hist { width: 100%; display: block; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -552,7 +559,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Pipeline schedules</h1>
 <p class="subtitle">bubbles, activation memory and the zero-bubble family</p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>1.1
 <a class="lec self" href="#splitting-the-backward-pass-zero-bubble">§3</a>
 counts the memory of a training step (16 bytes per parameter,
@@ -773,7 +780,10 @@ when using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>-GPU
 servers, and then pipeline model parallelism can be used to scale up to
 larger models across
-servers</span><sup class="sn-ref"><a href="#note-3" title="Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism">3b</a></sup>.
+servers</span><sup class="sn-ref"><a href="#note-3" title="Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism">3b</a></sup>,
+on 8-GPU NVLink servers. Rack-scale NVLink (GB200 NVL72) moves this
+boundary
+(<a class="lec self" href="#bidirectional-schedules-and-mixture-of-experts-training">§5</a>).
 Llama 3 orders its parallelism axes by the bandwidth they need, <span
 class="claim" src="2407.21783v3#S3.SS3.SSS2.p9">in the order of [TP, CP,
 PP,
@@ -886,12 +896,13 @@ the first stage waits while the last backward pass travels back up. With
 16 stages and 32 micro-batches per step this idle time is about a third
 of the step. More micro-batches shrink its share, but the batch size is
 usually fixed by the optimisation, so more micro-batches means smaller
-ones or fewer data-parallel copies. GPipe, which runs all forward passes
-before any backward pass, keeps the activations of every micro-batch.
-1F1B, which alternates forward and backward passes after a short
-warm-up, keeps at most as many micro-batches as there are stages. Both
-have the same idle time. The first stage stores the most, about a whole
-model’s depth of activations, however many stages there are.</p>
+ones, which run less efficiently, or fewer data-parallel copies. GPipe,
+which runs all forward passes before any backward pass, keeps the
+activations of every micro-batch. 1F1B, which alternates forward and
+backward passes after a short warm-up, keeps at most as many
+micro-batches as there are stages. Both have the same idle time. The
+first stage stores the most, about a whole model’s depth of activations,
+however many stages there are.</p>
 </div>
 <h3 id="fill-and-drain">Fill and drain</h3>
 <p><span class="claim" src="2104.04473v5#S2.SS2.SSS1.p1">GPipe proposes
@@ -1035,7 +1046,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></mfrac><annotation encoding="application/x-tex">\frac{p_{\mathrm{pp}}-1}{n_{\mathrm{mb}}+p_{\mathrm{pp}}-1}</annotation></semantics></math></td>
 <td
-style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mspace width="0.167em"></mspace><mi>A</mi></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}\,A</annotation></semantics></math>
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>A</mi></mrow><annotation encoding="application/x-tex">\min(n_{\mathrm{mb}}, p_{\mathrm{pp}})\,A</annotation></semantics></math>
 (first stage)</td>
 </tr>
 </tbody>
@@ -1053,7 +1064,10 @@ activations of the first stage, which is why <span class="claim"
 src="2205.05198v1#S1.p1">pipeline parallelism can only help with the
 memory needed to store model parameters and optimizer state and cannot
 reduce the memory needed for activations while maintaining high device
-utilization</span><sup class="sn-ref"><a href="#note-12" title="Korthikanti et al. 2022, Section 1 Introduction">12b</a></sup>.</p>
+utilization</span><sup class="sn-ref"><a href="#note-12" title="Korthikanti et al. 2022, Section 1 Introduction">12b</a></sup>,
+for the schedules of 2022
+(<a class="lec self" href="#activation-memory">§4</a> shows V-shaped
+schedules that lower it).</p>
 <div id="fig-timeline" class="figure" data-widget="timeline">
 <p><strong>Figure 1.</strong> One training step of a pipeline schedule
 on 4 devices with 8 micro-batches and equal pass times, simulated by the
@@ -1085,8 +1099,9 @@ src="2407.21783v3#S3.T4">8,192 GPUs at TP 8, CP 1, PP 16, DP 64,
 8,192-token sequences and 32 sequences per data-parallel group, at 430
 TFLOPs per GPU and 43%
 MFU</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>.
-The paper does not state the micro-batch size. We assume one sequence
-per micro-batch, so
+The paper writes the rate as “TFLOPs/GPU”, which is a rate, so we write
+TFLOP/s outside quotations. The paper does not state the micro-batch
+size. We assume one sequence per micro-batch, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{mb}} = 32</annotation></semantics></math>.
@@ -1200,7 +1215,10 @@ chunk boundaries instead of
 <span class="claim" src="2104.04473v5#S2.SS2.SSS2.p4">this schedule
 requires extra communication. Quantitatively, the amount of
 communication also increases by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’</a></span></span>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’</a></span></span>,
+per device and per link. The number of chunk boundaries a micro-batch
+crosses grows by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(v\,p_{\mathrm{pp}} - 1)/(p_{\mathrm{pp}} - 1)</annotation></semantics></math>.</p>
 <p><em>Memory.</em> The first device runs more warm-up forward passes
 before its first backward pass. Korthikanti et al. count the result:
 <span class="claim" src="2205.05198v1#S4.SS2.SSS3.p3">the interleaving
@@ -1228,7 +1246,17 @@ which the simulator behind
 factor approaches 1 as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
 grows, because each warm-up chunk holds only
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">A/v</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">A/v</annotation></semantics></math>.
+The formula holds for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">v \ge 2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>≥</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{mb}} \ge p_{\mathrm{pp}} + (p_{\mathrm{pp}}-1)/v</annotation></semantics></math>.
+With fewer micro-batches the peak is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mi>A</mi></mrow><annotation encoding="application/x-tex">n_{\mathrm{mb}} A</annotation></semantics></math>,
+which is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>A</mi></mrow><annotation encoding="application/x-tex">16A</annotation></semantics></math>
+for Llama 3’s 16-micro-batch case at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>.</p>
 <h3 id="the-point-to-point-traffic">The point-to-point traffic</h3>
 <p>Interleaving multiplies the number of point-to-point sends, and their
 cost depends on how they use the network. <span class="claim"
@@ -1246,7 +1274,9 @@ server over NVLink: <span class="claim"
 src="2104.04473v5#S4.SS1.p4">with the scatter-gather communication
 optimization, the total amount of communication that needs to be
 performed between every pair of consecutive stages is reduced to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>b</mi><mi>s</mi><mi>h</mi></mrow><mi>t</mi></mfrac><annotation encoding="application/x-tex">\frac{bsh}{t}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-22" title="Narayanan et al. 2021, 4.1. Communication Optimizations">22b</a></sup>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>b</mi><mi>s</mi><mi>h</mi></mrow><mi>t</mi></mfrac><annotation encoding="application/x-tex">\frac{bsh}{t}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-22" title="Narayanan et al. 2021, 4.1. Communication Optimizations">22b</a></sup>
+(per pair of corresponding GPUs, since the server as a whole still sends
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>s</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">bsh</annotation></semantics></math>).
 This <span class="claim" src="2104.04473v5#S4.SS1.p3">makes more
 communication-intensive schedules such as the interleaved one
 feasible</span><sup class="sn-ref"><a href="#note-22" title="Narayanan et al. 2021, 4.1. Communication Optimizations">22c</a></sup>.</p>
@@ -1268,14 +1298,20 @@ GPUs</span><sup class="sn-ref"><a href="#note-23" title="Grattafiori et al. 202
 pass of one micro-batch on one stage costs about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3.16</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>×</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>=</mo><mn>5.2</mn><mo>×</mo><msup><mn>10</mn><mn>13</mn></msup></mrow><annotation encoding="application/x-tex">2 \times 3.16\times 10^{9} \times 8{,}192 = 5.2\times10^{13}</annotation></semantics></math>
 FLOPs per GPU (405B parameters over 128 GPUs, matrix multiplications of
-the weights only), about 130 ms at the 400 TFLOP/s Llama 3 reports. A
-send is about 0.5% of a forward pass. With
+the weights only), about 120 ms at the 430 TFLOP/s Llama 3 reports for
+this run (a step-averaged rate). A send is about 0.5% of a forward pass.
+With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
 there are four times as many sends, still a few percent, and they
-overlap with computation if issued asynchronously. These are our
-estimates for an idealised network. Latency, congestion, and the order
-in which sends wait on each other add to them, which is why Llama 3
-adopted <span class="claim"
+overlap with computation if issued asynchronously. The sends of the fill
+and the drain lie on the critical path and add about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mn mathvariant="normal">2</mn><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">2(p_{\mathrm{pp}}-1)T_{\mathrm{p2p}}</annotation></semantics></math>
+per step, about 20 ms at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>
+and 0.67 ms per send, small against a step of several seconds. These are
+our estimates for an idealised network. Latency, congestion, and the
+order in which sends wait on each other add to them, which is why Llama
+3 adopted <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p6">asynchronous point-to-point
 communication in PP, which considerably speeds up
 training</span><sup class="sn-ref"><a href="#note-16" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">16b</a></sup>.</p>
@@ -1399,8 +1435,8 @@ class="claim" src="2407.21783v3#S3.SS3.SSS2.p6">we could pre-train Llama
 checkpointing</span><sup class="sn-ref"><a href="#note-16" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">16b</a></sup>.</p>
 <details class="deep" id="choosing-v"><summary>Choosing v <span class="lvl-tag">Research level</span></summary>
 <p>More chunks cut the bubble and the first device’s extra memory, but
-add messages, and each chunk becomes smaller, which lowers the
-efficiency of its matrix multiplications. Megatron-Core’s guidance for
+add messages and synchronisation points, and leave fewer layers per
+chunk to hide them behind. Megatron-Core’s guidance for
 mixture-of-experts training puts it as a trade: <span class="claim"
 src="2603.07685v2#S9.SS1.SSS2.Px3.p1">larger VPP usually reduces
 pipeline bubbles but increases P2P communications; a middle value often
@@ -1514,7 +1550,10 @@ gradients,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mspace width="0.167em"></mspace><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">32\,sbh</annotation></semantics></math>
 out of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>b</mi><mo stretchy="false" form="prefix">(</mo><mn>34</mn><mi>h</mi><mo>+</mo><mn>5</mn><mi>a</mi><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">sb(34h+5as)</annotation></semantics></math>
-per layer. In 1.1’s activation formula the same
+per layer. With activation recomputation, a deferred weight-gradient
+pass also keeps the recomputed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>W</mi></msub><annotation encoding="application/x-tex">A_W</annotation></semantics></math>
+until it runs. In 1.1’s activation formula the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mspace width="0.167em"></mspace><mi>s</mi><mi>b</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">34\,sbh</annotation></semantics></math>
 appears as the term without attention scores.</p>
 <h3 id="zb-h1-and-zb-h2">ZB-H1 and ZB-H2</h3>
@@ -1714,10 +1753,14 @@ Zero Bubble’s answer is <span class="claim" src="2401.10241v1#S4.p3">to
 replace the before-hand synchronizations with a post update
 validation</span><sup class="sn-ref"><a href="#note-37" title="Qi et al. 2023, Section 4 Bypassing optimizer synchronizations">37b</a></sup>:
 each stage updates its weights using the partially reduced state it has
-received from the stages after it. The fully reduced state is passed
-back during the next step’s warm-up, and if it shows that clipping or a
-NaN check should have intervened, the update is rolled back and redone.
-We call this <span class="term"
+received from the previous stage, combined with its own local state and
+passed on to the next stage. The fully reduced state is passed back
+during the next step’s warm-up, and if it shows that clipping or a NaN
+check should have intervened, the update is rolled back and redone. The
+authors note that such checks rarely trigger, and they roll back in
+place, using the arithmetic reversibility of the optimiser step (their
+Appendix C), without storing a second copy of the state. We call this
+<span class="term"
 data-def="Zero Bubble’s replacement for the all-reduces before the optimizer step (gradient-norm clipping, NaN/Inf check): each stage updates first, and the step is rolled back if the global check, finished later, fails."
 tabindex="0">optimizer post-validation</span>. Without it, <span
 class="claim" src="2401.10241v1#A5.p1">the synchronized version of ZB-2p
@@ -1768,9 +1811,10 @@ Appendix H for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≤</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">m\leq p</annotation></semantics></math>
 cases show 20% to 30% improvements with a similar memory
 consumption</span><sup class="sn-ref"><a href="#note-39" title="Qi et al. 2023, Section 5.2 Main results">39b</a></sup>.
-In that regime the gain has a simple form: with fewer micro-batches than
-stages, <span class="claim" src="2401.10241v1#A8.p1">an 1F1B iteration
-takes
+In that regime, ignoring communication and assuming
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mo>&lt;</mo><msub><mi>T</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">T_W &lt; T_B</annotation></semantics></math>,
+the gain has a simple form: with fewer micro-batches than stages, <span
+class="claim" src="2401.10241v1#A8.p1">an 1F1B iteration takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>*</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m+p-1)*(T_{F}+T_{B}+T_{W})</annotation></semantics></math>
 to complete, while a ZB iteration takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo>+</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>*</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">(m+p-1)*(T_{F}+T_{B})+T_{W}</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-39" title="Qi et al. 2023, Appendix H Compare ZB methods with 1F1B on small number of microbatches">39c</a></sup>.</p>
@@ -1897,7 +1941,7 @@ is in reverse order as the first
 half</span><sup class="sn-ref"><a href="#note-43" title="Qi et al. 2024, Section 3 Memory Efficient Building Blocks">43b</a></sup>.
 Device
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-holds chunk
+(devices and chunks counted from 0) holds chunk
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
 whose activations live long, and chunk
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">2p_{\mathrm{pp}} - 1 - i</annotation></semantics></math>,
@@ -2027,15 +2071,15 @@ times, ZB-H1 15.9% at the same memory as 1F1B, our V-shaped schedule
 12.4% at the same memory, and ZB-H2 10.8% at 1.875 times. The
 simulator’s values for 1F1B, ZB-H1, and ZB-H2 equal the bubble rates of
 Zero Bubble’s Table 5. <em>Try:</em> switch to equal pass times, where
-ZB-H2 reaches zero and our V-shaped schedule about 1%. Raise the number
-of micro-batches and watch every schedule move down while the memory
-stays fixed, except GPipe’s. <em>Simplified:</em> activation memory
-only, with half of a micro-batch’s activations assumed held between its
-two backward passes (Zero Bubble’s Table 1 implies more, about 94%
-without attention scores, but the busiest device’s peak does not depend
-on it). Parameter memory and the doubled messages of V-shaped schedules
-are not shown. Our greedy V-shaped schedule is not Zero Bubble’s ZB-V,
-which is closer to ZB-H2’s bubble at 1F1B’s memory.</p>
+ZB-H2 reaches zero and our V-shaped schedule about 1.4%. Raise the
+number of micro-batches and watch every schedule move down while the
+memory stays fixed, except GPipe’s. <em>Simplified:</em> activation
+memory only, with half of a micro-batch’s activations assumed held
+between its two backward passes (Zero Bubble’s Table 1 implies more,
+about 94% without attention scores, but the busiest device’s peak does
+not depend on it). Parameter memory and the doubled messages of V-shaped
+schedules are not shown. Our greedy V-shaped schedule is not Zero
+Bubble’s ZB-V, which is closer to ZB-H2’s bubble at 1F1B’s memory.</p>
 </div>
 <details class="deep" id="unequal-pass-times"><summary>Unequal pass times <span class="lvl-tag">Research level</span></summary>
 <p>The equal-time tables hide a difference between the three schedules.
@@ -2053,6 +2097,14 @@ src="2405.15362v4#A5.SS1.SSS0.Px2.p2">when <span
 class="math inline">$T_{W}+2T_{B}\geq 2T_{F}\And T_{W}+2T_{F}\geq
 2T_{B}$</span>, which is satisfied in most real
 cases</span><sup class="sn-ref"><a href="#note-45" title="Qi et al. 2024, E.1 Existence of Repeating Bubbles, ‘For most real cases, V-Half is enough to guarantee t…">45b</a></sup>.
+With times proportional to Table 1’s FLOPs of Zero Bubble
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>∝</mo><mn>24</mn><mi>h</mi><mo>+</mo><mn>4</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">T_F \propto 24h+4s</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>∝</mo><mn>24</mn><mi>h</mi><mo>+</mo><mn>8</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">T_B \propto 24h+8s</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mo>∝</mo><mn>24</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">T_W \propto 24h</annotation></semantics></math>),
+the first inequality always holds and the second holds only for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≤</mo><mn>3</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">s \le 3h</annotation></semantics></math>
+(our arithmetic), which Llama 3 405B satisfies
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>,</mo><mn>192</mn><mo>≤</mo><mn>49</mn><mo>,</mo><mn>152</mn></mrow><annotation encoding="application/x-tex">8{,}192 \le 49{,}152</annotation></semantics></math>).
 The authors’ repository is blunter about V-Min: <span class="claim"
 src="github_sail-sg_zero-bubble-pipeline-parallelism#p23">in practice
 V-Min has similar throughput as
@@ -2061,7 +2113,12 @@ A lower bound frames the trade: guaranteeing a bubble that does not grow
 with the number of micro-batches for any pass times needs <span
 class="claim" src="2405.15362v4#A5.SS1.SSS0.Px1.p4">at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">2dm</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-45" title="Qi et al. 2024, E.1 Existence of Repeating Bubbles, ‘If there are no repeating bubbles in a schedule for…">45c</a></sup>
-activation memory on the first device, twice V-Half’s.</p>
+activation memory on the first device. In the paper’s notation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>2</mn><mi>d</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">M = 2dm</annotation></semantics></math>
+is the activations of the whole model for one micro-batch, which in ours
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>A</mi></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}A</annotation></semantics></math>:
+the same as 1F1B’s peak and twice V-Half’s.</p>
 </details>
 <h3 id="measured-gains">Measured gains</h3>
 <p>On up to 40 A100s, <span class="claim"
@@ -2129,11 +2186,14 @@ in pure pipeline parallelism and <span class="claim"
 src="2405.15362v4#abstract">a 16% throughput improvement over the 1F1B
 baseline</span><sup class="sn-ref"><a href="#note-41" title="Qi et al. 2024, abstract">41a</a></sup>
 with the grid search. The best configurations at 1,024 tokens use pure
-pipeline parallelism over all 40 GPUs. The authors explain the
-preference for pipelines over tensor parallelism by measurements in
-which <span class="claim" src="2405.15362v4#A4.SS4.p2">a higher-degree
-of TP even with larger microbatch size still suffers from lower
-single-pass
+pipeline parallelism over all 40 GPUs: V-ZB’s winning row has
+micro-batch size 1 at a global batch of 160 sequences, so 160
+micro-batches per pipeline,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub></mrow><annotation encoding="application/x-tex">4p_{\mathrm{pp}}</annotation></semantics></math>
+(our arithmetic). The authors explain the preference for pipelines over
+tensor parallelism by measurements in which <span class="claim"
+src="2405.15362v4#A4.SS4.p2">a higher-degree of TP even with larger
+microbatch size still suffers from lower single-pass
 MFU</span><label id="note-49" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.15362v4#A4.SS4.p2" target="_blank" rel="noopener" title="paragraph A4.SS4.p2">Qi et al. 2024, D.4 Model Parallelism: More PP or More TP?</a></span></span>.</p>
 <h3 id="other-levers">Other levers</h3>
 <p><em>Recomputation.</em> <span class="claim"
@@ -2242,15 +2302,19 @@ gradients, but does not reshard the model after the forward
 pass</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
 so each GPU keeps about 6.3 GB of BF16 weights
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>405</mn><mtext mathvariant="normal">B</mtext><mi>/</mi><mn>128</mn></mrow><annotation encoding="application/x-tex">405\text{B}/128</annotation></semantics></math>
-parameters) and well under 1 GB of sharded gradients and optimiser state
-over the 64 data-parallel copies. Under plain 1F1B the total is thus
-about 80 GB, at an H100’s capacity with nothing to spare. With
+parameters) an FP32 gradient-accumulation buffer of about 12.7 GB (Llama
+3 accumulates gradients in FP32, and the buffer holds this GPU’s share
+over tensor and pipeline ranks, not sharded over data parallelism), and
+under 1 GB of sharded optimiser state over the 64 data-parallel copies.
+Under plain 1F1B the total is thus about 93 GB, above an H100’s 80 GiB
+(about 86 GB). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">v = 4</annotation></semantics></math>
-(an assumed value) about 97 GB, above it. Yet Llama 3 trained at 8K
-tokens without activation checkpointing. The estimate is too crude to
-settle where the difference lies: Llama 3’s layers differ from
-Korthikanti et al.’s (<span class="claim" src="2407.21783v3#S3.T3">an
-FFN dimension of 53,248 with 128 attention heads and 8 key/value
+(an assumed value) and enough micro-batches to fill the warm-up, about
+110 GB. Yet Llama 3 trained at 8K tokens without activation
+checkpointing. The estimate is too crude to settle where the difference
+lies: Llama 3’s layers differ from Korthikanti et al.’s (<span
+class="claim" src="2407.21783v3#S3.T3">an FFN dimension of 53,248 with
+128 attention heads and 8 key/value
 heads</span><sup class="sn-ref"><a href="#note-23" title="Grattafiori et al. 2024, Table 3">23a</a></sup>,
 i.e. a SwiGLU block of width
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.25</mn><mi>h</mi></mrow><annotation encoding="application/x-tex">3.25h</annotation></semantics></math>
@@ -2310,10 +2374,14 @@ Hanayo reports <span class="claim" src="2308.15762v1#abstract">up to a
 approach</span><sup class="sn-ref"><a href="#note-55" title="Liu et al. 2023, abstract">55c</a></sup>
 on up to 32 GPUs.</p>
 <h3 id="dualpipe">DualPipe</h3>
-<p>DeepSeek-V3 was trained with <span class="claim"
-src="2412.19437v2#S3.SS2.p1">16-way Pipeline Parallelism (PP), 64-way
-Expert Parallelism (EP) spanning 8 nodes, and ZeRO-1 Data Parallelism
-(DP)</span><label id="note-56" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">§3.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">§3.2.1, ¶1</a></span></span>
+<p>DeepSeek-V3 was trained on <span class="claim"
+src="2412.19437v2#S3.SS1.p1">2048 NVIDIA H800 GPUs, with NVLink and
+NVSwitch inside a node and InfiniBand between
+nodes</span><label id="note-56" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS1.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">§3.2.1, ¶1</a></span></span>,
+with <span class="claim" src="2412.19437v2#S3.SS2.p1">16-way Pipeline
+Parallelism (PP), 64-way Expert Parallelism (EP) spanning 8 nodes, and
+ZeRO-1 Data Parallelism
+(DP)</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">56b</a></sup>
 (<span class="term"
 data-def="ZeRO stage 1: sharding the optimizer state across data-parallel ranks while keeping full weights and gradients on each. Megatron-LM’s counterpart is called the distributed optimizer (1.1 §3)."
 tabindex="0">ZeRO-1</span>: the optimiser state sharded across
@@ -2327,7 +2395,7 @@ dispatch and combine (4.4). Across servers this is expensive: <span
 class="claim" src="2412.19437v2#S3.SS2.SSS1.p1">the communication
 overhead introduced by cross-node expert parallelism results in an
 inefficient computation-to-communication ratio of approximately
-1:1</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">56b</a></sup>.
+1:1</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">56c</a></sup>.
 A schedule that only removed the bubble would leave half of each step
 waiting on the network.</p>
 <p>DualPipe overlaps the two. <span class="claim"
@@ -2336,7 +2404,7 @@ components: attention, all-to-all dispatch, MLP, and all-to-all combine.
 Specially, for a backward chunk, both attention and MLP are further
 split into two parts, backward for input and backward for weights, like
 in
-ZeroBubble</span><label id="note-57" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’</a></span></span>.
+ZeroBubble</span><label id="note-57" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’</a></span></span>.
 The forward chunk of one micro-batch and the backward chunk of another
 are then interleaved component by component, with the GPU’s streaming
 multiprocessors split by hand between communication and computation, so
@@ -2357,7 +2425,7 @@ the weight-gradient part and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">F\&amp;B</annotation></semantics></math>
 <span class="claim" src="2412.19437v2#S3.T2">the execution time of two
 mutually overlapped forward and backward
-chunks</span><label id="note-58" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">DeepSeek-AI et al. 2024b, Table 2</a></span></span>.
+chunks</span><label id="note-58" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">DeepSeek-AI et al. 2024b, Table 2</a></span></span>.
 Translated into ours
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">B \to T_B + T_W</annotation></semantics></math>):</p>
 <table>
@@ -2417,17 +2485,18 @@ with twice the parameters and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>P</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">PP+1</annotation></semantics></math>
 units of activation memory per
 device</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
-Its ZB1P row, translated, is Zero Bubble’s ZB-H1. DeepSeek’s summary:
-<span class="claim" src="2412.19437v2#S3.SS2.SSS1.p3">DualPipe
-significantly reduces the pipeline bubbles while only increasing the
-peak activation memory by
+Its ZB1P row (Zero Bubble’s ZB-1p), translated, has ZB-H1’s bubble.
+DeepSeek’s summary: <span class="claim"
+src="2412.19437v2#S3.SS2.SSS1.p3">DualPipe significantly reduces the
+pipeline bubbles while only increasing the peak activation memory by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mrow><mi>P</mi><mi>P</mi></mrow></mfrac><annotation encoding="application/x-tex">\frac{1}{PP}</annotation></semantics></math>
 times. Although DualPipe requires keeping two copies of the model
 parameters, this does not significantly increase the memory consumption
 since we use a large EP size during
-training</span><label id="note-59" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">§3.2.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS3.Px3.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Shared Embedding and Output Head for Multi-Token Predict…">§3.2.3 (paragraph heading 3), ¶1</a></span></span>.
+training</span><label id="note-59" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS1.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">§3.2.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS3.Px3.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Shared Embedding and Output Head for Multi-Token Predict…">§3.2.3 (paragraph heading 3), ¶1</a></span></span>.
 With 64-way expert parallelism, each GPU holds only a small share of the
-expert weights, so the second copy is small. Unlike Chimera, <span
+expert weights, so the second copy of the expert weights is small.
+Attention and dense layers are duplicated in full. Unlike Chimera, <span
 class="claim" src="2412.19437v2#S3.SS2.SSS1.p3">DualPipe only requires
 that the pipeline stages and micro-batches be divisible by
 2</span><sup class="sn-ref"><a href="#note-59" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’">59a</a></sup>,
@@ -2456,7 +2525,7 @@ report gives no ablation of DualPipe against other schedules.</p>
 src="github_deepseek-ai_dualpipe#p3">DualPipeV is a concise V-shape
 schedule derived from DualPipe using a “cut-in-half” procedure,
 introduced by Sea AI
-Lab</span><label id="note-60" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025</span>, <span class="pl">a</span> <a href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" title="DeepSeek-AI 2025, DualPipe repository, DualPipeV">DualPipe repository, DualPipeV</a>; <span class="pl">b</span> <a href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" title="DeepSeek-AI 2025, DualPipe repository, Pipeline Bubbles and Memory Usage Comparison (based on the same number of PP stages)">DualPipe repository, Pipeline Bubbles and Memory Usage Comparison (based on the same number of PP stages)</a></span></span>,
+Lab</span><label id="note-60" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025</span>, <span class="pl">a</span> <a href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" title="DeepSeek-AI 2025, DualPipe repository, DualPipeV">DualPipe repository, DualPipeV</a>; <span class="pl">b</span> <a href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" title="DeepSeek-AI 2025, DualPipe repository, Pipeline Bubbles and Memory Usage Comparison (based on the same number of PP stages)">DualPipe repository, Pipeline Bubbles and Memory Usage Comparison (based on the same number of PP stages)</a></span></span>,
 with the same bubble, parameters and activations but on <span
 class="claim"
 src="github_deepseek-ai_dualpipe#t1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>P</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">PP/2</annotation></semantics></math>
@@ -2471,32 +2540,37 @@ stages, not a replica, so DualPipeV keeps DualPipe’s overlap without its
 duplicate weights.</p>
 <h3 id="kimi-k2">Kimi K2</h3>
 <p>Kimi K2, a mixture-of-experts model of over a trillion parameters,
+was trained on <span class="claim"
+src="2507.20534v2#S2.SS4.SSS1.p1">H800 GPUs with NVLink and NVSwitch
+inside a
+node</span><label id="note-61" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.1 Compute Cluster’">§2.4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’">§2.4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">§2.4.2 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p2" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">§2.4.2 (paragraph heading 1), ¶2</a></span></span>,
+with 8 × 400 Gbps RoCE between nodes (same paragraph of the report). It
 uses <span class="claim" src="2507.20534v2#S2.SS4.SSS2.p1">16-way
 Pipeline Parallelism (PP) with virtual stages, 16-way Expert Parallelism
 (EP), and ZeRO-1 Data
-Parallelism</span><label id="note-61" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’">§2.4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">§2.4.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px1.p2" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">§2.4.2 (paragraph heading 1), ¶2</a></span></span>.
+Parallelism</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’">61b</a></sup>.
 Its report explains the choice against DualPipe directly. <span
 class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">By increasing the
 number of warm-up micro-batches, we can overlap EP all-to-all
 communication with computation under the standard interleaved 1F1B
-schedule</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61b</a></sup>.
+schedule</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61c</a></sup>.
 <span class="claim" src="2507.20534v2#S2.SS4.SSS2.Px1.p1">In comparison,
 DualPipe doubles the memory required for parameters and gradients,
 necessitating an increase in parallelism to compensate. Increasing PP
 introduces more bubbles, while increasing EP, as discussed below, incurs
 higher
-overhead</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61b</a></sup>.
+overhead</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61c</a></sup>.
 For a model of this size <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px1.p1">the additional costs are
 prohibitively
-high</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61b</a></sup>.
+high</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61c</a></sup>.
 Interleaving brings its own cost, more pipeline messages, which K2 hides
 with Zero Bubble’s split: <span class="claim"
 src="2507.20534v2#S2.SS4.SSS2.Px1.p2">we decouple the weight-gradient
 computation from each micro-batch’s backward pass and execute it in
 parallel with the corresponding PP communication. Consequently, all PP
 communications can be effectively overlapped except for the warm-up
-phase</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61c</a></sup>.</p>
+phase</span><sup class="sn-ref"><a href="#note-61" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘EP communication overlap with interleaved 1F1B’">61d</a></sup>.</p>
 <p>The expert-parallel degree follows from the overlap budget. K2 has
 fewer attention heads than DeepSeek-V3, so less attention computation to
 hide communication behind: <span class="claim"
@@ -2505,13 +2579,13 @@ time in K2 (which has 64 attention heads compared to 128 heads in
 DeepSeek-V3) necessitates minimizing the time of EP operations. This is
 achieved by adopting the smallest feasible EP parallelization strategy,
 specifically EP =
-16</span><label id="note-62" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>.</p>
+16</span><label id="note-62" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS2.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Smaller EP size’</a></span></span>.</p>
 <p>Memory is then the binding constraint, and it binds on the first
 stages: the remaining memory is too small for the activations, <span
 class="claim" src="2507.20534v2#S2.SS4.SSS3.p1">especially for the
 initial pipeline stages that accumulate the largest activations during
 the 1F1B warm-up
-phase</span><label id="note-63" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.3 Activation Reduction’">§2.4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Selective recomputation’">§2.4.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’">§2.4.3 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’">§2.4.3 (paragraph heading 3), ¶1</a></span></span>.
+phase</span><label id="note-63" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.3 Activation Reduction’">§2.4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Selective recomputation’">§2.4.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’">§2.4.3 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’">§2.4.3 (paragraph heading 3), ¶1</a></span></span>.
 K2 combines three levers from
 <a class="lec self" href="#activation-memory">§4</a>: (i) recomputation
 of <span class="claim"
@@ -2534,7 +2608,7 @@ kernels</span><sup class="sn-ref"><a href="#note-63" title="Kimi Team 2025 (Kimi
 measures the problem DualPipe addresses: <span class="claim"
 src="2603.07685v2#S4.SS2.SSS3.p1">for DeepSeek-V3 with EP64, EP
 all-to-all communication can still account for 30–40% of iteration
-time</span><label id="note-64" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p3" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p5" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p7" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶7</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p8" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶8</a></span></span>.
+time</span><label id="note-64" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p3" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p5" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p7" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶7</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p8" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶8</a></span></span>.
 Its answer keeps the 1F1B order and pairs neighbouring micro-batches:
 <span class="claim" src="2603.07685v2#S4.SS2.SSS3.p3">backward
 all-to-all for one micro-batch overlaps with forward attention/MLP for
@@ -2562,7 +2636,7 @@ the same measure as Kimi K2’s extra warm-up micro-batches.</p>
 class="claim" src="2603.07685v2#S4.SS2.SSS3.p11">achieves a 93% overlap
 ratio for expert communication latency, reducing expert communication
 share from 30–40% of iteration time to under
-5%</span><label id="note-65" for="sn-167" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p11" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶11</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p9" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶9</a></span></span>.
+5%</span><label id="note-65" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p11" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶11</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S4.SS2.SSS3.p9" target="_blank" rel="noopener" title="Yan et al. 2026, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…">§4.2.3, ¶9</a></span></span>.
 Against DualPipe’s V-shaped variant, the authors report that <span
 class="claim" src="2603.07685v2#S4.SS2.SSS3.p9">1F1B is faster with
 large VPP sizes (more virtual stages enable more overlapping
@@ -2580,7 +2654,7 @@ uniform layer distribution (e.g., a 24-layer model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">PP</mtext><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\text{PP}=4</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">VPP</mtext><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{VPP}=2</annotation></semantics></math>
 distributes layers as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[6,6,6,6]</annotation></semantics></math>)</span><label id="note-66" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p1" target="_blank" rel="noopener" title="Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism">§7.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p2" target="_blank" rel="noopener" title="Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism">§7.5, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.07685v2#S9.T17" target="_blank" rel="noopener" title="Yan et al. 2026, Table 17">Table 17 (§9)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.07685v2#S9.SS2.SSS2.Px1.p2" target="_blank" rel="noopener" title="Yan et al. 2026, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Why This Parallelism Layout?’">§9.2.2 (paragraph heading 1), ¶2</a></span></span>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[6,6,6,6]</annotation></semantics></math>)</span><label id="note-66" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p1" target="_blank" rel="noopener" title="Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism">§7.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S7.SS5.p2" target="_blank" rel="noopener" title="Yan et al. 2026, 7.5. Flexible Asymmetric Virtual Pipeline Parallelism">§7.5, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.07685v2#S9.T17" target="_blank" rel="noopener" title="Yan et al. 2026, Table 17">Table 17 (§9)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.07685v2#S9.SS2.SSS2.Px1.p2" target="_blank" rel="noopener" title="Yan et al. 2026, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Why This Parallelism Layout?’">§9.2.2 (paragraph heading 1), ¶2</a></span></span>.
 Flexible Asymmetric VPP places different numbers and kinds of layers per
 virtual stage: for DeepSeek-V3 <span class="claim"
 src="2603.07685v2#S7.SS5.p2">at
@@ -2592,9 +2666,9 @@ layers)</span><sup class="sn-ref"><a href="#note-66" title="Yan et al. 2026, 7.
 Its final DeepSeek-V3 configurations use <span class="claim"
 src="2603.07685v2#S9.T17">TP/PP/EP of 1/4/64 on GB200 and 2/8/64 on
 H100, both with VPP
-4</span><sup class="sn-ref"><a href="#note-66" title="Yan et al. 2026, Table 17">66c</a></sup>,
-reaching <span class="claim" src="2603.07685v2#S9.T17">1048 and 368
-TFLOPS per
+4</span><sup class="sn-ref"><a href="#note-66" title="Yan et al. 2026, Table 17">66c</a></sup>
+(MXFP8 on GB200, FP8-blockwise on H100), reaching <span class="claim"
+src="2603.07685v2#S9.T17">1048 and 368 TFLOPS per
 GPU</span><sup class="sn-ref"><a href="#note-66" title="Yan et al. 2026, Table 17">66c</a></sup>.
 The larger memory of GB200 shortens the pipeline: <span class="claim"
 src="2603.07685v2#S9.SS2.SSS2.Px1.p2">GB200’s 192 GB per GPU (vs. H100’s
@@ -2651,14 +2725,14 @@ baseline.</p>
 <tr>
 <td style="text-align: left;">Interleaved 1F1B over 1F1B</td>
 <td style="text-align: left;"><span class="claim"
-src="2104.04473v5#abstract">10+%</span><label id="note-67" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Narayanan et al. 2021, abstract</a></span></span>
+src="2104.04473v5#abstract">10+%</span><label id="note-67" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Narayanan et al. 2021, abstract</a></span></span>
 throughput at comparable memory (abstract); gap closes as the batch
 grows</td>
 <td style="text-align: left;">gap measured on GPT-3 175B, 96 A100, with
 scatter–gather; without it, the default schedule wins at large
 batches</td>
 <td
-style="text-align: left;"><label id="note-68" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener" data-title="Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" data-authors="Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others">Narayanan et al. 2021</a>, <em>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</em></span></span></td>
+style="text-align: left;"><label id="note-68" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener" data-title="Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" data-authors="Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others">Narayanan et al. 2021</a>, <em>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Zero Bubble over 1F1B</td>
@@ -2698,7 +2772,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-30" title="Same pap
 search)</td>
 <td style="text-align: left;">9.6B–98.5B, up to 40 A100 on 5 nodes</td>
 <td
-style="text-align: left;"><label id="note-69" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.15362" target="_blank" rel="noopener" data-title="Pipeline Parallelism with Controllable Memory" data-authors="Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin">Qi et al. 2024</a>, <em>Pipeline Parallelism with Controllable Memory</em></span></span></td>
+style="text-align: left;"><label id="note-69" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.15362" target="_blank" rel="noopener" data-title="Pipeline Parallelism with Controllable Memory" data-authors="Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin">Qi et al. 2024</a>, <em>Pipeline Parallelism with Controllable Memory</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">V-Half at 16K tokens</td>
@@ -2714,7 +2788,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-69" title="Same pap
 at 64K tokens without recomputation</td>
 <td style="text-align: left;">up to 64 A100</td>
 <td
-style="text-align: left;"><label id="note-70" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.03488" target="_blank" rel="noopener" data-title="Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training" data-authors="Ao Sun, Weilin Zhao, Xu Han, and 5 others">Sun et al. 2024a</a>, <em>Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training</em></span></span></td>
+style="text-align: left;"><label id="note-70" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.03488" target="_blank" rel="noopener" data-title="Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training" data-authors="Ao Sun, Weilin Zhao, Xu Han, and 5 others">Sun et al. 2024a</a>, <em>Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Hanayo</td>
@@ -2722,7 +2796,7 @@ style="text-align: left;"><label id="note-70" for="sn-182" class="margin-toggle 
 <td style="text-align: left;">GPT- and BERT-like models, up to 32 GPUs,
 four clusters</td>
 <td
-style="text-align: left;"><label id="note-71" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2308.15762" target="_blank" rel="noopener" data-title="Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency" data-authors="Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You">Liu et al. 2023</a>, <em>Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency</em></span></span></td>
+style="text-align: left;"><label id="note-71" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2308.15762" target="_blank" rel="noopener" data-title="Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency" data-authors="Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You">Liu et al. 2023</a>, <em>Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">AdaPipe (recomputation and
@@ -2733,7 +2807,7 @@ Ascend NPUs</td>
 clusters (up to 64 GPUs; up to 2,048 NPUs); baselines DAPPLE with full
 or no recomputation</td>
 <td
-style="text-align: left;"><label id="note-72" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" target="_blank" rel="noopener" data-title="AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning">Sun et al. 2024b (AdaPipe)</a>, <em>AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning</em></span></span></td>
+style="text-align: left;"><label id="note-72" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" target="_blank" rel="noopener" data-title="AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning">Sun et al. 2024b (AdaPipe)</a>, <em>AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Megatron-Core expert-communication
@@ -2742,7 +2816,7 @@ overlap</td>
 iteration time to under 5% (93% overlap)</td>
 <td style="text-align: left;">DeepSeek-V3, EP64</td>
 <td
-style="text-align: left;"><label id="note-73" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>, <em>Scalable Training of Mixture-of-Experts Models with Megatron Core</em></span></span></td>
+style="text-align: left;"><label id="note-73" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026</a>, <em>Scalable Training of Mixture-of-Experts Models with Megatron Core</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Merged 1F1B against DualPipeV</td>
@@ -2761,7 +2835,7 @@ per GPU</td>
 HBM2e, lower TDP), FSDP 4 × TP 8 × PP 16, Float8, full activation
 checkpointing, global batch 128</td>
 <td
-style="text-align: left;"><label id="note-74" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>, <em>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training</em></span></span></td>
+style="text-align: left;"><label id="note-74" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>, <em>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Llama 3 405B, interleaved 1F1B</td>
@@ -2770,10 +2844,18 @@ style="text-align: left;"><label id="note-74" for="sn-187" class="margin-toggle 
 <td style="text-align: left;">8,192 / 16,384 H100, PP16, TP8, 8K
 tokens</td>
 <td
-style="text-align: left;"><label id="note-75" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
+style="text-align: left;"><label id="note-75" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
 </tr>
 </tbody>
 </table>
+<p>The table measures schedules by throughput. What a run keeps of its
+throughput also depends on failures and restarts, which no schedule
+paper in it reports. Llama 3 gives one figure: <span class="claim"
+src="2407.21783v3#S3.SS3.SSS4.p1">for Llama 3, we achieved higher than
+90% effective training
+time</span><label id="note-76" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p1">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…</a></span></span>.
+<a class="lec" href="../f5-failure-at-scale/index.html" title="Part 5: Reliability and fault tolerance">Part 5</a>treats
+failures at scale.</p>
 <details class="deep" id="gaps-in-the-evidence"><summary>Gaps in the evidence <span class="lvl-tag">Research level</span></summary>
 <ul>
 <li><em>Scale.</em> Most controlled comparisons of schedules use at most
@@ -2840,7 +2922,7 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p_{\mathrm{pp}}-1)(T_F+T_B+T_W)</annotation></semantics></math></td>
 <td
-style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>A</mi></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}A</annotation></semantics></math></td>
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>,</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>A</mi></mrow><annotation encoding="application/x-tex">\min(n_{\mathrm{mb}}, p_{\mathrm{pp}})\,A</annotation></semantics></math></td>
 <td style="text-align: left;">1×</td>
 <td style="text-align: left;">first stage holds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
@@ -2921,14 +3003,16 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td style="text-align: left;">not stated</td>
 <td style="text-align: left;">overlaps all-to-all inside
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">T_{F\&amp;B}</annotation></semantics></math>;
-DualPipeV: same bubble on
+DualPipeV: same bubble with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math>
+model stages placed two per device on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}/2</annotation></semantics></math>
-devices, two distinct stages per device, no replica</td>
+devices, no replica</td>
 </tr>
 </tbody>
 </table>
 <p>Idle share of the step:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mtext mathvariant="normal">bubble</mtext><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">bubble</mtext><mo>+</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\phi = \text{bubble}/(\text{bubble} + n_{\mathrm{mb}}(T_F+T_B+T_W))</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mtext mathvariant="normal">bubble</mtext><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">bubble</mtext><mo>+</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\phi = \max(0,\text{bubble})/(\text{bubble} + n_{\mathrm{mb}}(T_F+T_B+T_W))</annotation></semantics></math>.
 For 1F1B
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\phi = \frac{p_{\mathrm{pp}}-1}{n_{\mathrm{mb}}+p_{\mathrm{pp}}-1}</annotation></semantics></math>.
 Narayanan’s and Llama 3’s ratio divides by the ideal time instead:
@@ -2940,9 +3024,11 @@ Narayanan’s and Llama 3’s ratio divides by the ideal time instead:
 for the configuration before anything else: for Llama 3 405B,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}} = 16</annotation></semantics></math>
 with 32 micro-batches gives 0.32 under 1F1B and 0.10 with four chunks
-per device (TorchTitan measured 30% more throughput from interleaving on
-this model). Halving the micro-batches per pipeline (more data
-parallelism at a fixed batch) raises both.</li>
+per device (TorchTitan measured 30% from interleaving on this model,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+and the micro-batch count not stated). Halving the micro-batches per
+pipeline (more data parallelism at a fixed batch) raises both.</li>
 <li>Size memory for the first stage:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>A</mi></mrow><annotation encoding="application/x-tex">p_{\mathrm{pp}}A</annotation></semantics></math>
 under 1F1B, which is
@@ -2980,11 +3066,11 @@ describe one schedule. The largest controlled comparison of schedules is
 TorchTitan’s interleaved 1F1B against 1F1B on 512 GPUs, and the
 zero-bubble and V-shaped schedules were compared on at most 40.</li>
 <li><strong>Where Llama 3’s memory goes.</strong> Korthikanti et al.’s
-formula puts Llama 3 405B’s first-stage activations plus weights at
-about an H100’s capacity under plain 1F1B and above it with four chunks
-per device (an assumed value), yet the run did without activation
-checkpointing. An account of the actual activation budget per stage of a
-production run would calibrate the formulas of
+formula puts Llama 3 405B’s first-stage activations plus weights above
+an H100’s capacity under plain 1F1B (about 93 GB) and further above it
+with four chunks per device (an assumed value), yet the run did without
+activation checkpointing. An account of the actual activation budget per
+stage of a production run would calibrate the formulas of
 <a class="lec self" href="#activation-memory">§4</a>.</li>
 <li><strong>Unequal and variable pass times.</strong> Zero Bubble’s
 measured weight-gradient pass is about half the forward pass for its
@@ -3049,10 +3135,11 @@ gives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>79</mn><mo>≈</mo><mn>19</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15/79 \approx 19\%</annotation></semantics></math>),
 split the backward pass (ZB-H1 at equal times:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>63</mn><mo>≈</mo><mn>24</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">15/63 \approx 24\%</annotation></semantics></math>),
-or fewer stages with more tensor parallelism, which changes the memory
-per device. Trading stages for data parallelism does not help at a fixed
-global batch: with 8 stages and twice the data parallelism, each
-pipeline gets 8 micro-batches and
+or fewer stages with more tensor parallelism, which on 8-GPU servers
+means crossing the network and changes the memory per device. Trading
+stages for data parallelism does not help at a fixed global batch: with
+8 stages and twice the data parallelism, each pipeline gets 8
+micro-batches and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>7</mn><mi>/</mi><mn>15</mn><mo>≈</mo><mn>47</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\phi = 7/15 \approx 47\%</annotation></semantics></math>.</li>
 <li>The backward pass of a micro-batch reaches the first stage last, so
 its activations live longest there: under 1F1B the first stage holds
@@ -3084,14 +3171,12 @@ ZB-H2 needs
 and enough micro-batches. Its bubble
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>−</mo><mn>2</mn><msub><mi>T</mi><mi>W</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p_{\mathrm{pp}}-1)(T_F+T_B-2T_W)</annotation></semantics></math>
 is zero only if
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>W</mi></msub><mo>≥</mo><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_W \ge T_F</annotation></semantics></math>
-(given
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>B</mi></msub><mo>+</mo><msub><mi>T</mi><mi>W</mi></msub><mo>=</mo><mn>2</mn><msub><mi>T</mi><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">T_B+T_W = 2T_F</annotation></semantics></math>).
-Measured
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math>
-was about half of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math>,
-and the bubble rate stayed at 0.1083.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub><mo>≤</mo><mn>2</mn><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">T_F + T_B \le 2T_W</annotation></semantics></math>.
+Measured,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>+</mo><msub><mi>T</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">T_F + T_B</annotation></semantics></math>
+was 36.6 ms against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>T</mi><mi>W</mi></msub></mrow><annotation encoding="application/x-tex">2T_W</annotation></semantics></math>
+of 18.7 ms, and the bubble rate stayed at 0.1083.</li>
 <li>Peak memory of a device
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mo>∑</mo><mo stretchy="false" form="prefix">⌈</mo><mi>l</mi><mi>/</mi><mi>T</mi><mo stretchy="false" form="postfix">⌉</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">\le \sum \lceil l/T \rceil A</annotation></semantics></math>
 over its stages, with
@@ -3107,8 +3192,8 @@ of 1F1B’s.</li>
 bytes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>8</mn><mo>,</mo><mn>192</mn><mo>×</mo><mn>16</mn><mo>,</mo><mn>384</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">= 8{,}192 \times 16{,}384 \times 2 = 268</annotation></semantics></math>
 MB, or 33.5 MB per GPU over 8 tensor-parallel GPUs, which takes about
-0.67 ms at 50 GB/s, against about 130 ms of forward compute per stage at
-400 TFLOP/s, under 1%.</li>
+0.67 ms at 50 GB/s, against about 120 ms of forward compute per stage at
+430 TFLOP/s, under 1%.</li>
 <li>A global gradient norm for clipping and a global NaN/Inf check, each
 an all-reduce over all stages. Zero Bubble updates first on partially
 reduced information and validates afterwards, rolling back if needed.
@@ -3148,11 +3233,11 @@ the lifespan rule and the V-shaped family
 (<a class="lec self" href="#activation-memory">§4</a>), with the proofs
 in its appendices.</li>
 <li>DeepSeek-AI, “DeepSeek-V3 technical
-report”<label id="note-76" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
+report”<label id="note-77" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>,
 §3.2: DualPipe and the overlap of the expert all-to-all
 (<a class="lec self" href="#bidirectional-schedules-and-mixture-of-experts-training">§5</a>),
 read together with the DualPipe
-repository<label id="note-77" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" data-title="deepseek-ai/DualPipe">DeepSeek-AI 2025, DualPipe repository</a>, <em>deepseek-ai/DualPipe</em></span></span>.</li>
+repository<label id="note-78" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepseek-ai/DualPipe" target="_blank" rel="noopener" data-title="deepseek-ai/DualPipe">DeepSeek-AI 2025, DualPipe repository</a>, <em>deepseek-ai/DualPipe</em></span></span>.</li>
 <li>Yan et al., “Scalable training of mixture-of-experts models with
 Megatron
 Core”<sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
@@ -3165,6 +3250,7 @@ stages
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f4-2-tensor-sequence-context/index.html">← Lecture 4.2: Tensor, sequence and context parallelism</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and runtimes →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li><b>Korthikanti et al. 2022.</b> Reducing Activation Recomputation in Large Transformer Models. Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">arXiv:2205.05198</a></li><li><b>Liang et al. 2024.</b> TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. Wanchao Liang, Tianyu Liu, Less Wright, and 10 others. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">arXiv:2410.06511</a></li><li><b>Liu et al. 2023.</b> Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency. Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You. <a href="https://arxiv.org/abs/2308.15762" rel="noopener">arXiv:2308.15762</a></li><li><b>Narayanan et al. 2021.</b> Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM. Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others. <a href="https://arxiv.org/abs/2104.04473" rel="noopener">arXiv:2104.04473</a></li><li><b>Qi et al. 2023.</b> Zero Bubble Pipeline Parallelism. Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin. <a href="https://arxiv.org/abs/2401.10241" rel="noopener">arXiv:2401.10241</a></li><li><b>Qi et al. 2024.</b> Pipeline Parallelism with Controllable Memory. Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin. <a href="https://arxiv.org/abs/2405.15362" rel="noopener">arXiv:2405.15362</a></li><li><b>Sun et al. 2024a.</b> Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training. Ao Sun, Weilin Zhao, Xu Han, and 5 others. <a href="https://arxiv.org/abs/2406.03488" rel="noopener">arXiv:2406.03488</a></li><li><b>Sun et al. 2024b (AdaPipe).</b> AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning. <a href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" rel="noopener">pacman.cs.tsinghua.edu.cn</a></li><li><b>Yan et al. 2026.</b> Scalable Training of Mixture-of-Experts Models with Megatron Core. Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">arXiv:2603.07685</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>DeepSeek-AI 2025, DualPipe repository.</b> deepseek-ai/DualPipe. <a href="https://github.com/deepseek-ai/DualPipe" rel="noopener">github.com</a></li><li><b>Sea AI Lab, zero-bubble repository.</b> sail-sg/zero-bubble-pipeline-parallelism. <a href="https://github.com/sail-sg/zero-bubble-pipeline-parallelism" rel="noopener">github.com</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="W_flops" data-m="work of an operation or step: floating-point operations (FLOPs); a multiply-add counts as 2 FLOPs (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="a_heads" data-m="number of attention heads (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="M_msg" data-m="size in bytes of the full buffer a collective operates on (per rank, before sharding) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></div><div data-k="g_nodes" data-m="number of nodes hosting a token&#x27;s target experts (DeepSeek&#x27;s M, renamed to avoid 1.1&#x27;s M) (1.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></div><div data-k="p_pp" data-m="number of pipeline stages, i.e. devices in one pipeline (pipeline-parallel degree); Narayanan et al. and Zero Bubble write p, DeepSeek and Llama 3 write PP; not 1.1&#x27;s p (ranks in a collective) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math></div><div data-k="n_mb" data-m="micro-batches per pipeline per optimizer step; Narayanan et al. and Zero Bubble write m, Llama 3 writes M; not 1.1&#x27;s m (matmul rows) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math></div><div data-k="v_chunks" data-m="model chunks (virtual stages) per device in an interleaved or V-shaped schedule; Megatron&#x27;s VPP, Llama 3&#x27;s V (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></div><div data-k="T_F" data-m="time of one micro-batch&#x27;s forward pass through one stage or chunk (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math></div><div data-k="T_B" data-m="time of one micro-batch&#x27;s input-gradient backward pass (gradient with respect to the stage input) through one stage or chunk; an unsplit backward takes T_B + T_W (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math></div><div data-k="T_W" data-m="time of one micro-batch&#x27;s weight-gradient pass through one stage or chunk (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math></div><div data-k="T_FB" data-m="time of a forward chunk and a backward chunk of two different micro-batches run overlapped on one device (DualPipe&#x27;s F&amp;B) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">T_{F\&amp;B}</annotation></semantics></math></div><div data-k="T_p2p" data-m="time to send one micro-batch&#x27;s activation or activation gradient between adjacent stages; Zero Bubble&#x27;s T_comm, renamed to keep 1.1&#x27;s T_comm for collectives (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mn mathvariant="normal">2</mn><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{p2p}}</annotation></semantics></math></div><div data-k="A_mb" data-m="activation bytes one micro-batch leaves on one stage (or chunk) from its forward pass until its backward pass; Zero Bubble&#x27;s M_B, renamed because M is 1.1&#x27;s collective buffer (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></div><div data-k="A_W" data-m="activation bytes one micro-batch still holds on a stage between its input-gradient and weight-gradient passes; Zero Bubble&#x27;s M_W (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>W</mi></msub><annotation encoding="application/x-tex">A_W</annotation></semantics></math></div><div data-k="phi_bub" data-m="bubble fraction: idle time of a stage divided by the whole step time (Zero Bubble&#x27;s bubble rate); Narayanan et al.&#x27;s bubble time fraction divides by the ideal time instead (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math></div><div data-k="V_vocab" data-m="vocabulary size of a tokenizer, tokens (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></div><div data-k="A_s" data-m="activation bytes one micro-batch holds on stage or chunk s from its forward pass until its backward passes; A/v for a chunk of a device that holds v chunks (4.3, lifespan rule)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">A^{(s)}</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="v_read" data-m="a user&#x27;s reading (consumption) speed, tokens per second (Andes; 7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></div><div data-k="g_pass" data-m="0/1 grade of one agentic attempt (8.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></div><div data-k="a_agr" data-m="judge agreement P(y = y-hat) (Dorner et al. agg(m)); local to 8.2 §3 and §5 (1.1&#x27;s a is attention heads) (8.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div></nav>
 <script>(()=>{var xe=Object.defineProperty;var de=(t,e)=>{for(var o in e)xe(t,o,{get:e[o],enumerable:!0})};var le={};de(le,{mount:()=>Be});var fe={gpipe:(t,e)=>(t-1)*(e.F+e.B+e.W),"1f1b":(t,e)=>(t-1)*(e.F+e.B+e.W),interleaved:(t,e,o)=>(t-1)*(e.F+e.B+e.W)/o,zbh1:(t,e)=>(t-1)*(e.F+e.B-e.W),zbh2:(t,e)=>(t-1)*(e.F+e.B-2*e.W),dualpipe:(t,e)=>(t/2-1)*(e.FB+e.B-2*e.W)},ie=(t,e)=>t*(e.F+e.B+e.W),ue=(t,e)=>Math.max(0,t)/(e+Math.max(0,t));var pe={F:1,B:1,W:1,p2p:0,aw:.5},K=pe,Q={F:18.522,B:18.086,W:9.337,p2p:.601,aw:.5};function ge(t,e,o){let c=[];for(let n=0;n<o;n++)c.push(t==="v"?n<e?n:2*e-1-n:n%e);return c}var O={gpipe:{label:"GPipe",fused:!0,place:"linear",v:1,cap:()=>1/0,mem:()=>1/0,fFirst:!0},"1f1b":{label:"1F1B",fused:!0,place:"linear",v:1,cap:(t,e)=>e-t,mem:(t,e)=>e-t},interleaved:{label:"interleaved 1F1B",fused:!0,place:"linear",v:null,order:"megatron"},zbh1:{label:"ZB-H1",fused:!1,place:"linear",v:1,cap:(t,e)=>e-t,mem:(t,e,o)=>e-t+t*o},zbh2:{label:"ZB-H2",fused:!1,place:"linear",v:1,cap:(t,e)=>2*(e-t)-1,mem:(t,e,o)=>2*(e-t)-1+2*t*o},zbv:{label:"V-shape (ZB-V-like)",fused:!1,place:"v",v:2,cap:(t,e)=>e,cap0:(t,e)=>(2*e-t-1)/2,mem:(t,e)=>e}};function ve(t,e,o,c){let n=[],i=[];for(let h=0;h<o*c;h++){let a=Math.floor(h/(e*c))*e+h%e,d=Math.floor(h/e)%c;n.push([a,d]),i.push([a,c-1-d])}let B=Math.min(o*c,(e-t-1)*2+(c-1)*e),b=[];for(let h=0;h<B;h++)b.push(["F",...n[h]]);let p=B,m=0;for(;p<o*c;)b.push(["F",...n[p++]]),b.push(["BW",...i[m++]]);for(;m<o*c;)b.push(["BW",...i[m++]]);return b}function J(t,{p:e=4,m:o=8,v:c=2,times:n=pe}={}){let i=O[t],B=i.place==="v"?2:i.v??c,b=i.place==="v"?2*e:B*e,p=ge(i.place,e,b),m=n.F/B,h=n.B/B,a=n.W/B,d=n.p2p??0,j=n.aw??.5,x=1/B,v={},W=(s,r,f)=>`${s},${r},${f}`,S=[],y=new Array(e).fill(0),z=new Array(e).fill(0),L=new Array(e).fill(0),E=new Array(e).fill(0),I=Array.from({length:e},(s,r)=>[...Array(b).keys()].filter(f=>p[f]===r)),l=Array.from({length:e},(s,r)=>({seq:i.order==="megatron"?ve(r,e,o,B).map(([f,k,q])=>[f,k,I[r][q]]):null,pos:0,fNext:{},wq:[],bq:[],done:0}));for(let s of l)for(let r=0;r<b;r++)s.fNext[r]=0;let _=e*0+b*o*(i.fused?2:3),R=(s,r,f)=>{if(s==="F"){if(r===0)return 0;let q=v[W("F",r-1,f)];return q==null?null:q+(p[r-1]===p[r]?0:d)}if(s==="B"||s==="BW"){let q=v[W("F",r,f)];if(q==null)return null;if(r===b-1)return q;let H=i.fused?"BW":"B",V=v[W(H,r+1,f)];return V==null?null:Math.max(q,V+(p[r+1]===p[r]?0:d))}return v[W("B",r,f)]},D={F:m,B:h,W:a,BW:h+a},ne=(s,r)=>{let f=0;for(let k=0;k<o;k++)v[W("F",r,k)]!=null&&v[W(i.fused?"BW":"B",r,k)]==null&&f++;return f*x};function g(s,r,f,k,q){let H=q+D[r];S.push({dev:s,kind:r,mb:k,stage:f,chunk:I[s].indexOf(f),t0:q,t1:H}),v[W(r,f,k)]=H,y[s]=H,r==="F"?(z[s]+=x,E[s]+=x):r==="B"?(z[s]+=-x+j*x,E[s]-=x):r==="W"?z[s]-=j*x:(z[s]-=x,E[s]-=x),L[s]=Math.max(L[s],z[s]),l[s].done++}let C=0;for(;S.length<_&&C++<1e6;){let s=-1;for(let u=0;u<e;u++)l[u].done<I[u].length*o*(i.fused?2:3)&&(s<0||y[u]<y[s])&&(s=u);let r=y[s],f=l[s],k=[],q=!1;if(f.seq){let[u,w,A]=f.seq[f.pos],N=R(u,A,w);N!=null&&k.push([u,A,w,Math.max(r,N)])}else{let u=I[s];for(let M of[...u].sort(($,P)=>P-$))for(let $=0;$<o;$++){let P=i.fused?"BW":"B";if(v[W(P,M,$)]!=null)continue;if(v[W("F",M,$)]==null)break;let oe=R(P,M,$);oe!=null&&k.push([P,M,$,Math.max(r,oe)]);break}let w=i.cap(s,e),A=i.mem(s,e,j),N=i.cap0?u.length&&ne(s,u[0]):0;for(let M of[...u].sort(($,P)=>P-$)){let $=f.fNext[M];if($>=o)continue;let P=R("F",M,$);if(!(P==null||!(i.cap0&&M===u[0]?N+x<=i.cap0(s,e)+1e-9:i.cap0||E[s]+x<=w+1e-9))){if(z[s]+x>A+1e-9){q=!0;continue}k.push(["F",M,$,Math.max(r,P)])}}if(!i.fused)for(let[M,$]of f.wq)k.push(["W",M,$,r])}let H=I[s].some(u=>f.fNext[u]<o),V=k.filter(u=>u[0]!=="W"&&u[3]<=r+1e-12),G=null;if(V.length){let u=i.fFirst&&H?["F","BW","B"]:["BW","B","F"];V.sort((w,A)=>u.indexOf(w[0])-u.indexOf(A[0])||A[1]-w[1]||w[2]-A[2]),i.fFirst&&H&&V[0][0]!=="F"?G=null:G=V[0]}if(!G&&!i.fused&&f.wq.length&&(k.filter(w=>w[0]!=="W").reduce((w,A)=>Math.min(w,A[3]),1/0)>=r+a-1e-12||q)&&(G=["W",...f.wq[0],r]),G){let[u,w,A,N]=G;u==="W"&&f.wq.shift(),u==="F"&&f.fNext[w]++,u==="B"&&f.wq.push([w,A]),f.seq&&(f.pos++,u==="F"&&(f.fNext[w]=Math.max(f.fNext[w],A+1))),g(s,u,w,A,N)}else{let u=k.filter(M=>M[3]>r).map(M=>M[3]),w=1/0;for(let M=0;M<e;M++)M!==s&&y[M]>r&&(w=Math.min(w,y[M]));let A=Math.min(m,h,i.fused?h+a:a),N=Math.min(...u,w===1/0?1/0:w,r+A);N>r||(N=r+A),y[s]=N}}if(S.length<_)throw new Error(`simulate(${t}): deadlock after ${S.length} of ${_} passes`);let U=new Array(e).fill(1/0),Z=new Array(e).fill(0);for(let s of S)U[s.dev]=Math.min(U[s.dev],s.t0),Z[s.dev]=Math.max(Z[s.dev],s.t1);let ae=U.map((s,r)=>Z[r]-s),re=Math.max(...ae),ce=ie(o,n),be=Math.max(...Z);return{ops:S,span:ae,cost:re,makespan:be,ideal:ce,phi:1-ce/re,peak:L,peakMax:Math.max(...L),p:e,m:o,v:B,S:b,name:t}}function T(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function ee(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function F(t,e={},...o){let c=document.createElement(t);for(let[n,i]of Object.entries(e))n==="class"?c.className=i:n.startsWith("on")?c.addEventListener(n.slice(2),i):i!==!1&&i!=null&&c.setAttribute(n,i===!0?"":i);for(let n of o.flat())n!=null&&c.append(n.nodeType?n:document.createTextNode(n));return c}function Y(t,e,o,c,n){let i=F("select",{id:t},o.map(([B,b])=>F("option",{value:B,selected:B===c},b)));return i.addEventListener("change",()=>n(i.value)),{el:F("label",{class:"ctl",for:t},F("span",{class:"ctl-name"},e),i),input:i}}function X(t,e,o,c){let n=F("div",{class:"seg",role:"radiogroup"});for(let[i,B]of e){let b=`${t}-${i}`,p=F("input",{type:"radio",name:t,id:b,value:i,checked:i===o});p.addEventListener("change",()=>p.checked&&c(i)),n.append(p,F("label",{for:b},B))}return n}function te(t,e=1){let o=window.devicePixelRatio||1,c=t.clientWidth||300,n=Math.round(c*e);t.style.height=n+"px",t.width=Math.round(c*o),t.height=Math.round(n*o);let i=t.getContext("2d");return i.setTransform(o,0,0,o,0,0),i.clearRect(0,0,c,n),{ctx:i,W:c,H:n}}var we={gpipe:"gpipe","1f1b":"1f1b",interleaved:"interleaved",zbh1:"zbh1",zbh2:"zbh2"};function Be(t){let e={name:"1f1b",p:4,m:8,times:"unit"},o=F("canvas",{class:"hist",role:"img"}),c=F("div",{class:"fig-readout"}),n=Y("tl-s","schedule",Object.entries(O).map(([m,h])=>[m,h.label+(m==="interleaved"?" (v = 2)":"")]),e.name,m=>{e.name=m,p()}),i=X("tl-p",[["4","p = 4"],["8","p = 8"]],"4",m=>{e.p=+m,e.m<e.p&&(e.m=e.p),p()}),B=Y("tl-m","micro-batches",["4","8","12","16","24"].map(m=>[m,`n = ${m}`]),"8",m=>{e.m=+m,p()}),b=X("tl-t",[["unit","T_F = T_B = T_W"],["zb","profiled (Zero Bubble 1.5B)"]],"unit",m=>{e.times=m,p()});b.dataset.minLevel="2",t.append(F("div",{class:"fig-panel"},o,c),F("div",{class:"controls"},n.el,i,B.el,b));function p(){let m=e.times==="zb"?Q:K,h=e.name==="interleaved"?Math.ceil(Math.max(e.m,e.p)/e.p)*e.p:Math.max(e.m,e.p),a=J(e.name,{p:e.p,m:h,v:2,times:m}),{ctx:d,W:j,H:x}=te(o,.16+.055*e.p);d.font=`11px ${T("--sans")}`,d.textBaseline="middle";let v=64,W=6,S=j-v-8,y=(x-W-30)/e.p,z=a.makespan,L=g=>v+g/z*S,E={F:T("--decay"),B:T("--write"),BW:T("--write"),W:T("--read")};for(let g=0;g<e.p;g++){let C=W+g*y;d.fillStyle=T("--erase"),d.globalAlpha=.18,d.fillRect(v,C+2,S,y-4),d.globalAlpha=1,d.fillStyle=T("--muted"),d.textAlign="right",d.fillText(`device ${g+1}`,v-6,C+y/2)}d.textAlign="center";for(let g of a.ops){let C=W+g.dev*y,U=L(g.t0),Z=Math.max(1,L(g.t1)-L(g.t0)-.6);d.fillStyle=E[g.kind],d.fillRect(U,C+2,Z,y-4),g.chunk===1&&a.v>1&&(d.fillStyle=T("--bg"),d.globalAlpha=.35,d.fillRect(U,C+2,Z,(y-4)/3),d.globalAlpha=1),Z>13&&y>14&&(d.fillStyle=T("--bg"),d.fillText(String(g.mb+1),U+Z/2,C+y/2))}let I=[["forward",E.F],[O[e.name].fused?"backward (input + weight gradient)":"input-gradient pass",E.B]];O[e.name].fused||I.push(["weight-gradient pass",E.W]),I.push(["idle (bubble)",T("--erase")]);let l=v;d.textAlign="left";for(let[g,C]of I)d.fillStyle=C,d.globalAlpha=g.startsWith("idle")?.35:1,d.fillRect(l,x-18,10,10),d.globalAlpha=1,d.fillStyle=T("--muted"),d.fillText(g,l+14,x-13),l+=d.measureText(g).width+30;let _=we[e.name],R=_?ue(fe[_](e.p,m,2),ie(h,m)):null,D=g=>(100*g).toFixed(1)+"%",ne=a.peak.map(g=>g.toFixed(1)).join(", ");c.replaceChildren(F("p",{},`${h!==e.m?`(${e.m} micro-batches raised to ${h}: ${e.name==="interleaved"?"the interleaved schedule needs a multiple of the number of devices":"at least one per device"}.) `:""}${O[e.name].label}${e.name==="interleaved"?" with v = 2 chunks per device":""}, ${e.p} devices, ${h} micro-batches: idle share of the step \u03C6 = ${D(a.phi)}${R!=null&&e.times==="unit"?` (closed form ${D(R)})`:""}. Peak stored activations per device, in units of one micro-batch on one full stage: ${ne}.`),F("p",{"data-min-level":"2"},`\u03C6 = 1 \u2212 n\xB7(T_F + T_B + T_W) / (longest per-device span), Zero Bubble's bubble rate. ${e.times==="zb"?"Pass times T_F 18.5, T_B 18.1, T_W 9.3, T_p2p 0.6 ms (Qi et al. 2023, Table 9, measured for p = 8, n = 24).":"Equal pass times, no communication time."} A_W = A/2 assumed for memory held between an input-gradient and its weight-gradient pass (Zero Bubble's Table 1 implies about 0.94 A without attention scores; the first device's peak does not depend on it). Greedy simulator; the V-shape schedule is our approximation of ZB-V.`)),o.setAttribute("aria-label",c.textContent)}p(),ee(p)}var se={};de(se,{mount:()=>ye});function ye(t){let e={p:8,m:24,times:"zb"},o=F("canvas",{class:"hist",role:"img"}),c=F("div",{class:"fig-readout"}),n=X("to-p",[["4","p = 4"],["8","p = 8"]],"8",p=>{e.p=+p,e.m<e.p&&(e.m=e.p),b()}),i=Y("to-m","micro-batches",["8","16","24","32","48"].map(p=>[p,`n = ${p}`]),"24",p=>{e.m=+p,b()}),B=X("to-t",[["zb","profiled (Zero Bubble 1.5B)"],["unit","T_F = T_B = T_W"]],"zb",p=>{e.times=p,b()});t.append(F("div",{class:"fig-panel"},o,c),F("div",{class:"controls"},n,i.el,B));function b(){let p=e.times==="zb"?Q:K,m=Math.max(e.m,e.p),h=Object.keys(O).map(l=>{let _=J(l,{p:e.p,m,v:2,times:p});return{k:l,label:O[l].label+(l==="interleaved"?" v=2":""),phi:_.phi,mem:_.peakMax/e.p}}),{ctx:a,W:d,H:j}=te(o,.55);a.font=`12px ${T("--sans")}`;let x=56,v=10,W=d-x-16,S=j-v-44,y=Math.max(2.25,...h.filter(l=>l.k!=="gpipe").map(l=>l.mem))*1.05,z=Math.max(.3,...h.map(l=>l.phi))*1.1,L=l=>x+Math.min(l,y)/y*W,E=l=>v+(1-l/z)*S;a.strokeStyle=T("--rule"),a.fillStyle=T("--muted"),a.textBaseline="middle";for(let l=0;l<=z+1e-9;l+=.1)a.beginPath(),a.moveTo(x,E(l)),a.lineTo(x+W,E(l)),a.stroke(),a.textAlign="right",a.fillText(`${Math.round(l*100)}%`,x-4,E(l));a.textBaseline="top",a.textAlign="center";for(let l=0;l<=y;l+=.5)a.beginPath(),a.moveTo(L(l),v),a.lineTo(L(l),v+S),a.stroke(),a.fillText(`${l}\xD7`,L(l),v+S+4);a.fillText("peak stored activations of the busiest device, relative to 1F1B (p_pp A)",x+W/2,v+S+22),a.save(),a.translate(12,v+S/2),a.rotate(-Math.PI/2),a.fillText("idle share of the step \u03C6",0,-6),a.restore();for(let l of h){let _=l.mem>y,R=L(l.mem),D=E(l.phi);a.fillStyle=l.k.startsWith("zb")?T("--write"):l.k==="1f1b"?T("--read"):T("--decay"),a.beginPath(),a.arc(R,D,5,0,2*Math.PI),a.fill(),a.fillStyle=T("--ink"),a.textAlign=R>x+W-90?"right":"left",a.textBaseline="middle",a.fillText(`${l.label}${_?` (${l.mem.toFixed(1)}\xD7 \u2192)`:""}`,R+(a.textAlign==="right"?-8:8),D-9)}let I=l=>(100*l).toFixed(1)+"%";c.replaceChildren(F("p",{},`${e.p} devices, ${m} micro-batches: `+h.map(l=>`${l.label} ${I(l.phi)} at ${l.mem.toFixed(2)}\xD7`).join("; ")+"."),F("p",{"data-min-level":"2"},`Simulated by the same code as the timeline figure. ${e.times==="zb"?"Pass and communication times of Zero Bubble's 1.5B model (Table 9); at p = 8, n = 24 the simulator reproduces the paper's bubble rates for 1F1B (24.31%), ZB-H1 (15.85%) and ZB-H2 (10.83%).":"Equal pass times without communication: the closed forms of Table 2 hold."} Memory counts activations only, with A_W = A/2 assumed (Zero Bubble's Table 1 implies about 0.94 A; the busiest device's peak does not depend on it); parameters and the doubled communication of V-shaped schedules are not on this chart.`)),o.setAttribute("aria-label",c.textContent)}b(),ee(b)}var Me={timeline:le,tradeoff:se},Fe={1:"Intuition",2:"Mechanism",3:"Research"},he="frontier-level";function me(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(he,String(t))}catch{}}function Te(){let t=2;try{let e=+localStorage.getItem(he);Fe[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>me(+e.dataset.level));me(t,!1)}function We(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=Me[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(c){o.textContent="This figure could not be drawn.",console.error(c)}}}function ke(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=n=>{t.textContent=n.dataset.def,t.hidden=!1;let i=n.getBoundingClientRect(),B=Math.min(320,window.innerWidth-32);t.style.width=B+"px",t.style.left=Math.max(16,Math.min(i.left+window.scrollX,window.scrollX+window.innerWidth-B-16))+"px",t.style.top=i.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},c=n=>{e||(t.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>o(n)),n.addEventListener("mouseleave",()=>c(n)),n.addEventListener("focus",()=>o(n)),n.addEventListener("blur",()=>{e=null,c(n)}),n.addEventListener("click",i=>{i.stopPropagation(),e=e===n?null:n,e?o(n):c(n)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(e=null,t.hidden=!0)})}Te();ke();We();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3307,8 +3393,6 @@ stages
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-10 · 173 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="W_flops" data-m="work of an operation or step: floating-point operations (FLOPs); a multiply-add counts as 2 FLOPs (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="a_heads" data-m="number of attention heads (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="M_msg" data-m="size in bytes of the full buffer a collective operates on (per rank, before sharding) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></div><div data-k="g_nodes" data-m="number of nodes hosting a token&#x27;s target experts (DeepSeek&#x27;s M, renamed to avoid 1.1&#x27;s M) (1.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></div><div data-k="p_pp" data-m="number of pipeline stages, i.e. devices in one pipeline (pipeline-parallel degree); Narayanan et al. and Zero Bubble write p, DeepSeek and Llama 3 write PP; not 1.1&#x27;s p (ranks in a collective) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{pp}}</annotation></semantics></math></div><div data-k="n_mb" data-m="micro-batches per pipeline per optimizer step; Narayanan et al. and Zero Bubble write m, Llama 3 writes M; not 1.1&#x27;s m (matmul rows) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">b</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{mb}}</annotation></semantics></math></div><div data-k="v_chunks" data-m="model chunks (virtual stages) per device in an interleaved or V-shaped schedule; Megatron&#x27;s VPP, Llama 3&#x27;s V (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></div><div data-k="T_F" data-m="time of one micro-batch&#x27;s forward pass through one stage or chunk (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>F</mi></msub><annotation encoding="application/x-tex">T_F</annotation></semantics></math></div><div data-k="T_B" data-m="time of one micro-batch&#x27;s input-gradient backward pass (gradient with respect to the stage input) through one stage or chunk; an unsplit backward takes T_B + T_W (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>B</mi></msub><annotation encoding="application/x-tex">T_B</annotation></semantics></math></div><div data-k="T_W" data-m="time of one micro-batch&#x27;s weight-gradient pass through one stage or chunk (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>W</mi></msub><annotation encoding="application/x-tex">T_W</annotation></semantics></math></div><div data-k="T_FB" data-m="time of a forward chunk and a backward chunk of two different micro-batches run overlapped on one device (DualPipe&#x27;s F&amp;B) (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>F</mi><mi>&amp;</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">T_{F\&amp;B}</annotation></semantics></math></div><div data-k="T_p2p" data-m="time to send one micro-batch&#x27;s activation or activation gradient between adjacent stages; Zero Bubble&#x27;s T_comm, renamed to keep 1.1&#x27;s T_comm for collectives (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">p</mi><mn mathvariant="normal">2</mn><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{p2p}}</annotation></semantics></math></div><div data-k="A_mb" data-m="activation bytes one micro-batch leaves on one stage (or chunk) from its forward pass until its backward pass; Zero Bubble&#x27;s M_B, renamed because M is 1.1&#x27;s collective buffer (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></div><div data-k="A_W" data-m="activation bytes one micro-batch still holds on a stage between its input-gradient and weight-gradient passes; Zero Bubble&#x27;s M_W (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>W</mi></msub><annotation encoding="application/x-tex">A_W</annotation></semantics></math></div><div data-k="phi_bub" data-m="bubble fraction: idle time of a stage divided by the whole step time (Zero Bubble&#x27;s bubble rate); Narayanan et al.&#x27;s bubble time fraction divides by the ideal time instead (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math></div><div data-k="V_vocab" data-m="vocabulary size of a tokenizer, tokens (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></div><div data-k="A_s" data-m="activation bytes one micro-batch holds on stage or chunk s from its forward pass until its backward passes; A/v for a chunk of a device that holds v chunks (4.3, lifespan rule)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">A^{(s)}</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="v_read" data-m="a user&#x27;s reading (consumption) speed, tokens per second (Andes; 7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></div><div data-k="g_pass" data-m="0/1 grade of one agentic attempt (8.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></div><div data-k="a_agr" data-m="judge agreement P(y = y-hat) (Dorner et al. agg(m)); local to 8.2 §3 and §5 (1.1&#x27;s a is attention heads) (8.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -3316,9 +3400,25 @@ stages
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3429,20 +3529,43 @@ stages
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3744,5 +3867,6 @@ stages
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.14 · 2026-12-14 · 176 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

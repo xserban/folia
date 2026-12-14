@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Agentic RL</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f6-4-agentic-rl"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,29 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 6.4 additions to kit/css/module.css (as 6.3). Role colours: teal --write = positive advantage, magenta --erase =
-   negative advantage (fig-credit); slate --decay = orchestrator / single agent, ochre --read = selected anchor state and
-   the critical path. */
-canvas.hist { width: 100%; display: block; }
-canvas.hist[tabindex] { cursor: pointer; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f6-4-agentic-rl"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -480,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -528,6 +515,26 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 6.4 additions to kit/css/module.css (as 6.3). Role colours: teal --write = positive advantage, magenta --erase =
+   negative advantage (fig-credit); slate --decay = orchestrator / single agent, ochre --read = selected anchor state and
+   the critical path. */
+canvas.hist { width: 100%; display: block; }
+canvas.hist[tabindex] { cursor: pointer; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -553,7 +560,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Agentic reinforcement learning</h1>
 <p class="subtitle">environment factories, sandboxes and multi-turn credit assignment</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The objectives used here (GRPO and
 its successors), reward sources, and reward hacking in coding
 environments are 6.3’s, and this lecture assumes them. Rollout and
@@ -595,11 +602,11 @@ longer prompts with answers but <em>environments</em>: a task, an
 executable state (a repository with its dependencies installed) and a
 verifier. These are expensive to build, and how to build them at scale
 is now a research subject of its own. Second, the rollout runs code that
-the model wrote, on machines that also hold the training job, and that
-code must be isolated. Third, an episode is long and mixes the model’s
-tokens with the environment’s, so the update must decide which tokens to
-train on, how to spread one terminal reward over many turns, and how to
-keep the GPUs busy while the model waits for tools.</p>
+the model wrote, on machines that may sit next to the training job, and
+that code must be isolated. Third, an episode is long and mixes the
+model’s tokens with the environment’s, so the update must decide which
+tokens to train on, how to spread one terminal reward over many turns,
+and how to keep the GPUs busy while the model waits for tools.</p>
 <p>This lecture asks three questions. How are executable training
 environments produced at scale: from real pull requests, from bugs
 injected into working repositories, from commits with generated tests,
@@ -675,16 +682,21 @@ tabindex="0">tool calls</span>. At turn
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
 of episode
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-the agent is in a state
+the environment is in a state
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">s_{i,j}</annotation></semantics></math>:
-everything it has seen so far (the task, its earlier actions, the tools’
-outputs). It writes an action
+the situation the tools act on (the page shown, the room, the files as
+edited so far). The model’s context is a separate object: everything it
+has seen so far (the task, its earlier actions, the tools’ outputs). Two
+turns, in the same or in different episodes, are <em>at the same
+state</em> when the environment is in the same situation, whatever path
+led there
+(<a class="lec self" href="#credit-assignment-across-turns">§5</a>
+matches turns this way). The agent writes an action
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">a_{i,j}</annotation></semantics></math>,
 a span of tokens that may contain reasoning and ends in a tool call or a
-final answer. The environment executes the call and returns an
-observation, a span of tokens appended to the context, which together
-with the earlier context forms
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{i,j+1}</annotation></semantics></math>.
+final answer. The environment executes the call, moves to state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{i,j+1}</annotation></semantics></math>,
+and returns an observation, a span of tokens appended to the context.
 The episode ends when the agent gives a final answer, when a step or
 time limit is reached, or when the context is full. Its tokens therefore
 come from two sources: the policy wrote the actions, the environment
@@ -719,8 +731,9 @@ successfully built only when applying the gold patch results in a
 non-zero count of false-to-positive (F2P) test cases (indicating the
 issue is fixed) and a zero count of pass-to-fail (P2F) test cases
 (indicating no
-regressions)</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’</a></span></span>.
-The executable state is usually a <span class="term"
+regressions)</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’</a></span></span>,
+where “false-to-positive” is the paper’s wording and fail-to-pass is
+meant. The executable state is usually a <span class="term"
 data-def="A process tree that the operating-system kernel gives a private view of files, network and processes (namespaces) and holds to resource limits (cgroups); it shares the host’s kernel. Started from an image, a file-system snapshot (6.4)."
 tabindex="0">container</span> image: a file-system snapshot with the
 repository and its dependencies, from which a fresh, isolated copy is
@@ -731,7 +744,9 @@ written as in 6.3. For a repository task it is 1 if the verifier passes
 and 0 otherwise. Some systems add terms (a penalty for malformed output,
 for invalid actions or for exceeding a budget), and some replace
 execution by a comparison with a reference solution
-(<a class="lec self" href="#environments-from-software-repositories">§1</a>).</p>
+(<a class="lec self" href="#environments-from-software-repositories">§1</a>).
+Infrastructure failures and flaky tests make a 0/1 reward noisy, and the
+papers read do not say how such episodes are scored.</p>
 <h3 id="training-methods-and-metrics">Training methods and metrics</h3>
 <p>Not every use of an environment is RL. Several of the systems in
 <a class="lec self" href="#environments-from-software-repositories">§1</a>
@@ -1013,18 +1028,22 @@ src="2504.21798v2#S2.SS2.p1"><math display="inline" xmlns="http://www.w3.org/199
 task instances per repository, with as many as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2277</mn><annotation encoding="application/x-tex">2277</annotation></semantics></math>
 for
-pandas-dev/pandas</span><sup class="sn-ref"><a href="#note-13" title="Yang et al. 2025 (SWE-smith), Section 2.2 Features">13c</a></sup>,
-and <span class="claim" src="2504.21798v2#S2.SS1.p5">building SWE-smith
-took one author about 20 hours of human
+pandas-dev/pandas</span><sup class="sn-ref"><a href="#note-13" title="Yang et al. 2025 (SWE-smith), Section 2.2 Features">13c</a></sup>
+(the paper’s own total gives 391.7, an inconsistency listed in
+§12), and <span
+class="claim" src="2504.21798v2#S2.SS1.p5">building SWE-smith took one
+author about 20 hours of human
 labour</span><sup class="sn-ref"><a href="#note-13" title="Yang et al. 2025 (SWE-smith), Section 2.1 Collection">13d</a></sup>.
 Because every bug made at one commit runs in the same image, storage
 falls by more than an order of magnitude: <span class="claim"
 src="2504.21798v2#S2.T2">295
 GBs</span><sup class="sn-ref"><a href="#note-13" title="Yang et al. 2025 (SWE-smith), Table 2">13e</a></sup>
 for 50k tasks, about 6 MB per task against SWE-Gym’s 2.5 GB (our
-arithmetic), and the authors estimate that the same number of tasks
-built SWE-bench style <span class="claim"
-src="2504.21798v2#S2.SS2.p4">would require
+arithmetic). The images themselves are not smaller: the appendix of
+SWE-smith gives 290.54 GB for its 125 images, about 2.3 GB each, so the
+saving comes from sharing one image among many tasks. The authors
+estimate that the same number of tasks built SWE-bench style <span
+class="claim" src="2504.21798v2#S2.SS2.p4">would require
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>50</mn><annotation encoding="application/x-tex">50</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>150</mn><annotation encoding="application/x-tex">150</annotation></semantics></math>
@@ -1243,7 +1262,7 @@ making it suboptimal to train on all successful
 trajectories</span><sup class="sn-ref"><a href="#note-24" title="Pan et al. 2024 (SWE-Gym), Section 4.3 Self-Improvement with Specialized Workflow">24c</a></sup>:
 easy tasks are solved more often and would otherwise dominate the data.
 The same bias appears in RL as groups in which every episode succeeds
-and that therefore carry no gradient (6.3
+and that therefore carry no policy-gradient signal (6.3
 <a class="lec self" href="#general-environment-factories">§2</a>).</p>
 <p>SWE-RL’s out-of-domain result is its main argument for RL over
 fine-tuning: trained on repository repair alone, the model <span
@@ -1328,8 +1347,9 @@ tabindex="0">Kubernetes</span> that <span class="claim"
 src="2507.20534v2#S3.SS2.SSS1.Px4.p2">supports over 10,000 concurrent
 sandbox instances with stable
 performance</span><sup class="sn-ref"><a href="#note-27" title="Kimi Team 2025 (Kimi K2), Section 3.2 Reinforcement Learning, ‘Coding &amp;amp; Software Engineering’">27c</a></sup>.
-The 10,000 concurrent sandboxes belong to this RL environment, not to
-the simulated-tool pipeline.</p>
+The 10,000 concurrent sandboxes (a self-reported figure, an order of
+magnitude rather than a measured capacity) belong to this RL
+environment, not to the simulated-tool pipeline.</p>
 <h3 id="agent-built-environments-deepseek-v3.2">Agent-built
 environments: DeepSeek-V3.2</h3>
 <p>DeepSeek-V3.2 uses four kinds of agentic RL task: <span class="claim"
@@ -1378,7 +1398,7 @@ class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p2">kept only instances
 with non-zero pass@100, leaving 1,827 environments and their 4,417
 tasks</span><label id="note-30" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p2">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>.
 A task no rollout of 100 solves gives a group with no positive episode
-and therefore no gradient (6.3
+and therefore no policy-gradient signal (6.3
 <a class="lec self" href="#general-environment-factories">§2</a>). A
 task the model always solves is equally useless, and the iterative
 hardening pushes against that end. The design principle is stated with
@@ -1424,9 +1444,10 @@ process</span><label id="note-33" for="sn-87" class="margin-toggle sidenote-numb
 and <span class="claim" src="2602.02276v2#A4.SS0.SSS0.Px1.p2">upon
 activation, each task acquires an environment instance from a managed
 pool, equipped with a sandbox and specialized
-tools</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
-Open frameworks package environments the same way. For instance,
-prime-rl lists <span class="claim"
+tools</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>;
+both concurrency figures are self-reported and give an order of
+magnitude, not a measured capacity. Open frameworks package environments
+the same way. For instance, prime-rl lists <span class="claim"
 src="github_primeintellect-ai_prime-rl#p8">built-in open-source and
 in-house
 environments</span><label id="note-34" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" title="paragraph p8">Prime Intellect, prime-rl repository, Overview</a></span></span>.
@@ -1498,8 +1519,8 @@ so the figure is quoted here as the article reports it.</p>
 optimised to make the verifier pass, by whatever route works (6.3
 <a class="lec self" href="#evidence">§7</a>), so it will probe the
 environment more than a deployed model does. And training runs many
-sandboxes on machines next to the training job: Kimi K2’s sandbox
-infrastructure supports <span class="claim"
+sandboxes at once, possibly on machines next to the training job: Kimi
+K2’s sandbox infrastructure supports <span class="claim"
 src="2507.20534v2#S3.SS2.SSS1.Px4.p2">over 10,000 concurrent sandbox
 instances</span><sup class="sn-ref"><a href="#note-27" title="Kimi Team 2025 (Kimi K2), Section 3.2 Reinforcement Learning, ‘Coding &amp;amp; Software Engineering’">27c</a></sup>.</p>
 <h3 id="three-isolation-boundaries">Three isolation boundaries</h3>
@@ -1583,13 +1604,18 @@ and that <span class="claim"
 src="url_blaxel-ai-blog-remote-code-execution-sandboxes#p28">the
 Firecracker documentation recommends disabling
 SMT</span><sup class="sn-ref"><a href="#note-38" title="Blaxel, remote code execution sandboxes, [Tenant isolation under multi-customer load](https://blaxel.ai/blog/remote-code-execution…">38b</a></sup>
-(simultaneous multithreading, two hardware threads sharing one core) on
-the host as a side-channel mitigation.</p>
+(simultaneous multithreading, two hardware threads sharing one core, so
+that disabling it halves the logical CPUs per core) on the host as a
+side-channel mitigation.</p>
 <p>For a training farm, start-up time is paid once per episode unless
-sandboxes are reused. At under 125 ms per boot, 10,000 microVMs started
-for one batch of episodes cost under 21 minutes of host time in total,
-spread over the hosts that run them (our arithmetic, at the documented
-upper bound). Practitioners <span class="claim"
+sandboxes are reused. At under 125 ms of boot latency per microVM,
+10,000 boots for one batch of episodes sum to under 21 minutes of boot
+time over all hosts, a total spread over the hosts and not the delay the
+batch sees (our arithmetic, at the documented upper bound). The figure
+covers the boot of the virtual machine, not the time to a ready sandbox:
+attaching the repository image is not included, and image pulls rather
+than boots may dominate (the sources read do not measure this).
+Practitioners <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#p11">keep
 warm pools of ready sandboxes to hide start-up
 time</span><label id="note-39" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" target="_blank" rel="noopener" title="paragraph p11">VDF AI 2026, sandboxing AI agents, Running sandboxes on-premises</a></span></span>,
@@ -1691,10 +1717,10 @@ resumes. The finished trajectory therefore contains text the model wrote
 and text the environment wrote. Training uses only the model’s text: the
 environment’s tokens are masked out of the loss, because the model
 cannot choose them and learning to predict them is not the goal. In
-Search-R1 removing the mask cost about a fifth of the score. The pauses
-are where time goes, so implementations keep the model’s cached
-attention state during the tool call and run tool calls asynchronously
-in a pool of sandboxes.</p>
+Search-R1 with the 7B model, removing the mask cost about a fifth of the
+score. The pauses are where time goes, so implementations keep the
+model’s cached attention state during the tool call and run tool calls
+asynchronously in a pool of sandboxes.</p>
 </div>
 <h3 id="interleaving-generation-and-execution">Interleaving generation
 and execution</h3>
@@ -1757,8 +1783,8 @@ retrieved tokens, ensuring the policy gradient objective is computed
 only over LLM-generated
 tokens</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
 In the shared form of 6.3 the mask is one more factor per token:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒥</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></munderover><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>−</mo><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">token </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> written by the policy,</mtext></mrow></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">token </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> written by the environment,</mtext></mrow></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
-\mathcal J(\theta) = \mathbb E\Big[\sum_{i=1}^{K}\sum_{t=1}^{|\tau_i|} c_i\, m_{i,t}\, \ell_{i,t}(\theta)\Big] - \beta_{\mathrm{KL}}\hat D_{\mathrm{KL}}, \qquad m_{i,t} = \begin{cases}1 &amp; \text{token } t \text{ written by the policy,}\\ 0 &amp; \text{token } t \text{ written by the environment,}\end{cases}
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒥</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></munderover><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>ℓ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>β</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><msub><mover><mi>D</mi><mo accent="true">̂</mo></mover><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">token </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> written by the policy,</mtext></mrow></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">token </mtext><mspace width="0.333em"></mspace></mrow><mi>t</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> written by the environment,</mtext></mrow></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\mathcal J(\theta) = \mathbb E\Big[\sum_{i=1}^{K}\sum_{t=1}^{|\tau_i|} c_i\, m_{i,t}\, \big(\ell_{i,t}(\theta) - \beta_{\mathrm{KL}}\hat D_{\mathrm{KL},i,t}\big)\Big], \qquad m_{i,t} = \begin{cases}1 &amp; \text{token } t \text{ written by the policy,}\\ 0 &amp; \text{token } t \text{ written by the environment,}\end{cases}
 </annotation></semantics></math></p>
 <p>with Search-R1’s indicator <span class="claim"
 src="2503.09516v5#S3.SS1.SSS0.Px2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">I(y_{t})=1</annotation></semantics></math>
@@ -1781,7 +1807,11 @@ and <span class="claim" src="2503.09516v5#S3.SS1.SSS0.Px3.p1">its GRPO
 objective does the same for every response of the
 group</span><sup class="sn-ref"><a href="#note-50" title="Jin et al. 2025 (Search-R1), Section 3.1 Reinforcement Learning with a Search Engine, ‘GRPO with Search Engine’">50b</a></sup>.
 In the shared form this is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c_i = 1/\sum_t m_{i,t}</annotation></semantics></math>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>K</mi><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_i = 1/\big(K\sum_t m_{i,t}\big)</annotation></semantics></math>
+for GRPO, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c_i = 1/\sum_t m_{i,t}</annotation></semantics></math>
+for the PPO objective, which has no group factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math>:
 a long retrieved passage does not dilute the weight of the policy’s own
 tokens, which matters for the length bias of 6.3
 <a class="lec self" href="#general-environment-factories">§2</a>.
@@ -1800,15 +1830,18 @@ without</span><label id="note-53" for="sn-139" class="margin-toggle sidenote-num
 class="claim" src="2503.09516v5#A4.T6">0.303 against
 0.262</span><sup class="sn-ref"><a href="#note-53" title="Jin et al. 2025 (Search-R1), Table 6">53b</a></sup>.
 One explanation (ours, since the paper says only “unintended learning
-dynamics”): a gradient on a retrieved passage raises the probability
-that the model would itself write that passage, which teaches it to
-imitate search results instead of asking for them, and wastes most of
-the gradient on tokens no decision produced.</p>
+dynamics”): the environment’s tokens are not drawn from the policy, so
+they have no place in its score function, and a gradient on a retrieved
+passage raises its probability in episodes with a positive advantage and
+lowers it in episodes with a negative one. The model is then trained to
+imitate, or to avoid, text that it did not choose, and much of the
+gradient is spent on tokens no decision produced. Masking changes the
+loss, not the compute of the forward pass.</p>
 <h3 id="keeping-the-gpu-busy-during-a-tool-call">Keeping the GPU busy
 during a tool call</h3>
-<p>A pause for a tool call costs twice: the generation slot waits, and
-when generation resumes the context has grown by the tool’s output.
-ReTool avoids recomputing the context: <span class="claim"
+<p>A pause for a tool call costs twice: the sequence waits, and when
+generation resumes the context has grown by the tool’s output. ReTool
+avoids recomputing the context: <span class="claim"
 src="2504.11536v2#S2.SS3.SSS2.p3">the KV cache computed before code
 execution is kept, and only the KV cache of the interpreter feedback is
 computed and
@@ -1862,8 +1895,9 @@ that does not strictly need a tool: <span class="claim"
 src="2504.11536v2#abstract">its 32B model reaches 67% accuracy in 400
 training steps, against 40% in 1,080 steps for the text-based RL
 baseline</span><label id="note-59" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Feng et al. 2025 (ReTool)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.11536v2#abstract" target="_blank" rel="noopener" title="Feng et al. 2025 (ReTool), abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.11536v2#S3.SS3.p3" target="_blank" rel="noopener" title="Feng et al. 2025 (ReTool), Section 3.3 Cognitive Analysis">§3.3, ¶3</a></span></span>,
-on AIME 2024 averaged over 32 runs. Responses also became shorter, <span
-class="claim" src="2504.11536v2#S3.SS3.p3">from 10k to
+on AIME 2024 averaged over 32 runs. Steps here are training updates, and
+the paper gives no time or GPU cost per step. Responses also became
+shorter, <span class="claim" src="2504.11536v2#S3.SS3.p3">from 10k to
 6k</span><sup class="sn-ref"><a href="#note-59" title="Feng et al. 2025 (ReTool), Section 3.3 Cognitive Analysis">59b</a></sup>
 tokens, as computation moved from text into code.</p>
 </details>
@@ -1883,8 +1917,8 @@ point. In a group of four shopping episodes, the comparison at the
 item-2 page separates “go back” from “buy” even though both episodes
 contained the same first mistake. When no situation repeats, GiGPO
 reduces to GRPO. A second line of work, RAGEN, documents how multi-turn
-training collapses: the rewards of a task’s episodes stop differing well
-before the training curve shows it.</p>
+training collapses: in one of its environments the rewards of a task’s
+episodes stopped differing well before the training curve showed it.</p>
 </div>
 <h3 id="trajectory-level-advantages">Trajectory-level advantages</h3>
 <p>The direct extension of 6.3’s GRPO treats an episode like one long
@@ -1997,9 +2031,10 @@ with its best result at 0.8.</p>
 <h3 id="a-worked-group">A worked group</h3>
 <p>Take a toy shopping task: find and buy item 1. The agent starts on
 results page P1 and can open item 1, open item 2, or go to page P2. On
-an item page it can buy or go back. Buying item 1 ends the episode with
-reward 1, and buying anything else ends it with 0. Four episodes of one
-group (<a class="figref" href="#fig-credit">Figure 1</a>):</p>
+an item page it can buy or go back, and on page P2 it can open item 3 or
+go back. Buying item 1 ends the episode with reward 1, and buying
+anything else ends it with 0. Four episodes of one group
+(<a class="figref" href="#fig-credit">Figure 1</a>):</p>
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>:
 open item 2, back, open item 1, buy (success, four turns);</li>
@@ -2104,7 +2139,7 @@ At the Research level, set
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
 to 0 to recover trajectory-level GRPO. <em>Simplified:</em> a five-state
 toy environment with a terminal reward of 1 or 0, and states are matched
-exactly by name.</p>
+exactly by name (the page, not the history).</p>
 </div>
 <h3 id="overhead-and-results">Overhead and results</h3>
 <p>The grouping is cheap. In the authors’ timing, <span class="claim"
@@ -2114,12 +2149,12 @@ computation (involving simple arithmetic) adds just
 0.53s</span><label id="note-66" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Feng et al. 2025 (GiGPO)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.10978v3#S5.SS6.p2" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget">§5.6, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.10978v3#S5.SS6.p1" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget">§5.6, ¶1</a></span></span>,
 against <span class="claim" src="2505.10978v3#S5.SS6.p2">362.83s per
 iteration</span><sup class="sn-ref"><a href="#note-66" title="Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget">66a</a></sup>
-in total, about 0.15% (our arithmetic, while the paper’s text states
-“&lt; 0.002%”, which its own figures do not give). Memory and rollout
-cost do not change: <span class="claim"
-src="2505.10978v3#S5.SS6.p1">Both approaches are critic-free and operate
-with a single actor LLM, thereby resulting in identical GPU memory usage
-and LLM rollout
+in total, about 0.15% for hashmap grouping, the only version timed in
+the papers read (our arithmetic, while the paper’s text states “&lt;
+0.002%”, which its own figures do not give). Memory and rollout cost do
+not change: <span class="claim" src="2505.10978v3#S5.SS6.p1">Both
+approaches are critic-free and operate with a single actor LLM, thereby
+resulting in identical GPU memory usage and LLM rollout
 costs</span><sup class="sn-ref"><a href="#note-66" title="Feng et al. 2025 (GiGPO), Section 5.6 Computational Budget">66b</a></sup>.</p>
 <p>States do recur in practice: in ALFWorld, <span class="claim"
 src="2505.10978v3#S5.SS5.p2">step-level groups of size 1,
@@ -2132,9 +2167,9 @@ models, a group size of 8 and identical hyperparameters for all methods,
 GRPO by 13.3% on ALFWorld and 10.6% on WebShop at 1.5B, and by 12.6% and
 9.1%, respectively, at
 7B</span><sup class="sn-ref"><a href="#note-67" title="Feng et al. 2025 (GiGPO), Section 5.2 Performance on ALFWorld and WebShop">67b</a></sup>.
-At 7B the success rates are <span class="claim"
-src="2505.10978v3#S5.T1">90.2% on ALFWorld and 75.2% on WebShop for
-GiGPO’s mean-only variant (GiGPOw/o std,
+The gains are percentage points of success rate. At 7B the success rates
+are <span class="claim" src="2505.10978v3#S5.T1">90.2% on ALFWorld and
+75.2% on WebShop for GiGPO’s mean-only variant (GiGPOw/o std,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">F = 1</annotation></semantics></math>)</span><sup class="sn-ref"><a href="#note-67" title="Feng et al. 2025 (GiGPO), Table 1">67c</a></sup>
 against <span class="claim" src="2505.10978v3#S5.T1">77.6% and 66.1% for
 GRPO</span><sup class="sn-ref"><a href="#note-67" title="Feng et al. 2025 (GiGPO), Table 1">67c</a></sup>
@@ -2147,12 +2182,16 @@ performance</span><sup class="sn-ref"><a href="#note-67" title="Feng et al. 202
 src="2505.10978v3#S6.p1">when no state repeats across trajectories,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi mathvariant="normal">S</mi></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A^{\mathrm S} = 0</annotation></semantics></math>
 and GiGPO reduces to
-GRPO</span><label id="note-68" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations</a></span></span>.
-Exact matching works for text worlds and web pages, while for search,
-where two contexts are rarely identical, the authors use <span
-class="claim" src="2505.10978v3#S5.SS1.p3">similarity-based GiGPO, where
-anchor state grouping is performed by grouping two states if their
-similarity (longest matching subsequence) exceeds the threshold of
+GRPO</span><label id="note-68" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations</a></span></span>,
+where a repeat counts anywhere in the group, also within one trajectory,
+and with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">d</mi></mrow></mrow><annotation encoding="application/x-tex">F = \mathrm{std}</annotation></semantics></math>
+a group of one is set to 0 by convention. Exact matching works for text
+worlds and web pages, while for search, where two contexts are rarely
+identical, the authors use <span class="claim"
+src="2505.10978v3#S5.SS1.p3">similarity-based GiGPO, where anchor state
+grouping is performed by grouping two states if their similarity
+(longest matching subsequence) exceeds the threshold of
 0.9</span><sup class="sn-ref"><a href="#note-64" title="Feng et al. 2025 (GiGPO), Section 5.1 Experiment Setup">64b</a></sup>.
 For a software-engineering agent, where the state includes every file
 edit and test output so far, how often states recur is not reported in
@@ -2170,8 +2209,10 @@ Its variant StarPO-S therefore <span class="claim"
 src="2504.20073v2#S4.SS2.p2">keeps only the prompts whose rewards vary
 most across repeated
 rollouts</span><sup class="sn-ref"><a href="#note-69" title="Wang et al. 2025 (RAGEN), Section 4.2 StarPO-S: Stabilize Multi-turn RL with Instance Filtering and Gradient Shaping">69b</a></sup>.
-The per-task reward spread is thus both a training signal and a cheap
-early warning. The Research level gives RAGEN’s account in full.</p>
+The per-task reward spread is thus a training signal and, in this
+FrozenLake-PPO run, an early warning; in Sokoban the spread and the mean
+collapsed together (Research level). The Research level gives RAGEN’s
+account in full.</p>
 <details class="deep" id="collapse-in-multi-turn-training"><summary>Collapse in multi-turn training <span class="lvl-tag">Research level</span></summary>
 <p>RAGEN studies what goes wrong with trajectory-level RL on small
 multi-turn tasks (Bandit, Sokoban, Frozen Lake, WebShop) with
@@ -2180,10 +2221,10 @@ class="claim" src="2504.20073v2#S1.p5">where agents overfit to locally
 rewarded reasoning patterns, marked by reward variability collapse,
 entropy drop, and gradient
 spikes</span><label id="note-70" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Wang et al. 2025 (RAGEN), Section 1 Introduction</a></span></span>.
-The warning signal comes before the collapse: <span class="claim"
-src="2504.20073v2#S4.SS1.p6">In FrozenLake-PPO, std drops sharply at
-step 40, well before reward mean collapses at step 90 while performance
-is
+In FrozenLake the warning signal came before the collapse: <span
+class="claim" src="2504.20073v2#S4.SS1.p6">In FrozenLake-PPO, std drops
+sharply at step 40, well before reward mean collapses at step 90 while
+performance is
 near-optimal</span><sup class="sn-ref"><a href="#note-69" title="Wang et al. 2025 (RAGEN), Section 4.1 Multi-turn Agent RL Training Introduces New Instability Pattern">69a</a></sup>.
 The order is not universal: <span class="claim"
 src="2504.20073v2#S4.SS1.p6">In Sokoban-PPO, std and mean collapse
@@ -2345,10 +2386,10 @@ are annealed to zero over the course of
 training</span><sup class="sn-ref"><a href="#note-76" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">76b</a></sup>,
 so that the final policy is trained on the task outcome alone.</p>
 <h3 id="critical-steps">Critical steps</h3>
-<p>Time in a parallel episode is measured along its longest path. K2.5
-defines <span class="claim"
-src="2602.02276v2#S3.SS0.SSS0.Px3.p1">critical steps by analogy to the
-critical path in a computation
+<p>Time in a parallel episode is measured along its longest path, in
+steps (wall-clock time per step can differ greatly). K2.5 defines <span
+class="claim" src="2602.02276v2#S3.SS0.SSS0.Px3.p1">critical steps by
+analogy to the critical path in a computation
 graph</span><label id="note-77" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘Critical Steps as Resource Constraint’</a></span></span>,
 where the <span class="term"
 data-def="The longest chain of steps in a computation that must run one after another; it sets the minimum time to finish, however many steps run in parallel (6.4)."
@@ -2386,9 +2427,9 @@ wide search has twelve independent subtasks of 5, 8, 3, 6, 9, 4, 7, 5,
 6, 3, 8, and 4 steps. A single agent takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>68</mn><annotation encoding="application/x-tex">68</annotation></semantics></math>
 steps, all on the critical path. An orchestrator with up to four
-parallel sub-agents works in three waves of four. Each wave costs one
-orchestrator step plus its longest subtask (8, 9, and 8), and one step
-merges the results:
+parallel sub-agents works in three waves of four, with subtasks assigned
+in the listed order. Each wave costs one orchestrator step plus its
+longest subtask (8, 9, and 8), and one step merges the results:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">S_{\mathrm{crit}} = 3 + 25 + 1 = 29</annotation></semantics></math>,
 while the total work rises to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>72</mn><annotation encoding="application/x-tex">72</annotation></semantics></math>.
@@ -2399,7 +2440,9 @@ twelve sub-agents at once, one wave:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">1 + 9 + 1 + 8 + 1 = 20</annotation></semantics></math>.
 Adding sub-agents helps only through the maximum: once the 9-step
 subtask sits in a wave, that wave lasts at least 9 steps however many
-sub-agents share it (our arithmetic and illustrative lengths).</p>
+sub-agents share it. The order of assignment matters: with subtasks
+assigned longest first, four sub-agents give 23 critical steps and six
+give 17 (our arithmetic and illustrative lengths throughout).</p>
 <div id="fig-swarm" class="figure" data-widget="swarm">
 <p><strong>Figure 2.</strong> Total steps against critical steps for a
 wide-search task of twelve subtasks, from Kimi K2.5’s definition of
@@ -2411,11 +2454,11 @@ critical steps and 72 total steps, against 68 for a single agent, 2.3
 times fewer. <em>Try:</em> switch to “single agent” and back. Raise the
 number of parallel sub-agents to 12: one wave, 11 critical steps. Set it
 to 6 and then 7: the waves change, but each still contains a 9- or
-8-step subtask, and the critical steps stay at 20. At the Mechanism
-level, change the number of subtasks. <em>Simplified:</em> subtask
-lengths are illustrative and independent of the number of sub-agents,
-the orchestrator spends one step per wave and one to merge, and tool
-latency per step is equal everywhere.</p>
+8-step subtask, and the critical steps stay at 20 for the listed
+assignment order. At the Mechanism level, change the number of subtasks.
+<em>Simplified:</em> subtask lengths are illustrative and independent of
+the number of sub-agents, the orchestrator spends one step per wave and
+one to merge, and tool latency per step is equal everywhere.</p>
 </div>
 <h3 id="results-and-limits">Results and limits</h3>
 <p>On wide search, <span class="claim" src="2602.02276v2#S1.p7">Agent
@@ -2661,8 +2704,9 @@ code runs in sandboxes whose kernel boundary, network access, and
 credentials must be chosen deliberately. And an update adapted to
 episodes: train only on the model’s own tokens, compare episodes of the
 same task, compare turns taken from the same state when states repeat,
-watch the spread of rewards within each task as an early warning, and
-count time along the critical path when work can run in parallel.</p>
+watch the spread of rewards within each task as a possible early
+warning, and count time along the critical path when work can run in
+parallel.</p>
 </div>
 <table>
 <colgroup>
@@ -2749,10 +2793,10 @@ defaults the papers support for agentic RL on software tasks are these:
 them, (ii) validate every task by fail-to-pass and pass-to-pass tests
 and drop those the current policy never or always solves, (iii) run
 rollouts in sandboxes without credentials or open egress and with
-per-action and per-episode time limits, (iv) mask tool outputs from the
-loss, and (v) start from trajectory-level GRPO with a mean-only
-advantage, add step-level groups where states recur, and log the
-per-task reward
+per-action and per-episode time limits set with headroom for the slowest
+hardware tier, (iv) mask tool outputs from the loss, and (v) start from
+trajectory-level GRPO with a mean-only advantage, add step-level groups
+where states recur, and log the per-task reward
 spread.</span><label for="mn-228" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-228" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span>
 The isolation tier itself is not settled by any retrieved
 measurement.</p>
@@ -2835,12 +2879,13 @@ Answers
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">TB</mtext><mi>/</mi><mn>2</mn><mo>,</mo><mn>438</mn><mo>≈</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">6\ \text{TB} / 2{,}438 \approx 2.5</annotation></semantics></math>
 GB per task. SWE-smith:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>295</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB</mtext><mi>/</mi><mn>50</mn><mo>,</mo><mn>137</mn><mo>≈</mo><mn>5.9</mn></mrow><annotation encoding="application/x-tex">295\ \text{GB} / 50{,}137 \approx 5.9</annotation></semantics></math>
-MB per task, about 420 times less. SWE-Gym builds one image per task.
-SWE-smith builds one image per repository commit and manufactures all
-its tasks inside it. The price is realism: SWE-smith’s bugs are
-synthetic (LM rewrites, AST changes, reverted PRs, combinations) at the
-latest commit, its issues are written by a language model, and all its
-fail-to-pass tests are visible in the repository.</li>
+MB per task, about 420 times less, more than two orders of magnitude.
+SWE-Gym builds one image per task. SWE-smith builds one image per
+repository commit and manufactures all its tasks inside it. The price is
+realism: SWE-smith’s bugs are synthetic (LM rewrites, AST changes,
+reverted PRs, combinations) at the latest commit, its issues are written
+by a language model, and all its fail-to-pass tests are visible in the
+repository.</li>
 <li>Two successes and two failures:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mi mathvariant="normal">E</mi></msup><mo>=</mo><mi>+</mi><mn>0.5</mn><mo>,</mo><mi>−</mi><mn>0.5</mn><mo>,</mo><mi>+</mi><mn>0.5</mn><mo>,</mo><mi>−</mi><mn>0.5</mn></mrow><annotation encoding="application/x-tex">A^{\mathrm E} = +0.5, -0.5, +0.5, -0.5</annotation></semantics></math>.
 P2 occurs in
@@ -2868,11 +2913,13 @@ the agent recovered after going to page 2, in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mn>4</mn></msub><annotation encoding="application/x-tex">\tau_4</annotation></semantics></math>
 it did not. The comparison at P2, where the two episodes diverge, is the
 one that identifies the decisive move.</li>
-<li>A gradient on retrieved tokens raises the probability that the model
-writes such passages itself, which teaches it to imitate search results
-instead of retrieving them, and spends gradient on tokens no decision
-produced. With Qwen2.5-7B and PPO, the average exact match was 0.431
-with the mask and 0.343 without, about 20% lower.</li>
+<li>The environment’s tokens do not come from the policy, so they have
+no place in its score function. A gradient on retrieved tokens raises
+their probability in episodes with a positive advantage and lowers it in
+episodes with a negative one, so the model is trained to imitate or
+avoid text it did not choose, and gradient is spent on tokens no
+decision produced. With Qwen2.5-7B and PPO, the average exact match was
+0.431 with the mask and 0.343 without, about 20% lower.</li>
 <li>Critical steps:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">(1 + 6) + (1 + 5) + (1 + 0) = 14</annotation></semantics></math>.
 Total steps:
@@ -2880,9 +2927,10 @@ Total steps:
 One agent:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">4 + 6 + 3 + 5 + 2 = 20</annotation></semantics></math>
 steps, all critical. The orchestrator does 3 more steps of work and
-finishes in 6 fewer. Shorten the 6-step subtask of stage 1 first: it
-sets that stage’s duration. Shortening the 4- or 3-step subtask changes
-nothing.</li>
+finishes in 6 fewer. In each stage only the longest subtask counts.
+Shortening the 6-step subtask of stage 1 by 2 steps saves 2 critical
+steps, and shortening the 5-step subtask of stage 2 by 3 steps saves 3.
+Shortening the 4- or 3-step subtask changes nothing.</li>
 <li>Container: namespaces and control groups on the shared host kernel.
 An escape needs a kernel or container-runtime vulnerability (Leaky
 Vessels and the 2025 runc flaws were such). gVisor: a user-space kernel
@@ -2939,8 +2987,9 @@ it.</li>
 </section>
 
 
-<nav class="lecnav"><span class="prev"><a class="lec" href="../f6-2-preference-optimization/index.html">← Lecture 6.2: Preference optimization</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed RL systems →</a></span></nav>
+<nav class="lecnav"><span class="prev"><a class="lec" href="../f6-3-rlvr/index.html">← Lecture 6.3: RL with verifiable rewards</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed RL systems →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>DeepSeek-AI 2025 (DeepSeek-V3.2).</b> DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others. <a href="https://arxiv.org/abs/2512.02556" rel="noopener">arXiv:2512.02556</a></li><li><b>Feng et al. 2025 (GiGPO).</b> Group-in-Group Policy Optimization for LLM Agent Training. Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An. <a href="https://arxiv.org/abs/2505.10978" rel="noopener">arXiv:2505.10978</a></li><li><b>Feng et al. 2025 (ReTool).</b> ReTool: Reinforcement Learning for Strategic Tool Use in LLMs. Jiazhan Feng, Shijue Huang, Xingwei Qu, and 6 others. <a href="https://arxiv.org/abs/2504.11536" rel="noopener">arXiv:2504.11536</a></li><li><b>Jain et al. 2025 (R2E-Gym).</b> R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents. Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others. <a href="https://arxiv.org/abs/2504.07164" rel="noopener">arXiv:2504.07164</a></li><li><b>Jin et al. 2025 (Search-R1).</b> Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning. Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others. <a href="https://arxiv.org/abs/2503.09516" rel="noopener">arXiv:2503.09516</a></li><li><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li><b>Kimi Team 2026 (Kimi K2.5).</b> Kimi K2.5: Visual Agentic Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 334 others. <a href="https://arxiv.org/abs/2602.02276" rel="noopener">arXiv:2602.02276</a></li><li><b>Pan et al. 2024 (SWE-Gym).</b> Training Software Engineering Agents and Verifiers with SWE-Gym. Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others. <a href="https://arxiv.org/abs/2412.21139" rel="noopener">arXiv:2412.21139</a></li><li><b>Wang et al. 2025 (RAGEN).</b> RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning. Zihan Wang, Kangrui Wang, Qineng Wang, and 15 others. <a href="https://arxiv.org/abs/2504.20073" rel="noopener">arXiv:2504.20073</a></li><li><b>Wei et al. 2025 (SWE-RL).</b> SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution. Yuxiang Wei, Olivier Duchenne, Jade Copet, and 6 others. <a href="https://arxiv.org/abs/2502.18449" rel="noopener">arXiv:2502.18449</a></li><li><b>Yang et al. 2025 (SWE-smith).</b> SWE-smith: Scaling Data for Software Engineering Agents. John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others. <a href="https://arxiv.org/abs/2504.21798" rel="noopener">arXiv:2504.21798</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Blaxel, remote code execution sandboxes.</b> Remote code execution sandboxes: architecture and security. <a href="https://blaxel.ai/blog/remote-code-execution-sandboxes" rel="noopener">blaxel.ai</a></li><li><b>bytedance/sandboxfusion.</b> <a href="https://github.com/bytedance/sandboxfusion" rel="noopener">github.com</a></li><li><b>Prime Intellect, prime-rl repository.</b> PrimeIntellect-ai/prime-rl. <a href="https://github.com/PrimeIntellect-ai/prime-rl" rel="noopener">github.com</a></li><li><b>Prime Intellect, RL glossary: asynchronous RL.</b> Asynchronous RL. <a href="https://primeintellect.ai/rl-glossary/async-rl" rel="noopener">primeintellect.ai</a></li><li><b>R2E-Gym/R2E-Gym.</b> <a href="https://github.com/R2E-Gym/R2E-Gym" rel="noopener">github.com</a></li><li><b>VDF AI 2026, sandboxing AI agents.</b> Sandboxing AI Agents: Containers vs gVisor vs MicroVMs. <a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" rel="noopener">vdf.ai</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="gamma_dec" data-m="decay (forget) gate in (0,1) of a gated recurrence; bold gamma_t is KDA&#x27;s per-channel vector (the papers&#x27; alpha_t, renamed) (3.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\gamma_t</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="j_turn" data-m="turn index within trajectory i and its number of turns (GiGPO&#x27;s and Kimi K2.5&#x27;s t, T) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><msub><mi>J</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">j = 1..J_i</annotation></semantics></math></div><div data-k="gamma_d" data-m="discount factor of a multi-turn return (the papers&#x27; gamma; 3.2 owns gamma_t) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi mathvariant="normal">d</mi></msub><annotation encoding="application/x-tex">\gamma_{\mathrm d}</annotation></semantics></math></div><div data-k="m_mask" data-m="loss mask of token t of trajectory i: 1 if the policy wrote it, 0 if the environment did (Search-R1&#x27;s I(y_t)) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">m_{i,t}</annotation></semantics></math></div><div data-k="gamma_dr" data-m="draft length: tokens proposed per verification (Leviathan gamma, Chen K); not 3.2 gamma_t (7.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></div><div data-k="k_att" data-m="attempts in pass@k and pass^k (kept as in the metric names; not 1.1&#x27;s matrix dimension k) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div></nav>
 <script>(()=>{var he=Object.defineProperty;var te=(t,e)=>{for(var n in e)he(t,n,{get:e[n],enumerable:!0})};var Q={};te(Q,{mount:()=>we});var J=t=>t.reduce((e,n)=>e+n,0)/t.length,ge=t=>{let e=J(t);return Math.sqrt(J(t.map(n=>(n-e)**2)))},W={direct:{label:"item 1, buy",steps:[["P1","open item 1"],["I1","buy"]],success:!0},detour:{label:"item 2, back, item 1, buy",steps:[["P1","open item 2"],["I2","back"],["P1","open item 1"],["I1","buy"]],success:!0},wrong:{label:"item 2, buy",steps:[["P1","open item 2"],["I2","buy"]],success:!1},page2:{label:"next page, item 3, buy",steps:[["P1","next page"],["P2","open item 3"],["I3","buy"]],success:!1},return:{label:"next page, back, item 1, buy",steps:[["P1","next page"],["P2","back"],["P1","open item 1"],["I1","buy"]],success:!0},loop:{label:"next page, back, next page, back (step limit)",steps:[["P1","next page"],["P2","back"],["P1","next page"],["P2","back"]],success:!1}},H=["detour","page2","direct","wrong","return","loop"],K=["detour","page2","direct","wrong"],oe=t=>W[t].success?1:0;function xe(t,e){let n=W[t],r=n.steps.length,o=oe(t);return n.steps.map((s,f)=>o*e**(r-1-f))}function ne(t,e){let n=J(t),r=e==="std"?ge(t):1;return t.map(o=>r===0?0:(o-n)/r)}function se(t,{gamma:e=.95,omega:n=1,norm:r="one"}={}){let o=ne(t.map(oe),r),s=new Map,f=t.map((c,l)=>{let u=xe(c,e);return W[c].steps.map(([h,i],g)=>{let v={i:l,t:g,state:h,action:i,ret:u[g]};return s.has(h)||s.set(h,[]),s.get(h).push(v),v})});for(let c of s.values()){let l=ne(c.map(u=>u.ret),r);c.forEach((u,h)=>{u.AS=c.length>1?l[h]:0,u.groupSize=c.length})}for(let c of f)for(let l of c)l.A=o[l.i]+n*l.AS;return{AE:o,steps:f,anchors:s}}function re(t){let e=t.steps.flat();return e.filter(n=>n.groupSize>1).length/e.length}function ae(t,e){return t.reduce((n,r,o)=>n+r+(e[o]&&e[o].length?Math.max(...e[o]):0),0)}function le(t,e){return t.reduce((n,r,o)=>n+r+(e[o]?e[o].reduce((s,f)=>s+f,0):0),0)}function ie(t){let e=[5,8,3,6,9,4,7,5,6,3,8,4,9,5,7,6];return Array.from({length:t},(n,r)=>e[r%e.length])}function ce(t,e,{plan:n=1,merge:r=1,inline:o=!1}={}){if(o)return{mainSteps:[t.reduce((l,u)=>l+u,0)],sub:[[]],waves:0};let s=[];for(let l=0;l<t.length;l+=e)s.push(t.slice(l,l+e));let f=s.map(()=>n),c=s.map(l=>l);return f.push(r),c.push([]),{mainSteps:f,sub:c,waves:s.length}}function w(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function _(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(t,120)})}function m(t,e={},...n){let r=document.createElement(t);for(let[o,s]of Object.entries(e))o==="class"?r.className=s:o.startsWith("on")?r.addEventListener(o.slice(2),s):s!==!1&&s!=null&&r.setAttribute(o,s===!0?"":s);for(let o of n.flat())o!=null&&r.append(o.nodeType?o:document.createTextNode(o));return r}function C(t,e,{min:n,max:r,step:o,value:s,fmt:f=l=>l},c){let l=m("output",{for:t},f(s)),u=m("input",{type:"range",id:t,min:n,max:r,step:o,value:s});return u.addEventListener("input",()=>{l.textContent=f(+u.value),c(+u.value)}),{el:m("label",{class:"ctl",for:t},m("span",{class:"ctl-name"},e),u,l),input:u,value:()=>+u.value}}function de(t,e,n,r,o){let s=m("select",{id:t},n.map(([f,c])=>m("option",{value:f,selected:f===r},c)));return s.addEventListener("change",()=>o(s.value)),{el:m("label",{class:"ctl",for:t},m("span",{class:"ctl-name"},e),s),input:s}}function N(t,e,n,r){let o=m("div",{class:"seg",role:"radiogroup"});for(let[s,f]of e){let c=`${t}-${s}`,l=m("input",{type:"radio",name:t,id:c,value:s,checked:s===n});l.addEventListener("change",()=>l.checked&&r(s)),o.append(l,m("label",{for:c},f))}return o}function U(t,e=1){let n=window.devicePixelRatio||1,r=t.clientWidth||300,o=Math.round(r*e);t.style.height=o+"px",t.width=Math.round(r*n),t.height=Math.round(o*n);let s=t.getContext("2d");return s.setTransform(n,0,0,n,0,0),s.clearRect(0,0,r,o),{ctx:s,W:r,H:o}}var z=t=>Math.abs(t)<5e-4?"0.00":(t>0?"+":"\u2212")+Math.abs(t).toFixed(2),be={episode:"episode only (GRPO)",step:"step (anchor groups)",both:"combined (GiGPO)"};function we(t){let e={group:[...K],show:"both",norm:"one",gamma:.95,omega:1,sel:"P1"},n=m("canvas",{class:"hist",role:"img",tabindex:"0"}),r=m("div",{class:"fig-readout"}),o=N("cr-s",Object.entries(be),e.show,i=>{e.show=i,h()}),s=de("cr-n","normalisation",[["one","mean only (F = 1)"],["std","mean and std"]],e.norm,i=>{e.norm=i,h()}),f=C("cr-g","discount \u03B3_d",{min:.8,max:1,step:.01,value:e.gamma,fmt:i=>i.toFixed(2)},i=>{e.gamma=i,h()}),c=C("cr-w","weight \u03C9",{min:0,max:1.4,step:.1,value:e.omega,fmt:i=>i.toFixed(1)},i=>{e.omega=i,h()});s.el.dataset.minLevel="2",f.el.dataset.minLevel="2",c.el.dataset.minLevel="3";let l=m("button",{type:"button",class:"btn"},"reset group");l.addEventListener("click",()=>{e.group=[...K],e.sel="P1",h()}),t.append(m("div",{class:"fig-panel"},n,r),m("div",{class:"controls"},o,s.el,f.el,c.el,l));let u=null;n.addEventListener("click",i=>{if(!u)return;let g=n.getBoundingClientRect(),v=i.clientX-g.left,R=i.clientY-g.top,b=Math.floor((R-u.y0)/u.rh);if(!(b<0||b>=e.group.length)){if(v<u.x0){let S=H.indexOf(e.group[b]);e.group[b]=H[(S+1)%H.length]}else{let S=Math.floor((v-u.x0)/u.cw),d=W[e.group[b]].steps;S>=0&&S<d.length&&(e.sel=d[S][0])}h()}}),n.addEventListener("keydown",i=>{let g=["P1","P2","I1","I2","I3"],v=g.indexOf(e.sel);(i.key==="ArrowRight"||i.key==="ArrowDown")&&(e.sel=g[(v+1)%g.length],h(),i.preventDefault()),(i.key==="ArrowLeft"||i.key==="ArrowUp")&&(e.sel=g[(v+g.length-1)%g.length],h(),i.preventDefault())});function h(){let i=+(document.documentElement.dataset.level||2),g=i>=2?e.norm:"one",v=i>=2?e.gamma:.95,R=i>=3?e.omega:1,b=se(e.group,{gamma:v,omega:R,norm:g}),S=p=>e.show==="episode"?b.AE[p.i]:e.show==="step"?p.AS:p.A,d=b.steps.flat(),X=Math.max(.5,...d.map(p=>Math.abs(S(p)))),Y=e.group.length,{ctx:a,W:T,H:q}=U(n,.5);a.font=`11px ${w("--sans")}`;let L=150,$=18,A=(q-$-6)/Y,k=(T-L-8)/4;u={x0:L,y0:$,rh:A,cw:k},a.fillStyle=w("--muted"),a.textAlign="center",a.textBaseline="top";for(let p=0;p<4;p++)a.fillText(`turn ${p+1}`,L+(p+.5)*k,2);let V=w("--write"),I=w("--erase");e.group.forEach((p,M)=>{let y=$+M*A,F=W[p];a.fillStyle=w("--ink-2"),a.textAlign="left",a.textBaseline="top",a.fillText(`\u03C4${M+1}: ${F.success?"success, \u211B = 1":"failure, \u211B = 0"}`,4,y+6),a.fillStyle=w("--muted"),a.fillText(`A^E = ${z(b.AE[M])}`,4,y+20),a.fillText("click to change path",4,y+34),b.steps[M].forEach((B,me)=>{let D=L+me*k+3,j=k-6,ee=A-8,G=S(B),fe=Math.min(1,Math.abs(G)/X);a.globalAlpha=.12+.6*fe,a.fillStyle=Math.abs(G)<5e-4?w("--rule"):G>0?V:I,a.fillRect(D,y+2,j,ee),a.globalAlpha=1,B.state===e.sel&&(a.strokeStyle=w("--read"),a.lineWidth=2.5,a.strokeRect(D+1,y+3,j-2,ee-2),a.lineWidth=1),a.fillStyle=w("--ink"),a.textAlign="center",a.textBaseline="top",a.fillText(`${B.state}  (group of ${B.groupSize})`,D+j/2,y+6),a.fillStyle=w("--ink-2"),a.fillText(B.action,D+j/2,y+20),a.fillStyle=w("--ink"),a.fillText(`${z(G)}`,D+j/2,y+34)})});let P=b.anchors.get(e.sel)||[],x=P.map(p=>`\u03C4${p.i+1} turn ${p.t+1} "${p.action}": return ${p.ret.toFixed(3)}, A^S ${z(p.AS)}`).join("; "),E=(100*re(b)).toFixed(0),O=e.group.some(p=>p==="detour"||p==="return");r.replaceChildren(m("p",{},`Episode advantages (${g==="std"?"mean and std":"mean only"}): ${b.AE.map(z).join(", ")}. Without step groups, every action of a trajectory receives its episode advantage${O?", including the wrong move of a successful trajectory that recovered":""}.`),m("p",{"data-min-level":"2"},P.length?`State ${e.sel} occurs ${P.length} time${P.length>1?"s":""} in the group${P.length>1?"":" (no comparison possible: A^S = 0)"}. ${x}.`:`State ${e.sel} does not occur in this group.`),m("p",{"data-min-level":"2"},`${E}% of the steps fall in an anchor group with at least two members. \u03B3_d = ${v.toFixed(2)}, \u03C9 = ${R.toFixed(1)}.`)),n.setAttribute("aria-label",r.textContent)}h(),_(h);for(let i of document.querySelectorAll(".depth button"))i.addEventListener("click",()=>setTimeout(h,0))}var Z={};te(Z,{mount:()=>ve});function ve(t){let e={n:12,p:4,mode:"swarm"},n=m("canvas",{class:"hist",role:"img",tabindex:"0"}),r=m("div",{class:"fig-readout"}),o=N("sw-m",[["single","single agent"],["swarm","orchestrator and sub-agents"]],e.mode,l=>{e.mode=l,c()}),s=C("sw-n","subtasks",{min:2,max:16,step:1,value:e.n},l=>{e.n=l,c()}),f=C("sw-p","parallel sub-agents",{min:1,max:16,step:1,value:e.p},l=>{e.p=l,c()});s.el.dataset.minLevel="2",t.append(m("div",{class:"fig-panel"},n,r),m("div",{class:"controls"},o,s.el,f.el));function c(){let u=+(document.documentElement.dataset.level||2)>=2?e.n:12,h=ie(u),i=e.mode==="single",g=ce(h,e.p,{inline:i}),v=ae(g.mainSteps,g.sub),R=le(g.mainSteps,g.sub),b=h.reduce((x,E)=>x+E,0),S=i?1:1+Math.min(e.p,u),{ctx:d,W:X,H:Y}=U(n,.46);d.font=`11px ${w("--sans")}`;let a=92,T=8,q=Math.max(b,v),L=X-a-10,$=L/q,A=Math.min(22,(Y-T-30)/S);d.strokeStyle=w("--rule"),d.fillStyle=w("--muted"),d.textAlign="center",d.textBaseline="top";let k=T+S*A+6;d.beginPath(),d.moveTo(a,k),d.lineTo(a+L,k),d.stroke();let V=q>40?10:5;for(let x=0;x<=q;x+=V)d.fillText(String(x),a+x*$,k+3);d.fillText("steps on the critical path (time)",a+L/2,k+15),d.textAlign="right",d.textBaseline="middle",d.fillText(i?"agent":"orchestrator",a-6,T+A/2);for(let x=1;x<S;x++)d.fillText(`sub-agent ${x}`,a-6,T+(x+.5)*A);let I=(x,E,O,p,M)=>{let y=T+O*A+2,F=A-4;d.fillStyle=p,d.globalAlpha=.55,d.fillRect(a+x*$,y,Math.max(1,E*$-1),F),d.globalAlpha=1,M&&(d.strokeStyle=w("--read"),d.lineWidth=2,d.strokeRect(a+x*$+.5,y+.5,Math.max(1,E*$-2),F-1),d.lineWidth=1)};if(i){let x=0;h.forEach(E=>{I(x,E,0,w("--decay"),!0),x+=E})}else{let x=0;g.mainSteps.forEach((E,O)=>{I(x,E,0,w("--decay"),!0),x+=E;let p=g.sub[O];if(p.length){let M=Math.max(...p);p.forEach((y,F)=>I(x,y,F+1,w("--muted"),y===M)),x+=M}})}let P=v<b?`${(b/v).toFixed(1)} times fewer`:v>b?`${(v/b).toFixed(1)} times more`:"the same number";r.replaceChildren(m("p",{},i?`Single agent: ${u} subtasks done one after another, ${b} steps, all on the critical path.`:`Orchestrator with up to ${e.p} parallel sub-agent${e.p>1?"s":""}: ${g.waves} wave${g.waves>1?"s":""}, ${R} steps in total, ${v} critical steps, against ${b} for a single agent (${P}).`),m("p",{"data-min-level":"2"},`Subtask lengths in steps: ${h.join(", ")}. Each wave lasts as long as its longest sub-agent; the orchestrator adds one step per wave and one to merge.`)),n.setAttribute("aria-label",r.textContent)}c(),_(c);for(let l of document.querySelectorAll(".depth button"))l.addEventListener("click",()=>setTimeout(c,0))}var ye={credit:Q,swarm:Z},Se={1:"Intuition",2:"Mechanism",3:"Research"},pe="frontier-level";function ue(t,e=!0){document.documentElement.dataset.level=t;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(t)));for(let n of document.querySelectorAll("details.deep"))n.open=t===3;if(e)try{localStorage.setItem(pe,String(t))}catch{}}function Ee(){let t=2;try{let e=+localStorage.getItem(pe);Se[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ue(+e.dataset.level));ue(t,!1)}function $e(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=ye[t.dataset.widget];if(!e)continue;let n=document.createElement("div");n.className="widget",t.prepend(n);try{e.mount(n,{variant:t.dataset.variant})}catch(r){n.textContent="This figure could not be drawn.",console.error(r)}}}function Ae(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,n=o=>{t.textContent=o.dataset.def,t.hidden=!1;let s=o.getBoundingClientRect(),f=Math.min(320,window.innerWidth-32);t.style.width=f+"px",t.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-f-16))+"px",t.style.top=s.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},r=o=>{e||(t.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>r(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{e=null,r(o)}),o.addEventListener("click",s=>{s.stopPropagation(),e=e===o?null:o,e?n(o):r(o)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(e=null,t.hidden=!0)})}Ee();Ae();$e();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3083,8 +3132,6 @@ it.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-10 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="gamma_dec" data-m="decay (forget) gate in (0,1) of a gated recurrence; bold gamma_t is KDA&#x27;s per-channel vector (the papers&#x27; alpha_t, renamed) (3.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\gamma_t</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="j_turn" data-m="turn index within trajectory i and its number of turns (GiGPO&#x27;s and Kimi K2.5&#x27;s t, T) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mi>.</mi><mi>.</mi><msub><mi>J</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">j = 1..J_i</annotation></semantics></math></div><div data-k="gamma_d" data-m="discount factor of a multi-turn return (the papers&#x27; gamma; 3.2 owns gamma_t) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mi mathvariant="normal">d</mi></msub><annotation encoding="application/x-tex">\gamma_{\mathrm d}</annotation></semantics></math></div><div data-k="m_mask" data-m="loss mask of token t of trajectory i: 1 if the policy wrote it, 0 if the environment did (Search-R1&#x27;s I(y_t)) (6.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">m_{i,t}</annotation></semantics></math></div><div data-k="gamma_dr" data-m="draft length: tokens proposed per verification (Leviathan gamma, Chen K); not 3.2 gamma_t (7.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></div><div data-k="k_att" data-m="attempts in pass@k and pass^k (kept as in the metric names; not 1.1&#x27;s matrix dimension k) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -3092,9 +3139,25 @@ it.</li>
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3205,20 +3268,43 @@ it.</li>
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3520,5 +3606,6 @@ it.</li>
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.13 · 2026-12-14 · 214 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

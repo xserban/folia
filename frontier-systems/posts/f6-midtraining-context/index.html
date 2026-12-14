@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Mid-training and context extension</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f6-midtraining-context"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,29 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 6.1 additions to kit/css/module.css (as 5.2). Role colours: slate --decay = the 6N floor (weight matrix multiplies);
-   magenta --erase = failing scores and attention above the floor; teal --write = passing scores and the mix; ochre --read =
-   the running example and the chosen sequence length. */
-canvas.hist { width: 100%; display: block; }
-canvas.hist[tabindex] { cursor: pointer; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f6-midtraining-context"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -480,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -528,6 +515,26 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 6.1 additions to kit/css/module.css (as 5.2). Role colours: slate --decay = the 6N floor (weight matrix multiplies);
+   magenta --erase = failing scores and attention above the floor; teal --write = passing scores and the mix; ochre --read =
+   the running example and the chosen sequence length. */
+canvas.hist { width: 100%; display: block; }
+canvas.hist[tabindex] { cursor: pointer; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -553,7 +560,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Mid-training and long-context extension</h1>
 <p class="subtitle">recipes and effective context</p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Learning-rate schedules and the
 annealing law are taught in 2.3
 <a class="lec self" href="#failure-modes">§5</a> and 3.3
@@ -590,13 +597,17 @@ embeddings and their extension) and 1.1
 <p>A frontier language model spends most of its training compute on one
 long run over trillions of tokens of mostly web text, with sequences of
 a few thousand tokens. Two short stages usually follow before
-post-training begins. In the first, often called <em>mid-training</em>,
-the learning rate is brought down while the model trains on a smaller
-mixture rich in mathematics, code, question answering, and
-instruction-like data. In the second, the model trains on long documents
-so that it can accept inputs of tens or hundreds of thousands of tokens.
-Together these stages use a few percent of the pretraining tokens, and
-they decide much of what post-training starts from.</p>
+post-training begins. In the first, often called <em><span class="term"
+data-def="A short stage after the main pretraining run, in which the learning rate is brought down on a smaller, more selected mixture rich in mathematics, code and instructions (2.3; 6.1)."
+tabindex="0">mid-training</span></em>, the learning rate is brought down
+while the model trains on a smaller mixture rich in mathematics, code,
+question answering, and instruction-like data. In the second, the model
+trains on long documents so that it can accept inputs of tens or
+hundreds of thousands of tokens. Together these stages use from about
+one to about fourteen percent of the pretraining tokens in the cases
+below (the upper end is Qwen3, counting its 5T second stage of 36T in
+all; our arithmetic), and they decide much of what post-training starts
+from.</p>
 <p>This lecture asks three questions about them. How are the two stages
 composed: how are candidate datasets for the annealing mixture tested
 before they are used, how are long and short documents mixed, packed,
@@ -708,7 +719,8 @@ src="2407.21783v3#S3.SS4.SSS2.p1">we do not train on long sequences
 earlier because the compute in self-attention layers grows quadratically
 in the sequence
 length</span><label id="note-5" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’</a></span></span>.
-The Olmo 3 report gives the general pattern: <span class="claim"
+The growth is quadratic for one sequence; per token it is linear in the
+length. The Olmo 3 report gives the general pattern: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS0.Px1.p1">because training with long
 sequence lengths is computationally costly, most language models are
 pretrained with shorter sequences and extended only in a later stage of
@@ -717,15 +729,16 @@ development</span><label id="note-6" for="sn-12" class="margin-toggle sidenote-n
 Extension also changes the <span class="term"
 data-def="Rotary position embedding: positions are encoded by rotating pairs of query and key coordinates by position-dependent angles."
 tabindex="0">rotary position embedding</span>: positions beyond the
-pretraining length produce rotation angles the model has never seen, and
-every extension recipe adjusts the rotation (3.1
+pretraining length produce rotation angles, in the low-frequency
+dimensions, that the model has never seen, and most extension recipes
+adjust the rotation (3.1
 <a class="lec self" href="#effective-context">§4</a>).</p>
 <h3 id="sequences-documents-packing-and-masks">Sequences, documents,
 packing, and masks</h3>
 <p>Training runs on sequences of a fixed length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
 while documents have every length. <span class="term"
-data-def="Filling each fixed-length training sequence with several documents placed end to end (and splitting documents that do not fit), so that no compute is spent on padding."
+data-def="Filling each fixed-length training sequence with several documents so that little or no compute is spent on padding. Concatenate-and-split places documents end to end and cuts the one that does not fit; best-fit packing puts each document into the open sequence with the least room that still fits it and cuts only documents longer than the sequence, at the cost of some padding (2.4 §6)."
 tabindex="0">Document packing</span> places documents end to end and
 cuts the stream into sequences of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
@@ -774,8 +787,9 @@ tokens, <span class="claim" src="2512.13961v2#S3.T11">21.5B are in
 documents of 512K–1M tokens and 26.9B in documents above
 1M</span><label id="note-10" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T11" target="_blank" rel="noopener" title="paragraph S3.T11">Olmo Team 2025 (Olmo 3), Table 11</a></span></span>,
 under 8% of the pool (our arithmetic). Against pretraining corpora of 6
-to 36 trillion tokens, the supply of documents long enough to teach a
-128K window is a few hundred billion tokens at most.</p>
+to 36 trillion tokens, these pools are small: ProLong’s pool holds about
+155B tokens in documents of at least 64K tokens across its six sources,
+and Olmo 3’s PDF pool about 48B above 512K (our sums of the tables).</p>
 <h3 id="claimed-and-effective-context-length">Claimed and effective
 context length</h3>
 <p>The <em>claimed</em> context length
@@ -901,19 +915,21 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <section id="testing-data-for-the-annealing-stage" class="core">
 <h2>1. Testing data for the annealing stage</h2>
 <div class="l1">
-<p><strong>In short.</strong> In the annealing stage the learning rate
-falls to zero, and whatever data the model sees then has an outsized
-effect on the final model. That makes the stage a natural test bench. To
-judge a candidate dataset, teams take a checkpoint of the main run,
-anneal it briefly on a half-and-half mix of the candidate and ordinary
-web text, and compare with the same anneal on web text alone. These
-<em>microanneals</em> cost a tenth of the real stage or less, and many
-can run in parallel. Promising datasets then enter full-length trial
-mixtures, whose models are also instruction-tuned to check that the gain
-survives into post-training. Mixtures trade capabilities against each
-other, and small formatting choices can break a model. Averaging the
-weights of several annealing runs that differ only in data order usually
-helps, but not always.</p>
+<p><strong>In short.</strong> In the <span class="term"
+data-def="Lowering the learning rate towards zero near the end of training (the cooldown), often together with a change of data mix; the loss then drops faster than before (2.3)."
+tabindex="0">annealing</span> stage the learning rate falls to zero, and
+whatever data the model sees then has an outsized effect on the final
+model. That makes the stage a natural test bench. To judge a candidate
+dataset, teams take a checkpoint of the main run, anneal it briefly on a
+half-and-half mix of the candidate and ordinary web text, and compare
+with the same anneal on web text alone. These <em>microanneals</em> cost
+a tenth of the real stage or less, and many can run in parallel.
+Promising datasets then enter full-length trial mixtures, whose models
+are also instruction-tuned to check that the gain survives into
+post-training. Mixtures trade capabilities against each other, and small
+formatting choices can break a model. Averaging the weights of several
+annealing runs that differ only in data order usually helps, but not
+always.</p>
 </div>
 <h3 id="the-annealing-phase-as-a-test-bench">The annealing phase as a
 test bench</h3>
@@ -1088,7 +1104,7 @@ model did not show similar gains from model
 merging</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 A soup of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
-runs costs
+runs of equal length costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 times the stage’s tokens; Llama 3 averages instead along one run,
 computing <span class="claim" src="2407.21783v3#S3.SS4.SSS3.p1">the
@@ -1237,10 +1253,10 @@ and while recall and RAG before SFT favour more long data, <span
 class="claim" src="2410.02660v4#S3.SS2.p2">the performance after SFT
 drastically deteriorates with more long
 data</span><sup class="sn-ref"><a href="#note-27" title="Gao et al. 2024, Section 3.2 Training only on long data hurts long-context performance">27a</a></sup>.
-Perplexity points the other way: <span class="claim"
-src="2410.02660v4#S2.SS1.SSS0.Px1.p1">while using more long data
-continues to improve PPL, it is clear that using 100% long data
-significantly hurts downstream long-context
+Perplexity points the other way in this mix with a high long share:
+<span class="claim" src="2410.02660v4#S2.SS1.SSS0.Px1.p1">while using
+more long data continues to improve PPL, it is clear that using 100%
+long data significantly hurts downstream long-context
 performance</span><sup class="sn-ref"><a href="#note-27" title="Gao et al. 2024, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">27b</a></sup>.
 The authors’ explanation is a hypothesis, <span class="claim"
 src="2410.02660v4#S3.SS2.p2">specializing the model only on long data
@@ -1395,8 +1411,12 @@ more dependencies of distance
 than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 documents of length
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-37" title="Gao et al. 2024, Section 4 Scaling the Size and Length of the Training Data, ‘Increasing the training leng…">37d</a></sup>,
-so training at length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-37" title="Gao et al. 2024, Section 4 Scaling the Size and Length of the Training Data, ‘Increasing the training leng…">37d</a></sup>
+(a dependency of distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+spans
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+tokens), so training at length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">nd</annotation></semantics></math>
 also supplies more examples of dependencies at the shorter evaluation
 distance
@@ -1515,15 +1535,16 @@ masking</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 4
 <p><strong>In short.</strong> Extension stages are short: tens to
 hundreds of billions of tokens against pretraining’s trillions. A token
 in a long document costs more than a pretraining token, because
-attention compares it with more earlier tokens, but for models of a few
-billion parameters at 64K tokens the extra cost is tens of percent, not
-a multiple, and the short documents in the mix and the document mask
-lower it further. For Olmo 3 7B the whole extension stage costs under 1%
-of pretraining’s compute by this count. The measured slowdown is larger
-than the count predicts: throughput per device halved. Long sequences
-must be split across devices, which adds communication, and devices
-given short sequences wait for those given long ones; the reports do not
-separate these causes.</p>
+attention compares it with more earlier tokens, but the extra cost is
+tens of percent for the mix of an Olmo 3-sized model (up to a doubling
+for a long token of a model without sliding windows), and the short
+documents in the mix and the document mask lower it further. For Olmo 3
+7B the whole extension stage costs under 1% of pretraining’s compute by
+this count. The measured slowdown is larger than the count predicts:
+throughput per device halved. Long sequences must be split across
+devices, which adds communication, and devices given short sequences
+wait for those given long ones; the reports do not separate these
+causes.</p>
 </div>
 <h3 id="token-budgets">Token budgets</h3>
 <p>Extension budgets span almost two orders of magnitude. Olmo 3’s
@@ -1612,8 +1633,10 @@ which tends to
 for long documents (our derivation, in the continuous approximation).
 With a document mask,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{\mathrm{doc}}</annotation></semantics></math>
-is the length of the token’s own document; without one, it is the
-sequence length
+is the length of the token’s own document or of its part inside the
+sequence,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(\ell_{\mathrm{doc}}, s)</annotation></semantics></math>;
+without one, it is the sequence length
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.</p>
 <p>Attention equals the matrix multiplies when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>L</mi><mi>h</mi><mspace width="0.167em"></mspace><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6Lh\,\ell_{\mathrm{doc}} = 6N</annotation></semantics></math>,
@@ -1627,7 +1650,8 @@ and
 that length is about 61,000 tokens. For Llama 3 405B, 126 layers of
 width 16,384, it is about 196,000 (our arithmetic). Below these lengths
 the matrix multiplies dominate; extension to 64K roughly doubles the
-cost of a token of an 8B model, and to 512K multiplies it by 8.5
+cost of a token of an 8B model, and to 512K multiplies it by 8.5, both
+relative to a token at 8K
 (<a class="figref" href="#fig-cost">Figure 1</a>).</p>
 <h3 id="worked-numbers-olmo-3-7b">Worked numbers: Olmo 3 7B</h3>
 <p>Olmo 3 7B has 32 layers of width 4,096, and <span class="claim"
@@ -1640,8 +1664,9 @@ attention adds 12.5% to the
 of a pretraining token, 11% of the token’s total FLOPs. A token of a
 65,536-token document costs 1.26 times as much: the 8 full-attention
 layers see 32,768 keys on average, the 24 windowed layers about 4,000.
-With every layer full, it would cost 1.93 times as much; the windows
-remove more than two thirds of the extra cost (our arithmetic, with
+With every layer full, it would cost 1.93 times as much (relative to an
+all-full pretraining token); the windows remove more than two thirds of
+the extra cost (our arithmetic, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>7</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">N = 7 \times 10^9</annotation></semantics></math>).</p>
 <p>The mix lowers it further. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mn>0.34</mn></mrow><annotation encoding="application/x-tex">\rho_{\mathrm{long}} = 0.34</annotation></semantics></math>
@@ -1656,12 +1681,18 @@ at no more than 8,192 tokens,</p>
 of pretraining’s FLOPs (our arithmetic). Without the document mask the
 short documents would attend across the whole 65,536-token sequence, and
 the mix would cost 1.26 times a pretraining token; the mask saves about
-14% of the stage’s compute here. Two simplifications make 1.09× an upper
-bound. Treating short documents as 8,192 tokens long overstates their
-cost slightly, since most are shorter. Treating every long token as part
-of a 65,536-token document overstates the long part: by Olmo 3’s Table
-11, about 25.7 of the 34 points are in documents of 32K–64K tokens and
-the rest in documents of 8K–32K (our arithmetic).</p>
+14% of the stage’s counted FLOPs here, a saving realised only with
+variable-length attention kernels and balanced batches (ProLong’s
+throughput ablation, below, gives +0.4% for variable-length attention
+without reordering). Two simplifications make 1.09× an upper bound, if
+pretraining tokens attend over the full 8,192-token sequence; if
+pretraining was itself masked into shorter documents, the denominator is
+smaller and the ratio larger (about 1.13 for 1,024-token documents, our
+arithmetic). Treating short documents as 8,192 tokens long overstates
+their cost slightly, since most are shorter. Treating every long token
+as part of a 65,536-token document overstates the long part: by Olmo 3’s
+Table 11, about 25.7 of the 34 points are in documents of 32K–64K tokens
+and the rest in documents of 8K–32K (our arithmetic).</p>
 <div id="fig-cost" class="figure" data-widget="cost">
 <p><strong>Figure 1.</strong> Training FLOPs per token against the
 length of the token’s document, relative to a pretraining token,
@@ -1672,16 +1703,17 @@ pretraining token, and the 34% long, 66% short mix with document masks
 its FLOPs. Switch the mask off and the mix costs 1.26×; at the Research
 depth, treat every layer as full attention and the long token costs
 1.93×. ProLong’s first stage (Llama 3 8B, 63% long at 64K) costs 1.52×
-per token; Llama 3 405B’s 800B tokens at 128K, an upper bound, are 5.1%
-of its tokens and at most 8.2% of its FLOPs. The shaded area is
-attention above the
+per token; Llama 3 405B’s 800B tokens at 128K, an upper bound on the
+long mix, are 5.1% of its tokens and about 8.2% of its FLOPs, or about
+8.6% if its pretraining tokens cost less than the full-sequence count
+because of document masks. The shaded area is attention above the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 floor. Simplified:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 with nominal parameter counts, attention counted over visible keys only,
 long documents filling the sequence and short ones at the pretraining
-length (both upper bounds); communication, kernel efficiency, and memory
-traffic are not counted.</p>
+length (both upper bounds); communication, recomputation, kernel
+efficiency, and memory traffic are not counted.</p>
 </div>
 <h3 id="other-recipes">Other recipes</h3>
 <p>The same count gives, for ProLong’s first stage on Llama 3 8B (63% of
@@ -1691,13 +1723,20 @@ a long token and 1.52 times for the mix; the stage’s 20B tokens are
 15T</span><label id="note-45" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Grattafiori et al. 2024, Section 1 Introduction</a></span></span>
 pretraining tokens and 0.20% of its FLOPs. For Llama 3 405B the
 extension mix is not published; placing every one of its 800B tokens at
-131,072 gives an upper bound of 1.60 times per token and 8.2% of
-pretraining’s FLOPs. Olmo 3 32B, with 100B tokens at 65,536 and the same
-mix, costs 1.05 times per token and 1.9% of pretraining FLOPs (all our
-arithmetic, in <a class="figref" href="#fig-cost">Figure 1</a>). The
-extension of a large model costs a few percent of pretraining at most;
-the mid-training stage before it, at 100B tokens of short sequences, is
-in the same range (2.3 <a class="lec self" href="#evidence">§6</a>).</p>
+131,072 gives an upper bound on the long mix of 1.60 times per token and
+8.2% of pretraining’s FLOPs; since Llama 3 masked attention between
+documents in pretraining too
+(<a class="lec self" href="#the-long-context-data-recipe">§2</a>), a
+pretraining token may cost less than the full-sequence count, which
+would raise the share, to about 8.6% at the extreme of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
+per token (our arithmetic). Olmo 3 32B (64 layers, width 5,120, per its
+Table 33), with 100B tokens at 65,536 and the same mix, costs 1.05 times
+per token and 1.9% of pretraining FLOPs (all our arithmetic, in
+<a class="figref" href="#fig-cost">Figure 1</a>). The extension of a
+large model costs a few percent of pretraining at most; the mid-training
+stage before it, at 100B tokens of short sequences, is in the same range
+(2.3 <a class="lec self" href="#evidence">§6</a>).</p>
 <details class="deep" id="measured-throughput"><summary>Measured throughput <span class="lvl-tag">Research level</span></summary>
 <p>FLOP counts understate the cost of long sequences. Olmo 3 reports
 throughput per device at the end of each stage: for the 7B model, <span
@@ -1708,19 +1747,29 @@ in pretraining, mid-training, and extension, and <span class="claim"
 src="2512.13961v2#Ax2.T34">2.0K, 2.0K and
 1.3K</span><sup class="sn-ref"><a href="#note-46" title="Olmo Team 2025 (Olmo 3), Table 34">46a</a></sup>
 for the 32B model. From mid-training (on 128 devices) to extension (on
-256), the 7B model’s throughput fell by a factor of 2.1 where the FLOP
-count predicts 1.09, and the 32B model’s by 1.5 where it predicts 1.05.
-In FLOP rates, the 7B model computed about 400 TFLOP/s per device in
-mid-training and about 210 in extension (our arithmetic from the table
-and the cost model). The report warns that <span class="claim"
+256), which keeps 16,384 tokens per device per step in both stages but
+changes the sharding (from 8-way sharded with 16 replicas to 32 replicas
+with 8-way <span class="term"
+data-def="Splitting one sequence along its tokens across ranks for the whole layer, including attention, which then needs keys and values from other ranks (4.2)."
+tabindex="0">context parallelism</span>, per Table 34), the 7B model’s
+throughput fell by a factor of 2.1 where the FLOP count predicts 1.09,
+and the 32B model’s by 1.5 where it predicts 1.05. In FLOP rates, the 7B
+model computed about 400 TFLOP/s per device in mid-training and about
+210 in extension (our arithmetic from the table and the cost model). The
+nodes are H100s (Olmo 3’s Table 34), whose dense BF16 peak we take as
+989 TFLOP/s from memory, not checked against a datasheet, so these rates
+are about 41% and 21% of peak. The report warns that <span class="claim"
 src="2512.13961v2#Ax2.T34">throughput numbers reflect the end of each
 phase</span><sup class="sn-ref"><a href="#note-46" title="Olmo Team 2025 (Olmo 3), Table 34">46a</a></sup>,
 and the extension ran with <span class="claim"
 src="2512.13961v2#S3.SS6.SSS4.Px4.p1">8-way context parallelism (CP) so
 that each device processes 8K tokens from each training
 instance</span><sup class="sn-ref"><a href="#note-46" title="Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’">46b</a></sup>.
-Context parallelism adds communication inside every attention layer
-(4.2).</p>
+Context parallelism adds communication inside every attention layer, an
+all-gather of keys and values in Olmo 3 and Llama 3 and the all-to-all
+exchange of DeepSpeed-Ulysses in ProLong (4.2). It is also needed for
+memory, since it divides a very long sequence across
+devices<label id="note-47" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.</p>
 <p>ProLong shows the same gap at larger scale. Its two stages each
 trained 20B tokens, taking <span class="claim"
 src="2410.02660v4#S5.T9">Stage 1: 20B tokens (2.2K H100 hours), Stage 2:
@@ -1730,46 +1779,57 @@ The second stage puts 23% of its tokens in 512K-token documents (from
 the recipe’s shares of code repositories, books, and textbooks at 512K),
 and by the count above a token of the second stage costs 2.0 times a
 token of the first, while the measured cost per token is 5.5 times
-higher. In FLOP rates, the first stage ran at about 210 TFLOP/s per H100
-and the second at about 76 (our arithmetic). The second stage needs
-<span class="claim" src="2410.02660v4#S6.SS1.p1">sequence
-parallelism</span><label id="note-47" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S6.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, Section 6.1 Final recipe">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.3 Implementation details, ‘Technical stack’">Appendix 1.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.2 Data processing, ‘Final data mixture’">Appendix 1.2 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.3 Implementation details, ‘Attention and batching’">Appendix 1.3 (paragraph heading 2), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.02660v4#A1.T15" target="_blank" rel="noopener" title="Gao et al. 2024, Table 15">Table 15 (Appendix 1)</a></span></span>,
+higher. If every step waited for a device holding a 512K sequence, a
+token would cost up to 2.8 times the stage mean by the count (our
+arithmetic, an upper bound and not a measurement). In FLOP rates, the
+first stage ran at about 210 TFLOP/s per H100 and the second at about
+76, about 21% and 8% of the same assumed peak (our arithmetic). The
+second stage needs <span class="claim"
+src="2410.02660v4#S6.SS1.p1">sequence
+parallelism</span><label id="note-48" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S6.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, Section 6.1 Final recipe">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.3 Implementation details, ‘Technical stack’">Appendix 1.3 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.2 Data processing, ‘Final data mixture’">Appendix 1.2 (paragraph heading 3), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024, A.3 Implementation details, ‘Attention and batching’">Appendix 1.3 (paragraph heading 2), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.02660v4#A1.T15" target="_blank" rel="noopener" title="Gao et al. 2024, Table 15">Table 15 (Appendix 1)</a></span></span>,
 implemented <span class="claim"
 src="2410.02660v4#A1.SS3.SSS0.Px1.p1">based on DeepSpeed-Ulysses (Jacobs
 et al., 2023) across groups of 8 GPUs on the same
-node</span><sup class="sn-ref"><a href="#note-47" title="Gao et al. 2024, A.3 Implementation details, ‘Technical stack’">47b</a></sup>.
+node</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024, A.3 Implementation details, ‘Technical stack’">48b</a></sup>.
 The authors kept 64K documents in part because <span class="claim"
 src="2410.02660v4#A1.SS2.SSS0.Px3.p1">we can process these without
 sequence parallelism and the associated communication
-overhead</span><sup class="sn-ref"><a href="#note-47" title="Gao et al. 2024, A.2 Data processing, ‘Final data mixture’">47c</a></sup>.
+overhead</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024, A.2 Data processing, ‘Final data mixture’">48c</a></sup>.
 Mixing short and long sequences also leaves devices idle: <span
 class="claim" src="2410.02660v4#A1.SS3.SSS0.Px2.p1">GPUs processing
 short sequence batches have to wait on other GPUs processing long
-sequences</span><sup class="sn-ref"><a href="#note-47" title="Gao et al. 2024, A.3 Implementation details, ‘Attention and batching’">47d</a></sup>,
+sequences</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024, A.3 Implementation details, ‘Attention and batching’">48d</a></sup>,
 and per-document (variable-length) attention together with reordering
 minibatches by length raised throughput by 11.7% over full attention,
 almost all of it from the reordering, <span class="claim"
 src="2410.02660v4#A1.T15">64K full attention 2770; variable-length
 attention 2780; + minibatch reordering
-3095</span><sup class="sn-ref"><a href="#note-47" title="Gao et al. 2024, Table 15">47e</a></sup>
+3095</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024, Table 15">48e</a></sup>
 tokens per second per GPU on 8 GPUs.</p>
 <p>At 405B parameters the loss is smaller. Llama 3’s Table 4 gives <span
 class="claim" src="2407.21783v3#S3.T4">400 TFLOPs/GPU (41%) at sequence
 length 8,192 and 380 (38%) at 131,072, with 16-way context
-parallelism</span><label id="note-48" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
-as Meta counts FLOPs. A large model has large matrix multiplies and a
-long crossover length, so attention and its communication take a smaller
-part of each step. Wall-clock time follows the same pattern: Olmo 3
-32B’s <span class="claim" src="2512.13961v2#S2.SS4.p3">initial
-pretraining phase on 5.5T tokens took about 9.5 days on 512 GPUs,
-followed by an additional 35 days on 1024
-GPUs</span><label id="note-49" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>,
+parallelism</span><label id="note-49" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
+as BF16 <span class="term"
+data-def="Model FLOP utilisation: the FLOPs a model needs per token (about 6N for training, forward and backward without recomputation, and 2N for a forward pass alone, as in inference, plus attention where the stated FLOP-count convention includes it) times the achieved tokens per second, divided by the dense peak FLOP/s of all the accelerators used, at a stated precision. Hardware FLOP utilisation (HFU) also counts recomputed FLOPs (1.1, 1.3, 1.4)."
+tabindex="0">model FLOPs utilisation (MFU)</span> by Meta’s count. A
+large model has large matrix multiplies and a long crossover length, so
+attention and its communication take a smaller part of each step. The
+utilisation loss is smaller, though time per token at 131,072 still
+rises by about 1.7 times (our arithmetic, treating every token as one of
+a 131K sequence). Wall-clock time follows the same pattern: Olmo 3 32B’s
+<span class="claim" src="2512.13961v2#S2.SS4.p3">initial pretraining
+phase on 5.5T tokens took about 9.5 days on 512 GPUs, followed by an
+additional 35 days on 1024
+GPUs</span><label id="note-50" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>,
 and <span class="claim" src="2512.13961v2#S2.SS4.p3">the full
 long-context stage—including training and all associated merges and
 evaluations—added approximately one additional
-day</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>
-on 1,024 GPUs, 2.5% of pretraining’s GPU-days against 1.9% of its FLOPs
-by the count (our arithmetic).</p>
+day</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>
+on 1,024 GPUs, roughly 2.5% of pretraining’s GPU-days (the report’s
+one-day figure has one significant figure and includes merges and
+evaluations) against 1.9% of its FLOPs by the count (our
+arithmetic).</p>
 </details>
 </section>
 <section id="effective-context" class="core">
@@ -1798,34 +1858,34 @@ Needle tests saturate: <span class="claim"
 src="2410.02660v4#S2.SS1.p3">NIAH and even the HELMET recall task become
 saturated for strong models (Llama-3.1-8B vs. 70B) while other task
 categories continue to detect
-differences</span><label id="note-50" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Gao et al. 2024, Section 2.1 Evaluating on diverse and realistic tasks</a></span></span>.
+differences</span><label id="note-51" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Gao et al. 2024, Section 2.1 Evaluating on diverse and realistic tasks</a></span></span>.
 The RULER authors call the retrieval test <span class="claim"
 src="2404.06654v3#abstract">indicative of only a superficial form of
 long-context
-understanding</span><label id="note-51" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hsieh et al. 2024, abstract</a></span></span>
+understanding</span><label id="note-52" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hsieh et al. 2024, abstract</a></span></span>
 and report that <span class="claim" src="2404.06654v3#abstract">despite
 achieving nearly perfect accuracy in the vanilla NIAH test, almost all
 models exhibit large performance drops as the context length
-increases</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.</p>
+increases</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</p>
 <h3 id="ruler-a-fixed-threshold">RULER: a fixed threshold</h3>
 <p>RULER <span class="claim" src="2404.06654v3#abstract">expands upon
 the vanilla NIAH test to encompass variations with diverse types and
 quantities of
-needles</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>
+needles</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>
 and adds multi-hop tracing and aggregation. The paper evaluates <span
 class="claim" src="2404.06654v3#abstract">17 long-context LMs with 13
 representative
-tasks</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>
+tasks</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>
 at lengths from 4K to 128K. Its rule for effective length uses one fixed
 threshold for all models: <span class="claim"
 src="2404.06654v3#S4.SS0.SSS0.Px3.p1">the performance of Llama2-7b model
 at the 4K context
-length</span><label id="note-52" for="sn-138" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsieh et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hsieh et al. 2024, Section 4 Experiments &amp;amp; Results, ‘Effective Context Size’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.06654v3#S4.T3" target="_blank" rel="noopener" title="Hsieh et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
+length</span><label id="note-53" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsieh et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hsieh et al. 2024, Section 4 Experiments &amp;amp; Results, ‘Effective Context Size’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.06654v3#S4.T3" target="_blank" rel="noopener" title="Hsieh et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
 a score of <span class="claim"
-src="2404.06654v3#S4.T3">85.6%</span><sup class="sn-ref"><a href="#note-52" title="Hsieh et al. 2024, Table 3">52b</a></sup>,
+src="2404.06654v3#S4.T3">85.6%</span><sup class="sn-ref"><a href="#note-53" title="Hsieh et al. 2024, Table 3">53b</a></sup>,
 and <span class="claim" src="2404.06654v3#S4.T3">the effective context
 length is the maximum length passing this
-threshold</span><sup class="sn-ref"><a href="#note-52" title="Hsieh et al. 2024, Table 3">52b</a></sup>.
+threshold</span><sup class="sn-ref"><a href="#note-53" title="Hsieh et al. 2024, Table 3">53b</a></sup>.
 In general, with scores
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x(s)</annotation></semantics></math>
 at tested input lengths
@@ -1838,16 +1898,16 @@ L_{\mathrm{eff}} = \max\{s : x(s) &gt; x_{\mathrm{thr}}\} .
 <p>The result: <span class="claim" src="2404.06654v3#abstract">while
 these models all claim context sizes of 32K tokens or greater, only half
 of them can maintain satisfactory performance at the length of
-32K</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+32K</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 By the paper’s Table 3, 10 of the 17 pass the threshold at 32K. Llama
 3.1 8B, which claims 128K, has <span class="claim"
 src="2404.06654v3#S4.T3">an effective length of
-32K</span><sup class="sn-ref"><a href="#note-52" title="Hsieh et al. 2024, Table 3">52b</a></sup>,
+32K</span><sup class="sn-ref"><a href="#note-53" title="Hsieh et al. 2024, Table 3">53b</a></sup>,
 GPT-4 reaches <span class="claim"
-src="2404.06654v3#S4.T3">64K</span><sup class="sn-ref"><a href="#note-52" title="Hsieh et al. 2024, Table 3">52b</a></sup>,
+src="2404.06654v3#S4.T3">64K</span><sup class="sn-ref"><a href="#note-53" title="Hsieh et al. 2024, Table 3">53b</a></sup>,
 and LWM, which claims 1M, is <span class="claim"
 src="2404.06654v3#S4.T3">below
-4K</span><sup class="sn-ref"><a href="#note-52" title="Hsieh et al. 2024, Table 3">52b</a></sup>.
+4K</span><sup class="sn-ref"><a href="#note-53" title="Hsieh et al. 2024, Table 3">53b</a></sup>.
 Across the 17 models the median ratio of effective to claimed length is
 0.25 (our arithmetic,
 <a class="figref" href="#fig-effective">Figure 2</a>).</p>
@@ -1856,64 +1916,64 @@ literal matches, a relative threshold</h3>
 <p>NoLiMa removes a shortcut that RULER’s tasks leave open: <span
 class="claim" src="2502.05167v3#abstract">models can exploit existing
 literal matches between the needle and haystack to simplify the
-task</span><label id="note-53" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#abstract" target="_blank" rel="noopener" title="Modarressi et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS3.p2" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">§4.3, ¶2</a></span></span>.
+task</span><label id="note-54" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#abstract" target="_blank" rel="noopener" title="Modarressi et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS3.p2" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">§4.3, ¶2</a></span></span>.
 In NoLiMa, <span class="claim" src="2502.05167v3#abstract">questions and
 needles have minimal lexical overlap, requiring models to infer latent
-associations</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, abstract">53a</a></sup>.
+associations</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, abstract">54a</a></sup>.
 It also changes the rule. In place of RULER’s 85.6, <span class="claim"
 src="2502.05167v3#S4.SS3.p2">we define the threshold as 85% of the base
-score</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">53b</a></sup>,
+score</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">54b</a></sup>,
 where <span class="claim" src="2502.05167v3#S4.SS3.p2">evaluations at
 context lengths of 250, 500, and 1K are used to compute the base
-score</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">53b</a></sup>.
+score</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp;amp; Metric">54b</a></sup>.
 A model is measured against itself, so a weak model is not failed for
 being weak at every length.</p>
 <p>The effective lengths are far shorter. <span class="claim"
 src="2502.05167v3#abstract">At 32K, for instance, 11 models drop below
 50% of their strong short-length
-baselines</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, abstract">53a</a></sup>,
+baselines</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, abstract">54a</a></sup>,
 of 13 that claim at least 128K; GPT-4o falls <span class="claim"
 src="2502.05167v3#abstract">from an almost-perfect baseline of 99.3% to
-69.7%</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, abstract">53a</a></sup>,
+69.7%</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, abstract">54a</a></sup>,
 and most effective lengths are <span class="claim"
 src="2502.05167v3#S4.SS4.p1">generally limited to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\leq</annotation></semantics></math>
 2K
-tokens</span><label id="note-54" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS4.p1" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.4 Results">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T3" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 3">Table 3 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 6">Table 6 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’">§4.4.4, ¶1</a></span></span>.
+tokens</span><label id="note-55" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS4.p1" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.4 Results">§4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T3" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 3">Table 3 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 6">Table 6 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2502.05167v3#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’">§4.4.4, ¶1</a></span></span>.
 Llama 3.1 8B has <span class="claim" src="2502.05167v3#S4.T3">a base
 score of 76.7, a threshold of 65.2 and an effective length of
-1K</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, Table 3">54b</a></sup>,
+1K</span><sup class="sn-ref"><a href="#note-55" title="Modarressi et al. 2025, Table 3">55b</a></sup>,
 against RULER’s 32K for the same model. The median ratio of effective to
 claimed length is 1/128 (our arithmetic). Literal overlap explains much
 of the gap. In one of the paper’s ablations, on Llama 3.3 70B at 32K, a
 one-hop question scores <span class="claim"
 src="2502.05167v3#S4.T6">93.1 when it is posed as multiple choice, which
 restores a literal match, and 56.2
-without</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, Table 6">54c</a></sup>.
+without</span><sup class="sn-ref"><a href="#note-55" title="Modarressi et al. 2025, Table 6">55c</a></sup>.
 In the multiple-choice form <span class="claim"
 src="2502.05167v3#S4.SS4.SSS4.p1">the question includes four character
 names as answer options—three from the haystack and one correct answer
 from the
-needle</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’">54d</a></sup>.</p>
+needle</span><sup class="sn-ref"><a href="#note-55" title="Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’">55d</a></sup>.</p>
 <h3 id="babilong-reasoning-over-the-context">BABILong: reasoning over
 the context</h3>
 <p>BABILong hides the facts of <span class="claim"
 src="2406.10149v2#abstract">20 reasoning tasks, including fact chaining,
 simple induction, deduction, counting, and handling
-lists/sets</span><label id="note-55" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#abstract" target="_blank" rel="noopener" title="Kuratov et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p2" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶2</a></span></span>
+lists/sets</span><label id="note-56" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#abstract" target="_blank" rel="noopener" title="Kuratov et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p2" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶2</a></span></span>
 in long background text. Its authors find that <span class="claim"
 src="2406.10149v2#abstract">popular LLMs effectively utilize only 10-20%
 of the
-context</span><sup class="sn-ref"><a href="#note-55" title="Kuratov et al. 2024, abstract">55a</a></sup>,
+context</span><sup class="sn-ref"><a href="#note-56" title="Kuratov et al. 2024, abstract">56a</a></sup>,
 and even on the single-fact task most models <span class="claim"
 src="2406.10149v2#S3.SS1.p3">are only able to efficiently use up to 4K
-tokens</span><sup class="sn-ref"><a href="#note-55" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">55b</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-56" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">56b</a></sup>.
 They define satisfactory as <span class="claim"
 src="2406.10149v2#S3.SS1.p2">accuracy of an answer exceeds
-85%</span><sup class="sn-ref"><a href="#note-55" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">55c</a></sup>
+85%</span><sup class="sn-ref"><a href="#note-56" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">56c</a></sup>
 and add that <span class="claim" src="2406.10149v2#S3.SS1.p2">this
 definition of satisfactory performance is not
-universal</span><sup class="sn-ref"><a href="#note-55" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">55c</a></sup>.</p>
+universal</span><sup class="sn-ref"><a href="#note-56" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">56c</a></sup>.</p>
 <h3 id="sensitivity-to-the-threshold-rule">Sensitivity to the threshold
 rule</h3>
 <div id="fig-effective" class="figure" data-widget="effective">
@@ -1946,7 +2006,7 @@ the trade-off: <span class="claim"
 src="2404.06654v3#S4.SS0.SSS0.Px5.p1">a trade-off in evaluation between
 absolute performance on short sequences and the relative degradation
 with the scaling of context
-size</span><label id="note-56" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px5.p1">Hsieh et al. 2024, Section 4 Experiments &amp; Results, ‘Main Results’</a></span></span>.
+size</span><label id="note-57" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px5.p1">Hsieh et al. 2024, Section 4 Experiments &amp; Results, ‘Main Results’</a></span></span>.
 Because the threshold is a single number, small changes move the result
 by a factor of two, and the effective length of a model whose scores
 fall slowly, such as Llama 3.1 8B on RULER, is the least stable.</p>
@@ -1954,26 +2014,26 @@ fall slowly, such as Llama 3.1 8B on RULER, is the least stable.</p>
 <p>The same models rank differently on different suites. ProLong’s
 evaluation reports, at 128K, a RULER score of <span class="claim"
 src="2410.02660v4#A2.T26">71.9 for
-ProLong</span><label id="note-57" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#A2.T26" target="_blank" rel="noopener" title="Gao et al. 2024, Table 26">Table 26 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.T10" target="_blank" rel="noopener" title="Gao et al. 2024, Table 10">Table 10 (§6)</a></span></span>
+ProLong</span><label id="note-58" for="sn-162" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#A2.T26" target="_blank" rel="noopener" title="Gao et al. 2024, Table 26">Table 26 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.T10" target="_blank" rel="noopener" title="Gao et al. 2024, Table 10">Table 10 (§6)</a></span></span>
 against <span class="claim" src="2410.02660v4#A2.T26">81.3 for Llama 3.1
-8B</span><sup class="sn-ref"><a href="#note-57" title="Gao et al. 2024, Table 26">57a</a></sup>,
+8B</span><sup class="sn-ref"><a href="#note-58" title="Gao et al. 2024, Table 26">58a</a></sup>,
 while on HELMET ProLong leads, <span class="claim"
-src="2410.02660v4#S6.T10">49.4</span><sup class="sn-ref"><a href="#note-57" title="Gao et al. 2024, Table 10">57b</a></sup>
+src="2410.02660v4#S6.T10">49.4</span><sup class="sn-ref"><a href="#note-58" title="Gao et al. 2024, Table 10">58b</a></sup>
 to <span class="claim"
-src="2410.02660v4#S6.T10">46.5</span><sup class="sn-ref"><a href="#note-57" title="Gao et al. 2024, Table 10">57b</a></sup>.
+src="2410.02660v4#S6.T10">46.5</span><sup class="sn-ref"><a href="#note-58" title="Gao et al. 2024, Table 10">58b</a></sup>.
 The authors’ view is that <span class="claim"
 src="2410.02660v4#A2.T26">RULER and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∞</mi><annotation encoding="application/x-tex">\infty</annotation></semantics></math>
 Bench cannot reliably reflect long-context performance as their domain
 coverage is narrow and their evaluation metrics are
-noisy</span><sup class="sn-ref"><a href="#note-57" title="Gao et al. 2024, Table 26">57a</a></sup>.
+noisy</span><sup class="sn-ref"><a href="#note-58" title="Gao et al. 2024, Table 26">58a</a></sup>.
 Olmo 3’s table shows a milder version: on RULER its 7B model trails
-Llama 3.1 8B from 16K onwards, <span class="claim"
-src="2512.13961v2#S3.T12">84.14, 78.79 and
-67.96</span><label id="note-58" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T12" target="_blank" rel="noopener" title="paragraph S3.T12">Olmo Team 2025 (Olmo 3), Table 12</a></span></span>
+Llama 3.1 8B at every length, by 9 points at 16K and 19 at 64K: <span
+class="claim" src="2512.13961v2#S3.T12">84.14, 78.79 and
+67.96</span><label id="note-59" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T12" target="_blank" rel="noopener" title="paragraph S3.T12">Olmo Team 2025 (Olmo 3), Table 12</a></span></span>
 at 16K–64K against <span class="claim" src="2512.13961v2#S3.T12">93.13,
 91.43 and
-86.88</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
+86.88</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>,
 and on HELMET the gap is smaller, 36.80 against 40.18 at 64K (65,536
 tokens, which Olmo 3’s table labels 65K).</p>
 <p>Three further cautions apply. First, the same model gets different
@@ -2002,14 +2062,14 @@ show how far fine-tuning on the benchmark’s own task can move the
 result, which is a different intervention from generic instruction
 tuning. Instruction-tuned GPT-3.5 and Mistral-7B, <span class="claim"
 src="2406.10149v2#S3.SS3.p5">fine-tuned with 1000 samples from QA1 for 3
-epochs</span><label id="note-59" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS3.p5" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.3 Fine-Tuning Models on BABILong">§3.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#A9.F9" target="_blank" rel="noopener" title="Kuratov et al. 2024, Figure 9">Figure 9 (Appendix 9)</a></span></span>,
+epochs</span><label id="note-60" for="sn-170" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS3.p5" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.3 Fine-Tuning Models on BABILong">§3.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#A9.F9" target="_blank" rel="noopener" title="Kuratov et al. 2024, Figure 9">Figure 9 (Appendix 9)</a></span></span>,
 its single-fact task, <span class="claim"
 src="2406.10149v2#A9.F9">significantly improved their scores along
 context
-lengths</span><sup class="sn-ref"><a href="#note-59" title="Kuratov et al. 2024, Figure 9">59b</a></sup>
+lengths</span><sup class="sn-ref"><a href="#note-60" title="Kuratov et al. 2024, Figure 9">60b</a></sup>
 on that task. For Mistral-7B the same fine-tuning <span class="claim"
 src="2406.10149v2#A9.F9">results in degraded scores for other tasks
-(QA2-QA5)</span><sup class="sn-ref"><a href="#note-59" title="Kuratov et al. 2024, Figure 9">59b</a></sup>.</p>
+(QA2-QA5)</span><sup class="sn-ref"><a href="#note-60" title="Kuratov et al. 2024, Figure 9">60b</a></sup>.</p>
 </details>
 </section>
 <section id="failure-modes" class="core">
@@ -2031,37 +2091,37 @@ class="claim" src="2410.02660v4#S2.SS3.SSS0.Px1.p1">both training-free
 position extrapolation, as well as fine-tuning with an existing long
 data mixture (Fu et al., 2024) do not preserve the strong performance of
 Llama-3-8B on standard short-context
-tasks</span><label id="note-60" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">§2.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS3.p3" target="_blank" rel="noopener" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">§2.3, ¶3</a></span></span>.
+tasks</span><label id="note-61" for="sn-173" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">§2.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS3.p3" target="_blank" rel="noopener" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">§2.3, ¶3</a></span></span>.
 On GSM8K, the model scores <span class="claim"
 src="2410.02660v4#S2.SS3.p3">44.7 before extension, 40.1 with position
 extrapolation and 40.6 after continued training on
-SlimPajama</span><sup class="sn-ref"><a href="#note-60" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">60b</a></sup>.
+SlimPajama</span><sup class="sn-ref"><a href="#note-61" title="Gao et al. 2024, Section 2.3 Checking that short-context performance is preserved, ‘Previous techniques de…">61b</a></sup>.
 Olmo 3’s careful recipe still loses mathematics: from mid-training to
 extension, the 7B model’s math and code scores fall from <span
 class="claim" src="2512.13961v2#S3.T13">59.8 and 31.9 after
-mid-training</span><label id="note-61" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.T13" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Table 13">Table 13 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS7.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">§3.7, ¶1</a></span></span>
+mid-training</span><label id="note-62" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.T13" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Table 13">Table 13 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS7.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">§3.7, ¶1</a></span></span>
 to <span class="claim" src="2512.13961v2#S3.T13">54.4 and 30.6 after
-extension</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Table 13">61a</a></sup>,
+extension</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Table 13">62a</a></sup>,
 and the 32B model’s math from <span class="claim"
-src="2512.13961v2#S3.T13">69.7</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Table 13">61a</a></sup>
+src="2512.13961v2#S3.T13">69.7</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Table 13">62a</a></sup>
 to <span class="claim"
-src="2512.13961v2#S3.T13">61.4</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Table 13">61a</a></sup>.
+src="2512.13961v2#S3.T13">61.4</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Table 13">62a</a></sup>.
 The report states this openly. It names a second trade-off, measured
 against its predecessor rather than between stages: compared with OLMo
 2, Olmo 3 gains on science, mathematics, and code, which the authors
 attribute to <span class="claim" src="2512.13961v2#S3.SS7.p1">our
 emphasis and upsampling of STEM-related data during the pretraining and
 midtraining
-stages</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">61b</a></sup>,
+stages</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">62b</a></sup>,
 and <span class="claim" src="2512.13961v2#S3.SS7.p1">because of this
 emphasis on STEM, we see slight degradation in general knowledge
-benchmarks</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">61b</a></sup>.
+benchmarks</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Section 3.7 Base Model Results">62b</a></sup>.
 Between Olmo 3’s own stages, the general-knowledge scores do not fall:
 the 7B model’s MMLU and GenQA scores are <span class="claim"
 src="2512.13961v2#S3.T13">66.9 and 71.3 after
-mid-training</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Table 13">61a</a></sup>
+mid-training</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Table 13">62a</a></sup>
 and <span class="claim" src="2512.13961v2#S3.T13">66.9 and 72.5 after
-extension</span><sup class="sn-ref"><a href="#note-61" title="Olmo Team 2025 (Olmo 3), Table 13">61a</a></sup>.
+extension</span><sup class="sn-ref"><a href="#note-62" title="Olmo Team 2025 (Olmo 3), Table 13">62a</a></sup>.
 The order of stages therefore matters for what the deployed model keeps,
 and labs differ in it (background).</p>
 <h3 id="long-only-training">Long-only training</h3>
@@ -2082,23 +2142,23 @@ failure modes it sees at long lengths: <span class="claim"
 src="2404.06654v3#S7.p1">the failure to ignore distractors and
 ineffective utilization of long context (e.g., simply copy from context
 or use parametric knowledge
-instead)</span><label id="note-62" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Hsieh et al. 2024, Section 7 Conclusion</a></span></span>.
+instead)</span><label id="note-63" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Hsieh et al. 2024, Section 7 Conclusion</a></span></span>.
 BABILong finds that models’ <span class="claim"
 src="2406.10149v2#Sx1.p2">performance heavily relies on the first 5-25%
 of the
-input</span><label id="note-63" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10149v2#Sx1.p2" target="_blank" rel="noopener" title="paragraph Sx1.p2">Kuratov et al. 2024, Conclusions</a></span></span>,
+input</span><label id="note-64" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.10149v2#Sx1.p2" target="_blank" rel="noopener" title="paragraph Sx1.p2">Kuratov et al. 2024, Conclusions</a></span></span>,
 and that a retrieval pipeline, which sidesteps the long context, reaches
 <span class="claim" src="2406.10149v2#abstract">a modest 60% accuracy on
 single-fact question answering, independent of context
-length</span><sup class="sn-ref"><a href="#note-55" title="Kuratov et al. 2024, abstract">55a</a></sup>.
+length</span><sup class="sn-ref"><a href="#note-56" title="Kuratov et al. 2024, abstract">56a</a></sup>.
 NoLiMa attributes its declines to attention: they <span class="claim"
 src="2502.05167v3#abstract">stem from the increased difficulty the
 attention mechanism faces in longer contexts when literal matches are
-absent</span><sup class="sn-ref"><a href="#note-53" title="Modarressi et al. 2025, abstract">53a</a></sup>,
+absent</span><sup class="sn-ref"><a href="#note-54" title="Modarressi et al. 2025, abstract">54a</a></sup>,
 and writing out reasoning helps only in part, with Llama 3.3 70B’s
 two-hop accuracy at 32K rising <span class="claim"
 src="2502.05167v3#S4.T4">from 25.9 without chain of thought to 34.3 with
-it</span><label id="note-64" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Modarressi et al. 2025, Table 4</a></span></span>.
+it</span><label id="note-65" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Modarressi et al. 2025, Table 4</a></span></span>.
 <span class="term"
 data-def="Answering with the help of passages fetched from a document collection by a search step and placed in the prompt (RAG)."
 tabindex="0">Retrieval-augmented generation</span> sidesteps the long
@@ -2136,20 +2196,20 @@ class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">some
 Sonnet 4 requests were misrouted to servers configured for the upcoming
 1M token context
-window</span><label id="note-65" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span>;
+window</span><label id="note-66" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span>;
 <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">at
 the worst impacted hour on August 31, 16% of Sonnet 4 requests were
-affected</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+affected</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
 <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p12">approximately
 30% of Claude Code users who made requests during this period had at
 least one message routed to the wrong server
-type</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+type</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
 and because routing was sticky, <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p13">subsequent
 follow-ups were likely to be served by the same incorrect
-server</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.
+server</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
 A long-context configuration is a separate serving path with its own
 failure modes.
 <a class="lec" href="../f7-serving-engine/index.html" title="Part 7: Large-scale inference systems">Part 7</a>treats
@@ -2189,7 +2249,7 @@ benchmarks, since each uses its own tasks and its own threshold.</p>
 <td style="text-align: left;">OLMo 2, one checkpoint; development split
 of 200 GSM8K items</td>
 <td
-style="text-align: left;"><label id="note-66" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener" data-title="2 OLMo 2 Furious" data-authors="Team OLMo, Pete Walsh, Luca Soldaini, and 40 others">OLMo et al. 2024</a>, <em>2 OLMo 2 Furious</em></span></span></td>
+style="text-align: left;"><label id="note-67" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener" data-title="2 OLMo 2 Furious" data-authors="Team OLMo, Pete Walsh, Luca Soldaini, and 40 others">OLMo et al. 2024</a>, <em>2 OLMo 2 Furious</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Microanneal with matched baseline;
@@ -2208,7 +2268,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-35" title="Same pap
 <td style="text-align: left;">OLMo 2 (3 data orders), Olmo 3 (2
 seeds)</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Long-data sources</td>
@@ -2217,7 +2277,7 @@ long, 65.5 short; web crawl 50.9 / 66.5</td>
 <td style="text-align: left;">Llama 3 8B, 5B tokens at 64K, one
 seed</td>
 <td
-style="text-align: left;"><label id="note-67" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>, <em>How to Train Long-Context Language Models (Effectively)</em></span></span></td>
+style="text-align: left;"><label id="note-68" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024</a>, <em>How to Train Long-Context Language Models (Effectively)</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Long share</td>
@@ -2227,14 +2287,14 @@ evaluations</td>
 <td style="text-align: left;">ProLong ablation; Olmo 3, 10B-token
 test</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Document masks</td>
 <td style="text-align: left;">53.6 → 54.6 long, 64.9 → 65.5 short</td>
 <td style="text-align: left;">Llama 3 8B, 64K</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Training longer than evaluated</td>
@@ -2242,7 +2302,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same pap
 (re-ranking 28.0 → 32.9)</td>
 <td style="text-align: left;">Llama 3 8B, +4B tokens</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Short-only SFT</td>
@@ -2250,7 +2310,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same pap
 43.3 (50%)</td>
 <td style="text-align: left;">UltraChat, 1B tokens</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Cost of extension</td>
@@ -2266,7 +2326,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-35" title="Same pap
 each; FLOP count predicts 2.0×</td>
 <td style="text-align: left;">ProLong; count our arithmetic</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup></td>
 </tr>
 <tr>
 <td style="text-align: left;">Effective length, RULER</td>
@@ -2275,7 +2335,7 @@ median 1/4 of claimed</td>
 <td style="text-align: left;">aligned models, 4K–128K, threshold
 85.6</td>
 <td
-style="text-align: left;"><label id="note-68" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>, <em>RULER: What’s the Real Context Size of Your Long-Context Language Models?</em></span></span></td>
+style="text-align: left;"><label id="note-69" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>, <em>RULER: What’s the Real Context Size of Your Long-Context Language Models?</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Effective length, NoLiMa</td>
@@ -2283,7 +2343,7 @@ style="text-align: left;"><label id="note-68" for="sn-206" class="margin-toggle 
 32K; median 1/128 of claimed</td>
 <td style="text-align: left;">1K–32K, threshold 85% of base</td>
 <td
-style="text-align: left;"><label id="note-69" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.05167" target="_blank" rel="noopener" data-title="NoLiMa: Long-Context Evaluation Beyond Literal Matching" data-authors="Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others">Modarressi et al. 2025</a>, <em>NoLiMa: Long-Context Evaluation Beyond Literal Matching</em></span></span></td>
+style="text-align: left;"><label id="note-70" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.05167" target="_blank" rel="noopener" data-title="NoLiMa: Long-Context Evaluation Beyond Literal Matching" data-authors="Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others">Modarressi et al. 2025</a>, <em>NoLiMa: Long-Context Evaluation Beyond Literal Matching</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Effective use, BABILong</td>
@@ -2292,7 +2352,7 @@ style="text-align: left;"><label id="note-69" for="sn-207" class="margin-toggle 
 <td style="text-align: left;">34 models; QA1–QA3 (utilisation) and
 QA1–QA5 (main table) of 20 tasks</td>
 <td
-style="text-align: left;"><label id="note-70" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.10149" target="_blank" rel="noopener" data-title="BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack" data-authors="Yuri Kuratov, Aydar Bulatov, Petr Anokhin, and 4 others">Kuratov et al. 2024</a>, <em>BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack</em></span></span></td>
+style="text-align: left;"><label id="note-71" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.10149" target="_blank" rel="noopener" data-title="BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack" data-authors="Yuri Kuratov, Aydar Bulatov, Petr Anokhin, and 4 others">Kuratov et al. 2024</a>, <em>BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack</em></span></span></td>
 </tr>
 <tr>
 <td style="text-align: left;">Benchmark disagreement</td>
@@ -2300,7 +2360,7 @@ style="text-align: left;"><label id="note-70" for="sn-208" class="margin-toggle 
 128K (71.9 vs 81.3), ahead on HELMET (49.4 vs 46.5)</td>
 <td style="text-align: left;">ProLong’s evaluation</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2309,13 +2369,13 @@ model each (Llama 3 8B for ProLong, Olmo 3 checkpoints for Olmo 3) and
 one run per setting. The papers give no seed variance, and many effects
 are one to three points on averages of a few hundred to a few thousand
 items. Their direction is more reliable than their size. The cost rows
-mix a FLOP count, which is ours, with measured throughput, which depends
-on hardware, parallelism, and software at the time of the run. The
-effective-length rows use different tasks, lengths, and thresholds, and
-describe different model sets, and a model’s effective length on one
-benchmark predicts its rank on another only loosely
-(<a class="lec self" href="#effective-context">§4</a>). DroPE, a single
-preprint pointed to in
+mix a FLOP count, which is ours, with measured throughput, which is the
+developers’ own report and depends on hardware, parallelism, and
+software at the time of the run. The effective-length rows use different
+tasks, lengths, and thresholds, and describe different model sets, and a
+model’s effective length on one benchmark predicts its rank on another
+only loosely (<a class="lec self" href="#effective-context">§4</a>).
+DroPE, a single preprint pointed to in
 <a class="lec self" href="#the-long-context-data-recipe">§2</a>, is not
 part of this table.</p>
 </section>
@@ -2323,17 +2383,18 @@ part of this table.</p>
 <h2>7. Summary and defaults</h2>
 <div class="l1">
 <p><strong>In short.</strong> Mid-training and context extension are
-short stages that cost a few percent of pretraining and shape much of
-the model that post-training receives. Candidate data for the annealing
-stage are best tested with small annealing runs against a matched
-web-only baseline, then in full-size trial mixtures checked after
-instruction tuning. Extension needs long documents from code and books
-or similar sources, a large share of high-quality short data (37% to 66%
-in the recipes here), packing that keeps long documents whole, and a
-mask that keeps attention inside each document. Its compute is small by
-the FLOP count but larger in practice. The context a model uses is
-usually much shorter than the context it accepts, and the number depends
-on the benchmark and on its threshold.</p>
+short stages that cost from about one to about fourteen percent of
+pretraining’s tokens and shape much of the model that post-training
+receives. Candidate data for the annealing stage are best tested with
+small annealing runs against a matched web-only baseline, then in
+full-size trial mixtures checked after instruction tuning. Extension
+needs long documents from code and books or similar sources, a large
+share of high-quality short data (37% to 66% in the recipes here),
+packing that keeps long documents whole, and a mask that keeps attention
+inside each document. Its compute is small by the FLOP count but larger
+in practice. The context a model uses is usually much shorter than the
+context it accepts, and the number depends on the benchmark and on its
+threshold.</p>
 </div>
 <table>
 <colgroup>
@@ -2406,7 +2467,8 @@ more steps</td>
 <td style="text-align: left;">Cost</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><mn>6</mn><mi>N</mi><mo>+</mo><mn>12</mn><mi>h</mi><mo>∑</mo><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{\mathrm{tok}} = 6N + 12h\sum\bar n_{\mathrm{key}}</annotation></semantics></math>;
-under 1% (Olmo 3 7B) to at most 8.2% (Llama 3 405B) of pretraining
+under 1% (Olmo 3 7B) to about 8.2% (Llama 3 405B, an upper bound on the
+long mix, up to about 8.6% if its pretraining was masked) of pretraining
 FLOPs</td>
 <td style="text-align: left;">our count</td>
 <td style="text-align: left;">measured slowdown 1.5–2.8× the count’s
@@ -2450,7 +2512,7 @@ data-status="proposed">Our view: because rules and benchmarks change an
 effective length by a factor of two to a hundred, a model report should
 publish the score at each tested length, with its noise, instead of a
 single effective-length number, so that a reader can apply either
-rule.</span><label for="mn-210" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-210" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
+rule.</span><label for="mn-211" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-211" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
 <section id="open-questions" class="core">
 <h2>8. Open questions</h2>
@@ -2536,13 +2598,16 @@ meets one absolute standard; the relative rule asks how much it loses
 against itself as the input grows. They answer different questions
 (<a class="lec self" href="#effective-context">§4</a>).</li>
 <li><ol type="i">
-<li>The 512K sequences need sequence parallelism across 8 GPUs, with
+<li>The 512K sequences need <span class="term"
+data-def="In Megatron-LM: splitting the layer norms, dropouts and residual additions, which tensor parallelism replicates, along the sequence across the tensor-parallel ranks. Some papers (DeepSpeed-Ulysses, USP, LoongTrain) use the name for what this series calls context parallelism (4.2)."
+tabindex="0">sequence parallelism</span> across 8 GPUs, with
 communication in every attention layer. (ii) Devices with short
 sequences wait for those with long ones (ProLong measured 11.7% more
 throughput from per-document attention with minibatches reordered by
 length, almost all of it from the reordering). (iii) The FLOP count
-omits work that does not scale with FLOPs, such as memory traffic, whose
-share at 512K the reports do not measure
+omits work that does not scale with FLOPs, such as the lower efficiency
+of long, masked attention kernels, whose share at 512K the reports do
+not measure
 (<a class="lec self" href="#the-cost-of-extension">§3</a>).</li>
 </ol></li>
 <li>Benchmarks of long context disagree on rankings. A recipe tuned on
@@ -2562,34 +2627,35 @@ kept HELMET), and evaluate after instruction tuning
 account of microanneals, integration tests, the long-context recipe, its
 cost, and its evaluation.</li>
 <li>Gao et al., “How to train long-context language models
-(effectively)”<sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>:
+(effectively)”<sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>:
 ProLong’s ablations of data sources, long share, short data, masking,
 RoPE base, sequence length, and SFT data, each on a fixed budget.</li>
 <li>Hsieh et al.,
-“RULER”<sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>,
+“RULER”<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>,
 <a class="lec self" href="#the-cost-of-extension">§3</a>–<a class="lec self" href="#effective-context">§4</a>:
 the task families and the fixed-threshold definition of effective
 length.</li>
 <li>Modarressi et al.,
-“NoLiMa”<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>:
+“NoLiMa”<sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>:
 removing literal overlap between question and answer, and the relative
 threshold.</li>
 <li>Kuratov et al.,
-“BABILong”<sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>:
+“BABILong”<sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>:
 reasoning over facts hidden in long background text.</li>
 <li>Grattafiori et al., “The Llama 3 herd of
-models”<label id="note-71" for="sn-216" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,
+models”<sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>,
 §3.4: a staged extension to 128K with its adaptation test, at 405B
 parameters.</li>
 <li>Mo et al., “Mid-training of large language models: a
-survey”<label id="note-72" for="sn-217" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-217" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.06826" target="_blank" rel="noopener" data-title="Mid-Training of Large Language Models: A Survey" data-authors="Kaixiang Mo, Yuxin Shi, Weiwei Weng, and 4 others">Mo et al. 2025</a>, <em>Mid-Training of Large Language Models: A Survey</em></span></span>:
+survey”<label id="note-72" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.06826" target="_blank" rel="noopener" data-title="Mid-Training of Large Language Models: A Survey" data-authors="Kaixiang Mo, Yuxin Shi, Weiwei Weng, and 4 others">Mo et al. 2025</a>, <em>Mid-Training of Large Language Models: A Survey</em></span></span>:
 a taxonomy of mid-training choices; useful as a map, secondary as
 evidence.</li>
 </ul>
 
 
-<nav class="lecnav"><span class="prev"><a class="lec" href="../f5-4-silent-data-corruption/index.html">← Lecture 5.4: Silent data corruption</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards →</a></span></nav>
+<nav class="lecnav"><span class="prev"><a class="lec" href="../f5-4-silent-data-corruption/index.html">← Lecture 5.4: Silent data corruption</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimization →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Gao et al. 2024.</b> How to Train Long-Context Language Models (Effectively). Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen. <a href="https://arxiv.org/abs/2410.02660" rel="noopener">arXiv:2410.02660</a></li><li><b>Gelberg et al. 2025.</b> Extending the Context of Pretrained LLMs by Dropping Their Positional Embeddings. Yoav Gelberg, Koshi Eguchi, Takuya Akiba, Edoardo Cetin. <a href="https://arxiv.org/abs/2512.12167" rel="noopener">arXiv:2512.12167</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Hsieh et al. 2024.</b> RULER: What’s the Real Context Size of Your Long-Context Language Models?. Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others. <a href="https://arxiv.org/abs/2404.06654" rel="noopener">arXiv:2404.06654</a></li><li><b>Kuratov et al. 2024.</b> BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack. Yuri Kuratov, Aydar Bulatov, Petr Anokhin, and 4 others. <a href="https://arxiv.org/abs/2406.10149" rel="noopener">arXiv:2406.10149</a></li><li><b>Mo et al. 2025.</b> Mid-Training of Large Language Models: A Survey. Kaixiang Mo, Yuxin Shi, Weiwei Weng, and 4 others. <a href="https://arxiv.org/abs/2510.06826" rel="noopener">arXiv:2510.06826</a></li><li><b>Modarressi et al. 2025.</b> NoLiMa: Long-Context Evaluation Beyond Literal Matching. Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others. <a href="https://arxiv.org/abs/2502.05167" rel="noopener">arXiv:2502.05167</a></li><li><b>OLMo et al. 2024.</b> 2 OLMo 2 Furious. Team OLMo, Pete Walsh, Luca Soldaini, and 40 others. <a href="https://arxiv.org/abs/2501.00656" rel="noopener">arXiv:2501.00656</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Yang et al. 2025a.</b> Qwen3 Technical Report. An Yang, Anfeng Li, Baosong Yang, and 57 others. <a href="https://arxiv.org/abs/2505.09388" rel="noopener">arXiv:2505.09388</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Anthropic 2025, postmortem.</b> A postmortem of three recent issues. <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" rel="noopener">anthropic.com</a></li><li><b>Olmo 3: Charting a path through the model flow to lead open-.</b> Olmo 3: Charting a path through the model flow to lead open-source AI. <a href="https://allenai.org/blog/olmo3" rel="noopener">allenai.org</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="D_tokens" data-m="number of training tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="a_heads" data-m="number of attention heads (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="d_head" data-m="dimension of one attention head (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">d_{\mathrm{head}}</annotation></semantics></math></div><div data-k="w_win" data-m="sliding-window length in tokens (3.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></div><div data-k="Theta_rope" data-m="RoPE base (10,000 in LLaMA; 500,000 in Llama 3; 1,000,000 in Qwen3) (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math></div><div data-k="n_step" data-m="optimizer-step index in the lane-based global batch B_n (Zephon&#x27;s t, renamed to avoid 1.1&#x27;s t) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="s_pre" data-m="sequence length of pretraining (8,192 for Llama 3 and Olmo 3), before context extension (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{pre}}</annotation></semantics></math></div><div data-k="D_ext" data-m="training tokens of a context-extension stage (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{ext}}</annotation></semantics></math></div><div data-k="rho_long" data-m="share of extension-stage tokens drawn from long documents; the rest are short documents (Olmo 3: 0.34; ProLong: 0.63); not 3.2&#x27;s rho (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{\mathrm{long}}</annotation></semantics></math></div><div data-k="ell_doc" data-m="length of one document in tokens; with intra-document masking, the span a token can attend to (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{\mathrm{doc}}</annotation></semantics></math></div><div data-k="nbar_key" data-m="mean number of keys a query attends to in one layer: l_doc/2 for a causal full-attention layer, w - w^2/(2 l_doc) for a sliding window w &lt; l_doc (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">y</mi></mrow></msub><annotation encoding="application/x-tex">\bar n_{\mathrm{key}}</annotation></semantics></math></div><div data-k="L_full" data-m="number of full-attention layers; the other L - L_full use a sliding window (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">L_{\mathrm{full}}</annotation></semantics></math></div><div data-k="x_thr" data-m="score threshold of an effective-length rule: fixed (RULER 85.6) or 0.85 times the model&#x27;s base score (NoLiMa) (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{thr}}</annotation></semantics></math></div><div data-k="k_att" data-m="attempts in pass@k and pass^k (kept as in the metric names; not 1.1&#x27;s matrix dimension k) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div><div data-k="a_agr" data-m="judge agreement P(y = y-hat) (Dorner et al. agg(m)); local to 8.2 §3 and §5 (1.1&#x27;s a is attention heads) (8.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div></nav>
 <script>(()=>{var fe=Object.defineProperty;var oe=(t,e)=>{for(var n in e)fe(t,n,{get:e[n],enumerable:!0})};var le={};oe(le,{mount:()=>ge});var he={llama8b:{label:"Llama 3 8B",N:8e9,L:32,h:4096,full:32,w:1/0},olmo7b:{label:"Olmo 3 7B",N:7e9,L:32,h:4096,full:8,w:4096},olmo32b:{label:"Olmo 3 32B",N:32e9,L:64,h:5120,full:16,w:4096},llama405b:{label:"Llama 3 405B",N:405e9,L:126,h:16384,full:126,w:1/0}},I={olmo7b:{label:"Olmo 3 7B (50B at 65,536)",model:"olmo7b",s:65536,sPre:8192,rho:.34,Dext:5e10,Dpre:593e10,tps:[8500,4e3]},olmo32b:{label:"Olmo 3 32B (100B at 65,536)",model:"olmo32b",s:65536,sPre:8192,rho:.34,Dext:1e11,Dpre:55e11,tps:[2e3,1300]},prolong:{label:"ProLong stage 1 (20B at 64K)",model:"llama8b",s:65536,sPre:8192,rho:.63,Dext:2e10,Dpre:15e12,tps:null},llama405b:{label:"Llama 3 405B (800B up to 128K)",model:"llama405b",s:131072,sPre:8192,rho:1,Dext:8e11,Dpre:156e11,tps:null}};function ae(t,e=1/0){return t<=e?t/2:e-e*e/(2*t)}function se(t,e,{allFull:n=!1}={}){let r=n?t.L:t.full,o=t.L-r;return 12*t.h*(r*ae(e)+o*ae(e,t.w))}var E=(t,e,n)=>6*t.N+se(t,e,n);function pe(t,{s:e,rho:n,sShort:r=8192,masking:o=!0,allFull:a=!1}){let m=o?E(t,r,{allFull:a}):E(t,e,{allFull:a});return n*E(t,e,{allFull:a})+(1-n)*m}var re=(t,e,n)=>se(t,e,n)/E(t,e,n);function te(t,e={}){let n={...I[t],masking:!0,allFull:!1,...e},r=he[n.model],o={allFull:n.allFull},a=E(r,n.sPre,o),m=E(r,n.s,o),w=pe(r,{s:n.s,rho:n.rho,sShort:n.sPre,masking:n.masking,allFull:n.allFull});return{r:n,m:r,fPre:a,fLong:m,fMix:w,longRatio:m/a,mixRatio:w/a,attLong:re(r,n.s,o),attPre:re(r,n.sPre,o),tokenShare:n.Dext/n.Dpre,computeShare:n.Dext*w/(n.Dpre*a),measuredSlowdown:n.tps?n.tps[0]/n.tps[1]:null}}function c(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function X(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(t,120)})}function f(t,e={},...n){let r=document.createElement(t);for(let[o,a]of Object.entries(e))o==="class"?r.className=a:o.startsWith("on")?r.addEventListener(o.slice(2),a):a!==!1&&a!=null&&r.setAttribute(o,a===!0?"":a);for(let o of n.flat())o!=null&&r.append(o.nodeType?o:document.createTextNode(o));return r}function V(t,e,{min:n,max:r,step:o,value:a,fmt:m=p=>p},w){let p=f("output",{for:t},m(a)),i=f("input",{type:"range",id:t,min:n,max:r,step:o,value:a});return i.addEventListener("input",()=>{p.textContent=m(+i.value),w(+i.value)}),{el:f("label",{class:"ctl",for:t},f("span",{class:"ctl-name"},e),i,p),input:i,value:()=>+i.value}}function Q(t,e,n,r,o){let a=f("select",{id:t},n.map(([m,w])=>f("option",{value:m,selected:m===r},w)));return a.addEventListener("change",()=>o(a.value)),{el:f("label",{class:"ctl",for:t},f("span",{class:"ctl-name"},e),a),input:a}}function U(t,e,n,r){let o=f("div",{class:"seg",role:"radiogroup"});for(let[a,m]of e){let w=`${t}-${a}`,p=f("input",{type:"radio",name:t,id:w,value:a,checked:a===n});p.addEventListener("change",()=>p.checked&&r(a)),o.append(p,f("label",{for:w},m))}return o}function j(t,e=1){let n=window.devicePixelRatio||1,r=t.clientWidth||300,o=Math.round(r*e);t.style.height=o+"px",t.width=Math.round(r*n),t.height=Math.round(o*n);let a=t.getContext("2d");return a.setTransform(n,0,0,n,0,0),a.clearRect(0,0,r,o),{ctx:a,W:r,H:o}}var N=1024,z=t=>t>=N*N?`${t/(N*N)}M`:`${Math.round(t/N)}K`,J=t=>(100*t).toFixed(t<.1?2:1)+"%";function ge(t){let e={key:"olmo7b",rho:I.olmo7b.rho,masking:!0,allFull:!1},n=f("canvas",{class:"hist",role:"img"}),r=f("div",{class:"fig-readout"}),o=V("cs-rho","long share \u03C1_long",{min:0,max:1,step:.01,value:e.rho,fmt:i=>`${Math.round(100*i)}%`},i=>{e.rho=i,p()}),a=Q("cs-rec","recipe",Object.entries(I).map(([i,g])=>[i,g.label]),e.key,i=>{e.key=i,e.rho=I[i].rho,o.input.value=e.rho,o.el.querySelector("output").textContent=`${Math.round(100*e.rho)}%`,p()}),m=U("cs-mask",[["1","document mask"],["0","no mask"]],"1",i=>{e.masking=i==="1",p()}),w=U("cs-full",[["0","layers as built"],["1","all layers full attention"]],"0",i=>{e.allFull=i==="1",p()});w.dataset.minLevel="3",o.el.dataset.minLevel="2",t.append(f("div",{class:"fig-panel"},n,r),f("div",{class:"controls"},a.el,o.el,m,w));function p(){let i=te(e.key,{rho:e.rho,masking:e.masking,allFull:e.allFull}),g=i.m,M=i.r,D={allFull:e.allFull},{ctx:l,W:u,H:b}=j(n,.55);l.font=`12px ${c("--sans")}`;let x=46,k=12,s=u-x-14,B=b-k-46,F=Math.log2(4*N),T=Math.log2(1024*N),L=d=>x+(Math.log2(d)-F)/(T-F)*s,$=(d,h=D)=>E(g,d,h)/i.fPre,S=Math.max(2,Math.ceil($(1024*N)*1.05*2)/2),y=d=>k+(1-d/S)*B;l.strokeStyle=c("--rule"),l.fillStyle=c("--muted"),l.textAlign="right",l.textBaseline="middle";let ee=S>8?2:S>4?1:.5;for(let d=0;d<=S+1e-9;d+=ee)l.beginPath(),l.moveTo(x,y(d)),l.lineTo(x+s,y(d)),l.stroke(),l.fillText(`${d}\xD7`,x-4,y(d));l.textAlign="center",l.textBaseline="top";for(let d=12;d<=20;d++){let h=2**d;l.beginPath(),l.moveTo(L(h),k),l.lineTo(L(h),k+B),l.stroke(),l.fillText(z(h),L(h),k+B+4)}l.fillText("tokens a query can attend to: document length \u2113_doc (log scale)",x+s/2,k+B+22),l.save(),l.translate(11,k+B/2),l.rotate(-Math.PI/2),l.fillText("FLOPs per token \xF7 pretraining token",0,-4),l.restore();let P=6*g.N/i.fPre,G=[];for(let d=0;d<=200;d++){let h=2**(F+d/200*(T-F));G.push([L(h),y($(h))])}l.fillStyle=c("--erase"),l.globalAlpha=.12,l.beginPath(),l.moveTo(x,y(P));for(let[d,h]of G)l.lineTo(d,h);if(l.lineTo(x+s,y(P)),l.closePath(),l.fill(),l.globalAlpha=1,l.strokeStyle=c("--decay"),l.lineWidth=1.5,l.beginPath(),l.moveTo(x,y(P)),l.lineTo(x+s,y(P)),l.stroke(),!e.allFull&&g.full<g.L){let d=E(g,M.sPre,{allFull:!0});l.save(),l.beginPath(),l.rect(x,k,s,B),l.clip(),l.strokeStyle=c("--ink-3"),l.setLineDash([4,3]),l.beginPath();for(let h=0;h<=200;h++){let A=2**(F+h/200*(T-F)),C=L(A),_=y(E(g,A,{allFull:!0})/d);h?l.lineTo(C,_):l.moveTo(C,_)}l.stroke(),l.setLineDash([]),l.restore()}l.strokeStyle=c("--ink"),l.lineWidth=2.5,l.beginPath(),G.forEach(([d,h],A)=>A?l.lineTo(d,h):l.moveTo(d,h)),l.stroke(),l.lineWidth=1,l.fillStyle=c("--ink-2"),l.beginPath(),l.arc(L(M.sPre),y(1),4,0,2*Math.PI),l.fill(),l.strokeStyle=c("--read"),l.lineWidth=2,l.beginPath(),l.moveTo(L(M.s),k),l.lineTo(L(M.s),k+B),l.stroke(),l.lineWidth=1,l.fillStyle=c("--read"),l.beginPath(),l.arc(L(M.s),y(i.longRatio),5,0,2*Math.PI),l.fill(),l.strokeStyle=c("--write"),l.lineWidth=2,l.setLineDash([6,3]),l.beginPath(),l.moveTo(L(M.sPre),y(i.mixRatio)),l.lineTo(L(M.s),y(i.mixRatio)),l.stroke(),l.setLineDash([]),l.lineWidth=1;let q=x+6,v=k+2;l.textAlign="left",l.textBaseline="top",l.font=`11px ${c("--sans")}`;let O=[["per-token cost",c("--ink")],["6N floor",c("--decay")],["extension mix",c("--write")],[`\u2113_doc = ${z(M.s)}`,c("--read")]];!e.allFull&&g.full<g.L&&O.push(["all layers full",c("--ink-3")]);for(let[d,h]of O)l.fillStyle=h,l.fillRect(q,v+4,12,3),l.fillStyle=c("--ink-2"),l.fillText(d,q+16,v),q+=l.measureText(d).width+28;let R=i.measuredSlowdown,W=te(e.key);r.replaceChildren(f("p",{},`${g.label}: a token of a ${z(M.s)}-token document costs ${i.longRatio.toFixed(2)}\xD7 a pretraining token; with ${Math.round(100*e.rho)}% long documents ${e.masking?"and the short ones masked":"and no document mask"}, the mix costs ${i.mixRatio.toFixed(2)}\xD7 per token. The stage's ${(M.Dext/1e9).toFixed(0)}B tokens are ${J(i.tokenShare)} of pretraining's tokens and ${J(i.computeShare)} of its FLOPs.`),f("p",{"data-min-level":"2"},`Attention is ${J(i.attPre)} of a pretraining token's FLOPs and ${J(i.attLong)} of a long token's. Per token: 6N + 12h \u03A3 n\u0304_key, n\u0304_key = \u2113_doc/2 in a full layer, w \u2212 w\xB2/(2\u2113_doc) ${Number.isFinite(g.w)?`in a window of w = ${g.w.toLocaleString("en-US")} (${g.full} of ${g.L} layers full${e.allFull?"; here all treated as full":""})`:`(all ${g.L} layers full attention)`}. Short documents taken at ${z(M.sPre)}, an upper bound.`),f("p",{"data-min-level":"3"},R?`Measured: throughput per device fell ${R.toFixed(2)}\xD7 from mid-training to extension (Olmo 3 Table 34), against ${W.mixRatio.toFixed(2)}\xD7 predicted by FLOPs for the published recipe (${Math.round(100*W.r.rho)}% long, document mask, layers as built); the run also switched to 8-way context parallelism and a different device count.`:`No published throughput for this recipe at both lengths; ${I[e.key].rho===1?"the mix is not stated: every token is placed at the final length, an upper bound.":"ProLong's measured stage hours are compared in \xA73."}`)),n.setAttribute("aria-label",r.textContent)}p(),X(p)}var ne={};oe(ne,{mount:()=>we});var xe={id:"ruler",label:"RULER (17 aligned models; Hsieh et al.)",lengths:[4,8,16,32,64,128].map(t=>t*1024),fixedThreshold:85.6,rows:[["Gemini-1.5-Pro",1024,1/0,[96.7,95.8,96,95.9,95.9,94.4]],["GPT-4",128,64,[96.6,96.3,95.2,93.2,87,81.2]],["Llama3.1 (70B)",128,64,[96.5,95.8,95.4,94.8,88.4,66.6]],["Qwen2 (72B)",128,32,[96.9,96.1,94.9,94.1,79.8,53.7]],["Command-R-plus (104B)",128,32,[95.6,95.2,94.2,92,84.3,63.1]],["GLM4 (9B)",1024,64,[94.7,92.8,92.1,89.9,86.7,83.1]],["Llama3.1 (8B)",128,32,[95.5,93.8,91.6,87.4,84.7,77]],["GradientAI/Llama3 (70B)",1024,16,[95.1,94.4,90.8,85.4,80.9,72.1]],["Mixtral-8x22B (39B/141B)",64,32,[95.6,94.9,93.4,90.9,84.7,31.7]],["Yi (34B)",200,32,[93.3,92.2,91.3,87.5,83.2,77.3]],["Phi3-medium (14B)",128,32,[93.3,93.2,91.1,86.8,78.6,46.1]],["Mistral-v0.2 (7B)",32,16,[93.6,91.2,87.2,75.4,49,13.8]],["LWM (7B)",1024,0,[82.3,78.4,73.7,69.1,68.1,65]],["DBRX (36B/132B)",32,8,[95.1,93.8,83.6,63.1,2.4,0]],["Together (7B)",32,4,[88.2,81.1,69.4,63,0,0]],["LongChat (7B)",32,0,[84.7,79.9,70.8,59.3,0,0]],["LongAlpaca (13B)",32,0,[60.6,57,56.6,43.6,0,0]]]},be={id:"nolima",label:"NoLiMa (13 models; Modarressi et al.)",lengths:[1,2,4,8,16,32].map(t=>t*1024),fixedThreshold:null,rows:[["GPT-4o",128,8,[98.1,98,95.7,89.2,81.6,69.7],99.3],["Llama 3.3 70B",128,2,[94.2,87.4,81.5,72.1,59.5,42.7],97.3],["Llama 3.1 405B",128,2,[89,85,74.5,60.1,48.4,38],94.7],["Llama 3.1 70B",128,2,[91,81.8,71.2,62.7,51.8,43.2],94.5],["Gemini 1.5 Pro",2048,2,[86.4,82.7,75.4,63.9,55.5,48.2],92.6],["Jamba 1.5 Mini",256,0,[76.3,74.1,70.8,62.2,52.7,43.6],92.4],["Command R+",128,0,[77,73.5,66.2,39.5,21.3,7.4],90.9],["Gemini 2.0 Flash",1024,4,[87.7,87.5,77.9,64.7,48.2,41],89.4],["Mistral Large 2",128,2,[86.1,85.5,73.3,51.4,32.6,18.8],87.9],["Claude 3.5 Sonnet",200,4,[85.4,84,77.6,61.7,45.7,29.8],87.5],["Gemini 1.5 Flash",1024,0,[68.6,61.6,51,44.4,35.5,28.6],84.7],["GPT-4o mini",128,0,[67.7,58.2,44.2,32.6,20.6,13.7],84.8],["Llama 3.1 8B",128,1,[65.7,54.4,44.1,31.9,22.6,14.2],76.7]]},ve={id:"olmo",label:"RULER on base models (Olmo 3 report)",lengths:[4,8,16,32,64].map(t=>t*1024),fixedThreshold:85.6,rows:[["Llama 3.1 8B",null,null,[95.56,92.76,93.13,91.43,86.88]],["Qwen 2.5 7B",null,null,[94.63,90.87,88.68,87.26,67.3]],["IBM Granite 3.3 8B",null,null,[91.98,85.69,82.7,78.13,67.62]],["Nemotron Nano 9B",null,null,[95.31,93.09,91.58,89.01,85.13]],["Apertus 8B",null,null,[90.47,82.48,74.43,69.05,59.89]],["Olmo 3 7B",null,null,[94.89,91.21,84.14,78.79,67.96]],["Qwen 2.5 32B",null,null,[96.03,94.52,95.07,92.67,80.73]],["Gemma 3 27B",null,null,[84.48,84.2,85.36,87.06,84.59]],["Mistral Small 3.1 24B",null,null,[96.05,95.06,93.77,92.42,88.8]],["Apertus 70B",null,null,[91.52,84.26,80.54,76.82,60.33]],["Olmo 3 32B",null,null,[96.1,94.57,90.42,86.22,79.7]]]},H={ruler:xe,nolima:be,olmo:ve};function ye(t){return H[t].rows.map(([n,r,o,a,m])=>({name:n,claimed:r===null?null:r*1024,paperEff:o===null?null:o===1/0?1/0:o*1024,scores:a,base:m??a[0]}))}var Z=(t,e,n)=>e==="fixed"?n:n*t.base;function ke(t,e,n,r){let o=H[t],a=Z(e,n,r),m=0;return e.scores.forEach((p,i)=>{p!==null&&p>a&&(m=o.lengths[i])}),e.scores.every(p=>p!==null&&p>a)&&e.claimed>o.lengths[o.lengths.length-1]&&t==="ruler"?1/0:m}var ie=t=>t==="nolima"?["relative",.85]:["fixed",85.6];function Y(t,e,n){return ye(t).map(r=>({...r,eff:ke(t,r,e,n)}))}function ce(t,e,n){let r=Y(t,e,n).filter(a=>a.claimed).map(a=>a.eff/a.claimed).sort((a,m)=>a===m?0:a<m?-1:1),o=r.length;return o%2?r[(o-1)/2]:(r[o/2-1]+r[o/2])/2}var K=t=>t===1/0?"> 128K":t===0?"none":t>=1024*1024?`${t/(1024*1024)}M`:`${t/1024}K`;var de={ruler:"Llama3.1 (8B)",nolima:"Llama 3.1 8B",olmo:"Olmo 3 7B"},Le={fixed:{min:50,max:95,step:.1},relative:{min:.5,max:.95,step:.01}};function we(t){let e={bench:"olmo",rule:"fixed",value:85.6,row:de.olmo},n=f("canvas",{class:"hist",role:"img",tabindex:"0"}),r=f("div",{class:"fig-readout"}),o=f("div",{class:"controls"}),a,m,w=u=>e.rule==="fixed"?u.toFixed(1):`${Math.round(100*u)}% of base`;function p(){a=V("ef-val","threshold x_thr",{...Le[e.rule],value:e.value,fmt:w},u=>{e.value=u,D()}),m=U("ef-rule",[["fixed","fixed score"],["relative","share of base score"]],e.rule,u=>{e.rule=u,e.value=u==="fixed"?85.6:.85,g()}),m.dataset.minLevel="2",a.el.dataset.minLevel="2"}let i=Q("ef-bench","table",Object.entries(H).map(([u,b])=>[u,b.label]),e.bench,u=>{e.bench=u,[e.rule,e.value]=ie(u),e.row=de[u],g()});function g(){p(),o.replaceChildren(i.el,m,a.el),D()}t.append(f("div",{class:"fig-panel"},n,r),o);let M=null;function D(){let u=H[e.bench],b=Y(e.bench,e.rule,e.value),x=b.length,k=u.lengths.length,{ctx:s,W:B,H:F}=j(n,Math.min(1.1,(x*20+50)/640)),T=Math.min(190,B*.34),L=26,$=(B-T-70)/k,S=(F-L-8)/x;M={y0:L,rh:S,nR:x,H:F},s.font=`11px ${c("--sans")}`,s.textBaseline="middle",s.textAlign="center",s.fillStyle=c("--muted"),u.lengths.forEach((v,O)=>s.fillText(K(v),T+(O+.5)*$,L-12)),s.fillText("claimed",T+k*$+35,L-12),b.forEach((v,O)=>{let R=L+O*S,W=v.name===e.row,d=Z(v,e.rule,e.value);W&&(s.fillStyle=c("--read"),s.globalAlpha=.18,s.fillRect(0,R,B,S),s.globalAlpha=1),s.textAlign="right",s.fillStyle=W?c("--ink"):c("--ink-2"),s.font=`${W?"600 ":""}11px ${c("--sans")}`,s.fillText(v.name,T-6,R+S/2),s.font=`11px ${c("--sans")}`,v.scores.forEach((h,A)=>{let C=T+A*$;if(h===null)return;let _=h>d;s.fillStyle=_?c("--write"):c("--erase"),s.globalAlpha=_?.35:.22,s.fillRect(C+1,R+1,$-2,S-2),s.globalAlpha=1,Number.isFinite(v.eff)&&v.eff===u.lengths[A]&&(s.strokeStyle=c("--ink"),s.lineWidth=2,s.strokeRect(C+1.5,R+1.5,$-3,S-3),s.lineWidth=1),v.eff===1/0&&A===k-1&&(s.strokeStyle=c("--ink"),s.lineWidth=2,s.setLineDash([4,3]),s.strokeRect(C+1.5,R+1.5,$-3,S-3),s.setLineDash([]),s.lineWidth=1),s.textAlign="center",s.fillStyle=c("--ink"),s.fillText(h.toFixed(1),C+$/2,R+S/2)}),s.textAlign="center",s.fillStyle=c("--muted"),s.fillText(v.claimed?K(v.claimed):"\u2013",T+k*$+35,R+S/2)});let y=b.find(v=>v.name===e.row)||b[0],ee=Z(y,e.rule,e.value),P=ce(e.bench,e.rule,e.value),G=e.bench==="nolima"?"its base score":`its score at ${K(u.lengths[0])}`,q=e.rule==="fixed"?`score above ${e.value.toFixed(1)}`:`score above ${Math.round(100*e.value)}% of ${G} (${ee.toFixed(1)})`;r.replaceChildren(f("p",{},`${y.name}: effective length ${K(y.eff)}${y.claimed?` of a claimed ${K(y.claimed)}`:""}, under the rule "${q}". Outlined: the largest tested length that passes; dashed: passes at every tested length, below a longer claimed length.`),f("p",{"data-min-level":"2"},Number.isFinite(P)&&!Number.isNaN(P)?`Median effective \xF7 claimed length over the table: ${P<.05?P.toFixed(4):P.toFixed(2)}${b.some(v=>v.eff===1/0)?` (${b.filter(v=>v.eff===1/0).length} model(s) passing every tested length ranked at the top)`:""}.`:"This table gives no claimed lengths; every model listed was evaluated up to 65,536 tokens."),f("p",{"data-min-level":"3"},`${u.label}. RULER's rule: fixed 85.6 (Llama 2 7B at 4K). NoLiMa's rule: 85% of the model's base score, the mean over items of each item's best score at 250, 500 and 1K tokens. Scores copied from the papers' tables; differences under a few points are within the benchmarks' noise.`)),n.setAttribute("aria-label",r.textContent)}let l=u=>{if(!M)return;let b=Math.floor((u-M.y0)/M.rh),x=Y(e.bench,e.rule,e.value);b>=0&&b<x.length&&(e.row=x[b].name,D())};n.addEventListener("click",u=>{let b=n.getBoundingClientRect();l(u.clientY-b.top)}),n.addEventListener("keydown",u=>{let b=Y(e.bench,e.rule,e.value),x=b.findIndex(k=>k.name===e.row);(u.key==="ArrowDown"||u.key==="ArrowUp")&&(u.preventDefault(),e.row=b[Math.max(0,Math.min(b.length-1,x+(u.key==="ArrowDown"?1:-1)))].name,D())}),g(),X(D)}var Me={cost:le,effective:ne},Se={1:"Intuition",2:"Mechanism",3:"Research"},me="frontier-level";function ue(t,e=!0){document.documentElement.dataset.level=t;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(t)));for(let n of document.querySelectorAll("details.deep"))n.open=t===3;if(e)try{localStorage.setItem(me,String(t))}catch{}}function Be(){let t=2;try{let e=+localStorage.getItem(me);Se[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ue(+e.dataset.level));ue(t,!1)}function $e(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=Me[t.dataset.widget];if(!e)continue;let n=document.createElement("div");n.className="widget",t.prepend(n);try{e.mount(n,{variant:t.dataset.variant})}catch(r){n.textContent="This figure could not be drawn.",console.error(r)}}}function Te(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,n=o=>{t.textContent=o.dataset.def,t.hidden=!1;let a=o.getBoundingClientRect(),m=Math.min(320,window.innerWidth-32);t.style.width=m+"px",t.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-m-16))+"px",t.style.top=a.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},r=o=>{e||(t.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>r(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{e=null,r(o)}),o.addEventListener("click",a=>{a.stopPropagation(),e=e===o?null:o,e?n(o):r(o)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(e=null,t.hidden=!0)})}Be();Te();$e();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -2732,8 +2798,6 @@ evidence.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.11 · 2026-12-10 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="D_tokens" data-m="number of training tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="a_heads" data-m="number of attention heads (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="d_head" data-m="dimension of one attention head (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">d_{\mathrm{head}}</annotation></semantics></math></div><div data-k="w_win" data-m="sliding-window length in tokens (3.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math></div><div data-k="Theta_rope" data-m="RoPE base (10,000 in LLaMA; 500,000 in Llama 3; 1,000,000 in Qwen3) (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Θ</mi><annotation encoding="application/x-tex">\Theta</annotation></semantics></math></div><div data-k="n_step" data-m="optimizer-step index in the lane-based global batch B_n (Zephon&#x27;s t, renamed to avoid 1.1&#x27;s t) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="s_pre" data-m="sequence length of pretraining (8,192 for Llama 3 and Olmo 3), before context extension (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{pre}}</annotation></semantics></math></div><div data-k="D_ext" data-m="training tokens of a context-extension stage (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{ext}}</annotation></semantics></math></div><div data-k="rho_long" data-m="share of extension-stage tokens drawn from long documents; the rest are short documents (Olmo 3: 0.34; ProLong: 0.63); not 3.2&#x27;s rho (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><annotation encoding="application/x-tex">\rho_{\mathrm{long}}</annotation></semantics></math></div><div data-k="ell_doc" data-m="length of one document in tokens; with intra-document masking, the span a token can attend to (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{\mathrm{doc}}</annotation></semantics></math></div><div data-k="nbar_key" data-m="mean number of keys a query attends to in one layer: l_doc/2 for a causal full-attention layer, w - w^2/(2 l_doc) for a sliding window w &lt; l_doc (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">y</mi></mrow></msub><annotation encoding="application/x-tex">\bar n_{\mathrm{key}}</annotation></semantics></math></div><div data-k="L_full" data-m="number of full-attention layers; the other L - L_full use a sliding window (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">L_{\mathrm{full}}</annotation></semantics></math></div><div data-k="x_thr" data-m="score threshold of an effective-length rule: fixed (RULER 85.6) or 0.85 times the model&#x27;s base score (NoLiMa) (6.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">x_{\mathrm{thr}}</annotation></semantics></math></div><div data-k="k_att" data-m="attempts in pass@k and pass^k (kept as in the metric names; not 1.1&#x27;s matrix dimension k) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div><div data-k="a_agr" data-m="judge agreement P(y = y-hat) (Dorner et al. agg(m)); local to 8.2 §3 and §5 (1.1&#x27;s a is attention heads) (8.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -2741,9 +2805,25 @@ evidence.</li>
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -2854,20 +2934,43 @@ evidence.</li>
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3169,5 +3272,6 @@ evidence.</li>
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.14 · 2026-12-14 · 196 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

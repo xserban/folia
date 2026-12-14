@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Watching outputs in production</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f8-4-production-monitoring"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,33 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 8.4 additions to kit/css/module.css (as 6.3). Role colours: ochre --read = the correct meaning and the upper bound on
-   risk; magenta --erase = a wrong meaning (Sydney) and the naive threshold; teal --write = certified coverage; slate
-   --decay and greys = other wrong meanings. */
-canvas.hist { width: 100%; display: block; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-.se-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 0.6rem; }
-.se-chip { font: 0.78rem/1.25 var(--sans); color: var(--ink); background: var(--surface, transparent); border: 1px solid var(--rule);
-  border-radius: 3px; padding: 0.35rem 0.4rem 0.35rem 0.6rem; text-align: left; cursor: pointer; min-height: 2.6rem; }
-.se-chip:hover { background: var(--bg); }
-@media (max-width: 560px) { .se-chips { grid-template-columns: repeat(2, 1fr); } }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f8-4-production-monitoring"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -484,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -532,6 +515,30 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 8.4 additions to kit/css/module.css (as 6.3). Role colours: ochre --read = the correct meaning and the upper bound on
+   risk; magenta --erase = a wrong meaning (Sydney) and the naive threshold; teal --write = certified coverage; slate
+   --decay and greys = other wrong meanings. */
+canvas.hist { width: 100%; display: block; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+.se-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 0.6rem; }
+.se-chip { font: 0.78rem/1.25 var(--sans); color: var(--ink); background: var(--surface, transparent); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 0.35rem 0.4rem 0.35rem 0.6rem; text-align: left; cursor: pointer; min-height: 2.6rem; }
+.se-chip:hover { background: var(--bg); }
+@media (max-width: 560px) { .se-chips { grid-template-columns: repeat(2, 1fr); } }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -557,12 +564,12 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Watching outputs in production</h1>
 <p class="subtitle">telemetry, semantic uncertainty, and incident diagnosis</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Device counters, profiling, silent
 data corruption, and reproducible outputs, including the 2025 postmortem
 in which serving bugs looked like model degradation, are in 1.4
 (<a class="lec self" href="#telemetry-for-model-and-agent-calls">§1</a>,
-<a class="lec self" href="#probes-on-one-forward-pass">§4</a>–<a class="lec self" href="#from-signals-to-diagnoses">§6</a>).
+<a class="lec self" href="#probes-on-a-single-generation">§4</a>–<a class="lec self" href="#from-signals-to-diagnoses">§6</a>).
 Detecting failed machines and localising silent corruption by
 deterministic replay are 5.3 and 5.4. Determinism modes, silent serving
 bugs, canaries, and release checks are 7.6
@@ -611,13 +618,18 @@ when the signal is bad. Either estimate can be turned into a rule with a
 statistical guarantee, under assumptions that production traffic does
 not always meet.</p>
 <p>This lecture asks four questions. What can trace telemetry record
-about a model or agent call, and what can it not see? How do semantic
-entropy and probes on hidden states estimate when an answer is
-unreliable, what do they cost, and when do they fail? How can a
-threshold on such a signal be chosen so that the error rate among the
-answers that are returned is bounded with stated confidence? And how do
-shadow deployment, adaptive tracing, and root-cause analysis that may
-decline to name a cause turn these signals into diagnoses?</p>
+about a model or agent call, and what can it not see? How do <span
+class="term"
+data-def="The entropy of the distribution over the meanings of a model’s sampled answers: answers that say the same thing are grouped into clusters and the entropy is taken over the clusters’ shares; it is high when the answers disagree in meaning (8.4)."
+tabindex="0">semantic entropy</span> and probes on hidden states
+estimate when an answer is unreliable, what do they cost, and when do
+they fail? How can a threshold on such a signal be chosen so that the
+error rate among the answers that are returned is bounded with stated
+confidence? And how do <span class="term"
+data-def="Running a new model, guard or monitor on a copy of live traffic without acting on its outputs, to compare it with the current system before it takes effect (8.4; 8.5)."
+tabindex="0">shadow deployment</span>, adaptive tracing, and root-cause
+analysis that may decline to name a cause turn these signals into
+diagnoses?</p>
 <p><strong>Running example.</strong> One in-process agent answers a
 question with one tool call. Its trace, in the shape of the GenAI
 conventions, has an agent span and three children: <span class="claim"
@@ -646,8 +658,8 @@ capture, and their status.
 trace cannot see. <a class="lec self" href="#semantic-entropy">§3</a>
 introduces semantic entropy, its cost, and its blind spot, with a figure
 to compute it.
-<a class="lec self" href="#probes-on-one-forward-pass">§4</a> covers
-probes that estimate the same quantity from one forward pass.
+<a class="lec self" href="#probes-on-a-single-generation">§4</a> covers
+probes that estimate the same quantity from a single generation.
 <a class="lec self" href="#abstention-with-a-guarantee">§5</a> derives a
 threshold with a guarantee, Learn-then-Test, with a second figure.
 <a class="lec self" href="#from-signals-to-diagnoses">§6</a> turns to
@@ -669,9 +681,13 @@ records attached to a span. None of these says whether an answer was
 right. For that, a system needs an estimate of the model’s
 <em>uncertainty</em>, a score that is high when an answer is likely to
 be wrong. A system that declines to answer when the score is high
-practises <em>selective prediction</em>: it trades <em>coverage</em>,
-the share of questions it answers, for a lower <em>risk</em>, the share
-of its answers that are wrong.</p>
+practises <em><span class="term"
+data-def="A system that answers only when a risk score is below a threshold and abstains otherwise, trading the share of questions answered against how often the answers are wrong (8.4)."
+tabindex="0">selective prediction</span></em>: it trades <em><span
+class="term"
+data-def="In selective prediction, the fraction of questions the system answers. For confidence intervals, coverage is instead the share of repeated samples whose interval contains the true value (8.4; 8.1)."
+tabindex="0">coverage</span></em>, the share of questions it answers,
+for a lower <em>risk</em>, the share of its answers that are wrong.</p>
 </div>
 <p>This section collects the terms that the rest of the lecture uses.
 Readers who know distributed tracing can skip the first subsection, and
@@ -701,7 +717,9 @@ histogram of call durations, at far lower cost than keeping every span.
 An <em>event</em> is a timestamped record, often routed through the
 logging pipeline rather than the trace store.</p>
 <p>Traces are usually <em>sampled</em>: only a share of requests is
-recorded in full. A head sampler decides when a trace starts, so it can
+recorded in full. A <span class="term"
+data-def="Deciding whether to record a trace when it starts, using only what is known at that moment; tail sampling decides after the trace is complete and can keep, for example, traces with errors or high latency (8.4)."
+tabindex="0">head sampler</span> decides when a trace starts, so it can
 only use what is known at that moment.
 <a class="lec self" href="#telemetry-for-model-and-agent-calls">§1</a>
 returns to what this means for model calls.</p>
@@ -712,12 +730,13 @@ for a question
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 and the model’s answer is useful if it ranks wrong answers above right
 ones. The standard measure of ranking quality is the <span class="term"
-data-def="Area under the receiver operating characteristic curve: the probability that a score ranks a randomly chosen positive case (for example a wrong answer) above a randomly chosen negative one; 0.5 is chance, 1 perfect separation."
+data-def="Area under the receiver operating characteristic curve: the probability that a score ranks a randomly chosen positive case above a randomly chosen negative one, counting a tie as one half; 0.5 is chance, 1 perfect separation. Which class is positive follows the score’s direction: for an uncertainty score (8.4) the positive case is a wrong answer, for a scorer that rates quality (8.6) it is a right answer."
 tabindex="0">AUROC</span>: the probability that a randomly chosen wrong
-answer gets a higher score than a randomly chosen right one. An AUROC of
-0.5 is chance, and 1 is perfect separation. A high AUROC says nothing
-about where to put a threshold, or about the error rate at that
-threshold, which is what a deployment needs.</p>
+answer gets a higher score than a randomly chosen right one, with ties
+counted as one half. An AUROC of 0.5 is chance, and 1 is perfect
+separation. A high AUROC says nothing about where to put a threshold, or
+about the error rate at that threshold, which is what a deployment
+needs.</p>
 <h3 id="selective-prediction-risk-and-coverage">Selective prediction,
 risk, and coverage</h3>
 <p>A selective predictor answers only when the score is low enough.
@@ -979,7 +998,10 @@ known values include <code>stop</code>, <code>length</code>,
 <code>compaction</code>,
 <code>error</code></span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>:
 a run of <code>length</code> finishes says answers are being truncated,
-which is a defect a trace can show.</p>
+which is a defect a trace can show. The two held sources spell the
+tool-call value differently, <code>tool_call</code> here and
+<code>tool_calls</code> in the OpenTelemetry project’s own blog, so the
+current registry should be checked before a dashboard filters on it.</p>
 <p>Sampling interacts with these attributes. <span class="claim"
 src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#p18">The
 specification lists <code>gen_ai.operation.name</code>,
@@ -1246,12 +1268,14 @@ src="url_safeguard-sh-resources-blog-opentelemetry-genai-semantic-con#p26"><code
 for quality scores from an evaluator, parented to the span being
 evaluated</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>.
 A score computed from the model’s uncertainty
-(<a class="lec self" href="#semantic-entropy">§3</a>–<a class="lec self" href="#probes-on-one-forward-pass">§4</a>),
+(<a class="lec self" href="#semantic-entropy">§3</a>–<a class="lec self" href="#probes-on-a-single-generation">§4</a>),
 a judge’s verdict (8.2), a guard classifier’s flag (8.5), or a user’s
 thumbs-down can each be written as such an event, joined to the call it
 concerns by the span’s identity. The trace then does what it does well,
-locate the call in time and in the request’s structure, and the
-evaluation event carries the assessment.</p>
+locate the call in time and in the request’s structure, and the <span
+class="term"
+data-def="A record that carries the assessment of one model call (a score or a label), linked to the call by its span’s identity rather than being part of the trace (8.4)."
+tabindex="0">evaluation event</span> carries the assessment.</p>
 <p>Two costs follow from
 <a class="lec self" href="#telemetry-for-model-and-agent-calls">§1</a>.
 A monitor that reads text needs the text, so content capture or external
@@ -1277,10 +1301,10 @@ entropy first groups the answers by meaning, using a model that checks
 whether two answers imply each other, and then measures how spread out
 the groups are. Ten answers that all say Canberra, in three phrasings,
 have zero semantic entropy, and answers spread over five cities have
-high entropy and should not be trusted. The method costs about ten times
-a single answer. And it has a blind spot it cannot remove: if the model
-has learned a wrong fact, every sample repeats it, the entropy is zero,
-and the answer is wrong.</p>
+high entropy and should not be trusted. The method costs about ten
+generations for every answer it scores. And it has a blind spot it
+cannot remove: if the model has learned a wrong fact, every sample
+repeats it, the entropy is zero, and the answer is wrong.</p>
 </div>
 <h3 id="lexical-and-semantic-uncertainty">Lexical and semantic
 uncertainty</h3>
@@ -1315,7 +1339,9 @@ The method is published in Nature (2024). That paper was not retrieved,
 and its description here follows the authors’ accompanying post and
 Kossen et al.’s summary of it.</p>
 <h3 id="clustering-by-meaning">Clustering by meaning</h3>
-<p>Two answers mean the same thing when each implies the other. <span
+<p>Two answers mean the same thing when each implies the other (a judge
+need not be transitive, so the clusters can depend on the order of the
+samples, and the worked numbers below assume an exact check). <span
 class="claim" src="2406.15927v1#S3.p3">Two generations
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>a</mi></msub><annotation encoding="application/x-tex">s_{a}</annotation></semantics></math>
 and
@@ -1330,7 +1356,9 @@ entails
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>a</mi></msub><annotation encoding="application/x-tex">s_{a}</annotation></semantics></math>
 , i.e. they entail each other
 bi-directionally</span><label id="note-25" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.15927v1#S3.p3" target="_blank" rel="noopener" title="paragraph S3.p3">Kossen et al. 2024, Section 3 Semantic Entropy</a></span></span>.
-Entailment is decided by a <span class="term"
+<span class="term"
+data-def="Sentence A entails sentence B if B must be true whenever A is; two answers are tested for the same meaning by checking entailment in both directions (8.4)."
+tabindex="0">Entailment</span> is decided by a <span class="term"
 data-def="The task of deciding whether one sentence entails, contradicts or is neutral towards another; NLI models such as DeBERTa fine-tuned on this task are used to test whether two answers say the same thing (8.4)."
 tabindex="0">natural language inference</span> model or by asking a
 general-purpose LLM. Clustering is greedy: <span class="claim"
@@ -1374,7 +1402,9 @@ H_{\mathrm{SE}} = -\sum_{j=1}^{n_{\mathrm m}} p_j \ln p_j , \qquad 0 \le H_{\mat
 is the same sum taken over distinct strings instead of clusters. The
 upper bound, reached when every sample means something different, is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>10</mn><mo>=</mo><mn>2.30</mn></mrow><annotation encoding="application/x-tex">\ln 10 = 2.30</annotation></semantics></math>
-nats for ten samples.</p>
+<span class="term"
+data-def="The unit of entropy when natural logarithms are used; entropy in nats is entropy in bits multiplied by ln 2 (8.4)."
+tabindex="0">nats</span> for ten samples.</p>
 <h3 id="worked-numbers-on-the-running-question">Worked numbers on the
 running question</h3>
 <p>Ask “What is the capital of Australia?” ten times (our example, with
@@ -1458,9 +1488,25 @@ comparisons, and with every sample different it is
 Each comparison is up to two entailment calls. So the questions that
 cost the most to score are exactly the uncertain ones. For a service
 that answers with one generation, scoring every answer this way
-multiplies its generation cost by about ten (our arithmetic: ten samples
-plus the answer, or the answer reused as one sample). This is the cost
-<a class="lec self" href="#probes-on-one-forward-pass">§4</a>
+multiplies its number of generations by about ten (our arithmetic: ten
+samples plus the answer, or, if the served answer was sampled at the
+same <span class="term"
+data-def="A divisor applied to the logits before the softmax: below 1 it sharpens the next-token distribution, above 1 it flattens it; temperature 0 is taken to mean greedy decoding."
+tabindex="0">temperature</span> as the other nine, the answer reused as
+one sample). This is a count of generations, not a latency or money
+multiple: the samples share one prefill and can be decoded in a batch,
+and the entailment model adds a cost of its own, up to two calls for
+each comparison. Sampling noise adds a second cost. For a question whose
+ten samples fall on two meanings with probabilities 0.8 and 0.2, the
+true entropy is 0.50 nats, and the entropy of ten samples has a standard
+deviation of about 0.2 nats around it (our simulation), so a threshold
+applied to one question’s estimate is noisy. The samples are drawn at a
+non-zero temperature (Kossen et al. use 1), and with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi mathvariant="normal">s</mi></msub><annotation encoding="application/x-tex">n_{\mathrm s}</annotation></semantics></math>
+samples every cluster share is a multiple of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>n</mi><mi mathvariant="normal">s</mi></msub></mrow><annotation encoding="application/x-tex">1/n_{\mathrm s}</annotation></semantics></math>,
+so the estimate is coarse. This is the cost
+<a class="lec self" href="#probes-on-a-single-generation">§4</a>
 removes.</p>
 <details class="deep" id="what-semantic-entropy-misses"><summary>What semantic entropy misses <span class="lvl-tag">Research level</span></summary>
 <p>The consistent-wrong case is not rare. Ma et al. report that <span
@@ -1484,7 +1530,9 @@ src="2508.14496v3#S4.SS3.SSS1.p1">an average performance improvement of
 more than 13% compared in terms of AUROC to semantic entropy in cases
 where the latter is
 confident</span><sup class="sn-ref"><a href="#note-29" title="Ma et al. 2025b, Section 4.3 Ablation Studies, ‘4.3.1 Results on questions with single cluster’">29d</a></sup>.
-The authors note a limit of the method, that <span class="claim"
+On single-cluster questions, where semantic entropy scores 50.0%, this
+is 13 AUROC points, an absolute difference, not a relative gain. The
+authors note a limit of the method, that <span class="claim"
 src="2508.14496v3#S6.p1">logits are not strictly equivalent to
 energy</span><sup class="sn-ref"><a href="#note-29" title="Ma et al. 2025b, Section 6 Discussion and Conclusion">29e</a></sup>.</p>
 <p>A multi-agent medical question-answering system shows the same blind
@@ -1544,27 +1592,28 @@ actual examples in your use
 case</span><sup class="sn-ref"><a href="#note-32" title="Farquhar et al. 2024, OATML blog post, How it works">32b</a></sup>.</p>
 </details>
 </section>
-<section id="probes-on-one-forward-pass" class="core">
-<h2>4. Probes on one forward pass</h2>
+<section id="probes-on-a-single-generation" class="core">
+<h2>4. Probes on a single generation</h2>
 <div class="l1">
 <p><strong>In short.</strong> Semantic entropy needs ten answers to
 judge one. A probe needs none of them: it is a small linear classifier
 that reads the model’s internal state (a hidden-state vector at one
 token) and predicts whether semantic entropy would be high. It is
 trained once, offline, on questions whose semantic entropy was computed
-by sampling, and needs no correct answers. At serving time it adds
-almost nothing to the cost. It is less accurate than full sampling, but
-it carries over to new kinds of questions better than a probe trained to
-predict correctness directly. The same idea, a linear probe that watches
-every request and passes only suspicious ones to an expensive check,
-runs in production safety systems.</p>
+by sampling, and needs no correct answers to train. At serving time it
+adds no further generations, though it does need access to the model’s
+internals. It is less accurate than full sampling, but it carries over
+to new kinds of questions better than a probe trained to predict
+correctness directly. The same idea, a linear probe that watches every
+request and passes only suspicious ones to an expensive check, runs in
+production safety systems.</p>
 </div>
 <h3 id="semantic-entropy-probes">Semantic entropy probes</h3>
 <p>Kossen et al. train a <span class="term"
-data-def="A linear classifier or regressor (often logistic regression) trained on a model’s hidden states to read out a property, such as whether the model will answer correctly, without changing the model (8.4)."
+data-def="A linear classifier or regressor (often logistic regression) trained on a model’s hidden states, at one chosen layer and token position, to read out a property, such as whether the model will answer correctly, without changing the model; a probe fitted at one layer or position can fail at another (8.4; 8.5)."
 tabindex="0">linear probe</span>, the semantic entropy probe (SEP), to
 predict semantic entropy (SE) from a single <span class="term"
-data-def="The vector a transformer layer outputs for one token position; the last layer’s hidden state is multiplied by the output (language-model) head to give the logits."
+data-def="The vector a transformer layer outputs for one token position; the last layer’s hidden state is multiplied by the output (language-model) head to give the logits, and probes may instead read an intermediate layer."
 tabindex="0">hidden state</span>. Such probes <span class="claim"
 src="2406.15927v1#abstract">directly approximate SE from the hidden
 states of a single
@@ -1585,9 +1634,10 @@ taken at layer
 and at one token position, and a label: the semantic entropy of ten
 answers sampled at temperature 1, binarised. The binarisation is a
 design choice, since the probe’s purpose is a yes-or-no decision, and
-the authors <span class="claim" src="2406.15927v1#S4.p3">convert them
-into binary labels, indicating whether semantic entropy is high or low,
-and then train a logistic regression classifier to predict these
+the authors (who split at the threshold that best separates the entropy
+scores) <span class="claim" src="2406.15927v1#S4.p3">convert them into
+binary labels, indicating whether semantic entropy is high or low, and
+then train a logistic regression classifier to predict these
 labels</span><sup class="sn-ref"><a href="#note-33" title="Kossen et al. 2024, Section 4 Semantic Entropy Probes">33c</a></sup>.
 At serving time the probe computes</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>σ</mi><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi mathvariant="bold-italic">𝒘</mi><mi>⊤</mi></msup><msub><mi mathvariant="bold-italic">𝒙</mi><mi>ℓ</mi></msub><mo>+</mo><msub><mi>w</mi><mn>0</mn></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
@@ -1623,11 +1673,12 @@ the token before generating (TBG) the model response, and the last token
 of the model response, the token before the end-of-sequence token, that
 is, the second-last token
 (SLT)</span><label id="note-34" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kossen et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.15927v1#S4.p6" target="_blank" rel="noopener" title="Kossen et al. 2024, Section 4 Semantic Entropy Probes">§4, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.15927v1#S6.p3" target="_blank" rel="noopener" title="Kossen et al. 2024, Section 6 LLM Hidden States Implicitly Capture Semantic Entropy">§6, ¶3</a></span></span>.
-The first makes a prediction before any answer token exists, so a system
-could decline a question without generating an answer, which the authors
-note <span class="claim" src="2406.15927v1#S6.p3">could be useful in
-practice, for example, to refrain from answering queries for which
-semantic uncertainty is
+The second (SLT) probe needs the finished answer, so it can only score
+an answer that already exists. The first makes a prediction before any
+answer token exists, so a system could decline a question without
+generating an answer, which the authors note <span class="claim"
+src="2406.15927v1#S6.p3">could be useful in practice, for example, to
+refrain from answering queries for which semantic uncertainty is
 high</span><sup class="sn-ref"><a href="#note-34" title="Kossen et al. 2024, Section 6 LLM Hidden States Implicitly Capture Semantic Entropy">34b</a></sup>.</p>
 <h3 id="what-the-probes-achieve">What the probes achieve</h3>
 <p>The experiments use four question-answering sets (TriviaQA, SQuAD,
@@ -1693,8 +1744,12 @@ higher cost these baselines incur, requiring
 additional model generations, whereas SEPs and accuracy probes operate
 on single
 generations</span><label id="note-39" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.15927v1#S7.p4" target="_blank" rel="noopener" title="paragraph S7.p4">Kossen et al. 2024, Section 7 SEPs Are Cheap and Reliable Hallucination Detectors</a></span></span>.</p>
-<p>In the notation of the background section, a probe is one more choice
-of
+<p>Reading a hidden state inside a serving engine that fuses operations
+and runs requests in parallel needs engineering of its own, which none
+of the papers prices. A probe can also gate a request before an answer
+is released (the TBG case) or score logged answers afterwards, and the
+two uses differ in what they cost the user. In the notation of the
+background section, a probe is one more choice of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(x)</annotation></semantics></math>,
 and its threshold must still be chosen
 (<a class="lec self" href="#abstention-with-a-guarantee">§5</a>). An
@@ -1785,11 +1840,16 @@ to the second stage
 (<a class="lec self" href="#from-signals-to-diagnoses">§6</a>). The same
 structure applies to output monitoring: a single-pass uncertainty probe
 on all traffic, sampling-based semantic entropy or a judge (8.2) on the
-share it flags. With the probe’s cost near zero and the expensive check
-at about ten generations, screening 5.5% costs about 0.55 extra
+share it flags. With the probe adding no generations and the expensive
+check at about ten generations, screening 5.5% costs about 0.55 extra
 generations per request instead of ten (our arithmetic, assuming a 5.5%
 escalation rate carries over to an uncertainty probe, which nobody has
-measured).</p>
+measured). The recall of such a pipeline, the share of wrong answers it
+catches, is at most the flagged share of traffic divided by the error
+rate, because flagged wrong answers cannot outnumber flagged requests,
+so a low flag rate bounds what the second stage can catch. Whether the
+second stage runs before the answer is released or afterwards on logged
+traffic is a further choice that the numbers above do not settle.</p>
 </section>
 <section id="abstention-with-a-guarantee" class="core">
 <h2>5. Abstention with a guarantee</h2>
@@ -1857,7 +1917,12 @@ in steps of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>
 , giving twenty candidate thresholds per
 stratum</span><label id="note-44" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07570v1#A5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A5.SS0.SSS0.Px1.p1">Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Protocol’</a></span></span>.
-At each grid point,
+A <span class="term"
+data-def="A subgroup of the data, such as one kind of question, within which a quantity is estimated or a threshold chosen separately (8.4)."
+tabindex="0">stratum</span> is a subpopulation of questions that is
+calibrated on its own. ProbeGuard separates the questions whose
+first-round vote was unanimous from the contested ones, within each
+domain. At each grid point,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{ans}}</annotation></semantics></math>
 questions are answered and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">E_{\mathrm{ans}}</annotation></semantics></math>
@@ -1892,7 +1957,15 @@ tabindex="0">Bonferroni correction</span> over the grid, and the
 selected threshold is <span class="claim"
 src="2610.07570v1#S3.SS3.p2">the threshold of the largest coverage whose
 null is
-rejected</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</li>
+rejected</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
+The level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\delta_{\mathrm c}/\lvert\mathcal G\rvert</annotation></semantics></math>
+is that of one stratum with a twenty-point grid, which is the case
+worked below. ProbeGuard’s appendix divides
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><annotation encoding="application/x-tex">\delta_{\mathrm c}</annotation></semantics></math>
+across the grid points and also across its two certified strata, so its
+per-test level is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><mi>/</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">\delta_{\mathrm c}/40</annotation></semantics></math>.</li>
 </ol>
 <p>The guarantee rests on one assumption: <span class="claim"
 src="2610.07570v1#Thmassumption1.p1">within each stratum, calibration
@@ -1902,7 +1975,13 @@ It makes no assumption about the score: <span class="claim"
 src="2610.07570v1#S3.SS3.p3">The guarantee does not depend on the
 quality of the score; a weak score lowers certified coverage but not the
 validity of the
-bound</span><sup class="sn-ref"><a href="#note-46" title="Wang et al. 2026f, Section 3.3 Stratified Certification">46b</a></sup>.</p>
+bound</span><sup class="sn-ref"><a href="#note-46" title="Wang et al. 2026f, Section 3.3 Stratified Certification">46b</a></sup>.
+It does need a correct label for every calibration question, from ground
+truth or expert review, and the calibration questions must be separate
+from those used to fit the score and from the test questions, and
+independent of one another (several questions from one session are not).
+If they are not, the calibration errors are no longer a fresh draw (our
+reading of the assumption).</p>
 <h3 id="a-worked-example">A worked example</h3>
 <p>Take
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><mn>373</mn></mrow><annotation encoding="application/x-tex">n_{\mathrm{cal}} = 373</annotation></semantics></math>
@@ -1917,7 +1996,10 @@ is
 (a synthetic set, ours). Target
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi mathvariant="normal">r</mi></msub><mo>=</mo><mn>0.15</mn></mrow><annotation encoding="application/x-tex">\alpha_{\mathrm r} = 0.15</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\delta_{\mathrm c} = 0.05</annotation></semantics></math>,
-and twenty grid points, so each test is at level 0.0025.</p>
+and twenty grid points, so each test is at level 0.0025 (one stratum; at
+ProbeGuard’s level of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><mi>/</mi><mn>40</mn><mo>=</mo><mn>0.00125</mn></mrow><annotation encoding="application/x-tex">\delta_{\mathrm c}/40 = 0.00125</annotation></semantics></math>
+the same set certifies 55%, not 65%, our arithmetic).</p>
 <ul>
 <li>At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi></mrow></msub><mo>=</mo><mn>0.65</mn></mrow><annotation encoding="application/x-tex">c_{\mathrm{cov}} = 0.65</annotation></semantics></math>:
@@ -1952,7 +2034,10 @@ enough calibration questions, not a base rate below the target.</p>
 set, computed with the exact binomial tail over a grid of twenty
 coverages. The horizontal axis is coverage, the grey curve is the
 observed risk among answered calibration questions, the ochre curve the
-one-sided upper bound on risk that the test implies at level
+<span class="term"
+data-def="A bound of the form ‘the true value is at most b’ that holds with a stated probability, as opposed to an interval with two ends; used to certify that a risk is below a target (8.4)."
+tabindex="0">one-sided upper bound</span> on risk that the test implies
+at level
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi mathvariant="normal">c</mi></msub><mi>/</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">\delta_{\mathrm c}/20</annotation></semantics></math>,
 and the dashed line the target. Bounds above 40% are drawn as triangles
 on the top edge. A coverage is certified where the upper bound lies
@@ -2057,9 +2142,16 @@ src="2610.07570v1#S4.SS4.p3">pooling the calibration sets of MedQA and
 MMLU-Pro medicine yields an empty certified region at any level, because
 the two unanimous layers differ in base error
 rate</span><label id="note-51" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.07570v1#S4.SS4.p3" target="_blank" rel="noopener" title="Wang et al. 2026f, Section 4.4 Certification Results">§4.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.07570v1#S5.SS3.p1" target="_blank" rel="noopener" title="Wang et al. 2026f, Section 5.3 Discussion and Limitations">§5.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.07570v1#A5.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Scope of the guarantee’">Appendix 5 (paragraph heading 4), ¶1</a></span></span>.
-The paper’s discussion adds that <span class="claim"
-src="2610.07570v1#S5.SS3.p1">the guarantee applies in any stratum whose
-base error rate is at or below the target
+The paper names three differences between subpopulations: base error
+rate, which signals are defined, and score scale. A pooled calibration
+set also breaks the <span class="term"
+data-def="Independent and identically distributed: values drawn independently from the same distribution (8.4)."
+tabindex="0">i.i.d.</span> assumption, since its questions come from a
+mixture and not from one distribution, and a certificate for the mixture
+does not bound the risk within each domain. Learn-then-Test applied to
+the pooled stream stays valid but is empty. The paper’s discussion adds
+that <span class="claim" src="2610.07570v1#S5.SS3.p1">the guarantee
+applies in any stratum whose base error rate is at or below the target
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
 and a stratum above it receives no certified
 region</span><sup class="sn-ref"><a href="#note-51" title="Wang et al. 2026f, Section 5.3 Discussion and Limitations">51b</a></sup>.
@@ -2082,26 +2174,37 @@ questions a stratum answers at threshold
 are those scoring strictly above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
 the mirror image of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>θ</mi><mi mathvariant="normal">a</mi></msub></mrow><annotation encoding="application/x-tex">r(x) \le \theta_{\mathrm a}</annotation></semantics></math>
-here. The grid point’s threshold is an order statistic of the
-calibration scores, and conditional on it and on which questions lie
-strictly above it, <span class="claim"
-src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the error count therefore
-satisfies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><msub><mi>θ</mi><mi mathvariant="normal">a</mi></msub></mrow><annotation encoding="application/x-tex">r(x) &lt; \theta_{\mathrm a}</annotation></semantics></math>
+here (the strict form of the rule of the background section). The grid
+point’s threshold is an <span class="term"
+data-def="The k-th smallest of a sample of values; for continuous i.i.d. values its distribution depends only on n and k, which allows bounds on quantiles without assuming the values’ distribution (8.4)."
+tabindex="0">order statistic</span> of the calibration scores, and
+conditional on it and on which questions lie strictly above it, <span
+class="claim" src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the error count
+therefore satisfies
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>c</mi></msub><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>c</mi></msub><mo>,</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>λ</mi><mi>c</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E_{c}\sim\mathrm{Bin}(n_{c},\mathrm{risk}(\lambda_{c}))</annotation></semantics></math></span><label id="note-52" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.07570v1#A5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Proof of Theorem 1’">Appendix 5 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.07570v1#A5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Why a grid rather than fixed-sequence testi…">Appendix 5 (paragraph heading 2), ¶1</a></span></span>.
 If the true risk exceeds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi mathvariant="normal">r</mi></msub><annotation encoding="application/x-tex">\alpha_{\mathrm r}</annotation></semantics></math>,
-the count is stochastically larger than
+the count is <span class="term"
+data-def="A random variable X is stochastically larger than Y if P(X &gt; t) is at least P(Y &gt; t) for every t, so X tends to take larger values at every threshold (8.4)."
+tabindex="0">stochastically larger</span> than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>,</mo><msub><mi>α</mi><mi mathvariant="normal">r</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Bin}(n_{\mathrm{ans}}, \alpha_{\mathrm r})</annotation></semantics></math>,
-so the binomial tail is a valid p-value. The strict inequality matters:
-<span class="claim" src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the test
-counts the questions strictly above the threshold, because the question
-that defines the threshold is not a draw from the answered
+so the binomial tail is a valid p-value. The strict inequality matters,
+and it also makes ties safe: questions tied with the threshold are left
+out of the answered set, so with tied scores the answered share is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>c</mi></msub><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_c/n_{\mathrm{cal}}</annotation></semantics></math>
+and not exactly the grid value, and a deployment should apply the same
+strict rule. The reason for strictness is this: <span class="claim"
+src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the test counts the questions
+strictly above the threshold, because the question that defines the
+threshold is not a draw from the answered
 population</span><sup class="sn-ref"><a href="#note-52" title="Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Proof of Theorem 1’">52a</a></sup>.
-A union bound over the grid gives the rest: <span class="claim"
-src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the union-bound step is the
-Learn-then-Test argument of Angelopoulos et al. [2022] with the exact
-binomial
+A <span class="term"
+data-def="The probability that at least one of several events occurs is at most the sum of their probabilities; it justifies testing each of m hypotheses at level delta/m (8.4)."
+tabindex="0">union bound</span> over the grid gives the rest: <span
+class="claim" src="2610.07570v1#A5.SS0.SSS0.Px3.p1">the union-bound step
+is the Learn-then-Test argument of Angelopoulos et al. [2022] with the
+exact binomial
 tail</span><sup class="sn-ref"><a href="#note-52" title="Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Proof of Theorem 1’">52a</a></sup>.
 Testing the whole grid rather than walking down from the most selective
 threshold matters because risk is not monotone: in a fixed-sequence
@@ -2153,10 +2256,10 @@ classifier</span><label id="note-54" for="sn-130" class="margin-toggle sidenote-
 Three numbers come out of a shadow run that no benchmark gives: the
 share of traffic the cheap stage passes on (which sets the cost of the
 expensive stage), the share the system would refuse (which sets the cost
-to users), and the compute per request, here <span class="claim"
-src="2601.04603v1#S6.p3">roughly an 8x reduction compared with the
-paper’s earlier two-stage design, and approximately a 40x reduction
-compared with its single exchange
+to users), and the computational overhead per request (the paper gives
+no unit), here <span class="claim" src="2601.04603v1#S6.p3">roughly an
+8x reduction compared with the paper’s earlier two-stage design, and
+approximately a 40x reduction compared with its single exchange
 classifier</span><sup class="sn-ref"><a href="#note-54" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers">54a</a></sup>.
 The same team adds a lesson that
 <a class="lec self" href="#what-a-trace-cannot-see">§2</a> anticipates:
@@ -2165,7 +2268,10 @@ create effective jailbreaks. Comprehensive end-to-end testing is
 therefore essential to ensure consistency across different
 implementations and deployment
 environments</span><sup class="sn-ref"><a href="#note-54" title="Cunningham et al. 2026 (Constitutional Classifiers++), Appendix E Lessons Learned from Classifier Iteration and Deployment">54b</a></sup>.
-A monitor is itself a serving system, with its own silent failures.</p>
+A monitor is itself a serving system, with its own silent failures, and
+a deployment must decide whether a monitor that times out lets traffic
+through (fail open) or blocks it (fail closed). None of the sources says
+which, and a stage that only escalates can fail towards escalation.</p>
 <h3 id="adaptive-tracing">Adaptive tracing</h3>
 <p>Detailed tracing of an inference service (every kernel, every CPU
 function) is too expensive to leave on, and sparse tracing misses the
@@ -2187,11 +2293,12 @@ trace in detail only during anomalies. The result was a 97.8% reduction
 in tracing overhead while diagnosing hundreds of anomalies across 19
 distinct root
 causes</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
-The 97.8% is relative to the system’s own always-on baseline, in
-Alibaba’s environment, as reported by a third party. It should be read
-as an existence proof of the design, not a number to plan with.</p>
+The 97.8% is relative to a baseline that the secondary article does not
+name, in Alibaba’s environment, as reported by a third party. It should
+be read as an existence proof of the design, not a number to plan
+with.</p>
 <p>The principle transfers to semantic monitoring directly. The probe of
-<a class="lec self" href="#probes-on-one-forward-pass">§4</a> is the
+<a class="lec self" href="#probes-on-a-single-generation">§4</a> is the
 shallow, always-on layer, and sampling-based semantic entropy, a judge,
 or a human review is the deep layer, switched on for the requests or
 time windows the shallow layer flags.</p>
@@ -2235,7 +2342,9 @@ unhealthy</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note
 and <span class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p42">when evidence
 is missing or conflicting, the system
-abstains</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.</p>
+abstains</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+The article names four flags where the PAM comparison names three, and
+none of the held texts gives the rule that combines them.</p>
 <p>The reported effect, from the same secondary article (the paper’s own
 numbers were not retrieved): <span class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p43">over three
@@ -2244,7 +2353,8 @@ fell from 18–22% to under 1%. The team did not treat abstention as free
 — they counted it as an explicit false negative, and that rate too fell
 from 10% initially to 1.5% over the most recent six
 months</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
-The scoring convention is the part to copy. An abstention that is not
+The article does not say what the false positive rate is a share of. The
+scoring convention is the part to copy. An abstention that is not
 counted is free, and a system rewarded for few false positives will
 learn to abstain on everything. Counting abstentions as misses keeps the
 trade-off visible, exactly as coverage does in
@@ -2280,7 +2390,7 @@ observability tool has an error model, and it can be systematically
 wrong where that model meets your
 workload</span><sup class="sn-ref"><a href="#note-59" title="tinda.cloud 2026, OSDI 2026 troubleshooting papers, Scene 4. The profiler was lying">59c</a></sup>,
 which for a semantic monitor means the confidently wrong regime of
-<a class="lec self" href="#semantic-entropy">§3</a>–<a class="lec self" href="#probes-on-one-forward-pass">§4</a>.
+<a class="lec self" href="#semantic-entropy">§3</a>–<a class="lec self" href="#probes-on-a-single-generation">§4</a>.
 The article’s own caveat applies to every number in this section: <span
 class="claim"
 src="url_tinda-cloud-en-production-debugging-osdi26#p55">the headline
@@ -2385,7 +2495,7 @@ style="text-align: left;"><sup class="sn-ref"><a href="#note-63" title="Same pap
 <td style="text-align: left;">Qwen3-8B, ERNIE-21B-A3B, CSQA (Chinese
 SimpleQA), and TriviaQA</td>
 <td style="text-align: left;">single-cluster questions: SE at chance,
-energy more than 13% higher AUROC on average</td>
+energy more than 13 AUROC points higher on average</td>
 <td
 style="text-align: left;"><label id="note-64" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.14496" target="_blank" rel="noopener" data-title="Semantic Energy: Detecting LLM Hallucination Beyond Entropy" data-authors="Huan Ma, Jiadong Pan, Jing Liu, and 7 others">Ma et al. 2025b</a>, <em>Semantic Energy: Detecting LLM Hallucination Beyond Entropy</em></span></span></td>
 </tr>
@@ -2427,7 +2537,8 @@ style="text-align: left;"><label id="note-66" for="sn-155" class="margin-toggle 
 <td style="text-align: left;">Claude Sonnet 4.5 production traffic, one
 month</td>
 <td style="text-align: left;">flag rate 0.05%, 5.5% escalated, and ~40×
-less compute than one exchange classifier</td>
+less computational overhead than one exchange classifier (no unit
+given)</td>
 <td
 style="text-align: left;"><label id="note-67" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span></td>
 </tr>
@@ -2534,7 +2645,9 @@ generations plus clustering</td>
 <td style="text-align: left;">Probe on hidden states</td>
 <td style="text-align: left;">predicted semantic entropy (or
 correctness) from one pass</td>
-<td style="text-align: left;">near zero, and needs model internals</td>
+<td style="text-align: left;">no extra generations, but needs model
+internals and engineering to read them (the SLT probe also needs the
+finished answer)</td>
 <td style="text-align: left;">none by itself</td>
 <td style="text-align: left;">inherits the entropy blind spot, and is
 weaker than sampling</td>
@@ -2584,7 +2697,8 @@ entropy, a judge, or human review. Write every score as an evaluation
 event on the span it concerns.</li>
 <li>Choose abstention thresholds with Learn-then-Test on calibration
 data drawn from the traffic being served, per domain, and recalibrate on
-a schedule and whenever the mix changes.</li>
+a schedule and whenever the mix, the model, its precision, or the
+serving kernels change.</li>
 <li>Grade a sample of answers against ground truth or expert review
 continuously. It is the only signal that catches consistent wrong
 answers and the only check on the monitors themselves.</li>
@@ -2717,7 +2831,7 @@ Probes”<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63
 a clear statement of semantic entropy and the evidence that a linear
 probe on one hidden state recovers most of it, generalising better than
 accuracy probes
-(<a class="lec self" href="#probes-on-one-forward-pass">§4</a>).</li>
+(<a class="lec self" href="#probes-on-a-single-generation">§4</a>).</li>
 <li>Wang et al., “Unanimously
 Wrong”<sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
 §3.3 and Appendix E: a compact, complete example of Learn-then-Test with
@@ -2729,7 +2843,7 @@ Prediction in
 LLMs”<sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>:
 why AUROC is the wrong summary for a deployed abstention rule, and what
 to measure instead
-(<a class="lec self" href="#probes-on-one-forward-pass">§4</a>).</li>
+(<a class="lec self" href="#probes-on-a-single-generation">§4</a>).</li>
 <li>The OpenTelemetry blog posts on GenAI observability and on
 conformance checking with
 Weaver<label id="note-71" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://opentelemetry.io/blog/2026/genai-observability/" target="_blank" rel="noopener" data-title="Inside the LLM Call: GenAI Observability with OpenTelemetry">OpenTelemetry 2026, GenAI observability post</a>, <em>Inside the LLM Call: GenAI Observability with OpenTelemetry</em></span></span><label id="note-72" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" target="_blank" rel="noopener" data-title="Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions and Weaver">OpenTelemetry 2026, agent harness and Weaver post</a>, <em>Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions and Weaver</em></span></span>:
@@ -2742,8 +2856,9 @@ relying on any attribute name.</li>
 </section>
 
 
-<nav class="lecnav"><span class="prev"><a class="lec" href="../f8-score-statistics/index.html">← Lecture 8.1: The statistics of an evaluation score</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors →</a></span></nav>
+<nav class="lecnav"><span class="prev"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">← Lecture 8.3: Benchmarks and harnesses</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Chen et al. 2026c.</b> The Workload-Router-Pool Architecture for LLM Inference Optimization: A Vision Paper from the vLLM Semantic Router Project. Huamin Chen, Xunzhuo Liu, Bowei He, and 5 others. <a href="https://arxiv.org/abs/2603.21354" rel="noopener">arXiv:2603.21354</a></li><li><b>Cunningham et al. 2026 (Constitutional Classifiers++).</b> Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks. Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others. <a href="https://arxiv.org/abs/2601.04603" rel="noopener">arXiv:2601.04603</a></li><li><b>Gaikwad and Pandey 2026, CoreSec (OSDI page).</b> The Abstention Protocol: RCA for Clos Fabrics (Operational Systems). <a href="https://www.usenix.org/conference/osdi26/presentation/gaikwad" rel="noopener">usenix.org</a></li><li><b>Kossen et al. 2024.</b> Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs. Jannik Kossen, Jiatong Han, Muhammed Razzak, and 3 others. <a href="https://arxiv.org/abs/2406.15927" rel="noopener">arXiv:2406.15927</a></li><li><b>Ma et al. 2025b.</b> Semantic Energy: Detecting LLM Hallucination Beyond Entropy. Huan Ma, Jiadong Pan, Jing Liu, and 7 others. <a href="https://arxiv.org/abs/2508.14496" rel="noopener">arXiv:2508.14496</a></li><li><b>Phillips et al. 2026.</b> Entropy Alone is Insufficient for Safe Selective Prediction in LLMs. Edward Phillips, Fredrik K. Gustafsson, Sean Wu, and 2 others. <a href="https://arxiv.org/abs/2603.21172" rel="noopener">arXiv:2603.21172</a></li><li><b>Tjandra et al. 2024.</b> Fine-Tuning Large Language Models to Appropriately Abstain with Semantic Entropy. Benedict Aaron Tjandra, Muhammed Razzak, Jannik Kossen, and 2 others. <a href="https://arxiv.org/abs/2410.17234" rel="noopener">arXiv:2410.17234</a></li><li><b>Wang et al. 2026f.</b> Unanimously Wrong: Certified Abstention from How Medical LLM Consensus Forms. Xiaoyang Wang, Tianrui Wang, Christopher C. Yang. <a href="https://arxiv.org/abs/2610.07570" rel="noopener">arXiv:2610.07570</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Farquhar et al. 2024, OATML blog post.</b> Detecting hallucinations in large language models using semantic entropy. <a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" rel="noopener">oatml.cs.ox.ac.uk</a></li><li><b>OpenTelemetry 2026, agent harness and Weaver post.</b> Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions and Weaver. <a href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/" rel="noopener">opentelemetry.io</a></li><li><b>OpenTelemetry 2026, GenAI observability post.</b> Inside the LLM Call: GenAI Observability with OpenTelemetry. <a href="https://opentelemetry.io/blog/2026/genai-observability/" rel="noopener">opentelemetry.io</a></li><li><b>OpenTelemetry GenAI conventions repository.</b> open-telemetry/semantic-conventions-genai. <a href="https://github.com/open-telemetry/semantic-conventions-genai" rel="noopener">github.com</a></li><li><b>praesidia.ai 2026, GenAI conventions status.</b> OpenTelemetry GenAI Semantic Conventions &amp; Metrics (2026). <a href="https://praesidia.ai/blog/opentelemetry-genai-semantic-conventions-status" rel="noopener">praesidia.ai</a></li><li><b>safeguard.sh 2026, GenAI conventions explainer.</b> OpenTelemetry GenAI Semantic Conventions: Tracing LLM Calls and Agents. <a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" rel="noopener">safeguard.sh</a></li><li><b>tinda.cloud 2026, OSDI 2026 troubleshooting papers.</b> The Code Was Fine and the Result Was Wrong: Five Papers That Changed Troubleshooting in 2026. <a href="https://tinda.cloud/en/production-debugging-osdi26/" rel="noopener">tinda.cloud</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="M_msg" data-m="size in bytes of the full buffer a collective operates on (per rank, before sharding) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></div><div data-k="alpha_lat" data-m="alpha-beta model: fixed latency per message or step, seconds (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="delta_mde" data-m="minimum detectable difference between two systems or models (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="r_fanout" data-m="experts each token is sent to in expert parallelism (routed + shared; 9 in DeepSeek-V3) (1.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="ell_layer" data-m="layer (sub-layer) index, 0 to L (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></div><div data-k="x_ell" data-m="hidden state (residual stream) of one token entering layer ell, a vector of h values (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒙</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">\bm{x}_\ell</annotation></semantics></math></div><div data-k="c_succ" data-m="number correct out of n_q questions, successful trials of one task out of n_tr (tau-bench c), or events counted in a window (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></div><div data-k="p_j" data-m="share of the n_s samples in meaning cluster j, the discrete estimate of p(C_j | x) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>j</mi></msub><annotation encoding="application/x-tex">p_j</annotation></semantics></math></div><div data-k="H_str" data-m="the same entropy computed over distinct answer strings instead of meanings (a naive, lexical estimate) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">H_{\mathrm{str}}</annotation></semantics></math></div><div data-k="n_cal" data-m="held-out calibration questions used to choose theta_a (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{cal}}</annotation></semantics></math></div><div data-k="c_cov" data-m="coverage: share of questions answered at a threshold; one grid point of Learn-then-Test (ProbeGuard c) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">c_{\mathrm{cov}}</annotation></semantics></math></div><div data-k="r_score" data-m="risk score of question x and the model answer; answer iff r(x) &lt;= theta_a (Phillips et al. r(x); ProbeGuard scores confidence instead, answering above its threshold) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(x)</annotation></semantics></math></div><div data-k="G_grid" data-m="number of candidate coverages (grid points) tested by Learn-then-Test; 20 in ProbeGuard (ProbeGuard |C|) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert\mathcal G\rvert</annotation></semantics></math></div><div data-k="sigma_logistic" data-m="logistic function of a linear probe (8.4; 3.2 sigma_idx and 3.1 sigma_2 are subscripted)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>z</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(z) = 1/(1+e^{-z})</annotation></semantics></math></div></nav>
 <script>(()=>{var Q=Object.defineProperty;var q=(n,e)=>{for(var t in e)Q(n,t,{get:e[t],enumerable:!0})};var _={};q(_,{mount:()=>oe});function G(n){let e=n.reduce((t,i)=>t+i,0);return e===0?0:n.filter(t=>t>0).reduce((t,i)=>t-i/e*Math.log(i/e),0)}function P(n,e=t=>t){let t=new Map;for(let i of n)t.set(e(i),(t.get(e(i))||0)+1);return[...t.values()]}var S=[{s:"Canberra",m:"Canberra",ok:!0},{s:"It's Canberra.",m:"Canberra",ok:!0},{s:"The capital of Australia is Canberra.",m:"Canberra",ok:!0},{s:"Sydney",m:"Sydney",ok:!1},{s:"It's Sydney.",m:"Sydney",ok:!1},{s:"Melbourne",m:"Melbourne",ok:!1},{s:"Perth",m:"Perth",ok:!1},{s:"Brisbane",m:"Brisbane",ok:!1}],H={known:[0,1,2,0,1,0,2,0,1,2],confab:[0,3,5,3,0,6,5,0,3,7],wrong:[3,4,3,3,4,3,4,3,3,4]};function O(n){let e=n.map(t=>S[t]);return{hStr:G(P(e,t=>t.s)),hSE:G(P(e,t=>t.m)),meanings:P(e,t=>t.m).length,strings:P(e,t=>t.s).length}}function D(n){let e=[],t=0;for(let i of n){let o=S[i].m,s=!1;for(let a of e)if(t++,a===o){s=!0;break}s||e.push(o)}return t}function X(n){let e=new Map;for(let s of n)e.set(S[s].m,(e.get(S[s].m)||0)+1);let t=Math.max(...e.values()),i=[...e.entries()].filter(([,s])=>s===t).map(([s])=>s),o=i[0];return{meaning:o,share:t/n.length,ok:S.find(s=>s.m===o).ok,tied:i,majority:t/n.length>.5}}function Z(n,e){let t=0;for(let i=1;i<=e;i++)t+=Math.log((n-e+i)/i);return t}function Y(n,e,t){if(n<0)return 0;if(n>=e||t<=0)return 1;if(t>=1)return 0;let i=0;for(let o=0;o<=n;o++)i+=Math.exp(Z(e,o)+o*Math.log(t)+(e-o)*Math.log(1-t));return Math.min(1,i)}function ee(n,e,t){if(e===0)return 1;let i=n/e,o=1;for(let s=0;s<60;s++){let a=(i+o)/2;Y(n,e,a)>=t?i=a:o=a}return i}var V=Array.from({length:20},(n,e)=>+(.05*(e+1)).toFixed(2));function te({nCal:n,eps:e,s:t}){return V.map(i=>{let o=Math.round(i*n),s=Math.round(n*e*((1-t)*i+t*i*i));return{c:i,n:o,E:s,risk:o?s/o:0,trueRisk:e*(1-t+t*i)}})}function z({nCal:n,eps:e,s:t,alpha:i,delta:o}){let s=te({nCal:n,eps:e,s:t}),a=o/V.length;for(let f of s)f.p=Y(f.E,f.n,i),f.ok=f.p<=a,f.ucb=ee(f.E,f.n,a);let m=s.filter(f=>f.ok),d=s.filter(f=>f.risk<=i),r=f=>f.length?f[f.length-1]:null;return{rows:s,level:a,ltt:r(m),naive:r(d)}}function p(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}function B(n){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",n),new MutationObserver(n).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let t;window.addEventListener("resize",()=>{clearTimeout(t),t=setTimeout(n,120)})}function u(n,e={},...t){let i=document.createElement(n);for(let[o,s]of Object.entries(e))o==="class"?i.className=s:o.startsWith("on")?i.addEventListener(o.slice(2),s):s!==!1&&s!=null&&i.setAttribute(o,s===!0?"":s);for(let o of t.flat())o!=null&&i.append(o.nodeType?o:document.createTextNode(o));return i}function M(n,e,{min:t,max:i,step:o,value:s,fmt:a=d=>d},m){let d=u("output",{for:n},a(s)),r=u("input",{type:"range",id:n,min:t,max:i,step:o,value:s});return r.addEventListener("input",()=>{d.textContent=a(+r.value),m(+r.value)}),{el:u("label",{class:"ctl",for:n},u("span",{class:"ctl-name"},e),r,d),input:r,value:()=>+r.value}}function K(n,e,t,i){let o=u("div",{class:"seg",role:"radiogroup"});for(let[s,a]of e){let m=`${n}-${s}`,d=u("input",{type:"radio",name:n,id:m,value:s,checked:s===t});d.addEventListener("change",()=>d.checked&&i(s)),o.append(d,u("label",{for:m},a))}return o}function I(n,e=1){let t=window.devicePixelRatio||1,i=n.clientWidth||300,o=Math.round(i*e);n.style.height=o+"px",n.width=Math.round(i*t),n.height=Math.round(o*t);let s=n.getContext("2d");return s.setTransform(t,0,0,t,0,0),s.clearRect(0,0,i,o),{ctx:s,W:i,H:o}}var N={Canberra:"--read",Sydney:"--erase",Melbourne:"--decay",Perth:"--ink-3",Brisbane:"--muted"},W=Object.keys(N),ne=Math.log(10);function oe(n){let e={sample:[...H.known],theta:.5},t=u("div",{class:"se-chips",role:"group","aria-label":"Ten sampled answers; activate one to change it"}),i=u("canvas",{class:"hist",role:"img"}),o=u("div",{class:"fig-readout"}),s=K("se-p",[["known","one meaning"],["confab","five meanings"],["wrong","one wrong meaning"]],"known",d=>{e.sample=[...H[d]],m()}),a=M("se-t","threshold (nats)",{min:0,max:2.3,step:.05,value:e.theta,fmt:d=>d.toFixed(2)},d=>{e.theta=d,m()});n.append(u("div",{class:"fig-panel"},t,i,o),u("div",{class:"controls"},s,a.el));function m(){let d=+(document.documentElement.dataset.level||2);t.replaceChildren(...e.sample.map((E,x)=>{let k=S[E],R=u("button",{type:"button",class:"se-chip",title:"change this answer","aria-label":`Sample ${x+1}: ${k.s}. Activate to change.`},k.s);return R.style.borderColor=p(N[k.m]),R.style.boxShadow=`inset 4px 0 0 ${p(N[k.m])}`,R.addEventListener("click",()=>{e.sample[x]=(e.sample[x]+1)%S.length,m()}),R}));let r=O(e.sample),f=D(e.sample),v=X(e.sample),{ctx:l,W:A,H:w}=I(i,.28);l.font=`11px ${p("--sans")}`;let y=W.map(E=>e.sample.filter(x=>S[x].m===E).length),$=80,C=A-$-40,h=(w-8)/W.length;W.forEach((E,x)=>{let k=4+x*h;l.fillStyle=p("--ink-2"),l.textAlign="right",l.textBaseline="middle",l.fillText(E,$-6,k+h/2),l.fillStyle=p(N[E]),l.fillRect($,k+2,y[x]/10*C,h-4),l.strokeStyle=p("--rule"),l.strokeRect($,k+2,C,h-4),l.fillStyle=p("--ink-2"),l.textAlign="left",l.fillText(y[x]?`${y[x]}/10`:"",$+C+4,k+h/2)});let L=r.hSE<=e.theta+1e-12,c=(v.share*10).toFixed(0),b=v.tied.length>1,g=b?`the top meanings are tied (${v.tied.join(", ")}, ${c} of 10 votes each), and the tie is broken by first appearance, giving "${v.meaning}", which is ${v.ok?"correct":"wrong"}`:`the ${v.majority?"majority":"most frequent"} meaning, "${v.meaning}", has ${c} of 10 votes and is ${v.ok?"correct":"wrong"}`,F=L?b?`H_SE \u2264 threshold: the system answers, but ${g}.`:`H_SE \u2264 threshold: the system answers "${v.meaning}", which is ${v.ok?"correct":"wrong"}.`:`H_SE > threshold: the system abstains (${g}).`;o.replaceChildren(u("p",{},`Semantic entropy H_SE = ${r.hSE.toFixed(2)} nats over ${r.meanings} meaning${r.meanings>1?"s":""}. ${F}`),u("p",{"data-min-level":"2"},`Entropy over strings H_str = ${r.hStr.toFixed(2)} nats over ${r.strings} distinct string${r.strings>1?"s":""}. Maximum for ten samples: ln 10 = ${ne.toFixed(2)} nats.`),u("p",{"data-min-level":"2"},`Cost: 10 generations and ${f} greedy entailment comparisons (at most 45 if all ten meanings differ, and 35 with the five meanings offered here).`),u("p",{"data-min-level":"3"},`Shares: ${W.map((E,x)=>y[x]?`${E} ${(y[x]/10).toFixed(1)}`:null).filter(Boolean).join(", ")}. Each comparison is up to two entailment calls.`)),i.setAttribute("aria-label",o.textContent)}m(),B(m);for(let d of document.querySelectorAll(".depth button"))d.addEventListener("click",()=>setTimeout(m,0))}var j={};q(j,{mount:()=>re});var T=(n,e=1)=>(100*n).toFixed(e)+"%";function re(n){let e={nCal:373,alpha:.15,delta:.05,eps:.134,s:1},t=u("canvas",{class:"hist",role:"img"}),i=u("div",{class:"fig-readout"}),o=[M("lt-n","calibration questions",{min:100,max:2e3,step:1,value:e.nCal,fmt:a=>a.toLocaleString("en-GB")},a=>{e.nCal=a,s()}),M("lt-a","target risk \u03B1_r",{min:.05,max:.3,step:.01,value:e.alpha,fmt:a=>a.toFixed(2)},a=>{e.alpha=a,s()}),M("lt-e","overall error rate",{min:.02,max:.3,step:.002,value:e.eps,fmt:a=>T(a)},a=>{e.eps=a,s()}),M("lt-s","score quality",{min:0,max:1,step:.1,value:e.s,fmt:a=>a.toFixed(1)},a=>{e.s=a,s()}),M("lt-d","\u03B4_c",{min:.01,max:.2,step:.01,value:e.delta,fmt:a=>a.toFixed(2)},a=>{e.delta=a,s()})];o[4].el.dataset.minLevel="3",o[3].el.dataset.minLevel="2",o[2].el.dataset.minLevel="2",n.append(u("div",{class:"fig-panel"},t,i),u("div",{class:"controls"},...o.map(a=>a.el)));function s(){let a=+(document.documentElement.dataset.level||2),m={...e};a<3&&(m.delta=.05),a<2&&(m.s=1,m.eps=.134);let d=z(m),{ctx:r,W:f,H:v}=I(t,.56);r.font=`11px ${p("--sans")}`;let l={x:44,y:10,w:f-58,h:v-60},A=.4,w=c=>l.x+c*l.w,y=c=>l.y+l.h-Math.min(c,A)/A*l.h;r.strokeStyle=p("--rule"),r.strokeRect(l.x,l.y,l.w,l.h),r.fillStyle=p("--muted"),r.textAlign="center",r.textBaseline="top";for(let c of[0,.25,.5,.75,1])r.fillText(c.toFixed(2),w(c),l.y+l.h+3);r.fillText("coverage (share of calibration questions answered)",l.x+l.w/2,l.y+l.h+17),r.textAlign="right",r.textBaseline="middle";for(let c of[0,.1,.2,.3,.4])r.fillText(T(c,0),l.x-4,y(c));r.strokeStyle=p("--ink-2"),r.setLineDash([5,3]),r.beginPath(),r.moveTo(l.x,y(m.alpha)),r.lineTo(l.x+l.w,y(m.alpha)),r.stroke(),r.setLineDash([]);let $=(c,b)=>{r.strokeStyle=b,r.lineWidth=1.5,r.beginPath(),d.rows.forEach((g,F)=>F?r.lineTo(w(g.c),y(g[c])):r.moveTo(w(g.c),y(g[c]))),r.stroke(),r.lineWidth=1};$("risk",p("--muted")),$("ucb",p("--read"));for(let c of d.rows){if(r.beginPath(),c.ucb>A){let b=w(c.c),g=l.y;r.moveTo(b,g),r.lineTo(b-4,g+7),r.lineTo(b+4,g+7),r.closePath()}else r.arc(w(c.c),y(c.ucb),3.5,0,2*Math.PI);c.ok?(r.fillStyle=p("--write"),r.fill()):(r.strokeStyle=p("--read"),r.stroke())}let C=(c,b,g,F)=>{c&&(r.strokeStyle=b,r.beginPath(),r.moveTo(w(c.c),l.y),r.lineTo(w(c.c),l.y+l.h),r.stroke(),r.fillStyle=b,r.textAlign=c.c>.8?"right":"left",r.textBaseline="top",r.fillText(g,w(c.c)+(c.c>.8?-4:4),l.y+F))};C(d.naive,p("--erase"),"naive",4),C(d.ltt,p("--write"),"certified",18),r.fillStyle=p("--ink-2"),r.textAlign="left",r.textBaseline="top",r.fillText("observed risk (grey), upper bound (ochre, triangles above 40%), target (dashed)",l.x,l.y+l.h+31);let h=d.ltt,L=d.naive;i.replaceChildren(u("p",{},h?`Certified coverage ${h.c.toFixed(2)}: ${h.E} of ${h.n} answered calibration questions wrong (${T(h.risk)}), upper bound ${T(h.ucb,2)} \u2264 target ${T(m.alpha,0)}.`:`No coverage is certified at target ${T(m.alpha,0)}: at every grid point the upper bound exceeds the target.`),u("p",{},L?`The naive rule (largest coverage whose observed risk is at most the target) picks ${L.c.toFixed(2)}, observed ${T(L.risk)}, true risk in this synthetic set ${T(L.trueRisk)}.`:"The naive rule finds no coverage either."),u("p",{"data-min-level":"2"},`Each of the 20 tests is at level \u03B4_c/20 = ${d.level.toFixed(4)}.${h?` At the certified point p = ${h.p.toFixed(4)}.`:""}`),u("p",{"data-min-level":"3"},`Grid (coverage: errors/answered, p): ${d.rows.map(c=>`${c.c.toFixed(2)}: ${c.E}/${c.n}, ${c.p.toExponential(1)}`).join("; ")}.`)),t.setAttribute("aria-label",i.textContent)}s(),B(s);for(let a of document.querySelectorAll(".depth button"))a.addEventListener("click",()=>setTimeout(s,0))}var ie={entropy:_,ltt:j},se={1:"Intuition",2:"Mechanism",3:"Research"},J="frontier-level";function U(n,e=!0){document.documentElement.dataset.level=n;for(let t of document.querySelectorAll(".depth button"))t.setAttribute("aria-pressed",String(t.dataset.level===String(n)));for(let t of document.querySelectorAll("details.deep"))t.open=n===3;if(e)try{localStorage.setItem(J,String(n))}catch{}}function ae(){let n=2;try{let e=+localStorage.getItem(J);se[e]&&(n=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>U(+e.dataset.level));U(n,!1)}function le(){for(let n of document.querySelectorAll(".figure[data-widget]")){let e=ie[n.dataset.widget];if(!e)continue;let t=document.createElement("div");t.className="widget",n.prepend(t);try{e.mount(t,{variant:n.dataset.variant})}catch(i){t.textContent="This figure could not be drawn.",console.error(i)}}}function ce(){let n=document.createElement("div");n.className="term-pop",n.setAttribute("role","tooltip"),n.id="term-pop",n.hidden=!0,document.body.append(n);let e=null,t=o=>{n.textContent=o.dataset.def,n.hidden=!1;let s=o.getBoundingClientRect(),a=Math.min(320,window.innerWidth-32);n.style.width=a+"px",n.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-a-16))+"px",n.style.top=s.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},i=o=>{e||(n.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>t(o)),o.addEventListener("mouseleave",()=>i(o)),o.addEventListener("focus",()=>t(o)),o.addEventListener("blur",()=>{e=null,i(o)}),o.addEventListener("click",s=>{s.stopPropagation(),e=e===o?null:o,e?t(o):i(o)});document.addEventListener("click",()=>{e=null,n.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(e=null,n.hidden=!0)})}ae();ce();le();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -2886,8 +3001,6 @@ relying on any attribute name.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-10 · 143 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="M_msg" data-m="size in bytes of the full buffer a collective operates on (per rank, before sharding) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></div><div data-k="alpha_lat" data-m="alpha-beta model: fixed latency per message or step, seconds (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="delta_mde" data-m="minimum detectable difference between two systems or models (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="r_fanout" data-m="experts each token is sent to in expert parallelism (routed + shared; 9 in DeepSeek-V3) (1.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="ell_layer" data-m="layer (sub-layer) index, 0 to L (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math></div><div data-k="x_ell" data-m="hidden state (residual stream) of one token entering layer ell, a vector of h values (3.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="bold-italic">𝒙</mi><mi>ℓ</mi></msub><annotation encoding="application/x-tex">\bm{x}_\ell</annotation></semantics></math></div><div data-k="c_succ" data-m="number correct out of n_q questions, successful trials of one task out of n_tr (tau-bench c), or events counted in a window (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></div><div data-k="p_j" data-m="share of the n_s samples in meaning cluster j, the discrete estimate of p(C_j | x) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>j</mi></msub><annotation encoding="application/x-tex">p_j</annotation></semantics></math></div><div data-k="H_str" data-m="the same entropy computed over distinct answer strings instead of meanings (a naive, lexical estimate) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">H_{\mathrm{str}}</annotation></semantics></math></div><div data-k="n_cal" data-m="held-out calibration questions used to choose theta_a (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{cal}}</annotation></semantics></math></div><div data-k="c_cov" data-m="coverage: share of questions answered at a threshold; one grid point of Learn-then-Test (ProbeGuard c) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi></mrow></msub><annotation encoding="application/x-tex">c_{\mathrm{cov}}</annotation></semantics></math></div><div data-k="r_score" data-m="risk score of question x and the model answer; answer iff r(x) &lt;= theta_a (Phillips et al. r(x); ProbeGuard scores confidence instead, answering above its threshold) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(x)</annotation></semantics></math></div><div data-k="G_grid" data-m="number of candidate coverages (grid points) tested by Learn-then-Test; 20 in ProbeGuard (ProbeGuard |C|) (8.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">𝒢</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert\mathcal G\rvert</annotation></semantics></math></div><div data-k="sigma_logistic" data-m="logistic function of a linear probe (8.4; 3.2 sigma_idx and 3.1 sigma_2 are subscripted)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>z</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma(z) = 1/(1+e^{-z})</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -2895,9 +3008,25 @@ relying on any attribute name.</li>
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3008,20 +3137,43 @@ relying on any attribute name.</li>
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3323,5 +3475,6 @@ relying on any attribute name.</li>
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.12 · 2026-12-14 · 143 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

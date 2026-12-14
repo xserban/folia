@@ -1,6 +1,6 @@
 # Benchmarks, baselines, and the evidence for speedups
 
-Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.16 (2026-12-10) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Koohy et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn2 and pn3.*
@@ -353,7 +353,7 @@ The equations are the standard form of Roache’s index, written out by us. They
 
 The safety factor depends on the study. $F_s = 1$ is analogous to a 50% error band on experimental data, which is not adequate [Roache 1997, Richardson Extrapolation]. For careful studies with three or more grids that determine the observed order of convergence [Roache 1997, Richardson Extrapolation], a modest and more palatable value appears to be adequately conservative [Roache 1997, Richardson Extrapolation], $F_s = 1.25$, while for the more common two-grid study Roache still recommends $F_s = 3$ [Roache 1997, Richardson Extrapolation].
 
-A worked example on the toy’s FE solver (ours). Let the peak leaflet displacement be 10 mm exactly, and let three meshes refined by $r = 2$ give 10.0215, 10.0862, and 10.3447 mm, the relative errors of the cost-against-accuracy curve below. Then $p = \ln(0.2585/0.0647)/\ln 2 = 2.00$, $\varepsilon = 0.645\%$, and $\mathrm{GCI}_{\text{fine}} = 1.25 \times 0.645\%/3 = 0.27\%$, which brackets the true fine-grid error of 0.215%. A two-grid study with $F_s = 3$ and an assumed $p = 2$ would give 0.645%.
+A worked example on the toy’s FE solver (ours). Let the peak leaflet displacement be 10 mm exactly, and let three meshes refined by $r = 2$ give 10.0215, 10.0862, and 10.3447 mm, the relative errors of the cost-against-accuracy curve below. Then $p = \ln(0.2585/0.0647)/\ln 2 = 2.00$, $\varepsilon = 0.646\%$, and $\mathrm{GCI}_{\text{fine}} = 1.25 \times 0.646\%/3 = 0.27\%$, which brackets the true fine-grid error of 0.215%. A two-grid study with $F_s = 3$ and an assumed $p = 2$ would give 0.646%.
 
 Grid convergence checks the solution, not the code. If a code has a mistake, grid-convergence studies will not faithfully quantify the uncertainty [Roache 1997, Code Verification], so the code is verified separately by monitoring grid convergence toward a nontrivial exact solution [Roache 1997, Code Verification], which can always be obtained by specifying the exact solution and adding the appropriate forcing function to the governing PDEs [Roache 1997, Code Verification].
 

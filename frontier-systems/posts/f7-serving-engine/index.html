@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>The serving engine</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f7-serving-engine"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,28 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 7.1 additions to kit/css/module.css (as 6.3). Role colours: blue --decay = decode-only steps and the memory-bound part
-   of the frontier; ochre --read = iterations with prompt tokens and the compute-bound part; magenta --erase = the longest
-   gap a running user sees and the TPOT target. */
-canvas.hist { width: 100%; display: block; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f7-serving-engine"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -479,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -527,6 +515,25 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 7.1 additions to kit/css/module.css (as 6.3). Role colours: blue --decay = decode-only steps and the memory-bound part
+   of the frontier; ochre --read = iterations with prompt tokens and the compute-bound part; magenta --erase = the longest
+   gap a running user sees and the TPOT target. */
+canvas.hist { width: 100%; display: block; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -552,7 +559,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>The serving engine</h1>
 <p class="subtitle">the decode roofline, latency objectives, batching and graph capture</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The roofline, the ridge point,
 decode intensity with the KV cache, and inference memory are 1.1’s. The
 machine constants and the bytes per token of attention variants are
@@ -630,11 +637,11 @@ class="claim" src="2505.09343v2#S2.T1">327.680 KB per token for Qwen-2.5
 72B
 (GQA)</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Zhao et al. 2025a, Table 1</a></span></span>
 (as in 1.1 <a class="lec self" href="#latency-objectives">§2</a>). It
-runs on H100s with tensor parallelism of degree 2, 4, or 8, with
-contexts of 1,024 to 16,384 tokens, and the H200, with 141 GB of memory
-at 4.8 TB/s, serves as a second accelerator with more memory and
-bandwidth at the same peak arithmetic. All step times, capacities, and
-schedules in
+runs on H100 SXM GPUs connected by NVLink, with tensor parallelism of
+degree 2, 4, or 8 and contexts of 1,024 to 16,384 tokens, and the H200,
+with 141 GB of memory at 4.8 TB/s, serves as a second accelerator with
+more memory and bandwidth at the same peak arithmetic. All step times,
+capacities, and schedules in
 <a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>–<a class="lec self" href="#batching-and-scheduling">§3</a>
 are computed from this example with the roofline constants of 1.1 (989
 TFLOP/s BF16 dense, 3.35 TB/s of HBM bandwidth, and 80 GB per H100). The
@@ -703,7 +710,11 @@ class="claim" src="2403.02310v3#S1.p3">the prefill phase is
 compute-bound because it processes all tokens of an input prompt in
 parallel whereas the decode phase is memory-bound because it processes
 only one token per-request at a
-time</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Agrawal et al. 2024b, Section 1 Introduction</a></span></span>.</p>
+time</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Agrawal et al. 2024b, Section 1 Introduction</a></span></span>.
+The statement holds when a pass carries more tokens than the ridge point
+of the weight multiplications
+(<a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>),
+about 295 on an H100, so a short prompt is memory bound too.</p>
 <p>The attention of each new token needs the keys and values of every
 earlier token of the same request. The engine keeps them in the <span
 class="term"
@@ -732,9 +743,11 @@ sequences produces
 tokens in one iteration. Because the weights are read from memory once
 per iteration whatever
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-is, <span class="claim" src="2403.02310v3#S2.SS2.p3">higher batch sizes
-allows the cost of fetching model parameters to be amortized across
-multiple
+is (for a dense model; for a mixture of experts the bytes read grow with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+7.3), <span class="claim" src="2403.02310v3#S2.SS2.p3">higher batch
+sizes allows the cost of fetching model parameters to be amortized
+across multiple
 requests</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Agrawal et al. 2024b, Section 2.2 LLM Inference Process</a></span></span>.
 The model runs on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
@@ -875,8 +888,9 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{cap}}</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math></td>
-<td style="text-align: left;">sequences whose KV cache fits; batch at
-which a step turns compute bound</td>
+<td style="text-align: left;">memory capacity in sequences, those whose
+KV cache fits; pooled batch at which the roofline terms cross
+(<a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>)</td>
 </tr>
 <tr>
 <td
@@ -931,11 +945,12 @@ almost nothing until either the arithmetic units fill up or the memory
 does. For a 70-billion-parameter model on H100s, memory fills first:
 once the KV caches of all sequences fill what the weights leave free,
 each step reads the whole memory, and a user then receives about 42
-tokens per second however many GPUs serve the model, unless contexts are
-short. Below that point, the engine chooses between serving fewer users
-faster and more users slower. The figure in this section draws that
-choice as a curve. More GPUs per replica buy room for more sequences,
-and so more output per GPU, more than they buy speed for one user.</p>
+tokens per second in BF16 and without speculative decoding (7.4, 7.5),
+however many GPUs serve the model, unless contexts are short. Below that
+point, the engine chooses between serving fewer users faster and more
+users slower. The figure in this section draws that choice as a curve.
+More GPUs per replica buy room for more sequences, and so more output
+per GPU, more than they buy speed for one user.</p>
 </div>
 <h3 id="prefill-and-decode-measured">Prefill and decode, measured</h3>
 <p>Sarathi-Serve measured the two phases separately on A100 GPUs. For
@@ -980,7 +995,30 @@ GPU is
 (MFU) is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi><mi>b</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow></msub><mspace width="0.167em"></mspace><mi>t</mi><mi>P</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2Nb/(T_{\mathrm{dec}}\,tP)</annotation></semantics></math>,
 as defined in 1.1
-<a class="lec self" href="#the-engine-process-and-cuda-graphs">§5</a>.</p>
+<a class="lec self" href="#the-engine-process-and-cuda-graphs">§5</a>,
+and counts the weight FLOPs only: attention FLOPs add about 8% at 4,096
+tokens (our arithmetic). Memory bandwidth utilisation (MBU, 1.4) is the
+matching share of the bandwidth, and in this model it is 1 whenever the
+step is memory bound, so only a measured value says anything.</p>
+<p>Two readings of this formula should be kept apart. It pools the
+weight multiplications and the decode attention into one memory term and
+one compute term, so it is a lower bound on the step time. The two kinds
+of kernel run one after the other, and a per-kernel account adds their
+times:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><mi>N</mi><mi>b</mi></mrow><mrow><mi>t</mi><mi>P</mi></mrow></mfrac><mo>,</mo><mspace width="0.278em"></mspace><mfrac><mrow><mi>e</mi><mi>N</mi></mrow><mrow><mi>t</mi><mi>B</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mrow><mi>b</mi><mspace width="0.167em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>κ</mi></mrow><mrow><mi>t</mi><mi>B</mi></mrow></mfrac><mo>+</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T^{\mathrm{kern}}_{\mathrm{dec}}(b) = \max\!\left(\frac{2Nb}{tP},\;\frac{eN}{tB}\right) + \frac{b\,s\,\kappa}{tB} + T_{\mathrm{fix}}.
+</annotation></semantics></math></p>
+<p>The pooled form is never above the per-kernel one and never below
+half of it, since a sum of two times is at most twice their maximum. The
+two differ above the ridge point of the weight multiplications, whose
+intensity is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+FLOPs per byte in BF16: they turn compute bound at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>e</mi><msup><mi>I</mi><mo>*</mo></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">b = eI^{*}/2</annotation></semantics></math>,
+which is 295 on the H100 and 206 on the H200 at any context, while the
+decode attention stays memory bound at every batch size. The text uses
+the pooled form because it keeps the worked numbers short, and says
+where the per-kernel form moves them.</p>
 <p><strong>Worked example: one user.</strong> At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b = 1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t = 2</annotation></semantics></math>,
@@ -995,10 +1033,10 @@ weights alone. The step uses 0.34% of the two GPUs’ peak arithmetic (our
 arithmetic), the 0.3% of 1.1
 <a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>.</p>
 <h3 id="the-critical-batch">The critical batch</h3>
-<p>The step turns compute bound when the compute term overtakes the
-memory term. Setting the two equal and solving for
+<p>In the pooled model the step turns compute bound when the compute
+term overtakes the memory term. Setting the two equal and solving for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
-gives the critical batch</p>
+gives the pooled critical batch</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>e</mi><mi>N</mi><mi>/</mi><mi>B</mi></mrow><mrow><mspace width="0.167em"></mspace><mn>2</mn><mi>N</mi><mi>/</mi><mi>P</mi><mo>−</mo><mi>s</mi><mi>κ</mi><mi>/</mi><mi>B</mi><mspace width="0.167em"></mspace></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>e</mi><mspace width="0.167em"></mspace><msup><mi>I</mi><mo>*</mo></msup><mi>/</mi><mn>2</mn></mrow><mrow><mn>1</mn><mo>−</mo><mi>s</mi><mi>κ</mi><mspace width="0.167em"></mspace><msup><mi>I</mi><mo>*</mo></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
 b_{\mathrm{crit}} = \frac{eN/B}{\,2N/P - s\kappa/B\,} = \frac{e\,I^{*}/2}{1 - s\kappa\,I^{*}/(2N)},
 </annotation></semantics></math></p>
@@ -1015,11 +1053,14 @@ it equals the ridge point: 295 sequences on the H100. (1.1
 single matrix multiply, whose activations add bytes that this model
 leaves out.) The KV traffic raises it: at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">s = 1{,}024</annotation></semantics></math>
-it is 1,010 on the H100 (our arithmetic). When
+it is 1,010 on the H100 (our arithmetic, attention FLOPs neglected). It
+is the batch at which the pooled terms cross, not the batch at which the
+weight multiplications become compute bound, which is 295 at any
+context. When
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>κ</mi><mo>≥</mo><mn>2</mn><mi>N</mi><mi>/</mi><msup><mi>I</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">s\kappa \ge 2N/I^{*}</annotation></semantics></math>,
-the denominator is zero or negative and no batch reaches the ridge: each
-added sequence brings more bytes than its FLOPs can cover. For the
-running example that happens above
+the denominator is zero or negative and no pooled batch reaches the
+ridge: each added sequence brings more bytes than its FLOPs can cover.
+For the running example that happens above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>447</mn></mrow><annotation encoding="application/x-tex">s = 1{,}447</annotation></semantics></math>
 tokens on the H100 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>073</mn></mrow><annotation encoding="application/x-tex">2{,}073</annotation></semantics></math>
@@ -1033,12 +1074,13 @@ makes compute easier to reach. This is 1.1
 seen from the batch side: 417 FLOPs per byte at 1,024 tokens, above the
 H100’s ridge, and 104 at 4,096, below it.</p>
 <p>Sarathi-Serve reports how far measurement sits from this kind of
-estimate. For the linear layers of LLaMA2-70B on A100s, counted in
-tokens per iteration and without KV traffic, <span class="claim"
-src="2403.02310v3#S3.SS1.p5">the operators should in theory turn compute
-bound at about 200 tokens, but at higher tensor-parallel degrees they
-were measured to do so at about 500–600 tokens, which the authors
-attribute to fixed
+estimate, and the “about 200 tokens” below is the authors’ own estimate,
+which the lecture does not recompute. For the linear layers of
+LLaMA2-70B on A100s, counted in tokens per iteration and without KV
+traffic, <span class="claim" src="2403.02310v3#S3.SS1.p5">the operators
+should in theory turn compute bound at about 200 tokens, but at higher
+tensor-parallel degrees they were measured to do so at about 500–600
+tokens, which the authors attribute to fixed
 overheads</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
 The model above adds overheads as a constant
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{fix}}</annotation></semantics></math>
@@ -1052,8 +1094,14 @@ crossover moves to larger batches by
 when the KV traffic is small, a shift that grows with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 (our arithmetic). That matches the direction of the measured shift at
-higher tensor-parallel degrees. Kernels that run below peak at small
-sizes are a second cause, and the roofline represents neither. What the
+higher tensor-parallel degrees, not its size. A shift of 300 to 400
+tokens on A100s would need a fixed cost of about 34 to 45 ms at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t = 4</annotation></semantics></math>
+and 17 to 22 ms at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>,
+far above the 2 ms of the example below (our arithmetic), and other
+overlap models are possible. Kernels that run below peak at small sizes
+are a second cause, and the roofline represents neither. What the
 constant does show is where overheads hurt: a 2 ms fixed cost is 9% of a
 single-user step on two H100s and 27% on eight (our arithmetic), because
 tensor parallelism divides the roofline terms by
@@ -1076,7 +1124,13 @@ b_{\mathrm{cap}} = \left\lfloor \frac{t \times \text{HBM per GPU} - eN}{s\kappa}
 <p>This upper bound reserves nothing for activations, CUDA graphs, or
 fragmentation
 (<a class="lec self" href="#paged-kv-memory-and-prefix-reuse">§4</a>–<a class="lec self" href="#the-engine-process-and-cuda-graphs">§5</a>).
-On H100s, with 80 GB each:</p>
+Engines hold memory back, and running at <span class="term"
+data-def="Two senses in serving. Memory capacity: the HBM left for the KV cache after the weights, which sets how many sequences fit in a batch (b_cap). System capacity: the highest request rate a system sustains while meeting its latency targets (Sarathi-Serve) (7.1)."
+tabindex="0">capacity</span> forces preemption
+(<a class="lec self" href="#latency-objectives">§2</a>), so the table is
+a ceiling. The two-GPU column is the most sensitive: with a tenth of the
+160 GB held back, 2 sequences fit instead of 14 (our arithmetic). On
+H100s, with 80 GB each:</p>
 <table>
 <thead>
 <tr>
@@ -1113,8 +1167,10 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 </table>
 <p>(our arithmetic). Two GPUs hold the weights with 20 GB to spare,
 which fits fourteen 4,096-token sequences. Eight GPUs leave 500 GB for
-the KV cache. Only one cell reaches the critical batch: 1,490 sequences
-of 1,024 tokens on eight GPUs, above 1,010.</p>
+the KV cache. Only one cell reaches the pooled critical batch: 1,490
+sequences of 1,024 tokens on eight GPUs, above 1,010. Three cells (536,
+1,490, and 372 sequences) lie above the 295 at which the weight
+multiplications turn compute bound.</p>
 <p><strong>Worked example: a full replica.</strong> At capacity in the
 memory-bound regime the step reads nearly all of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
@@ -1130,22 +1186,34 @@ at 4.8 TB/s gives 29.4 ms on the H200, whatever
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
-(our arithmetic). A user of a full replica therefore receives about 42
-tokens per second on H100s and 34 on H200s. On four H100s at
+while the step stays memory bound (our arithmetic). At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">s = 1{,}024</annotation></semantics></math>
+the step is compute bound in the pooled model, at 26.4 ms, and 45.0 ms
+per kernel. A user of a full replica therefore receives about 42 tokens
+per second on H100s and 34 on H200s. On four H100s at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>096</mn></mrow><annotation encoding="application/x-tex">s = 4{,}096</annotation></semantics></math>,
 the 134 sequences produce 1,403 tokens per second per GPU at 19.9% MFU.
 On two H100s, 14 sequences produce 295 per GPU, and on eight, 372
-sequences produce 1,949 per GPU. Tensor parallelism raises output per
-GPU in this regime because the weights take a smaller share of the
-memory, leaving more room for sequences. The model leaves out the
-all-reduces that tensor parallelism adds to every layer (Part 4), which
-grow in relative cost as
+sequences produce 1,949 per GPU in the pooled model and 1,844 per kernel
+(41.9 falls to 39.7 tokens per second per user, our arithmetic), because
+372 is above the 295 of the weight multiplications. Tensor parallelism
+raises output per GPU in this regime because the weights take a smaller
+share of the memory, leaving more room for sequences. The model leaves
+out the all-reduces that tensor parallelism adds to every layer (Part
+4), which grow in relative cost as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-rises. The H200 at
+rises, so the per-GPU figures are upper bounds that assume a fast
+interconnect such as NVLink. The alternative to one wide replica is
+several narrower ones, a fleet question (7.6). The H200 at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t = 4</annotation></semantics></math>
-holds 315 sequences and produces 2,687 tokens per second per GPU, slower
-per user than a full H100 replica because it has more memory per unit of
-bandwidth.</p>
+holds 315 sequences and produces 2,687 tokens per second per GPU in the
+pooled model, 2,375 per kernel (34.1 falls to 30.2 tokens per second per
+user), slower per user than a full H100 replica because it has more
+memory per unit of bandwidth. The ideal bandwidths and peaks also lie
+above what kernels achieve, so these are ceilings on speed and floors on
+time.</p>
 <h3 id="the-frontier-between-users-and-throughput">The frontier between
 users and throughput</h3>
 <p>Between one sequence and a full replica, every batch size is a point
@@ -1157,7 +1225,8 @@ first, then faster as the KV caches take over. A latency target on the
 time per output token (TPOT,
 <a class="lec self" href="#latency-objectives">§2</a>) cuts the curve:
 at four H100s and 4,096-token contexts, a 20 ms target allows at most 95
-sequences, a 50 ms target allows all 134 that fit (our arithmetic).
+sequences in the model, fewer in practice, and a 50 ms target allows all
+134 that fit (our arithmetic).
 <a class="figref" href="#fig-frontier">Figure 1</a> draws the curve.</p>
 <div id="fig-frontier" class="figure" data-widget="frontier">
 <p><strong>Figure 1.</strong> The decode frontier of the 70B model in
@@ -1196,22 +1265,33 @@ roughly in proportion to the memory added beyond the weights, while
 stays fixed. A smaller
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
 (grouped-query or latent attention, 3.2, or quantised caches, 7.2)
-raises both. DeepSeek’s analysis of decode speed for its expert-parallel
-DeepSeek-V3 deployment bounds a different resource. With 32 tokens per
-device, dual micro-batch overlap and 400 Gb/s InfiniBand links (1.2
+raises
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{cap}}</annotation></semantics></math>
+and the context limit
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>I</mi><mo>*</mo></msup><mi>κ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2N/(I^{*}\kappa)</annotation></semantics></math>,
+and lowers
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math>
+toward the ridge point: at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn></mrow><annotation encoding="application/x-tex">s = 1{,}024</annotation></semantics></math>
+it is 1,010, 457, and 348 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+of 327,680, 163,840, and 70,272 bytes (our arithmetic). DeepSeek’s
+analysis of decode speed for its expert-parallel DeepSeek-V3 deployment
+bounds a different resource. With 32 tokens per device, dual micro-batch
+overlap and 400 Gb/s InfiniBand links (1.2
 <a class="lec self" href="#the-engine-process-and-cuda-graphs">§5</a>),
 it assumes computation and memory traffic are hidden and takes the
 all-to-all communication of the experts as the limit, which gives <span
 class="claim" src="2505.09343v2#S2.SS3.SSS2.p6">a theoretical upper
 limit of about 14.76 ms TPOT, or 67 tokens per
-second</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p6">Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’</a></span></span>.
-Communication overhead, latency, incomplete bandwidth use, and
-computational inefficiencies lower the achieved rate in practice. The
-reasoning is the same, a bound set by the slowest resource a step must
-use, but there the resource is the network, not HBM. Whether a step’s
-bytes are weights or KV changes which lever helps: weight-dominated
-steps gain from more sequences, KV-dominated steps only from smaller
-caches or more bandwidth.</p>
+second</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p6">Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’</a></span></span>,
+that is, a floor on TPOT and a ceiling on speed. Communication overhead,
+latency, incomplete bandwidth use, and computational inefficiencies
+lower the achieved rate in practice. The reasoning is the same, a bound
+set by the slowest resource a step must use, but there the resource is
+the network, not HBM. Whether a step’s bytes are weights or KV changes
+which lever helps: weight-dominated steps gain from more sequences,
+KV-dominated steps only from smaller caches or more bandwidth.</p>
 </details>
 </section>
 <section id="latency-objectives" class="core">
@@ -1274,7 +1354,9 @@ faster than human reading speed (i.e., 250 words/min). Conversely,
 document summarization emphasizes low TPOT for faster generation of the
 summary</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
 For reasoning models, whose answers are long, TPOT dominates the total
-wait. DeepSeek notes that TPOT <span class="claim"
+wait. While the reasoning tokens are hidden from the reader, nobody is
+reading them at a human pace, so the reading-speed slack described below
+does not apply to them. DeepSeek notes that TPOT <span class="claim"
 src="2505.09343v2#S2.SS3.SSS2.p1">also directly impacts the
 responsiveness of reasoning models such as OpenAI’s o1/o3 and
 DeepSeek-R1, which rely on the inference length to enhance their
@@ -1292,11 +1374,13 @@ class="claim" src="2403.02310v3#S2.SS4.p2">capacity, defined as the
 maximum request load (queries-per-second) a system can sustain while
 meeting certain latency
 targets</span><label id="note-14" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.02310v3#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Agrawal et al. 2024b, Section 2.4 Performance Metrics</a></span></span>.
-DistServe normalises the same idea by hardware as per-GPU goodput, <span
-class="claim" src="2401.09670v3#S1.p3">the maximum request rate that can
-be served adhering to the SLO attainment goal (say, 90%) for each GPU
-provisioned – higher per-GPU goodput directly translates into lower cost
-per
+DistServe normalises the same idea by hardware as per-GPU <span
+class="term"
+data-def="Useful work delivered per unit time, as against raw throughput; the meaning depends on the setting. In training, the share of a machine’s time and peak that becomes useful model FLOPs (training goodput, job goodput); in serving, the request rate that still meets the latency targets (per-gpu goodput) (1.4; 7.3)."
+tabindex="0">goodput</span>, <span class="claim"
+src="2401.09670v3#S1.p3">the maximum request rate that can be served
+adhering to the SLO attainment goal (say, 90%) for each GPU provisioned
+– higher per-GPU goodput directly translates into lower cost per
 query</span><sup class="sn-ref"><a href="#note-13" title="Zhong et al. 2024, Section 1 Introduction">13b</a></sup>.
 Throughput alone does not describe a service:
 <a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>’s
@@ -1344,8 +1428,9 @@ the TTFT target and each later one
 seconds after the previous, where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{read}}</annotation></semantics></math>
 is the user’s reading speed. The actual timeline has each token read
-when it has both arrived and the reader has finished the previous one.
-With
+when it has both arrived and the reader has finished the previous one,
+and a token that arrives before its ideal time is read at its ideal
+time. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>i</mi><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msubsup><annotation encoding="application/x-tex">T_i^{\mathrm{Actual}}</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>i</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msubsup><annotation encoding="application/x-tex">T_i^{\mathrm{Ideal}}</annotation></semantics></math>
@@ -1432,7 +1517,9 @@ src="2404.16283v2#S4.SS3.SSS0.Px2.p1">drops the KV cache of the request
 upon preemption, incurring no overhead, and then recomputes them on
 resumption, incurring overhead equivalent to one
 prefill</span><sup class="sn-ref"><a href="#note-19" title="Liu et al. 2024c, Section 4.3 Incorporating Preemption Overhead, ‘Overhead Estimation’">19c</a></sup>,
-or by swapping it to CPU memory. A client-side <span class="claim"
+or by swapping it to CPU memory. The memory of a paused request is
+therefore freed or moved, and the 2.3× holds only to the extent that
+this happens without cost. A client-side <span class="claim"
 src="2404.16283v2#S1.p10">token
 pacer</span><sup class="sn-ref"><a href="#note-19" title="Liu et al. 2024c, Section 1 Introduction">19d</a></sup>
 smooths the delivered stream. The reported results are against vLLM,
@@ -1564,7 +1651,11 @@ The scheduler <span class="claim" src="2403.02310v3#S1.p8">throttles the
 number of prefill tokens in each iteration while admitting new requests
 in a running batch. This not only bounds the latency of each iteration,
 but also makes it nearly independent of the total length of input
-prompts</span><sup class="sn-ref"><a href="#note-24" title="Agrawal et al. 2024b, Section 1 Introduction">24b</a></sup>.</p>
+prompts</span><sup class="sn-ref"><a href="#note-24" title="Agrawal et al. 2024b, Section 1 Introduction">24b</a></sup>.
+In the model of
+<a class="lec self" href="#batching-and-scheduling">§3</a> this holds
+for prompts up to tens of thousands of tokens, since the chunk’s
+attention over the earlier tokens grows with the offset.</p>
 <p>The bound is a token budget
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bud}}</annotation></semantics></math>
 per iteration, the most tokens a batch may carry, <span class="claim"
@@ -1642,19 +1733,30 @@ tokens per iteration: 17 iterations of 480, one of 32</td>
 </table>
 <p>(our arithmetic, with the step-time model; no fixed cost per step).
 Under the prefill-prioritising policies the 32 users see a gap 23.9
-times their normal step, a third of a second, every time a long prompt
-is admitted. Under stall-free batching each of their steps grows by half
-while the prompt is being processed, and none stops. The new user pays
-33 ms more TTFT than under eager prefill, about 11%. In the model almost
-all of it has two sources. The 17 full chunks are compute bound, and
-each also carries the 32 decodes’ FLOPs, about 1.2 ms per iteration and
-21 ms in all. The last chunk of 32 tokens is too small to use the GPU
-and pays the memory-bound floor of a decode step, about 12 ms more than
-its own arithmetic. The KV re-reads add bytes to iterations whose time
-is set by FLOPs, so here they cost almost nothing (our arithmetic).
-Sarathi-Serve names both kinds of cost for small budgets, <span
-class="claim" src="2403.02310v3#S4.SS3.p1">lower GPU utilisation and
-repeated reads of the KV cache in
+times their normal step in the eager row and 23.0 times in the hybrid
+row, a third of a second, every time a long prompt is admitted. Under
+stall-free batching each of their steps grows by half while the prompt
+is being processed, and none stops. The new user pays 33 ms more TTFT
+than under eager prefill, about 11%. In the model almost all of it has
+two sources. The 17 full chunks are compute bound, and each also carries
+the 32 decodes’ FLOPs, about 1.2 ms per iteration and 21 ms in all. The
+last chunk of 32 tokens is too small to use the GPU and pays the
+memory-bound floor of a decode step, about 13 ms more than its own
+arithmetic (12.55 ms, our arithmetic). The chunks’ re-reads of earlier
+chunks add bytes to iterations whose time is set by FLOPs, so they cost
+almost nothing, at most 0.2 ms. The 32 decode sequences’ own KV is
+another matter: reading it takes 3.2 ms, which the pooled model hides
+inside the compute-bound iterations. If the attention runs as separate
+kernels that add to the matrix multiplications, the longest gap at a
+budget of 512 is 21.5 to 23.8 ms instead of 20.73 ms and the TTFT 378 to
+398 ms instead of 345 ms, so the penalty over eager prefill is 66 to 86
+ms rather than 33 ms (our arithmetic, per-kernel form of
+<a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>,
+range depending on how the engine launches the attention). The ranking
+of the policies does not change. Sarathi-Serve names both kinds of cost
+for small budgets, <span class="claim"
+src="2403.02310v3#S4.SS3.p1">lower GPU utilisation and repeated reads of
+the KV cache in
 attention</span><label id="note-26" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.02310v3#S4.SS3.p1" target="_blank" rel="noopener" title="Agrawal et al. 2024b, Section 4.3 Determining Token Budget">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.02310v3#S4.SS3.p2" target="_blank" rel="noopener" title="Agrawal et al. 2024b, Section 4.3 Determining Token Budget">§4.3, ¶2</a></span></span>,
 since <span class="claim" src="2403.02310v3#S4.SS3.p2">a prefill split
 into several chunks loads the first chunk’s KV cache once for every
@@ -1664,10 +1766,10 @@ The re-reads matter where an iteration is memory bound, as with small
 chunks or long contexts.</p>
 <p><strong>Worked example: choosing the budget.</strong> With a budget
 of 256 tokens, each iteration carries 224 prompt tokens, stays memory
-bound at 13.85 ms, and the prompt takes 37 iterations: TTFT 509.0 ms,
-almost no effect on the running streams. With 1,024, TTFT falls to 325.3
-ms and the longest gap rises to 41.2 ms, and with 2,048, 325.7 ms and
-82.0 ms (our arithmetic). While an iteration is memory bound, extra
+bound at 13.7 to 13.9 ms, and the prompt takes 37 iterations: TTFT 509.0
+ms, almost no effect on the running streams. With 1,024, TTFT falls to
+325.3 ms and the longest gap rises to 41.2 ms, and with 2,048, 325.7 ms
+and 82.0 ms (our arithmetic). While an iteration is memory bound, extra
 tokens ride free on the decode step’s memory time, and a larger budget
 shortens TTFT at almost no cost in TBT: from 256 to 512, TTFT falls by
 164 ms and the longest gap grows by 7 ms. Once iterations are compute
@@ -1675,11 +1777,13 @@ bound, every extra token in the budget adds its compute time to the gap,
 while TTFT approaches the floor set by the prompt’s own FLOPs, 312 ms
 for eager prefill. From 512 to 1,024 the gap grows by 20 ms and TTFT
 falls by 20 ms. From 1,024 to 2,048 the gap doubles to 82 ms and TTFT
-does not improve (our arithmetic). The paper’s budgets sit on both
-sides: <span class="claim" src="2403.02310v3#S5.SS1.p3">2,048 tokens
-under the relaxed objective and 512 under the strict one, for all models
-except LLaMA2-70B under the relaxed objective, which used 1,536 to limit
-pipeline
+does not improve (our arithmetic). In the per-kernel form the TTFT
+values at budgets of 256, 1,024, and 2,048 are 527, 351, and 339 ms and
+the gaps 14.8, 44.3, and 85.1 ms, so the direction of the trade is the
+same. The paper’s budgets sit on both sides: <span class="claim"
+src="2403.02310v3#S5.SS1.p3">2,048 tokens under the relaxed objective
+and 512 under the strict one, for all models except LLaMA2-70B under the
+relaxed objective, which used 1,536 to limit pipeline
 bubbles</span><label id="note-27" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Agrawal et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.02310v3#S5.SS1.p3" target="_blank" rel="noopener" title="Agrawal et al. 2024b, Section 5.1 Capacity Evaluation">§5.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.02310v3#S4.SS3.p6" target="_blank" rel="noopener" title="Agrawal et al. 2024b, Section 4.3 Determining Token Budget">§4.3, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2403.02310v3#S4.SS3.p4" target="_blank" rel="noopener" title="Agrawal et al. 2024b, Section 4.3 Determining Token Budget">§4.3, ¶4</a></span></span>.
 Budgets are tuned per deployment with Vidur, <span class="claim"
 src="2403.02310v3#S4.SS3.p6">a LLM inference profiler and
@@ -2276,7 +2380,8 @@ cheap</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49"
 decode graphs are captured for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>16</mn><mo>,</mo><mn>24</mn><mo>,</mo><mn>32</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">\hat b = 1, 2, 4, 8, 16, 24, 32, \dots</annotation></semantics></math>
 A live batch of 9 sequences replays the 16-row graph, and 7 of 16 rows,
-44%, are padding (our arithmetic; the post gives no such figure). In
+44%, are padding (our arithmetic; the post gives no such figure). For a
+dense model in
 <a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>’s
 memory-bound regime that padding costs little time, because the padded
 rows add FLOPs to a step whose time is set by bytes, and padded rows
@@ -2287,7 +2392,11 @@ the compute-bound regime, which for decode in the running example
 happens only at short contexts on many GPUs
 (<a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>).
 Bucket spacing is therefore chosen mainly against the memory and capture
-time that each extra graph costs.</p>
+time that each extra graph costs. A padded batch also changes the shape
+of the matrix multiplications, and the shape can change the order of the
+floating-point reductions and so the last bits of the result (batch
+invariance, 1.4
+<a class="lec self" href="#structured-decoding">§6</a>).</p>
 <h3 id="piecewise-and-full-graphs">Piecewise and full graphs</h3>
 <p>Attention is the hard part to capture, because its kernels depend on
 per-request lengths that change every step. vLLM’s design notes describe
@@ -2435,8 +2544,11 @@ src="2411.15100v3#S2.SS1.p2">are set to
 , effectively assigning them zero probability after the softmax
 operation and preserving the relative probabilities of other valid
 tokens</span><sup class="sn-ref"><a href="#note-56" title="Dong et al. 2024b, Section 2.1 LLM Constrained Generation">56b</a></sup>.
-The model and its forward pass are unchanged. The cost is the
-computation of the mask, on the CPU, once per sequence per step.</p>
+The model and its forward pass are unchanged. Renormalising over the
+allowed tokens at each step can still distort the distribution of the
+whole sequence, and a token can straddle the boundary of a grammar
+symbol. The cost is the computation of the mask, on the CPU, once per
+sequence per step.</p>
 <p>The naive mask checks every token: <span class="claim"
 src="2307.09702v4#S1.p2">this approach entails a fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N)</annotation></semantics></math>
@@ -2453,7 +2565,8 @@ src="2307.09702v4#S1.p3">an algorithm that costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(1)</annotation></semantics></math>
 on
 average</span><sup class="sn-ref"><a href="#note-57" title="Willard and Louf 2023, Section 1 Introduction">57b</a></sup>
-per step. (Here
+per step, for the lookup of the allowed tokens, while applying the mask
+to the logits is still work over the vocabulary. (Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 is the vocabulary size, Outlines’ notation, not the parameter
 count.)</p>
@@ -2498,7 +2611,9 @@ End to end, with Llama-3.1-8B-Instruct on an H100 against vLLM v0.6.3
 with Outlines and against llama.cpp, the authors report <span
 class="claim" src="2411.15100v3#S1.p5">up to 80× speedup in end-to-end
 serving with structured
-output</span><sup class="sn-ref"><a href="#note-59" title="Dong et al. 2024b, Section 1 Introduction">59c</a></sup>.</p>
+output</span><sup class="sn-ref"><a href="#note-59" title="Dong et al. 2024b, Section 1 Introduction">59c</a></sup>,
+at the larger batch sizes tested, where the baseline’s per-token time
+grows fastest.</p>
 <p><strong>Worked example: the mask against the step.</strong> A decode
 step in
 <a class="lec self" href="#the-decode-step-on-the-roofline">§1</a>’s
@@ -2893,14 +3008,16 @@ overlapped</td>
 </tbody>
 </table>
 <p><strong>Defaults for the running example.</strong> On H100s, choose
-the tensor-parallel degree for KV capacity: two GPUs hold the 70B model
-with room for fourteen 4,096-token sequences, four hold 134, eight hold
-372, and output per GPU grows from 295 to 1,949 tokens per second at
-full memory (our arithmetic). Set the TPOT objective first and read the
-batch from it (95 sequences at 20 ms on four GPUs). Use a token budget
-near the critical batch, a few hundred tokens, when the TBT objective is
-strict, and a larger one when TTFT matters more. Expect measured step
-times above these estimates.</p>
+the tensor-parallel degree for KV capacity, keeping in mind that the
+per-GPU figures omit all-reduce time: two GPUs hold the 70B model with
+room for fourteen 4,096-token sequences, four hold 134, eight hold 372,
+and output per GPU grows from 295 to 1,949 tokens per second at full
+memory (our arithmetic). Set the TPOT objective first and read the batch
+from it (95 sequences at 20 ms on four GPUs in the model, fewer in
+practice). Use a token budget near the token count at which a mixed
+iteration turns compute bound, a few hundred tokens, when the TBT
+objective is strict, and a larger one when TTFT matters more. Expect
+measured step times above these estimates.</p>
 <p><span class="view" data-status="proposed">Our view: in the regime
 this lecture computes, a long-context dense model on current GPUs, the
 KV cache, not the arithmetic units, sets the cost per token. The
@@ -2979,11 +3096,15 @@ Answers
 Full, the step reads about all 320 GB at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>3.35</mn></mrow><annotation encoding="application/x-tex">4 \times 3.35</annotation></semantics></math>
 TB/s: 23.87 ms, so 41.9 tokens/s per user and 1,403 tokens/s per GPU.
-No: above 1,447 tokens of context the KV traffic alone keeps intensity
-below the ridge (the limit at 4,096 is 104 FLOPs per byte, against a
-ridge of 295), so no batch is compute bound. At 1,024 tokens on eight
-GPUs, 1,490 sequences fit, more than the critical batch of 1,010, so the
-full replica is compute bound.</li>
+No: 134 sequences are below the 295 at which the weight multiplications
+turn compute bound, and above 1,447 tokens of context the KV traffic
+alone keeps the pooled intensity below the ridge (the limit at 4,096 is
+104 FLOPs per byte, against a ridge of 295). At 1,024 tokens on eight
+GPUs, 1,490 sequences fit, more than the pooled critical batch of 1,010,
+and the weight multiplications are compute bound from 295 sequences on
+at any context, while the decode attention stays memory bound. The
+pooled step is 26.4 ms, a lower bound, and the per-kernel step is 45.0
+ms (22 tokens/s per user).</li>
 <li>In the memory-bound regime a full replica reads nearly all of its
 HBM each step,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
@@ -2992,20 +3113,25 @@ times 80 GB at
 times 3.35 TB/s, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>≈</mo><mn>80</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">GB</mtext><mi>/</mi><mn>3.35</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">TB/s</mtext><mo>=</mo><mn>23.9</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{dec}} \approx 80\ \text{GB} / 3.35\ \text{TB/s} = 23.9</annotation></semantics></math>
 ms whatever
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
-More GPUs add memory beyond the fixed 140 GB of weights, so the batch
-grows faster than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+while the step stays memory bound (at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 8</annotation></semantics></math>
+the per-kernel step is 25.2 ms, because 372 sequences exceed 295). More
+GPUs add memory beyond the fixed 140 GB of weights, so the batch grows
+faster than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>:
 14, 134, and 372 sequences, and output per GPU of 295, 1,403, and 1,949
 tokens per second.</li>
 <li>Eager prefill: a gap of 325.90 ms (23.9 plain steps), TTFT 312.15
 ms. Stall-free with 512: longest gap 20.73 ms, TTFT 345.42 ms over 18
 iterations (17 chunks of 480 prompt tokens and one of 32), about 11%
-longer. The 17 full iterations are compute bound and each also carries
-the 32 decodes’ FLOPs, about 21 ms in all. The last 32-token chunk pays
-the memory-bound floor of a step, about 12 ms more than its own
-arithmetic. The KV re-reads cost almost nothing here, because those
-iterations are compute bound.</li>
+longer in the pooled model (21.5 to 23.8 ms and 378 to 398 ms in the
+per-kernel form). The 17 full iterations are compute bound and each also
+carries the 32 decodes’ FLOPs, about 21 ms in all. The last 32-token
+chunk pays the memory-bound floor of a step, about 13 ms more than its
+own arithmetic. The chunks’ re-reads cost almost nothing here, because
+those iterations are compute bound, but the decode sequences’ KV adds
+3.2 ms in the per-kernel form.</li>
 <li>Stream B: QoE 1.000, since every token arrives before the reader
 reaches it. Stream A: every token is read 2 s late,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">S_{\mathrm{delay}} = 200</annotation></semantics></math>
@@ -3067,6 +3193,7 @@ how one current engine is organised, dated January 2025 and December
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f6-6-training-inference-mismatch/index.html">← Lecture 6.6: Training-inference mismatch</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The KV cache as managed memory →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Agrawal et al. 2024b.</b> Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve. Amey Agrawal, Nitin Kedia, Ashish Panwar, and 5 others. <a href="https://arxiv.org/abs/2403.02310" rel="noopener">arXiv:2403.02310</a></li><li><b>Dong et al. 2024b.</b> XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models. Yixin Dong, Charlie F. Ruan, Yaxing Cai, and 4 others. <a href="https://arxiv.org/abs/2411.15100" rel="noopener">arXiv:2411.15100</a></li><li><b>Liu et al. 2024c.</b> Andes: Defining and Enhancing Quality-of-Experience in LLM-Based Text Streaming Services. Jiachen Liu, Jae-Won Chung, Zhiyu Wu, and 3 others. <a href="https://arxiv.org/abs/2404.16283" rel="noopener">arXiv:2404.16283</a></li><li><b>Prabhu et al. 2024.</b> vAttention: Dynamic Memory Management for Serving LLMs without PagedAttention. Ramya Prabhu, Ajay Nayak, Jayashree Mohan, and 2 others. <a href="https://arxiv.org/abs/2405.04437" rel="noopener">arXiv:2405.04437</a></li><li><b>Willard and Louf 2023.</b> Efficient Guided Generation for Large Language Models. Brandon T. Willard, Rémi Louf. <a href="https://arxiv.org/abs/2307.09702" rel="noopener">arXiv:2307.09702</a></li><li><b>Ye et al. 2025a.</b> FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving. Zihao Ye, Lequn Chen, Ruihang Lai, and 8 others. <a href="https://arxiv.org/abs/2501.01005" rel="noopener">arXiv:2501.01005</a></li><li><b>Zhao et al. 2025a.</b> Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">arXiv:2505.09343</a></li><li><b>Zheng et al. 2023.</b> SGLang: Efficient Execution of Structured Language Model Programs. Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">arXiv:2312.07104</a></li><li><b>Zhong et al. 2024.</b> DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving. Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others. <a href="https://arxiv.org/abs/2401.09670" rel="noopener">arXiv:2401.09670</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>LMSYS 2026, CUDA graphs in SGLang.</b> Advanced CUDA Graph Techniques in SGLang. <a href="https://www.lmsys.org/blog/2026-08-17-advanced-cuda-graph/" rel="noopener">lmsys.org</a></li><li><b>NVIDIA TensorRT-LLM team 2025, DeepSeek-R1 latency post.</b> Pushing Latency Boundaries: Optimizing DeepSeek-R1 Performance on NVIDIA B200 GPUs#. <a href="https://nvidia.github.io/TensorRT-LLM/blogs/tech_blog/blog1_Pushing_Latency_Boundaries_Optimizing_DeepSeek-R1_Performance_on_NVIDIA_B200_GPUs.html" rel="noopener">nvidia.github.io</a></li><li><b>NVIDIA, H200 product page.</b> NVIDIA H200 GPU. <a href="https://www.nvidia.com/en-us/data-center/h200/" rel="noopener">nvidia.com</a></li><li><b>SqueezeBits 2025, guided-decoding benchmark.</b> Guided Decoding Performance on vLLM and SGLang. <a href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" rel="noopener">blog.squeezebits.com</a></li><li><b>vLLM documentation, CUDA graphs.</b> CUDA Graphs¶. <a href="https://docs.vllm.ai/en/stable/design/cuda_graphs/" rel="noopener">docs.vllm.ai</a></li><li><b>vLLM documentation, torch.compile.</b> torch.compile integration¶. <a href="https://docs.vllm.ai/en/latest/design/torch_compile/" rel="noopener">docs.vllm.ai</a></li><li><b>vLLM documentation, V1 user guide.</b> vLLM V1¶. <a href="https://docs.vllm.ai/en/stable/usage/v1_guide/" rel="noopener">docs.vllm.ai</a></li><li><b>vLLM team 2025, V1 announcement.</b> vLLM V1: A Major Upgrade to vLLM’s Core Architecture. <a href="https://vllm.ai/blog/2025-01-27-v1-alpha-release" rel="noopener">vllm.ai</a></li><li><b>Yobitel knowledge base, SGLang.</b> SGLang — Fast LLM Serving with RadixAttention. <a href="https://yobitel.com/knowledge-base/sglang" rel="noopener">yobitel.com</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="P_peak" data-m="peak compute throughput of one accelerator at a stated precision, FLOP/s (dense unless stated) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="I_ridge" data-m="ridge point (machine balance): the intensity at which the compute and bandwidth roofs meet, FLOPs/byte (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>I</mi><mo>*</mo></msup><mo>=</mo><mi>P</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">I^{*} = P/B</annotation></semantics></math></div><div data-k="e_bytes" data-m="bytes per element of a tensor: 4 FP32, 2 BF16/FP16, 1 FP8, 0.5 FP4; scales excluded; with block scales 0.53125 MXFP4, 0.5625 NVFP4, 1.03125 MXFP8 (see e_w, 7.5) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></div><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="R_tok" data-m="delivered throughput per accelerator, tokens per second (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="T_dec" data-m="time of one decode step (one token per running sequence); equal to TPOT when every step emits a token (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{dec}}</annotation></semantics></math></div><div data-k="T_fix" data-m="fixed per-step cost outside the roofline (kernel launches, synchronisation), seconds (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{fix}}</annotation></semantics></math></div><div data-k="T_it" data-m="time of one scheduler iteration, max(W_it/(tP), Q_it/(tB)) (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{it}}</annotation></semantics></math></div><div data-k="b_cap" data-m="sequences whose KV cache fits in the memory left after the weights (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{cap}}</annotation></semantics></math></div><div data-k="b_crit" data-m="decode batch at which a step turns compute bound (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math></div><div data-k="s_in" data-m="prompt length of a request, tokens (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{in}}</annotation></semantics></math></div><div data-k="n_bud" data-m="token budget per iteration in stall-free batching (Sarathi-Serve&#x27;s tau) (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bud}}</annotation></semantics></math></div><div data-k="b_hat" data-m="batch size (rows) of a captured CUDA graph; live batches are padded up to it (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>b</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat b</annotation></semantics></math></div><div data-k="v_read_sub" data-m="a user&#x27;s reading (consumption) speed, tokens per second (Andes; 7.1); supersedes v_read"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{read}}</annotation></semantics></math></div></nav>
 <script>(()=>{var gt=Object.defineProperty;var it=(e,t)=>{for(var n in t)gt(e,n,{get:t[n],enumerable:!0})};var et={};it(et,{mount:()=>bt});var O={H100:{name:"H100",P:989e12,B:335e10,hbm:8e10},H200:{name:"H200",P:9895e11,B:48e11,hbm:141e9}},R={N:7e10,e:2,kv:327680,L:80,h:8192};function I({g:e,t,b:n,s,Tfix:o=0,m:r=R}){let d=2*r.N*n/(t*e.P),u=(r.e*r.N+n*s*r.kv)/(t*e.B),l=Math.max(d,u)+o;return{math:d,mem:u,T:l,bound:d>u?"compute":"memory",perUser:1/l,total:n/l,perGPU:n/l/t,mfu:2*r.N*n/l/(t*e.P),mbu:(r.e*r.N+n*s*r.kv)/l/(t*e.B)}}var Z=({g:e,t,s:n,m:s=R,reserve:o=0})=>Math.max(0,Math.floor((t*e.hbm*(1-o)-s.e*s.N)/(n*s.kv)));function lt({g:e,s:t,m:n=R}){let s=2*n.N/e.P-t*n.kv/e.B;return s<=0?1/0:n.e*n.N/e.B/s}function ct({g:e,t,s:n,Tfix:s=0,target:o,m:r=R}){let d=Z({g:e,t,s:n,m:r}),u=0;for(let l=1;l<=d&&I({g:e,t,b:l,s:n,Tfix:s,m:r}).T<=o;l++)u=l;return u}function C({g:e,t,nDec:n,sRun:s,c:o=0,off:r=0,m:d=R}){let u=n*s+o*r+o*(o+1)/2,l=(2*d.N*(n+o)+4*d.L*d.h*u)/(t*e.P),k=(d.e*d.N+n*s*d.kv+(r+o)*d.kv)/(t*e.B);return Math.max(l,k)}function at({policy:e,g:t=O.H100,t:n=4,nDec:s=32,sRun:o=4096,sIn:r=8192,nBud:d=512,rRem:u=200,m:l=R}){let k=C({g:t,t:n,nDec:s,sRun:o,m:l}),x=[],g=0,f=k;if(e==="request"){for(let p=0;p<u;p++)x.push({dur:k,kind:"decode"});let y=C({g:t,t:n,nDec:0,sRun:o,c:r,off:0,m:l});x.push({dur:y,kind:"prefill",chunk:r}),g=u*k+y}else if(e==="prefill"){let y=C({g:t,t:n,nDec:0,sRun:o,c:r,off:0,m:l});x.push({dur:y,kind:"prefill",chunk:r}),g=y,f=y+C({g:t,t:n,nDec:s+1,sRun:o,m:l})}else if(e==="hybrid"){let y=C({g:t,t:n,nDec:s,sRun:o,c:r,off:0,m:l});x.push({dur:y,kind:"mixed",chunk:r}),g=y,f=y}else{let y=Math.max(1,d-s),p=0;for(;p<r;){let c=Math.min(y,r-p),P=C({g:t,t:n,nDec:s,sRun:o,c,off:p,m:l});x.push({dur:P,kind:"mixed",chunk:c}),g+=P,f=Math.max(f,P),p+=c}}return{it:x,ttft:g,maxTBT:f,tDec:k,nIter:x.length}}function T(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function X(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function b(e,t={},...n){let s=document.createElement(e);for(let[o,r]of Object.entries(t))o==="class"?s.className=r:o.startsWith("on")?s.addEventListener(o.slice(2),r):r!==!1&&r!=null&&s.setAttribute(o,r===!0?"":r);for(let o of n.flat())o!=null&&s.append(o.nodeType?o:document.createTextNode(o));return s}function dt(e,t,{min:n,max:s,step:o,value:r,fmt:d=l=>l},u){let l=b("output",{for:e},d(r)),k=b("input",{type:"range",id:e,min:n,max:s,step:o,value:r});return k.addEventListener("input",()=>{l.textContent=d(+k.value),u(+k.value)}),{el:b("label",{class:"ctl",for:e},b("span",{class:"ctl-name"},t),k,l),input:k,value:()=>+k.value}}function q(e,t,n,s){let o=b("div",{class:"seg",role:"radiogroup"});for(let[r,d]of t){let u=`${e}-${r}`,l=b("input",{type:"radio",name:e,id:u,value:r,checked:r===n});l.addEventListener("change",()=>l.checked&&s(r)),o.append(l,b("label",{for:u},d))}return o}function K(e,t=1){let n=window.devicePixelRatio||1,s=e.clientWidth||300,o=Math.round(s*t);e.style.height=o+"px",e.width=Math.round(s*n),e.height=Math.round(o*n);let r=e.getContext("2d");return r.setTransform(n,0,0,n,0,0),r.clearRect(0,0,s,o),{ctx:r,W:s,H:o}}var $=(e,t=2)=>(1e3*e).toLocaleString("en-US",{minimumFractionDigits:t,maximumFractionDigits:t}),A=e=>Math.round(e).toLocaleString("en-US"),tt=e=>e.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});function bt(e){let t={g:"H100",t:4,s:4096,lb:Math.log10(32),fix:0,target:.02},n=b("canvas",{class:"hist",role:"img"}),s=b("div",{class:"fig-readout"}),o=q("fr-g",[["H100","H100"],["H200","H200"]],t.g,g=>{t.g=g,x()}),r=q("fr-t",[["2","2 GPUs"],["4","4 GPUs"],["8","8 GPUs"]],"4",g=>{t.t=+g,x()}),d=q("fr-s",[["1024","1,024"],["4096","4,096"],["16384","16,384 tokens of context"]],"4096",g=>{t.s=+g,x()}),u=dt("fr-b","batch",{min:0,max:Math.log10(134),step:.01,value:t.lb,fmt:g=>A(10**g)},g=>{t.lb=g,x()}),l=q("fr-f",[["0","no fixed cost"],["0.001","1 ms"],["0.002","2 ms"],["0.005","5 ms per step"]],"0",g=>{t.fix=+g,x()});l.dataset.minLevel="2",o.dataset.minLevel="2",d.dataset.minLevel="2",u.el.dataset.minLevel="2";let k=q("fr-tg",[["0.02","TPOT target 20 ms"],["0.05","50 ms"],["0.1","100 ms"]],"0.02",g=>{t.target=+g,x()});k.dataset.minLevel="2",e.append(b("div",{class:"fig-panel"},n,s),b("div",{class:"controls"},o,r,d,u.el,l,k));function x(){let f=+(document.documentElement.dataset.level||2)<2,y=f?0:t.fix,p=f?.02:t.target,c=O[f?"H100":t.g],P=t.t,G=f?4096:t.s,v=Z({g:c,t:P,s:G}),N=Math.log10(Math.max(1,v));u.input.max=String(N),t.lb>N&&(t.lb=N),u.input.value=String(t.lb);let w=Math.max(1,Math.min(v,f?32:Math.round(10**t.lb)));u.el.querySelector("output").textContent=A(w);let{ctx:i,W:m,H:W}=K(n,.55);if(i.font=`11px ${T("--sans")}`,v<1){i.fillStyle=T("--ink-2"),i.textAlign="center",i.textBaseline="middle",i.fillText("The weights and one sequence's KV cache do not fit on this many GPUs.",m/2,W/2),s.replaceChildren(b("p",{},"No sequence fits: 140 GB of weights plus the KV cache exceed the GPUs' memory.")),n.setAttribute("aria-label",s.textContent);return}let V=[];for(let h=0;h<=240;h++)V.push(Math.max(1,Math.round(10**(N*h/240))));let M=[...new Set(V)].map(h=>({b:h,d:I({g:c,t:P,b:h,s:G,Tfix:y})})),L=Math.max(M[0].d.perUser,1/p)*1.1,E=Math.max(...M.map(h=>h.d.perGPU))*1.12,a={x:52,y:12,w:m-70,h:W-50},S=h=>a.x+h/L*a.w,B=h=>a.y+a.h-h/E*a.h;i.strokeStyle=T("--rule"),i.strokeRect(a.x,a.y,a.w,a.h),i.fillStyle=T("--muted"),i.textAlign="center",i.textBaseline="top";let F=L>150?50:L>60?20:10;for(let h=0;h<=L;h+=F)i.fillText(String(h),S(h),a.y+a.h+3);i.fillText("tokens per second per user",a.x+a.w/2,a.y+a.h+18),i.textAlign="right",i.textBaseline="middle";let U=E>4e3?2e3:E>1500?500:E>400?100:50;for(let h=0;h<=E;h+=U)i.fillText(A(h),a.x-4,B(h));i.save(),i.translate(12,a.y+a.h/2),i.rotate(-Math.PI/2),i.textAlign="center",i.fillText("tokens per second per GPU",0,0),i.restore();let H=S(1/p);i.strokeStyle=T("--erase"),i.setLineDash([5,3]),i.beginPath(),i.moveTo(H,a.y),i.lineTo(H,a.y+a.h),i.stroke(),i.setLineDash([]),i.fillStyle=T("--erase"),i.textAlign="left",i.textBaseline="top",i.fillText(`TPOT ${$(p,0)} ms`,H+4,a.y+3),i.lineWidth=2;for(let h=1;h<M.length;h++){let st=M[h-1],Q=M[h];i.strokeStyle=T(Q.d.bound==="compute"?"--read":"--decay"),i.beginPath(),i.moveTo(S(st.d.perUser),B(st.d.perGPU)),i.lineTo(S(Q.d.perUser),B(Q.d.perGPU)),i.stroke()}i.lineWidth=1;let ot=M[M.length-1],_=S(ot.d.perUser),rt=_-a.x<95;i.fillStyle=T("--ink-2"),i.textAlign=rt?"left":"right",i.textBaseline="bottom",i.fillText(`memory full: ${A(v)}`,rt?_+4:_-4,B(ot.d.perGPU)-4);let D=I({g:c,t:P,b:w,s:G,Tfix:y});i.fillStyle=T("--ink"),i.beginPath(),i.arc(S(D.perUser),B(D.perGPU),4.5,0,2*Math.PI),i.fill();let j=lt({g:c,s:G}),z=ct({g:c,t:P,s:G,Tfix:y,target:p}),J=I({g:c,t:P,b:v,s:G,Tfix:y});s.replaceChildren(b("p",{},`${A(w)} of the ${A(v)} sequences that fit on ${P} ${c.name}s: a step of ${$(D.T)} ms (${D.bound} bound), ${tt(D.perUser)} tokens/s per user and ${A(D.perGPU)} tokens/s per GPU.`),b("p",{"data-min-level":"2"},`MFU ${(100*D.mfu).toFixed(1)}%. With memory full: ${$(J.T)} ms, ${tt(J.perUser)} tokens/s per user, ${A(J.perGPU)} per GPU. `+(isFinite(j)?`The step turns compute bound at ${A(j)} sequences${j>v?", more than fit":""}.`:"No batch turns compute bound at this context: the KV traffic keeps the step below the ridge.")),b("p",{},z>=v?`A ${$(p,0)} ms TPOT target allows every batch that fits.`:z===0?`A ${$(p,0)} ms TPOT target cannot be met even by one sequence.`:`A ${$(p,0)} ms TPOT target allows at most ${A(z)} sequences.`)),n.setAttribute("aria-label","Decode frontier. "+s.textContent)}x(),X(x);for(let g of document.querySelectorAll(".depth button"))g.addEventListener("click",()=>setTimeout(x,0))}var nt={};it(nt,{mount:()=>vt});var Y=[["request","request-level"],["prefill","eager prefill"],["hybrid","eager, hybrid batch"],["chunked","stall-free (chunked)"]],ut=O.H100,ft=4,mt=4096,ht=200;function vt(e){let t={sIn:8192,nDec:32,nBud:512},n=b("canvas",{class:"hist",role:"img"}),s=b("div",{class:"fig-readout"}),o=q("sc-p",[["2048","2,048"],["8192","8,192"],["16384","16,384"],["32768","32,768-token prompt"]],"8192",l=>{t.sIn=+l,u()}),r=q("sc-d",[["8","8"],["32","32"],["64","64 running decodes"]],"32",l=>{t.nDec=+l,u()}),d=q("sc-b",[["256","budget 256"],["512","512"],["1024","1,024"],["2048","2,048 tokens"]],"512",l=>{t.nBud=+l,u()});d.dataset.minLevel="2",r.dataset.minLevel="2",e.append(b("div",{class:"fig-panel"},n,s),b("div",{class:"controls"},o,r,d));function u(){let l=+(document.documentElement.dataset.level||2),k=l<2?512:t.nBud,x=l<2?32:t.nDec,g={g:ut,t:ft,nDec:x,sRun:mt,sIn:t.sIn,nBud:k,rRem:ht},f=Object.fromEntries(Y.map(([m])=>[m,at({...g,policy:m})])),y=C({g:ut,t:ft,nDec:x+1,sRun:mt}),p=1.25*Math.max(f.prefill.maxTBT,f.hybrid.ttft,f.chunked.ttft)+4*f.chunked.tDec,{ctx:c,W:P,H:G}=K(n,.42);c.font=`11px ${T("--sans")}`;let v={x:128,y:8,w:P-140,h:G-40},N=v.h/Y.length,w=m=>v.x+Math.min(m,p)/p*v.w;c.fillStyle=T("--muted"),c.textAlign="center",c.textBaseline="top";let i=p>1.5?.5:p>.6?.2:p>.25?.1:.05;for(let m=0;m<=p;m+=i)c.fillText(`${Math.round(m*1e3)}`,w(m),v.y+v.h+3);c.fillText("ms after the prompt arrives",v.x+v.w/2,v.y+v.h+16),Y.forEach(([m,W],V)=>{let M=f[m],L=v.y+V*N+4,E=N-16;c.fillStyle=T("--ink-2"),c.textAlign="right",c.textBaseline="middle",c.fillText(W,v.x-6,L+E/2);let a=0,S={a:0,b:M.tDec},B=[...M.it];for(;B.reduce((U,H)=>U+H.dur,0)<p;)B.push({dur:m==="request"?M.tDec:y,kind:"decode"});let F=0;for(let U of B){if(a>=p)break;c.fillStyle=T(U.kind==="decode"?"--decay":"--read"),c.fillRect(w(a)+.5,L,Math.max(1,w(a+U.dur)-w(a)-1),E),U.kind!=="prefill"&&(a+U.dur-F>S.b-S.a&&(S={a:F,b:a+U.dur}),F=a+U.dur),a+=U.dur}c.fillStyle=T("--erase"),c.fillRect(w(S.a),L+E+2,Math.max(2,w(S.b)-w(S.a)),3),c.strokeStyle=T("--ink"),c.lineWidth=2,M.ttft<=p?(c.beginPath(),c.moveTo(w(M.ttft),L-2),c.lineTo(w(M.ttft),L+E+2),c.stroke()):(c.fillStyle=T("--ink"),c.textAlign="right",c.textBaseline="middle",c.fillText(`first token at ${$(M.ttft,1)} ms \u2192`,v.x+v.w-4,L+E/2)),c.lineWidth=1}),s.replaceChildren(b("p",{},`A plain decode step of ${x} sequences takes ${$(f.chunked.tDec)} ms; request-level batching assumes ${ht} remaining steps. New user's first token / longest gap for the running users:`),...Y.map(([m,W])=>b("p",{},`${W}: ${$(f[m].ttft)} ms / ${$(f[m].maxTBT)} ms`+(m==="chunked"?` (${f[m].nIter} iterations of up to ${Math.max(1,k-x)} prompt tokens${f[m].it[f[m].nIter-1].chunk<Math.max(1,k-x)?`, the last with ${f[m].it[f[m].nIter-1].chunk}`:""})`:m==="prefill"?` (${(f[m].maxTBT/f[m].tDec).toFixed(1)} plain steps)`:"")))),n.setAttribute("aria-label","Four schedules. "+s.textContent)}u(),X(u);for(let l of document.querySelectorAll(".depth button"))l.addEventListener("click",()=>setTimeout(u,0))}var kt={frontier:et,schedule:nt},yt={1:"Intuition",2:"Mechanism",3:"Research"},xt="frontier-level";function pt(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem(xt,String(e))}catch{}}function Tt(){let e=2;try{let t=+localStorage.getItem(xt);yt[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>pt(+t.dataset.level));pt(e,!1)}function Mt(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=kt[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(s){n.textContent="This figure could not be drawn.",console.error(s)}}}function wt(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=o=>{e.textContent=o.dataset.def,e.hidden=!1;let r=o.getBoundingClientRect(),d=Math.min(320,window.innerWidth-32);e.style.width=d+"px",e.style.left=Math.max(16,Math.min(r.left+window.scrollX,window.scrollX+window.innerWidth-d-16))+"px",e.style.top=r.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},s=o=>{t||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>n(o)),o.addEventListener("mouseleave",()=>s(o)),o.addEventListener("focus",()=>n(o)),o.addEventListener("blur",()=>{t=null,s(o)}),o.addEventListener("click",r=>{r.stopPropagation(),t=t===o?null:o,t?n(o):s(o)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(t=null,e.hidden=!0)})}Tt();wt();Mt();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3209,8 +3336,6 @@ how one current engine is organised, dated January 2025 and December
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-10 · 175 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="P_peak" data-m="peak compute throughput of one accelerator at a stated precision, FLOP/s (dense unless stated) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="I_ridge" data-m="ridge point (machine balance): the intensity at which the compute and bandwidth roofs meet, FLOPs/byte (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>I</mi><mo>*</mo></msup><mo>=</mo><mi>P</mi><mi>/</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">I^{*} = P/B</annotation></semantics></math></div><div data-k="e_bytes" data-m="bytes per element of a tensor: 4 FP32, 2 BF16/FP16, 1 FP8, 0.5 FP4; scales excluded; with block scales 0.53125 MXFP4, 0.5625 NVFP4, 1.03125 MXFP8 (see e_w, 7.5) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math></div><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="h_hidden" data-m="transformer hidden size (d_model) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></div><div data-k="L_layers" data-m="number of transformer layers (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="t_tp" data-m="tensor-parallel degree (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="R_tok" data-m="delivered throughput per accelerator, tokens per second (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="T_dec" data-m="time of one decode step (one token per running sequence); equal to TPOT when every step emits a token (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{dec}}</annotation></semantics></math></div><div data-k="T_fix" data-m="fixed per-step cost outside the roofline (kernel launches, synchronisation), seconds (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{fix}}</annotation></semantics></math></div><div data-k="T_it" data-m="time of one scheduler iteration, max(W_it/(tP), Q_it/(tB)) (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{it}}</annotation></semantics></math></div><div data-k="b_cap" data-m="sequences whose KV cache fits in the memory left after the weights (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{cap}}</annotation></semantics></math></div><div data-k="b_crit" data-m="decode batch at which a step turns compute bound (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math></div><div data-k="s_in" data-m="prompt length of a request, tokens (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">s_{\mathrm{in}}</annotation></semantics></math></div><div data-k="n_bud" data-m="token budget per iteration in stall-free batching (Sarathi-Serve&#x27;s tau) (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bud}}</annotation></semantics></math></div><div data-k="b_hat" data-m="batch size (rows) of a captured CUDA graph; live batches are padded up to it (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>b</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat b</annotation></semantics></math></div><div data-k="v_read_sub" data-m="a user&#x27;s reading (consumption) speed, tokens per second (Andes; 7.1); supersedes v_read"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{read}}</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -3218,9 +3343,25 @@ how one current engine is organised, dated January 2025 and December
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3331,20 +3472,43 @@ how one current engine is organised, dated January 2025 and December
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3646,5 +3810,6 @@ how one current engine is organised, dated January 2025 and December
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.13 · 2026-12-14 · 175 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

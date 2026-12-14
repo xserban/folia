@@ -29,7 +29,7 @@
   --accent: #2447c9;
   --bg: #ffffff; --surface: #ffffff; --panel: #f4f5f7;
   --ink: #1c2025; --ink-2: #3b4046; --ink-3: #5b6270; --muted: #9ba1a7; --rule: #e1e3e8;
-  --col: 39rem; --margin: 16rem; --gap: 2.5rem;
+  --col: calc(41rem + var(--grow, 0rem)); --margin: 16rem; --gap: 2.5rem;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --accent: #7f9bff; --bg: #12141a; --surface: #12141a; --panel: #1a1d25;
@@ -88,6 +88,12 @@ a.row:hover .t{color:var(--accent)}
 .licence-missing{color:var(--ink-3);font-style:italic}
 @media (max-width:640px){.toc .row{flex-wrap:wrap}.toc .pg{flex-basis:100%;text-align:left;padding-left:2.7rem}.top .logo+.rd-tools{margin-left:auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* topics of a series (series page; the front page has its own copy with the filter buttons) */
+.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
+.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
+.topics a:hover{color:var(--accent);border-color:var(--accent)}
+.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
+.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 /* ---- reader controls (classes prefixed rd- : module.css already uses .ctl and .seg for figure controls) */
 .bar-inner { gap: 0.4rem 1.2rem; }
 .rd-tools { display: flex; align-items: center; gap: 0.3rem; }
@@ -117,12 +123,6 @@ a.row:hover .t{color:var(--accent)}
 }
 @media (max-width: 640px) { .bar-title { display: none; } .rd-tools { margin-left: auto; } }
 @media print { .rd-tools, .rd-rail { display: none; } }
-/* topics of a series (series page; the front page has its own copy with the filter buttons) */
-.topics{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:.9rem 0 0;font:.8rem/1.4 var(--sans);color:var(--ink-3)}
-.topics a{font:500 .72rem/1.3 var(--sans);color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:.12rem .55rem;white-space:nowrap;text-decoration:none}
-.topics a:hover{color:var(--accent);border-color:var(--accent)}
-.topics .status{font:500 .66rem/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);padding:.08rem .4rem;white-space:nowrap}
-.topics .status.prog{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
 <body><div class="wrap">
@@ -141,24 +141,24 @@ a.row:hover .t{color:var(--accent)}
 <section class="intro"><h1>AI-enhanced multiscale thrombosis modeling</h1><p class="lede">How scientific machine learning is used across the five layers of thrombosis modeling, from coagulation kinetics and platelet mechanics to clot constitutive laws, vascular flow and patient-level device outcomes. Plan: lecture 1 sets out the five layers and the shear regimes that decide which physics matters; lectures 2 to 5 follow the methods (surrogates and neural operators, physics-informed and differentiable models, constitutive and geometric learning, then multi-fidelity fusion, uncertainty and failure modes) and can be read in order or singly after lecture 1; lectures 6 and 7 apply them to clinical and device settings (chambers, vessels and aneurysms; veins, valves, pumps and drugs) and can be read in either order; lecture 8 covers the regulatory credibility needed to use any of it and the research priorities. Each lecture is written from the primary papers. The reader is assumed to know deep learning; the blood-flow and coagulation background is introduced where it is needed.</p><div class="topics"><span class="status">Draft</span><a href="../index.html#topic=cardiovascular">Cardiovascular</a><a href="../index.html#topic=scientific-ml">Scientific ML</a></div></section>
 <div class="group"><h2>Foundations</h2></div>
 <ol class="toc">
-<li><a class="row" href="posts/t1-five-layers/index.html"><span class="n">1</span><span class="t">Five modelling layers and three shear regimes in thrombosis</span><span class="pg">Version 0.20 · 10 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/t1-five-layers/index.html"><span class="n">1</span><span class="t">Five modelling layers and three shear regimes in thrombosis</span><span class="pg">Version 0.21 · 14 Dec 2026 · about 60 min</span></a></li>
 </ol>
 <div class="group"><h2>Methods by layer</h2></div>
 <ol class="toc">
-<li><a class="row" href="posts/t2-surrogates-operators/index.html"><span class="n">2</span><span class="t">Surrogates and neural operators for faster thrombosis simulation</span><span class="pg">Version 0.25 · 10 Dec 2026 · about 60 min</span></a></li>
-<li><a class="row" href="posts/t3-physics-in-the-loss/index.html"><span class="n">3</span><span class="t">Physics in the loss: physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis</span><span class="pg">Version 0.20 · 10 Dec 2026 · about 60 min</span></a></li>
-<li><a class="row" href="posts/t4-constitutive-geometric/index.html"><span class="n">4</span><span class="t">Constitutive and geometric learning: admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis</span><span class="pg">Version 0.21 · 10 Dec 2026 · about 65 min</span></a></li>
-<li><a class="row" href="posts/t5-fidelity-uncertainty/index.html"><span class="n">5</span><span class="t">Multi-fidelity models, uncertainty intervals, error composition, cross-layer coupling and failure modes in thrombosis modelling</span><span class="pg">Version 0.23 · 9 Dec 2026 · about 75 min</span></a></li>
-<li><a class="row" href="posts/t9-coupled-frameworks/index.html"><span class="n">9</span><span class="t">Coupled frameworks and the place of learned models between layers</span><span class="pg">Version 0.16 · 10 Dec 2026 · about 40 min</span></a></li>
+<li><a class="row" href="posts/t2-surrogates-operators/index.html"><span class="n">2</span><span class="t">Surrogates and neural operators for faster thrombosis simulation</span><span class="pg">Version 0.26 · 14 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/t3-physics-in-the-loss/index.html"><span class="n">3</span><span class="t">Physics in the loss: physics-informed networks, differentiable solvers, embedded networks and inverse search for thrombosis</span><span class="pg">Version 0.21 · 14 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/t4-constitutive-geometric/index.html"><span class="n">4</span><span class="t">Constitutive and geometric learning: admissible material laws, sparse kinetics, symmetric mesh networks and image-to-simulation pipelines for thrombosis</span><span class="pg">Version 0.22 · 14 Dec 2026 · about 65 min</span></a></li>
+<li><a class="row" href="posts/t5-fidelity-uncertainty/index.html"><span class="n">5</span><span class="t">Multi-fidelity models, uncertainty intervals, error composition, cross-layer coupling and failure modes in thrombosis modelling</span><span class="pg">Version 0.24 · 14 Dec 2026 · about 75 min</span></a></li>
+<li><a class="row" href="posts/t9-coupled-frameworks/index.html"><span class="n">9</span><span class="t">Coupled frameworks and the place of learned models between layers</span><span class="pg">Version 0.17 · 14 Dec 2026 · about 40 min</span></a></li>
 </ol>
 <div class="group"><h2>Clinical and device applications</h2></div>
 <ol class="toc">
-<li><a class="row" href="posts/t6-applications-1/index.html"><span class="n">6</span><span class="t">Applications I: the left atrial appendage, aortic dissection, abdominal aortic aneurysm, coronary and carotid arteries, and cerebral aneurysms</span><span class="pg">Version 0.17 · 10 Dec 2026 · about 60 min</span></a></li>
-<li><a class="row" href="posts/t7-applications-2/index.html"><span class="n">7</span><span class="t">Applications II: venous thromboembolism, heart valves, blood pumps, oxygenators and antithrombotic drugs</span><span class="pg">Version 0.22 · 10 Dec 2026 · about 70 min</span></a></li>
+<li><a class="row" href="posts/t6-applications-1/index.html"><span class="n">6</span><span class="t">Applications I: the left atrial appendage, aortic dissection, abdominal aortic aneurysm, coronary and carotid arteries, and cerebral aneurysms</span><span class="pg">Version 0.18 · 14 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/t7-applications-2/index.html"><span class="n">7</span><span class="t">Applications II: venous thromboembolism, heart valves, blood pumps, oxygenators and antithrombotic drugs</span><span class="pg">Version 0.23 · 14 Dec 2026 · about 70 min</span></a></li>
 </ol>
 <div class="group"><h2>Credibility</h2></div>
 <ol class="toc">
-<li><a class="row" href="posts/t8-credibility-priorities/index.html"><span class="n">8</span><span class="t">Credibility, regulation and research priorities<span class="role">capstone</span></span><span class="pg">Version 0.19 · 10 Dec 2026 · about 60 min</span></a></li>
+<li><a class="row" href="posts/t8-credibility-priorities/index.html"><span class="n">8</span><span class="t">Credibility, regulation and research priorities<span class="role">capstone</span></span><span class="pg">Version 0.20 · 14 Dec 2026 · about 60 min</span></a></li>
 </ol>
 </main>
 </div>

@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Silent data corruption</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f5-4-silent-data-corruption"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,29 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 5.4 additions to kit/css/module.css (as 4.3). Role colours: slate --decay = clean rows;
-   magenta --erase = the faulty row and the test length; ochre --read = the reader's defect, the running
-   example's value; ink = population recall; ink-3 dashed = noise floor. */
-canvas.hist { width: 100%; display: block; }
-canvas.hist[tabindex] { cursor: pointer; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f5-4-silent-data-corruption"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -480,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -528,6 +515,26 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 5.4 additions to kit/css/module.css (as 4.3). Role colours: slate --decay = clean rows;
+   magenta --erase = the faulty row and the test length; ochre --read = the reader's defect, the running
+   example's value; ink = population recall; ink-3 dashed = noise floor. */
+canvas.hist { width: 100%; display: block; }
+canvas.hist[tabindex] { cursor: pointer; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -553,7 +560,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Silent data corruption</h1>
 <p class="subtitle">prevalence, signatures, detection and verification</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>1.4
 <a class="lec self" href="#recomputation-and-dual-modular-redundancy">§5</a>
 defines SDC and gives the headline counts this lecture cites without
@@ -816,8 +823,11 @@ collective communication can rapidly propagate a single corrupted value
 across the cluster, jeopardizing the training
 run</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p25">Lei et al. 2026 (AEGIS), Section 2.1 LLMTraining at Scale</a></span></span>.
 After one step, every replica’s weights contain the error and no
-replica’s state points to its origin. This is why detection has to
-happen at or near the computation that went wrong, and why
+replica’s state points to its origin. With tensor parallelism the
+partial results of a layer are summed inside the layer, so the error
+already spreads across the tensor-parallel group before the step ends
+(our reading). This is why detection has to happen at or near the
+computation that went wrong, and why
 <a class="lec self" href="#deterministic-replay-and-localisation">§6</a>
 compares replicas <em>before</em> their results are combined.</p>
 <h3 id="notation">Notation</h3>
@@ -887,7 +897,8 @@ test’s inputs and units reach the triggering regime
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{det}}</annotation></semantics></math></td>
 <td style="text-align: left;">recall of a detector: share of incidents
-or defective devices it catches</td>
+(per incident) or of defective devices (per device) it catches, which
+differ</td>
 <td style="text-align: left;">recall, coverage</td>
 </tr>
 <tr>
@@ -1028,7 +1039,7 @@ which we write as
 per GPU-hour, and, for a 16,384-GPU job,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>≈</mo><mn>119</mn></mrow><annotation encoding="application/x-tex">T_{\mathrm{sil}} \approx 119</annotation></semantics></math>
 hours. This lecture uses those values and does not repeat the underlying
-counts. At that rate, a run of Llama 3’s length (54 days on 16,384 GPUs)
+counts. At that rate, a 54-day window of Llama 3’s run on 16,384 GPUs
 would meet about 11 incidents (our arithmetic).</p>
 <p>Three facts from the same deployment qualify the rate.</p>
 <ul>
@@ -1072,9 +1083,10 @@ and defective GPUs in three others (for example, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p111">SDCHUNTER has
 detected 40 SDC-defective GPUs in the production
 cluster</span><label id="note-19" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p111">Zheng et al. 2026 (SDCs in the Wild), Section 6.1 Production Deployment</a></span></span>).
-None of the three papers gives the size of the fleet the counts come
-from, so none yields a prevalence. For TPUs, SDCs in the Wild quotes
-Google as observing <span class="claim"
+None of the three papers gives a device count for the fleet the counts
+come from, so none yields a prevalence per device. AEGIS does give
+GPU-hours (3.5×10⁷), which 1.4 uses for the rate above. For TPUs, SDCs
+in the Wild quotes Google as observing <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p12">events every one
 to two weeks within their TPU
 clusters</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
@@ -1137,10 +1149,10 @@ code. It may cause a loss spike, which looks like an ordinary
 instability, except that it appears at different steps when the same run
 is repeated. Or it may cause nothing visible: a small wrong value is
 averaged away in the loss, and the model drifts slightly. A software
-bug, by contrast, usually fails at the same step every time, and that
-difference is the first clue engineers use. Wrong values themselves
-range from wildly wrong (a sign flip, infinity) to off in the third
-decimal place.</p>
+bug, by contrast, usually fails at the same step every time when reruns
+are bitwise deterministic, and that difference is the first clue
+engineers use. Wrong values themselves range from wildly wrong (a sign
+flip, infinity) to off in the third decimal place.</p>
 </div>
 <h3 id="three-outcomes">Three outcomes</h3>
 <p>SDCs in the Wild describes the production cases behind its 23
@@ -1496,8 +1508,8 @@ such executions, and let
 be the probability that the test’s inputs and kernels reach the
 triggering regime at all (reasons 2 and 3). The probability that the
 test sees at least one wrong result is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
-P_{\mathrm{catch}} \;=\. Q_{\mathrm{in}}\,\big(1 - (1-p_{\mathrm{occ}})^{n_{\mathrm{ex}}}\big) \;\approx\. Q_{\mathrm{in}}\,\big(1 - e^{-n_{\mathrm{ex}}p_{\mathrm{occ}}}\big).
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P_{\mathrm{catch}} \;=\; q_{\mathrm{in}}\,\big(1 - (1-p_{\mathrm{occ}})^{n_{\mathrm{ex}}}\big) \;\approx\; q_{\mathrm{in}}\,\big(1 - e^{-n_{\mathrm{ex}}p_{\mathrm{occ}}}\big).
 </annotation></semantics></math></p>
 <p>To catch the defect with probability 0.95 (taking
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_{\mathrm{in}} = 1</annotation></semantics></math>)
@@ -1530,21 +1542,23 @@ and almost none with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>≪</mo><mn>1</mn><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{\mathrm{occ}} \ll 1/n_{\mathrm{ex}}</annotation></semantics></math>,
 so its recall is about the share of decades above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1/n_{\mathrm{ex}}</annotation></semantics></math>:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><msub><mtext mathvariant="normal">Q</mtext><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>+</mo><mn>0.25</mn></mrow><mn>8</mn></mfrac><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>≪</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>≪</mo><msup><mn>10</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
-r_{\mathrm{det}}(n_{\mathrm{ex}}) \;\approx\. Q_{\mathrm{in}}\,\frac{\log_{10} n_{\mathrm{ex}} + 0.25}{8} \qquad (1 \ll n_{\mathrm{ex}} \ll 10^{8}),
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≈</mo><mspace width="0.278em"></mspace><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mrow><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>+</mo><mn>0.25</mn></mrow><mn>8</mn></mfrac><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>≪</mo><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>≪</mo><msup><mn>10</mn><mn>8</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r_{\mathrm{det}}(n_{\mathrm{ex}}) \;\approx\; q_{\mathrm{in}}\,\frac{\log_{10} n_{\mathrm{ex}} + 0.25}{8} \qquad (1 \ll n_{\mathrm{ex}} \ll 10^{8}),
 </annotation></semantics></math></p>
 <p>where 0.25 is Euler’s constant divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mn>10</mn></mrow><annotation encoding="application/x-tex">\ln 10</annotation></semantics></math>,
-from averaging the exponential over a decade (our derivation). Each
-tenfold longer test adds one eighth, 12.5 points, to the recall: Intel’s
-diminishing return, in a form that can be computed. At 50 executions the
-model gives 24.4%, at
+from integrating the catch probability over the whole log range (our
+derivation). Each tenfold longer test adds one eighth, 12.5 points, to
+the recall: Intel’s diminishing return, in a form that can be computed.
+At 50 executions the model gives 24.4%, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>
 53.1%, at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math>
-78.1%. The 24% at 50 executions is of the order of the measured offline
-coverage below, but the model is not fitted to those numbers and its
-inputs are assumptions.</p>
+78.1%. The model counts executions of one operation, and its inputs are
+assumptions. AEGIS’s defect fired once in 50 nanoGPT runs but at about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2\times10^{-9}</annotation></semantics></math>
+per matrix-multiply execution, so the 24% at 50 executions cannot be
+compared with the measured offline coverage below.</p>
 <div id="fig-catch" class="figure" data-widget="catch">
 <p><strong>Figure 1.</strong> Probability that an offline test catches a
 defective GPU against the number of executions of the triggering
@@ -1628,7 +1642,9 @@ construction.</li>
 <p>These figures are conditional on how the defects were found. A
 population found online after passing offline screening will show low
 offline recall almost by definition. A population found partly by
-offline tests (10 of SDCs in the Wild’s 23 GPUs) will show higher. None
+offline tests (Table 5 of SDCs in the Wild gives percentages that are
+all multiples of 1/40, so its population is probably the paper’s 40
+detections, whose origin the paper does not give) will show higher. None
 of them is the recall of an offline test on the whole fleet. A statement
 such as “offline tools miss 70–80% of defective GPUs” generalises these
 conditional figures (AEGIS’s 2 of 8, SDCs in the Wild’s 20–30% for
@@ -1755,7 +1771,9 @@ operations against the product’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi><mi>k</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2mkn</annotation></semantics></math>,
 a fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>n</mi></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mrow><mn>2</mn><mi>m</mi></mrow></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mrow><mn>2</mn><mi>k</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac{1}{n} + \tfrac{1}{2m} + \tfrac{1}{2k}</annotation></semantics></math>
-of it (our arithmetic). For square
+of it (our arithmetic). This counts operations, not time: the time cost
+depends on fusing the sums into the product kernel, and the measured
+overhead is given below. For square
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n \times n</annotation></semantics></math>
 matrices this is the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2/n</annotation></semantics></math>
@@ -1849,11 +1867,14 @@ The unit roundoff falls from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><annotation encoding="application/x-tex">2^{-8}</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mn>24</mn></mrow></msup><annotation encoding="application/x-tex">2^{-24}</annotation></semantics></math>,
-a factor of 65,536. The noise floor falls by less, because the FP32 sums
-are themselves rounded at every addition, along the inner dimension and
-along the row: by about 3,000 in the simulation of
-<a class="figref" href="#fig-checksum">Figure 2</a>, and AEGIS’s
-measurement below shows a gap of roughly
+a factor of 65,536. With FP8 inputs the Hopper accumulator keeps only
+about 14 bits (DeepSeek-V3, 3.4), so the headroom shrinks. The noise
+floor falls by less, because the FP32 sums are themselves rounded at
+every addition, along the inner dimension and along the row: by about
+3,000 in the default state of the simulation of
+<a class="figref" href="#fig-checksum">Figure 2</a> (about 2,000 to
+18,000 over sizes and draws), and AEGIS’s measurement below shows a gap
+of roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>.
 With FP32 accumulator checksums, injected faults stand out, <span
 class="claim"
@@ -1914,8 +1935,10 @@ stands out. The smallest fault that stands out is about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>2</mn></mrow></msup><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑪</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">5.6\times10^{-2}\,\mathrm{rms}(\mathbf C)</annotation></semantics></math>
 with BF16 outputs and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.8</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>5</mn></mrow></msup><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝑪</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1.8\times10^{-5}\,\mathrm{rms}(\mathbf C)</annotation></semantics></math>
-with FP32 accumulators, a ratio of about 3,000 (our simulation, not
-AEGIS’s measurement, which is roughly
+with FP32 accumulators, a ratio of about 3,000 in this state, about
+2,000 to 18,000 over sizes and draws, and dependent on shape and
+accumulation order (our simulation, not AEGIS’s measurement, which is
+roughly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>4</mn></msup><annotation encoding="application/x-tex">10^4</annotation></semantics></math>).
 <em>Try:</em> move the fault size down until the FP32 bar sinks into the
 noise. Switch the fault off to see the two noise floors alone. Change
@@ -2001,8 +2024,8 @@ exceeds the P90 baseline by a large margin (for example,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math>
 times), AEGIS raises an outlier
 warning</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
-The outlier warnings are leads rather than verdicts. Over the
-deployment, <span class="claim"
+The outlier warnings are leads rather than verdicts. The paper accounts
+for 20 of the 21 alerts. Over the deployment, <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p120">we observed 21
 warning alerts from the outlier-based
 analysis</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>;
@@ -2041,8 +2064,14 @@ incurs very low computational
 cost</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
 Because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑷</mi><annotation encoding="application/x-tex">\mathbf P</annotation></semantics></math>
-is recomputed in the backward pass from the queries and keys, the check
-covers that recomputation too: <span class="claim"
+is recomputed in the backward pass from the queries and keys and the
+log-sum-exp saved in the forward pass, the check covers that
+recomputation too (it does not see faults confined to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑶</mi><annotation encoding="application/x-tex">\mathbf O</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi mathvariant="bold-italic">𝑸</mi></mrow><annotation encoding="application/x-tex">d\mathbf Q</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi mathvariant="bold-italic">𝑲</mi></mrow><annotation encoding="application/x-tex">d\mathbf K</annotation></semantics></math>,
+and it assumes no attention dropout): <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p61">an error in any of
 these preceding computations will violate the condition
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup><msup><mi mathvariant="bold-italic">𝑷</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mo>=</mo><msup><mn mathvariant="bold">𝟏</mn><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf 1^{\mathsf T}\mathbf P^{\mathsf T} = \mathbf 1^{\mathsf T}</annotation></semantics></math>
@@ -2156,16 +2185,17 @@ at extra cost. It concerns serving, not training, and is left to
 <div class="l1">
 <p><strong>In short.</strong> The most general check is to compute
 everything twice and compare. It works for any operation, but it doubles
-the cost of training. Two ideas make it cheaper. First, training already
-recomputes some of its work: memory-saving schemes discard intermediate
-results in the forward pass and recompute them in the backward pass, and
-FlashAttention recomputes attention scores. If the recomputation is made
-bit-for-bit deterministic, comparing it with the original is almost
-free. Second, GPUs in large training jobs are idle for a large share of
-the time, waiting for communication or for the pipeline, and a second
-copy of some operations can run in those gaps. Using both, one 2026
-system brings full duplication down to a few percent to fourteen percent
-extra time.</p>
+the compute of training. Two ideas make it cheaper. First, training
+already recomputes some of its work: memory-saving schemes discard
+intermediate results in the forward pass and recompute them in the
+backward pass, and FlashAttention recomputes attention scores. If the
+recomputation is made bit-for-bit deterministic, comparing it with the
+original is almost free. Second, GPUs in training jobs can be idle for a
+large share of the time (68 to 77% in the two configurations SpareTrain
+profiled, on 24 to 32 GPUs without data parallelism), waiting for
+communication or for the pipeline, and a second copy of some operations
+can run in those gaps. Using both, one 2026 system brings full
+duplication down to a few percent to fourteen percent extra time.</p>
 </div>
 <h3 id="duplication">Duplication</h3>
 <p>Duplicating the computation and comparing is the textbook answer.
@@ -2241,8 +2271,9 @@ deterministic detection only focuses on the final operator in a
 deterministic computation graph, rather than instrumenting every
 operator
 individually</span><sup class="sn-ref"><a href="#note-43" title="Lei et al. 2026 (AEGIS), Section 5.1.3 Sensing Control">43a</a></sup>,
-because an error anywhere upstream changes the final output. The
-requirement is real: <span class="claim"
+because an upstream error that affects the final output changes it (an
+error masked on the way, by a ReLU or absorbed in rounding, is not
+seen). The requirement is real: <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p43">a protected
 computation must be deterministic, producing the same result under the
 same inputs and execution
@@ -2279,7 +2310,8 @@ the fact that GPU compute idle cycles constitute a significant portion
 of training time, primarily due to the overheads of parallelism
 strategies used in distributed
 training</span><sup class="sn-ref"><a href="#note-50" title="Park et al. 2026 (SpareTrain), Section 1 INTRODUCTION">50b</a></sup>.
-In the two configurations profiled, <span class="claim"
+In the two configurations profiled (no data parallelism), <span
+class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p87">Mistral-Large,
 a dense model, on three nodes of eight H200 GPUs with three pipeline
 stages, and Llama-4-Scout, a mixture of experts, on four nodes with four
@@ -2330,8 +2362,9 @@ src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p93">if
 a mismatch is detected on any device during DMR checks, the entire
 iteration is rolled back and
 re-executed</span><sup class="sn-ref"><a href="#note-50" title="Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME">50c</a></sup>.
-Re-executing on the same device suits a transient fault. For the
-permanent faults of
+Re-executing on the same device suits a transient fault: its checkers
+run on the same GPU, so a fault that fires on every execution is missed.
+For the permanent faults of
 <a class="lec self" href="#prevalence-and-what-is-counted">§1</a>, the
 device must also be removed
 (<a class="lec self" href="#detection-latency-checkpoints-and-removal">§7</a>).</p>
@@ -2381,7 +2414,8 @@ finer only where a difference appears. In measurements, this approach
 found 91% of the injected faults within three steps, while monitoring
 the loss found 16% and took over a hundred steps. A rare fault makes
 replay expensive: a defect that fires once in ten thousand executions
-needs thousands of replays to confirm.</p>
+needs about ten thousand replays on average, and thirty thousand to be
+95% sure.</p>
 </div>
 <h3 id="determinism-as-a-prerequisite">Determinism as a
 prerequisite</h3>
@@ -2446,7 +2480,8 @@ predicate</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note
 with no threshold to tune.</p>
 <h3 id="sdchunter-two-phase-replica-replay">SDCHunter: two-phase replica
 replay</h3>
-<p>SDCHunter localises in two phases. First it <span class="claim"
+<p>Upon an anomaly alarm, SDCHunter localises in two phases. First it
+<span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p19">partitions the
 cluster along the Data Parallel (DP) dimension into two logical replicas
 that consume the identical input
@@ -2537,13 +2572,13 @@ kernel</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56
 <p>Checking every kernel costs a <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p83">7×
 slowdown</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>
-that stretches diagnosis from hours to days. Checking only at
-communication boundaries is cheap but sees little of the model’s
-internal state. The paper does not define “coverage” in this table
-precisely. We read it as the share of tensors or kernels whose values
-are compared. Splitting the two levels between an online phase and an
-offline phase is how SDCHunter gets the cheap one’s cost and the
-expensive one’s resolution.</p>
+(+684% in Table 4, 7.8× the runtime) that stretches diagnosis from hours
+to days. Checking only at communication boundaries is cheap but sees
+little of the model’s internal state. The paper does not define
+“coverage” in this table precisely. It cannot be the share of kernels
+checked, since checking every kernel gives 73.8%. Splitting the two
+levels between an online phase and an offline phase is how SDCHunter
+gets the cheap one’s cost and the expensive one’s resolution.</p>
 <h3 id="measured-detection-rate-and-delay">Measured detection: rate and
 delay</h3>
 <p>SDCs in the Wild compared detectors on injected faults (Table 6).
@@ -2667,8 +2702,9 @@ src="url_usenix-org-system-files-osdi26-zheng-pdf#p45">the overhead is a
 lot higher than the estimation in our production
 workflow</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
 The table as printed repeats one compute share for two different rates,
-so we use only the 290% that the text states. The scaling is the
-catch-probability model of
+so we use only the 290% that the text states, which is relative to one
+full training run of a model the paper does not specify. The scaling is
+the catch-probability model of
 <a class="lec self" href="#offline-tests-and-their-blind-spots">§3</a>
 again:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>≈</mo><mn>3</mn><mi>/</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_{\mathrm{ex}} \approx 3/p_{\mathrm{occ}}</annotation></semantics></math>
@@ -2747,8 +2783,9 @@ hundreds of corrupted rows to manifest detectable
 changes</span><sup class="sn-ref"><a href="#note-61" title="Zhou et al. 2026 (OpGuard), A.4 XOR Fingerprints">61b</a></sup>:
 the
 <a class="lec self" href="#checksums-on-matrix-products-and-attention">§4</a>
-problem in another form. The XOR fingerprint has its own blind spot,
-<span class="claim"
+problem in another form. The XOR fingerprint has its own blind spots:
+identical changes that occur an even number of times cancel, and <span
+class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p186">a pure
 permutation of tensor contents, such as swapping two rows, preserves the
 fingerprint</span><sup class="sn-ref"><a href="#note-61" title="Zhou et al. 2026 (OpGuard), A.4 XOR Fingerprints">61b</a></sup>.</p>
@@ -2756,8 +2793,9 @@ fingerprint</span><sup class="sn-ref"><a href="#note-61" title="Zhou et al. 202
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p131">online
 SDC detection adds effectively no cost (≈ 1.00–1.01×); trusted mode
 incurs ≈ 1.25–1.45×
-overhead</span><label id="note-62" for="sn-232" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026 (OpGuard)</span>, <span class="pl">a</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.8 Practicality and Overhead">Section 6.8 Practicality and Overhead</a>; <span class="pl">b</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.1 Deployment Status and Scale">Section 6.1 Deployment Status and Scale</a>; <span class="pl">c</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 7 Discussions">Section 7 Discussions</a></span></span>,
-and full diagnosis about <span class="claim"
+overhead</span><label id="note-62" for="sn-232" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026 (OpGuard)</span>, <span class="pl">a</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.8 Practicality and Overhead">Section 6.8 Practicality and Overhead</a>; <span class="pl">b</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.1 Deployment Status and Scale">Section 6.1 Deployment Status and Scale</a>; <span class="pl">c</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 7 Discussions">Section 7 Discussions</a></span></span>
+(steps 25 to 45% slower, our arithmetic), and full diagnosis about <span
+class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p134">1.8–1.95×</span><sup class="sn-ref"><a href="#note-62" title="Zhou et al. 2026 (OpGuard), Section 6.8 Practicality and Overhead">62a</a></sup>,
 against <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p134">a
@@ -2846,7 +2884,13 @@ as for the online checks of
 min. Combined with the fail-stop interruptions every 186 min, the best
 interval is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>0.5</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>372</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>7</mn><mo>,</mo><mn>120</mn><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><mo>≈</mo><mn>13.3</mn></mrow><annotation encoding="application/x-tex">\sqrt{0.5/(1/372 + 1/7{,}120)} \approx 13.3</annotation></semantics></math>
-min, against 13.6 min for fail-stop errors alone. At the measured rate,
+min, against 13.6 min for fail-stop errors alone. Benoit’s formula
+assumes a perfect check at the end of each interval. Inline detection
+finds an error within the step instead, so silent errors behave like
+delayed fail-stop errors, the interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></msqrt><mo>≈</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">\sqrt{2\,T_{\mathrm{sil}}\,T_{\mathrm{ckpt}}} \approx 84</annotation></semantics></math>
+min, and the combined interval changes by about 0.1 min. Because recall
+is below one, “verified” means probably clean. At the measured rate,
 silent errors barely change the checkpoint interval: they are about 38
 times rarer than interruptions. What they change is which checkpoint can
 be trusted.</p>
@@ -2866,12 +2910,16 @@ onset, and is therefore polluted, with probability
 <a class="lec self" href="#deterministic-replay-and-localisation">§6</a>
 give the two ends.</p>
 <ul>
-<li><em>Loss monitor.</em> An average delay of 127 steps of 6.22 s (the
-step time before rounding to 6.2 s) is about 13.2 min. With
+<li><em>Loss monitor.</em> For the 16% of injected faults it detects, an
+average delay of 127 steps of 6.22 s (the step time before rounding to
+6.2 s) is about 13.2 min. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>13.6</mn></mrow><annotation encoding="application/x-tex">\tau = 13.6</annotation></semantics></math>
-min, the latest checkpoint is polluted with probability about 0.97.</li>
-<li><em>SDCHunter.</em> A delay of 3 steps is about 19 s. The
-probability is about 0.02.</li>
+min, the latest checkpoint is polluted with probability about 0.97 if
+every delay were 127 steps (lower if delays vary: 0.62 for exponential
+delays of that mean).</li>
+<li><em>SDCHunter.</em> A delay of 3 steps, measured on injected faults
+for a system that its authors say currently reacts to explicit
+anomalies, is about 19 s. The probability is about 0.02.</li>
 </ul>
 <p>A slow detector therefore requires keeping more than one checkpoint
 and knowing which predates the corruption, which a statistical alarm
@@ -2898,11 +2946,16 @@ the work since that checkpoint up to the onset, the detection delay, and
 the restart (our first-order estimate). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>13.6</mn></mrow><annotation encoding="application/x-tex">\tau = 13.6</annotation></semantics></math>
 min and 5.2’s 5-min restart, that is about 25 min with the loss monitor
-and about 12 min with SDCHunter’s delay. At about 11 incidents in a run
-of Llama 3’s size
-(<a class="lec self" href="#prevalence-and-what-is-counted">§1</a>), the
-difference is about 2.3 hours of the whole cluster: small against the
-run, and small against the cost of not detecting at all.</p>
+and about 12 min with SDCHunter’s delay. At about 11 incidents in a
+54-day window of Llama 3’s run
+(<a class="lec self" href="#prevalence-and-what-is-counted">§1</a>), and
+if every incident were detected, the difference is about 2.4 hours of
+the whole cluster, against about 11 cluster-hours for AEGIS’s 0.86%
+production overhead over the same window, so the case for online
+detection is recall, not latency. Both detectors also pay the time to
+locate and remove the device (up to an hour before SDCHunter resumes):
+small against the run, and small against the cost of not detecting at
+all.</p>
 <h3 id="the-cost-of-missing">The cost of missing</h3>
 <p>The larger cost is the incidents a detector misses. A detector of
 recall
@@ -2916,10 +2969,11 @@ GPUs running for
 hours (5.1’s window). At the 25% coverage of loss and gradient-norm
 metrics on SDCs in the Wild’s production cases
 (<a class="lec self" href="#deterministic-replay-and-localisation">§6</a>),
-a run of Llama 3’s size would carry about 8 of its 11 expected incidents
-into the model undetected (our arithmetic, at AEGIS’s rate). What those
-incidents do to the final model is not measured in the retrieved
-literature;
+a share of defective GPUs that we use here as if it were a recall per
+incident, a run of Llama 3’s size would carry about 8 of its 11 expected
+incidents into the model undetected (our arithmetic, at AEGIS’s rate).
+What those incidents do to the final model is not measured in the
+retrieved literature;
 <a class="lec self" href="#how-silent-corruption-shows-up-in-training">§2</a>
 gives the cases that suggest it can be nothing, or a slow drift.</p>
 <h3 id="removal">Removal</h3>
@@ -3127,10 +3181,11 @@ common per large job: at the one published rate, a job of Llama 3’s size
 meets an incident every few days. Most incidents produce no visible
 failure, defects often develop after delivery, and offline tests miss
 many of them. Cheap online checks (checksums computed in high precision,
-comparison of work that training recomputes anyway) catch most incidents
-within a step for a few percent of training time. Deterministic replay
-finds the faulty GPU. The GPU must then be removed, and the job
-restarted from a checkpoint known to predate the corruption.</p>
+comparison of work that training recomputes anyway) catch most
+incidents, by AEGIS’s account, within the step for the operations they
+sample, for a few percent of training time. Deterministic replay finds
+the faulty GPU. The GPU must then be removed, and the job restarted from
+a checkpoint known to predate the corruption.</p>
 </div>
 <table>
 <colgroup>
@@ -3181,7 +3236,8 @@ comparison of recomputed work
 </tr>
 <tr>
 <td style="text-align: left;">Comparison of recomputed work</td>
-<td style="text-align: left;">any fault in recomputed operations</td>
+<td style="text-align: left;">any fault in recomputed operations that
+does not repeat identically</td>
 <td style="text-align: left;">nearly free where recomputation
 exists</td>
 <td style="text-align: left;">within the step</td>
@@ -3195,7 +3251,7 @@ exists</td>
 (<a class="lec self" href="#recomputation-and-dual-modular-redundancy">§5</a>)</td>
 <td style="text-align: left;">within the step</td>
 <td style="text-align: left;">cost; same-device duplication misses
-permanent faults</td>
+faults that fire every time on the same inputs</td>
 </tr>
 <tr>
 <td style="text-align: left;">Loss and gradient monitors</td>
@@ -3223,6 +3279,8 @@ evidence suggests them (each is argued in the section named):</p>
 <li>Make production training bitwise deterministic, so that
 recomputation and replay comparisons have no tolerance to tune
 (<a class="lec self" href="#recomputation-and-dual-modular-redundancy">§5</a>,
+<a class="lec self" href="#deterministic-replay-and-localisation">§6</a>;
+ByteDance reports under 0.01% step-time cost, 1.4
 <a class="lec self" href="#deterministic-replay-and-localisation">§6</a>).</li>
 <li>Check the large matrix products and attention inline, summing
 checksums from the FP32 accumulators, with a threshold learned from
@@ -3238,7 +3296,8 @@ alarm
 (<a class="lec self" href="#deterministic-replay-and-localisation">§6</a>,
 <a class="lec self" href="#detection-latency-checkpoints-and-removal">§7</a>).</li>
 <li>Re-test the fleet periodically with short tests rather than relying
-on burn-in at delivery
+on burn-in at delivery, between jobs or in checkpoint pauses, since one
+GPU under test stalls a synchronous job
 (<a class="lec self" href="#prevalence-and-what-is-counted">§1</a>,
 <a class="lec self" href="#offline-tests-and-their-blind-spots">§3</a>).</li>
 </ol>
@@ -3398,6 +3457,7 @@ detection
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f5-3-detection-recovery/index.html">← Lecture 5.3: Detection and recovery</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and context extension →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Dixit et al. 2021.</b> Silent Data Corruptions at Scale. Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others. <a href="https://arxiv.org/abs/2102.11245" rel="noopener">arXiv:2102.11245</a></li><li><b>Dixit et al. 2022.</b> Detecting silent data corruptions in the wild. Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others. <a href="https://arxiv.org/abs/2203.08989" rel="noopener">arXiv:2203.08989</a></li><li><b>Lei et al. 2026 (AEGIS).</b> Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours. <a href="https://www.usenix.org/system/files/osdi26-lei.pdf" rel="noopener">usenix.org</a></li><li><b>Park et al. 2026 (SpareTrain).</b> SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY. <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" rel="noopener">proceedings.iclr.cc</a></li><li><b>Rubey et al. 2026.</b> How Do Hardware Faults Manifest Differently in LLM Agents?. Aiden Rubey, Zachary Coalson, Cong Chen, and 3 others. <a href="https://arxiv.org/abs/2610.12756" rel="noopener">arXiv:2610.12756</a></li><li><b>Snir et al. 2014.</b> Addressing Failures in Exascale Computing ∗. <a href="https://www.christian-engelmann.info/publications/snir14addressing.pdf" rel="noopener">christian-engelmann.info</a></li><li><b>Wan et al. 2025.</b> Robust LLM Training Infrastructure at ByteDance. Borui Wan, Gaohong Liu, Zuquan Song, and 32 others. <a href="https://arxiv.org/abs/2509.16293" rel="noopener">arXiv:2509.16293</a></li><li><b>Zadouri et al. 2026.</b> FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling. Ted Zadouri, Markus Hoehnerbach, Jay Shah, and 3 others. <a href="https://arxiv.org/abs/2603.05451" rel="noopener">arXiv:2603.05451</a></li><li><b>Zhao et al. 2025a.</b> Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">arXiv:2505.09343</a></li><li><b>Zheng et al. 2026 (SDCs in the Wild).</b> SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems). <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" rel="noopener">usenix.org</a></li><li><b>Zhou et al. 2026 (OpGuard).</b> OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training. <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" rel="noopener">web.eecs.umich.edu</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Benoit et al., Young/Daly overview.</b> Checkpointing à la Young/Daly: An Overview. <a href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" rel="noopener">ittc.ku.edu</a></li><li><b>GPU Smith 2026, SDC in GPU fleets.</b> Silent Data Corruption in GPU Fleets: Detect and Screen. <a href="https://gpusmith.com/articles/en/silent-data-corruption-gpu-fleets-detection" rel="noopener">gpusmith.com</a></li><li><b>Intel 2024, Data Center Silent Data Errors.</b> <a href="https://cdrdv2-public.intel.com/788204/788204%20Data%20Center%20Silent%20Data%20Errors%20Tech%20Paper%20Rev1-1.pdf" rel="noopener">cdrdv2-public.intel.com</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="mkn" data-m="matrix-multiply shapes: (m x k) times (k x n); 2mkn FLOPs (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>,</mo><mi>k</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m, k, n</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="G_acc" data-m="number of accelerators in a job (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="tau_ckpt" data-m="checkpoint interval: the full wall-clock period from the start of one checkpoint to the start of the next, including the stall T_ckpt; training time between two checkpoints is tau - T_ckpt (1.4; 5.2 derives the optimum from it)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></div><div data-k="T_ckpt" data-m="time a checkpoint blocks training (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}</annotation></semantics></math></div><div data-k="T_rs" data-m="time to restart a job after an interruption (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math></div><div data-k="V_vocab" data-m="vocabulary size of a tokenizer, tokens (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></div><div data-k="u_round" data-m="unit roundoff of a floating-point format with t fraction bits, 2^-(t+1) under round-to-nearest (3.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math></div><div data-k="E_rexp" data-m="number of routed experts in an MoE layer (DeepSeek&#x27;s N_r, GShard&#x27;s E, ST-MoE&#x27;s N) (3.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math></div><div data-k="n_step" data-m="optimizer-step index in the lane-based global batch B_n (Zephon&#x27;s t, renamed to avoid 1.1&#x27;s t) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="T_w" data-m="a window of training time, in hours; with 1.4&#x27;s G and lambda, a job sees G lambda T_w interruptions on average and none with probability exp(-G lambda T_w) (5.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub><annotation encoding="application/x-tex">T_{\mathrm{w}}</annotation></semantics></math></div><div data-k="f_def" data-m="fraction of parts in a fleet that are defective; G parts contain none with probability (1 - f_def)^G (5.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{def}}</annotation></semantics></math></div><div data-k="T_ver" data-m="time of one verification of the training state before a checkpoint (5.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ver}}</annotation></semantics></math></div><div data-k="T_det" data-m="detection time: from a fault to an alarm (5.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{det}}</annotation></semantics></math></div><div data-k="lambda_sdc" data-m="SDC incidents per accelerator-hour; T_sil = 1/(G lambda_sdc) (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{sdc}}</annotation></semantics></math></div><div data-k="p_occ" data-m="occurrence rate: fraction of executions of the triggering workload that give a wrong result on a defective device (SDCs in the Wild) (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math></div><div data-k="n_ex" data-m="executions of the triggering workload in a test or replay campaign (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{ex}}</annotation></semantics></math></div><div data-k="q_in" data-m="probability that a test reaches the inputs and units that trigger a defect (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">q_{\mathrm{in}}</annotation></semantics></math></div><div data-k="r_det" data-m="recall of a detector: share of incidents or defective devices it catches (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{det}}</annotation></semantics></math></div><div data-k="Delta_cs" data-m="checksum difference, |C1 - A(B1)| per row (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">\Delta_{\mathrm{cs}}</annotation></semantics></math></div><div data-k="delta_f" data-m="size of a fault added to one entry (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi mathvariant="normal">f</mi></msub><annotation encoding="application/x-tex">\delta_{\mathrm{f}}</annotation></semantics></math></div><div data-k="Delta_q" data-m="quantization step (scale): Q(x) = Delta round(x / Delta) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></div></nav>
 <script>(()=>{var at=Object.defineProperty;var J=(e,t)=>{for(var n in t)at(e,n,{get:t[n],enumerable:!0})};var U={};J(U,{mount:()=>dt});var Q={incidents:18,gpuHours:35e6},bt=Q.incidents/Q.gpuHours;var L=(e,t,n=1)=>e>=1?n:n*-Math.expm1(t*Math.log1p(-e)),ot=(e,t=.95)=>e>=1?1:Math.ceil(Math.log1p(-t)/Math.log1p(-e)),Z={lo:1e-8,hi:1};function Y(e,t=1,{lo:n=Z.lo,hi:l=Z.hi,steps:r=4e3}={}){let a=Math.log10(n),h=Math.log10(l),m=0;for(let s=0;s<r;s++){let d=a+(s+.5)/r*(h-a);m+=L(10**d,e,t)}return m/r}var W=new Float32Array(1),tt=new Uint32Array(W.buffer);function H(e){W[0]=e;let t=tt[0];return(t&2139095040)===2139095040||(t=t+32767+(t>>>16&1)>>>0,tt[0]=t&4294901760),W[0]}var E=Math.fround;function ct(e){let t=e>>>0,n=()=>{t=t+1831565813>>>0;let l=t;return l=Math.imul(l^l>>>15,l|1),l^=l+Math.imul(l^l>>>7,l|61),((l^l>>>14)>>>0)/4294967296};return{u:n,normal:()=>Math.sqrt(-2*Math.log(n()+1e-300))*Math.cos(2*Math.PI*n())}}function _(e,t,n,l=1){let r=ct(l),a=new Float64Array(e*t),h=new Float64Array(t*n),m=new Float64Array(e*n);for(let s=0;s<e*t;s++)a[s]=H(r.normal());for(let s=0;s<t*n;s++)h[s]=H(r.normal());for(let s=0;s<e;s++)for(let d=0;d<n;d++){let f=0;for(let o=0;o<t;o++)f=E(f+a[s*t+o]*h[o*n+d]);m[s*n+d]=f}return{m:e,k:t,n,A:a,B:h,acc:m}}function et(e,t="fp32",n=null){let{m:l,k:r,n:a,A:h,B:m,acc:s}=e,d=new Float64Array(r);for(let i=0;i<r;i++){let y=0;for(let x=0;x<a;x++)y=E(y+m[i*a+x]);d[i]=y}let f=new Float64Array(l),o=0;for(let i=0;i<l;i++){let y=0;for(let u=0;u<r;u++)y=E(y+E(h[i*r+u]*d[u]));let x=0;for(let u=0;u<a;u++){let M=s[i*a+u];n&&n.i===i&&n.j===u&&(M=E(M+n.delta)),t==="bf16"&&(M=H(M)),x=E(x+M),o+=s[i*a+u]**2}f[i]=Math.abs(x-y)}return{d:f,rms:Math.sqrt(o/(l*a))}}function O(e,t,n,l=7,r=3){let a=et(e,t,null),h=a.rms,m=et(e,t,{i:l,j:r,delta:n*h}),s=0;for(let d=0;d<e.m;d++)d!==l&&(s=Math.max(s,m.d[d]));return{d:m.d,rms:h,floor:s,floorRel:s/h,faultRel:m.d[l]/h,detected:m.d[l]>s,fi:l}}function p(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function j(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(e,120)})}function g(e,t={},...n){let l=document.createElement(e);for(let[r,a]of Object.entries(t))r==="class"?l.className=a:r.startsWith("on")?l.addEventListener(r.slice(2),a):a!==!1&&a!=null&&l.setAttribute(r,a===!0?"":a);for(let r of n.flat())r!=null&&l.append(r.nodeType?r:document.createTextNode(r));return l}function N(e,t,{min:n,max:l,step:r,value:a,fmt:h=s=>s},m){let s=g("output",{for:e},h(a)),d=g("input",{type:"range",id:e,min:n,max:l,step:r,value:a});return d.addEventListener("input",()=>{s.textContent=h(+d.value),m(+d.value)}),{el:g("label",{class:"ctl",for:e},g("span",{class:"ctl-name"},t),d,s),input:d,value:()=>+d.value}}function X(e,t,n,l){let r=g("div",{class:"seg",role:"radiogroup"});for(let[a,h]of t){let m=`${e}-${a}`,s=g("input",{type:"radio",name:e,id:m,value:a,checked:a===n});s.addEventListener("change",()=>s.checked&&l(a)),r.append(s,g("label",{for:m},h))}return r}function G(e,t=1){let n=window.devicePixelRatio||1,l=e.clientWidth||300,r=Math.round(l*t);e.style.height=r+"px",e.width=Math.round(l*n),e.height=Math.round(r*n);let a=e.getContext("2d");return a.setTransform(n,0,0,n,0,0),a.clearRect(0,0,l,r),{ctx:a,W:l,H:r}}var nt=e=>(100*e).toFixed(1)+"%",rt=e=>{if(e>=1)return e>=1e4?`10^${Math.log10(e).toFixed(1).replace(/\.0$/,"")}`:String(Math.round(e));let t=Math.floor(Math.log10(e)+1e-9),n=e/10**t;return Math.abs(n-1)<1e-6?`10^${t}`:`${n.toFixed(1)} \xD7 10^${t}`},z=e=>e<1e5?Math.round(e).toLocaleString("en-US"):`${(e/10**Math.floor(Math.log10(e))).toFixed(1)} \xD7 10^${Math.floor(Math.log10(e))}`;function dt(e){let t={logN:Math.log10(50),logP:Math.log10(.02),q:1},n=g("canvas",{class:"hist",role:"img"}),l=g("div",{class:"fig-readout"}),r=N("ct-n","test length (executions)",{min:0,max:10,step:.05,value:t.logN,fmt:s=>z(10**s)},s=>{t.logN=s,m()}),a=N("ct-p","defect's occurrence rate p_occ",{min:-8,max:0,step:.05,value:t.logP,fmt:s=>rt(10**s)},s=>{t.logP=s,m()}),h=N("ct-q","q_in (test reaches the trigger)",{min:.05,max:1,step:.05,value:1,fmt:s=>s.toFixed(2)},s=>{t.q=s,m()});h.el.dataset.minLevel="2",e.append(g("div",{class:"fig-panel"},n,l),g("div",{class:"controls"},r.el,a.el,h.el));function m(){let s=10**t.logN,d=10**t.logP,f=t.q,{ctx:o,W:i,H:y}=G(n,.55);o.font=`12px ${p("--sans")}`;let x=46,u=10,M=i-x-14,$=y-u-46,v=c=>x+c/10*M,A=c=>u+(1-c)*$;o.strokeStyle=p("--rule"),o.fillStyle=p("--muted"),o.textAlign="right",o.textBaseline="middle";for(let c=0;c<=1.0001;c+=.25)o.beginPath(),o.moveTo(x,A(c)),o.lineTo(x+M,A(c)),o.stroke(),o.fillText(`${Math.round(c*100)}%`,x-4,A(c));o.textAlign="center",o.textBaseline="top";for(let c=0;c<=10;c+=2)o.beginPath(),o.moveTo(v(c),u),o.lineTo(v(c),u+$),o.stroke(),o.fillText(c===0?"1":`10^${c}`,v(c),u+$+4);o.fillText("executions of the triggering workload in the test (log scale)",x+M/2,u+$+22),o.save(),o.translate(12,u+$/2),o.rotate(-Math.PI/2),o.fillText("probability the test catches it",0,-4),o.restore();let D=(c,w,k,T=[])=>{o.strokeStyle=w,o.lineWidth=k,o.setLineDash(T),o.beginPath();for(let b=0;b<=200;b++){let q=b/200*10,C=A(c(10**q));b?o.lineTo(v(q),C):o.moveTo(v(q),C)}o.stroke(),o.setLineDash([]),o.lineWidth=1};o.textAlign="left",o.textBaseline="bottom",o.font=`10px ${p("--sans")}`;for(let c of[0,-2,-4,-6,-8]){D(k=>L(10**c,k,f),p("--muted"),1);let w=Math.min(9.3,Math.max(.2,-c+.15));o.fillStyle=p("--ink-3"),o.fillText(c===0?"p = 1":`10^${c}`,v(w)+3,A(L(10**c,10**w,f))-2)}D(c=>Y(c,f,{steps:400}),p("--ink"),2.5),D(c=>L(d,c,f),p("--read"),2),o.strokeStyle=p("--erase"),o.lineWidth=1.5,o.setLineDash([4,3]),o.beginPath(),o.moveTo(v(t.logN),u),o.lineTo(v(t.logN),u+$),o.stroke(),o.setLineDash([]),o.lineWidth=1;let R=L(d,s,f),S=Y(s,f);for(let[c,w]of[[R,p("--read")],[S,p("--ink")]])o.fillStyle=w,o.beginPath(),o.arc(v(t.logN),A(c),4.5,0,2*Math.PI),o.fill();let F=x+6,I=u+4;o.font=`11px ${p("--sans")}`,o.textBaseline="top";for(let[c,w]of[["one defect at the chosen p_occ",p("--read")],["population of defects (8 decades)",p("--ink")],["test length",p("--erase")]])o.fillStyle=w,o.fillRect(F,I+5,12,3),o.fillStyle=p("--ink-2"),o.fillText(c,F+16,I),F+=o.measureText(c).width+30;let P=ot(d);l.replaceChildren(g("p",{},`A test of ${z(s)} execution${s>=1.5?"s":""} catches a defect that fires in a fraction ${rt(d)} of executions with probability ${nt(R)}; 95% would need ${z(P)} execution${P>1?"s":""}${f<1?" (if the test reaches its trigger at all)":""}. Over defects whose rates are spread evenly over eight decades, from 1 down to 10^-8, the same test catches ${nt(S)}.`),g("p",{"data-min-level":"2"},`Catch probability q_in (1 \u2212 (1 \u2212 p_occ)^n_ex) with q_in = ${f.toFixed(2)}. The population curve rises by about 12.5 points per tenfold longer test: each decade of rates it newly covers is one eighth of the population.`),g("p",{"data-min-level":"3"},"Assumptions: executions independent, the same p_occ in every execution, rates log-uniform between 10^-8 and 1 (the range of SDCs in the Wild's replay rates, not their distribution, which the paper does not give). Ageing (a defect that appears after the test) is outside the model.")),n.setAttribute("aria-label",l.textContent)}m(),j(m)}var V={};J(V,{mount:()=>ut});var B=e=>{if(e===0)return"0";let t=Math.floor(Math.log10(e));return`${(e/10**t).toFixed(1)} \xD7 10^${t}`};function ut(e){let t={N:128,seed:1,logD:-2,fault:!0},n=_(t.N,t.N,t.N,t.seed),l=g("canvas",{class:"hist",role:"img"}),r=g("div",{class:"fig-readout"}),a=N("cs-d","fault size (\xD7 rms of C)",{min:-6,max:0,step:.25,value:t.logD,fmt:f=>B(10**f)},f=>{t.logD=f,d()}),h=X("cs-n",[["64","64 \xD7 64"],["128","128 \xD7 128"],["256","256 \xD7 256"]],"128",f=>{t.N=+f,n=_(t.N,t.N,t.N,t.seed),d()}),m=X("cs-f",[["on","fault injected"],["off","no fault"]],"on",f=>{t.fault=f==="on",d()}),s=g("button",{type:"button",onclick:()=>{t.seed+=1,n=_(t.N,t.N,t.N,t.seed),d()}},"new matrices");e.append(g("div",{class:"fig-panel"},l,r),g("div",{class:"controls"},a.el,h,m,s));function d(){let f=t.fault?10**t.logD:0,o={bf16:O(n,"bf16",f),fp32:O(n,"fp32",f)},{ctx:i,W:y,H:x}=G(l,.62);i.font=`11px ${p("--sans")}`;let u=54,M=y-u-12,$=(x-56)/2,v=-9,A=.5;[["bf16","checksum summed from outputs rounded to BF16"],["fp32","checksum summed from the FP32 accumulators"]].forEach(([S,F],I)=>{let P=18+I*($+22),c=o[S],w=c.d.length,k=M/w,T=b=>P+(1-(Math.log10(Math.max(b,10**v))-v)/(A-v))*$;i.fillStyle=p("--ink-2"),i.textAlign="left",i.textBaseline="bottom",i.fillText(F,u,P-3),i.strokeStyle=p("--rule"),i.fillStyle=p("--muted"),i.textAlign="right",i.textBaseline="middle";for(let b=v;b<=0;b+=3)i.beginPath(),i.moveTo(u,T(10**b)),i.lineTo(u+M,T(10**b)),i.stroke(),i.fillText(`10^${b}`,u-4,T(10**b));for(let b=0;b<w;b++){let q=c.d[b]/c.rms,C=t.fault&&b===c.fi;i.fillStyle=C?p("--erase"):p("--decay"),i.globalAlpha=C?1:.55;let it=u+b*k,K=T(q);i.fillRect(it,K,Math.max(1,k-(k>3?1:0)),P+$-K),i.globalAlpha=1}i.strokeStyle=p("--ink-3"),i.setLineDash([4,3]),i.beginPath(),i.moveTo(u,T(c.floorRel)),i.lineTo(u+M,T(c.floorRel)),i.stroke(),i.setLineDash([])}),i.save(),i.translate(12,x/2),i.rotate(-Math.PI/2),i.textAlign="center",i.fillStyle=p("--muted"),i.fillText("\u0394_cs of each row / rms(C), log scale",0,0),i.restore(),i.textAlign="center",i.textBaseline="top",i.fillStyle=p("--muted"),i.fillText(`rows of C (${t.N}), faulty row in magenta, dashed: largest clean row`,u+M/2,x-16);let R=(S,F)=>t.fault?`${F}: noise floor ${B(S.floorRel)} \xD7 rms(C), faulty row ${B(S.faultRel)} \xD7 rms(C) \u2192 ${S.detected?"stands out (detected)":"hidden in the noise"}.`:`${F}: noise floor ${B(S.floorRel)} of rms(C).`;r.replaceChildren(g("p",{},`${t.N} \xD7 ${t.N} \xD7 ${t.N} product, BF16 inputs, FP32 accumulation${t.fault?`, one accumulator off by ${B(10**t.logD)} \xD7 rms(C)`:""}. ${R(o.bf16,"From BF16 outputs")} ${R(o.fp32,"From FP32 accumulators")}`),g("p",{"data-min-level":"2"},"\u0394_cs = |\u03A3_j C_ij \u2212 (A(B1))_i| per row i, both sides summed in FP32. Rounding each output to BF16 (u = 2^-8) adds an error of up to u|C_ij| to every term; the FP32 sums (u = 2^-24) add far less. A fault is caught here if its row exceeds every clean row; a production threshold is set from the history of \u0394 instead (AEGIS's adaptive threshold)."),g("p",{"data-min-level":"3"},`Simulated, not measured: standard normal inputs rounded to BF16, sequential FP32 accumulation (a tensor core's order differs), seed ${t.seed}. The fault sits in row 8, column 4.`)),l.setAttribute("aria-label",r.textContent)}d(),j(d)}var ft={catch:U,checksum:V},pt={1:"Intuition",2:"Mechanism",3:"Research"},st="frontier-level";function lt(e,t=!0){document.documentElement.dataset.level=e;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(e)));for(let n of document.querySelectorAll("details.deep"))n.open=e===3;if(t)try{localStorage.setItem(st,String(e))}catch{}}function ht(){let e=2;try{let t=+localStorage.getItem(st);pt[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>lt(+t.dataset.level));lt(e,!1)}function mt(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=ft[e.dataset.widget];if(!t)continue;let n=document.createElement("div");n.className="widget",e.prepend(n);try{t.mount(n,{variant:e.dataset.variant})}catch(l){n.textContent="This figure could not be drawn.",console.error(l)}}}function gt(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,n=r=>{e.textContent=r.dataset.def,e.hidden=!1;let a=r.getBoundingClientRect(),h=Math.min(320,window.innerWidth-32);e.style.width=h+"px",e.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-h-16))+"px",e.style.top=a.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},l=r=>{t||(e.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>n(r)),r.addEventListener("mouseleave",()=>l(r)),r.addEventListener("focus",()=>n(r)),r.addEventListener("blur",()=>{t=null,l(r)}),r.addEventListener("click",a=>{a.stopPropagation(),t=t===r?null:r,t?n(r):l(r)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(t=null,e.hidden=!0)})}ht();gt();mt();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3540,8 +3600,6 @@ detection
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.9 · 2026-12-10 · 249 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="mkn" data-m="matrix-multiply shapes: (m x k) times (k x n); 2mkn FLOPs (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>,</mo><mi>k</mi><mo>,</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">m, k, n</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="G_acc" data-m="number of accelerators in a job (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="tau_ckpt" data-m="checkpoint interval: the full wall-clock period from the start of one checkpoint to the start of the next, including the stall T_ckpt; training time between two checkpoints is tau - T_ckpt (1.4; 5.2 derives the optimum from it)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></div><div data-k="T_ckpt" data-m="time a checkpoint blocks training (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ckpt}}</annotation></semantics></math></div><div data-k="T_rs" data-m="time to restart a job after an interruption (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{rs}}</annotation></semantics></math></div><div data-k="V_vocab" data-m="vocabulary size of a tokenizer, tokens (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math></div><div data-k="u_round" data-m="unit roundoff of a floating-point format with t fraction bits, 2^-(t+1) under round-to-nearest (3.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math></div><div data-k="E_rexp" data-m="number of routed experts in an MoE layer (DeepSeek&#x27;s N_r, GShard&#x27;s E, ST-MoE&#x27;s N) (3.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math></div><div data-k="n_step" data-m="optimizer-step index in the lane-based global batch B_n (Zephon&#x27;s t, renamed to avoid 1.1&#x27;s t) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="T_w" data-m="a window of training time, in hours; with 1.4&#x27;s G and lambda, a job sees G lambda T_w interruptions on average and none with probability exp(-G lambda T_w) (5.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi mathvariant="normal">w</mi></msub><annotation encoding="application/x-tex">T_{\mathrm{w}}</annotation></semantics></math></div><div data-k="f_def" data-m="fraction of parts in a fleet that are defective; G parts contain none with probability (1 - f_def)^G (5.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">f_{\mathrm{def}}</annotation></semantics></math></div><div data-k="T_ver" data-m="time of one verification of the training state before a checkpoint (5.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{ver}}</annotation></semantics></math></div><div data-k="T_det" data-m="detection time: from a fault to an alarm (5.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">T_{\mathrm{det}}</annotation></semantics></math></div><div data-k="lambda_sdc" data-m="SDC incidents per accelerator-hour; T_sil = 1/(G lambda_sdc) (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">\lambda_{\mathrm{sdc}}</annotation></semantics></math></div><div data-k="p_occ" data-m="occurrence rate: fraction of executions of the triggering workload that give a wrong result on a defective device (SDCs in the Wild) (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></msub><annotation encoding="application/x-tex">p_{\mathrm{occ}}</annotation></semantics></math></div><div data-k="n_ex" data-m="executions of the triggering workload in a test or replay campaign (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{ex}}</annotation></semantics></math></div><div data-k="q_in" data-m="probability that a test reaches the inputs and units that trigger a defect (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">q_{\mathrm{in}}</annotation></semantics></math></div><div data-k="r_det" data-m="recall of a detector: share of incidents or defective devices it catches (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{det}}</annotation></semantics></math></div><div data-k="Delta_cs" data-m="checksum difference, |C1 - A(B1)| per row (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">\Delta_{\mathrm{cs}}</annotation></semantics></math></div><div data-k="delta_f" data-m="size of a fault added to one entry (5.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi mathvariant="normal">f</mi></msub><annotation encoding="application/x-tex">\delta_{\mathrm{f}}</annotation></semantics></math></div><div data-k="Delta_q" data-m="quantization step (scale): Q(x) = Delta round(x / Delta) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -3549,9 +3607,25 @@ detection
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3662,20 +3736,43 @@ detection
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3977,5 +4074,6 @@ detection
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.12 · 2026-12-14 · 249 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

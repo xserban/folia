@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <title>Inference quantisation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="cmp-id" content="f7-5-inference-quantization"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
@@ -373,30 +374,7 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
-/* 7.5 additions to kit/css/module.css (as 7.2). Colours (figure-roles.yaml roles where they apply): fig-regimes: ink-3 =
-   BF16 baseline; slate --decay = FP8 W8A8; teal --write = INT4 W4A16 (the weight-only bound reached at small batch);
-   ink = NVFP4 W4A4; ochre --read = the selected batch (marker); dashed = KV caches do not fit. fig-outliers: magenta
-   --erase = outlier channels (range wasted for the others); slate --decay = ordinary activation channels; ink-3 = weights;
-   ochre --read = one quantization step. */
-canvas.hist { width: 100%; display: block; }
-.controls .ctl-name { margin-right: 0.4rem; }
-.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
-</style>
-<style>body{margin:0}</style>
-<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
-a.cite{position:relative}
-.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
-.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
-.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
-a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
-position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
-background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
-.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
-.pubfoot a{color:inherit}
-</style>
-<meta name="cmp-id" content="f7-5-inference-quantization"><meta name="cmp-series" content="Frontier-scale ML and LLM systems engineering">
-<style>/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
+/* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
 .cmp-btn:hover,.cmp-btn[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
@@ -481,6 +459,14 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 @media print{#cmp-grip{display:none!important}}
 /* the top bar (and the Read with... menu and Aa panel inside it) sits above the companion, the divider and the study drawer */
 .bar{z-index:36}
+/* contents rail beside the column and its margin notes (js/companion.js sets --rail-r and the rail-thin / rail-off classes) */
+html .rd-rail{right:var(--rail-r,1.2rem)}
+html.rail-off .rd-rail{display:none!important}
+html.rail-thin .rd-rail{width:1.1rem;overflow:hidden;opacity:.5}
+html.rail-thin .rd-rail a{color:transparent;padding-left:0;width:.7rem}
+html.rail-thin .rd-rail a.on{border-left-color:var(--accent)}
+html.rail-thin .rd-rail:hover,html.rail-thin .rd-rail:focus-within{width:9.6rem;opacity:1;overflow:visible;z-index:30;background:var(--bg);box-shadow:0 0 0 .5rem var(--bg)}
+html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var(--ink);padding-left:.6rem;width:auto}
 /* Study tools (js/study.js): highlights and notes, notation sheet, pins. Laptop widths only. */
 ::highlight(nt-hl){background-color:color-mix(in srgb,#f2c744 42%,transparent);color:inherit}
 ::highlight(nt-note){background-color:color-mix(in srgb,#f2c744 42%,transparent);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;color:inherit}
@@ -529,6 +515,27 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 #pin-panel .pi *{max-width:100%}#pin-panel .pi .pin-btn{display:none}
 @media (max-width:1099px){#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
+/* 7.5 additions to kit/css/module.css (as 7.2). Colours (figure-roles.yaml roles where they apply): fig-regimes: ink-3 =
+   BF16 baseline; slate --decay = FP8 W8A8; teal --write = INT4 W4A16 (the weight-only bound reached at small batch);
+   ink = NVFP4 W4A4; ochre --read = the selected batch (marker); dashed = KV caches do not fit. fig-outliers: magenta
+   --erase = outlier channels (range wasted for the others); slate --decay = ordinary activation channels; ink-3 = weights;
+   ochre --read = one quantization step. */
+canvas.hist { width: 100%; display: block; }
+.controls .ctl-name { margin-right: 0.4rem; }
+.content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
+</style>
+<style>body{margin:0}</style>
+<style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
+<style>
+a.cite{position:relative}
+.bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
+.bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
+.sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
+a.cite[data-authors]:hover::after,a.cite[data-authors]:focus::after{content:attr(data-title) "\A" attr(data-authors);white-space:pre-line;
+position:absolute;left:0;top:1.4em;z-index:30;width:max-content;max-width:min(24rem,80vw);padding:.5em .7em;border-radius:4px;
+background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--sans,'Source Sans 3',system-ui,sans-serif);box-shadow:0 2px 10px #0004;pointer-events:none}
+.pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
+.pubfoot a{color:inherit}
 </style>
 </head>
 <body>
@@ -554,7 +561,7 @@ html.cmp-open:not(.cmp-back) #cmp-grip{display:block}
 <main class="page"><article class="content">
 <h1>Inference quantisation</h1>
 <p class="subtitle">outliers, rotations and low-precision kernels</p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>1.1
 <a class="lec self" href="#decode-step-time-by-quantisation-regime">§1</a>–<a class="lec self" href="#weight-only-quantisation-gptq-awq-and-the-marlin-kernel">§3</a>
 introduce the roofline, the peak rate
@@ -713,8 +720,8 @@ If one entry of the same row is 200,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
 grows to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mi>/</mi><mn>127</mn><mo>≈</mo><mn>1.57</mn></mrow><annotation encoding="application/x-tex">200/127 \approx 1.57</annotation></semantics></math>,
-and every entry below 0.79 in magnitude rounds to zero. That is the
-problem of
+and every entry below 0.787 in magnitude (half a step) rounds to zero.
+That is the problem of
 <a class="lec self" href="#activation-outliers-and-outlier-migration">§2</a>.</p>
 <h3 id="granularity">Granularity</h3>
 <p>The numbers that share a scale form the quantiser’s granularity.
@@ -733,10 +740,12 @@ class="claim" src="2210.17323v2#S5.SS0.SSS0.Px7.p1">group-size 128
 bits)</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2210.17323v2#S5.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px7.p1">Frantar et al. 2022, Section 5 Experimental Validation, ‘175 Billion Parameter Models’</a></span></span>.
 With a 16-bit scale and no zero point it is exactly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>/</mi><mn>128</mn><mo>=</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">16/128 = 0.125</annotation></semantics></math>
-bits, so a 4-bit weight costs 4.125 bits (our arithmetic). Block scaling
-in the microscaling formats (one scale per 16 or 32 elements, stored in
-8 bits) is the hardware version of group-wise quantisation. Its
-definition and its training use are in 1.2
+bits, so a 4-bit weight costs 4.125 bits (our arithmetic). A 4-bit zero
+point per group adds 20/128 = 0.156 bits in total, which matches GPTQ’s
+0.15 (our arithmetic). Block scaling in the microscaling formats (one
+scale per 16 or 32 elements, stored in 8 bits) is the hardware version
+of group-wise quantisation. Its definition and its training use are in
+1.2
 <a class="lec self" href="#weight-only-quantisation-gptq-awq-and-the-marlin-kernel">§3</a>
 and 3.4
 <a class="lec self" href="#decode-step-time-by-quantisation-regime">§1</a>.</p>
@@ -752,9 +761,11 @@ channels) and weights
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>×</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{in}} \times C_{\mathrm{out}}</annotation></semantics></math>)
 constrains where scales can sit. A <span class="term"
 data-def="General matrix multiplication: C = A B (plus an optional scaled C), the operation behind every linear layer; an (m x k) by (k x n) GEMM does 2mkn FLOPs (1.1)."
-tabindex="0">GEMM</span> kernel sums over the inner dimension
+tabindex="0">GEMM</span> kernel multiplies in the narrow format,
+accumulates the sum over the inner dimension
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">C_{\mathrm{in}}</annotation></semantics></math>
-in low precision and rescales the result once, in its <span class="term"
+in INT32 or FP32, and rescales the result once, in its <span
+class="term"
 data-def="The final step of a GEMM kernel, after the tile’s products are accumulated: scaling, bias, activation or, in fused kernels, sending the tile elsewhere, before the result is written out."
 tabindex="0">epilogue</span>. So <span class="claim"
 src="2211.10438v7#S2.F3">we can only use scaling factors from the outer
@@ -776,14 +787,20 @@ or the tensor core applies them in hardware
 W<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 gives the bits of the weights and of the activations: W8A8 quantises
 both to 8 bits, W4A16 only the weights to 4 bits, with activations left
-in 16 bits. KV4 adds a 4-bit KV cache. The two families behave
-differently. In <em>weight-only</em> quantisation (W8A16, W4A16, W3A16)
-the kernel converts each weight back to BF16 before multiplying, so it
-saves bytes read but not arithmetic. In <em>weight–activation</em>
-quantisation (W8A8 in INT8 or FP8, W4A4 in INT4, MXFP4, or NVFP4) both
-operands enter the tensor core in the narrow format, which saves
-arithmetic as well, at the cost of quantising activations at run
-time.</p>
+in 16 bits, and W4A8 the weights to 4 bits and the activations to 8. In
+W4A8 the 4-bit weights are unpacked to the 8-bit format, so the multiply
+can run at the 8-bit rate: with an FP8 multiply and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>w</mi></msub><mo>=</mo><mn>0.516</mn></mrow><annotation encoding="application/x-tex">e_w = 0.516</annotation></semantics></math>
+the crossover of
+<a class="lec self" href="#decode-step-time-by-quantisation-regime">§1</a>
+would be 152 (our arithmetic), and QDA’s regime table lists W4A8 as a
+regime. KV4 adds a 4-bit KV cache. The two families behave differently.
+In <em>weight-only</em> quantisation (W8A16, W4A16, W3A16) the kernel
+converts each weight back to BF16 before multiplying, so it saves bytes
+read but not arithmetic. In <em>weight–activation</em> quantisation
+(W8A8 in INT8 or FP8, W4A4 in INT4, MXFP4, or NVFP4) both operands enter
+the tensor core in the narrow format, which saves arithmetic as well, at
+the cost of quantising activations at run time.</p>
 <h3 id="static-and-dynamic-scales-calibration">Static and dynamic
 scales, calibration</h3>
 <p>Weights are fixed, so their scales are computed once. Activation
@@ -886,15 +903,15 @@ including scales).</p>
 <div class="l1">
 <p><strong>In short.</strong> At small batch, a decode step is limited
 by reading the weights from memory, so anything that shrinks the weights
-shortens it: 4-bit weights make the linear layers close to four times
-faster. As the batch grows, the same weights serve more sequences and
-the multiplications become the bottleneck. Weight-only quantisation
-still multiplies in 16 bits, so its gain shrinks and disappears. 8-bit
-floating point multiplies twice as fast on H100s and keeps its gain. At
-long context, reading the KV cache takes a growing share of each step,
-and weight quantisation does nothing for it. Measurements agree: 4-bit
-weights roughly double single-user speed and give almost nothing at
-batch 256.</p>
+shortens it: at peak rates, 4-bit weights make the linear layers close
+to four times faster. As the batch grows, the same weights serve more
+sequences and the multiplications become the bottleneck. Weight-only
+quantisation still multiplies in 16 bits, so its gain shrinks and
+disappears. 8-bit floating point multiplies twice as fast on H100s and
+keeps its gain. At long context, reading the KV cache takes a growing
+share of each step, and weight quantisation does nothing for it.
+Measurements agree: 4-bit weights roughly double single-user speed and
+give almost nothing at batch 256.</p>
 </div>
 <h3 id="the-linear-layers-of-one-decode-step">The linear layers of one
 decode step</h3>
@@ -948,7 +965,10 @@ FP8 tensor cores run at twice the BF16
 rate</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Kadvani et al. 2026, 3. Performance: one rule explains the timings</a></span></span>.
 Both terms halve and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^{*}</annotation></semantics></math>
-stays at 295.</li>
+stays at 295. These are peak rates. Measured FP8 gains are smaller
+(1.68× against 1.42× for AWQ on long prompts in the timing table of
+<a class="lec self" href="#evidence">§7</a>, and up to 50% in prefill
+for Meta’s 405B, below).</li>
 <li>W4A16 INT4 with groups of 128:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>w</mi></msub><mo>=</mo><mn>4.125</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>0.516</mn></mrow><annotation encoding="application/x-tex">e_w = 4.125/8 = 0.516</annotation></semantics></math>
 bytes, but
@@ -959,7 +979,8 @@ in registers, which saves memory traffic but not
 arithmetic</span><label id="note-9" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Li et al. 2026e, Section 2.1 Quantized LLM Serving</a></span></span>.
 The memory term shrinks 3.88× and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^{*}</annotation></semantics></math>
-falls to 76.</li>
+falls to 76 at peak rates. MARLIN’s measured plateau ends at batch 16–32
+(below).</li>
 <li>W4A4 NVFP4 on a Blackwell GPU:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>w</mi></msub><mo>=</mo><mn>4.5</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>0.5625</mn></mrow><annotation encoding="application/x-tex">e_w = 4.5/8 = 0.5625</annotation></semantics></math>
 bytes, and the multiply runs at the FP4 rate, four times BF16 on a
@@ -974,10 +995,15 @@ W4A16. At
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">b = 512</annotation></semantics></math>
 they take 9.06 ms in BF16, 4.53 ms in FP8, and 9.06 ms in W4A16: past
 its crossover of 76, the 4-bit model is exactly as fast as BF16, while
-FP8 keeps its factor of 2. QDA, a 2026 preprint on agent-designed
-quantisation recipes, states the same division of labour: <span
-class="claim" src="2611.23388v1#S2.SS1.p1">smaller weights let a model
-fit on fewer GPUs and speed up decoding, which is bound by weight
+FP8 keeps its factor of 2. These times leave out the all-reduces of
+tensor parallelism (two per layer in the standard layout, 160 per step
+for 80 layers), which add of the order of a millisecond per step (our
+estimate, unchecked), so the small-batch gains are smaller in practice.
+A 4-bit model that fits on fewer GPUs avoids part of that cost (below).
+QDA, a 2026 preprint on agent-designed quantisation recipes, states the
+same division of labour: <span class="claim"
+src="2611.23388v1#S2.SS1.p1">smaller weights let a model fit on fewer
+GPUs and speed up decoding, which is bound by weight
 reads</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Li et al. 2026e, Section 2.1 Quantized LLM Serving</a></span></span>,
 while quantised activations speed up compute-bound prefill and
 large-batch decoding.</p>
@@ -1018,15 +1044,17 @@ the default state (8 × H100, 8,192-token context, BF16 cache, batch 64)
 a step takes 11.63 ms in BF16, 9.02 ms with FP8 weights and activations
 (1.29×), and 7.76 ms with INT4 weights (1.50×). <em>Try:</em> choose “no
 cache”: INT4 weights give 3.88× up to batch 64, 1.15× at batch 256 and
-none at 1,024, while FP8 gives 2.00× at every batch. Switch the cache to
-FP8 at batch 64 (at Mechanism depth): with the FP8 cache under both, the
-INT4 step becomes 1.85× faster than the BF16 one. Switch to eight
+none at 1,024, while FP8 gives 2.00× at every batch at peak rates
+(measured gains are smaller, see Measured speed-ups). Switch the cache
+to FP8 at batch 64 (at Mechanism depth): with the FP8 cache under both,
+the INT4 step becomes 1.85× faster than the BF16 one. Switch to eight
 GB200-class GPUs: NVFP4 joins, 3.56× faster than BF16 at small batch
 without a cache, and still 4.00× at batch 1,024 where INT4 weights give
 nothing. <em>Simplified:</em> peak rates and bandwidths, no
-communication between GPUs, no dequantisation cost, attention computed
-in BF16 in every regime. Curves turn dashed where the KV caches no
-longer fit next to the weights.</p>
+communication between GPUs, no dequantisation cost, no cost for
+computing activation scales, attention computed in BF16 in every regime.
+Curves turn dashed where the KV caches no longer fit next to the
+weights.</p>
 </div>
 <h3 id="measured-speed-ups">Measured speed-ups</h3>
 <p>MARLIN, a mixed-precision kernel for 4-bit weights and 16-bit
@@ -1065,9 +1093,17 @@ The author’s reading is the roofline’s: <span class="claim"
 src="2611.04380v1#S3.p1">at batch size 256, one read of the weights
 serves 256 sequences, the matmuls become compute
 bound</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
-and W4A16 still computes in 16 bits. FP8 is predicted to keep its
-speed-up at large batch, but, for the 9–20B models it covers, <span
-class="claim" src="2611.04380v1#S3.p1">no source tests FP8 above batch
+and W4A16 still computes in 16 bits. The roofline of
+<a class="lec self" href="#decode-step-time-by-quantisation-regime">§1</a>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><mn>295</mn></mrow><annotation encoding="application/x-tex">b^{*} = 295</annotation></semantics></math>
+still predicts about 1.15× for W4A16 at batch 256 (our arithmetic, for
+the 70B example without a cache), so the measured 1.02× and 1.01× lie
+below the linear-layer bound, and the difference is time outside the
+weight reads and matrix multiplies (our reading). FP8 is predicted to
+keep its speed-up at large batch, but, for the 9–20B models it covers,
+<span class="claim" src="2611.04380v1#S3.p1">no source tests FP8 above
+batch
 1</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
 The prediction is ours and theirs, not a measurement.</p>
 <p>Prefill processes all prompt tokens of a sequence in one pass, so the
@@ -1206,9 +1242,10 @@ by large factors flattens the activations. Multiplying the matching rows
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="bold-italic">𝑾</mi><annotation encoding="application/x-tex">\mathbf W</annotation></semantics></math>
 by the same factors makes those rows larger, which a per-output-channel
-weight scale can absorb. The division costs nothing at run time: <span
-class="claim" src="2211.10438v7#S4.p1">we can easily fuse the smoothing
-factor into previous layers’ parameters
+weight scale can cover without clipping, at the price of coarser steps
+for the other entries of that column. The division costs nothing at run
+time: <span class="claim" src="2211.10438v7#S4.p1">we can easily fuse
+the smoothing factor into previous layers’ parameters
 offline</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.10438v7#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Xiao et al. 2022, Section 4 SmoothQuant</a></span></span>,
 for instance into the scale of the preceding normalisation layer. The
 factor
@@ -1374,16 +1411,17 @@ class="core">
 <p><strong>In short.</strong> Weights are known before serving, so they
 can be quantised carefully offline with as much computation as it takes.
 Rounding each weight to the nearest level works at 8 bits but loses
-accuracy at 4 bits and fails at 3. GPTQ quantises one column of a weight
-matrix at a time and adjusts the columns not yet quantised to cancel the
-error it has just made in the layer’s output. AWQ notices that a small
-share of input channels matters most, the ones that meet large
-activations, and scales those channels up before rounding so that they
-lose less. Both bring 4-bit weights with one scale per 128 weights close
-to the original model on standard benchmarks. Turning the smaller
-weights into time saved needs a kernel that unpacks them inside the
-matrix multiply without slowing it down. MARLIN does this and keeps
-close to the ideal speed-up up to batches of 16 to 32.</p>
+accuracy at 4 bits and fails at 3 (on OPT-175B with per-row scales).
+GPTQ quantises one column of a weight matrix at a time and adjusts the
+columns not yet quantised to cancel the error it has just made in the
+layer’s output. AWQ notices that a small share of input channels matters
+most, the ones that meet large activations, and scales those channels up
+before rounding so that they lose less. Both bring 4-bit weights with
+one scale per 128 weights close to the original model on standard
+benchmarks. Turning the smaller weights into time saved needs a kernel
+that unpacks them inside the matrix multiply without slowing it down.
+MARLIN does this and keeps close to the ideal speed-up up to batches of
+16 to 32.</p>
 </div>
 <h3 id="limits-of-round-to-nearest-at-low-bit-widths">Limits of
 round-to-nearest at low bit widths</h3>
@@ -1444,9 +1482,10 @@ objective<label id="note-31" for="sn-60" class="margin-toggle sidenote-number"><
 Weights correlated with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>q</mi></msub><annotation encoding="application/x-tex">w_q</annotation></semantics></math>
 through the inputs absorb its error. Applied weight by weight in a
-greedy order, this costs time cubic in the layer’s width. GPTQ’s
-observation is that the order hardly matters for large layers: the gain
-of the greedy order <span class="claim"
+greedy order, this costs time cubic in the input width for each row,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">row</mtext></msub><mspace width="0.167em"></mspace><msubsup><mi>d</mi><mtext mathvariant="normal">col</mtext><mn>3</mn></msubsup></mrow><annotation encoding="application/x-tex">d_{\text{row}}\,d_{\text{col}}^3</annotation></semantics></math>
+for the layer. GPTQ’s observation is that the order hardly matters for
+large layers: the gain of the greedy order <span class="claim"
 src="2210.17323v2#S4.SS0.SSS0.Px1.p1">over quantizing the weights in
 arbitrary order is generally small, in particular on large,
 heavily-parametrized
@@ -1588,10 +1627,12 @@ computation</span><sup class="sn-ref"><a href="#note-40" title="Lin et al. 2023
 where an <span class="term"
 data-def="Fused multiply-add: the instruction a*b + c with one rounding, the main floating-point instruction of a GPU’s general-purpose units; other units handle, for example, max and min (ALU) and exponentials (XU)."
 tabindex="0">FMA</span> is one fused multiply–add. At batch 1 this
-overhead hides behind the memory reads. As the batch grows and each
-weight serves more rows, it competes with the useful arithmetic. GPTQ’s
-own kernel was a matrix–vector product for batch 1, and its speed-ups,
-<span class="claim" src="2210.17323v2#S5.SS0.SSS0.Px8.p3">about
+overhead hides behind the memory reads. As the batch grows, each
+unpacked weight serves more rows, so the dequantisation instructions per
+useful multiply–add fall, and at large batch the BF16 tensor cores set
+the time. GPTQ’s own kernel was a matrix–vector product for batch 1, and
+its speed-ups, <span class="claim"
+src="2210.17323v2#S5.SS0.SSS0.Px8.p3">about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟑.𝟐𝟓</mn><mi mathvariant="bold-italic">×</mi></mrow><annotation encoding="application/x-tex">\mathbf{3.25\bm{\times}}</annotation></semantics></math>
 faster than the FP16 version (running on 5
 GPUs)</span><label id="note-41" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frantar et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2210.17323v2#S5.SS0.SSS0.Px8.p3" target="_blank" rel="noopener" title="Frantar et al. 2022, Section 5 Experimental Validation, ‘Practical Speedups’">§5 (paragraph heading 8), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2210.17323v2#S6.p1" target="_blank" rel="noopener" title="Frantar et al. 2022, Section 6 Summary and Limitations">§6, ¶1</a></span></span>
@@ -1706,9 +1747,14 @@ QuaRot’s terms, <span class="claim" src="2404.00456v2#S3.SS2.p1">a
 weight matrix that has high incoherence is hard to quantize: the largest
 element is an outlier relative to the magnitude of the average
 element</span><label id="note-49" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Ashkboos et al. 2024, Section 3.2 Incoherence Processing</a></span></span>,
-and multiplying by an orthogonal matrix reduces incoherence. The
-difference from SmoothQuant is that the outlier is not moved into the
-weights. It is spread across channels on both sides.</p>
+and multiplying by an orthogonal matrix reduces it. QuaRot’s <span
+class="term"
+data-def="QuaRot’s measure of how hard a weight matrix is to quantize: high when its largest element is an outlier relative to the average element; a random rotation spreads the entries and lowers it (7.5)."
+tabindex="0">incoherence</span> is the ratio of the largest entry to the
+average magnitude, so a small value means a spread-out matrix that is
+easy to quantise, and a random rotation lowers the ratio. The difference
+from SmoothQuant is that the outlier is not moved into the weights. It
+is spread across channels on both sides.</p>
 <p>A transformer has a <span class="term"
 data-def="The vector of width h that carries each token through a transformer; every attention and feed-forward block reads it and adds its output back to it (3.3)."
 tabindex="0">residual stream</span>: every block reads it through a
@@ -1786,7 +1832,9 @@ and activations per token with round-to-nearest. The outcome is a model
 in which <span class="claim" src="2404.00456v2#abstract">all matrix
 multiplications are performed in 4 bits, without any channels identified
 for retention in higher
-precision</span><label id="note-55" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ashkboos et al. 2024, abstract</a></span></span>.</p>
+precision</span><label id="note-55" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.00456v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ashkboos et al. 2024, abstract</a></span></span>,
+with the attention products and the online Hadamard transforms kept in
+16 or 32 bits.</p>
 <p>On Llama 2-70B, <span class="claim" src="2404.00456v2#abstract">our
 4-bit quantized Llama 2-70B model has losses of at most 0.47 WikiText-2
 perplexity and retains 99% of the zero-shot
@@ -1983,11 +2031,11 @@ depends on what the GPU’s tensor cores can multiply. Ampere GPUs (A100)
 multiply 8-bit integers, which INT8 W8A8 methods such as SmoothQuant
 use, but not 8-bit floats, so FP8 or 4-bit weights there save memory
 reads only. Hopper GPUs (H100) multiply FP8 at twice the BF16 rate but
-have no 4-bit units, so 4-bit weights are again a memory saving.
-Blackwell GPUs multiply two 4-bit floating-point formats, MXFP4 and
-NVFP4, at four times the BF16 rate on GB200, which makes 4-bit weights
-and activations a compute saving for the first time. Deployed models
-follow the hardware: DeepSeek-V3 ships in FP8, NVIDIA publishes
+have no 4-bit units, so 4-bit weights alone (W4A16) are again a memory
+saving. Blackwell GPUs multiply two 4-bit floating-point formats, MXFP4
+and NVFP4, at four times the BF16 rate on GB200, which makes 4-bit
+weights and activations a compute saving for the first time. Deployed
+models follow the hardware: DeepSeek-V3 ships in FP8, NVIDIA publishes
 DeepSeek-R1 in NVFP4 with nearly unchanged benchmark scores, and
 Moonshot AI trains Kimi K2 Thinking to run with 4-bit weights. A kernel
 also fixes small details, such as the precision of the stored scales,
@@ -2026,7 +2074,7 @@ preprint</td>
 <td style="text-align: left;">Hopper (H100, H200)</td>
 <td style="text-align: left;">FP8</td>
 <td style="text-align: left;">2×</td>
-<td style="text-align: left;">W4A16 INT4 (AWQ, GPTQ)</td>
+<td style="text-align: left;">W4A16 INT4 (AWQ, GPTQ), W4A8 (QDA)</td>
 <td style="text-align: left;">1.2
 <a class="lec self" href="#activation-outliers-and-outlier-migration">§2</a>;
 2026 timing preprint; secondary guide</td>
@@ -2270,14 +2318,14 @@ Reasoning models write thousands of tokens before answering, and a small
 error per token has many chances to change the outcome. A systematic
 study of distilled DeepSeek-R1 models finds that 8-bit weights and
 activations, and 4-bit weights alone, stay within about one point of the
-original, but 4-bit activations and 3-bit weights lose much more, and
-hard competition problems lose up to four times as much as easy ones.
-The data used to calibrate the quantiser also matters more than for
-ordinary models. A 2026 study adds that the best recipe changes from
-model to model, so each new model needs its own search and its own
-evaluation, which costs tens of GPU-hours. Meta’s experience with Llama
-3 points the same way: benchmark averages can hide rare broken
-answers.</p>
+original for the larger models, but 4-bit activations and 3-bit weights
+lose much more, and hard competition problems lose up to four times as
+much as easy ones (the paper’s figure). The data used to calibrate the
+quantiser also matters more than for ordinary models. A 2026 study adds
+that the best recipe changes from model to model, so each new model
+needs its own search and its own evaluation, which costs tens of
+GPU-hours. Meta’s experience with Llama 3 points the same way: benchmark
+averages can hide rare broken answers.</p>
 </div>
 <h3 id="accuracy-by-regime-on-reasoning-models">Accuracy by regime on
 reasoning models</h3>
@@ -2420,9 +2468,10 @@ except that <span class="claim" src="2504.04823v2#S1.p4">aggressive
 low-bit quantization can lead to increased output lengths, particularly
 in smaller
 models</span><sup class="sn-ref"><a href="#note-79" title="Liu et al. 2025h, Section 1 Introduction">79c</a></sup>.
-And at a fixed memory size, the larger quantised model wins. With <span
-class="claim" src="2504.04823v2#S4.SS3.SSS0.Px1.p1">AWQ weight-only
-quantization, scored on
+And at a fixed memory size, the larger quantised model wins on
+LiveCodeBench at 3 bits. With <span class="claim"
+src="2504.04823v2#S4.SS3.SSS0.Px1.p1">AWQ weight-only quantization,
+scored on
 LiveCodeBench</span><label id="note-83" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Liu et al. 2025h, Section 4.3 Scaling Effects of Quantized Reasoning Models, ‘Model Size Scaling’</a></span></span>:
 <span class="claim" src="2504.04823v2#S4.SS3.SSS0.Px1.p1">while both the
 3-bit quantized QwQ-32B and Qwen-32B are similar in size (i.e.,
@@ -2458,8 +2507,8 @@ al.,
 2024)</span><sup class="sn-ref"><a href="#note-84" title="Liu et al. 2025h, Section 4.2 Choice of Calibration Data, ‘The domain of calibration data affects GPTQ, but…">84c</a></sup>.
 The ranking of
 <a class="lec self" href="#weight-only-quantisation-gptq-awq-and-the-marlin-kernel">§3</a>
-therefore holds here too: AWQ is the less sensitive method. NVIDIA’s
-NVFP4 DeepSeek-R1 was calibrated on news articles
+therefore holds here too: AWQ is the less sensitive method on this one
+model. NVIDIA’s NVFP4 DeepSeek-R1 was calibrated on news articles
 (<a class="lec self" href="#formats-and-kernels-by-hardware-generation">§5</a>)
 and still matches FP8 on its benchmark table. The two results concern
 different methods and formats and do not contradict each other.</p>
@@ -2522,7 +2571,8 @@ src="2504.04823v2#A2.T4">±5.5
 points</span><sup class="sn-ref"><a href="#note-82" title="Liu et al. 2025h, Table 4">82a</a></sup>
 (W4A16 AWQ on the 70B model), several problems’ worth. On AIME 2024
 (<a class="lec self" href="#formats-and-kernels-by-hardware-generation">§5</a>),
-with 30 problems, a single problem moves the score by 3.3 points.</p>
+with 30 problems, a single problem moves the score by 3.3 points (if
+each problem is sampled once).</p>
 <p>Meta’s experience with Llama 3 adds a failure that averages do not
 show. <span class="claim" src="2407.21783v3#S6.SS2.p3">Evaluations on
 standard benchmarks often suggest that FP8 inference performs on par
@@ -2749,18 +2799,18 @@ dominates (7.2).</li>
 <section id="summary-and-defaults" class="core">
 <h2>8. Summary and defaults</h2>
 <div class="l1">
-<p><strong>In short.</strong> Eight-bit weights and activations are
-nearly lossless for models from 7B to 405B, and on Hopper GPUs they
-halve both the bytes read and the arithmetic. Four-bit weights alone
-keep accuracy close to the original on standard benchmarks and on
+<p><strong>In short.</strong> Eight-bit weights and activations show no
+loss on the authors’ tests for models from 7B to 405B, and on Hopper
+GPUs they halve both the bytes read and the arithmetic. Four-bit weights
+alone keep accuracy close to the original on standard benchmarks and on
 reasoning models, and make small-batch decoding up to about four times
-faster in the linear layers, but give little at large batch. Four-bit
-weights and activations need rotations or learned transforms, still lose
-accuracy on hard reasoning tasks, and pay off in speed on data-centre
-GPUs only where the tensor cores multiply 4-bit formats: Blackwell
-(NVFP4 and MXFP4) and AMD’s MI355X (MXFP4). Every recipe should be
-validated on the model it will serve, with long generations and not only
-benchmark averages.</p>
+faster in the linear layers at peak rates, but give little at large
+batch. Four-bit weights and activations need rotations or learned
+transforms, still lose accuracy on hard reasoning tasks, and pay off in
+speed on data-centre GPUs only where the tensor cores multiply 4-bit
+formats: Blackwell (NVFP4 and MXFP4) and AMD’s MI355X (MXFP4). Every
+recipe should be validated on the model it will serve, with long
+generations and not only benchmark averages.</p>
 </div>
 <table>
 <colgroup>
@@ -2787,14 +2837,15 @@ benchmark averages.</p>
 (INT8)</td>
 <td style="text-align: left;">within about 1 point; reasoning models
 lossless</td>
-<td style="text-align: left;">rare corrupted outputs from scale overflow
-(cap scales, keep first and last layers)</td>
+<td style="text-align: left;">rare corrupted outputs from inflated
+scales that underflow small entries (cap scales, keep first and last
+layers)</td>
 </tr>
 <tr>
 <td style="text-align: left;">W4A16 INT4, groups of 128</td>
 <td style="text-align: left;">decode at small batch (up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>b</mi><mo>*</mo></msup><mo>≈</mo><mn>76</mn></mrow><annotation encoding="application/x-tex">b^{*} \approx 76</annotation></semantics></math>
-on H100)</td>
+at peak rates on H100)</td>
 <td style="text-align: left;">none (memory only)</td>
 <td style="text-align: left;">within about 1 point at 70B; 3 bits
 risky</td>
@@ -2831,10 +2882,11 @@ weight-only quantisation with groups of 128 (AWQ, or GPTQ with in-domain
 calibration data) when the model must fit on fewer GPUs or serves mostly
 small batches, and treat it as a memory decision at large batch. Use
 4-bit weights and activations only on Blackwell, with a transform-based
-method rather than plain rounding, and only after evaluating the target
-model on long reasoning generations against the FP8 version, not on
-perplexity or short benchmarks. Quantise the KV cache to FP8 whenever
-long contexts dominate the
+method rather than plain rounding (the evidence for such methods is for
+INT4, and the NVFP4 model card does not name its method), and only after
+evaluating the target model on long reasoning generations against the
+FP8 version, not on perplexity or short benchmarks. Quantise the KV
+cache to FP8 whenever long contexts dominate the
 step.</span><label for="mn-210" class="margin-toggle">&#8853;</label><input type="checkbox" id="mn-210" class="margin-toggle"/><span class="marginnote view-note">Proposed view of the authors of this module; not yet accepted.</span></p>
 </section>
 <section id="open-questions" class="core">
@@ -2946,8 +2998,9 @@ both maxima become
 <li>In W8A8 both operands enter the tensor core in the stored format and
 the scales are applied once per output in the epilogue. In W4A16 every
 weight must be unpacked, converted to 16 bits, and multiplied by its
-group scale inside the main loop, so the conversion competes with the
-useful arithmetic once the batch is large. MARLIN hides it with
+group scale inside the main loop, so the kernel carries the conversion
+instructions, which hide behind the memory reads at small batch, and at
+large batch the BF16 tensor cores bound the step. MARLIN hides it with
 bit-manipulation conversion, pipelining, and an offline weight layout.
 3.87× is the ideal kernel speed-up at 4 bits with groups of 128
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>/</mi><mn>4.125</mn><mo>≈</mo><mn>3.88</mn></mrow><annotation encoding="application/x-tex">16/4.125 \approx 3.88</annotation></semantics></math>,
@@ -2965,7 +3018,8 @@ against 74.3 (QuaRot 44.3)
 calibrated on reasoning data) with groups of 128, which is within about
 one point on the 70B distilled model and speeds up small-batch decoding.
 FP8 W8A8 is the alternative for large batches. On GB200s, NVFP4 W4A4
-with a transform-based method (FlatQuant-like) can speed up decoding and
+with a transform-based method (FlatQuant-like, evidenced for INT4 only,
+the model card does not name its method) can speed up decoding and
 prefill at every batch, but plain rounding or random rotations lose most
 of AIME. Evaluate the served checkpoint, with the engine’s kernel and
 its scale format, on long generations of hard tasks (AIME-like) against
@@ -3017,6 +3071,7 @@ output-length results.</li>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f7-4-speculative-decoding/index.html">← Lecture 7.4: Speculative decoding</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Running the fleet →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Ashkboos et al. 2024.</b> QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs. Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others. <a href="https://arxiv.org/abs/2404.00456" rel="noopener">arXiv:2404.00456</a></li><li><b>Frantar et al. 2022.</b> GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh. <a href="https://arxiv.org/abs/2210.17323" rel="noopener">arXiv:2210.17323</a></li><li><b>Frantar et al. 2024.</b> MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models. Elias Frantar, Roberto L. Castro, Jiale Chen, and 2 others. <a href="https://arxiv.org/abs/2408.11743" rel="noopener">arXiv:2408.11743</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Kadvani et al. 2026.</b> Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs. Smit Kadvani, Kriti Faujdar, Spurthi Tallam. <a href="https://arxiv.org/abs/2611.04380" rel="noopener">arXiv:2611.04380</a></li><li><b>Li et al. 2026e.</b> QDA: Closed-Loop LLM Quantization Design with Agents. Xingyang Li, Tianlang Zhao, Song Han, Ligeng Zhu. <a href="https://arxiv.org/abs/2611.23388" rel="noopener">arXiv:2611.23388</a></li><li><b>Lin et al. 2023a.</b> AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. Ji Lin, Jiaming Tang, Haotian Tang, and 7 others. <a href="https://arxiv.org/abs/2306.00978" rel="noopener">arXiv:2306.00978</a></li><li><b>Liu et al. 2025, SpinQuant (ICLR).</b> SPINQUANT: LLM QUANTIZATION WITH LEARNED ROTATIONS. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/e5b1c0d4866f72393c522c8a00eed4eb-Paper-Conference.pdf" rel="noopener">proceedings.iclr.cc</a></li><li><b>Liu et al. 2025h.</b> Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models. Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others. <a href="https://arxiv.org/abs/2504.04823" rel="noopener">arXiv:2504.04823</a></li><li><b>NVIDIA et al. 2025b.</b> Pretraining Large Language Models with NVFP4. NVIDIA, Felix Abecassis, Anjulie Agrusa, and 87 others. <a href="https://arxiv.org/abs/2509.25149" rel="noopener">arXiv:2509.25149</a></li><li><b>Sun et al. 2024e.</b> FlatQuant: Flatness Matters for LLM Quantization. Yuxuan Sun, Ruikang Liu, Haoli Bai, and 10 others. <a href="https://arxiv.org/abs/2410.09426" rel="noopener">arXiv:2410.09426</a></li><li><b>Xiao et al. 2022.</b> SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models. Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others. <a href="https://arxiv.org/abs/2211.10438" rel="noopener">arXiv:2211.10438</a></li><li><b>Zhang et al. 2025d.</b> SageAttention3: Microscaling FP4 Attention for Inference and An Exploration of 8-Bit Training. Jintao Zhang, Jia Wei, Pengle Zhang, and 6 others. <a href="https://arxiv.org/abs/2505.11594" rel="noopener">arXiv:2505.11594</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>DeepSeek-V3 README.</b> deepseek-ai/deepseek-v3. <a href="https://github.com/deepseek-ai/deepseek-v3" rel="noopener">github.com</a></li><li><b>Lambda 2025, FP4 quantization blog.</b> Accelerate Your AI Workflow with FP4 Quantization on Lambda. <a href="https://lambda.com/blog/lambda-1cc-fp4-nvidia-hgx-b200" rel="noopener">lambda.com</a></li><li><b>Moonshot AI, Kimi K2 Thinking model card.</b> moonshotai/Kimi-K2-Thinking. <a href="https://huggingface.co/moonshotai/Kimi-K2-Thinking/raw/main/README.md" rel="noopener">huggingface.co</a></li><li><b>NVIDIA, DeepSeek-R1-NVFP4 model card.</b> nvidia/DeepSeek-R1-NVFP4. <a href="https://huggingface.co/nvidia/DeepSeek-R1-NVFP4/raw/main/README.md" rel="noopener">huggingface.co</a></li><li><b>NVIDIA, GB200 NVL72 product page.</b> NVIDIA GB200 NVL72. <a href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/" rel="noopener">nvidia.com</a></li><li><b>Spheron 2026, NVFP4 vs MXFP4 guide.</b> nvFP4: NVIDIA’s 4-Bit Quantization Format vs MXFP4 on GPU Cloud (2026). <a href="https://www.spheron.network/blog/nvfp4-vs-mxfp4-gpu-cloud-4bit-quantization-guide/" rel="noopener">spheron.network</a></li></ol></section></article></main>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and thrombosis</div></div></nav><nav id="cmp-notation" hidden><div data-k="P_peak" data-m="peak compute throughput of one accelerator at a stated precision, FLOP/s (dense unless stated) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="alpha_lat" data-m="alpha-beta model: fixed latency per message or step, seconds (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="G_acc" data-m="number of accelerators in a job (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="f_tok" data-m="model FLOPs per token: 6N in training, 2N for a forward pass (1.4, from 1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="q_prompt" data-m="prompt (question) of an RL step; not 2.4&#x27;s q = b_glob/n_lane (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></div><div data-k="b_crit" data-m="decode batch at which a step turns compute bound (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math></div><div data-k="e_w" data-m="bytes per stored weight in a quantization regime, scales included (2 BF16, 1 FP8, 0.516 INT4 with groups of 128 and 16-bit scales, 0.5625 NVFP4) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>w</mi></msub><annotation encoding="application/x-tex">e_w</annotation></semantics></math></div><div data-k="P_f" data-m="peak tensor-core rate of the format f in which a regime multiplies (BF16 for weight-only regimes), FLOP/s (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>f</mi></msub><annotation encoding="application/x-tex">P_f</annotation></semantics></math></div><div data-k="b_star" data-m="decode batch at which the linear layers of a regime turn compute bound; 7.1&#x27;s b_crit for one regime, attention excluded (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>b</mi><mi>f</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>P</mi><mi>f</mi></msub><msub><mi>e</mi><mi>w</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b^{*}_f = P_f e_w / (2B)</annotation></semantics></math></div><div data-k="Delta_q" data-m="quantization step (scale): Q(x) = Delta round(x / Delta) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></div><div data-k="n_bit" data-m="bits per quantized element; a symmetric integer quantizer has 2^(n_bit-1) - 1 positive levels (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bit}}</annotation></semantics></math></div><div data-k="g_w" data-m="weight quantization group size (consecutive input channels sharing one scale; 128 in GPTQ, AWQ and MARLIN) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>w</mi></msub><annotation encoding="application/x-tex">g_w</annotation></semantics></math></div><div data-k="alpha_sq" data-m="migration strength of SmoothQuant and AWQ scale exponent in [0, 1] (the papers&#x27; alpha; 1.1 alpha is latency) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}}</annotation></semantics></math></div><div data-k="m_i" data-m="expected score of question i over the model&#x27;s random answers; for 0/1 scores its probability of being answered correctly (Miller&#x27;s conditional mean x_i) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math></div><div data-k="P_aff" data-m="FlatQuant&#x27;s learned invertible per-layer transform, a Kronecker product of two small matrices (the paper&#x27;s P) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑷</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝑷</mi><mn>1</mn></msub><mo>⊗</mo><msub><mi mathvariant="bold-italic">𝑷</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf P_{\mathrm{aff}} = \mathbf P_1 \otimes \mathbf P_2</annotation></semantics></math></div><div data-k="m_qexp" data-m="expected score of question i over the model&#x27;s random answers; for 0/1 scores its probability of being answered correctly (Miller&#x27;s conditional mean x_i); same letter as 7.5&#x27;s activation maximum m_i, local to Part 8 (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math></div></nav>
 <script>(()=>{var yt=Object.defineProperty;var rt=(e,t)=>{for(var o in t)yt(e,o,{get:t[o],enumerable:!0})};var Q={};rt(Q,{mount:()=>Bt});var N={N:7e10,L:80,h:8192,kvEntries:2048},B={h100:{label:"H100",hbm:8e10,B:335e10,P:{bf16:989e12,fp8:1978e12,fp4:null}},gb200:{label:"GB200-class Blackwell GPU",hbm:186e9,B:8e12,P:{bf16:25e14,fp8:5e15,fp4:1e16}}},q={bf16:{label:"BF16 (W16A16)",ew:2,math:"bf16"},fp8:{label:"FP8 (W8A8)",ew:1,math:"fp8"},w4a16:{label:"INT4 weights, g128 (W4A16)",ew:.5+2/128,math:"bf16"},nvfp4:{label:"NVFP4 (W4A4)",ew:.5+1/16,math:"fp4"}},it={bf16:2,fp8:1},K=(e,t=N.N)=>t*q[e].ew,Y=(e,t)=>B[t].P[q[e].math],lt=(e,t)=>Y(e,t)!=null;function z(e,t,o,r=8,n=N.N){let s=Y(e,t);return s==null?NaN:Math.max(2*n*o/(r*s),n*q[e].ew/(r*B[t].B))}function kt(e,t,o,r="bf16",n=8,s=N){let c=4*s.L*o*s.h*t,m=t*o*s.kvEntries*s.L*it[r];return Math.max(c/(n*B[e].P.bf16),m/(n*B[e].B))}var A=(e,t,o,r,n="bf16",s=8)=>z(e,t,o,s)+kt(t,o,r,n,s),ct=(e,t)=>Y(e,t)*q[e].ew/(2*B[t].B),dt=(e,t,o,r,n="bf16",s=8)=>A("bf16",t,o,r,n,s)/A(e,t,o,r,n,s),St=(e="bf16",t=N)=>t.kvEntries*t.L*it[e];function V(e,t,o,r="bf16",n=8){let s=n*B[t].hbm-K(e);return s<=0?0:Math.floor(s/(o*St(r)))}var U={T:32,C:128,D:64,OUT:[5,77]},mt={m:100,bits:8,method:"none",alpha:.5,act:"tensor"};function Et(e){let t=e>>>0;return()=>(t=t*1664525+1013904223>>>0)/4294967296}function st(e){let t=0;for(;t===0;)t=e();return Math.sqrt(-2*Math.log(t))*Math.cos(2*Math.PI*e())}function Tt(e=100,t=11,o=U){let r=Et(t),n=[],s=[];for(let c=0;c<o.T;c++){let m=[];for(let d=0;d<o.C;d++)m.push(st(r)*(o.OUT.includes(d)?e:1));n.push(m)}for(let c=0;c<o.C;c++){let m=[];for(let d=0;d<o.D;d++)m.push(st(r)/Math.sqrt(o.C));s.push(m)}return{X:n,W:s}}var R=(e,t)=>e.map(o=>t[0].map((r,n)=>o.reduce((s,c,m)=>s+c*t[m][n],0)));function ht(e){let t=[[1]];for(;t.length<e;)t=t.flatMap(r=>[r.concat(r),r.concat(r.map(n=>-n))]);let o=1/Math.sqrt(e);return t.map(r=>r.map(n=>n*o))}var I=e=>e[0].map((t,o)=>e.map(r=>r[o])),ut=e=>2**(e-1)-1;function pt(e,t){let o=ut(t);return e.map(r=>{let n=Math.max(...r.map(Math.abs))/o||1;return r.map(s=>Math.round(s/n)*n)})}function $t(e,t){let o=ut(t),r=Math.max(...e.flat().map(Math.abs))/o||1;return e.map(n=>n.map(s=>Math.round(s/r)*r))}var Lt=(e,t)=>I(pt(I(e),t)),j=(e,t)=>{let o=0,r=0;for(let n=0;n<e.length;n++)for(let s=0;s<e[0].length;s++)o+=(e[n][s]-t[n][s])**2,r+=e[n][s]**2;return Math.sqrt(o/r)};function qt(e,t,o="none",r=.5){if(o==="smooth"){let n=t.length,s=[];for(let c=0;c<n;c++){let m=Math.max(...e.map(a=>Math.abs(a[c]))),d=Math.max(...t[c].map(Math.abs));s.push(m**r/d**(1-r))}return{X:e.map(c=>c.map((m,d)=>m/s[d])),W:t.map((c,m)=>c.map(d=>d*s[m])),s}}if(o==="hadamard"){let n=ht(t.length);return{X:R(e,n),W:R(I(n),t)}}return{X:e,W:t}}function ft({m:e=100,bits:t=8,method:o="none",alpha:r=.5,act:n="tensor",seed:s=11}={}){let{X:c,W:m}=Tt(e,s),d=R(c,m),a=qt(c,m,o,r),M=n==="token"?pt(a.X,t):$t(a.X,t),l=Lt(a.W,t),u=M,T=l;if(o==="smooth"&&(u=M.map(h=>h.map((b,k)=>b*a.s[k])),T=l.map((h,b)=>h.map(k=>k/a.s[b]))),o==="hadamard"){let h=ht(m.length);u=R(M,I(h)),T=R(h,l)}let f=[...Array(U.C).keys()].filter(h=>!U.OUT.includes(h)),$=h=>h.map(b=>f.map(k=>b[k])),v=(h=>h[0].map((b,k)=>Math.max(...h.map(w=>Math.abs(w[k])))))(a.X),y=a.W.map(h=>Math.max(...h.map(Math.abs))),g=Math.max(...v),L=f.map(h=>v[h]).sort((h,b)=>h-b);return{errY:j(d,R(M,l)),errXn:j($(c),$(u)),errW:j(m,T),xMax:v,wMax:y,levelsNormal:2**t*L[Math.floor(L.length/2)]/g}}function x(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function H(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(e,120)})}function p(e,t={},...o){let r=document.createElement(e);for(let[n,s]of Object.entries(t))n==="class"?r.className=s:n.startsWith("on")?r.addEventListener(n.slice(2),s):s!==!1&&s!=null&&r.setAttribute(n,s===!0?"":s);for(let n of o.flat())n!=null&&r.append(n.nodeType?n:document.createTextNode(n));return r}function O(e,t,{min:o,max:r,step:n,value:s,fmt:c=d=>d},m){let d=p("output",{for:e},c(s)),a=p("input",{type:"range",id:e,min:o,max:r,step:n,value:s});return a.addEventListener("input",()=>{d.textContent=c(+a.value),m(+a.value)}),{el:p("label",{class:"ctl",for:e},p("span",{class:"ctl-name"},t),a,d),input:a,value:()=>+a.value}}function P(e,t,o,r){let n=p("div",{class:"seg",role:"radiogroup"});for(let[s,c]of t){let m=`${e}-${s}`,d=p("input",{type:"radio",name:e,id:m,value:s,checked:s===o});d.addEventListener("change",()=>d.checked&&r(s)),n.append(d,p("label",{for:m},c))}return n}function D(e,t=1){let o=window.devicePixelRatio||1,r=e.clientWidth||300,n=Math.round(r*t);e.style.height=n+"px",e.width=Math.round(r*o),e.height=Math.round(n*o);let s=e.getContext("2d");return s.setTransform(o,0,0,o,0,0),s.clearRect(0,0,r,n),{ctx:s,W:r,H:n}}var gt={bf16:"--ink-3",fp8:"--decay",w4a16:"--write",nvfp4:"--ink"},Ft=[["0","no cache"],["1024","1K"],["8192","8K"],["32768","32K"]],bt=e=>e.toFixed(2)+" ms";function Bt(e){let t={g:"h100",s:8192,kv:"bf16",lb:6},o=p("canvas",{class:"hist",role:"img"}),r=p("div",{class:"fig-readout"}),n=P("rg-g",[["h100","8 \xD7 H100"],["gb200","8 \xD7 GB200-class GPUs"]],t.g,a=>{t.g=a,d()}),s=P("rg-s",Ft,String(t.s),a=>{t.s=+a,d()}),c=P("rg-k",[["bf16","BF16 cache"],["fp8","FP8 cache"]],t.kv,a=>{t.kv=a,d()}),m=O("rg-b","batch",{min:0,max:10,step:1,value:t.lb,fmt:a=>String(2**a)},a=>{t.lb=a,d()});c.dataset.minLevel="2",e.append(p("div",{class:"fig-panel"},o,r),p("div",{class:"controls"},n,s,c,m.el));function d(){let{ctx:a,W:M,H:l}=D(o,.55);a.font=`12px ${x("--sans")}`;let u=52,T=12,f=14,$=36,E=M-u-T,v=l-f-$,y=Object.keys(q).filter(i=>lt(i,t.g)),g=[];for(let i=0;i<=10;i+=.25)g.push(2**i);let L=1/0,h=0;for(let i of y)for(let S of g){let F=1e3*A(i,t.g,S,t.s,t.kv);L=Math.min(L,F),h=Math.max(h,F)}let b=Math.floor(Math.log10(L)),k=Math.ceil(Math.log10(h)),w=i=>u+Math.log2(i)/10*E,C=i=>f+v-(Math.log10(i)-b)/(k-b)*v;a.strokeStyle=x("--rule"),a.fillStyle=x("--ink-3"),a.textAlign="right",a.textBaseline="middle";for(let i=b;i<=k;i++){let S=C(10**i);a.beginPath(),a.moveTo(u,S),a.lineTo(u+E,S),a.stroke(),a.fillText(10**i>=1?`${10**i} ms`:`${10**i} ms`,u-4,S)}a.textAlign="center",a.textBaseline="top";for(let i=0;i<=10;i+=2){let S=w(2**i);a.beginPath(),a.moveTo(S,f),a.lineTo(S,f+v),a.stroke(),a.fillText(String(2**i),S,f+v+4)}a.fillText("batch (sequences decoded together)",u+E/2,f+v+18);for(let i of y){let S=V(i,t.g,Math.max(1,t.s),t.kv);a.strokeStyle=x(gt[i]),a.lineWidth=2;for(let F of[!1,!0]){a.setLineDash(F?[4,4]:[]),a.beginPath();let X=!1;g.forEach((_,et)=>{let nt=t.s===0||_<=S,Mt=F&&nt&&et+1<g.length&&!(t.s===0||g[et+1]<=S);if(nt===F&&!Mt)return;let ot=w(_),at=C(1e3*A(i,t.g,_,t.s,t.kv));X?a.lineTo(ot,at):a.moveTo(ot,at),X=!0}),a.stroke()}a.setLineDash([]),a.lineWidth=1}let W=2**t.lb,tt=w(W);a.strokeStyle=x("--read"),a.lineWidth=1.5,a.beginPath(),a.moveTo(tt,f),a.lineTo(tt,f+v),a.stroke(),a.lineWidth=1,a.textAlign="left",a.textBaseline="top";let G=f+2;for(let i of y)a.fillStyle=x(gt[i]),a.fillRect(u+8,G+5,14,3),a.fillStyle=x("--ink-2"),a.fillText(q[i].label,u+26,G),G+=15;let wt=y.map(i=>{let S=1e3*A(i,t.g,W,t.s,t.kv),F=1e3*z(i,t.g,W),X=t.s===0||W<=V(i,t.g,Math.max(1,t.s),t.kv);return`${q[i].label}: ${bt(S)} per step (linear layers ${bt(F)}), ${i==="bf16"?"baseline":dt(i,t.g,W,t.s,t.kv).toFixed(2)+"\xD7 BF16"}${X?"":"; caches do not fit"}`});r.replaceChildren(p("p",{},`${B[t.g].label}, batch ${W}, ${t.s?t.s.toLocaleString("en-US")+"-token context":"KV cache ignored"}. `+wt.join(". ")+"."),p("p",{"data-min-level":"2"},"Batch at which the linear layers turn compute bound, b* = P_f e_w / (2B): "+y.map(i=>`${q[i].label.split(" (")[0]} ${ct(i,t.g).toFixed(0)}`).join(", ")+". Weights: "+y.map(i=>`${(K(i)/1e9).toFixed(0)} GB`).join(", ")+" for the 8 GPUs."),p("p",{"data-min-level":"3"},"Bounds at peak rates: tensor-parallel communication, kernel launches, dequantization cost, embeddings and norms are ignored; attention runs in BF16 arithmetic in every regime. Dashed: the caches of that many sequences exceed HBM after the weights (activations ignored).")),o.setAttribute("aria-label",r.textContent)}d(),H(d)}var Z={};rt(Z,{mount:()=>Pt});var J=e=>(e>=.995?(100*e).toFixed(0):(100*e).toFixed(e<.02?2:e<.1?1:0))+"%";function Pt(e){let t={...mt},o=p("canvas",{class:"hist",role:"img"}),r=p("div",{class:"fig-readout"}),n=O("ol-m","outlier channels \xD7",{min:1,max:100,step:1,value:t.m,fmt:l=>String(l)},l=>{t.m=l,M()}),s=P("ol-b",[["8","8 bits"],["4","4 bits"]],String(t.bits),l=>{t.bits=+l,M()}),c=P("ol-t",[["none","no transform"],["smooth","SmoothQuant"],["hadamard","Hadamard rotation"]],t.method,l=>{t.method=l,M()}),m=O("ol-a","migration strength \u03B1_sq",{min:0,max:1,step:.25,value:t.alpha,fmt:l=>l.toFixed(2)},l=>{t.alpha=l,M()}),d=P("ol-g",[["tensor","one scale per tensor"],["token","one scale per token"]],t.act,l=>{t.act=l,M()});m.el.dataset.minLevel="2",d.dataset.minLevel="2",e.append(p("div",{class:"fig-panel"},o,r),p("div",{class:"controls"},n.el,s,c,m.el,d));function a(l,u,T,f,$,E,v,y){let g=Math.max(...u),L=$/u.length,h=g>=10?g.toFixed(0):g>=1?g.toFixed(1):g.toFixed(2);return l.fillStyle=x("--ink-3"),l.textAlign="left",l.textBaseline="bottom",l.fillText(`${y} (tallest bar = ${h})`,T,f-3),u.forEach((b,k)=>{let w=b/g*E;l.fillStyle=v(k),l.fillRect(T+k*L,f+E-w,Math.max(1,L-.5),w)}),l.strokeStyle=x("--rule"),l.beginPath(),l.moveTo(T,f+E+.5),l.lineTo(T+$,f+E+.5),l.stroke(),g}function M(){let l=ft({m:t.m,bits:t.bits,method:t.method,alpha:t.alpha,act:t.act}),{ctx:u,W:T,H:f}=D(o,.5);u.font=`12px ${x("--sans")}`;let $=8,E=T-16,v=20,y=f*.42,g=f*.26,L=34,h=w=>t.method!=="hadamard"&&U.OUT.includes(w),b=a(u,l.xMax,$,v,E,y,w=>h(w)?x("--erase"):x("--decay"),"largest |activation| per channel, as quantized");if(t.act==="tensor"){let w=b/(2**(t.bits-1)-1),C=v+y-w/b*y;u.strokeStyle=x("--read"),u.lineWidth=1.5,u.beginPath(),u.moveTo($,C),u.lineTo($+E,C),u.stroke(),u.lineWidth=1}a(u,l.wMax,$,v+y+L,E,g,w=>h(w)?x("--erase"):x("--ink-3"),"largest |weight| per input channel, as quantized");let k=t.method==="hadamard"||t.act==="token"?"":` A typical channel uses about ${l.levelsNormal.toFixed(1)} of the ${2**t.bits} levels (2^${t.bits} \xD7 its maximum / the largest maximum).`;r.replaceChildren(p("p",{},`Outlier channels ${t.m}\xD7 the rest, ${t.bits}-bit quantization, ${t.method==="none"?"no transform":t.method==="smooth"?`SmoothQuant with \u03B1_sq = ${t.alpha.toFixed(2)}`:"Hadamard rotation"}.${k}`),p("p",{"data-min-level":"2"},`Relative error of the ordinary channels' activations ${J(l.errXn)}; of the weights ${J(l.errW)}; of the layer's output ${J(l.errY)} (all measured after undoing the transform).`+(t.method==="hadamard"?" Undoing the rotation spreads the rounding error of the two outlier channels over every channel, so the ordinary channels' activation error can exceed its value without a transform while the output error is lower; compare the output error.":"")),p("p",{"data-min-level":"3"},"Toy layer: Gaussian activations and weights (seeded), symmetric round-to-nearest, weights scaled per output channel; the transform is exact in real arithmetic, so all error comes from rounding. Real models differ in how many outlier channels they have and in how the output depends on them.")),o.setAttribute("aria-label",r.textContent)}M(),H(M)}var Wt={regimes:Q,outliers:Z},Rt={1:"Intuition",2:"Mechanism",3:"Research"},vt="frontier-level";function xt(e,t=!0){document.documentElement.dataset.level=e;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(e)));for(let o of document.querySelectorAll("details.deep"))o.open=e===3;if(t)try{localStorage.setItem(vt,String(e))}catch{}}function At(){let e=2;try{let t=+localStorage.getItem(vt);Rt[t]&&(e=t)}catch{}for(let t of document.querySelectorAll(".depth button"))t.addEventListener("click",()=>xt(+t.dataset.level));xt(e,!1)}function Ct(){for(let e of document.querySelectorAll(".figure[data-widget]")){let t=Wt[e.dataset.widget];if(!t)continue;let o=document.createElement("div");o.className="widget",e.prepend(o);try{t.mount(o,{variant:e.dataset.variant})}catch(r){o.textContent="This figure could not be drawn.",console.error(r)}}}function Ut(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let t=null,o=n=>{e.textContent=n.dataset.def,e.hidden=!1;let s=n.getBoundingClientRect(),c=Math.min(320,window.innerWidth-32);e.style.width=c+"px",e.style.left=Math.max(16,Math.min(s.left+window.scrollX,window.scrollX+window.innerWidth-c-16))+"px",e.style.top=s.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},r=n=>{t||(e.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>o(n)),n.addEventListener("mouseleave",()=>r(n)),n.addEventListener("focus",()=>o(n)),n.addEventListener("blur",()=>{t=null,r(n)}),n.addEventListener("click",s=>{s.stopPropagation(),t=t===n?null:n,t?o(n):r(n)});document.addEventListener("click",()=>{t=null,e.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(t=null,e.hidden=!0)})}At();Ut();Ct();})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3159,8 +3214,6 @@ output-length results.</li>
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
-<footer class="pubfoot">Version 0.10 · 2026-12-10 · 191 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations">Continuum foundations and dimensionless regimes</div><div data-g="Models by dimension">Zero-dimensional lumped modelsOne-dimensional arterial wave modelsIdealised and two-dimensional flow, walls and excitable sheets</div><div data-g="Three dimensions and coupling">Three-dimensional blood flow and fluid-structure interactionThree-dimensional tissue mechanics, electrophysiology and electromechanicsMultiscale coupling, the whole heart, growth and remodelling</div><div data-g="Methods and credibility">Numerical methods and softwareParameter estimation, uncertainty quantification and reduced-order modelsVerification, validation and the image-to-model workflow</div></div><div data-s="Background modules"><div data-g="Analysis and numerics">M1 Analysis for residual-based learningM2 Numerical analysis for learned solversM3 Signals, operators, geometry and imaging</div><div data-g="Probability and evaluation">M4 Probability, inference and uncertaintyM8 Evaluation, error budgets and clinical statistics</div><div data-g="Continuum physics of blood and tissue">M5 Flow and transport of bloodM6 Solid mechanics and constitutive modelsM7 Coagulation and platelet biophysics</div></div></nav><nav id="cmp-notation" hidden><div data-k="P_peak" data-m="peak compute throughput of one accelerator at a stated precision, FLOP/s (dense unless stated) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></div><div data-k="B_mem" data-m="peak memory bandwidth of the boundary named (HBM unless stated), bytes/s (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></div><div data-k="N_params" data-m="number of model parameters (dense); for a mixture-of-experts model N_act is the number active per token (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></div><div data-k="b_batch" data-m="batch size in sequences (micro-batch in training; concurrent sequences in decode) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="alpha_lat" data-m="alpha-beta model: fixed latency per message or step, seconds (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="G_acc" data-m="number of accelerators in a job (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="f_tok" data-m="model FLOPs per token: 6N in training, 2N for a forward pass (1.4, from 1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></div><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="f_tol" data-m="number of simultaneous failures a design tolerates; Oobleck keeps f + 1 pipeline replicas (5.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></div><div data-k="q_prompt" data-m="prompt (question) of an RL step; not 2.4&#x27;s q = b_glob/n_lane (6.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math></div><div data-k="b_crit" data-m="decode batch at which a step turns compute bound (7.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">b_{\mathrm{crit}}</annotation></semantics></math></div><div data-k="e_w" data-m="bytes per stored weight in a quantization regime, scales included (2 BF16, 1 FP8, 0.516 INT4 with groups of 128 and 16-bit scales, 0.5625 NVFP4) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>w</mi></msub><annotation encoding="application/x-tex">e_w</annotation></semantics></math></div><div data-k="P_f" data-m="peak tensor-core rate of the format f in which a regime multiplies (BF16 for weight-only regimes), FLOP/s (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>f</mi></msub><annotation encoding="application/x-tex">P_f</annotation></semantics></math></div><div data-k="Delta_q" data-m="quantization step (scale): Q(x) = Delta round(x / Delta) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></div><div data-k="n_bit" data-m="bits per quantized element; a symmetric integer quantizer has 2^(n_bit-1) - 1 positive levels (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{bit}}</annotation></semantics></math></div><div data-k="g_w" data-m="weight quantization group size (consecutive input channels sharing one scale; 128 in GPTQ, AWQ and MARLIN) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>w</mi></msub><annotation encoding="application/x-tex">g_w</annotation></semantics></math></div><div data-k="alpha_sq" data-m="migration strength of SmoothQuant and AWQ scale exponent in [0, 1] (the papers&#x27; alpha; 1.1 alpha is latency) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">q</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{\mathrm{sq}}</annotation></semantics></math></div><div data-k="m_i" data-m="expected score of question i over the model&#x27;s random answers; for 0/1 scores its probability of being answered correctly (Miller&#x27;s conditional mean x_i) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math></div><div data-k="P_aff" data-m="FlatQuant&#x27;s learned invertible per-layer transform, a Kronecker product of two small matrices (the paper&#x27;s P) (7.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold-italic">𝑷</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>=</mo><msub><mi mathvariant="bold-italic">𝑷</mi><mn>1</mn></msub><mo>⊗</mo><msub><mi mathvariant="bold-italic">𝑷</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf P_{\mathrm{aff}} = \mathbf P_1 \otimes \mathbf P_2</annotation></semantics></math></div><div data-k="m_qexp" data-m="expected score of question i over the model&#x27;s random answers; for 0/1 scores its probability of being answered correctly (Miller&#x27;s conditional mean x_i); same letter as 7.5&#x27;s activation maximum m_i, local to Part 8 (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math></div></nav>
 <script>/* Companion reader: read a second lecture (or another place in this one) beside or over this lecture.
    Opens from the "Read with…" menu, from the peek card of a lecture reference, or Shift+click on a reference.
    The companion is the other page itself in a frame (same origin, ?embed=1): its figures and widgets keep working and its
@@ -3168,9 +3221,25 @@ output-length results.</li>
    Keys: B (menu, then swap Beside/Over, then swap front), Esc (card, then companion). */
 (function () {
   var d = document.documentElement;
-  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html> */
-  function grow() { var g = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10 + "rem"; if (d.style.getPropertyValue("--grow") !== g) d.style.setProperty("--grow", g); }
-  grow(); new MutationObserver(grow).observe(d, { attributes: true, attributeFilter: ["style"] });
+  /* the reading column grows with the text size (css --col uses --grow), derived from the font size reader.js sets on <html>.
+     The growth stops where the column and its margin notes would no longer fit the window, and the contents rail sits in the
+     free strip to the right of them: in full when it fits, as a thin strip (opens on hover) when it hardly does, hidden otherwise. */
+  function fit() {
+    var want = Math.round(((parseFloat(d.style.fontSize) || 100) - 100) / 8 * 2.5 * 10) / 10, root = parseFloat(getComputedStyle(d).fontSize) || 16;
+    var c = document.querySelector(".content"), cur = parseFloat(d.style.getPropertyValue("--grow")) || 0, g = want, w = 0;
+    var mw = c ? parseFloat(getComputedStyle(c).maxWidth) : NaN;
+    if (mw) {
+      var w0 = mw - cur * root, room = d.clientWidth - 2 * Math.max(16, 1.2 * root);
+      g = Math.max(0, Math.min(want, Math.floor((room - w0) / root * 10) / 10)); w = w0 + g * root;
+    }
+    if (d.style.getPropertyValue("--grow") !== g + "rem") d.style.setProperty("--grow", g + "rem");
+    if (!w) return;
+    var gut = (d.clientWidth - w) / 2, mode = gut >= 10.2 * root ? "full" : gut >= 2 * root ? "thin" : "off";
+    d.classList.toggle("rail-thin", mode === "thin"); d.classList.toggle("rail-off", mode === "off");
+    var r = Math.max(8, Math.round((gut - (mode === "thin" ? 1.1 : 9) * root) / 2)) + "px";
+    if (d.style.getPropertyValue("--rail-r") !== r) d.style.setProperty("--rail-r", r);
+  }
+  fit(); new MutationObserver(fit).observe(d, { attributes: true, attributeFilter: ["style"] }); addEventListener("resize", fit); addEventListener("load", fit);
   if (/(^|[?&])embed=1/.test(location.search)) { d.classList.add("cmp-embed"); return; }
   if (innerWidth < 1100) return;
   var KEY = "folia-companion", lecs = document.getElementById("cmp-lectures");
@@ -3281,20 +3350,43 @@ output-length results.</li>
     var wrap = el("span", "cmp-wrap"); mbtn = el("button", "cmp-btn", "Read with… ▾"); mbtn.type = "button";
     mbtn.setAttribute("aria-expanded", "false"); menu = el("div", "cmp-menu"); menu.hidden = true;
     var h = '<input type="search" class="cmp-find" placeholder="Find a lecture\u2026" aria-label="Find a lecture"><button type="button" class="self" data-u="' + esc(location.pathname + location.search) + '">This lecture, at another place</button><label class="opt"><input type="checkbox" id="cmp-pref"' + (linksBeside ? " checked" : "") + '> Open links to other lectures beside this one</label><div class="cmp-list">';
-    var sers = [].slice.call(lecs.querySelectorAll("[data-s]")).sort(function (a, b) { return (b.hasAttribute("data-cur") ? 1 : 0) - (a.hasAttribute("data-cur") ? 1 : 0); });
-    sers.forEach(function (s) {
-      var n = s.querySelectorAll("a[href]").length; if (!n) return;   // a series with no published lecture is not listed
-      var cur = s.hasAttribute("data-cur");
-      h += '<section class="sr" data-open="' + (cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.dataset.s) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (cur ? "" : " hidden") + ">";
-      s.querySelectorAll("[data-g]").forEach(function (g) {
-        var as = g.querySelectorAll("a[href]"); if (!as.length) return;
-        if (g.dataset.g) h += '<div class="g">' + esc(g.dataset.g) + "</div>";
-        as.forEach(function (a) { h += '<button type="button" class="lc" data-u="' + esc(a.getAttribute("href")) + '">' + esc(a.textContent) + "</button>"; });
+    /* the lectures as data: first from the hidden list in this page (what was published with it), then, when the site offers
+       lectures.json at its root, from that (so lectures published later also show up in pages exported earlier) */
+    function fromPage() {
+      return [].slice.call(lecs.querySelectorAll("[data-s]")).map(function (s) {
+        return { t: s.dataset.s, cur: s.hasAttribute("data-cur"), g: [].slice.call(s.querySelectorAll("[data-g]")).map(function (g) {
+          return { t: g.dataset.g, l: [].slice.call(g.querySelectorAll("a[href]")).map(function (a) { return { t: a.textContent, u: a.getAttribute("href") }; }) }; }) };
       });
-      h += "</div></section>";
-    });
+    }
+    function sections(data) {
+      var out = "";
+      data.slice().sort(function (a, b) { return (b.cur ? 1 : 0) - (a.cur ? 1 : 0); }).forEach(function (s) {
+        var n = s.g.reduce(function (k, g) { return k + g.l.length; }, 0); if (!n) return;   // a series with no published lecture is not listed
+        out += '<section class="sr" data-open="' + (s.cur ? 1 : 0) + '"><button type="button" class="srh" aria-expanded="' + !!s.cur + '"><span class="car">\u25B8</span><span class="stt">' + esc(s.t) + '</span><span class="n">' + n + "</span></button><div class=\"srl\"" + (s.cur ? "" : " hidden") + ">";
+        s.g.forEach(function (g) {
+          if (!g.l.length) return;
+          if (g.t) out += '<div class="g">' + esc(g.t) + "</div>";
+          g.l.forEach(function (l) { out += '<button type="button" class="lc" data-u="' + esc(l.u) + '">' + esc(l.t) + "</button>"; });
+        });
+        out += "</div></section>";
+      });
+      return out;
+    }
+    h += sections(fromPage());
     h += "</div>";
     menu.innerHTML = h; wrap.append(mbtn, menu); tools.insertBefore(wrap, tools.firstChild);
+    if (/^https?:$/.test(location.protocol) && /\/posts\/[^/]+\/(index\.html)?$/.test(location.pathname) && window.fetch) {
+      var root = new URL("../../../", location.href), here = location.pathname.replace(/index\.html$/, ""), sm = document.querySelector('meta[name="cmp-series"]');
+      fetch(new URL("lectures.json", root).href).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.series) return;
+        var data = j.series.map(function (s) {
+          return { t: s.title, cur: !!sm && sm.content === s.title, g: s.groups.map(function (g) {
+            return { t: g.label, l: g.lectures.map(function (l) { return { t: l.label, u: new URL(l.href, root).href }; }).filter(function (l) { return new URL(l.u).pathname.replace(/index\.html$/, "") !== here; }) }; }) };
+        });
+        var list = menu.querySelector(".cmp-list"); if (!list || !data.length) return;
+        list.innerHTML = sections(data); filter();
+      }).catch(function () {});
+    }
     var find = menu.querySelector(".cmp-find");
     function filter() {
       var q = find.value.trim().toLowerCase();
@@ -3596,5 +3688,6 @@ output-length results.</li>
   addEventListener("load", resolve);
 })();
 </script>
+<footer class="pubfoot">Version 0.13 · 2026-12-14 · 191 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
