@@ -1,6 +1,6 @@
 # Clinical evidence, regulation, and outlook
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc10-evidence-outlook/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc10-evidence-outlook/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. This lecture builds on hc1 (the evidence ladder); cm10 (credibility of classical models) and t8 (credibility and change control) are useful but not required.*

@@ -553,7 +553,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Heart muscle, valves, and the pumping heart</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.5. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Related lectures.</strong>
 <a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>
 teaches the laws of the muscle, the Holzapfel–Ogden constants and the
@@ -756,12 +756,12 @@ with its matrix and fibre terms,</p>
 W = \frac{a}{2b}\Big(e^{\,b(I_1-3)}-1\Big) + \frac{a_f}{2b_f}\Big(e^{\,b_f(I_{4f}-1)^2}-1\Big) + \dots ,
 </annotation></semantics></math></p>
 <p>has a matrix term in the <span class="term"
-data-def="A scalar function of a tensor that does not change when the tensor is rotated. For the right Cauchy-Green tensor C = FᵀF the principal invariants are I1 = trace C, I2 = [(trace C)² − trace(C²)]/2 and I3 = det C = J², with J = det F. They are the coefficients of the characteristic polynomial det(μI − C) = μ³ − I1μ² + I2μ − I3, so they fix the eigenvalues of C, the squared principal stretches, and every isotropic function of C is a function of them. Rotating the material before loading, F → FQ₀ᵀ, turns C into Q₀CQ₀ᵀ and leaves the invariants unchanged, so a law written through them is isotropic; a rotation after the deformation, F → QF, leaves C itself unchanged. The isochoric invariants, I1bar = J^(−2/3) I1 and I2bar = J^(−4/3) I2, are the same quantities for the volume-preserving part of the deformation, J^(−1/3) F. Not every quantity called an invariant is of this kind: the fibre invariant I4 is unchanged by a rotation after the deformation but not by a rotation of the material."
+data-def="A scalar function of a tensor that does not change when the tensor is rotated. For the right Cauchy-Green tensor C = FᵀF, with F the deformation gradient, the principal invariants are I1 = trace C, I2 = [(trace C)² − trace(C²)]/2 and I3 = det C = J², with J = det F. They are the coefficients of the characteristic polynomial det(μI − C) = μ³ − I1μ² + I2μ − I3, so they fix the eigenvalues of C, the squared principal stretches, and every isotropic function of C is a function of them. Rotating the material before loading, F → FQ₀ᵀ, turns C into Q₀CQ₀ᵀ and leaves the invariants unchanged, so a law written through them is isotropic; a rotation after the deformation, F → QF, leaves C itself unchanged. The isochoric invariants, I1bar = J^(−2/3) I1 and I2bar = J^(−4/3) I2, are the same quantities for the volume-preserving part of the deformation, J^(−1/3) F. Not every quantity called an invariant is of this kind: the fibre invariant I4 is unchanged by a rotation after the deformation but not by a rotation of the material."
 tabindex="0">invariant</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mrow><mi mathvariant="normal">tr</mi><mo>&#8289;</mo></mrow><mi mathvariant="bold-italic">𝑪</mi></mrow><annotation encoding="application/x-tex">I_1 = \operatorname{tr}\mathbf C</annotation></semantics></math>,
 the sum of the squared principal stretches (3 at rest), of the <span
 class="term"
-data-def="C = FᵀF = U², the deformation measure from which the rotation of F has been removed. A rotation Q applied after the deformation (F → QF) leaves it unchanged, so a law written through C is objective. If the material is rotated before loading by Q₀ (F → FQ₀ᵀ), C becomes Q₀CQ₀ᵀ, which changes its entries but not its eigenvalues, the squared principal stretches. I3 = det C = J²."
+data-def="C = FᵀF = U², the deformation measure from which the rotation of F has been removed, where F is the deformation gradient (the matrix of derivatives of the current position with respect to the reference position) and U the symmetric stretch in F = RU. A rotation Q applied after the deformation (F → QF) leaves it unchanged, so a law written through C is objective. If the material is rotated before loading by Q₀ (F → FQ₀ᵀ), C becomes Q₀CQ₀ᵀ, which changes its entries but not its eigenvalues, the squared principal stretches. I3 = det C = J²."
 tabindex="0">right Cauchy–Green tensor</span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑪</mi><mo>=</mo><msup><mi mathvariant="bold-italic">𝑭</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi mathvariant="bold-italic">𝑭</mi></mrow><annotation encoding="application/x-tex">\mathbf C = \mathbf F^{\mathsf T}\mathbf F</annotation></semantics></math>,
 with
@@ -1039,7 +1039,7 @@ uses meets no model error in the test, the most favourable conditions,
 and stays on rung 1 even when the geometry comes from a patient; when
 the same model, with the same discretisation and solver, both makes the
 data and inverts them, the test is an <span class="term"
-data-def="Testing an inverse method on synthetic data generated by the same model it then inverts, with the same discretisation and solver (and often the noise law it assumes), so that the test leaves out the model error of real measurements and flatters the method. Data made with the same equations but another solver or discretisation is not called an inverse crime in this series; such a test is described in plain words (no model error in the test)."
+data-def="Testing an inverse method on synthetic data generated by the same model it then inverts, with the same discretisation and solver (and often the noise law it assumes), so that the test leaves out the model error of real measurements and flatters the method. Data made with the same equations but another solver or discretisation is not called an inverse crime here; such a test is described in plain words (no model error in the test)."
 tabindex="0">inverse crime</span>. Tests on human tissue removed from
 the body sit on rung 2. As in
 <a class="lec" href="../hc2-activation-arrhythmia/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 2">Lecture 2</a>
@@ -1385,7 +1385,7 @@ study). Two checks follow for any study: which pressure and which
 unloaded state were assumed, and whether the reported uncertainty
 includes them. The pressure that loads the wall is the <span
 class="term"
-data-def="The pressure inside a vessel minus the pressure outside it. The tube law relates the cross-sectional area to the transmural pressure, so a model of area needs an assumption about the outside pressure."
+data-def="The pressure inside a vessel or a heart chamber minus the pressure outside it; for a chamber, the cavity pressure minus the pressure around the heart. The tube law relates a vessel’s cross-sectional area to the transmural pressure, so a model of area needs an assumption about the outside pressure."
 tabindex="0">transmural pressure</span>, cavity minus outside, which the
 pericardium and the filling of the right ventricle modify (standard
 background); a model loaded by cavity pressure alone absorbs these
@@ -3930,6 +3930,6 @@ and neither figure is the speed-up of a single beat without that cost
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.5 · 2026-12-17 · 263 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.6 · 2026-12-17 · 263 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

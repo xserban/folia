@@ -1,6 +1,6 @@
 # Clinical questions and the roles of learned models
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc1-clinical-questions/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc1-clinical-questions/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 25 minutes at the default depth. This lecture has no prerequisites; cm1 (governing equations), pn1 (physics-informed neural networks) and pn2 (neural operators) are useful but not required.*

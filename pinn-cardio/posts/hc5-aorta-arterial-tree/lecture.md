@@ -1,6 +1,6 @@
 # The aorta and the arterial tree
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc5-aorta-arterial-tree/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc5-aorta-arterial-tree/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Mercuri (PhD thesis), Section 1.5 Assessment of aortic coarctationwithanumericalmodel], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 40 minutes at the default depth. This lecture builds on cm3 (one-dimensional pulse-wave models), pn1 (the physics-informed neural network), and hc1 §4 (the evidence ladder); cm2, cm5, pn2, pn3 and hc8 are useful but not required.*

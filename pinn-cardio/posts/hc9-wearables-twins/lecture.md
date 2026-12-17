@@ -1,6 +1,6 @@
 # Wearables, patient parameters, and digital twins
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc9-wearables-twins/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc9-wearables-twins/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Clinical Hypertension review 2026, The unmet need that drove a revolution], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 40 minutes at the default depth. This lecture builds on cm2 (Windkessel models), cm9 (estimation and identifiability), pn1 (the physics-informed neural network), pn5 (uncertainty and conformal prediction) and hc1 §4 (the evidence ladder); hc3 and cm10 are useful but not required.*

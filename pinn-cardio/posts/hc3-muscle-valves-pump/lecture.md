@@ -1,6 +1,6 @@
 # Heart muscle, valves, and the pumping heart
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.6 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lazarus et al. 2022, Discussion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 40 minutes at the default depth. This lecture builds on hc1 (the clinical questions), pn2 (neural operators) and pn4 (hard constraints), and on cm6 (laws of the muscle), cm5 (valves) and t4 (constitutive neural networks); pn3 and fm4 are useful but not required.*

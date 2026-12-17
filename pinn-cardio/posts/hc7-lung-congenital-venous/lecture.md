@@ -1,6 +1,6 @@
 # Lung, congenital, and venous circulations
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc7-lung-congenital-venous/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc7-lung-congenital-venous/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Colunga et al. 2023, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 30 minutes at the default depth. This lecture builds on cm3 (one-dimensional models and the tube law) and pn1 (the physics-informed neural network); cm2, cm9, pn2, hc1 and hc5 are useful but not required.*

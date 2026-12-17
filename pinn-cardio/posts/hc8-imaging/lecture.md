@@ -1,6 +1,6 @@
 # Cardiovascular imaging
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc8-imaging/ · Version 0.4 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc8-imaging/ · Version 0.5 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2024, Generation of Synthetic 4D Flow MRI Dataset], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. This lecture builds on fm2 (MRI reconstruction and data consistency), pn3 (spectral bias and sine-activated networks) and pn4 (exact incompressibility); cm5 and cm10 are useful but not required.*

@@ -1,6 +1,6 @@
 # Surrogates and neural operators for faster thrombosis simulation
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t2-surrogates-operators/ · Version 0.26 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t2-surrogates-operators/ · Version 0.27 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Laudato 2025 (capillary numbers), Section 2.2 Platelet membrane model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 60 minutes at the default depth. This lecture builds on lecture 1 (five layers and shear regimes) for the biology and the scales, and assumes deep learning but no fluid mechanics.*
