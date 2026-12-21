@@ -1,9 +1,9 @@
 # Metrics, topology losses, datasets, and simulators
 
-Source: https://xserban.github.io/folia/angio-recon/posts/ar7-benchmarks-evaluation/ · Version 0.7 (2026-12-21) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/angio-recon/posts/ar7-benchmarks-evaluation/ · Version 0.9 (2026-12-21) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shit et al. 2020, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 31 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1.*
+*Reading time about 32 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1.*
 
 ## Introduction
 
@@ -84,7 +84,9 @@ This is why the HD95 was designed to deal with spatial outliers [Reinke et al. 2
 
 ### Two conventions of HD95
 
-The percentile can be taken in two ways. One pools both lists and takes the 95th percentile of the pooled distances. The other takes the 95th percentile of each directed list and reports the larger. On the toy tree with a 2 mm blob, the blob is 5.2% of the predicted boundary points but only 2.7% of the pooled points. The pooled HD95 stays at 0.28 mm, the directed version jumps to 8.05 mm, and HD is 11.90 mm (ours). Both conventions are in use in software libraries (standard background, not read for this lecture), and the papers read for this lecture do not state which one they used. This difference of 7.77 mm between the two conventions is larger than the whole spread of lumen HD95 among the six best methods of ImageCAS-X, 2.97 to 9.70 mm (ours, from the table in §4), so the convention, the voxel spacing, and whether distances are computed on voxels or on meshes belong in every methods section.
+The percentile can be taken in two ways. One pools both lists and takes the 95th percentile of the pooled distances. The other takes the 95th percentile of each directed list and reports the larger. On the toy tree with a 2 mm blob, the blob is 5.2% of the predicted boundary points but only 2.7% of the pooled points. The pooled HD95 stays at 0.28 mm, the directed version jumps to 8.05 mm, and HD is 11.90 mm (ours). This difference of 7.77 mm between the two conventions is larger than the whole spread of lumen HD95 among the six best methods of ImageCAS-X, 2.97 to 9.70 mm (ours, from the table in §4).
+
+Three widely used open-source libraries do not agree on the convention. MedPy, at release 0.5.2, pools the distances of both directions and takes one percentile [MedPy 0.5.2, metric/binary.py, function hd95]. MONAI, at release 1.6.2, computes one percentile for each directed list [MONAI 1.6.2, hausdorff_distance.py, function compute_hausdorff_distance] and returns the larger [MONAI 1.6.2, hausdorff_distance.py, function compute_hausdorff_distance]. If its `directed` option [MONAI 1.6.2, hausdorff_distance.py, class HausdorffDistanceMetric] is set, only the distances from the prediction to the label [MONAI 1.6.2, metrics/utils.py, function get_edge_surface_distance] are used, and the result is no longer symmetric. DeepMind’s surface-distance package, at commit ab4f900, also returns the larger of the two directed percentiles [DeepMind surface-distance, metrics.py (commit ab4f900), function compute_robust_hausdorff], and it weights each boundary point by the area of its surface element [DeepMind surface-distance, metrics.py (commit ab4f900), function compute_robust_hausdorff]. On the toy tree with the 2 mm blob, the MedPy convention gives 0.28 mm and the MONAI convention 8.05 mm (ours). The rank rules differ too. The toy computation here takes the nearest rank, the distance at position ⌈0.95 n⌉ of the n sorted distances. MONAI’s percentile interpolates linearly [MONAI 1.6.2, hausdorff_distance.py, function \_compute_percentile_hausdorff_distance] between neighbouring ranks, as does the default of the NumPy percentile that MedPy calls (standard background, not read for this lecture). On the toy tree both rank rules give the same values to 0.01 mm (ours). The area weighting of surface-distance is not computed here. The papers read for this lecture do not state which library or convention they used, so the convention, the library and its version, the voxel spacing, and whether distances are computed on voxels or on meshes belong in every methods section.
 
 #### Limits of HD95 (research level)
 
@@ -270,7 +272,7 @@ Consider a paper that reports Dice 0.94 for two-view coronary reconstruction on 
 - **A paired benchmark.** None of the dataset descriptions read here pairs real coronary or cerebral X-ray angiograms with a 3D reference of the same patient. How large the gap between simulated and real test images is for 2D-to-3D methods is not measured in the papers read here.
 - **Topology losses on reconstruction.** The four losses were developed for segmentation of a volume that is seen. Whether they help when the volume is inferred from two projections, with false positives caused by the geometry, has not been tested in the papers read here.
 - **Independent replication.** The only independent comparison read here concerns one loss on one coronary dataset. The relative merits of cbDice, Skeleton Recall, and Betti matching on coronary or cerebral trees have not been compared by others.
-- **Metric conventions.** The HD95 convention and whether distances are computed on voxels or meshes are not stated in the papers read here. A common, published implementation would make numbers across papers comparable.
+- **Metric conventions.** The HD95 convention, the library, and whether distances are computed on voxels or meshes are not stated in the papers read here, and three common libraries split between the two conventions (§2). A common, published implementation would make numbers across papers comparable.
 - **Betti matching in 3D.** The implementation read here is only available in 2D [Stucki et al. 2022, Section 5 Discussion, ‘Limitations’], with patches of 48 × 48 pixels. Its cost on a full coronary volume is not reported in the papers read here.
 - **Calibration for vessels.** Which unit (voxel, segment, or tree) a calibration measure should use for a vessel reconstruction has not been studied in the papers read here.
 
@@ -297,6 +299,7 @@ Answers
 - Biguri et al. 2016. TIGRE: a MATLAB-GPU toolbox for CBCT image reconstruction. https://doi.org/10.1088/2057-1976/2/5/055010
 - Bransby et al. 2026. ImageCAS-X: a dataset and benchmark for coronary artery segmentation and centerline extraction in coronary CT angiography. https://arxiv.org/abs/2608.30404
 - Bransby et al. 2026 (benchmark page). ImageCAS-X: A dataset and benchmark for validating coronary vessel segmentation and centerline extraction in computed tomography angiography. https://kitbransby.github.io/ImageCAS-X/
+- DeepMind surface-distance, metrics.py (commit ab4f900). surface-distance/surface_distance/metrics.py at ab4f900a207aece549bc9befb19d8904f302a99f · google-deepmind/surface-distance. https://github.com/google-deepmind/surface-distance/blob/ab4f900a207aece549bc9befb19d8904f302a99f/surface_distance/metrics.py
 - Fan et al. 2016. A Point Set Generation Network for 3D Object Reconstruction from a Single Image. https://arxiv.org/abs/1612.00603
 - Fu et al. 2024. 3DGR-CAR: Coronary artery reconstruction from ultra-sparse 2D X-ray views with a 3D Gaussians representation. https://arxiv.org/abs/2410.00404
 - Gharleghi et al. 2022. Computed tomography coronary angiogram images, annotations and associated data of normal and diseased arteries. https://arxiv.org/abs/2211.01859
@@ -306,8 +309,11 @@ Answers
 - Jiang et al. 2025. CTorch: PyTorch-Compatible GPU-Accelerated Auto-Differentiable Projector Toolbox for Computed Tomography. https://arxiv.org/abs/2503.16741
 - Jiménez-Partinen et al. 2024. CADICA: a new dataset for coronary artery disease detection by using invasive coronary angiography. https://arxiv.org/abs/2402.00570
 - Kirchhoff et al. 2024. Skeleton Recall Loss for Connectivity Conserving and Resource Efficient Segmentation of Thin Tubular Structures. https://arxiv.org/abs/2404.03010
+- MedPy 0.5.2, metric/binary.py. medpy/medpy/metric/binary.py at 0.5.2 · loli/medpy. https://github.com/loli/medpy/blob/0.5.2/medpy/metric/binary.py
 - Meng et al. 2026. Multi-Stage NeRF for Efficient 3D Coronary Artery Reconstruction from Two Narrow-Angle Angiographic Projections. https://arxiv.org/abs/2609.15550
 - Metrics Reloaded (consortium recommendations). Metrics Reloaded: Recommendations for image analysis validation. https://pmc.ncbi.nlm.nih.gov/articles/PMC11182665/
+- MONAI 1.6.2, hausdorff_distance.py. MONAI/monai/metrics/hausdorff_distance.py at 1.6.2 · Project-MONAI/MONAI. https://github.com/Project-MONAI/MONAI/blob/1.6.2/monai/metrics/hausdorff_distance.py
+- MONAI 1.6.2, metrics/utils.py. MONAI/monai/metrics/utils.py at 1.6.2 · Project-MONAI/MONAI. https://github.com/Project-MONAI/MONAI/blob/1.6.2/monai/metrics/utils.py
 - Popov et al. 2024 (ARCADE). Dataset for Automatic Region-based Coronary Artery Disease Diagnostics Using X-Ray Angiography Images. https://doi.org/10.1038/s41597-023-02871-z
 - Reinke et al. 2023. Understanding metric-related pitfalls in image analysis validation. https://arxiv.org/abs/2302.01790
 - Ren et al. 2026. PPCAR-Net: Projection-Refined Parametric 3D Coronary Artery Reconstruction from Sparse X-ray Angiographic Views. https://arxiv.org/abs/2610.09383

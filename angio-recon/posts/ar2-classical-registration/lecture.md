@@ -1,6 +1,6 @@
 # Classical reconstruction and differentiable 2D/3D registration
 
-Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.8 (2026-12-20) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.10 (2026-12-21) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 35 minutes at the default depth. This lecture builds on ar1.*
@@ -134,7 +134,7 @@ $$ The data condition is an inequality because there will be inconsistencies, in
 
 ### Prior image constrained compressed sensing
 
-In a gated cardiac acquisition, every heartbeat contributes a few views, but together all heartbeats sample the full set of angles [Chen et al. 2008, Abstract]. PICCS uses this. A prior image is reconstructed by FBP from the union of the interleaved data sets [Chen et al. 2008, Abstract], and each time frame is then reconstructed as $$
+In an ECG-gated cardiac acquisition, every heartbeat contributes a few views, but together all heartbeats sample the full set of angles [Chen et al. 2008, Abstract]. PICCS uses this. A prior image is reconstructed by FBP from the union of the interleaved data sets [Chen et al. 2008, Abstract], and each time frame is then reconstructed as $$
 \min_{\mathbf x}\ \kappa\,\|\Psi_1(\mathbf x - \mathbf x_P)\|_1 + (1-\kappa)\,\|\Psi_2\mathbf x\|_1 \quad\text{subject to}\quad A\mathbf x = \mathbf y ,
 $$ where $\mathbf x_P$ is the prior image and $\Psi_1, \Psi_2$ are sparsifying transforms, both the discrete gradient in the paper, so that both terms are total variations. The weight, called α in the paper and κ here to keep α for the C-arm angle, was 0.91 [Chen et al. 2008, Abstract]. The frame only has to differ from the prior by a sparse change. The validation used one anaesthetised 47 kg swine [Chen et al. 2008, Abstract].
 
@@ -155,7 +155,7 @@ $$
 
 ### A numerical experiment with six discs
 
-Figure 3 runs three of the methods on a 40 × 40 image with six discs, like vessel cross-sections, value 1 on a background of 0 (ours). The projections are parallel beams over 180 degrees, without noise, so the only difficulty is the number of views. Six views give 354 ray values for 1,600 unknowns. TV here is a simplified ASD-POCS: each SART sweep is followed by ten normalised TV descent steps whose size is scaled by the size of the SART step. It has no adaptive step reduction and no stopping test on $\varepsilon$. Table 4 gives the root-mean-square error (RMSE) against the true image and the Dice overlap.
+Figure 3 runs three of the methods on a 40 × 40 image with six discs, like vessel cross-sections, value 1 on a background of 0 (ours). The projections are parallel beams over 180 degrees. Table 4 uses data without noise, so there the only difficulty is the number of views. A slider in the figure adds Gaussian noise whose standard deviation is a set percentage of the largest noise-free ray value, with one fixed random draw. Six views give 354 ray values for 1,600 unknowns. TV here is a simplified ASD-POCS: each SART sweep is followed by ten normalised TV descent steps whose size is scaled by the size of the SART step. It has no adaptive step reduction and no stopping test on $\varepsilon$. Table 4 gives the root-mean-square error (RMSE) against the true image and the Dice overlap.
 
 | Views | FBP RMSE / Dice | SART RMSE / Dice | TV RMSE / Dice |
 |-------|-----------------|------------------|----------------|
@@ -168,9 +168,9 @@ Figure 3 runs three of the methods on a 40 × 40 image with six discs, like vess
 
 *Table 4. Root-mean-square error and Dice score (threshold 0.5) of the toy reconstructions, 50 iterations for SART and TV (ours).*
 
-FBP needs about 20 views for a Dice score above 0.99, and at 8 views its RMSE is 4.3 times that of SART. SART reaches a Dice score of 0.989 with 8 views and 1.000 with 12. TV lowers the RMSE of SART at every number of views, by 8% at 4 views and by up to 35% at 20 (ours, from the unrounded values of Table 4). The gain is modest in this toy, which has no noise, probably because positivity alone already excludes many of the images that fit the data. FBP does not catch up with the iterative methods even at 40 views, where its RMSE is still ten times that of SART (ours). It has no positivity, and a discrete ramp filter on this coarse grid is only an approximation of the exact inverse.
+FBP needs about 20 views for a Dice score above 0.99, and at 8 views its RMSE is 4.3 times that of SART. SART reaches a Dice score of 0.989 with 8 views and 1.000 with 12. TV lowers the RMSE of SART at every number of views, by 8% at 4 views and by up to 35% at 20 (ours, from the unrounded values of Table 4). Without noise the gain is modest, probably because positivity alone already excludes many of the images that fit the data. With noise, SART fits the noise as well, and the advantage of TV grows at every number of views (ours): at 8 views the RMSE of SART exceeds that of TV by 0.010 without noise and by 0.080 with noise of 10% (0.239 against 0.159, Dice 0.69 against 0.84), and the relative gain rises from 26% to 33%. The relative gain does not rise at every step in noise, but it is larger at 10% than without noise at every number of views. FBP does not catch up with the iterative methods even at 40 views, where its RMSE is still ten times that of SART (ours). It has no positivity, and a discrete ramp filter on this coarse grid is only an approximation of the exact inverse.
 
-**Figure 3.** Reconstruction of six discs from few parallel-beam views. From left: the true image, filtered back projection, SART with positivity, and SART alternated with total-variation descent (a simplified ASD-POCS). The readout gives RMSE and Dice score at threshold 0.5. *Try:* go from 40 views down to 4 and watch the streaks of FBP appear first, while the iterative results recover every disc down to 8 views and lose the smallest disc, wholly or in part, at 4 to 6 views. 50 iterations, no noise, 40 × 40 pixels (ours).
+**Figure 3.** Reconstruction of six discs from few parallel-beam views. From left: the true image, filtered back projection, SART with positivity, and SART alternated with total-variation descent (a simplified ASD-POCS). The readout gives RMSE and Dice score at threshold 0.5. *Try:* with the noise at 0, go from 40 views down to 4 and watch the streaks of FBP appear first, while the iterative results recover every disc down to 8 views and lose the smallest disc, wholly or in part, at 4 to 6 views. Then raise the noise to 10% at 8 views: SART breaks up into scattered specks while the TV result keeps the discs more nearly whole, and the RMSE difference in the readout grows from 0.010 to 0.080. 50 iterations, 40 × 40 pixels, noise in % of the largest noise-free ray value (ours).
 
 #### Convergence, back projectors, and data sufficiency (research level)
 
@@ -300,7 +300,7 @@ These SMSR values are lower than DiffPose’s 87% on the same cadavers, but they
 
 ### PolyPose: deformable registration from rigid parts
 
-Between the CT and the procedure, a patient moves non-rigidly: a leg turns at the hip, or the head turns on the neck. Dense deformable registration has a parameter per voxel and is badly constrained by two radiographs. PolyPose starts from the observation that bones are rigid bodies [Gopalakrishnan et al. 2025a, Section 1 Introduction]. Each bone $k$ gets its own pose $T_k$, and at a point $\mathbf X$ the deformation is a weighted average of the bone poses in the tangent space: $$
+Between the CT and the procedure, a patient moves non-rigidly: a leg turns at the hip, or the head turns on the neck. Dense deformable registration has a parameter per voxel and is badly constrained by two radiographs. PolyPose is an orthopaedic method, built on the bones, and it serves as this lecture’s deformable example because no result of deformable 2D/3D registration on vessels was found for this lecture. It starts from the observation that bones are rigid bodies [Gopalakrishnan et al. 2025a, Section 1 Introduction]. Each bone $k$ gets its own pose $T_k$, and at a point $\mathbf X$ the deformation is a weighted average of the bone poses in the tangent space: $$
 \overline T(\mathbf X) = \exp\!\Big(\frac{\sum_k w_k(\mathbf X)\,\log T_k}{\sum_k w_k(\mathbf X)}\Big).
 $$ This reduces the number of optimisable parameters from the order of voxels in the CT volume to the order of the number of rigid components [Gopalakrishnan et al. 2025a, Section 1 Introduction]. Because the poses are averaged as se(3) vectors and not as matrices, every local transform is a rigid motion (§5), and the resulting polyrigid warp is diffeomorphic [Gopalakrishnan et al. 2025a, Section 3.1 Preliminaries], a smooth, invertible map without folds. The camera poses are first fixed with xvr, anchored on a structure visible in all views [Gopalakrishnan et al. 2025a, Section 3.2 Estimating the Camera Matrices].
 
@@ -335,7 +335,7 @@ In a clinical series, xvr used no fine-tuning at all. A patient-agnostic pose ne
 | Constrained two-view reconstruction | one synthetic cerebral circulation (MRA models of healthy adults) | 2 | clDice | 0.488, against 0.383 with 16 unconstrained views | paper’s own, §2 |
 | Motion compensation of gated C-arm CT | 6 clinical cardiac datasets | rotational run | artefact reduction / sharpness | 13 ± 6% / 25 ± 12% | paper’s own abstract, §2 |
 | PICCS | one swine, gated cardiac CT | 20 per heartbeat | agreement of contrast curves | qualitative, excellent agreement with fully sampled FBP [Chen et al. 2008, Abstract] | paper’s own, §3 |
-| FBP, SART, and TV on six discs | 40 × 40 toy, no noise | 4 to 40 | RMSE / Dice | e.g. 6 views: 0.237, 0.077, 0.068 RMSE | ours, §3 |
+| FBP, SART, and TV on six discs | 40 × 40 toy, without and with noise | 4 to 40 | RMSE / Dice | e.g. 6 views, no noise: 0.237, 0.077, 0.068 RMSE | ours, §3 |
 | DiffDRR gradient descent | synthetic DRR targets | 1 | converged starts | 745 of 1,000 | paper’s own, §6 |
 | DiffPose | DeepFluoro, 6 cadavers, 366 X-rays | 1 | SMSR, mTRE on the detector | 87% | paper’s own, §6 |
 | DiffPose | Ljubljana, 10 patients, 20 X-rays [Gopalakrishnan et al. 2023, Section 5.3 Results] | 1 | SMSR, mTRE on the detector | 85% | paper’s own, §6 |
