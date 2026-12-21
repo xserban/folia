@@ -558,7 +558,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Metrics, topology losses, datasets, and simulators</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Projection physics and the
 ill-posedness of reconstruction from few views are in
 <a class="lec" href="../ar1-acquisition-physics/index.html" title="2D-to-3D angiographic reconstruction, Lecture 1">Lecture 1</a>,
@@ -1104,8 +1104,9 @@ penalises components and loops that have no counterpart at the same
 place in the label. The extra training time they add differs by a factor
 of about ten between clDice and Skeleton Recall. Each paper reports
 gains on its own experiments. The one independent benchmark read here
-found that adding clDice to a strong coronary baseline made the topology
-worse.</p>
+found no topology gain from adding clDice to a strong coronary baseline:
+its Betti error was higher (8.0 against 5.6), by less than one standard
+deviation across the test scans.</p>
 </div>
 <h3 id="overlap-loss-plus-a-topology-term">Overlap loss plus a topology
 term</h3>
@@ -2649,6 +2650,6 @@ no test reported for this pair
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.6 · 2026-12-20 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.7 · 2026-12-21 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

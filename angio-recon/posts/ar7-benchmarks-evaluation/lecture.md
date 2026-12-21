@@ -1,6 +1,6 @@
 # Metrics, topology losses, datasets, and simulators
 
-Source: https://xserban.github.io/folia/angio-recon/posts/ar7-benchmarks-evaluation/ · Version 0.6 (2026-12-20) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/angio-recon/posts/ar7-benchmarks-evaluation/ · Version 0.7 (2026-12-21) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shit et al. 2020, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 31 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1.*
@@ -132,7 +132,7 @@ Two predictions can have the right number of components and loops in the wrong p
 
 ## 4. Topology-aware losses
 
-**In short.** A network trained only with Dice learns what Dice rewards, which is bulk overlap. Four losses add a term that rewards a correct tree. soft-clDice rewards overlapping centrelines, cbDice also weighs them by vessel radius, Skeleton Recall rewards covering the label’s centreline and nothing else, and Betti matching penalises components and loops that have no counterpart at the same place in the label. The extra training time they add differs by a factor of about ten between clDice and Skeleton Recall. Each paper reports gains on its own experiments. The one independent benchmark read here found that adding clDice to a strong coronary baseline made the topology worse.
+**In short.** A network trained only with Dice learns what Dice rewards, which is bulk overlap. Four losses add a term that rewards a correct tree. soft-clDice rewards overlapping centrelines, cbDice also weighs them by vessel radius, Skeleton Recall rewards covering the label’s centreline and nothing else, and Betti matching penalises components and loops that have no counterpart at the same place in the label. The extra training time they add differs by a factor of about ten between clDice and Skeleton Recall. Each paper reports gains on its own experiments. The one independent benchmark read here found no topology gain from adding clDice to a strong coronary baseline: its Betti error was higher (8.0 against 5.6), by less than one standard deviation across the test scans.
 
 ### Overlap loss plus a topology term
 
