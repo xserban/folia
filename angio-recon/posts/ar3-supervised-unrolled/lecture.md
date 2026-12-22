@@ -1,6 +1,6 @@
 # Supervised, unrolled, and parametric networks
 
-Source: https://xserban.github.io/folia/angio-recon/posts/ar3-supervised-unrolled/ · Version 0.9 (2026-12-21) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/angio-recon/posts/ar3-supervised-unrolled/ · Version 0.10 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wang et al. 2024 (DeepCA), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 34 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1 and ar2.*
