@@ -523,6 +523,11 @@ canvas.hist { width: 100%; display: block; cursor: crosshair; }
 .content table { width: 100%; max-width: calc(var(--col) + var(--margin) + var(--gap)); }
 </style>
 <style>body{margin:0}</style>
+<style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
+.sidenote-number[data-n]::after { content: attr(data-n); }
+.sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
+.sidenote[data-n]::before { content: attr(data-n) " "; }
+</style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
 <style>
 a.cite{position:relative}
@@ -4226,6 +4231,38 @@ calculation.</li>
   });
   window.addEventListener("hashchange", function () { go(location.hash); });
   go(location.hash);
+})();
+</script>
+<script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
+   block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
+   hidden research block the two disagreed, so a marker named a note the reader could not find. This numbers the notes
+   shown now, writes the same number on the repeat markers, and redoes it when the depth or an open block changes.
+   Without script the CSS counter stays as the fallback. */
+(function () {
+  var root = document.documentElement, busy = false;
+  function shown(el) { return el.getClientRects().length > 0; }
+  function renumber() {
+    busy = true;
+    var n = 0, num = {};
+    document.querySelectorAll("label.sidenote-number").forEach(function (lab) {
+      var note = lab.nextElementSibling && lab.nextElementSibling.nextElementSibling;
+      if (shown(lab)) { n += 1; num[lab.id] = n; lab.setAttribute("data-n", n); if (note && note.classList.contains("sidenote")) note.setAttribute("data-n", n); }
+      else { lab.removeAttribute("data-n"); if (note) note.removeAttribute("data-n"); }
+    });
+    document.querySelectorAll("sup.sn-ref a").forEach(function (a) {
+      if (!a.hasAttribute("data-k")) a.setAttribute("data-k", a.textContent);
+      var m = /^(\d+)([a-z]?)$/.exec(a.getAttribute("data-k")), id = (a.getAttribute("href") || "").slice(1);
+      if (!m) return;
+      a.textContent = num[id] ? num[id] + m[2] : "\u2191" + m[2];  // the note is hidden at this depth: an arrow, and the link reveals it
+    });
+    busy = false;
+  }
+  var t = null;
+  function soon() { if (!busy) { clearTimeout(t); t = setTimeout(renumber, 30); } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renumber); else renumber();
+  window.addEventListener("load", soon);
+  document.addEventListener("toggle", soon, true);
+  new MutationObserver(soon).observe(root, { attributes: true, subtree: true, attributeFilter: ["data-level", "data-open", "open", "hidden", "class"] });
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
