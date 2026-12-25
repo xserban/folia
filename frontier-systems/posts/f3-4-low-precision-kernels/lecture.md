@@ -1,6 +1,6 @@
 # Low-precision training
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.24 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.25 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [NVIDIA et al. 2025b, Section 2 NVFP4 Format], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture asks how a language model is trained with its matrix products in 8 or 4 bits and how close it comes to the quality of a run in 16 bits. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the contested choices of the 4-bit recipes and an attention kernel without corrections). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 (operations and the 32-bit copy of the weights), 1.2 §2 (number formats), 1.3 §3 and §4 (fused kernels and how they are written), and 1.5 §3 (tests with a tolerance).*
@@ -163,7 +163,7 @@ The accumulators of five generations of chips
 | TPU v7              | FP8          | 9 significant bits, up to eight products at once                                                                                          | Wang et al. |
 | Trainium3           | FP8          | 24 significant bits, two products at once                                                                                                 | Wang et al. |
 
-According to a measurement of the matrix units of Google and AWS, a processing element of the TPU v7 adds up to eight FP8 “products to a running sum of only nine significant bits”, and one of Trainium3 adds two products to a sum of 24 bits [Wang et al. 2026q, abstract].
+According to a measurement of the matrix units of Google and AWS, a processing element of the TPU v7 adds up to eight FP8 “products to a running sum of only nine significant bits”, and one of Trainium3 adds two products to a sum of 24 bits [Wang et al. 2026q, Abstract].
 
 The numbers were measured from outside, with inputs chosen to reveal each rounding, and they hold for the chips and modes that the studies tested. A count after the binary point and a count of significant bits differ by about one.
 
@@ -586,6 +586,7 @@ Table of evidence
 - Shah et al. 2024. FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision. https://arxiv.org/abs/2407.08608
 - Stashuk et al. 2026. Efficient FlashAttention on Blackwell via Fixed-Shift Softmax and Persistent Scheduling. https://arxiv.org/abs/2610.02229
 - Taghian et al. 2026. HiFloat4 Format for Language Model Pre-training on Ascend NPUs. https://arxiv.org/abs/2604.08826
+- Wang et al. 2026q. Bit-Level Characterization of Matrix Arithmetic in Google TPUs and AWS Trainium3. https://arxiv.org/abs/2612.33741
 - Wu et al. 2024a. Mirage: A Multi-Level Superoptimizer for Tensor Programs. https://arxiv.org/abs/2405.05751
 - Xi et al. 2024. COAT: Compressing Optimizer states and Activation for Memory-Efficient FP8 Training. https://arxiv.org/abs/2410.19313
 - Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash). MiMo-V2-Flash Technical Report. https://arxiv.org/abs/2601.02780
