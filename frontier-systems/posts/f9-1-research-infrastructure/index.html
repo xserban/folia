@@ -625,7 +625,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Research infrastructure</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · Lecture 9.7: Data governance · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains why a result that cannot be traced to its
 code, data, and configuration is worth little, and what the least record
@@ -980,23 +980,23 @@ and no file shows a difference. The record therefore has to hold the
 <em>resolved</em> configuration, in which every default has been filled
 in, and it has to be written by the program and not copied by hand.
 OLMo-core, the training library of the Allen Institute for AI (Ai2),
-writes the configuration <span class="claim"
-src="url_github-com-allenai-olmo--olmo-core-train-callbacks-config-saver-py-b7a798d2#p6">“to
-every checkpoint directory written during
-training”</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/train/callbacks/config_saver.py" target="_blank" rel="noopener" title="paragraph p6">OLMo-core, configuration saver, ¶6</a></span></span>.
+<span class="claim"
+src="url_github-com-allenai-olmo--olmo-core-train-callbacks-config-saver-py-b7a798d2#p6">saves
+a copy of the configuration with each checkpoint of a
+run</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/train/callbacks/config_saver.py" target="_blank" rel="noopener" title="paragraph p6">OLMo-core, configuration saver, ¶6</a></span></span>.
 Marin, an open project for training language models, avoids defaults for
-the decisions that matter: its training function <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-tutorials-train-an-lm-md-fb5229c2#p19">“takes
-every identity-bearing decision as a required argument and defaults none
-of
-them”</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p19">Marin tutorial, training a model, Calling trainlm</a></span></span>.</p>
+the decisions that matter: <span class="claim"
+src="url_github-com-marin-community-marin-blob-main-docs-tutorials-train-an-lm-md-fb5229c2#p19">the
+caller of its training function has to state everything that determines
+the identity of the
+model</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p19">Marin tutorial, training a model, Calling trainlm</a></span></span>.</p>
 <p>The configuration must also come from code under version control. An
 edited copy of a script exists only until the next edit. Marin’s record
 of a launch stores the commit on which the code was based and <span
 class="claim"
-src="url_github-com-marin-community--main-lib-rigging-src-rigging-provenance-py-c4232ff1#p11">“whether
-the working tree had uncommitted or untracked
-changes”</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/lib/rigging/src/rigging/provenance.py" target="_blank" rel="noopener" title="paragraph p11">Marin, provenance code, The JSON type each field may hold in Provenance.tojson output</a></span></span>.</p>
+src="url_github-com-marin-community--main-lib-rigging-src-rigging-provenance-py-c4232ff1#p11">a
+flag for changes or new files outside that
+commit</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/lib/rigging/src/rigging/provenance.py" target="_blank" rel="noopener" title="paragraph p11">Marin, provenance code, The JSON type each field may hold in Provenance.tojson output</a></span></span>.</p>
 <div class="runex">
 <p>With such a record, the configurations of B and M are two files in
 the same commit. A comparison of the two shows one difference, the
@@ -1014,25 +1014,25 @@ What defines an experiment, and what only says where it ran
 <p>A record has to separate two kinds of values. Some define the
 experiment: the model, the data, and the settings of training. Others
 only say where and how it ran: paths, machines, and the size of the job.
-Marin draws this line in its code: values written as literals in the
-code, among them the <span class="claim"
-src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p15">model
-architecture, hyperparameters, dep versions, define the artifact and
-enter its
+Marin draws this line in its code. Values written as literals in the
+code, among them <span class="claim"
+src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p15">the
+architecture, the hyperparameters, and the versions of the inputs,
+determine what the result is and are part of its
 fingerprint</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/lazy-artifacts.md" target="_blank" rel="noopener" title="paragraph p15">Marin, lazy artifacts, Steps and StepContext</a></span></span>,
 whereas output paths, region, and compute resources <span class="claim"
-src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p15">“are
-execution choices and are excluded from the
-fingerprint”</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.
+src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p15">concern
+only the execution and leave the fingerprint
+unchanged</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.
 A result can then be reused on other hardware.</p>
 <p>The line is not sharp. Another number of ranks adds numbers in
 another order and changes the last bits of the weights (see
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#correct-and-reproducible-results" title="Delivered performance, section 6">§6</a>),
 and in Marin’s own 32B run <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p19">“the
-change in global batch size was driven by changing
-hardware”</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="paragraph p19">Marin 32B retrospective, Data Mix &amp; Batch Schedule, ‘Batch schedule’</a></span></span>.
+src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p19">a
+change of hardware was the reason for changing the global batch
+size</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="paragraph p19">Marin 32B retrospective, Data Mix &amp; Batch Schedule, ‘Batch schedule’</a></span></span>.
 In our view, execution choices may be left out of the <em>identity</em>
 of an experiment, but not out of its <em>record</em>.</p>
 <div class="take">
@@ -1046,9 +1046,9 @@ record that is written once at the start describes the first launch
 only. Every restart needs its own record, and restarts are often
 automatic. Hugging Face advises teams to let the scheduler requeue a
 failed job, <span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1101">“so
-the job restarts automatically from the latest
-checkpoint”</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p1101">Hugging Face, Smol Training Playbook, [Building Resilient Training Systems](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span>.
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1101">which
+then continues from its newest checkpoint without human
+action</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p1101">Hugging Face, Smol Training Playbook, [Building Resilient Training Systems](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span>.
 Nobody is present to write anything down, so the program itself has to
 open the record at each start: the commit, any uncommitted changes, the
 machines, and the checkpoint and step it loaded. Each checkpoint written
@@ -1058,10 +1058,9 @@ failed, preempted, or stopped by a person. This division is our
 proposal.</p>
 <p>Many observations about a failure still come from people. For the run
 of its model Beam, Reflection reports that <span class="claim"
-src="2611.26358v1#S6.SS8.SSS3.Px2.p1">“the on-call person recorded each
-failure and restart in a shared logbook, including timestamps and the
-mitigation
-applied”</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS8.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS8.SSS3.Px2.p1">Team et al. 2026c, Section 6.8 Operations, ‘Logbook’</a></span></span>.
+src="2611.26358v1#S6.SS8.SSS3.Px2.p1">the person on call entered all
+failures and restarts in a common logbook, with the time and the remedy
+used</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS8.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS8.SSS3.Px2.p1">Team et al. 2026c, Section 6.8 Operations, ‘Logbook’</a></span></span>.
 Later shifts could search it for earlier failures and their remedies.
 Such a logbook complements the automatic record, but in our view it
 cannot replace it, because it misses what nobody noticed.</p>
@@ -1094,9 +1093,9 @@ On a restart the loader compares the fingerprints and stops if they
 differ, unless an option is set. If a newer library computes the
 fingerprint by another method, it only gives a warning. It adds that an
 ignored difference <span class="claim"
-src="url_github-com-allenai-olmo-core-blob-main-src-olmo-core-data-data-loader-py-d516737a#p55">“will
-probably result in a different data
-order”</span><sup class="sn-ref"><a href="#note-10" title="OLMo-core, data loader code, ¶55">10b</a></sup>.</p>
+src="url_github-com-allenai-olmo-core-blob-main-src-olmo-core-data-data-loader-py-d516737a#p55">is
+likely to change the order of the
+data</span><sup class="sn-ref"><a href="#note-10" title="OLMo-core, data loader code, ¶55">10b</a></sup>.</p>
 <p>Seed and position say <em>which</em> files were read, but not
 <em>what</em> was in them. For that, each file needs a content hash,
 computed when the data are written and compared when they are read. The
@@ -1135,9 +1134,9 @@ repaired without changing its number of tokens keeps its size and its
 fingerprint. The project’s release notes of October 2026 add content
 hashes of metadata files to the fingerprints of one kind of dataset,
 <span class="claim"
-src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p4">“invalidating
-stale boundaries even after same-size
-corrections”</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="paragraph p4">OLMo-core, release notes, Fixed ✅</a></span></span>,
+src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p4">so that
+outdated boundaries become invalid even if a correction left the size
+unchanged</span><label id="note-12" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="paragraph p4">OLMo-core, release notes, Fixed ✅</a></span></span>,
 and state that the <span class="claim"
 src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p4">local
 array-backed defaults are
@@ -1343,10 +1342,10 @@ data-def="A model whose weights are the average of several checkpoints of the sa
 tabindex="0">model soup</span>, has several, and its history is the
 union of theirs. Published models use such averages in the last stages
 of training. The final base model of Olmo 3 32B averages <span
-class="claim" src="2512.13961v2#S3.SS6.SSS4.Px5.p1">“the last three
-checkpoints from the end of the extension run (at steps 10,000, 11,000,
-and
-11,921)”</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px5.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Model souping’</a></span></span>,
+class="claim" src="2512.13961v2#S3.SS6.SSS4.Px5.p1">the checkpoints at
+steps 10,000, 11,000, and 11,921 of the run that extended the context,
+which are its last
+three</span><label id="note-14" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px5.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px5.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Model souping’</a></span></span>,
 whereas its model card speaks of <span class="claim"
 src="hf_allenai_Olmo-3-1125-32B#p19">4 final
 checkpoints</span><label id="note-15" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/allenai/Olmo-3-1125-32B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p19">allenai/Olmo-3-1125-32B, Model Details</a></span></span>.
@@ -1365,33 +1364,32 @@ written by the program that creates the checkpoint.</p>
 The graph as a cache, and what happens when a recipe changes
 </summary>
 <p>A graph of records can also decide what has to be computed. Marin’s
-experiments are <span class="claim"
-src="github_marin-community_marin#p18">“executed in a topological order,
-like a
-Makefile”</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p18">Marin README, Example</a></span></span>,
+experiments <span class="claim"
+src="github_marin-community_marin#p18">run each step only after those on
+which it depends, as the build tool Make
+does</span><label id="note-17" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p18">Marin README, Example</a></span></span>,
 and its runner <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-tutorials-train-an-lm-md-fb5229c2#p7">“walks
-the dependency graph, checks the cache for each step, and runs any that
-are
-missing”</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p7">Marin tutorial, training a model, How a training script is structured</a></span></span>.
+src="url_github-com-marin-community-marin-blob-main-docs-tutorials-train-an-lm-md-fb5229c2#p7">computes
+every step of this graph whose result is not yet in the
+cache</span><label id="note-18" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p7">Marin tutorial, training a model, How a training script is structured</a></span></span>.
 A cache returns old results as if they were new, so the question is what
 happens when the recipe of a stored result has changed since it was
 computed. Three answers can be found in public code.</p>
 <ul>
 <li><em>A new address.</em> Marin’s earlier system put a hash of the
-configuration into the path of each output. The authors left it because
-<span class="claim"
-src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p43">“a
-hyperparameter change silently re-addressed every downstream step, and
-the path gave no clue about what version of the data it
-held”</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/lazy-artifacts.md" target="_blank" rel="noopener" title="paragraph p43">Marin, lazy artifacts, How this differs from the old content-addressed executor</a></span></span>.</li>
+configuration into the path of each output. The project’s documentation
+names two weaknesses: <span class="claim"
+src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p43">changing
+one hyperparameter gave all later steps new paths without notice, and no
+path showed which version of the data it
+contained</span><label id="note-19" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/lazy-artifacts.md" target="_blank" rel="noopener" title="paragraph p43">Marin, lazy artifacts, How this differs from the old content-addressed executor</a></span></span>.</li>
 <li><em>A warning.</em> The present system compares the stored
 fingerprint of the recipe with the current one. If they differ, <span
 class="claim"
-src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p28">“the
-runner logs a warning and serves the cached output rather than raising
-an
-error”</span><label id="note-20" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/lazy-artifacts.md" target="_blank" rel="noopener" title="paragraph p28">Marin, lazy artifacts, Advisory drift</a></span></span>,
+src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p28">the
+program does not stop, but returns the stored result with a warning in
+the
+log</span><label id="note-20" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/lazy-artifacts.md" target="_blank" rel="noopener" title="paragraph p28">Marin, lazy artifacts, Advisory drift</a></span></span>,
 and a new result requires a new version, which is <span class="claim"
 src="url_github-com-marin-community--main-docs-explanations-lazy-artifacts-md-61772d25#p44">an
 explicit author
@@ -1452,22 +1450,22 @@ and an assumed 20 values per rank, a tracker would receive about 280,000
 values per minute.<span class="calc">Values sent to a tracker | 60
 seconds × 1,024 processes × 20 values ÷ 4.4 seconds per step | = about
 280,000 values per minute | Example: 60 × 8 × 20 ÷ 4.3 = about 2,200 per
-minute</span> The documentation of Weights &amp; Biases advises for its
-hosted service <span class="claim"
-src="url_docs-coreweave-com-products-wandb-track-limits#p21">less than
-100,000 logged values per
-minute</span><label id="note-21" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">W&amp;amp;B documentation</span>, <span class="pl">a</span> <a href="https://docs.coreweave.com/products/wandb/track/limits" target="_blank" rel="noopener" title="W&amp;amp;B documentation, logging limits, Log frequency and throughput">logging limits, Log frequency and throughput</a>; <span class="pl">b</span> <a href="https://docs.coreweave.com/products/wandb/track/limits" target="_blank" rel="noopener" title="W&amp;amp;B documentation, logging limits, Recommendations at scale">logging limits, Recommendations at scale</a></span></span>,
-and adds that these are guidelines and that beyond them <span
-class="claim"
-src="url_docs-coreweave-com-products-wandb-track-limits#p16">“pages can
-become slower to load and
-use”</span><sup class="sn-ref"><a href="#note-21" title="W&amp;amp;B documentation, logging limits, Recommendations at scale">21b</a></sup>.
+minute</span> The documentation of Weights &amp; Biases advises staying
+<span class="claim"
+src="url_docs-coreweave-com-products-wandb-track-limits#p21">below
+100,000 values per
+minute</span><label id="note-21" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">W&amp;amp;B documentation</span>, <span class="pl">a</span> <a href="https://docs.coreweave.com/products/wandb/track/limits" target="_blank" rel="noopener" title="W&amp;amp;B documentation, logging limits, Log frequency and throughput">logging limits, Log frequency and throughput</a>; <span class="pl">b</span> <a href="https://docs.coreweave.com/products/wandb/track/limits" target="_blank" rel="noopener" title="W&amp;amp;B documentation, logging limits, Recommendations at scale">logging limits, Recommendations at scale</a></span></span>
+in its hosted service, and adds that this is a guideline beyond which
+<span class="claim"
+src="url_docs-coreweave-com-products-wandb-track-limits#p16">the pages
+may respond more
+slowly</span><sup class="sn-ref"><a href="#note-21" title="W&amp;amp;B documentation, logging limits, Recommendations at scale">21b</a></sup>.
 The small team of the example stays far below this.</p>
 <p>Large runs therefore combine the values of all ranks before they are
-sent. OLMo-core <span class="claim"
-src="url_github-com-allenai-olmo--main-src-olmo-core-train-callbacks-wandb-py-3f82b18f#p7">“logs
-metrics to Weights &amp; Biases from rank
-0”</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/train/callbacks/wandb.py" target="_blank" rel="noopener" title="paragraph p7">OLMo-core, W&amp;B callback, ¶7</a></span></span>,
+sent. In OLMo-core, <span class="claim"
+src="url_github-com-allenai-olmo--main-src-olmo-core-train-callbacks-wandb-py-3f82b18f#p7">rank
+0 sends the values to Weights &amp;
+Biases</span><label id="note-22" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/train/callbacks/wandb.py" target="_blank" rel="noopener" title="paragraph p7">OLMo-core, W&amp;B callback, ¶7</a></span></span>,
 so the values of the other ranks have to be combined first. With an
 assumed 200 combined values, the same run would send about 2,700 values
 per minute.<span class="calc">Values after the reduction | 60 × 200 ÷
@@ -1478,18 +1476,18 @@ however, hides a single slow or faulty rank (see
 In our view the combined values should include the minimum, the maximum,
 and the identity of the extreme rank.</p>
 <p>The second reason is that a tracker may be built not to stop the
-training, at the price of gaps. Trackio’s documentation states that its
-failures <span class="claim" src="github_gradio-app_trackio#p85">“should
-never take down your main experiment
-code”</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/gradio-app/trackio" target="_blank" rel="noopener" title="paragraph p85">Trackio README, Local logging</a></span></span>
-and that problems <span class="claim"
-src="github_gradio-app_trackio#p85">“degrade to warnings and local
-buffering rather than
-exceptions”</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
-That is right for curves, but a run can then finish with gaps that
-nobody notices. A record that a decision depends on should be written as
-a file beside the checkpoint as well, as OLMo-core does with its
-configuration (<a class="lec self" href="#the-least-record">§2</a>).</p>
+training, at the price of gaps. Trackio’s documentation states that
+<span class="claim" src="github_gradio-app_trackio#p85">a fault of the
+tracker should not stop the experiment under any
+circumstances</span><label id="note-23" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/gradio-app/trackio" target="_blank" rel="noopener" title="paragraph p85">Trackio README, Local logging</a></span></span>
+and that in normal use <span class="claim"
+src="github_gradio-app_trackio#p85">a problem leads to a warning and a
+local buffer, not to an
+exception</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+A run can then finish with gaps that nobody notices. A record that a
+decision depends on should be written as a file beside the checkpoint as
+well, as OLMo-core does with its configuration
+(<a class="lec self" href="#the-least-record">§2</a>).</p>
 <div class="take">
 <p>Combine measurements over ranks before sending them, and keep the
 minimum and maximum with the average. Keep the record of a run outside
@@ -1502,32 +1500,29 @@ The cost of combining measurements in a large run
 </summary>
 <p>Combining values is itself communication between all ranks, and it
 can slow the training. Reflection describes the conventional approach,
-one operation for each measurement at the end of a step, which for its
-model Beam <span class="claim"
-src="2611.26358v1#S6.SS9.SSS2.p1">produced one latency-bound collective
-per
-metric</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p3" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶3</a></span></span>:
-<span class="claim" src="2611.26358v1#S6.SS9.SSS2.p1">“at 6K GPU scale,
-the metric phase alone cost around 15 s per
-step”</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24a</a></sup>.
+one operation for each measurement at the end of a step. For its model
+Beam this meant <span class="claim" src="2611.26358v1#S6.SS9.SSS2.p1">a
+separate collective for every metric, each limited by
+latency</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.26358v1#S6.SS9.SSS2.p3" target="_blank" rel="noopener" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">§6.9.2, ¶3</a></span></span>,
+and on about 6,000 GPUs <span class="claim"
+src="2611.26358v1#S6.SS9.SSS2.p1">the metrics alone took about 15
+seconds of each
+step</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24a</a></sup>.
 A <span class="term"
 data-def="A communication operation in which every accelerator of a group takes part, such as all-reduce, all-gather or reduce-scatter (1.1)."
 tabindex="0">collective</span> is an operation in which all ranks of a
 group take part. Collecting only every 100 steps <span class="claim"
-src="2611.26358v1#S6.SS9.SSS2.p1">“reduced the amortized overhead to
-around 150 ms per step, but discarded most of the temporal
-resolution”</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24a</a></sup>.
+src="2611.26358v1#S6.SS9.SSS2.p1">lowered the average cost to about 150
+ms per step, but lost most of the detail over
+time</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24a</a></sup>.
 The team then packed the values into flat buffers and combined them
-<span class="claim" src="2611.26358v1#S6.SS9.SSS2.p2">in a single fused
-all-reduce per
+<span class="claim" src="2611.26358v1#S6.SS9.SSS2.p2">with one fused
+all-reduce for each
 population</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24b</a></sup>,
-which <span class="claim" src="2611.26358v1#S6.SS9.SSS2.p3">“cut
-overhead from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
-15 s to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
-1 s per measured
-step”</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24c</a></sup>.
+that is, for each set of ranks from which a measurement is collected, so
+that <span class="claim" src="2611.26358v1#S6.SS9.SSS2.p3">the extra
+time of a measured step fell from about 15 seconds to about
+one</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24c</a></sup>.
 The full data went to the team’s own store, and only <span class="claim"
 src="2611.26358v1#S6.SS9.SSS2.p2">a small set of core
 metrics</span><sup class="sn-ref"><a href="#note-24" title="Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’">24b</a></sup>
@@ -1545,10 +1540,11 @@ data-def="A planned set of runs that differ in one or a few settings, such as th
 tabindex="0">hyperparameter sweep</span> is a planned set of runs that
 differ in one or a few settings, so that a value can be chosen by
 comparison. Sweeps can be large. To choose the learning rate of one
-model, Poolside swept <span class="claim"
-src="2605.27605v1#S3.SS1.SSS1.Px1.p1">“four MoE sizes (2B–16B total /
-0.3B–2.2B active) across six learning rates and five token
-budgets”</span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘Peak Learning Rate from a WSD Scaling Law’</a></span></span>,
+model, Poolside <span class="claim"
+src="2605.27605v1#S3.SS1.SSS1.Px1.p1">trained mixture-of-experts models
+of four sizes (2 to 16 billion parameters, of which 0.3 to 2.2 billion
+are active) at six learning rates and with five token
+budgets</span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘Peak Learning Rate from a WSD Scaling Law’</a></span></span>,
 a grid of 120 combinations. A comparison within such a set differs from
 the single comparison of
 <a class="lec self" href="#an-experiment-without-records">§1</a>,
@@ -1586,9 +1582,9 @@ for the statistics of the first of many). The person who runs the
 twentieth variant may not know of the other nineteen, which is why the
 count has to come from the record and not from memory. MLflow offers
 runs with child runs to <span class="claim"
-src="url_mlflow-org-docs-latest-ml-tracking-tracking-api#p22">“organize
-complex experiments like hyperparameter sweeps or
-cross-validation”</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://mlflow.org/docs/latest/ml/tracking/tracking-api/" target="_blank" rel="noopener" title="paragraph p22">MLflow documentation, tracking API, Hierarchical Runs with Parent-Child Relationships[](https://mlflow.org/docs/latest/ml/tra…</a></span></span>,
+src="url_mlflow-org-docs-latest-ml-tracking-tracking-api#p22">group the
+parts of a larger experiment, such as a sweep or a
+cross-validation</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://mlflow.org/docs/latest/ml/tracking/tracking-api/" target="_blank" rel="noopener" title="paragraph p22">MLflow documentation, tracking API, Hierarchical Runs with Parent-Child Relationships[](https://mlflow.org/docs/latest/ml/tra…</a></span></span>,
 and Marin keeps one issue on GitHub for each experiment
 (<a class="lec self" href="#published-systems">§6</a>).</p>
 <div class="take">
@@ -1602,14 +1598,14 @@ Runs that are stopped early
 </summary>
 <p>Many sweeps stop weak runs before the end. In Weights &amp; Biases a
 rule called Hyperband stops a run when its value at a fixed point is
-poor, and <span class="claim"
-src="url_docs-coreweave-com-products-wandb-sweeps-sweep-config-keys#p22">“the
-sweep compares that run’s metric to all previously reported metric
-values”</span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys" target="_blank" rel="noopener" title="paragraph p22">W&amp;B documentation, sweeps, Stopping algorithm</a></span></span>.
-The points are counted in logged values: <span class="claim"
-src="url_docs-coreweave-com-products-wandb-sweeps-sweep-config-keys#p22">“brackets
-are based on the number of logged
-iterations”</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
+poor, <span class="claim"
+src="url_docs-coreweave-com-products-wandb-sweeps-sweep-config-keys#p22">judged
+against every value of the metric that has been reported
+before</span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys" target="_blank" rel="noopener" title="paragraph p22">W&amp;B documentation, sweeps, Stopping algorithm</a></span></span>.
+<span class="claim"
+src="url_docs-coreweave-com-products-wandb-sweeps-sweep-config-keys#p22">Such
+a point is reached when a run has logged a given number of
+times</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
 If one run logs every step and another every tenth, equal counts are
 different amounts of training. A stopped run also has a last value but
 no final one, so a table of last values compares runs of different
@@ -1718,14 +1714,15 @@ steps</td>
 </table>
 <p>Projects choose differently. The paper on the checkpointing system
 ByteCheckpoint states that <span class="claim"
-src="2407.20143v4#S5.SS1.p2">“all checkpoint files must be preserved for
-traceability”</span><label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Wan et al. 2024, Section 5.1 Storage Support</a></span></span>.
+src="2407.20143v4#S5.SS1.p2">no file of a checkpoint may be discarded,
+for the sake of
+traceability</span><label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Wan et al. 2024, Section 5.1 Storage Support</a></span></span>.
 The system moves files that are no longer read often to cheaper disks.
 The authors observe that new checkpoints are read by evaluations soon
-after they are written and that, <span class="claim"
-src="2407.20143v4#S5.SS1.p2">“where no training anomalies such as loss
-spikes occur, the access frequency of these files decreases
-significantly”</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+after they are written and that <span class="claim"
+src="2407.20143v4#S5.SS1.p2">they are read much less often afterwards,
+unless an anomaly such as a loss spike
+occurs</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
 Often the rule is simply the default of a library. In August 2026
 OLMo-core added a setting that limits the number of permanent
 checkpoints, <span class="claim"
@@ -1756,27 +1753,25 @@ objects that nothing refers to any more, depends on knowing all
 references, and in research many references exist only in somebody’s
 notes. The documentation of lakeFS, a version-control layer for object
 storage, warns that with shallow copies <span class="claim"
-src="url_docs-lakefs-io-admin-garbage-collection#p34">“garbage
-collection may delete the underlying object while it is still referenced
-by a shallow
-copy”</span><label id="note-30" for="sn-43" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">lakeFS documentation</span>, <span class="pl">a</span> <a href="https://docs.lakefs.io/admin/garbage-collection/" target="_blank" rel="noopener" title="lakeFS documentation, garbage collection, How to run the garbage collection job, ‘Mark-only mode’">garbage collection, How to run the garbage collection job, ‘Mark-only mode’</a>; <span class="pl">b</span> <a href="https://docs.lakefs.io/admin/garbage-collection/" target="_blank" rel="noopener" title="lakeFS documentation, garbage collection, Garbage collection notes">garbage collection, Garbage collection notes</a></span></span>,
+src="url_docs-lakefs-io-admin-garbage-collection#p34">an object can be
+removed although one of these copies still points to
+it</span><label id="note-30" for="sn-43" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">lakeFS documentation</span>, <span class="pl">a</span> <a href="https://docs.lakefs.io/admin/garbage-collection/" target="_blank" rel="noopener" title="lakeFS documentation, garbage collection, How to run the garbage collection job, ‘Mark-only mode’">garbage collection, How to run the garbage collection job, ‘Mark-only mode’</a>; <span class="pl">b</span> <a href="https://docs.lakefs.io/admin/garbage-collection/" target="_blank" rel="noopener" title="lakeFS documentation, garbage collection, Garbage collection notes">garbage collection, Garbage collection notes</a></span></span>,
 and notes that after a collection <span class="claim"
-src="url_docs-lakefs-io-admin-garbage-collection#p38">“you will still be
-able to use commits containing removed
-objects”</span><sup class="sn-ref"><a href="#note-30" title="lakeFS documentation, garbage collection, Garbage collection notes">30b</a></sup>.
+src="url_docs-lakefs-io-admin-garbage-collection#p38">a commit remains
+usable even if some of its objects are
+gone</span><sup class="sn-ref"><a href="#note-30" title="lakeFS documentation, garbage collection, Garbage collection notes">30b</a></sup>.
 The record outlives the data, which is what a laboratory wants as well:
 a record is small, and it should stay with the date of deletion and the
 rule that deleted it.</p>
 <p>Checkpoints are also lost without any rule. During the training of
 StarCoder-15B, Hugging Face found on the last day that <span
 class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1105">“the
-entire checkpoint folder had been deleted by a leftover
-<code>rm -rf $CHECKPOINT_PATH</code>
-command”</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>
-at the end of a script from earlier tests. A checkpoint from the
-previous day had been saved elsewhere, and the loss was <span
-class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1105">a
+command <code>rm -rf $CHECKPOINT_PATH</code>, left over from earlier
+tests, had removed the whole folder of
+checkpoints</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>
+when the script reached its end. A checkpoint from the previous day had
+been saved elsewhere, and the loss was <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1106">one
 day of
 retraining</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
@@ -1851,35 +1846,35 @@ checkpoint (<a class="lec self" href="#the-least-record">§2</a>)</td>
 <tr class="even">
 <td style="text-align: left;">EleutherAI, Pythia</td>
 <td style="text-align: left;"><span class="claim"
-src="2304.01373v2#abstract">“154 checkpoints for each one of the 16
-models”</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Biderman et al. 2023, abstract</a></span></span></td>
+src="2304.01373v2#abstract">16 models, each with 154
+checkpoints</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Biderman et al. 2023, abstract</a></span></span></td>
 <td style="text-align: left;">not described</td>
 <td style="text-align: left;">order of the data fixed, and <span
-class="claim" src="2304.01373v2#S2.SS7.p3">“the contents of each batch
-at each training step can be read
-out”</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#S2.SS7.p3" target="_blank" rel="noopener" title="paragraph S2.SS7.p3">Biderman et al. 2023, Section 2.7 Public Release and Reproducibility</a></span></span></td>
+class="claim" src="2304.01373v2#S2.SS7.p3">a script with which the batch
+of any training step can be
+reconstructed</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#S2.SS7.p3" target="_blank" rel="noopener" title="paragraph S2.SS7.p3">Biderman et al. 2023, Section 2.7 Public Release and Reproducibility</a></span></span></td>
 <td style="text-align: left;">in the paper</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Marin</td>
 <td style="text-align: left;">code, checkpoints, and experiments</td>
 <td style="text-align: left;"><span class="claim"
-src="github_marin-community_marin#p5">“every step, from raw data to the
-final model, is
-recorded”</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p5">Marin README,  Marin</a></span></span></td>
+src="github_marin-community_marin#p5">a record of all steps between the
+raw data and the final
+model</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p5">Marin README,  Marin</a></span></span></td>
 <td style="text-align: left;">fingerprint of each step’s recipe
 (<a class="lec self" href="#lineage-across-runs">§3</a>)</td>
 <td style="text-align: left;"><span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-explanations-experiments-md-ea9f2e63#p1">“each
-such experiment is captured by a GitHub
-issue”</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/experiments.md" target="_blank" rel="noopener" title="paragraph p1">Marin, experiments, Experiments</a></span></span>,
+src="url_github-com-marin-community-marin-blob-main-docs-explanations-experiments-md-ea9f2e63#p1">one
+issue on GitHub for each
+experiment</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/explanations/experiments.md" target="_blank" rel="noopener" title="paragraph p1">Marin, experiments, Experiments</a></span></span>,
 with failures</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Meta, OPT</td>
-<td style="text-align: left;">models and the <span class="claim"
-src="2205.01068v4#S1.p3">“logbook of our model creation as well as our
-codebase”</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.01068v4#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhang et al. 2022, Section 1 Introduction</a></span></span></td>
+<td style="text-align: left;">models, and <span class="claim"
+src="2205.01068v4#S1.p3">the team’s logbook and its
+code</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.01068v4#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zhang et al. 2022, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">logbook kept by people</td>
 <td style="text-align: left;">composition of the corpus in the
 paper</td>
@@ -1888,32 +1883,33 @@ paper</td>
 <tr class="odd">
 <td style="text-align: left;">LLM360, Amber</td>
 <td style="text-align: left;"><span class="claim"
-src="2312.06550v1#S1.p8">“all training code, pretraining data, model
-checkpoints, and evaluation
-metrics”</span><label id="note-38" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06550v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Liu et al. 2023c, Section 1 Introduction</a></span></span></td>
+src="2312.06550v1#S1.p8">complete training code and data, checkpoints,
+and evaluation
+results</span><label id="note-38" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06550v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Liu et al. 2023c, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">faults and resumptions described in the
 report, no list</td>
 <td style="text-align: left;">the data in parts, <span class="claim"
-src="2312.06550v1#S3.SS0.SSS0.Px4.p3">“released in coordination with the
-data chunks and
-checkpoints”</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06550v1#S3.SS0.SSS0.Px4.p3" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p3">Liu et al. 2023c, Section 3 The LLM360 Framework, ‘Metrics’</a></span></span></td>
+src="2312.06550v1#S3.SS0.SSS0.Px4.p3">with metrics matched to them and
+to the
+checkpoints</span><label id="note-39" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.06550v1#S3.SS0.SSS0.Px4.p3" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p3">Liu et al. 2023c, Section 3 The LLM360 Framework, ‘Metrics’</a></span></span></td>
 <td style="text-align: left;">metrics on a public tracker page</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Swiss AI, Apertus</td>
 <td style="text-align: left;"><span class="claim"
-src="acl_2026.acl-long.2172#p16">“all scientific artifacts from our
-development
-cycle”</span><label id="note-40" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="paragraph p16">Apertus: Democratizing Open and Compliant LLMs for Global La, Section 1 Introduction</a></span></span></td>
+src="acl_2026.acl-long.2172#p16">all scientific artefacts of the
+development, as the paper
+announces</span><label id="note-40" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="paragraph p16">Apertus: Democratizing Open and Compliant LLMs for Global La, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">restarts described in general, no
 list</td>
 <td style="text-align: left;"><span class="claim"
-src="acl_2026.acl-long.2172#p327">“pipeline code to recreate all of the
-data”</span><label id="note-41" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Apertus: Democratizing Open and Compliant LLMs for Global La</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D Pretraining Data">D Pretraining Data</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D.3 Apertus 8B and 70B data stages">D.3 Apertus 8B and 70B data stages</a></span></span>,
-and <span class="claim" src="acl_2026.acl-long.2172#p394">the exact
-iteration and consumed
-tokens</span><sup class="sn-ref"><a href="#note-41" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D.3 Apertus 8B and 70B data stages">41b</a></sup>
-of each change of data</td>
+src="acl_2026.acl-long.2172#p327">the code with which all training data
+can be
+rebuilt</span><label id="note-41" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Apertus: Democratizing Open and Compliant LLMs for Global La</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D Pretraining Data">D Pretraining Data</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.acl-long.2172.pdf" target="_blank" rel="noopener" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D.3 Apertus 8B and 70B data stages">D.3 Apertus 8B and 70B data stages</a></span></span>,
+and <span class="claim" src="acl_2026.acl-long.2172#p394">the iteration
+and the number of tokens
+read</span><sup class="sn-ref"><a href="#note-41" title="Apertus: Democratizing Open and Compliant LLMs for Global La, D.3 Apertus 8B and 70B data stages">41b</a></sup>
+at each change of data</td>
 <td style="text-align: left;">in the paper</td>
 </tr>
 </tbody>
@@ -1933,13 +1929,13 @@ all five parts of
 </div>
 <h3 id="ai2-the-launches-of-olmo-3-32b">Ai2: the launches of Olmo 3
 32B</h3>
-<p><em>Recorded.</em> Olmo 3 32B was pretrained for <span class="claim"
-src="2512.13961v2#S2.SS4.p3">“about 9.5 days on 512 GPUs, followed by an
-additional 35 days on 1024
-GPUs”</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>,
-and <span class="claim" src="2512.13961v2#S2.SS4.p3">these durations
-include all crash
-resumptions</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
+<p><em>Recorded.</em> Olmo 3 32B was pretrained <span class="claim"
+src="2512.13961v2#S2.SS4.p3">on 512 GPUs for about 9.5 days and then on
+1,024 for another
+35</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>,
+and <span class="claim" src="2512.13961v2#S2.SS4.p3">resumptions after
+crashes are part of these
+times</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.
 Each of the 680 publicly listed checkpoints of the main stage, one every
 1,000 steps, contains the configuration file that the training library
 writes (<a class="lec self" href="#the-least-record">§2</a>), and this
@@ -1955,7 +1951,7 @@ The training configuration itself, model, data, and optimiser, stayed
 the same throughout. Eleven launches wrote a single listed checkpoint,
 and the longest wrote 197. From 29 October the run ran for about 2.8
 days on fewer than 1,024 GPUs, a phase that the report’s statement of
-the durations, quoted above, does not mention.</p>
+the durations, given above, does not mention.</p>
 <div id="fig-launches" class="figure" data-widget="launches">
 <p><strong>Figure 3.</strong> One run consisted of many launches. Each
 of the 36 bars is one launch that wrote at least one listed checkpoint
@@ -1979,17 +1975,19 @@ in the training step, by our reading of the public code. The logs are
 announced in the repository as coming soon.</p>
 <h3 id="eleutherai-pythia">EleutherAI: Pythia</h3>
 <p><em>Recorded.</em> Pythia is a suite of 16 models of 70 million to 12
-billion parameters, <span class="claim" src="2304.01373v2#abstract">“all
-trained on public data seen in the exact same
-order”</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
+billion parameters, <span class="claim"
+src="2304.01373v2#abstract">which all read the same public data in an
+identical
+order</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
 The order is part of the release: a tool reproduces the data loader, so
 that the batch of every step can be read.</p>
 <p><em>Became known.</em> Because the order is known, questions about
 its influence can be answered after training. The authors asked whether
 sequences that a model memorises cluster at the beginning or the end of
 training, and found that <span class="claim"
-src="2304.01373v2#S3.SS2.p4">“training order has little impact on
-memorization”</span><label id="note-43" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Biderman et al. 2023, Section 3.2 Does Training Order Influence Memorization?</a></span></span>.
+src="2304.01373v2#S3.SS2.p4">the order of training hardly affects what
+is
+memorised</span><label id="note-43" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01373v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Biderman et al. 2023, Section 3.2 Does Training Order Influence Memorization?</a></span></span>.
 Without the batch of each step, the question could not have been
 answered in this way.</p>
 <p><em>Open.</em> Pythia was built for research on training, and its
@@ -2002,18 +2000,18 @@ its steps as a graph with a fingerprint for each recipe
 retrospective report for its 32B model.</p>
 <p><em>Became known.</em> The report describes a case much like file 31.
 On GSM8K, a benchmark of school mathematics, <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p59">“the
-model was ~22 points worse than the weakest
-baseline”</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Marin 32B retrospective</span>, <span class="pl">a</span> <a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’</a>; <span class="pl">b</span> <a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Attempt 2 — Mantis Cooldown’">Phase 4: Midtraining Runs, ‘Attempt 2 — Mantis Cooldown’</a></span></span>.
-The team traced it to a mathematics dataset that <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p60">included
-GSM8k test items in a
-<code>test.json</code></span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>.
+src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p59">the
+model scored about 22 points below even the weakest
+baseline</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Marin 32B retrospective</span>, <span class="pl">a</span> <a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’</a>; <span class="pl">b</span> <a href="https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md" target="_blank" rel="noopener" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Attempt 2 — Mantis Cooldown’">Phase 4: Midtraining Runs, ‘Attempt 2 — Mantis Cooldown’</a></span></span>.
+The team traced it to a mathematics dataset <span class="claim"
+src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p60">whose
+file <code>test.json</code> held questions from the test set of
+GSM8K</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>.
 The preprocessing had been changed to drop that file, but <span
 class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p60">“the
-dataset had already been cached on the cluster, introducing
-contamination”</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>.
+src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p60">an
+older copy remained in the cluster’s cache and contaminated the
+run</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>.
 The repair reached the recipe but not the copy that the run read, as
 with the training servers of the example. The contamination lowered the
 score here. The team’s explanation is that the test items had another
@@ -2029,36 +2027,36 @@ disappeared</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retros
 the score depended strongly on the form of the prompt. It does not say
 whether the records helped to find the cached copy. It also notes that
 <span class="claim"
-src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p62">“our
-MATH performance was also quite poor, and we have no reason to believe
-it was
-contaminated”</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>,
+src="url_github-com-marin-community-marin-blob-main-docs-reports-marin-32b-retro-md-3319d37e#p62">the
+score on the benchmark MATH was rather low as well, although the team
+sees no reason to suspect contamination
+there</span><sup class="sn-ref"><a href="#note-44" title="Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’">44a</a></sup>,
 so not every weak score has a cause in the record.</p>
 <h3 id="meta-the-logbook-of-opt">Meta: the logbook of OPT</h3>
 <p><em>Recorded.</em> OPT-175B was trained on 992 GPUs of the A100 type.
 Meta published a logbook kept by the team during training, together with
-the code. The paper calls the code <span class="claim"
-src="2205.01068v4#S6.p3">“the final source of truth in many of our
-implementation
-details”</span><label id="note-45" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.01068v4#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Zhang et al. 2022, Section 6 Considerations for Release</a></span></span>.</p>
+the code. The paper regards <span class="claim"
+src="2205.01068v4#S6.p3">the code as “the final source of truth” for
+many details of the
+implementation</span><label id="note-45" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.01068v4#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Zhang et al. 2022, Section 6 Considerations for Release</a></span></span>.</p>
 <p><em>Became known.</em> The logbook and the paper make the restarts of
 a large run public. <span class="claim"
-src="2205.01068v4#S2.SS5.SSS0.Px1.p1">“Hardware failures contributed to
-at least 35 manual restarts and the cycling of over 100 hosts over the
-course of 2
-months”</span><label id="note-46" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.01068v4#S2.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Hardware Failures’">§2.5 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.01068v4#S2.SS5.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Loss Divergences’">§2.5 (paragraph heading 2), ¶1</a></span></span>,
+src="2205.01068v4#S2.SS5.SSS0.Px1.p1">Within two months, hardware
+failures had a part in at least 35 restarts by hand and in the
+replacement of over 100
+hosts</span><label id="note-46" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.01068v4#S2.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Hardware Failures’">§2.5 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.01068v4#S2.SS5.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Loss Divergences’">§2.5 (paragraph heading 2), ¶1</a></span></span>,
 and the team estimated <span class="claim"
-src="2205.01068v4#S2.SS5.SSS0.Px1.p1">“70+ automatic restarts due to
-hardware
-failures”</span><sup class="sn-ref"><a href="#note-46" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Hardware Failures’">46a</a></sup>.
-When the loss diverged, <span class="claim"
-src="2205.01068v4#S2.SS5.SSS0.Px2.p1">“lowering the learning rate and
-restarting from an earlier
-checkpoint”</span><sup class="sn-ref"><a href="#note-46" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Loss Divergences’">46b</a></sup>
-allowed the training to continue. For the details of another change, the
-stronger clipping of gradients, the paper refers to the logbook. A
-reader learns that the final model is the result of many interventions,
-which a configuration file written at the start would not show.</p>
+src="2205.01068v4#S2.SS5.SSS0.Px1.p1">70 or more automatic restarts from
+this
+cause</span><sup class="sn-ref"><a href="#note-46" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Hardware Failures’">46a</a></sup>.
+When the loss diverged, the run recovered <span class="claim"
+src="2205.01068v4#S2.SS5.SSS0.Px2.p1">after a return to an earlier
+checkpoint with a lower learning
+rate</span><sup class="sn-ref"><a href="#note-46" title="Zhang et al. 2022, Section 2.5 Training Processes, ‘Loss Divergences’">46b</a></sup>.
+For the details of another change, the stronger clipping of gradients,
+the paper refers to the logbook. A reader learns that the final model is
+the result of many interventions, which a configuration file written at
+the start would not show.</p>
 <p><em>Open.</em> The number of automatic restarts is an estimate from
 the hosts that were replaced, which suggests that they were not counted
 one by one (our inference). A logbook kept by people records what they
@@ -2077,22 +2075,22 @@ Systems inside companies
 </summary>
 <p>Some companies describe their systems for records in a few
 paragraphs. Poolside states that all inputs and configurations of a run
-are <span class="claim" src="2605.27605v1#S2.SS1.SSS1.p1">“expressed as
-code committed into a single
-repository”</span><label id="note-47" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abadji et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’">§2.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘Control Plane’">§2.1.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’">§2.1.1 (paragraph heading 2), ¶1</a></span></span>,
-that <span class="claim" src="2605.27605v1#S2.SS1.SSS1.p1">“each run is
-tracked with a unique
-ID”</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’">47a</a></sup>,
-and that <span class="claim" src="2605.27605v1#S2.SS1.SSS1.Px1.p1">“any
-job is launched by registering a configuration
-asset”</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘Control Plane’">47b</a></sup>.
+are <span class="claim" src="2605.27605v1#S2.SS1.SSS1.p1">written as
+code and committed to one
+repository</span><label id="note-47" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abadji et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’">§2.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘Control Plane’">§2.1.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’">§2.1.1 (paragraph heading 2), ¶1</a></span></span>,
+that <span class="claim" src="2605.27605v1#S2.SS1.SSS1.p1">every run has
+its own
+identifier</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’">47a</a></sup>,
+and that <span class="claim" src="2605.27605v1#S2.SS1.SSS1.Px1.p1">every
+job starts from a registered
+configuration</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘Control Plane’">47b</a></sup>.
 A <span class="term"
 data-def="The services that record experiments, their configurations, inputs, and results, and that start new jobs; different from the control plane of a serving fleet (0.2)."
 tabindex="0">research control plane</span>, a common system through
 which all jobs are started and recorded, can then <span class="claim"
-src="2605.27605v1#S2.SS1.SSS1.Px2.p1">“surface the complete lineage of
-any model or artifact in both
-directions”</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’">47c</a></sup>.
+src="2605.27605v1#S2.SS1.SSS1.Px2.p1">trace every model or artefact
+completely, both backwards and
+forwards</span><sup class="sn-ref"><a href="#note-47" title="Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’">47c</a></sup>.
 Reflection’s logbook of Beam was described in
 <a class="lec self" href="#the-least-record">§2</a>. These are the
 companies’ own descriptions. In the texts we read, neither reports how
@@ -2124,10 +2122,9 @@ colleagues examined 85 articles at two conferences on software
 engineering in 2024 that used large language models. Eighteen provided
 their research materials and used models of OpenAI, and the authors
 tried to repeat these. <span class="claim"
-src="2510.25506v3#abstract">“Of the 18 studies, only five were
-sufficiently complete and executable. For none of the five studies, we
-were able to fully reproduce the
-results”</span><label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.25506v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Angermeir et al. 2025, abstract</a></span></span>.
+src="2510.25506v3#abstract">Only five of the 18 were complete enough to
+be run, and the results of none of these five could be reproduced in
+full</span><label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.25506v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Angermeir et al. 2025, abstract</a></span></span>.
 Two of the five could be reproduced in part, and the most common
 obstacles included missing or incomplete material and problems with
 versions of software. The studies used models behind a commercial
@@ -2140,15 +2137,15 @@ their base
 model</span><label id="note-49" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.17104v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Lan et al. 2026, 1. Introduction</a></span></span>,
 the field that names the model a new one was derived from. In a survey
 by Ajibode and colleagues of people who publish or reuse such models,
-<span class="claim" src="2607.21738v1#S4.SS3.p1">“only 27.9% of
-producers and 31.4% of consumers have been able to trace the
-lineage”</span><label id="note-50" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ajibode et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.21738v1#S4.SS3.p1" target="_blank" rel="noopener" title="Ajibode et al. 2026, Section 4.3 R ​ Q 3 RQ3 : What practical strategies do producers and consumers use to und…">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.21738v1#S6.p1" target="_blank" rel="noopener" title="Ajibode et al. 2026, Section 6 Threats to Validity">§6, ¶1</a></span></span>
+<span class="claim" src="2607.21738v1#S4.SS3.p1">only 27.9% of the
+producers and 31.4% of the consumers had succeeded in following the
+lineage</span><label id="note-50" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ajibode et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.21738v1#S4.SS3.p1" target="_blank" rel="noopener" title="Ajibode et al. 2026, Section 4.3 R ​ Q 3 RQ3 : What practical strategies do producers and consumers use to und…">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.21738v1#S6.p1" target="_blank" rel="noopener" title="Ajibode et al. 2026, Section 6 Threats to Validity">§6, ¶1</a></span></span>
 of the models they wanted to reuse. The abstract gives the same shares
 for lineage beyond the immediate parent, so it is not clear how many
-could name the parent itself. Only <span class="claim"
-src="2607.21738v1#S6.p1">“7.17% for Hugging Face and 5.07% for
-GitHub”</span><sup class="sn-ref"><a href="#note-50" title="Ajibode et al. 2026, Section 6 Threats to Validity">50b</a></sup>
-of those invited answered, so the sample may not be typical.</p>
+could name the parent itself. Of those invited, only <span class="claim"
+src="2607.21738v1#S6.p1">7.17% on Hugging Face and 5.07% on
+GitHub</span><sup class="sn-ref"><a href="#note-50" title="Ajibode et al. 2026, Section 6 Threats to Validity">50b</a></sup>
+answered, so the sample may not be typical.</p>
 <p><strong>Use and effect of tools.</strong> Idowu and colleagues
 surveyed <span class="claim"
 src="url_doi-org-10-1007-s10664-024-10444-w#p1">81 ML
@@ -2170,17 +2167,17 @@ src="url_doi-org-10-1007-s10664-024-10444-w#p57">48% without a
 tool</span><sup class="sn-ref"><a href="#note-51" title="Idowu et al. 2024, Section 4.3 User Performance (RQ4)">51d</a></sup>.
 This difference is statistically significant. With the versioning tool
 DVC the share was 29%, and <span class="claim"
-src="url_doi-org-10-1007-s10664-024-10444-w#p58">“the error rates of DVC
-and No-Tools are not significantly
-different”</span><sup class="sn-ref"><a href="#note-51" title="Idowu et al. 2024, Section 4.3 User Performance (RQ4)">51d</a></sup>.
+src="url_doi-org-10-1007-s10664-024-10444-w#p58">this does not differ
+significantly from the share without a
+tool</span><sup class="sn-ref"><a href="#note-51" title="Idowu et al. 2024, Section 4.3 User Performance (RQ4)">51d</a></sup>.
 A later passage of the same paper states that both tools were
 significantly better, so the paper is not consistent on this point. We
 follow the first passage, because it reports the tests themselves.
-Zampetti and colleagues examined 969 open repositories and found <span
-class="claim" src="2601.18591v1#S4.SS2.p4">“189 and 388 projects using
-each framework for training, while only 9 and 20 for Model
-Validation”</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18591v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Zampetti et al. 2026, 4.2. RQ 2 : Frameworks Features Being Used</a></span></span>,
-for the trackers MLflow and Weights &amp; Biases.</p>
+Zampetti and colleagues examined 969 open repositories. <span
+class="claim" src="2601.18591v1#S4.SS2.p4">For training, MLflow was used
+in 189 of them and Weights &amp; Biases in 388, whereas only 9 and 20
+used these tools for the validation of
+models</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18591v1#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Zampetti et al. 2026, 4.2. RQ 2 : Frameworks Features Being Used</a></span></span>.</p>
 <p>We found no study that counts how often a laboratory could not say
 what a checkpoint was trained on, or that compares research with and
 without a common system of records. The case for records in this lecture
@@ -2288,10 +2285,10 @@ attempts. Step 6 makes the forward direction of
 <a class="lec self" href="#lineage-across-runs">§3</a> possible, which
 matters once runs build on one another. Step 7 changes the nature of the
 record from voluntary to enforced. Marin’s guide for contributors asks
-to <span class="claim"
-src="url_github-com-marin-community--main-docs-dev-guide-experiment-records-md-44406c72#p1">“keep
-the record proportional to the decision it
-supports”</span><label id="note-53" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/dev-guide/experiment-records.md" target="_blank" rel="noopener" title="paragraph p1">Marin, experiment records guide, Experiment evidence and records</a></span></span>,
+for <span class="claim"
+src="url_github-com-marin-community--main-docs-dev-guide-experiment-records-md-44406c72#p1">records
+whose extent matches the decision they
+support</span><label id="note-53" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/dev-guide/experiment-records.md" target="_blank" rel="noopener" title="paragraph p1">Marin, experiment records guide, Experiment evidence and records</a></span></span>,
 and the steps follow that idea.</p>
 <p>In our view the moment for step 7 has come when questions about runs
 are regularly asked by people who did not start them: a colleague who
@@ -3300,6 +3297,6 @@ and
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.8 · 2026-12-25 · 87 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-25 · 87 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

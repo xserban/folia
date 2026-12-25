@@ -585,7 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Combining forms of parallelism</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.21. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how the ways of dividing a model are
 combined for one training job, and how a team chooses the combination:
@@ -896,18 +896,18 @@ additional sequences are largely wasted. The size at which this happens
 is called the <span class="term"
 data-def="A batch size well below which a larger batch reaches the same loss with little extra compute in fewer steps; at it, training takes about twice the minimum steps and twice the minimum data (and so compute), and beyond it larger batches need ever more tokens for the same loss. It is not a constant: it depends on the loss reached and grows as training proceeds (Kaplan et al. 2020; 1.1)."
 tabindex="0">critical batch size</span>. Kaplan and colleagues found
-that it grows as the loss falls: it <span class="claim"
-src="2001.08361v1#S5.F10">“approximately doubles for every
+that it grows as the loss falls: <span class="claim"
+src="2001.08361v1#S5.F10">a loss lower by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">13\%</annotation></semantics></math>
-decrease in
-loss”</span><label id="note-2" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S5.F10" target="_blank" rel="noopener" title="paragraph S5.F10">Kaplan et al. 2020, Figure 10</a></span></span>.
+roughly doubles
+it</span><label id="note-2" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S5.F10" target="_blank" rel="noopener" title="paragraph S5.F10">Kaplan et al. 2020, Figure 10</a></span></span>.
 This is one reason to increase the batch during training. Llama 3 began
-with <span class="claim" src="2407.21783v3#S3.SS4.SSS1.p1">a “batch size
-of 4M tokens and sequences of length
-4,096”</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’</a></span></span>,
+with <span class="claim" src="2407.21783v3#S3.SS4.SSS1.p1">4M tokens in
+a batch, in sequences of
+4,096</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’</a></span></span>,
 and reached 16 million tokens <span class="claim"
-src="2407.21783v3#S3.SS4.SSS1.p1">after pre-training on 2.87T
-tokens</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
+src="2407.21783v3#S3.SS4.SSS1.p1">once 2.87T tokens had been
+processed</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
 The report gives other reasons: <span class="claim"
 src="2407.21783v3#S3.SS4.SSS1.p1">stability at the beginning and
 efficiency
@@ -938,7 +938,7 @@ reach it, then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>B</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">E = BS</annotation></semantics></math>
-<span class="claim" src="2001.08361v1#S5.SS1.p2">satisfy the simple
+<span class="claim" src="2001.08361v1#S5.SS1.p2">obey a simple
 relation</span><label id="note-4" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2001.08361v1#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Kaplan et al. 2020, Section 5.1 Adjustment for Training at B crit ​ ( L ) Brm crit(L)</a></span></span></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>S</mi><msub><mi>S</mi><mo>min</mo></msub></mfrac><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>E</mi><msub><mi>E</mi><mo>min</mo></msub></mfrac><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \left(\frac{S}{S_{\min}} - 1\right)\left(\frac{E}{E_{\min}} - 1\right) = 1 ,
@@ -972,12 +972,13 @@ three parts. We assume that each GPU keeps its share of the weights in
 16 bits for the whole step and sums its gradients over the micro-batches
 in a buffer of 32 bits. The report supports this without stating it
 completely: the run <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p2">does “not reshard after forward
-computation to avoid an extra all-gather communication during backward”
-passes</span><label id="note-6" for="sn-10" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Grattafiori et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">§3.3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p10" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">§3.3.2, ¶10</a></span></span>
-and <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p10">uses FP32
-gradient accumulation during backward
-computation</span><sup class="sn-ref"><a href="#note-6" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">6b</a></sup>.
+src="2407.21783v3#S3.SS3.SSS2.p2">keeps the gathered weights after the
+forward computation, so that they need not be gathered again for the
+backward
+pass</span><label id="note-6" for="sn-10" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Grattafiori et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">§3.3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p10" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">§3.3.2, ¶10</a></span></span>
+and <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p10">sums the
+gradients of the micro-batches in
+FP32</span><sup class="sn-ref"><a href="#note-6" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’">6b</a></sup>.
 These take 6 bytes for each parameter of the GPU’s share. The master
 copy and the two moments of the optimiser, 12 bytes for each parameter,
 are divided over the
@@ -1026,9 +1027,9 @@ or 54 GB</span> By our count, the layout fits only with this
 recomputation, at 74 GB.</p>
 </div>
 <p>The second result conflicts with the report. The run <span
-class="claim" src="2407.21783v3#S3.SS3.SSS2.p6">“could pre-train Llama 3
-on sequences of 8K tokens without activation
-checkpointing”</span><label id="note-7" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p6">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>,
+class="claim" src="2407.21783v3#S3.SS3.SSS2.p6">could process sequences
+of 8K tokens with no activation
+checkpointing</span><label id="note-7" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p6">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>,
 that is, without recomputation. At least one of our assumptions
 therefore does not hold for this run, and the report does not show which
 one (see
@@ -1194,23 +1195,23 @@ that the exchange outweighs the saving. Recent systems therefore give
 the encoder a layout of its own.</p>
 <p>In one arrangement both parts share all GPUs, one after the other. A
 step then has three phases: <span class="claim"
-src="2609.19969v1#S3.SS1.SSS1.Px2.p1">“vision encoder forward, LLM
-forward/backward, and vision encoder
-backward”</span><label id="note-8" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S3.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px2.p1">DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘End-to-End Parallelism’</a></span></span>,
-and <span class="claim" src="2609.19969v1#S3.SS1.SSS1.Px2.p1">“the LLM
-phase remains free of vision computation and preserves the parallel
-strategy of text-only
-training”</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
+src="2609.19969v1#S3.SS1.SSS1.Px2.p1">the forward pass of the encoder,
+both passes of the language model, and the backward pass of the
+encoder</span><label id="note-8" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S3.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px2.p1">DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘End-to-End Parallelism’</a></span></span>,
+and <span class="claim" src="2609.19969v1#S3.SS1.SSS1.Px2.p1">no image
+is processed in the second phase, in which the language model keeps the
+layout that it has for training on text
+alone</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
 In the other arrangement the encoder receives GPUs of its own. In a
 comparison by NVIDIA with a language model of 120 billion parameters,
-<span class="claim" src="2605.27678v1#S4.p8">“colocated execution
-remains the better operating
-point”</span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27678v1#S4.p8" target="_blank" rel="noopener" title="paragraph S4.p8">Karnati et al. 2026, Section 4 Experimental results</a></span></span>
+<span class="claim" src="2605.27678v1#S4.p8">sharing the GPUs was still
+the better
+choice</span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27678v1#S4.p8" target="_blank" rel="noopener" title="paragraph S4.p8">Karnati et al. 2026, Section 4 Experimental results</a></span></span>
 for encoders of 1 and 3 billion parameters, and separate GPUs were
 better from 6 billion on. Treating the encoder simply as the first
 layers of the language model was costly: ByteDance measured <span
-class="claim" src="2605.08962v1#S7.SS3.SSS0.Px1.p1">throughput
-degradations of
+class="claim" src="2605.08962v1#S7.SS3.SSS0.Px1.p1">a throughput lower
+by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">60.6\%</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>52.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">52.9\%</annotation></semantics></math></span><label id="note-10" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.08962v1#S7.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px1.p1">Xue et al. 2026 (MegaScale-Omni), Section 7.3 Ablation Studies, ‘Performance Breakdown’</a></span></span>
@@ -1220,9 +1221,9 @@ on two workloads.
 compares the two arrangements.</p>
 <p>At the border between the two layouts, the gradients have to take
 exactly the reverse path of the activations. <span class="claim"
-src="2605.27678v1#S1.p4">“An incorrect layout mapping can produce
-tensors with valid
-shapes”</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27678v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Karnati et al. 2026, Section 1 Introduction</a></span></span>,
+src="2605.27678v1#S1.p4">A wrong mapping may yield tensors whose shapes
+are
+correct</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27678v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Karnati et al. 2026, Section 1 Introduction</a></span></span>,
 and training then continues without an error. The test of
 <a class="lec" href="../f1-5-testing-debugging/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.5">Lecture 1.5</a>
 <a class="lec" href="../f1-5-testing-debugging/index.html#comparison-with-a-reference" title="Testing and debugging, section 3">§3</a>,
@@ -1410,11 +1411,11 @@ are given to tensor parallelism, as
 <a class="lec self" href="#placement-on-fast-and-slow-links">§3</a>
 shows.</p>
 <p>Megatron-LM reports what a poor combination costs: <span
-class="claim" src="2104.04473v5#S1.p7">“sub-optimal combinations of
-tensor and pipeline model parallelism can lead to up to 2
+class="claim" src="2104.04473v5#S1.p7">the throughput can be up to 2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-lower throughput, even with high-bandwidth network links between
-servers”</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Narayanan et al. 2021, 1. Introduction</a></span></span>.</p>
+lower if tensor and pipeline parallelism are combined badly, even when
+the servers are joined by fast
+links</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Narayanan et al. 2021, 1. Introduction</a></span></span>.</p>
 <div class="take">
 <p>Tensor parallelism sends by far the most data, and the computation
 waits for it.</p>
@@ -1442,11 +1443,11 @@ magnitude.</p>
 the GPUs are connected at 450 GB/s for each direction. Between servers
 each GPU has 50 GB/s. Larger units of the network add a third tier: in
 the Llama 3 cluster, <span class="claim"
-src="2407.21783v3#S3.SS3.SSS1.p4">“192 such racks are connected by
-Cluster Switches to form a pod of 3,072 GPUs with full bisection
-bandwidth”</span><sup class="sn-ref"><a href="#note-1" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’">1c</a></sup>,
+src="2407.21783v3#S3.SS3.SSS1.p4">switches join 192 racks, with 3,072
+GPUs in all, into a pod with full bisection
+bandwidth</span><sup class="sn-ref"><a href="#note-1" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’">1c</a></sup>,
 whereas the connection between pods <span class="claim"
-src="2407.21783v3#S3.SS3.SSS1.p4">has an oversubscription ratio of
+src="2407.21783v3#S3.SS3.SSS1.p4">is oversubscribed by
 1:7</span><sup class="sn-ref"><a href="#note-1" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’">1c</a></sup>.
 If all GPUs of a pod send to other pods at once, each receives about a
 seventh of its bandwidth.</p>
@@ -1454,10 +1455,10 @@ seventh of its bandwidth.</p>
 and makes the computation wait receives the fastest links, and a way
 that sends rarely and can hide its exchange receives the slowest. The
 report on Llama 3 states it in the same terms: <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p9">“the innermost parallelism requires
-the highest network bandwidth and lowest latency, and hence is usually
-constrained to within the same
-server”</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p9">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
+src="2407.21783v3#S3.SS3.SSS2.p9">the innermost way needs the most
+bandwidth and the shortest delay, and therefore usually has to stay
+inside one
+server</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p9">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
 The pipeline lies in between. Its messages are small, but a late message
 delays the next stage.</p>
 <div class="take">
@@ -1538,9 +1539,9 @@ hidden.</p>
 </div>
 <p>The pipeline sends less than data parallelism in the running example,
 yet Llama 3 places data parallelism outermost, <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p9">“because it can tolerate longer
-network
-latency”</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
+src="2407.21783v3#S3.SS3.SSS2.p9">because it copes better with a high
+latency of the
+network</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
 A late message of the pipeline, in contrast, stops the next stage. Which
 GPUs a job actually received is not published, so the placement in this
 section is our assumption.</p>
@@ -1675,8 +1676,9 @@ calculated step takes 6.1 to 6.3 s.<span class="calc">Calculation for
 each GPU | With an exposed data-parallel exchange: 6.28 s, or 396
 TFLOP/s | Reported: 400 TFLOP/s, or 6.22 s</span></p>
 <p>The report attributes the lower rate to <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p3">the lower batch size per DP
-group</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
+src="2407.21783v3#S3.SS3.SSS2.p3">the smaller share of the batch that
+each data-parallel group
+receives</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
 Its third configuration, for sequences of 131,072 tokens, adds context
 parallelism and is therefore not comparable.</p>
 <div class="take">
@@ -1686,21 +1688,21 @@ but it cannot confirm the exact number of chunks.</p>
 </details>
 <h3 id="how-teams-test-their-plans">How teams test their plans</h3>
 <p>The report on Llama 3 describes the tools but not the search: the
-team built <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p9">“a
-memory consumption estimator and a performance-projection tool which
-helped us explore various parallelism configurations and project overall
-training performance and identify memory gaps
-effectively”</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
+team built <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p9">tools
+that estimate the memory and project the speed, which helped it to
+examine different layouts, predict the performance of the whole
+training, and find memory
+gaps</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
 The report on TeleChat3, a model with experts trained on Ascend
 accelerators by China Telecom, describes the work by hand in more
-detail. <span class="claim" src="2512.24157v1#S5.p2">“Each candidate
-typically requires memory-validation dry runs ( 30 minutes) and, for
-promising configurations, full-scale profiling on thousands devices ( 1
-hour per
-run)”</span><label id="note-17" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24157v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Liu et al. 2025m, Section 5 Systematic Parallelization framework for Large-Scale MoE Training</a></span></span>,
-and <span class="claim" src="2512.24157v1#S5.p2">“the end-to-end manual
-process spans approximately 7
-days”</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</p>
+detail. <span class="claim" src="2512.24157v1#S5.p2">A candidate usually
+needs dry runs of 30 minutes to check its memory, and a promising one
+also a profile at full scale on thousands of accelerators, which takes 1
+hour for each
+run</span><label id="note-17" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24157v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Liu et al. 2025m, Section 5 Systematic Parallelization framework for Large-Scale MoE Training</a></span></span>,
+and <span class="claim" src="2512.24157v1#S5.p2">the whole search by
+hand lasts about 7
+days</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</p>
 <p>A dry run starts the job for a few steps and records the peak memory
 of each GPU. It decides borderline cases such as the eight stages of the
 running example.</p>
@@ -1793,8 +1795,8 @@ H100<label id="note-23" for="sn-39" class="margin-toggle sidenote-number"></labe
 <td style="text-align: left;">division from a few annotations by the
 user</td>
 <td style="text-align: left;"><span class="claim"
-src="2105.04663v2#abstract">50% to 62% compute
-utilization</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xu et al. 2021, abstract</a></span></span></td>
+src="2105.04663v2#abstract">a compute utilisation of 50% to
+62%</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2105.04663v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xu et al. 2021, abstract</a></span></span></td>
 <td style="text-align: left;">2,048 TPU v3
 cores<label id="note-25" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2105.04663" target="_blank" rel="noopener" data-title="GSPMD: General and Scalable Parallelization for ML Computation Graphs" data-authors="Yuanzhong Xu, HyoukJoong Lee, Dehao Chen, and 13 others">Xu et al. 2021</a>, <em>GSPMD: General and Scalable Parallelization for ML Computation Graphs</em></span></span></td>
 </tr>
@@ -1824,10 +1826,11 @@ GPUs</span><label id="note-29" for="sn-45" class="margin-toggle sidenote-number"
 </table>
 <p>Alpa states the rule of
 <a class="lec self" href="#placement-on-fast-and-slow-links">§3</a> as
-the basis of its search, mapping <span class="claim"
-src="2201.12023v3#S1.p7">“intra-operator parallelism to devices
-connected with high communication
-bandwidth”</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zheng et al. 2022, Section 1 Introduction</a></span></span>.
+the basis of its search: <span class="claim"
+src="2201.12023v3#S1.p7">the division of single operations
+(intra-operator parallelism) is placed on devices with fast links
+between
+them</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2201.12023v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Zheng et al. 2022, Section 1 Introduction</a></span></span>.
 The large factors of the older programs were measured against baselines
 of their authors’ choice on clusters with one or two tiers, and they
 cannot be compared with each other. Only the first two rows compare a
@@ -1911,34 +1914,33 @@ further factor of a few, and between distant sites by a factor of a
 hundred or more.</p>
 <h3 id="several-buildings">Several buildings</h3>
 <p>Meta trains on clusters that span several buildings. The network
-between buildings has a <span class="claim"
-src="2605.24326v1#S2.SS1.p1">bandwidth oversubscription ratio in the
-range of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>
-1:3 to
+between buildings <span class="claim" src="2605.24326v1#S2.SS1.p1">is
+oversubscribed by about 1:3 to
 1:8</span><label id="note-31" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p1" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p2" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶2</a></span></span>,
 so each GPU can count on only a third to an eighth of its bandwidth when
 all send at once. The layout adds one tier to that of Llama 3: <span
-class="claim" src="2605.24326v1#S2.SS1.p2">“we place DP on the outermost
-cross-building layer and place PP on the cross-zone
-layer”</span><sup class="sn-ref"><a href="#note-31" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">31b</a></sup>,
-while <span class="claim" src="2605.24326v1#S2.SS1.p2">“TP, CP, and EP
-require high bandwidth and low latency network and are confined within
-AI
-Zone”</span><sup class="sn-ref"><a href="#note-31" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">31b</a></sup>,
+class="claim" src="2605.24326v1#S2.SS1.p2">data parallelism is
+outermost, between the buildings, and the pipeline runs between
+zones</span><sup class="sn-ref"><a href="#note-31" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">31b</a></sup>,
+while <span class="claim" src="2605.24326v1#S2.SS1.p2">tensor, context,
+and expert parallelism, which need much bandwidth at a low latency, stay
+inside one AI
+Zone</span><sup class="sn-ref"><a href="#note-31" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">31b</a></sup>,
 a part of a building.</p>
 <p>Data parallelism crosses this tier <span class="claim"
 src="2605.24326v1#S3.SS1.p5">only twice per
 iteration</span><label id="note-32" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p5" target="_blank" rel="noopener" title="paragraph S3.SS1.p5">Li et al. 2026j, Section 3.1 Dense Models</a></span></span>,
 whereas a pipeline does so <span class="claim"
-src="2605.24326v1#S3.SS1.p5">twice per model chunk per
-micro-batch</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
+src="2605.24326v1#S3.SS1.p5">twice for every micro-batch in each chunk
+of the
+model</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
 Whether the exchange remains hidden depends on how much time the
 schedule leaves for it.</p>
 <p>Meta’s schedule leaves such time, because it <span class="claim"
-src="2605.24326v1#S2.SS1.p5">“executes the same layer for multiple
-microbatches on every rank, allowing prefetching weights for the next
-layer”</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶3</a></span></span>.
+src="2605.24326v1#S2.SS1.p5">lets every GPU pass several micro-batches
+through one layer in turn, during which the weights of the next layer
+can already be
+fetched</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶3</a></span></span>.
 A folded box below calculates the effect for the running example. Meta’s
 tests show when data parallelism is the better outer way. For a dense
 model of 17 billion parameters with a large batch, the two arrangements
@@ -2011,22 +2013,18 @@ the time.<span class="calc">Exchange between two sites in every step |
 GB/s, so 64.8 s | Share of computing: 11.6 ÷ (11.6 + 64.8) =
 15%</span></p>
 </div>
-<p>A method called DiLoCo removes the exchange from most steps. Each
-site trains its own copy of the model with its usual layout, and the
-copies are synchronised only every
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
-steps: DiLoCo <span class="claim" src="2503.09799v1#S2.SS1.p1">“trains
+<p>A method called DiLoCo removes the exchange from most steps. <span
+class="claim" src="2503.09799v1#S2.SS1.p1">It trains
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-models in parallel (ideally, training each one with co-located compute
-connected via low latency bandwidth), only synchronizing the models
-every
+copies of the model side by side, ideally each on accelerators at one
+site with links of low latency, and synchronises them only every
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
-steps”</span><label id="note-35" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication</a></span></span>.
-At a synchronisation, each copy computes how far its parameters have
-moved since the last one. These differences are averaged over the copies
-and applied to the common model by a second optimiser, the
-<em>outer</em> optimiser. The averaged difference is called a <span
-class="term"
+steps</span><label id="note-35" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication</a></span></span>.
+Inside a site, a copy keeps its usual layout. At a synchronisation, each
+copy computes how far its parameters have moved since the last one.
+These differences are averaged over the copies and applied to the common
+model by a second optimiser, the <em>outer</em> optimiser. The averaged
+difference is called a <span class="term"
 data-def="In DiLoCo and related methods, the difference between the parameters at the last synchronisation and a replica’s parameters after its inner steps, averaged across replicas and fed to an outer optimizer (4.5)."
 tabindex="0">pseudo-gradient</span>, because it takes the place of a
 gradient without being one.</p>
@@ -2052,18 +2050,18 @@ of the time. <em>Simplified:</em> our calculation with a step of 11.6 s,
 inside each site omitted.</p>
 </div>
 <p>The price is paid in optimisation and memory. Each copy uses only its
-share of the batch, so <span class="claim"
-src="2503.09799v1#S2.SS2.p2">“each of the DiLoCo replicas uses a local
-batch of size
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">B/M</annotation></semantics></math>”</span><label id="note-36" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Charles et al. 2025, Section 2.2 Data-Parallel versus DiLoCo</a></span></span>.
+share of the batch, <span class="claim" src="2503.09799v1#S2.SS2.p2">a
+local batch of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">B/M</annotation></semantics></math>
+if the global batch is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></span><label id="note-36" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09799v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Charles et al. 2025, Section 2.2 Data-Parallel versus DiLoCo</a></span></span>.
 The outer optimiser needs a copy of the parameters at the last
 synchronisation and its own momentum. Streaming DiLoCo, a later version,
 counts that the method <span class="claim"
-src="2501.18512v1#S2.SS5.p1">“requires
+src="2501.18512v1#S2.SS5.p1">needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>66</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">66\%</annotation></semantics></math>
-( <span class="math inline">$\nicefrac{{5}}{{3}}$</span> ) more memory
-compared to
-Data-Parallel”</span><label id="note-37" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18512v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Douillard et al. 2025, Section 2.5 Discussion on the memory overhead</a></span></span>,
+more memory than data parallelism, that is 5/3 as
+much</span><label id="note-37" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18512v1#S2.SS5.p1" target="_blank" rel="noopener" title="paragraph S2.SS5.p1">Douillard et al. 2025, Section 2.5 Discussion on the memory overhead</a></span></span>,
 of which the part for the outer optimiser <span class="claim"
 src="2501.18512v1#S2.SS5.p1">can be kept in the memory of the
 host</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.
@@ -2105,10 +2103,9 @@ Decoupled DiLoCo, a version without a common wait, trained dense models
 of 2 to 9 billion parameters with eight copies and <span class="claim"
 src="2604.21428v1#S5.SS1.p1">an exchange every 24
 steps</span><label id="note-39" for="sn-65" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Douillard et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.21428v1#S5.SS1.p1" target="_blank" rel="noopener" title="Douillard et al. 2026, Section 5.1 Experimental Setup">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.21428v1#S5.SS5.p2" target="_blank" rel="noopener" title="Douillard et al. 2026, Section 5.5 Scalability">§5.5, ¶2</a></span></span>,
-and <span class="claim" src="2604.21428v1#S5.SS5.p2">“at every scale,
-Decoupled DiLoCo matches the performance of the centralized monolithic
-DP
-baseline”</span><sup class="sn-ref"><a href="#note-39" title="Douillard et al. 2026, Section 5.5 Scalability">39b</a></sup>.
+and <span class="claim" src="2604.21428v1#S5.SS5.p2">at each of these
+sizes it performed as well as data parallelism on one central
+system</span><sup class="sn-ref"><a href="#note-39" title="Douillard et al. 2026, Section 5.5 Scalability">39b</a></sup>.
 With Muon as the inner optimiser, a model of 15 billion parameters
 trained with 16 copies <span class="claim"
 src="2505.23725v3#S1.p5">matched data parallelism with
@@ -2167,13 +2164,13 @@ src="2508.15706v3#S3.SS1.p3"><math display="inline" xmlns="http://www.w3.org/199
 …</span><label id="note-42" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15706v3#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Sarfi et al. 2025, Section 3.1 Background and Notation</a></span></span>,
 with their symbols renamed to avoid those of earlier lectures. Charles
 and colleagues use <span class="claim"
-src="2503.09799v1#S3.SS0.SSS0.Px3.p1">“a momentum term of 0.9, and a
-constant outer learning
-rate”</span><sup class="sn-ref"><a href="#note-38" title="Charles et al. 2025, Section 3 Experimental Methodology, ‘Algorithms and optimizers’">38a</a></sup>,
+src="2503.09799v1#S3.SS0.SSS0.Px3.p1">an outer momentum of 0.9 and an
+outer learning rate that does not
+change</span><sup class="sn-ref"><a href="#note-38" title="Charles et al. 2025, Section 3 Experimental Methodology, ‘Algorithms and optimizers’">38a</a></sup>,
 and unlike earlier methods of federated training, <span class="claim"
-src="2503.09799v1#S2.SS1.p1">“the replicas maintain their inner
-optimizer state across
-rounds”</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.</p>
+src="2503.09799v1#S2.SS1.p1">each copy keeps the state of its inner
+optimiser from one round to the
+next</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.</p>
 <div class="take">
 <p>The outer optimiser treats the average movement of the copies as a
 gradient and applies it with momentum.</p>
@@ -2186,18 +2183,17 @@ Streaming DiLoCo: lower peaks of traffic
 <p>DiLoCo reduces the total traffic, but at each synchronisation all
 parameters are still sent at once, so the link must carry the same peak
 as before. Streaming DiLoCo changes three things: <span class="claim"
-src="2501.18512v1#abstract">“we synchronize only subsets of parameters
-in sequence, rather than all at once, which greatly reduces peak
-bandwidth. Second, we allow workers to continue training while
-synchronizing, which decreases wall clock time. Third, we quantize the
-data exchanged by
-workers”</span><label id="note-43" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Douillard et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.18512v1#abstract" target="_blank" rel="noopener" title="Douillard et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.18512v1#S3.T1" target="_blank" rel="noopener" title="Douillard et al. 2025, Table 1">Table 1 (§3)</a></span></span>.
+src="2501.18512v1#abstract">it synchronises the parameters part by part,
+which lowers the peak bandwidth greatly, it lets the copies train on
+during a synchronisation, which shortens the time of the run, and it
+quantises the exchanged
+data</span><label id="note-43" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Douillard et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.18512v1#abstract" target="_blank" rel="noopener" title="Douillard et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.18512v1#S3.T1" target="_blank" rel="noopener" title="Douillard et al. 2025, Table 1">Table 1 (§3)</a></span></span>.
 On a model of one billion parameters with two copies, it reached the
 same or a slightly lower loss than data parallelism while <span
-class="claim" src="2501.18512v1#S3.T1">“exchanging in total
+class="claim" src="2501.18512v1#S3.T1">sending
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">400\times</annotation></semantics></math>
-fewer bits, reducing the peak bandwidth by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">8\times</annotation></semantics></math>”</span><sup class="sn-ref"><a href="#note-43" title="Douillard et al. 2025, Table 1">43b</a></sup>.</p>
+fewer bits altogether and lowering the peak bandwidth by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">8\times</annotation></semantics></math></span><sup class="sn-ref"><a href="#note-43" title="Douillard et al. 2025, Table 1">43b</a></sup>.</p>
 <div class="take">
 <p>Sending one part of the model at a time lowers the peak of the
 traffic, which decides the bandwidth that a link must have.</p>
@@ -2221,17 +2217,16 @@ with each other and with rare synchronisation.</p>
 <p><strong>Rounding.</strong> The exchanged differences can be sent in
 fewer bits. INTELLECT-1, a model of 10 billion parameters trained by
 Prime Intellect in 2024, sent 8-bit integers: <span class="claim"
-src="2412.01152v1#S2.SS2.p2">“communicating quantized int8 values
-instead of the original fp32 values results in a 4 times reduction in
-communication
-payload”</span><label id="note-44" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jaghouar et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.01152v1#S2.SS2.p2" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 2.2 Int8 Ring-All-Reduce">§2.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.01152v1#S3.SS1.p1" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 3.1 Experimental Setup">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.01152v1#S2.p1" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training">§2, ¶1</a></span></span>.
-With <span class="claim" src="2412.01152v1#S3.SS1.p1">“100 inner steps
-between each DiLoCo
-synchronization”</span><sup class="sn-ref"><a href="#note-44" title="Jaghouar et al. 2024, Section 3.1 Experimental Setup">44b</a></sup>,
+src="2412.01152v1#S2.SS2.p2">int8 in place of fp32 makes the data of an
+exchange 4 times
+smaller</span><label id="note-44" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jaghouar et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.01152v1#S2.SS2.p2" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 2.2 Int8 Ring-All-Reduce">§2.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.01152v1#S3.SS1.p1" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 3.1 Experimental Setup">§3.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.01152v1#S2.p1" target="_blank" rel="noopener" title="Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training">§2, ¶1</a></span></span>.
+With <span class="claim" src="2412.01152v1#S3.SS1.p1">an exchange after
+every 100 inner
+steps</span><sup class="sn-ref"><a href="#note-44" title="Jaghouar et al. 2024, Section 3.1 Experimental Setup">44b</a></sup>,
 the traffic was 400 times smaller than that of data parallelism with
 32-bit values. The links were slow, <span class="claim"
-src="2412.01152v1#S2.p1">limited to 500 Mb to 4
-Gb/s</span><sup class="sn-ref"><a href="#note-44" title="Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training">44c</a></sup>,
+src="2412.01152v1#S2.p1">at most 500 Mb to 4 Gb/s between
+nodes</span><sup class="sn-ref"><a href="#note-44" title="Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training">44c</a></sup>,
 and each exchange took several minutes. With nodes on three continents,
 the GPUs computed for 83% of the time.<span class="calc">INTELLECT-1 | 4
 (one byte in place of four) × 100 steps = 400 times less traffic |
@@ -2265,30 +2260,30 @@ the cost in quality has been measured only on smaller models.</p>
 Two runs across sites in detail
 </summary>
 <p>Covenant-72B, a dense model of 72 billion parameters <span
-class="claim" src="2603.08163v2#abstract">pre-trained on approximately
-1.1T
+class="claim" src="2603.08163v2#abstract">pretrained on about 1.1T
 tokens</span><label id="note-46" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lidin et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.08163v2#abstract" target="_blank" rel="noopener" title="Lidin et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.08163v2#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Lidin et al. 2026, Section 4.1 Setup, ‘Optimization Hyperparameters &amp;amp; Pseudo-gradient Compression’">§4.1 (paragraph heading 3), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.08163v2#S4.SS3.p2" target="_blank" rel="noopener" title="Lidin et al. 2026, Section 4.3 Communication Efficiency">§4.3, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.08163v2#S4.SS2.SSS0.Px4.p3" target="_blank" rel="noopener" title="Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’">§4.2 (paragraph heading 4), ¶3</a></span></span>,
 was trained by participants who could join and leave freely, each with
 at least eight B200 GPUs. It used SparseLoCo with an exchange every 30
-steps and <span class="claim" src="2603.08163v2#S4.SS1.SSS0.Px3.p1">“a
-compression ratio of more than
+steps, and <span class="claim"
+src="2603.08163v2#S4.SS1.SSS0.Px3.p1">each exchange was more than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>146</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">146\times</annotation></semantics></math>
-relative to dense gradient
-communication”</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.1 Setup, ‘Optimization Hyperparameters &amp;amp; Pseudo-gradient Compression’">46b</a></sup>
-for each exchange. Each round had <span class="claim"
-src="2603.08163v2#S4.SS3.p2">a fixed per-round compute window of 20
-minutes</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.3 Communication Efficiency">46c</a></sup>
-and <span class="claim" src="2603.08163v2#S4.SS3.p2">an average
-communication time of 70 seconds per
-round</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.3 Communication Efficiency">46c</a></sup>,
+smaller than one of dense
+gradients</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.1 Setup, ‘Optimization Hyperparameters &amp;amp; Pseudo-gradient Compression’">46b</a></sup>.
+Each round had <span class="claim" src="2603.08163v2#S4.SS3.p2">20
+minutes set aside for
+computation</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.3 Communication Efficiency">46c</a></sup>
+and <span class="claim" src="2603.08163v2#S4.SS3.p2">70 seconds of
+communication on
+average</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.3 Communication Efficiency">46c</a></sup>,
 so the GPUs computed for 94.5% of the time.<span
 class="calc">Covenant-72B | 1,200 s ÷ (1,200 + 70) s = 94.5%</span> On
 quality, the authors find that <span class="claim"
-src="2603.08163v2#S4.SS2.SSS0.Px4.p3">“compared to centralized-cluster
-training runs of similar parameter count, Covenant-72B is broadly
-competitive”</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’">46d</a></sup>,
+src="2603.08163v2#S4.SS2.SSS0.Px4.p3">Covenant-72B can broadly compete
+with models of similar size trained in one central
+cluster</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’">46d</a></sup>,
 and add that <span class="claim"
-src="2603.08163v2#S4.SS2.SSS0.Px4.p3">these comparisons are not fully
+src="2603.08163v2#S4.SS2.SSS0.Px4.p3">not all conditions of these
+comparisons were
 controlled</span><sup class="sn-ref"><a href="#note-46" title="Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’">46d</a></sup>.</p>
 <p>A run described at NSDI 2026 works differently. It trained a dense
 model of 100 billion parameters on <span class="claim"
@@ -2296,19 +2291,20 @@ src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p119">2.3T
 tokens over 33
 days</span><label id="note-47" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Di-PS: System-Algorithm Co-Design for Asynchronous and Heter</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/nsdi26-li-shengwei.pdf" target="_blank" rel="noopener" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.4 Di-PS in Production Training">Section 5.4 Di-PS in Production Training</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/nsdi26-li-shengwei.pdf" target="_blank" rel="noopener" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 4.3 Resilience and Fault-tolerance Mechanism">Section 4.3 Resilience and Fault-tolerance Mechanism</a>; <span class="pl">c</span> <a href="https://www.usenix.org/system/files/nsdi26-li-shengwei.pdf" target="_blank" rel="noopener" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.1 End-to-end Performance Comparison">Section 5.1 End-to-end Performance Comparison</a></span></span>
 <span class="claim"
-src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p98">“across
-9 training clusters with up to 10,122
-NPUs”</span><sup class="sn-ref"><a href="#note-47" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 4.3 Resilience and Fault-tolerance Mechanism">47b</a></sup>.
-Each cluster runs its inner steps at its own speed and exchanges its
-parameters with a central set of servers, which apply the outer step
-whenever a cluster reports. Exchange and update took <span class="claim"
+src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p98">in
+9 clusters, with 10,122 NPUs in all at the
+peak</span><sup class="sn-ref"><a href="#note-47" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 4.3 Resilience and Fault-tolerance Mechanism">47b</a></sup>
+(10,112 by the paper’s Table 1). Each cluster runs its inner steps at
+its own speed and exchanges its parameters with a central set of
+servers, which apply the outer step whenever a cluster reports. Exchange
+and update took <span class="claim"
 src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p122">about
 6%</span><sup class="sn-ref"><a href="#note-47" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.4 Di-PS in Production Training">47a</a></sup>
 of the time. The comparison with data parallelism was made with small
 models, in which <span class="claim"
-src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p111">“models
-trained with Di-PS achieve performance comparable to DP and
-DiLoCo”</span><sup class="sn-ref"><a href="#note-47" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.1 End-to-end Performance Comparison">47c</a></sup>.</p>
+src="url_usenix-org-system-files-nsdi26-li-shengwei-pdf-27c831f3#p111">their
+method, Di-PS, performed about as well as data parallelism and
+DiLoCo</span><sup class="sn-ref"><a href="#note-47" title="Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.1 End-to-end Performance Comparison">47c</a></sup>.</p>
 <p>These runs show that the methods can be operated at 72 and 100
 billion parameters. They do not show what the methods cost in quality at
 that size, because neither report contains a matched comparison with
@@ -2430,15 +2426,14 @@ example. Its layout differs in every way except the pipeline.</p>
 <p>DeepSeek-V3 was trained on <span class="claim"
 src="2412.19437v2#S3.SS1.p1">2048 NVIDIA H800
 GPUs</span><label id="note-56" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS1.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p1" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p2" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">§3.2, ¶2</a></span></span>,
-with <span class="claim" src="2412.19437v2#S3.SS2.p1">16-way Pipeline
-Parallelism (PP), 64-way Expert Parallelism (EP) spanning 8 nodes, and
-ZeRO-1 Data Parallelism
-(DP)</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">56b</a></sup>.
-Its developers <span class="claim"
-src="2412.19437v2#S3.SS2.p2">“optimize the memory footprint during
-training, thereby enabling us to train DeepSeek-V3 without using costly
-Tensor Parallelism
-(TP)”</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">56c</a></sup>.</p>
+with <span class="claim" src="2412.19437v2#S3.SS2.p1">16 pipeline
+stages, experts divided over 64 GPUs in 8 servers, and data parallelism
+with
+ZeRO-1</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">56b</a></sup>.
+Its developers <span class="claim" src="2412.19437v2#S3.SS2.p2">reduced
+the memory that training needs so far that they could do without tensor
+parallelism, which they call
+costly</span><sup class="sn-ref"><a href="#note-56" title="DeepSeek-AI et al. 2024b, Section 3.2 Training Framework">56c</a></sup>.</p>
 <p>The layout has two parts, as
 <a class="lec self" href="#which-layouts-are-possible">§1</a> described.
 Each stage occupies 128 GPUs. Outside the experts, these 128 GPUs
@@ -2494,9 +2489,10 @@ ZeRO-2</span><label id="note-58" for="sn-104" class="margin-toggle sidenote-numb
 <li><strong>No pipeline on a slow network.</strong> A model of 952
 billion parameters by the EUROPA consortium, on nodes with four GPUs,
 uses <span class="claim"
-src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p14">“384-way
-FSDP with 4-way expert parallelism inside each node and no pipeline
-parallelism”</span><label id="note-59" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span>.
+src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p14">sharded
+data parallelism (FSDP) over 384 members and expert parallelism over the
+4 GPUs of a node, without a
+pipeline</span><label id="note-59" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span>.
 This is the last row of the table in
 <a class="lec self" href="#which-layouts-are-possible">§1</a>, and it
 requires long sequences in each pass to hide the gathers (see
@@ -2518,9 +2514,9 @@ src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10
 MFU and 89%
 goodput</span><label id="note-60" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p10">Frontier Pre-training at Microsoft AI, How MAI-Base-2 Compares</a></span></span>,
 normalised <span class="claim"
-src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10">“by
-2.5 PFLOPS (GB200’s theoretical max in
-BF16)”</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
+src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10">to
+2.5 PFLOPS, the theoretical peak of a GB200 in
+BF16</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 Beam, trained on another version of the same generation, also reports
 21%, but <span class="claim" src="2611.26358v1#S6.SS5.p1">uses 2,250
 TFLOPs/s as the
@@ -3652,6 +3648,6 @@ parallelism<sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.20 · 2026-12-25 · 105 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.21 · 2026-12-25 · 105 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
