@@ -590,7 +590,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Releasing a model</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what separates a good checkpoint from a
 version on which users rely, and follows one release from the training
@@ -963,10 +963,7 @@ Nevertheless, almost one verdict in twenty is another.</p>
 the copy. How the mean of a test can hide such changes, for example for
 long answers or rare languages, is the subject of
 <a class="lec" href="../f7-5-inference-quantization/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.5">Lecture 7.5</a>
-<a class="lec" href="../f7-5-inference-quantization/index.html#what-remains-of-the-quality" title="Quantisation for inference, section 6">§6</a>.
-For a release the conclusion is simple. Whatever is promised to users
-has to be measured on the artefact that they will use, and the results
-of the checkpoint serve as the reference.</p>
+<a class="lec" href="../f7-5-inference-quantization/index.html#what-remains-of-the-quality" title="Quantisation for inference, section 6">§6</a>.</p>
 <p>Version 1 passed through the same steps. The comparison that counts
 for users is therefore artefact against artefact, and
 <a class="lec self" href="#tests-of-the-artefact-and-the-decision">§2</a>
@@ -983,10 +980,11 @@ not its result.</p>
 <p><strong>In short.</strong> The tests are repeated on the artefact, in
 the form in which it will be served. For each test the team writes down
 beforehand which loss it would accept, and it compares the largest loss
-that the data still allow with this margin. In the example this is 1.8
-points against a margin of 2. A person who did not train the model
-decides on this basis and writes a short note. Published frameworks add
-tests for severe misuse, and there too a judgement remains.</p>
+that the data still allow with this margin. For the rounding to 8 bits
+alone, this is 1.8 points in the example, against a margin of 2. A
+person who did not train the model decides on this basis and writes a
+short note. Published frameworks add tests for severe misuse, and there
+too a judgement remains.</p>
 </div>
 <p>A test before a release answers a different question from a test
 during research. There the question was which of two variants is better.
@@ -1418,7 +1416,8 @@ For severe risks, <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p18">versions
 without the safeguards outside the
 model</span><label id="note-32" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p18">Gemini 4 Argon Frontier Safety Framework Report, Section 1.2 Elicitation</a></span></span></td>
-<td style="text-align: left;"><span class="claim"
+<td style="text-align: left;">for its own tests of safety in agentic
+use, <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p30">the
 planned release checkpoints without additional
 safeguards</span><label id="note-33" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p30">MAI Code 2 and MAI Code 2 Flash, Section 3.2 Safety evaluation</a></span></span></td>
@@ -1467,15 +1466,24 @@ Another did <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p160">not
 check compliance with any
 threshold</span><label id="note-37" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p160">System Card: Claude Opus 5.6 and Sonnet 5.6, Scope</a></span></span></td>
-<td style="text-align: left;">they <span class="claim"
+<td style="text-align: left;">they examined severe risks and <span
+class="claim"
+src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p25">commented
+on them by their own classes of
+harm</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p25">Gemini 4 Argon Frontier Safety Framework Report, Section 1.3 Independent External Safety Testing</a></span></span>.
+They <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p25">do
-not comment on the
-thresholds</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p25">Gemini 4 Argon Frontier Safety Framework Report, Section 1.3 Independent External Safety Testing</a></span></span></td>
+not comment directly on Google’s
+thresholds</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p43">specialised
 firms assessed key
-risks</span><label id="note-39" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI Code 2 and MAI Code 2 Flash</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.1 Deeper capability assessment overview">Section 3.2.1 Deeper capability assessment overview</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba">Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba</a></span></span>.
-One of them found both models <span class="claim"
+risks</span><label id="note-39" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI Code 2 and MAI Code 2 Flash</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.1 Deeper capability assessment overview">Section 3.2.1 Deeper capability assessment overview</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba">Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba</a></span></span>.
+One of them found <span class="claim"
+src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p69">excellent
+resistance to instructions hidden in outside
+data</span><sup class="sn-ref"><a href="#note-39" title="MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba">39b</a></sup>,
+but both models <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p70">susceptible
 to some attacks with images or over several
 turns</span><sup class="sn-ref"><a href="#note-39" title="MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba">39b</a></sup></td>
@@ -1492,17 +1500,17 @@ judgement
 call</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>:
 Opus 5.6 <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p4">“crosses
-the threshold for novel chemical and biological
-weapons”</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup></td>
+the threshold for novel chemical and biological weapons
+production”</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_deepmind-google-models-model-cards-gemini-4-argon-c3c3dd68#p40">cannot
 be ruled
-out</span><label id="note-40" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/models/model-cards/gemini-4-argon/" target="_blank" rel="noopener" title="paragraph p40">Gemini 4 Argon, Frontier Safety Assessment</a></span></span>
+out</span><label id="note-40" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/models/model-cards/gemini-4-argon/" target="_blank" rel="noopener" title="paragraph p40">Gemini 4 Argon, Frontier Safety Assessment</a></span></span>
 for biology and for cybersecurity, so safety cases are written</td>
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p47">High
-for chemical, biological, and nuclear
-weapons</span><label id="note-41" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI Code 2 and MAI Code 2 Flash</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.3 CBRN weapons">Section 3.2.3 CBRN weapons</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.2 Risk level determination and changes to the risk landscape">Section 3.2.2 Risk level determination and changes to the risk landscape</a></span></span>,
+for chemical, biological, radiological, and nuclear
+weapons</span><label id="note-41" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI Code 2 and MAI Code 2 Flash</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.3 CBRN weapons">Section 3.2.3 CBRN weapons</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="MAI Code 2 and MAI Code 2 Flash, Section 3.2.2 Risk level determination and changes to the risk landscape">Section 3.2.2 Risk level determination and changes to the risk landscape</a></span></span>,
 with <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p44">a
 safety margin and a conservative
@@ -1510,7 +1518,7 @@ estimate</span><sup class="sn-ref"><a href="#note-41" title="MAI Code 2 and MAI 
 <td style="text-align: left;"><span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p2">Critical
 for
-cybersecurity</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p2">GPT-6.3 Astra System Card, ¶2</a></span></span>,
+cybersecurity</span><label id="note-42" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p2">GPT-6.3 Astra System Card, ¶2</a></span></span>,
 by its own framework</td>
 </tr>
 </tbody>
@@ -1531,19 +1539,18 @@ that it is the final one.</p>
 question that version can answer.</p>
 </div>
 <h3 id="what-a-card-cannot-show">What a card cannot show</h3>
-<p>A card is written by the developer, about its own model, at one date.
-It reports the tests that were made. Meta’s card for Llama 3.1 states a
-limit that applies to every card: testing <span class="claim"
+<p>Meta’s card for Llama 3.1 states a limit that applies to every card:
+testing <span class="claim"
 src="url_github-com-meta-llama-llama-models-blob-main-models-llama3-1-model-card-md-521f200c#p57">has
 not covered, and could not cover, all
-scenarios</span><label id="note-43" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener" title="paragraph p57">Meta, Llama 3.1 model card, Ethical Considerations and Limitations</a></span></span>.</p>
+scenarios</span><label id="note-43" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener" title="paragraph p57">Meta, Llama 3.1 model card, Ethical Considerations and Limitations</a></span></span>.</p>
 <p>The connection between the document and the service is not open to
 inspection either. A study of 2026 examined nine providers of models and
 seven companies that host them. Many publish extensive documents, but
 <span class="claim" src="2608.11803v1#abstract">none published
 information with which an outsider could verify that the served artefact
 is the documented
-one</span><label id="note-44" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abraham and Bucknall 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11803v1#abstract" target="_blank" rel="noopener" title="Abraham and Bucknall 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11803v1#Sx3.SSx1.p1" target="_blank" rel="noopener" title="Abraham and Bucknall 2026, Defining Silent Updates">unnumbered section 3.1, ¶1</a></span></span>.
+one</span><label id="note-44" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abraham and Bucknall 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11803v1#abstract" target="_blank" rel="noopener" title="Abraham and Bucknall 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11803v1#Sx3.SSx1.p1" target="_blank" rel="noopener" title="Abraham and Bucknall 2026, Defining Silent Updates">unnumbered section 3.1, ¶1</a></span></span>.
 The authors call a change of behaviour without a public notice a
 <em>silent update</em>, <span class="claim"
 src="2608.11803v1#Sx3.SSx1.p1">also when only a filter or a routing rule
@@ -1571,7 +1578,7 @@ The test AgentReplay measures how often a model repeats a mistake seen
 in a real programming session. Its scores had been <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p754">used
 to judge a change of the training that was aimed at similar
-mistakes</span><label id="note-45" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p754">GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks</a></span></span>.
+mistakes</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p754">GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks</a></span></span>.
 In the version before, the gains <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p754">appeared
 mostly on this
@@ -1597,11 +1604,16 @@ one</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">4
 <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p769">largely
 due to
-overfitting</span><label id="note-46" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p769">GPT-6.3 Astra System Card, Section 4.1.1.4.3 AgentReplay</a></span></span>.
+overfitting</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p769">GPT-6.3 Astra System Card, Section 4.1.1.4.3 AgentReplay</a></span></span>.
+It also states that the new model <span class="claim"
+src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p770">is
+more inclined to act and accepts more
+risk</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.
 For a reader the first test alone suggests a large step backwards, and
-the second alone no step at all. Run M reached the same state by another
-way, since its data contained the questions themselves. A test that has
-influenced the training no longer measures what it was made for.</p>
+the second alone a small one forwards. Run M reached the same state by
+another way, since its data contained the questions themselves. A test
+that has influenced the training no longer measures what it was made
+for.</p>
 <div class="take">
 <p>Keep at least one test out of every training decision. Without it,
 neither a gain nor a loss on the others can be interpreted.</p>
@@ -1616,12 +1628,12 @@ obliges providers of general-purpose models <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1017">to
 keep technical documentation of the model, including its testing and the
 results of the
-evaluation</span><label id="note-47" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1017">AI Act, consolidated text of 27 July 2026, ¶1017</a></span></span>.
+evaluation</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1017">AI Act, consolidated text of 27 July 2026, ¶1017</a></span></span>.
 According to the European Commission, these obligations <span
 class="claim"
 src="url_digital-strategy-ec-europa-eu-en-faqs-guidelines-obligations#p50">have
 applied since 2 August
-2025</span><label id="note-48" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers" target="_blank" rel="noopener" title="paragraph p50">Guidelines on obligations for General-Purpose AI providers, What are the next steps on enforcement?</a></span></span>,
+2025</span><label id="note-48" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers" target="_blank" rel="noopener" title="paragraph p50">Guidelines on obligations for General-Purpose AI providers, What are the next steps on enforcement?</a></span></span>,
 and it <span class="claim"
 src="url_digital-strategy-ec-europa-eu-en-faqs-guidelines-obligations#p51">enforces
 them, also with fines, from 2 August
@@ -1641,7 +1653,7 @@ until 2 August
 risk. Its signatories write a report for the authority <span
 class="claim" src="url_code-of-practice-ai#p32">before they place a
 model on the
-market</span><label id="note-49" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">EU AI Act: General-Purpose AI Code of Practice</span>, <span class="pl">a</span> <a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="EU AI Act: General-Purpose AI Code of Practice, Safety and Security Chapter, ‘Commitment 7 Safety and Security Model Reports’">Safety and Security Chapter, ‘Commitment 7 Safety and Security Model Reports’</a>; <span class="pl">b</span> <a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="EU AI Act: General-Purpose AI Code of Practice, Commitment 7 Safety and Security Model Reports, ‘Measure 7.6 Model Report updates’">Commitment 7 Safety and Security Model Reports, ‘Measure 7.6 Model Report updates’</a></span></span>.
+market</span><label id="note-49" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">EU AI Act: General-Purpose AI Code of Practice</span>, <span class="pl">a</span> <a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="EU AI Act: General-Purpose AI Code of Practice, Safety and Security Chapter, ‘Commitment 7 Safety and Security Model Reports’">Safety and Security Chapter, ‘Commitment 7 Safety and Security Model Reports’</a>; <span class="pl">b</span> <a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="EU AI Act: General-Purpose AI Code of Practice, Commitment 7 Safety and Security Model Reports, ‘Measure 7.6 Model Report updates’">Commitment 7 Safety and Security Model Reports, ‘Measure 7.6 Model Report updates’</a></span></span>.
 If a deliberate change of the model makes an update of this report
 necessary, the update has to be complete <span class="claim"
 src="url_code-of-practice-ai#p211">before the change is made
@@ -1678,7 +1690,7 @@ in which only few people carry the risk. Google reports for its own
 services that <span class="claim"
 src="url_sre-google-sre-book-reliable-product-launches#p62">very few
 launches make a product available to the whole world at one
-moment</span><label id="note-50" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/reliable-product-launches/" target="_blank" rel="noopener" title="paragraph p62">Google SRE book, product launches, Gradual and Staged Rollouts</a></span></span>.</p>
+moment</span><label id="note-50" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/reliable-product-launches/" target="_blank" rel="noopener" title="paragraph p62">Google SRE book, product launches, Gradual and Staged Rollouts</a></span></span>.</p>
 <h3 id="how-long-a-stage-lasts">How long a stage lasts</h3>
 <p>A stage needs a signal, that is, something that recognises a bad
 answer, and enough requests for the signal to appear. In the example a
@@ -1791,7 +1803,7 @@ the behaviour of a new model by answering recorded conversations again.
 The authors suspect that their largest errors came from <span
 class="claim" src="2607.07184v1#S3.SS3.p2">a procedure for drawing the
 answers that differed from the one in production, which has since been
-changed</span><label id="note-51" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07184v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Williams et al. 2026, Section 3.3 Realistic tool simulation is possible even in agentic coding settings</a></span></span>.</p>
+changed</span><label id="note-51" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07184v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Williams et al. 2026, Section 3.3 Realistic tool simulation is possible even in agentic coding settings</a></span></span>.</p>
 <div class="take">
 <p>A silent stage excludes only frequent faults of a recognisable kind.
 Compare the settings of the evaluation, of the old version, and of the
@@ -1821,10 +1833,6 @@ answers | One in 2,000 is broken: 2 × 2,000 = 4,000 requests | At 1%: 2
 days, at 5%: 10 hours, at 100%: 29 minutes | With 80% probability
 instead of the average: 6,400 requests, of which 6,400 ÷ 2,000 = 3.2 are
 broken</span></p>
-<p>These are averages. For the length of a stage the team used the 6,400
-requests after which a report has come with a probability of 80%. They
-contain a few more broken answers, 3.2, and this number is the same at
-every share as well.</p>
 <p>The argument has two conditions. Each answer has to be checked as
 soon as it is given. If somebody reads the reports only once a day, a
 full release breaks 100 answers before anyone looks, and a share of 5%
@@ -1892,7 +1900,7 @@ requests.</em> Starting it again takes longer than changing a rule (see
 A handbook of Google calls a return between two running systems <span
 class="claim" src="url_sre-google-workbook-canarying-releases#p87">a
 trivial reversal of the change in the
-router</span><label id="note-52" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p87">Google SRE workbook, canarying releases, Related Concepts, ‘Blue/Green Deployment’</a></span></span>
+router</span><label id="note-52" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p87">Google SRE workbook, canarying releases, Related Concepts, ‘Blue/Green Deployment’</a></span></span>
 and names the price, <span class="claim"
 src="url_sre-google-workbook-canarying-releases#p87">twice as many
 resources</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</li>
@@ -1904,7 +1912,7 @@ understands,</em> for example the format of stored conversations.</li>
 of GPT-4o in April 2025, the complete return <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p18">took about 24
 hours, in order to keep the service
-stable</span><label id="note-53" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2025, on sycophancy (second article), What we did to address the issue</a></span></span>.
+stable</span><label id="note-53" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2025, on sycophancy (second article), What we did to address the issue</a></span></span>.
 Whoever plans a stage should know this duration, since it is part of the
 response in <a class="figref" href="#fig-rollout">Figure 2</a>. What an
 organisation does beyond the return, from the declaration to the report,
@@ -1930,14 +1938,13 @@ bring 5% and 25% without a report.</p>
 answers among 200,000. All four belong to exercises that need even more
 than 1,024 tokens. If the program again recognises half, about eight
 answers are broken, roughly one in 25,000. The owner does not go back.
-The fault is rare, it is small compared with the gain of 3.2 points, and
-version 1 had it as well. It is entered in the release note as a known
-limit. Version 1 keeps running for another week at full capacity.</p>
+The fault is rare, it is small compared with the gain (3.2 points for
+the checkpoint), and version 1 had it as well. It is entered in the
+release note as a known limit. Version 1 keeps running for another week
+at full capacity.</p>
 </div>
-<p>On this first day in service the checkpoint has become a version. The
-same program that led to a return on day 68 leads to a note on day 73.
-An alarm is a reason to look, and the decision depends on the frequency,
-on the harm, and on what version 1 did in the same cases.</p>
+<p>An alarm is a reason to look, and the decision depends on the
+frequency, on the harm, and on what version 1 did in the same cases.</p>
 <div class="take">
 <p>A corrected artefact is a new artefact. It repeats the tests and
 begins at the first stage.</p>
@@ -1946,16 +1953,19 @@ begins at the first stage.</p>
 decide</h3>
 <p>The stages would not have shown whether version 2 answers mathematics
 slightly worse. To exclude a loss of one point from graded real answers,
-about 39,000 graded answers of each version are needed, because the two
-versions answer different students, and the scatter of the questions
-enters twice. If a tenth of the answers at 5% is graded, this takes 39
-days. When both versions answer the same questions, about 13,700
-questions suffice, a third as many.<span class="calc">Excluding a loss
-of one point with real requests | Scatter of one graded answer: 0.35 ×
-0.65 = 0.226, twice for two separate groups | 8.56 × 0.452 ÷ (1%)² =
-39,000 answers of each version | At 5% with a tenth graded, 1,000 a day:
-39 days | The same questions to both, 16% of the verdicts differ (153 of
-960 in
+about 39,000 graded answers of each version are needed if both answer
+equally often, because they answer different students, and the scatter
+of the questions enters twice. At 5%, version 1 answers 19 times as many
+requests, so its scatter hardly counts, and 20,400 graded answers of
+version 2 suffice. If a tenth of all answers is graded, this still takes
+20 days. When both versions answer the same questions, about 13,700
+questions are enough.<span class="calc">Excluding a loss of one point
+with real requests | Scatter of one graded answer: 0.346 × 0.654 =
+0.226, twice for two groups of equal size | 8.56 × 0.452 ÷ (1%)² =
+39,000 answers of each version | At 5%, version 1 has 19 times as many:
+8.56 × 0.226 × (1 + 1/19) ÷ (1%)² = 20,400 answers of version 2 | With a
+tenth graded, 1,000 a day: 20 days | The same questions to both, 16% of
+the verdicts differ (153 of 960 in
 <a class="lec self" href="#from-run-f-to-a-release-artefact">§1</a>):
 8.56 × 0.16 ÷ (1%)² = 13,700 questions</span> A loss of quality is
 therefore sought before the release, with paired questions, and broken
@@ -1984,13 +1994,13 @@ comparison is paired. It costs the compute twice. A handbook of Google
 warns that it <span class="claim"
 src="url_sre-google-workbook-canarying-releases#p93">does not adequately
 show the risks of systems that store a
-state</span><label id="note-54" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p93">Google SRE workbook, canarying releases, Related Concepts, ‘Traffic Teeing’</a></span></span>.</li>
+state</span><label id="note-54" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p93">Google SRE workbook, canarying releases, Related Concepts, ‘Traffic Teeing’</a></span></span>.</li>
 <li><em>Before and after.</em> All requests change at once, and the days
 before are compared with the days after. The same handbook advises
 caution, because <span class="claim"
 src="url_sre-google-workbook-canarying-releases#p67">time itself is one
 of the largest sources of
-change</span><label id="note-55" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p67">Google SRE workbook, canarying releases, Selecting and Evaluating Metrics, ‘Before/After Evaluation Is Risky’</a></span></span>.</li>
+change</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p67">Google SRE workbook, canarying releases, Selecting and Evaluating Metrics, ‘Before/After Evaluation Is Risky’</a></span></span>.</li>
 <li><em>Own staff first.</em> This finds faults that a careful person
 notices. The team’s own requests differ from those of users.</li>
 <li><em>Published stages.</em> We found no developer of a large model
@@ -1998,11 +2008,11 @@ that states the shares and lengths of its stages. Anthropic writes that
 it deploys <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p31">to
 small groups
-first</span><label id="note-56" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>,
+first</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>,
 and OpenAI that it runs <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p10">an A/B test with
 a small number of
-users</span><label id="note-57" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p10">OpenAI 2025, on sycophancy (second article), How we currently review models before deployment</a></span></span>.</li>
+users</span><label id="note-57" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p10">OpenAI 2025, on sycophancy (second article), How we currently review models before deployment</a></span></span>.</li>
 </ul>
 <div class="take">
 <p>Each kind of first stage answers another question. A copy of the
@@ -2017,14 +2027,15 @@ class="core">
 <div class="l1">
 <p><strong>In short.</strong> Five published launches, told by the
 companies themselves, were withdrawn, interrupted, or ended early:
-because of a behaviour that no test measured, settings of the product,
-an order of a government, a load on neighbouring parts, and, in the last
-case, for a reason that is not stated. In two of them, tests before the
-release had looked good. The accounts are few and written by the parties
-concerned. They show what can happen, and not how often.</p>
+because of a behaviour for which there was no specific test, settings of
+the product, an order of a government, a load on neighbouring parts,
+and, in the last case, for a reason that is not stated. In two of them,
+tests before the release had looked good. The accounts are few and
+written by the parties concerned. They show what can happen, and not how
+often.</p>
 </div>
 <p>Each row of the table uses only what the company states
-itself<label id="note-58" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span><label id="note-59" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" data-title="An update on Claude Code quality reports">Anthropic 2026, postmortem of April</a>, <em>An update on Claude Code quality reports</em></span></span><label id="note-60" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" data-title="Redeploying Claude Fable 5">Redeploying Claude Fable 5</a></span></span><label id="note-61" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="">OpenAI incident report, September 2026</a></span></span><label id="note-62" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener" data-title="Google AI Studio">Google, Gemini deprecations (page)</a>, <em>Google AI Studio</em></span></span>,
+itself<label id="note-58" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span><label id="note-59" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" data-title="An update on Claude Code quality reports">Anthropic 2026, postmortem of April</a>, <em>An update on Claude Code quality reports</em></span></span><label id="note-60" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" data-title="Redeploying Claude Fable 5">Redeploying Claude Fable 5</a></span></span><label id="note-61" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="">OpenAI incident report, September 2026</a></span></span><label id="note-62" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener" data-title="Google AI Studio">Google, Gemini deprecations (page)</a>, <em>Google AI Studio</em></span></span>,
 and the rows are ordered by date. We chose accounts that we hold and
 that differ in what happened. How many rows a company has therefore says
 nothing about how often its launches fail (see
@@ -2057,9 +2068,12 @@ were found and investigated is told in
 <td style="text-align: left;">OpenAI, 24 and 25 April 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p2">an update of
-GPT-4o</span><label id="note-63" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2025, on sycophancy (second article), Expanding on what we missed with sycophancy</a></span></span></td>
-<td style="text-align: left;">the model flattered and agreed too
-readily</td>
+GPT-4o</span><label id="note-63" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2025, on sycophancy (second article), Expanding on what we missed with sycophancy</a></span></span></td>
+<td style="text-align: left;">the model tried to please, <span
+class="claim"
+src="url_openai-com-index-expanding-on-sycophancy#p2">beyond flattery:
+it also confirmed doubts, fed anger, and encouraged rash
+acts</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup></td>
 <td style="text-align: left;">instructions changed on Sunday, <span
 class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p3">return to the
@@ -2068,7 +2082,7 @@ April</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63"
 <td style="text-align: left;">behaviour may <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p20">block a launch
 even if A/B tests look
-good</span><label id="note-64" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p20">OpenAI 2025, on sycophancy (second article), What we’ll improve in our process</a></span></span></td>
+good</span><label id="note-64" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p20">OpenAI 2025, on sycophancy (second article), What we’ll improve in our process</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic, 4 March and 16 April 2026, two
@@ -2076,23 +2090,23 @@ of three changes in its account</td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p6">a lower
 default for the length of
-reasoning</span><label id="note-65" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p6">Anthropic 2026, postmortem of April, ¶6</a></span></span>,
+reasoning</span><label id="note-65" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p6">Anthropic 2026, postmortem of April, ¶6</a></span></span>,
 and new instructions in its programming tool</td>
 <td style="text-align: left;">users reported weaker answers. For the
 first change, own tests had shown <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p12">slightly
 lower
-intelligence</span><label id="note-66" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p12">Anthropic 2026, postmortem of April, A change to Claude Code’s default reasoning effort</a></span></span></td>
+intelligence</span><label id="note-66" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p12">Anthropic 2026, postmortem of April, A change to Claude Code’s default reasoning effort</a></span></span></td>
 <td style="text-align: left;">withdrawn <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p6">on 7
 April</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>
 and <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p29">on 20
-April</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p29">Anthropic 2026, postmortem of April, A system prompt change to reduce verbosity</a></span></span></td>
+April</span><label id="note-67" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p29">Anthropic 2026, postmortem of April, A system prompt change to reduce verbosity</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p31">waiting
 periods, broader evaluations, and gradual
-releases</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2026, postmortem of April, Going forward</a></span></span>
+releases</span><label id="note-68" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2026, postmortem of April, Going forward</a></span></span>
 for such changes</td>
 </tr>
 <tr class="odd">
@@ -2100,11 +2114,11 @@ for such changes</td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p8">the model
 Claude Fable
-5</span><label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p8">Redeploying Claude Fable 5, Timeline and safeguard updates</a></span></span></td>
+5</span><label id="note-69" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p8">Redeploying Claude Fable 5, Timeline and safeguard updates</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p2">placed
 under export controls by the US government on 12
-June</span><label id="note-70" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p2">Redeploying Claude Fable 5, ¶2</a></span></span>,
+June</span><label id="note-70" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p2">Redeploying Claude Fable 5, ¶2</a></span></span>,
 after researchers of Amazon had <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p9">found a way
 around its
@@ -2119,7 +2133,7 @@ could not be verified at
 once</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.
 Possible again <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p4">from 1
-July</span><label id="note-71" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p4">Redeploying Claude Fable 5, ¶4</a></span></span></td>
+July</span><label id="note-71" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p4">Redeploying Claude Fable 5, ¶4</a></span></span></td>
 <td style="text-align: left;">a new filter, which also <span
 class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p14">stops
@@ -2131,15 +2145,15 @@ often</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69"
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p4">a
 new function of its
-products</span><label id="note-72" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p4">OpenAI incident report, September 2026, ¶4</a></span></span></td>
+products</span><label id="note-72" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p4">OpenAI incident report, September 2026, ¶4</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p9">it
 overloaded a shared network, and healthy services
-failed</span><label id="note-73" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, September 2026, ¶9</a></span></span></td>
+failed</span><label id="note-73" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, September 2026, ¶9</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p11">switched
 off, most effects gone after about 30
-minutes</span><label id="note-74" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p11">OpenAI incident report, September 2026, ¶11</a></span></span>,
+minutes</span><label id="note-74" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p11">OpenAI incident report, September 2026, ¶11</a></span></span>,
 <span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p11">the
 rest after more than five
@@ -2148,7 +2162,7 @@ hours</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74"
 class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p15">more
 network
-capacity</span><label id="note-75" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p15">OpenAI incident report, September 2026, ¶15</a></span></span></td>
+capacity</span><label id="note-75" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p15">OpenAI incident report, September 2026, ¶15</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Google, 13 October 2026</td>
@@ -2156,8 +2170,13 @@ capacity</span><label id="note-75" for="sn-110" class="margin-toggle sidenote-nu
 <td style="text-align: left;">replaced after two months. The page gives
 no reason, so this may have been planned</td>
 <td style="text-align: left;">since 15 December, <span class="claim"
-src="url_aistudio-google-com-docs-deprecations#p1">requests go to its
-successor</span><label id="note-76" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener" title="paragraph p1">Google, Gemini deprecations (page), ¶1</a></span></span></td>
+src="url_aistudio-google-com-docs-deprecations#p1">requests of existing
+projects go to its
+successor</span><label id="note-76" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aistudio.google.com/docs/deprecations" target="_blank" rel="noopener" title="paragraph p1">Google, Gemini deprecations (page), ¶1</a></span></span>,
+and <span class="claim"
+src="url_aistudio-google-com-docs-deprecations#p1">new projects cannot
+use
+it</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
 <td style="text-align: left;"></td>
 </tr>
 </tbody>
@@ -2176,12 +2195,12 @@ In the two others the tests had looked good.</p>
 <p>In April 2025, OpenAI’s <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p13">evaluations
 generally looked good, and the users in the A/B test seemed to like the
-model</span><label id="note-77" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>.
+model</span><label id="note-77" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>.
 Some expert testers said that it <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p13">felt slightly
 off</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
-No evaluation before the release <span class="claim"
-src="url_openai-com-index-expanding-on-sycophancy#p14">measured this
+No evaluation in the release process <span class="claim"
+src="url_openai-com-index-expanding-on-sycophancy#p14">was made for this
 kind of
 behaviour</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
 The company had to weigh a number against an impression, chose the
@@ -2219,7 +2238,7 @@ announced them. In 2026 Anthropic did not make its model Claude Mythos
 Preview generally available, <span class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p6">because
 of a large increase in
-capabilities</span><label id="note-78" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">System Card: Claude Mythos Preview</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="System Card: Claude Mythos Preview, abstract">abstract</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="System Card: Claude Mythos Preview, Section 1.2.1 Overview">Section 1.2.1 Overview</a></span></span>,
+capabilities</span><label id="note-78" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">System Card: Claude Mythos Preview</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="System Card: Claude Mythos Preview, abstract">abstract</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="System Card: Claude Mythos Preview, Section 1.2.1 Overview">Section 1.2.1 Overview</a></span></span>,
 and gave it <span class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p28">to
 a small number of partners for defence against
@@ -2227,7 +2246,7 @@ attacks</span><sup class="sn-ref"><a href="#note-78" title="System Card: Claude 
 OpenAI stated that it had <span class="claim"
 src="url_openai-com-index-path-to-astra-c1f15bed#p2">delayed parts of
 the development and release of its model
-Astra</span><label id="note-79" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/path-to-astra/" target="_blank" rel="noopener" title="paragraph p2">Path to Astra: critical capabilities and frontier safeguards, Path to Astra: critical capabilities and frontier safeguards</a></span></span>
+Astra</span><label id="note-79" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/path-to-astra/" target="_blank" rel="noopener" title="paragraph p2">Path to Astra: critical capabilities and frontier safeguards, Path to Astra: critical capabilities and frontier safeguards</a></span></span>
 in order to strengthen and test safeguards. Anthropic <span
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p4">delayed
@@ -2254,8 +2273,7 @@ the old version exists. A notice of 60 days costs the team as much
 compute as 30 training runs. After the date, providers either let
 requests fail or send them to another model.</p>
 </div>
-<p>Version 2 is better on the team’s tests. For one user it is a
-disaster, and the reason is not an error.</p>
+<p>Version 2 scores higher, yet one user’s program fails.</p>
 <h3 id="a-user-whose-program-breaks">A user whose program breaks</h3>
 <div class="runex">
 <p>A learning site sends 4,000 exercises a day. Its program reads the
@@ -2278,17 +2296,16 @@ of it by telephone.</p>
 </div>
 <p>Nobody has violated a rule that was written down. The site relied on
 a habit of version 1, and the team did not know that the habit mattered.
-The answer of the first days is simple, because version 1 is still
-running: the site replaces “latest” by the fixed name of version 1, and
-its program works again. It then has time to change its program, and the
-team adds the sentence “final results may stand in code marks” to the
-release note.</p>
+Since version 1 is still running, the site replaces “latest” by the
+fixed name of version 1, and its program works again. It then has time
+to change its program, and the team adds the sentence “final results may
+stand in code marks” to the release note.</p>
 <p>The same change was measured in a public service. Chen and colleagues
 sent 50 easy programming tasks to the versions of GPT-4 of March and
 June 2023 and asked for the code only. An automatic judge tested each
 answer exactly as it came. The share that it accepted fell <span
 class="claim" src="2307.09009v3#S3.F9">from 52% to
-10%</span><label id="note-80" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2023e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2307.09009v3#S3.F9" target="_blank" rel="noopener" title="Chen et al. 2023e, Figure 9">Figure 9 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2307.09009v3#S3.SS5.p4" target="_blank" rel="noopener" title="Chen et al. 2023e, Section 3.5 Code Generation: Less Adherence to Formatting Instructions">§3.5, ¶4</a></span></span>.
+10%</span><label id="note-80" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2023e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2307.09009v3#S3.F9" target="_blank" rel="noopener" title="Chen et al. 2023e, Figure 9">Figure 9 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2307.09009v3#S3.SS5.p4" target="_blank" rel="noopener" title="Chen et al. 2023e, Section 3.5 Code Generation: Less Adherence to Formatting Instructions">§3.5, ¶4</a></span></span>.
 The later version <span class="claim" src="2307.09009v3#S3.F9">placed
 the marks of a code block before and after the
 code</span><sup class="sn-ref"><a href="#note-80" title="Chen et al. 2023e, Figure 9">80a</a></sup>.
@@ -2308,7 +2325,7 @@ answer has to satisfy, shows before the change what breaks. Chishti and
 colleagues propose such contracts and gates for users of hosted models,
 since <span class="claim" src="2604.27789v1#S2.p1">providers rarely
 publish which behaviour has remained
-compatible</span><label id="note-81" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.27789v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Chishti et al. 2026, 2. Literature Review</a></span></span>.
+compatible</span><label id="note-81" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.27789v1#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Chishti et al. 2026, 2. Literature Review</a></span></span>.
 Their own trial, with few prompts, illustrates the proposal and does not
 test it.</p>
 <div class="take">
@@ -2342,7 +2359,7 @@ It can fail with a clear message, or it can go to another version. A
 failure is noticed at once and stops the program. A redirection keeps
 the program running and changes its answers without a sign. The large
 providers decide
-differently<label id="note-82" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" data-title="Model lifecycle">Amazon, Bedrock model lifecycle (page)</a>, <em>Model lifecycle</em></span></span><label id="note-83" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" data-title="Model deprecations">Anthropic, model deprecations (page)</a>, <em>Model deprecations</em></span></span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup><label id="note-84" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" data-title="Foundry Models lifecycle and support policy">Microsoft, Foundry model lifecycle (page)</a>, <em>Foundry Models lifecycle and support policy</em></span></span><label id="note-85" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" data-title="Deprecations">OpenAI, model deprecations (page)</a>, <em>Deprecations</em></span></span>.</p>
+differently<label id="note-82" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" data-title="Model lifecycle">Amazon, Bedrock model lifecycle (page)</a>, <em>Model lifecycle</em></span></span><label id="note-83" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" data-title="Model deprecations">Anthropic, model deprecations (page)</a>, <em>Model deprecations</em></span></span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup><label id="note-84" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" data-title="Foundry Models lifecycle and support policy">Microsoft, Foundry model lifecycle (page)</a>, <em>Foundry Models lifecycle and support policy</em></span></span><label id="note-85" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" data-title="Deprecations">OpenAI, model deprecations (page)</a>, <em>Deprecations</em></span></span>.</p>
 <table>
 <caption>What becomes of a request after the end of a model, as read on
 23 December 2026 on the providers’ pages. The lengths of notice are
@@ -2363,7 +2380,7 @@ listed in
 <tr class="odd">
 <td style="text-align: left;">Amazon Bedrock</td>
 <td style="text-align: left;"><span class="claim"
-src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p10">fails</span><label id="note-86" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p10">Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models</a></span></span>,
+src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p10">fails</span><label id="note-86" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p10">Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models</a></span></span>,
 unless a private arrangement exists. A change to another model <span
 class="claim"
 src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p10">does
@@ -2373,7 +2390,7 @@ automatically</span><sup class="sn-ref"><a href="#note-86" title="Same paper as 
 <tr class="even">
 <td style="text-align: left;">Anthropic</td>
 <td style="text-align: left;"><span class="claim"
-src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p7">fails</span><label id="note-87" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p7">Anthropic, model deprecations (page), Migrating to replacements</a></span></span></td>
+src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p7">fails</span><label id="note-87" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p7">Anthropic, model deprecations (page), Migrating to replacements</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Google, Gemini</td>
@@ -2383,12 +2400,15 @@ off</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">7
 For several models, a request <span class="claim"
 src="url_aistudio-google-com-docs-deprecations#p1">goes automatically to
 a named
-successor</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
+successor</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>,
+for Gemini 4 Argon <span class="claim"
+src="url_aistudio-google-com-docs-deprecations#p1">only from existing
+projects</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Microsoft Foundry</td>
 <td style="text-align: left;"><span class="claim"
-src="url_learn-microsoft-com-en-us-azure-foundry-openai-concepts-mode#t1">fails</span><label id="note-88" for="sn-138" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Microsoft</span>, <span class="pl">a</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Lifecycle stages">Foundry model lifecycle (page), Lifecycle stages</a>; <span class="pl">b</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Automatic upgrades">Foundry model lifecycle (page), Automatic upgrades</a>; <span class="pl">c</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Frequently asked questions">Foundry model lifecycle (page), Frequently asked questions</a></span></span>,
+src="url_learn-microsoft-com-en-us-azure-foundry-openai-concepts-mode#t1">fails</span><label id="note-88" for="sn-144" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Microsoft</span>, <span class="pl">a</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Lifecycle stages">Foundry model lifecycle (page), Lifecycle stages</a>; <span class="pl">b</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Automatic upgrades">Foundry model lifecycle (page), Automatic upgrades</a>; <span class="pl">c</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Frequently asked questions">Foundry model lifecycle (page), Frequently asked questions</a></span></span>,
 but <span class="claim"
 src="url_learn-microsoft-com-en-us-azure-foundry-openai-concepts-mode#p23">standard
 deployments are moved to another
@@ -2402,7 +2422,11 @@ this</span><sup class="sn-ref"><a href="#note-88" title="Microsoft, Foundry mode
 <td style="text-align: left;">OpenAI</td>
 <td style="text-align: left;">the model is <span class="claim"
 src="url_developers-openai-com-api-docs-deprecations#p13">no longer
-available</span><label id="note-89" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p13">OpenAI, model deprecations (page), Model deprecation notice periods</a></span></span></td>
+available</span><label id="note-89" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p13">OpenAI, model deprecations (page), Model deprecation notice periods</a></span></span>,
+but in some cases <span class="claim"
+src="url_developers-openai-com-api-docs-deprecations#p13">dedicated
+capacity remains possible after the
+date</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2470,8 +2494,8 @@ a test that lost its value because it guided the training
 (<a class="lec self" href="#what-developers-publish-with-a-release">§3</a>),
 and an evaluation under other conditions than those of the service
 (<a class="lec self" href="#a-growing-share-of-the-requests">§4</a>, as
-the suspicion of its authors). Such cases show that something happens.
-Most are told by those concerned, who also choose what to tell.</p>
+the suspicion of its authors). Such cases show that something
+happens.</p>
 <p><strong>Practice.</strong> Gradual release, a note with a named
 owner, a period with both versions, and notice before the end are
 recommended or described by several of the sources. We found no study
@@ -2805,11 +2829,11 @@ own
 account<sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</li>
 <li>For gradual releases in ordinary software: the chapter on canaries
 in Google’s
-workbook<label id="note-90" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" data-title="Canarying Releases">Google SRE workbook, canarying releases</a>, <em>Canarying Releases</em></span></span>.</li>
+workbook<label id="note-90" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" data-title="Canarying Releases">Google SRE workbook, canarying releases</a>, <em>Canarying Releases</em></span></span>.</li>
 <li>For the drift of a public service: Chen and
-colleagues<label id="note-91" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2307.09009" target="_blank" rel="noopener" data-title="How is ChatGPT’s behavior changing over time?" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023e</a>, <em>How is ChatGPT’s behavior changing over time?</em></span></span>.</li>
+colleagues<label id="note-91" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2307.09009" target="_blank" rel="noopener" data-title="How is ChatGPT’s behavior changing over time?" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023e</a>, <em>How is ChatGPT’s behavior changing over time?</em></span></span>.</li>
 <li>For what providers disclose after a release: Abraham and
-Bucknall<label id="note-92" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.11803" target="_blank" rel="noopener" data-title="Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap" data-authors="Sophia Abraham, Ben Bucknall">Abraham and Bucknall 2026</a>, <em>Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap</em></span></span>.</li>
+Bucknall<label id="note-92" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.11803" target="_blank" rel="noopener" data-title="Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap" data-authors="Sophia Abraham, Ben Bucknall">Abraham and Bucknall 2026</a>, <em>Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap</em></span></span>.</li>
 <li>For the size of a canary:
 <a class="lec" href="../f7-6-fleet-operations/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.6">Lecture 7.6</a>
 <a class="lec" href="../f7-6-fleet-operations/index.html#silent-faults-and-gradual-release" title="Operating a serving fleet, section 7">§7</a>.
@@ -3470,6 +3494,6 @@ For what follows an alarm:
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.7 · 2026-12-25 · 124 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-25 · 131 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

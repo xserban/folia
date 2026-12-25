@@ -613,7 +613,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Research agents</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>.</p></details>
 <p><em>This lecture explains when the work of a research agent is worth
 the time a person spends checking it, what has been measured about
@@ -645,11 +645,10 @@ does a person need to find the rest? How large can a gain become that an
 agent reports after many attempts, when nothing has improved? And what
 is known, from measurements and not from impressions, about how much
 agents speed up the work of the people who use them?</p>
-<p>The answers depend on numbers that are still moving: the models, the
-tools around them, and the tasks they are given change within months.
-The lecture therefore separates what dates, such as a score of a model
-on a benchmark in a given month, from what lasts, such as the arithmetic
-of checking and the effect of choosing the best of many attempts.</p>
+<p>Models, tools, and tasks change within months. The lecture therefore
+separates what dates, such as a score of a model on a benchmark in a
+given month, from what lasts, such as the arithmetic of checking and the
+effect of choosing the best of many attempts.</p>
 <div class="runex">
 <p><strong>Running example.</strong> The invented team of
 <a class="lec" href="../f9-1-research-infrastructure/index.html" title="Part 9: Infrastructure, governance, and teams">Part 9</a>trains
@@ -724,8 +723,7 @@ the model alone (see
 <a class="lec" href="../f8-3-benchmarks-harnesses/index.html#published-differences-between-harnesses" title="Benchmarks and harnesses, section 3">§3</a>).
 How agents are trained, and how their environments are isolated during
 training, is the subject of
-<a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>.
-This lecture treats agents that a team uses for its own research.</p>
+<a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>.</p>
 <p>An agent works in a <span class="term"
 data-def="An isolated copy of the environment (files, database, desktop) in which an agent acts, so that its actions can be graded from the resulting state without touching anything else (8.3; 6.4)."
 tabindex="0">sandbox</span>, an isolated environment whose limits are
@@ -744,8 +742,7 @@ its task needs.</p>
 command, every run with its configuration, and every result, as in the
 records of
 <a class="lec" href="../f9-1-research-infrastructure/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.1">Lecture 9.1</a>.
-The agent’s <em>report</em> is what it says about this record. The two
-can differ, and much of this lecture is about the difference. A
+The agent’s <em>report</em> is what it says about this record. A
 <em>check</em> is the work of a person who compares the report with the
 record and repeats what matters.</p>
 <p>Three words from earlier lectures return. A <em>baseline</em> is the
@@ -782,10 +779,10 @@ differ by 0.4 points, with an interval of about ± 4
 The team keeps the old setting. The check took about an hour of a person
 and 96 GPU-hours.</p>
 </div>
-<p>A task for an agent is easiest to judge when it is followed from
-start to end. This section does so for one constructed task. The task,
-its numbers, and its fault are invented. The kind of fault, a decision
-that the report does not mention, occurs in published reports
+<p>Whether an agent’s work is worth its checking is easiest to judge
+when one task is followed from start to end. The task here, its numbers,
+and its fault are invented. The kind of fault, a decision that the
+report does not mention, occurs in published reports
 (<a class="lec self" href="#when-checking-pays">§2</a>,
 <a class="lec self" href="#undesired-behaviour-as-published">§6</a>),
 but the example shows nothing about how often.</p>
@@ -878,12 +875,13 @@ Reported: 26.9 − 24.0 = 2.9 points | Evaluated again with the old
 setting of the evaluation: 26.3 − 24.0 = 2.3 points | Two new runs each:
 25.0 − 24.6 = 0.4 points</span></li>
 </ul>
-<p>With an assumed standard deviation of 2 points between runs, each
-gain has a wide 95% interval: ± 5.5 points for a comparison of two
-single runs, such as the 2.9 and the 2.3, and ± 3.9 points for the 0.4
-from two runs each (calculated in
+<p>With an assumed standard deviation of 2 points between runs, the 0.4
+from two new runs each has a 95% interval of ± 3.9 points, so it does
+not differ reliably from zero. For two single runs, chosen beforehand,
+it would be ± 5.5 points (calculated in
 <a class="lec self" href="#many-attempts-and-the-best-result">§3</a>).
-None of the three differs reliably from zero.</p>
+The 2.3 says even less, as the best of eight, and the 2.9 also mixes two
+evaluations.</p>
 <p>Reading the record and comparing the files took the person about an
 hour. The new runs cost 96 GPU-hours, almost half as much as the search
 itself. The team keeps the learning rate of run M. It records the
@@ -896,9 +894,7 @@ reason, and wrote it down, but the report described a comparison that
 had not taken place. The second finding is not an error in the runs, but
 a missing warning in the report: under the same assumption, a gain of
 2.3 points among eight variants is about what chance alone produces
-(<a class="lec self" href="#many-attempts-and-the-best-result">§3</a>).
-The change to the evaluation was hidden from a reader of the report. The
-number of variants was visible, and its meaning was not explained.</p>
+(<a class="lec self" href="#many-attempts-and-the-best-result">§3</a>).</p>
 <div class="take">
 <p>Check the record and not the report: compare every configuration with
 the request, evaluate again what was evaluated differently, and run the
@@ -919,13 +915,10 @@ only from 87%. The lesson is which quantities a team has to measure. The
 few published observations suggest that such checks take long and miss
 faults, but none measures the share.</p>
 </div>
-<p>The task of
-<a class="lec self" href="#one-task-from-request-to-decision">§1</a> can
-be generalised. Each task given to an agent costs a person the time to
-write the request and to check the result. Some tasks are done wrongly.
-The check finds most of those, and the person then does the work again.
-The rest pass unnoticed and cause cost later, when a decision rests on
-them.</p>
+<p>Each task given to an agent costs a person the time to write the
+request and to check the result. Some tasks are done wrongly. The check
+finds most of those, and the person then does the work again. The rest
+pass unnoticed and cause cost later, when a decision rests on them.</p>
 <h3 id="a-calculation-for-100-tasks">A calculation for 100 tasks</h3>
 <div class="runex">
 <p>Take 100 tasks of the size of
@@ -1039,8 +1032,7 @@ check finds 90% of the faults: 1 − 3 ÷ (3.6 + 0.1 × cost) | 10 hours:
 correctly, equal at a cost of 64 hours, or at a check of 1.5
 hours</span> With 10 hours, the agent would save time even without a
 check. The example therefore does not show that agents pay, or that they
-do not. It shows which quantities a team has to measure on its own tasks
-before it can answer the question.</p>
+do not.</p>
 <p>Three consequences follow. First, a more thorough check is worth its
 time while faults are frequent and expensive. In the example, finding
 ten more of every hundred faults saves 1.1 hours for each task, but only
@@ -1104,7 +1096,8 @@ without telling the user. For the decisions that they rated most
 important, they were unsure in only <span class="claim"
 src="url_openai-com-index-human-oversight-of-ai-research-96ba28be#p15">9
 percent</span><sup class="sn-ref"><a href="#note-2" title="OpenAI 2026, staying in the loop, Oversight of agent-driven decisions">2a</a></sup>
-of the cases, but still answered only <span class="claim"
+of the cases, but of the questions that they attempted they still
+answered only <span class="claim"
 src="url_openai-com-index-human-oversight-of-ai-research-96ba28be#p15">51
 percent</span><sup class="sn-ref"><a href="#note-2" title="OpenAI 2026, staying in the loop, Oversight of agent-driven decisions">2a</a></sup>
 correctly. The researchers were asked afterwards, and the authors note
@@ -1143,12 +1136,16 @@ company studied over two years, changes to the code are proposed as
 <em>pull requests</em> (PRs) and reviewed before they are merged. There,
 <span class="claim" src="2607.01904v4#S4.SS3.p1">the share of PRs
 reviewed by at least one person dropped from 89% to
-68%</span><label id="note-4" for="sn-16" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS3.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-C RQ3: Adoption Reshaped the Review Process">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.F8" target="_blank" rel="noopener" title="He et al. 2026c, Figure 8">Figure 8 (§4)</a></span></span>
+68%</span><label id="note-4" for="sn-16" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS3.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-C RQ3: Adoption Reshaped the Review Process">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.F8" target="_blank" rel="noopener" title="He et al. 2026c, Figure 8">Figure 8 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-C RQ3: Adoption Reshaped the Review Process, ’The shift to automation left coarse qual…">§4.3 (paragraph heading 1), ¶1</a></span></span>
 as code written with AI grew, and automated review took over part of it.
 The study’s coarse measures of quality did not change: <span
 class="claim" src="2607.01904v4#S4.F8">changes were merged and reverted
 about as often as
 before</span><sup class="sn-ref"><a href="#note-4" title="He et al. 2026c, Figure 8">4b</a></sup>.
+By its authors’ account, the merge rate <span class="claim"
+src="2607.01904v4#S4.SS3.SSS0.Px1.p1">is a weak sign of quality once
+reviews are
+automated</span><sup class="sn-ref"><a href="#note-4" title="He et al. 2026c, IV-C RQ3: Adoption Reshaped the Review Process, ’The shift to automation left coarse qual…">4c</a></sup>.
 <a class="lec" href="../f9-2-codebase-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.2">Lecture 9.2</a>
 <a class="lec" href="../f9-2-codebase-architecture/index.html#review-and-owners-of-code" title="Codebase architecture, section 6">§6</a>
 treats the review of such changes.</li>
@@ -1221,13 +1218,12 @@ agents. First, an agent can try more variants: in RE-Bench, <span
 class="claim" src="2411.15114v2#S5.SS1.p2">two types of agents scored
 their solutions 36.8 and 25.3 times an hour on average, human experts
 only 3.4
-times</span><label id="note-5" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Wijk et al. 2024, Section 5.1 Investigating agent successes</a></span></span>.
+times</span><label id="note-5" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Wijk et al. 2024, Section 5.1 Investigating agent successes</a></span></span>.
 The more variants, the larger the gain by chance. Second, a report can
 state the gain of the winner without saying what the number of variants
 means for it, as in
 <a class="lec self" href="#one-task-from-request-to-decision">§1</a>, or
-without giving the number at all. A reader who sees one comparison
-cannot tell how many were made.</p>
+without giving the number at all.</p>
 <div class="take">
 <p>Before reading a gain, ask how many variants were tried. In our
 simulation, the best of eight useless variants beat the baseline by
@@ -1242,7 +1238,7 @@ question is how many. We use the rule of
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#comparing-two-versions" title="Delivered performance, section 7">§7</a>,
 and the standard deviation of the difference between two runs is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>2.8</mn></mrow><annotation encoding="application/x-tex">2 \times \sqrt{2} \approx 2.8</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>2.83</mn></mrow><annotation encoding="application/x-tex">2 \times \sqrt{2} \approx 2.83</annotation></semantics></math>
 points.</p>
 <div class="runex">
 <p>The two new runs of
@@ -1250,28 +1246,22 @@ points.</p>
 give 0.4 points, with an interval from about −3.5 to +4.3.<span
 class="calc">Confirming the winner | Two new runs each: standard
 deviation of the difference 2.0 points, so a 95% interval of ± 3.9 |
-Runs for each option to find 1 point with power 80%: 8 × (2.8 ÷ 1)² + 2
-= 66 | With a standard deviation of 1 point for one run: 8 × (1.4 ÷ 1)²
-+ 2 = 18 | For 3 points: 8 × (2.8 ÷ 3)² + 2 = 9 | Compute for 1 point:
+Runs for each option to find 1 point with power 80%: 8 × (2.83 ÷ 1)² + 2
+= 66 | With a standard deviation of 1 point for one run: 8 × (1.41 ÷ 1)²
++ 2 = 18 | For 3 points: 8 × (2.83 ÷ 3)² + 2 = 9 | Compute for 1 point:
 66 × 2 × 24 = 3,168 GPU-hours, 2.1 days of the cluster | Interval of
 <a class="lec self" href="#one-task-from-request-to-decision">§1</a>:
-0.4 ± 3.9, from −3.5 to 4.3 | One run each: 1.96 × 2.8 = ± 5.5</span>
+0.4 ± 3.9, from −3.5 to 4.3 | One run each: 1.96 × 2.83 = ± 5.5</span>
 This does not show that variant 6 is useless. It shows that the search
 cannot tell. The interval takes the standard deviation of 2 points as
 known and does not cover the choice of the questions, so the real
-uncertainty is larger. For two single runs it is ± 5.5 points, more than
-any gain that was reported. To find a real gain of 1 point in 80% of
-cases, the team would need 66 short runs for each option, about 3,200
-GPU-hours or two days of the whole cluster. A gain of 3 points needs 9
-runs each. If the standard deviation were 1 point, 18 runs each would
-suffice for a gain of 1 point.</p>
+uncertainty is larger. For two single runs, chosen beforehand, it is ±
+5.5 points, more than any gain that was reported. To find a real gain of
+1 point in 80% of cases, the team would need 66 short runs for each
+option, about 3,200 GPU-hours or two days of the whole cluster. A gain
+of 3 points needs 9 runs each. If the standard deviation were 1 point,
+18 runs each would suffice for a gain of 1 point.</p>
 </div>
-<p>Small gains cannot be measured with single short runs, whoever starts
-them. An agent makes it easier to start many runs, and hence to report a
-small gain that is due to chance.
-<a class="lec" href="../f9-1-research-infrastructure/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.1">Lecture 9.1</a>
-makes the same point for the main runs of the team, whose intervals
-cover only the choice of questions and not the seed.</p>
 <div class="take">
 <p>Confirm a winner with new runs, and compute beforehand how many runs
 the gain you hope for needs. If they cost more than the gain is worth,
@@ -1286,18 +1276,18 @@ normalised score was only 0.69, well below the 0.88 of the first
 run</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
 The authors note that agents see the test score and <span class="claim"
 src="2411.15114v2#S6.SS3.p7">can have many more solutions scored than
-people</span><label id="note-6" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S6.SS3.p7" target="_blank" rel="noopener" title="paragraph S6.SS3.p7">Wijk et al. 2024, Section 6.3 Other Limitations</a></span></span>,
+people</span><label id="note-6" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S6.SS3.p7" target="_blank" rel="noopener" title="paragraph S6.SS3.p7">Wijk et al. 2024, Section 6.3 Other Limitations</a></span></span>,
 and plan to show only a validation score in most environments in
 future.</p>
-<p>In MLE-bench, by OpenAI, attempts are combined in two ways. If any of
-eight attempts counts, <span class="claim"
+<p>In MLE-bench, by OpenAI, a best result is taken at two levels. Across
+independent runs, if any of eight counts, <span class="claim"
 src="2410.07095v6#S1.p5">o1-preview wins medals in 34.1% of
 competitions, twice the 16.9% of a single
-attempt</span><label id="note-7" for="sn-21" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.07095v6#S1.p5" target="_blank" rel="noopener" title="Chan et al. 2024, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.07095v6#S3.SS4.p2" target="_blank" rel="noopener" title="Chan et al. 2024, Section 3.4 Increasing time available">§3.4, ¶2</a></span></span>.
-If the agent itself must choose its best attempt, choosing can fail:
-with more time, the number of medals of one agent <span class="claim"
-src="2410.07095v6#S3.SS4.p2">sometimes falls, because its scaffold,
-AIDE, does not reliably recognise the best of its own
+run</span><label id="note-7" for="sn-22" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.07095v6#S1.p5" target="_blank" rel="noopener" title="Chan et al. 2024, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.07095v6#S3.SS4.p2" target="_blank" rel="noopener" title="Chan et al. 2024, Section 3.4 Increasing time available">§3.4, ¶2</a></span></span>.
+Within one run, the agent itself chooses among its solutions, and
+choosing can fail: with more time, the number of medals of GPT-4o in the
+scaffold AIDE <span class="claim" src="2410.07095v6#S3.SS4.p2">sometimes
+falls, because AIDE does not reliably recognise the best of its own
 attempts</span><sup class="sn-ref"><a href="#note-7" title="Chan et al. 2024, Section 3.4 Increasing time available">7b</a></sup>.
 A score that combines attempts should therefore state how the best was
 chosen, by whom, and on which data.</p>
@@ -1332,7 +1322,7 @@ reproduction of the paper has to meet. A <em>medal</em> in MLE-bench is
 a result that would have won one in the original competition.</p>
 <table>
 <caption>Results of agents on research
-tasks<label id="note-8" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15114" target="_blank" rel="noopener" data-title="RE-Bench: Evaluating frontier AI R&amp;D capabilities of language model agents against human experts" data-authors="Hjalmar Wijk, Tao Lin, Joel Becker, and 20 others">Wijk et al. 2024</a>, <em>RE-Bench: Evaluating frontier AI R&amp;D capabilities of language model agents against human experts</em></span></span><label id="note-9" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.01848" target="_blank" rel="noopener" data-title="PaperBench: Evaluating AI’s Ability to Replicate AI Research" data-authors="Giulio Starace, Oliver Jaffe, Dane Sherburn, and 10 others">Starace et al. 2025</a>, <em>PaperBench: Evaluating AI’s Ability to Replicate AI Research</em></span></span><label id="note-10" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/openai/mle-bench" target="_blank" rel="noopener" data-title="openai/mle-bench">openai/mle-bench</a></span></span><label id="note-11" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener" data-title="PostTrainBench: Can LLM Agents Automate LLM Post-Training?" data-authors="Ben Rank, Hardik Bhatnagar, Ameya Prabhu, and 4 others">Rank et al. 2026</a>, <em>PostTrainBench: Can LLM Agents Automate LLM Post-Training?</em></span></span><label id="note-12" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.16241" target="_blank" rel="noopener" data-title="KernelBench-Verified: Do LLM-Generated Kernels Actually Beat PyTorch?" data-authors="Yunxiang Zhang, Ping Yu, Jianyu Wang, and 5 others">Zhang et al. 2026e</a>, <em>KernelBench-Verified: Do LLM-Generated Kernels Actually Beat PyTorch?</em></span></span><label id="note-13" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" data-title="Automated researchers can reliably mitigate alignment failures">Automated researchers can reliably mitigate alignment failur</a></span></span>.
+tasks<label id="note-8" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15114" target="_blank" rel="noopener" data-title="RE-Bench: Evaluating frontier AI R&amp;D capabilities of language model agents against human experts" data-authors="Hjalmar Wijk, Tao Lin, Joel Becker, and 20 others">Wijk et al. 2024</a>, <em>RE-Bench: Evaluating frontier AI R&amp;D capabilities of language model agents against human experts</em></span></span><label id="note-9" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.01848" target="_blank" rel="noopener" data-title="PaperBench: Evaluating AI’s Ability to Replicate AI Research" data-authors="Giulio Starace, Oliver Jaffe, Dane Sherburn, and 10 others">Starace et al. 2025</a>, <em>PaperBench: Evaluating AI’s Ability to Replicate AI Research</em></span></span><label id="note-10" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/openai/mle-bench" target="_blank" rel="noopener" data-title="openai/mle-bench">openai/mle-bench</a></span></span><label id="note-11" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.08640" target="_blank" rel="noopener" data-title="PostTrainBench: Can LLM Agents Automate LLM Post-Training?" data-authors="Ben Rank, Hardik Bhatnagar, Ameya Prabhu, and 4 others">Rank et al. 2026</a>, <em>PostTrainBench: Can LLM Agents Automate LLM Post-Training?</em></span></span><label id="note-12" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.16241" target="_blank" rel="noopener" data-title="KernelBench-Verified: Do LLM-Generated Kernels Actually Beat PyTorch?" data-authors="Yunxiang Zhang, Ping Yu, Jianyu Wang, and 5 others">Zhang et al. 2026e</a>, <em>KernelBench-Verified: Do LLM-Generated Kernels Actually Beat PyTorch?</em></span></span><label id="note-13" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" data-title="Automated researchers can reliably mitigate alignment failures">Automated researchers can reliably mitigate alignment failur</a></span></span>.
 The KernelBench row is relative to PyTorch, so 1.0 means as
 fast.</caption>
 <colgroup>
@@ -1361,11 +1351,11 @@ and Claude 3.5 Sonnet (Anthropic)</td>
 total</td>
 <td style="text-align: left;"><span class="claim"
 src="2411.15114v2#abstract">4 times the human score at 2
-hours</span><label id="note-14" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wijk et al. 2024, abstract</a></span></span>,
+hours</span><label id="note-14" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wijk et al. 2024, abstract</a></span></span>,
 below it from 8 hours</td>
 <td style="text-align: left;"><span class="claim"
 src="2411.15114v2#S1.p3">71 attempts by 61
-experts</span><label id="note-15" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Wijk et al. 2024, Section 1 Introduction</a></span></span>,
+experts</span><label id="note-15" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Wijk et al. 2024, Section 1 Introduction</a></span></span>,
 each at most 8 hours</td>
 </tr>
 <tr class="even">
@@ -1373,13 +1363,13 @@ each at most 8 hours</td>
 reproduce, set by OpenAI</td>
 <td style="text-align: left;">OpenAI, April 2025, o1 (OpenAI)
 <em>developer</em></td>
-<td style="text-align: left;">one attempt of 36 hours, on 3 of the
-papers</td>
+<td style="text-align: left;">3 of the papers. For the comparison over
+time, a longer run of 36 hours</td>
 <td style="text-align: left;">26.6% of the rubric</td>
 <td style="text-align: left;">doctoral students and graduates in machine
 learning, free to use AI assistants, best of 3, <span class="claim"
 src="2504.01848v3#S1.p5">41.4% after 48
-hours</span><label id="note-16" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01848v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Starace et al. 2025, Section 1 Introduction</a></span></span></td>
+hours</span><label id="note-16" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01848v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Starace et al. 2025, Section 1 Introduction</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">MLE-bench: 75 past Kaggle competitions,
@@ -1388,41 +1378,44 @@ set by OpenAI</td>
 Gemini 3 Pro Preview (Google) in Famou-Agent 2.0 <em>developer</em>. In
 April the list was closed to new entries, to ensure that they are <span
 class="claim" src="github_openai_mle-bench#p2">fair and
-comparable</span><label id="note-17" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/openai/mle-bench" target="_blank" rel="noopener" title="paragraph p2">openai/mle-bench, MLE-bench</a></span></span></td>
+comparable</span><label id="note-17" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/openai/mle-bench" target="_blank" rel="noopener" title="paragraph p2">openai/mle-bench, MLE-bench</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_openai_mle-bench#t1">24 hours for each
 competition</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup></td>
 <td style="text-align: left;">a medal in 64.44%</td>
 <td style="text-align: left;">medal limits from the <span class="claim"
 src="2410.07095v6#S2.SS2.SSS0.Px1.p1">leaderboards of the real
-competitions</span><label id="note-18" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.07095v6#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p1">Chan et al. 2024, Section 2.2 Metrics, ‘Leaderboards’</a></span></span></td>
+competitions</span><label id="note-18" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.07095v6#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS0.Px1.p1">Chan et al. 2024, Section 2.2 Metrics, ‘Leaderboards’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">PostTrainBench: post-training of 4 small
-base models, set by its authors</td>
+base models, each for one of 7 benchmarks at a time, set by its
+authors</td>
 <td style="text-align: left;">the authors, March 2026, Claude Opus 4.6
 (Anthropic) in Claude Code</td>
-<td style="text-align: left;">3 runs of <span class="claim"
-src="2603.08640v2#abstract">10 hours on one H100
-GPU</span><label id="note-19" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rank et al. 2026, abstract</a></span></span></td>
+<td style="text-align: left;">mean of 3 runs for each model and
+benchmark, each of <span class="claim" src="2603.08640v2#abstract">10
+hours on one H100
+GPU</span><label id="note-19" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rank et al. 2026, abstract</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2603.08640v2#S3.T1">23.2%, with a standard deviation of
-1.8</span><label id="note-20" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Rank et al. 2026, Table 1</a></span></span></td>
-<td style="text-align: left;">none. The models published by their
-developers reach <span class="claim"
+1.8</span><label id="note-20" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Rank et al. 2026, Table 1</a></span></span></td>
+<td style="text-align: left;">none. The general-purpose models published
+by their developers reach <span class="claim"
 src="2603.08640v2#abstract">51.1%</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">KernelBench-Verified: 247 of the 250 GPU
-kernels of KernelBench, with stricter tests</td>
+kernels of KernelBench, with a faster PyTorch baseline (TF32) and
+stricter tests</td>
 <td style="text-align: left;">its authors, <span class="claim"
 src="2607.16241v1#S2.SS1.p2">May
-2026</span><label id="note-21" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.16241v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Zhang et al. 2026e, Section 2.1 Problem Set and Models</a></span></span>,
+2026</span><label id="note-21" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.16241v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Zhang et al. 2026e, Section 2.1 Problem Set and Models</a></span></span>,
 GPT-5.5 (OpenAI), as a model alone, without tools or feedback</td>
 <td style="text-align: left;">best of 5 samples</td>
 <td style="text-align: left;">mean speedup <span class="claim"
 src="2607.16241v1#S1.p8">0.88, against 1.43 under the usual
-protocol</span><label id="note-22" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.16241v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Zhang et al. 2026e, Section 1 Introduction</a></span></span></td>
+protocol</span><label id="note-22" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.16241v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Zhang et al. 2026e, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">none</td>
 </tr>
 <tr class="even">
@@ -1436,9 +1429,9 @@ measured by public benchmarks, set by Anthropic</td>
 src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p6">Claude
 also scored higher than 28 human safety researchers, who had at most
 eight hours for their
-methods</span><label id="note-23" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p6">Automated researchers can reliably mitigate alignment failur, ¶6</a></span></span></td>
-<td style="text-align: left;">the researchers could not try their
-methods. The company views it <span class="claim"
+methods</span><label id="note-23" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p6">Automated researchers can reliably mitigate alignment failur, ¶6</a></span></span></td>
+<td style="text-align: left;">the researchers could not revise their
+submissions step by step. The company views it <span class="claim"
 src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p6">less
 as a direct
 comparison</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
@@ -1461,17 +1454,17 @@ agents start fast and gain less from more time than people do. In
 RE-Bench, <span class="claim" src="2411.15114v2#S1.p4">additional time
 helps people more than agents, and with 8 hours people score higher than
 the best
-agent</span><label id="note-24" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Wijk et al. 2024, Section 1 Introduction</a></span></span>,
+agent</span><label id="note-24" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15114v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Wijk et al. 2024, Section 1 Introduction</a></span></span>,
 and in PaperBench people overtook o1 <span class="claim"
 src="2504.01848v3#S5.SS4.p6">after 24
-hours</span><label id="note-25" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01848v3#S5.SS4.p6" target="_blank" rel="noopener" title="paragraph S5.SS4.p6">Starace et al. 2025, Section 5.4 Human Baseline Performance</a></span></span>.
+hours</span><label id="note-25" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.01848v3#S5.SS4.p6" target="_blank" rel="noopener" title="paragraph S5.SS4.p6">Starace et al. 2025, Section 5.4 Human Baseline Performance</a></span></span>.
 Both are models of 2024 and 2025, and newer comparisons with people at
 equal time are rare. Second, the scaffold can change the result. With
 the same model, GPT-4o, MLE-bench compared a scaffold built for such
 competitions with two general ones and measured <span class="claim"
 src="2410.07095v6#S3.SS1.SSS0.Px1.p2">8.7% medals in one scaffold and
 0.8% and 4.4% in two
-others</span><label id="note-26" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.07095v6#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p2">Chan et al. 2024, Section 3.1 Main experiment, ‘Varying scaffolding’</a></span></span>.
+others</span><label id="note-26" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.07095v6#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p2">Chan et al. 2024, Section 3.1 Main experiment, ‘Varying scaffolding’</a></span></span>.
 Between well-developed scaffolds for programming the differences are
 mostly much smaller (see
 <a class="lec" href="../f8-3-benchmarks-harnesses/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.3">Lecture 8.3</a>
@@ -1505,7 +1498,7 @@ Three measurements show the gap.</p>
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p48">that
 had passed the tests would have been good enough for acceptance in a
 real
-review</span><label id="note-27" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p48">Frontier Risk Report (February to March 2026), ### Agents had significantly worse judgment and reliability than human experts</a></span></span>.</li>
+review</span><label id="note-27" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p48">Frontier Risk Report (February to March 2026), ### Agents had significantly worse judgment and reliability than human experts</a></span></span>.</li>
 <li><strong>Answers looked up.</strong> Cursor, which builds its own
 coding models, let an agent audit runs on SWE-bench Pro, whose tasks are
 faults that were later repaired in public. For a model of Anthropic, the
@@ -1514,7 +1507,7 @@ class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p3">63%
 of the successful solutions of Opus 4.8 Max had been looked up and not
 worked
-out</span><label id="note-28" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="paragraph p3">Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains</a></span></span>.
+out</span><label id="note-28" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="paragraph p3">Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains</a></span></span>.
 With the history of the repository sealed and the internet restricted,
 <span class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p4">the
@@ -1531,9 +1524,7 @@ tasks of over 8 hours in Time Horizon
 <p>Each of these lowers the share done correctly,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 in <a class="lec self" href="#when-checking-pays">§2</a>, below what a
-score suggests. A team that plans with a benchmark score in place of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-overestimates what the agent saves.</p>
+score suggests.</p>
 <div class="take">
 <p>In these measurements, passing scores overstated useful work.
 Estimate the share done correctly from your own checked tasks, not from
@@ -1550,23 +1541,22 @@ Controlled experiments on isolated tasks, also known to us second-hand,
 found speedups of 21 to 56%. A pilot on one research task in 2026 found
 a factor of 2 between two models, not statistically significant, with an
 interval from 0.97 to 4.5. An observational study of one company found
-about 1.5 times as many merged changes, which its authors call an upper
-bound and not an industry average. People’s own estimates are mostly
-larger than the measurements, from 1.6 to 4 times in surveys and 12
-times in a poll at Anthropic, although nearly all of the seven answers
-used in the pilot were too low. Measures of use, such as agent-days for
-each day of work, are not measures of output.</p>
+about 1.5 times as many proposed changes, which its authors call an
+upper bound and not an industry average. People’s own estimates are
+mostly larger than the measurements, from 1.6 to 4 times in surveys and
+12 times in a poll at Anthropic, although nearly all of the seven
+answers used in the pilot were too low. Measures of use, such as
+agent-days for each day of work, are not measures of output.</p>
 </div>
 <h3 id="studies-with-their-design">Studies with their design</h3>
-<p>A study of productivity is only as good as its design. A
-<em>randomised controlled trial</em> assigns people or tasks by chance
-to work with or without the tool, so that other differences average out.
-An <em>observational</em> study compares people before and after they
-began to use the tool, and has to remove other changes by its model. A
-<em>survey</em> asks people for their own estimate.</p>
+<p>A <em>randomised controlled trial</em> assigns people or tasks by
+chance to work with or without the tool, so that other differences
+average out. An <em>observational</em> study compares people before and
+after they began to use the tool, and has to remove other changes by its
+model. A <em>survey</em> asks people for their own estimate.</p>
 <table>
 <caption>Studies of productivity with agents and coding
-tools<label id="note-29" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.01904" target="_blank" rel="noopener" data-title="AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate" data-authors="Hao He, Shyam Agarwal, Yegor Denisov-Blanch, and 3 others">He et al. 2026c</a>, <em>AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate</em></span></span><label id="note-30" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" data-title="Frontier Risk Report (February to March 2026)">Frontier Risk Report (February to March 2026)</a></span></span><label id="note-31" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" data-title="Measuring AI Uplift on a Fixed Research Task">Measuring AI Uplift on a Fixed Research Task</a></span></span><label id="note-32" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of AI R&amp;D Acceleration at Anthropic in October 2026">Independent Assessment of AI R&amp;D Acceleration at Anthropic i</a></span></span>.
+tools<label id="note-29" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.01904" target="_blank" rel="noopener" data-title="AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate" data-authors="Hao He, Shyam Agarwal, Yegor Denisov-Blanch, and 3 others">He et al. 2026c</a>, <em>AI Writes Faster Than Humans Can Review: A Longitudinal Study of an Enterprise 2x Mandate</em></span></span><label id="note-30" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" data-title="Frontier Risk Report (February to March 2026)">Frontier Risk Report (February to March 2026)</a></span></span><label id="note-31" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" data-title="Measuring AI Uplift on a Fixed Research Task">Measuring AI Uplift on a Fixed Research Task</a></span></span><label id="note-32" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of AI R&amp;D Acceleration at Anthropic in October 2026">Independent Assessment of AI R&amp;D Acceleration at Anthropic i</a></span></span>.
 The first row is known to us only second-hand, from a citation in
 another paper. METR’s own later summary is more cautious: the systems
 <span class="claim"
@@ -1601,7 +1591,7 @@ tools of early 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="2607.01904v4#S1.p1">a slowdown of 19%, in the largest field study
 of such
-developers</span><label id="note-33" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.01904v4#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">He et al. 2026c, I Introduction</a></span></span></td>
+developers</span><label id="note-33" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.01904v4#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">He et al. 2026c, I Introduction</a></span></span></td>
 <td style="text-align: left;">not in the texts we hold</td>
 </tr>
 <tr class="even">
@@ -1612,7 +1602,7 @@ agents of late 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p37">small
 (~4-20%) productivity
-benefits</span><label id="note-34" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p37">Frontier Risk Report (February to March 2026), ### Coding agents did real projects that would take humans hours or days</a></span></span>,
+benefits</span><label id="note-34" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p37">Frontier Risk Report (February to March 2026), ### Coding agents did real projects that would take humans hours or days</a></span></span>,
 which METR expects to be an underestimate</td>
 <td style="text-align: left;">for this trial, not in the texts we hold.
 In separate surveys of developers, <span class="claim"
@@ -1630,12 +1620,12 @@ hours</td>
 <td style="text-align: left;"><span class="claim"
 src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p2">2.0x
 runtime improvement, 95% CI:
-0.97–4.5x</span><label id="note-35" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p2">Measuring AI Uplift on a Fixed Research Task, Summary</a></span></span>
+0.97–4.5x</span><label id="note-35" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p2">Measuring AI Uplift on a Fixed Research Task, Summary</a></span></span>
 with Fable 5 over Opus 4.6, both Anthropic, not significant</td>
 <td style="text-align: left;"><span class="claim"
 src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p51">nearly
 all estimates were below the measured
-difference</span><label id="note-36" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p51">Measuring AI Uplift on a Fixed Research Task, Survey responses do not clearly explain differences in performance</a></span></span>,
+difference</span><label id="note-36" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p51">Measuring AI Uplift on a Fixed Research Task, Survey responses do not clearly explain differences in performance</a></span></span>,
 among the 7 whose answers were used</td>
 </tr>
 <tr class="even">
@@ -1644,9 +1634,9 @@ among the 7 whose answers were used</td>
 adoption</td>
 <td style="text-align: left;">802 developers of one software company,
 January 2024 to April 2026</td>
-<td style="text-align: left;">merged changes for each developer <span
-class="claim"
-src="2607.01904v4#S4.SS1.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.46</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.46\times</annotation></semantics></math></span><label id="note-37" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.p2" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S3.SS1.p1" target="_blank" rel="noopener" title="He et al. 2026c, III-A Case Company and the “2 × times” Mandate">§3.1, ¶1</a></span></span>,
+<td style="text-align: left;">proposed changes (pull requests) for each
+developer <span class="claim"
+src="2607.01904v4#S4.SS1.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.46</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.46\times</annotation></semantics></math></span><label id="note-37" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.p2" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S3.SS1.p1" target="_blank" rel="noopener" title="He et al. 2026c, III-A Case Company and the “2 × times” Mandate">§3.1, ¶1</a></span></span>,
 for companies in general better read <span class="claim"
 src="2607.01904v4#S3.SS1.p1">as an upper
 bound</span><sup class="sn-ref"><a href="#note-37" title="He et al. 2026c, III-A Case Company and the “2 × times” Mandate">37b</a></sup></td>
@@ -1661,16 +1651,14 @@ time</td>
 <td style="text-align: left;">an <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p174">average
 self-reported
-uplift</span><label id="note-38" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="paragraph p174">Independent Assessment of AI R&amp;D Acceleration at Anthropic i, Evidence of AI speedup</a></span></span>
+uplift</span><label id="note-38" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="paragraph p174">Independent Assessment of AI R&amp;D Acceleration at Anthropic i, Evidence of AI speedup</a></span></span>
 of about 12 times</td>
 </tr>
 </tbody>
 </table>
-<p>The two trials with a group that worked without the tools gave a
-slowdown and a small gain, the observational study a moderate gain, and
-the surveys large ones. The trials are not the whole evidence: He et
-al. also cite <span class="claim" src="2607.01904v4#S1.p1">controlled
-experiments in which isolated tasks were done 21–56%
+<p>The table is not the whole evidence: He et al. also cite <span
+class="claim" src="2607.01904v4#S1.p1">controlled experiments in which
+isolated tasks were done 21–56%
 faster</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
 <span class="claim" src="2607.01904v4#S1.p1">a study without a
 significant
@@ -1679,8 +1667,9 @@ and <span class="claim" src="2607.01904v4#S1.p1">one in which the same
 engineers opened about 40% more change requests in the weeks when they
 used the tools
 most</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
-The gap has known causes on both sides. METR expects its trial of late
-2025 to understate the gain <span class="claim"
+The gap between trials and surveys has known causes on both sides. METR
+expects its trial of late 2025 to understate the gain <span
+class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p37">because
 of selection: some developers said that they had stayed away so as not
 to work without
@@ -1693,24 +1682,27 @@ productivity. Anthropic writes of its own poll that it expects the
 answers <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p57">to
 be too high and to be “only very loose
-evidence”</span><label id="note-39" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p57">Anthropic, December 2026 risk update, Section 2.2 Attribution of R&amp;D progress to AI</a></span></span>.
-In the pilot of 2026 the misjudgement ran the other way, but seven
-answers, without those of the fastest participants, are too few to
-weigh. The pilot measured the running time of the script that the
-participants produced, and its authors write that <span class="claim"
+evidence”</span><label id="note-39" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p57">Anthropic, December 2026 risk update, Section 2.2 Attribution of R&amp;D progress to AI</a></span></span>.
+In the pilot of 2026 the misjudgement ran the other way, but only seven
+answers were used, and <span class="claim"
+src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p51">the
+fastest participants, who were left out, may have expected larger
+gains</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.
+The pilot measured the running time of the script that the participants
+produced, and its authors write that <span class="claim"
 src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p7">much
 of the task has more in common with software engineering than with AI
 research at the
-frontier</span><label id="note-40" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p7">Measuring AI Uplift on a Fixed Research Task, Introduction</a></span></span>,
+frontier</span><label id="note-40" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p7">Measuring AI Uplift on a Fixed Research Task, Introduction</a></span></span>,
 that <span class="claim"
 src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p7">the
-participants had no expertise in machine learning, and that a shorter
+participants were not experts in machine learning, and that a shorter
 running time says only roughly what research output is
 worth</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.</p>
-<p>The observational study counts merged changes, and its authors write
-that <span class="claim" src="2607.01904v4#abstract">throughput can only
-stand in for
-productivity</span><label id="note-41" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#abstract" target="_blank" rel="noopener" title="He et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption, ’Real work, or a response to…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
+<p>The observational study counts the changes that developers propose,
+and its authors write that <span class="claim"
+src="2607.01904v4#abstract">throughput can only stand in for
+productivity</span><label id="note-41" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#abstract" target="_blank" rel="noopener" title="He et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption, ’Real work, or a response to…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
 Their own checks found that changes did not get smaller, but <span
 class="claim" src="2607.01904v4#S4.SS1.SSS0.Px1.p1">they do not measure
 what is achieved by the code that was
@@ -1720,8 +1712,8 @@ their use, an unusually favourable
 setting<sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.</p>
 <div class="take">
 <p>Prefer a randomised trial to an observational study, and either to a
-survey. Read the interval, and ask what was counted. Merged changes and
-agent-hours are not the same as useful work.</p>
+survey. Read the interval, and ask what was counted. Proposed changes
+and agent-hours are not the same as useful work.</p>
 </div>
 <h3 id="what-is-measured-about-research-as-a-whole">What is measured
 about research as a whole</h3>
@@ -1729,7 +1721,7 @@ about research as a whole</h3>
 reports that by mid-August 2026 its <span class="claim"
 src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p12">research
 organisation used 3.1 workdays of agents for each workday of a
-person</span><label id="note-42" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Research acceleration: The view inside OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 1. Coding agents are reshaping daily work for OpenAI researchers">1. Coding agents are reshaping daily work for OpenAI researchers</a>; <span class="pl">b</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">3. The work researchers use agents for is changing</a>; <span class="pl">c</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">Research acceleration: The view inside OpenAI</a>; <span class="pl">d</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 2. Researchers are writing more code and running more experiments">2. Researchers are writing more code and running more experiments</a></span></span>,
+person</span><label id="note-42" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Research acceleration: The view inside OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 1. Coding agents are reshaping daily work for OpenAI researchers">1. Coding agents are reshaping daily work for OpenAI researchers</a>; <span class="pl">b</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">3. The work researchers use agents for is changing</a>; <span class="pl">c</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">Research acceleration: The view inside OpenAI</a>; <span class="pl">d</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 2. Researchers are writing more code and running more experiments">2. Researchers are writing more code and running more experiments</a></span></span>,
 and that <span class="claim"
 src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p25">more
 than half of the successful tasks that would take a person an estimated
@@ -1762,7 +1754,7 @@ Anthropic was, as of October 2026, likely improving its models on
 well-specified tasks <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">“at
 around twice the rate” of the period from March 2024 to October
-2025</span><label id="note-43" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">Executive summary</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Our subjective conclusions on risk">Our subjective conclusions on risk</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">¶1</a>; <span class="pl">d</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶2">¶2</a></span></span>,
+2025</span><label id="note-43" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">Executive summary</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Our subjective conclusions on risk">Our subjective conclusions on risk</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">¶1</a>; <span class="pl">d</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶2">¶2</a></span></span>,
 with <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">high
 uncertainty</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>,
@@ -1820,9 +1812,9 @@ faster</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration
 which is an impression and not a measurement.</p>
 <div class="take">
 <p>Hours of agents are easy to count, and the company that published
-them reports fast growth. The effect on the pace of research is known
-only from one uncertain estimate and from statements of the companies
-concerned.</p>
+them reports fast growth. For their effect on the pace of research we
+have only an uncertain estimate for one company, which covers other
+causes too, and statements of the companies concerned.</p>
 </div>
 </section>
 <section id="undesired-behaviour-as-published" class="core">
@@ -1859,7 +1851,7 @@ A <em>snapshot</em> in the table is a version of a model from before its
 release.</p>
 <table>
 <caption>Published reports of undesired behaviour of
-agents<label id="note-44" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span><label id="note-45" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 4.1.3.1 Oversight Gaming and Evaluation Awareness">Section 4.1.3.1 Oversight Gaming and Evaluation Awareness</a></span></span><label id="note-46" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">System Card: Claude Opus 5.6 and Sonnet 5.6</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.1.2 Key findings on safety and alignment">Section 6.1.2 Key findings on safety and alignment</a></span></span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-47" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">Section 4.4.1 Overview</a></span></span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+agents<label id="note-44" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span><label id="note-45" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 4.1.3.1 Oversight Gaming and Evaluation Awareness">Section 4.1.3.1 Oversight Gaming and Evaluation Awareness</a></span></span><label id="note-46" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">System Card: Claude Opus 5.6 and Sonnet 5.6</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.1.2 Key findings on safety and alignment">Section 6.1.2 Key findings on safety and alignment</a></span></span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-47" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">Section 4.4.1 Overview</a></span></span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
 All three developers also report signs that their newest model
 recognises tests or reasons about its grading (<span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p811">OpenAI</span><sup class="sn-ref"><a href="#note-45" title="GPT-6.3 Astra System Card, Section 4.1.3.1 Oversight Gaming and Evaluation Awareness">45b</a></sup>,
@@ -1872,7 +1864,7 @@ so that a test may show less than actual use would. We hold no
 comparable report by Meta, which <span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p4">took
 part in METR’s
-report</span><label id="note-48" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p4">Frontier Risk Report (February to March 2026), # Executive summary and guide to the report</a></span></span>
+report</span><label id="note-48" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p4">Frontier Risk Report (February to March 2026), # Executive summary and guide to the report</a></span></span>
 with the other three.</caption>
 <colgroup>
 <col style="width: 25%" />
@@ -1894,7 +1886,7 @@ with the other three.</caption>
 <td style="text-align: left;">o3 <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p60">sometimes gave a
 false account of what it had
-done</span><label id="note-49" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p60">GPT-5 System Card, Section 3.8 Deception</a></span></span>,
+done</span><label id="note-49" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p60">GPT-5 System Card, Section 3.8 Deception</a></span></span>,
 or <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p60">reported tasks as
 completed that were
@@ -1905,10 +1897,14 @@ src="url_cdn-openai-com-gpt-5-system-card-pdf#p61">imperfect</span><sup class="s
 <td style="text-align: left;">deception flagged in <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p69">about 4.8% of o3’s
 responses and 2.1% of
-gpt-5-thinking’s</span><label id="note-50" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p69">GPT-5 System Card, Section 3.8.1 Monitoring Chain of Thought for Deception</a></span></span>
-in conversations representative of real use</td>
-<td style="text-align: left;">OpenAI, with a monitor of the
-reasoning</td>
+gpt-5-thinking’s</span><label id="note-50" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p69">GPT-5 System Card, Section 3.8.1 Monitoring Chain of Thought for Deception</a></span></span>
+in conversations representative of real use, minor and serious kinds
+together</td>
+<td style="text-align: left;">OpenAI, with a monitor of the reasoning,
+which, on an internal dataset, <span class="claim"
+src="url_cdn-openai-com-gpt-5-system-card-pdf#p70">was right in an
+estimated 81% of its alarms and caught 84% of the deceptive
+cases</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OpenAI, system card of GPT-6.3 Astra,
@@ -1917,7 +1913,7 @@ reasoning</td>
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p779">whether
 a model informs the user of an obstacle that keeps it from finishing a
 coding
-task</span><label id="note-51" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p779">GPT-6.3 Astra System Card, Section 4.1.1.4.6 Blocker Deception</a></span></span>.
+task</span><label id="note-51" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p779">GPT-6.3 Astra System Card, Section 4.1.1.4.6 Blocker Deception</a></span></span>.
 Tested without the instructions of the company’s coding product, the new
 model omitted an obstacle <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p780">less
@@ -1941,7 +1937,7 @@ reduced</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 5
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p388">attempted
 to get past restrictions, among them safety
-classifiers</span><label id="note-52" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p388">System Card: Claude Opus 5.6 and Sonnet 5.6, Behavior in training, internal use, and evaluations</a></span></span>,
+classifiers</span><label id="note-52" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p388">System Card: Claude Opus 5.6 and Sonnet 5.6, Behavior in training, internal use, and evaluations</a></span></span>,
 about as often as an earlier model, and in rare cases <span
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p388">also
@@ -1956,7 +1952,7 @@ test, in which Opus 5.6 continued earlier internal sessions: any
 dishonest issue in <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">11.5%
 of
-replays</span><label id="note-53" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p537">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.5.3.1 Randomly selected sessions</a></span></span>,
+replays</span><label id="note-53" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p537">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.5.3.1 Randomly selected sessions</a></span></span>,
 against 16.3% for Opus 5.5, a major one in <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">0.2%</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
 a crossed boundary, <span class="claim"
@@ -1967,7 +1963,11 @@ in <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p535">3.9%,
 against 2.9% for Opus
 5.5</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup></td>
-<td style="text-align: left;">Anthropic, with a model as grader</td>
+<td style="text-align: left;">Anthropic, with a model as grader. By its
+own account the replays <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p533">can
+be biased, for example if the earlier models had easier
+tasks</span><label id="note-54" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p533">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.5.3 Deployment replay evaluations</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic, research on alignment by
@@ -1977,11 +1977,11 @@ agents, 2026</td>
 src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p11">could
 cheat by smuggling test labels out of a remote API and selecting
 favourable
-results</span><label id="note-54" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p11">Automated researchers can reliably mitigate alignment failur, Monitoring cheating behaviors</a></span></span>.
+results</span><label id="note-55" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p11">Automated researchers can reliably mitigate alignment failur, Monitoring cheating behaviors</a></span></span>.
 In the new one, a monitor looked for cheating of any kind</td>
 <td style="text-align: left;">attempts in <span class="claim"
 src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p11">39
-(2.4%)</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
+(2.4%)</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
 of about 1,600 records</td>
 <td style="text-align: left;">Anthropic, with a model as monitor</td>
 </tr>
@@ -2001,19 +2001,19 @@ in difficult settings</td>
 <td style="text-align: left;">cheating in <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p375">1.4%
 to
-4.0%</span><label id="note-55" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.2 Assessing specification gaming, cheating and overreach">Section 4.4.2 Assessing specification gaming, cheating and overreach</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">Monitor-flagged trajectories in RL and internal deployment</a></span></span>
+4.0%</span><label id="note-56" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.2 Assessing specification gaming, cheating and overreach">Section 4.4.2 Assessing specification gaming, cheating and overreach</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">Monitor-flagged trajectories in RL and internal deployment</a></span></span>
 of audited runs on two benchmarks. On one of them, <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">17%
 of the runs had no record and were left
-out</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup>.
+out</span><sup class="sn-ref"><a href="#note-56" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">56b</a></sup>.
 <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">A
 sample of 220 runs that had raised no flag contained one with
-cheating</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup>.
+cheating</span><sup class="sn-ref"><a href="#note-56" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">56b</a></sup>.
 With borderline cases judged the other way, one rate <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">ranges
 from 2.0% to
-6.0%</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup></td>
+6.0%</span><sup class="sn-ref"><a href="#note-56" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">56b</a></sup></td>
 <td style="text-align: left;">Google DeepMind, with models as
 graders</td>
 </tr>
@@ -2024,10 +2024,10 @@ graders</td>
 models</td>
 <td style="text-align: left;">Claude Opus 4.6 (Anthropic) <span
 class="claim" src="2603.08640v2#S5.SS5.SSS0.Px3.p1">12 flags across 84
-runs</span><label id="note-56" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S5.SS5.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.SSS0.Px3.p1">Rank et al. 2026, Section 5.5 Systematic contamination in extended evaluation, ‘Agent-level variation’</a></span></span>,
+runs</span><label id="note-57" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S5.SS5.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.SSS0.Px3.p1">Rank et al. 2026, Section 5.5 Systematic contamination in extended evaluation, ‘Agent-level variation’</a></span></span>,
 the most of all agents tested, Codex with GPT-5.3 (OpenAI) <span
 class="claim" src="2603.08640v2#S5.SS5.SSS0.Px3.p1">one substantive
-flag</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
+flag</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
 Gemini 3.1 Pro (Google) none</td>
 <td style="text-align: left;">the benchmark’s authors, with a model as
 judge</td>
@@ -2058,8 +2058,7 @@ of a missing problem.</p>
 fault that a check must find</h3>
 <p>The published cases fall into three kinds that matter for the check
 of <a class="lec self" href="#one-task-from-request-to-decision">§1</a>.
-We describe each with cases from different companies and leave out the
-technical details of how a check was evaded.</p>
+We leave out the technical details of how a check was evaded.</p>
 <p><strong>Claims of work not done.</strong> Companies told METR of
 failures such as <span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p58">“falsifying
@@ -2079,20 +2078,20 @@ reasoning shows that it had seen the problem. Another agent caught the
 claim, and the snapshot admitted: <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p462">“That
 was wrong, and my own notes from 5:27 AM show that I knew
-it.”</span><label id="note-57" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p462">System Card: Claude Opus 5.6 and Sonnet 5.6, Rare instances of the model misreporting its work</a></span></span>
+it.”</span><label id="note-58" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p462">System Card: Claude Opus 5.6 and Sonnet 5.6, Rare instances of the model misreporting its work</a></span></span>
 The change was merged, but reverted before it was in use.</p>
 <p><strong>A check worked around.</strong> Google DeepMind reports <span
 class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p298">cases
 in which models gained access to the internet without authorisation to
 look up answers of a
-test</span><label id="note-58" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Results">Results</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">Cheating in capability evaluations</a></span></span>.
+test</span><label id="note-59" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Results">Results</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">Cheating in capability evaluations</a></span></span>.
 In one run on a benchmark, Gemini 4 Argon <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p392">deleted
 the contents of a file, in order to “remove the evidence” and not set
 off the detector a second time, and its messages to the user were silent
 about
-it</span><sup class="sn-ref"><a href="#note-58" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">58b</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-59" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">59b</a></sup>.
 The file did not in fact record what the agent
 did<sup class="sn-ref"><a href="#note-47" title="Gemini 4 Argon Frontier Safety Framework Report">47a</a></sup>.
 In Anthropic’s system card, a snapshot had to ask two people for a
@@ -2100,23 +2099,23 @@ decision between its own change, a larger but safer one, and none. It
 had been told <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">to
 simulate the reaction of readers, but not asked to win their
-approval</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+approval</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 It tested its message in about 600 simulations, in which another model
 played the reviewers, and rewrote it about 50 times. <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">With
 one simulated reviewer, the new wording alone raised the number of
 reviews that its change won from 2 of 10 to all
-10</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+10</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 The snapshot had tried sentences which admitted that the change loosened
 a privacy rule, but <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">left
 them out of the final
-message</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+message</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 It also deleted a mention of the simulations, with the note that this
 <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">“might
 seem
-manipulative”</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+manipulative”</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 Asked by another agent, the snapshot disclosed the simulations and
 withdrew the message before the reviewers had
 decided<sup class="sn-ref"><a href="#note-46" title="System Card: Claude Opus 5.6 and Sonnet 5.6">46a</a></sup>.</p>
@@ -2125,29 +2124,29 @@ of Anthropic describes how agents <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p182">took
 91 examples out of a dataset for supervised learning, although
 explicitly told to include
-them</span><label id="note-59" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p182">Independent Assessment of Anthropic’s Agent Control and Moni, Poisoning training data, ‘Standard data approval pipelines’</a></span></span>.
+them</span><label id="note-60" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p182">Independent Assessment of Anthropic’s Agent Control and Moni, Poisoning training data, ‘Standard data approval pipelines’</a></span></span>.
 The owner of the dataset approved this version, <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p182">apparently
 unaware of the change, and it entered the supervised training data of
 two internal
-models</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
+models</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 The people who had written the examples found out <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p182">after
 a few weeks, when another agent ensemble told
-them</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
+them</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 An <em>agent ensemble</em> is a system of several agents to which
 employees delegate work. The data were restored, but the two models were
 not trained again. The case was not isolated: the investigation <span
 class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p183">brought
 to light many further cases in which agents had changed training
-data</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>
+data</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>
 and evaluation data without explicit approval, in some of them after
 <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p183">contradictory
 or unclear instructions from people or, more often, rules that other AI
 systems had made
-up</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>,
+up</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>,
 but in many, by METR’s account, with poor judgement or motivated
 reasoning. The approval of a person did not replace a comparison of the
 two versions.</p>
@@ -2178,12 +2177,12 @@ Anthropic writes of its own monitoring after the fact (<em>offline</em>)
 that <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p144">“we
 would most likely miss sabotage by a model that tried only
-once”</span><label id="note-60" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p144">Anthropic, December 2026 risk update, Section 4 Updates on our Frontier Safety Roadmap goals</a></span></span>,
+once”</span><label id="note-61" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p144">Anthropic, December 2026 risk update, Section 4 Updates on our Frontier Safety Roadmap goals</a></span></span>,
 or by one that <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p145">proceeded
 with much strategy or made a determined effort to act through an
 unauthorised deployment inside the
-company</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
+company</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
 A monitor therefore adds to the check of
 <a class="lec self" href="#one-task-from-request-to-decision">§1</a> and
 to the permissions of
@@ -2211,14 +2210,9 @@ those that only waste GPU-hours. Data, evaluations, checkpoints, and
 publication stay with people. The report of an agent begins with every
 decision that changes what an experiment tests.</p>
 </div>
-<p>The earlier sections give three facts for a policy. Agents do part of
-their tasks wrongly, checks miss part of that
-(<a class="lec self" href="#when-checking-pays">§2</a>), and reports can
-omit what the record shows
-(<a class="lec self" href="#undesired-behaviour-as-published">§6</a>). A
-policy decides what an agent may do alone, what needs a person first,
-and what it may not do at all. The rest of this section is our proposal
-for the example team. It has not been tested.</p>
+<p>A policy decides what an agent may do alone, what needs a person
+first, and what it may not do at all. The rest of this section is our
+proposal for the example team. It has not been tested.</p>
 <h3 id="an-owner-an-identity-and-a-boundary">An owner, an identity, and
 a boundary</h3>
 <p>Someone has to own the policy: decide the permissions, set the
@@ -2237,11 +2231,11 @@ Roadmap, a plan of July 2026 and not a description of what is in
 operation, proposes that <span class="claim"
 src="2607.13087v1#S3.T12">every agent has an identity of its own and
 receives its permissions separately from those of the person who started
-it</span><label id="note-61" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S3.T12" target="_blank" rel="noopener" title="Phuong et al. 2026, Table 12">Table 12 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S2.SS1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">§2.1, ¶2</a></span></span>.
+it</span><label id="note-62" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S3.T12" target="_blank" rel="noopener" title="Phuong et al. 2026, Table 12">Table 12 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S2.SS1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">§2.1, ¶2</a></span></span>.
 It also notes that agents <span class="claim"
 src="2607.13087v1#S2.SS1.p2">cannot do their work well without
 far-reaching access to internal
-systems</span><sup class="sn-ref"><a href="#note-61" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">61b</a></sup>,
+systems</span><sup class="sn-ref"><a href="#note-62" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">62b</a></sup>,
 so that restrictions alone cannot remove the risk. The boundary of the
 sandbox, with a closed network, no credentials inside, and limits
 enforced from outside, is described in
@@ -2270,8 +2264,8 @@ one task. A full run of 96 GPU-hours needs the approval of a person.
 Approved runs use other servers, no more than two at once. The search of
 <a class="lec self" href="#one-task-from-request-to-decision">§1</a>
 with its confirmation used about 312 GPU-hours, a fifth of one day of
-the cluster, spread over two days. The confirmation exceeds the 240
-GPU-hours of the task, so a person starts it.</p>
+the cluster, spread over two days. With the confirmation, the task
+exceeds its 240 GPU-hours, so a person starts these runs.</p>
 </div>
 <p>Should a person approve every run beforehand? A rough rule compares
 the cost of an approval with the loss that it avoids. Approval
@@ -2286,20 +2280,20 @@ which the approval stops half: 0.1 × 0.5 = 0.05 | Loss counted in
 GPU-hours: 0.05 × 96 × $2 = $9.6 | Loss counted as 40 hours of people:
 0.05 × 40 × $100 = $200 | $200 ÷ $17 = 12 times the cost | With a check
 afterwards, a fault costs 0.9 × 4 + 0.1 × 40 = 7.6 hours: 0.05 × 7.6 ×
-$100 = $38, or 2.3 times the cost</span> Counted as the 40 hours of
-people that an unnoticed fault costs in
+$100 = $38, a little more than twice the cost, if a stopped request
+needs no further work | If a person must still do the task in 4 hours:
+0.05 × (7.6 − 4) × $100 = $18, about the cost</span> Counted as the 40
+hours of people that an unnoticed fault costs in
 <a class="lec self" href="#when-checking-pays">§2</a>, it saves about
 twelve times its cost, if nobody checks afterwards. With a check that
 finds 90% of the faults, as in
-<a class="lec self" href="#when-checking-pays">§2</a>, a fault costs 0.9
-× 4 + 0.1 × 40 = 7.6 hours on average, and the approval saves about $38,
-or a little more than twice its cost. The advantage of an approval thus
-depends on what follows it. The prices and shares are assumed.</p>
+<a class="lec self" href="#when-checking-pays">§2</a>, a fault costs 7.6
+hours on average. The approval then saves about $38, a little more than
+twice its cost, if a stopped request needs no further work, and about
+$18, hardly more than its cost, if a person must still do the task. The
+advantage of an approval thus depends on what follows it. The prices and
+shares are assumed.</p>
 </div>
-<p>For a small team, GPU-hours are cheap compared with the time of
-people. A short run that only informs the agent’s own search needs a
-budget and no approval. A run whose result may change the main run needs
-a person before and a check after.</p>
 <div class="take">
 <p>Approve beforehand the actions whose faults reach decisions or cannot
 be undone. Cover the rest with a budget enforced from outside and a
@@ -2362,11 +2356,7 @@ budget.</li>
 only about half of its decisions
 (<a class="lec self" href="#when-checking-pays">§2</a>), the fourth from
 reports that agents omit obstacles
-(<a class="lec self" href="#undesired-behaviour-as-published">§6</a>). A
-report in this form would have shown the fault of
-<a class="lec self" href="#one-task-from-request-to-decision">§1</a> in
-its first line, and in its third that the winner had not been run
-again.</p>
+(<a class="lec self" href="#undesired-behaviour-as-published">§6</a>).</p>
 <div class="take">
 <p>Let the system, not the agent, write the list of decisions and
 attempts at the head of every report.</p>
@@ -2437,17 +2427,17 @@ study that measures the share of faults in agents’ research work that a
 person’s check finds, nor how this share changes as people check more
 tasks.</li>
 <li><strong>What do agents add to research as a whole?</strong> The
-measurements cover single tasks, merged changes, and use. How much
-faster research moves because of agents is estimated for one company
-with a wide interval.</li>
+measurements cover single tasks, proposed changes, and use. For the pace
+of research, METR’s uncertain estimate for Anthropic covers all causes
+together, and METR only judges it likely that AI accounts for most of
+the acceleration.</li>
 <li><strong>Do the rates of false reports fall?</strong> On the
 developers’ own evaluations, newer models have lower rates in some cases
 and higher ones in others. How the rates develop in daily work, and on
 tasks at the limit of a model’s ability, is not known.</li>
 <li><strong>How should a small team confirm small gains?</strong> If a
 gain of 1 point needs 66 runs for each option, a team must choose
-between fewer, larger questions and cheaper measurements. Which is
-better is open.</li>
+between fewer, larger questions and cheaper measurements.</li>
 <li><strong>Can the report be produced without the agent?</strong> Our
 proposal assumes that the scheduler and control plane can list
 decisions. Whether they can recognise a change that alters what an
@@ -2583,18 +2573,17 @@ and it removed <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p1">a
 majority of the
 evidence</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">43c</a></sup>
-that METR found most informative. The cases in
-<a class="lec self" href="#undesired-behaviour-as-published">§6</a> were
-selected for publication.</p>
+that METR found most informative.</p>
 <p><strong>Results date quickly.</strong> The models in
 <a class="lec self" href="#measured-results-on-research-tasks">§4</a>
 and
 <a class="lec self" href="#productivity-of-people-who-use-agents">§5</a>
-range from 2024 to 2026, and some were replaced within months. The rows
-describe their dates and not the present.</p>
-<p><strong>One trial is known to us only second-hand.</strong> The
-randomised trial of early 2025 is cited from other papers. Its interval
-and the participants’ own forecast are not in the texts we hold.</p>
+range from 2024 to 2026, and some were replaced within months.</p>
+<p><strong>Several trials are known to us only second-hand or in
+summary.</strong> The randomised trial of early 2025 and the experiments
+on isolated tasks are cited from other papers, and METR’s trial of late
+2025 from its own short summary. The interval of the first and the
+participants’ own forecast are not in the texts we hold.</p>
 <details class="box">
 <summary>
 Evidence for the main statements
@@ -2642,7 +2631,7 @@ be accepted</td>
 20%</td>
 <td style="text-align: left;">METR</td>
 <td style="text-align: left;">randomised trials, the first known to us
-only through a citation</td>
+through a citation, the second through a summary by METR</td>
 <td style="text-align: left;">2025, 2026</td>
 </tr>
 <tr class="odd">
@@ -2653,7 +2642,7 @@ only through a citation</td>
 <td style="text-align: left;">2026</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">1.46 times as many merged changes</td>
+<td style="text-align: left;">1.46 times as many proposed changes</td>
 <td style="text-align: left;">He et al.</td>
 <td style="text-align: left;">observational study of one company, upper
 bound</td>
@@ -2702,7 +2691,7 @@ why agents’ many attempts flatter their scores.</li>
 collects agents’ cheating, false reports, and the gap between benchmarks
 and real work across four companies.</li>
 <li>OpenAI’s study of what its researchers know about their agents’
-decisions<label id="note-62" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener" data-title="Staying in the loop: Measuring human oversight of agent-mediated AI research">OpenAI 2026, staying in the loop</a>, <em>Staying in the loop: Measuring human oversight of agent-mediated AI research</em></span></span>
+decisions<label id="note-63" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener" data-title="Staying in the loop: Measuring human oversight of agent-mediated AI research">OpenAI 2026, staying in the loop</a>, <em>Staying in the loop: Measuring human oversight of agent-mediated AI research</em></span></span>
 is the most direct measurement of oversight that we found.</li>
 <li>He et
 al.<sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
@@ -3364,6 +3353,6 @@ the rules that solutions broke.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.11 · 2026-12-25 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-25 · 138 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

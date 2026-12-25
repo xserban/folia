@@ -1,6 +1,6 @@
 # Measuring delivered performance and correctness
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.27 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.29 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Harvard CS2680 2026, lecture 10 slides, Launch is asynchronously], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture shows how to measure the delivered performance of a job, the share of the peak rate of its accelerators that becomes useful work. It identifies the causes of the loss, and shows how to prove a gain in performance and how to verify that a result is correct. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, code, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 (performance accounting) and 1.2 (accelerators and links), and uses the software described in 1.3.*
@@ -9,9 +9,7 @@ Text in square brackets, such as [Harvard CS2680 2026, lecture 10 slides, Launch
 
 The throughput of a real training job is always lower than the estimate of Lecture 1.1, and often the job reaches less than half of the peak rate of its accelerators. This lecture shows how to measure the delivered performance, how to identify the causes of the loss, and how to reduce it.
 
-Suppose that a job is allocated about 16,000 accelerators and loses a tenth of its time. It then performs the work of about 14,700, and the capacity of about 1,600 is lost.A tenth of the time lost \| 16,384 × 0.9 = 14,746 \| 16,384 − 14,746 = 1,638, or about 1,600
-
-An inventory of the machines in use does not reveal this loss, because all of them are running and allocated to the job.
+Suppose that a job is allocated 16,384 accelerators and loses a tenth of its time. It then performs the work of about 14,700, and the capacity of about 1,600 is lost.A tenth of the time lost \| 16,384 × 0.9 = 14,746 \| 16,384 − 14,746 = 1,638, or about 1,600
 
 Performance is lost in two places. *Within a step*, the accelerators compute below their peak rate, because they fetch data, wait for each other, or repeat work. *Between steps*, the job makes no progress, because a machine has failed or a checkpoint has to be loaded. The effects of the two losses multiply.
 
@@ -35,7 +33,7 @@ The accelerators in this lecture are mostly GPUs. Each is installed in a server,
 
 When the program reaches a matrix product, the CPU does not compute it. Instead it launches a small program, called a kernel, which is placed in a queue of the GPU, and proceeds at once to the next line. It does not wait for the kernel to finish [Harvard CS2680 2026, lecture 10 slides, Launch is asynchronously]. If the CPU launches kernels too slowly, the queue becomes empty and the GPU is idle (see Lecture 1.3, §2).
 
-On the GPU, the kernel is distributed over many independent processors. The H100, a GPU of 2022, has 132 of them [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth]. This lecture calls them *compute units*, whereas NVIDIA’s term is streaming multiprocessors. Each contains matrix units, which multiply small matrices. They provide nearly all of the peak rate, so a chip whose matrix units are idle operates far below its peak. Large jobs also have kernels that exchange data with other GPUs. An exchange in which a whole group participates is a collective, and it completes only when every member has joined.
+On the GPU, the kernel is distributed over many independent processors. The H100, a GPU of 2022 and here always the SXM5 version, has 132 of them [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth]. This lecture calls them *compute units*, whereas NVIDIA’s term is streaming multiprocessors. Each contains matrix units, which multiply small matrices. They provide nearly all of the peak rate, so a chip whose matrix units are idle operates far below its peak. Large jobs also have kernels that exchange data with other GPUs. An exchange in which a whole group participates is a collective, and it completes only when every member has joined.
 
 The CPU launches kernels on the accelerator without waiting for them, so a timer on the CPU does not measure the duration of a kernel.
 
@@ -112,7 +110,7 @@ Recomputation, attention, and padding change the reported percentage even for sy
 
 Less recomputation increases the utilisation, because the step becomes shorter. One team improved the training of a model with 530 billion parameters from 42.1% to 54.2% [Korthikanti et al. 2022, Abstract]. It also changed how the model was distributed over the GPUs, so the gain cannot be attributed to recomputation alone.
 
-**Attention.** The count of six operations for each parameter excludes the products between the tokens of a sequence. For PaLM the effect is small: 45.7% without them, and 46.2% with them [Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact]. For long sequences it is substantial. In Llama 3 405B, attention adds 8.4% to the count at a sequence length of 8,192 tokens. At 131,072 tokens it adds more than the entire count without it.Attention in Llama 3 405B \| Attention, all pairs of tokens: 12 × layers × width × sequence length \| 12 × 126 × 16,384 × 8,192 = 203 billion operations for each token \| ÷ (6 × 405 billion) = 8.4% \| For 131,072 tokens: 16 × 8.4% = 134% No token attends to later ones, so half of these products are not required, and a kernel that omits them performs half of this work. Meta’s report does not state whether attention is counted.
+**Attention.** The count of six operations for each parameter excludes the products between the tokens of a sequence. For PaLM the effect is small: 45.7% without them, and 46.2% with them [Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact]. For long sequences it is substantial. If all pairs of tokens are counted, attention in Llama 3 405B adds 8.4% at a sequence length of 8,192 tokens and 134% at 131,072. No token attends to later ones, however, so only half of these products are required, which add 4.2% and 67%.Attention in Llama 3 405B \| Attention, all pairs of tokens: 12 × layers × width × sequence length \| 12 × 126 × 16,384 × 8,192 = 203 billion operations for each token \| ÷ (6 × 405 billion) = 8.4% \| For 131,072 tokens: 16 × 8.4% = 134% \| Only pairs with earlier tokens, about half: 4.2% and 67% Meta’s report does not state whether attention is counted.
 
 **Padding.** Short sequences are sometimes extended with empty tokens. If these are counted as processed, the utilisation is overestimated.
 
@@ -160,14 +158,14 @@ Differences in how published values were counted
 
 The table supplements the values in Lecture 1.1 (§6) with the counting conventions stated in the reports, and with three runs that are not listed there.
 
-| Run                                       |                                                    Utilisation | What to know                                                                                                                                                                                                      |
-|:------------------------------------------|---------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mistral Large 4                           |                                                            36% | attention counted, partly 8-bit products                                                                                                                                                                          |
-| MAI-Base-2 (Microsoft)                    |                                                            21% | recomputation and the update of the weights excluded [Frontier Pre-training at Microsoft AI, ¶10]. The report mentions quantised weights [Frontier Pre-training at Microsoft AI, ¶39] without naming their format |
-| Beam (Reflection AI)                      |                        21% in steady state, 18% over all steps | attention excluded, about 2% [Team et al. 2026c, Section 6.5 Performance]                                                                                                                                         |
-| Llama 3 405B, sequences of 131,072 tokens |                         38% [Grattafiori et al. 2024, Table 4] | unclear whether attention is counted                                                                                                                                                                              |
-| MinervaE, 512 A100                        |       17.3% to 17.7% [Moroni et al. 2026 (MinervaE), Table 15] | three stages of one training run                                                                                                                                                                                  |
-| A.X K1, H200                              | 31%, from 301.72 TFLOP/s [Cheon et al. 2026 (A.X K1), Table 2] | a test and not the whole run, partly 8-bit products [Cheon et al. 2026 (A.X K1), Table 2]                                                                                                                         |
+| Run                                       |                                                    Utilisation | What to know                                                                                                                                                         |
+|:------------------------------------------|---------------------------------------------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mistral Large 4                           |                                                            36% | attention counted, partly 8-bit products                                                                                                                             |
+| MAI-Base-2 (Microsoft)                    |                                                            21% | recomputation and the update of the weights excluded [Frontier Pre-training at Microsoft AI, ¶10], partly 8-bit products [Frontier Pre-training at Microsoft AI, t2] |
+| Beam (Reflection AI)                      |                        21% in steady state, 18% over all steps | attention excluded, about 2% [Team et al. 2026c, Section 6.5 Performance]                                                                                            |
+| Llama 3 405B, sequences of 131,072 tokens |                         38% [Grattafiori et al. 2024, Table 4] | unclear whether attention is counted                                                                                                                                 |
+| MinervaE, 512 A100                        |       17.3% to 17.7% [Moroni et al. 2026 (MinervaE), Table 15] | three stages of one training run                                                                                                                                     |
+| A.X K1, H200                              | 31%, from 301.72 TFLOP/s [Cheon et al. 2026 (A.X K1), Table 2] | a test and not the whole run, partly 8-bit products [Cheon et al. 2026 (A.X K1), Table 2]                                                                            |
 
 The sources are the reports of the developers (Mistral Large 4) (Frontier Pre-training at Microsoft AI) (Team et al. 2026c) (Grattafiori et al. 2024) (Moroni et al. 2026 (MinervaE)) (Cheon et al. 2026 (A.X K1)). The 31% is our calculation.A.X K1 \| 301.72 ÷ 989 = 31% \| The H200 has the same 16-bit peak as the H100
 
@@ -179,7 +177,7 @@ In clusters with thousands of jobs, a hardware counter can replace the formula, 
 
 NVIDIA therefore proposes a substitute based on the counter for the matrix units (§1). A GPU often runs below its highest clock frequency, which reduces its peak rate as well, so the counter is multiplied by the present clock divided by the clock of the published peak. The result approximates the utilisation, but it also includes repeated and wasted work.
 
-In a sample of jobs from one large fleet, training runs for language models averaged 17.2% by this measure, experiments and tests included [NVIDIA 2026, Tensor FLOP Utilization, TFU by job type across a fleet]. The best-tuned large runs reached about 35% to 40% or more [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization in practice]. The values of the best published runs are therefore not representative of an average job.
+In a sample of jobs from one large fleet, training runs for language models, weighted by their GPU-hours [NVIDIA 2026, Tensor FLOP Utilization, TFU by job type across a fleet], averaged 17.2% by this measure, experiments and tests included [NVIDIA 2026, Tensor FLOP Utilization, TFU by job type across a fleet]. The best-tuned large runs reached about 35% to 40% or more [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization in practice]. The values of the best published runs are therefore not representative of an average job.
 
 **How it is measured.** NVIDIA calls the substitute *Tensor FLOP Utilization*, or TFU. For each GPU and each sample,
 
@@ -189,7 +187,7 @@ $$
 
 and the value of the job is the mean over its GPUs and its running time. The clock is required because the counter counts cycles, and not seconds. An H100 whose matrix units are busy in every cycle, but at 1,500 MHz instead of 1,830, reaches only about 82% of its peak [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization].
 
-NVIDIA compared the two measures in the training of one mixture-of-experts model on 6,144 GPUs. They agreed within one percentage point on average [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization]. This is the vendor’s own evaluation of one run. In general TFU should be the higher of the two, because it includes recomputation [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization] and padding.
+NVIDIA compared the two measures in the training of one mixture-of-experts model on 6,144 GPUs. They agreed within one percentage point on average [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization]. The averages of 174 single jobs were also closely correlated (0.98) [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization]. This is the vendor’s own evaluation, mainly of one run. In general TFU should be the higher of the two, because it includes recomputation [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization] and padding.
 
 The pair is therefore a useful consistency check. If the calculated utilisation is clearly higher than TFU, the formula is probably wrong, or the peak is not the appropriate one [NVIDIA 2026, Tensor FLOP Utilization, Tensor Flop Utilization in practice]. If it is much lower, recomputation and padding should be examined first.
 
@@ -209,7 +207,7 @@ Evaluate prefill by operations (MFU), and decode by memory bandwidth utilisation
 
 ## 3. Time lost between steps
 
-**In short.** A large job is interrupted every few hours, because one of its many components fails. It then restarts and repeats the work since the last checkpoint. The share of time that remains, the effective training time, multiplied by the utilisation gives the performance that the job really delivers. In four large runs this was between about 14% and about 40% of the peak. If the whole job restarts after each failure, a job on 100,000 GPUs or more may lose between a third and slightly more than half of its time, by calculations with partly assumed values. The loss depends on the failure rate, the duration of a restart, and the cost of a checkpoint, and these differ between clusters.
+**In short.** A large job is interrupted every few hours, because one of its many components fails. It then restarts and repeats the work since the last checkpoint. The share of time that remains, the effective training time, multiplied by the utilisation gives the performance that the job really delivers. In four large runs this was between about 14% and about 37% of the peak. If the whole job restarts after each failure, a job on 100,000 GPUs or more may lose between a third and slightly more than half of its time, by calculations with partly assumed values. The loss depends on the failure rate, the duration of a restart, and the cost of a checkpoint, and these differ between clusters.
 
 Utilisation describes only the steps that are executed. A job on thousands of machines is interrupted many times within a few weeks. A schedule based on the step time alone therefore underestimates the duration, and the hours without progress have to be included as well.
 
@@ -223,7 +221,7 @@ $$
 \text{delivered share} \;=\; \text{utilisation} \times \text{effective training time}
 $$
 
-**An example.** Llama 3 had a utilisation of 41% and an effective training time of more than 90% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. The job therefore delivered at least 37% of its peak.Share that Llama 3 delivered \| 41% × 90% = 37%
+**An example.** In the second of its three stages Llama 3 had a utilisation of 41%, and as a whole an effective training time of more than 90% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. The job therefore delivered about 37% of its peak.Share that Llama 3 delivered \| 41% × 90% = 37% This is an estimate, because the other two stages had a utilisation of 43% [Grattafiori et al. 2024, Table 4] and 38%.
 
 Consider two invented runs on the same machines. One has a utilisation of 50% and an effective training time of 80%, and delivers 40%. The other has 42% and 97%, and delivers 41%.Two invented runs \| 50% × 80% = 40% \| 42% × 97% = 41% The second run is slower in every step and nevertheless finishes first.
 
@@ -287,7 +285,7 @@ $$
 
 For 16,384 GPUs both formulas give 90%. For 131,072 GPUs the sum would leave only 43%, and the exact form 55%. At the optimal interval, about 4.5 minutes, it is 65%. The larger job then still loses 19% to restarts and 16% to checkpoints and repeated work together.Optimal checkpoint interval \| 16,384 GPUs, from the sum: √(2 × 0.5 × 186) = 13.6 minutes \| 131,072 GPUs, from the exact form, by trying all intervals: 4.5 minutes \| Training 65%, checkpoints 7%, restarts 19%, repeated work 8% Both costs have to be reduced, by faster restarts and by checkpoints that hardly stall the training.
 
-**The failure rate.** It increases with the size of a job. In two research clusters of Meta, jobs on 8 GPUs ran 47.7 days between failures, and jobs on 1,024 GPUs 7.9 hours [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters] on average. The rate per GPU also differs between clusters. For the same number of GPUs, those jobs failed about six times as often as Llama 3.Two failure rates \| Llama 3: 419 ÷ (16,384 × 54 × 24 h) = 20 for each million GPU-hours \| Research clusters: 1 ÷ (1,024 × 7.9 h) = 124 for each million GPU-hours \| 124 ÷ 20 = 6.3 Counted over all jobs with more than 128 GPUs, the rate of the same clusters was much lower (see Lecture 5.1 §2), so a single interval does not characterise a cluster.
+**The failure rate.** It increases with the size of a job. In two research clusters of Meta, jobs on 8 GPUs ran 47.7 days between failures, and jobs on 1,024 GPUs 7.9 hours [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters] on average. The rate per GPU also differs between clusters, and with what is counted. For the same number of GPUs, those jobs failed about six times as often as Llama 3.Two failure rates \| Llama 3: 419 ÷ (16,384 × 54 × 24 h) = 20 for each million GPU-hours \| Research clusters: 1 ÷ (1,024 × 7.9 h) = 124 for each million GPU-hours \| 124 ÷ 20 = 6.3 Their failures include those caused by the programs of the users [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters], without a separate number. Counted over all jobs with more than 128 GPUs, the rate of the same clusters was much lower (see Lecture 5.1 §2), so a single interval does not characterise a cluster.
 
 **The full cost of a restart.** In Beam a typical restart cost about an hour until the full throughput had returned [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. During most of this hour the job trained, only more slowly (see Lecture 5.1 §8). The calculation contains only the time until the first new step. It also excludes planned interruptions. Llama 3 had 47 of them [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], which at 5 minutes each would add 0.3%.Planned stops \| 47 × 5 minutes ÷ (54 × 1,440 minutes) = 0.3% Lecture 5.2 (§2) derives the sum and the optimal interval.
 
@@ -299,7 +297,7 @@ Four of the reports read for this lecture state both measures. The table multipl
 
 | Run                    | Accelerators and time                               |                         Utilisation, 16-bit peak |                          Effective training time | Delivered share | Useful TFLOP/s for each GPU |
 |:-----------------------|:----------------------------------------------------|-------------------------------------------------:|-------------------------------------------------:|----------------:|----------------------------:|
-| Llama 3 405B           | up to 16,384 H100, time not given with these values |           41% [Grattafiori et al. 2024, Table 4] |                                    more than 90% |    at least 37% |                at least 365 |
+| Llama 3 405B           | up to 16,384 H100, time not given with these values |           41% [Grattafiori et al. 2024, Table 4] |                                    more than 90% |       about 37% |                   about 365 |
 | Mistral Large 4        | 3,840 GB200, 45 days                                |      36% [Mistral Large 4, Section 2.3 Training] |    94.1% [Mistral Large 4, Section 2.3 Training] |             34% |                         847 |
 | MAI-Base-2 (Microsoft) | about 16,000 GB200, 38 days                         | 21% [Frontier Pre-training at Microsoft AI, ¶10] | 89% [Frontier Pre-training at Microsoft AI, ¶10] |             19% |                         467 |
 | Beam (Reflection AI)   | 6,144 GB300, 21.9 days                              | 18% [Team et al. 2026c, Section 6.5 Performance] |              77.0% [Team et al. 2026c, Table 26] |             14% |                         312 |
@@ -308,7 +306,7 @@ The first four columns contain the developers’ own values (Grattafiori et al. 
 
 The last column changes the order. Mistral’s GPUs delivered more than twice the throughput of Llama 3’s, although its share of 34% is not strictly comparable because of the 8-bit products (§2). Beam’s GPUs delivered less than those of Llama 3, although they are much newer. Its 18% is the average over all steps, including the slow ones after each of 103 restarts [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’].
 
-In these four runs, between about 14% of the peak and, for Llama 3, 37% to 41% became useful work. Compare different chips by the useful rate, because their peaks differ.
+In these four runs, between about 14% and about 37% of the peak became useful work. Compare different chips by the useful rate, because their peaks differ.
 
 ## 4. Finding the cause
 
@@ -352,7 +350,7 @@ Search for exposed communication, and for the one accelerator on which the other
 
 ByteDance observed the second pattern in MegaScale, its system for training on more than 10,000 GPUs. Identical runs differed in throughput, although a micro-benchmark on single GPUs had shown no difference [Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor]. The team then recorded the duration of each part of the step on every machine. About 0.5% of the machines [Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor] were substantially slower than the rest. Without them, all runs reached the same peak utilisation [Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor].
 
-In another passage the report states that some servers took about 10% more time for the same computation [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. Removing them improved the utilisation by only about 0.7% [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. The report gives no reason for the small effect. In our interpretation, a slow machine costs less than its delay if the others were not waiting for its computation.
+In another passage the report states that some servers took about 10% more time for the same forward computation [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. Removing them improved the utilisation by about 0.7% [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. The forward pass is only about a third of the computation of a step (§2), so the delay was about 3% of it, if the rest ran at the usual speed.A slower forward pass \| 2 of 6 operations for each parameter: 2 ÷ 6 × 10% = 3.3% more computing time
 
 Such a loss reduces the utilisation and does not affect the effective training time. The timings of each machine therefore have to be monitored for as long as the job runs. Lecture 5.1 describes the underlying faults.
 
@@ -417,7 +415,7 @@ The team of MegaScale had a run whose utilisation gradually decreased as the tra
 4.  **Which accelerator is late?** In a small test the team measured when each accelerator arrived. It was not consistently the same one [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed], and the delay between the first and the last increased with the number of steps [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. This pattern does not suggest a single defective machine.
 5.  **Where does the delay begin?** The team located it in the forward pass. Parts of the code took an irregular time, among them garbage collection, the clearing of unused memory [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. After these parts were modified or removed, the decline was no longer significant [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed].
 
-How can the forward pass be the origin, if its time remained stable? A likely reason, in our interpretation, is that the average is unchanged when each accelerator is sometimes early and sometimes late. The exchange waits for the latest, and not for the average, and the delays accumulate from step to step. Lecture 1.5 (§5) follows another slow run, that of SmolLM3.
+How can the forward pass be the origin, if its time remained stable? A likely reason, in our interpretation, is that the average is unchanged when each accelerator is sometimes early and sometimes late. The exchange waits for the latest, and not for the average. This alone does not explain why the delay grew over the steps. The report states only that the operations concerned can be disturbed in the course of the training [Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed]. Lecture 1.5 (§5) follows another slow run, that of SmolLM3.
 
 The part in which the time is lost is not necessarily the part that causes the loss.
 
@@ -462,11 +460,11 @@ Identify the cause before choosing a remedy. A remedy for one cause usually has 
 
 ### An upper bound on the gain of a change
 
-The estimate requires a breakdown of the step into parts. Lecture 1.1 (§5) gives one from a demonstration on 768 of Huawei’s Ascend processors: 65.1% computation, 31.4% exposed communication, and 3.5% idle time [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…].
+The estimate requires a breakdown of the step into parts. Lecture 1.1 (§5) gives one from a demonstration on 384 of Huawei’s Ascend cards with two dies each: 65.1% computation, 31.4% exposed communication, and 3.5% idle time [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…].
 
 Without the exposed communication, the step would take 68.6% of its former time. It would be 1 / 0.686 = 1.46 times as fast. If the idle time were eliminated instead, the job would be only 1.04 times as fast.Removing one part of the step \| 100% − 31.4% = 68.6%, and 1 ÷ 0.686 = 1.46 \| 100% − 3.5% = 96.5%, and 1 ÷ 0.965 = 1.04 In general, if a change saves a share $s$ of the step, the speedup is at most $1/(1-s)$. If the part is not eliminated but only shortened, only the time saved counts. A part of 60% that runs 1.5 times as fast takes 40% afterwards, so $s$ is 20%, and the step becomes 1.25 times as fast.
 
-**Figure 5.** An upper bound on the gain of a change. Eliminating a part of the step saves at most that part. In a demonstration with a model of 505 billion parameters on 768 Ascend processors, 31.4% of the step was exposed communication. Without it, the step would be at most 1.46 times as fast. *Try:* remove the idle time, and then half of the computation, and compare the gains. *Simplified:* the rest of the step is assumed to remain unchanged. The paper gives this breakdown for the configuration, without stating which steps it covers. A processor here is one of the two dies of a card.
+**Figure 5.** An upper bound on the gain of a change. Eliminating a part of the step saves at most that part. In a demonstration with a model of 505 billion parameters on 384 Ascend cards (768 dies), 31.4% of the step was exposed communication. Without it, the step would be at most 1.46 times as fast. *Try:* remove the idle time, and then half of the computation, and compare the gains. *Simplified:* the rest of the step is assumed to remain unchanged. The paper gives this breakdown for the configuration, without stating which steps it covers.
 
 If a change shortens several parts, as a format of lower precision can, the shares saved are added first. A real change usually stays below this upper bound, for three reasons. A part is seldom eliminated completely. Its removal can lengthen another part, as with hidden communication. And another activity may have been waiting behind it.
 
@@ -490,7 +488,7 @@ One gain in Marin can be compared with its upper bound, and three other teams ha
 
 **Upper bound and gain in Marin.** One kind of exchange took 1.7 seconds of exposed time, about 10% of a step [Marin 2026, Upgrading the Engine, Making it fast]. The team found that the kernel for sending occupied every compute unit of the chip. A GB200 has 152 of them. The team limited this kernel to 32, and the exposed time decreased to 0.8 seconds [Marin 2026, Upgrading the Engine, Making it fast]. About 5% of the step was saved, so by our rule the change can gain at most about 5.6%.Upper bound for one change of Marin \| Length of a step: 1.7 s ÷ 10% = 17 s \| Saved: 1.7 − 0.8 = 0.9 s, or 5.3% of the step \| 1 ÷ (1 − 0.053) = 1.056, or 5.6% faster The team lists a gain of 2.8% [Marin 2026, Upgrading the Engine, Making it fast]. The post does not state which of the three reasons named above explains the difference.
 
-**The steps in Marin.** A new program for the exchange between the experts of the model increased the utilisation to 24.1% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight]. A faster kernel for attention, together with a smaller change, increased it to 26.8% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight], and more efficient kernels for the experts to 29.4% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight].
+**The steps in Marin.** After a change to a new program for the exchange between the experts, the limited kernel described above increased the utilisation to 24.1% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight]. A faster kernel for attention, together with a smaller change, increased it to 26.8% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight], and more efficient kernels for the experts to 29.4% [Marin 2026, Upgrading the Engine, Swapping the engine mid-flight].
 
 **MegaScale (ByteDance).** On 256 GPUs, the utilisation for a model of 175 billion parameters increased from 47.7% to 65.3% [Jiang et al. 2024, Table 3]. The first two changes altered the model, and the last one tripled the batch and used another optimiser. The changes to the system alone, from 53.3% to 62.3%, account for 9.0 of the 17.6 points.Changes to the system alone in MegaScale \| 62.3 − 53.3 = 9.0 points \| 65.3 − 47.7 = 17.6 points
 
@@ -516,7 +514,7 @@ Judge a change by the time to a good model, and not by the operations per second
 
 ## 6. Correct and reproducible results
 
-**In short.** A faulty chip can deliver a wrong number without any alarm, while its throughput appears normal. Such errors are detected by repeating a computation and comparing the results. Correct programs can also give different results, because rounding makes a sum depend on its order, and on a busy server the order can change with the number of other requests. Results can be made deterministic. In training this has cost about 2% or less after optimisation of the kernels, and in serving between 4% and several times the usual time.
+**In short.** A faulty chip can deliver a wrong number without any alarm, while its throughput appears normal. Such errors are detected by repeating a computation and comparing the results. Correct programs can also give different results, because rounding makes a sum depend on its order, and on a busy server the order can change with the number of other requests. Results can be made deterministic. In training this has cost at most about 4% after optimisation of the kernels, and in serving between 4% and several times the usual time.
 
 None of the measures introduced so far detects a wrong result. The hardware may compute incorrectly, which is rare. Or two correct computations may differ in their last digits, which is common. Detecting the first requires an understanding of the second, since both appear as a small difference between two numbers.
 
@@ -538,7 +536,7 @@ A computer stores only a fixed number of digits, and rounds after each operation
 
 A matrix product consists of many long sums, and a kernel may distribute a sum over several compute units and add the partial sums at the end. The order of the additions then depends on how the sum was divided.
 
-Nevertheless, the same matrix product on the same data gives the same bits [He 2025, Thinking Machines blog, Defeating Nondeterminism in LLM Inference], because the kernel divides it in the same way. This holds as long as the chip and the software remain the same. There is one exception in training. In the backward pass of a common attention kernel [He 2025, Thinking Machines blog, When are atomic adds needed?], several threads add into the same memory location in the order in which they arrive, and this order changes from run to run.
+Nevertheless, the same matrix product on the same data gives the same bits [He 2025, Thinking Machines blog, Defeating Nondeterminism in LLM Inference], because the kernel divides it in the same way. This holds as long as the chip and the software remain the same. Training has exceptions. One is the backward pass of a common attention kernel [He 2025, Thinking Machines blog, When are atomic adds needed?], in which several threads add into the same memory location in the order in which they arrive, and this order changes from run to run.
 
 A server combines the requests of many users into one batch, and the batch size depends on how many arrive. For a different size, the library may select another kernel or another way to divide the sums. The numbers of one user then change in the last digit because of the other requests. For a single token this usually has no effect. A long answer, however, has many tokens, and sooner or later two candidates are almost equally likely. The last digit then decides between them, and from that point on the answers diverge.
 
@@ -566,25 +564,26 @@ The order of additions has to be fixed in every kernel, and also in the collecti
 
 **In training.** NVIDIA measured the overhead for its training library. In one large model, deterministic steps initially took about 17% longer. After optimisation of the kernels it was 2% [NVIDIA 2026, deterministic pretraining, Optimization journey]. ByteDance reports no measurable loss of throughput [Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction] in its own production.
 
-**In serving.** Here determinism is harder to obtain, because the batch changes continuously. The kernels of Thinking Machines Lab, which gave the 1,000 identical answers, required 42 seconds for a test that took 26 with the usual ones [He 2025, Thinking Machines blog, Performance], or 1.6 times as long.Deterministic serving \| 42 ÷ 26 = 1.6 The authors had not yet optimised their performance [He 2025, Thinking Machines blog, Performance]. In a later method with settings tuned to the load, the latency per token was 1.04 to 1.17 times the usual one, against 1.67 to 10.3 times with the deterministic modes that two serving programs offer [Xin et al. 2026, Abstract]. The authors measured this themselves.
+**In serving.** Here determinism is harder to obtain, because the batch changes continuously. In a test with a smaller model, the kernels of Thinking Machines Lab required 42 seconds, against 26 with the usual ones [He 2025, Thinking Machines blog, Performance], or 1.6 times as long.Deterministic serving \| 42 ÷ 26 = 1.6 Without an improved attention kernel it was 55 seconds [He 2025, Thinking Machines blog, Performance], and the authors had not made much effort to optimise their kernels [He 2025, Thinking Machines blog, Performance]. In a later method with settings tuned to the load, the latency per token was 1.04 to 1.17 times the usual one, against 1.67 to 10.3 times with the deterministic modes that two serving programs offer [Xin et al. 2026, Abstract]. The authors measured this themselves.
 
 Determinism justifies its cost in the diagnosis of faults, in a comparison of two chips, in audits, and in reinforcement learning, where the training program has to reproduce the numbers of the program that generated the answers (see Lecture 6.6). An ordinary chat service can usually operate without it. Its answers then vary slightly, mostly in wording and occasionally in substance.
 
-In training, determinism cost about 2% or less after optimisation of the kernels. In serving it cost from 4% to several times the usual time. Use it where two runs must agree exactly.
+In training, determinism cost at most about 4% after optimisation of the kernels, and often 2% or less. In serving it cost from 4% to several times the usual time. Use it where two runs must agree exactly.
 
 The measurements behind this price
 
 The measured overhead of determinism differs between the sources. NVIDIA compares deterministic training with the fastest nondeterministic version, with everything else equal [NVIDIA 2026, deterministic pretraining, Establish a controlled baseline].
 
-| Model or test                    | Initial overhead |                                                                           After optimisation of the kernels |
-|:---------------------------------|-----------------:|------------------------------------------------------------------------------------------------------------:|
-| Nemotron 3 Ultra                 |        about 17% |                   2%, and 1.5% on 3,072 GPUs [NVIDIA 2026, deterministic pretraining, Optimization journey] |
-| Test model                       |        about 60% |                                 37%, then 2% [NVIDIA 2026, deterministic pretraining, Optimization journey] |
-| Large Nemotron model, 2,432 GPUs |        not given | about 2%, with identical bits over 800 steps [NVIDIA 2026, deterministic pretraining, Optimization journey] |
+| Model or test                                         | Initial overhead |                                                                           After optimisation of the kernels |
+|:------------------------------------------------------|-----------------:|------------------------------------------------------------------------------------------------------------:|
+| Nemotron 3 Ultra                                      |        about 17% |                   2%, and 1.5% on 3,072 GPUs [NVIDIA 2026, deterministic pretraining, Optimization journey] |
+| Test model                                            |        about 60% |                                 37%, then 2% [NVIDIA 2026, deterministic pretraining, Optimization journey] |
+| Large Nemotron model, 2,432 GPUs                      |        not given | about 2%, with identical bits over 800 steps [NVIDIA 2026, deterministic pretraining, Optimization journey] |
+| One kernel for the gradients of the weights, 256 GPUs |        not given |                                   about 3.6% [NVIDIA 2026, deterministic pretraining, Optimization journey] |
 
 ByteDance’s value is less than 0.01%, much lower than these. The baselines differ. NVIDIA uses its fastest software as the baseline. ByteDance does not describe the kernels of the two versions that it compares. If both use nearly the same kernels, a difference close to zero is to be expected. This explanation is ours.
 
-In attention the overhead arises in the backward pass. A deterministic mode of the kernel FlashAttention-4 makes the threads add one after the other [FlashAttention-4: Algorithm and Kernel Pipelining Co-Design, ¶41], and this kernel then reaches at most about 85% to 90% of its usual throughput [FlashAttention-4: Algorithm and Kernel Pipelining Co-Design, ¶41].
+In attention the overhead arises in the backward pass. A deterministic mode of the kernel FlashAttention-4 makes the additions to the shared gradient follow one another in a fixed order [FlashAttention-4: Algorithm and Kernel Pipelining Co-Design, ¶41], and this kernel then reaches at most about 85% to 90% of its usual throughput [FlashAttention-4: Algorithm and Kernel Pipelining Co-Design, ¶41].
 
 Determinism was validated only within the same hardware and software [NVIDIA 2026, deterministic pretraining, Validate the fix], and a small overhead on a few GPUs may be larger at full scale [NVIDIA 2026, deterministic pretraining, Validate optimization at scale]. In serving, the settings have to be tuned. Without this, one model was served up to 233% more slowly [Xin et al. 2026, Section 8.3 Invariance and Serving, ‘Ablating the tuner’] than with tuning.
 
@@ -612,7 +611,7 @@ Most improvements of a large job are small, often a few per cent. Two runs witho
 
 The steps of one run usually take nearly the same time, but whole runs can differ. When ByteDance repeated the same training job, on more than 10,000 GPUs, the throughput differed although the configuration was identical [Jiang et al. 2024, Section 5.1 Performance Diagnosis with CUDA Event Monitor]. Each run had been allocated other machines, and a few of these were slow (§4).
 
-For serving there are published values. One study repeated the same benchmark five times on a server with eight AMD MI325X GPUs. The *run-to-run variation*, the standard deviation of single runs relative to their mean, was below 0.5% for two of four models, 4.0% for a third, and 11.7% for the fourth [Georgiou 2026, Table 24]. A gain of 2% would be clearly visible in the first two cases and undetectable in the last.
+For serving there are published values. One study repeated the same benchmark five times on a server with eight AMD MI325X GPUs. At the load with the highest throughput, the *run-to-run variation*, the standard deviation of single runs relative to their mean, was below 0.5% for two of four models, 4.0% for a third, and 11.7% for the fourth [Georgiou 2026, Table 24]. A gain of 2% would be clearly visible in the first two cases and undetectable in the last.
 
 Two rules follow. **Count runs, and not steps.** A thousand steps of one run share the same machines. They determine very precisely how fast this run was, but contain little information about the next one. **Compare in pairs.** Within a pair, the baseline and the new version run one after the other on the same allocation of machines. A slow machine then delays both, and hardly affects the difference.
 
@@ -649,8 +648,6 @@ The kernel is faster, and the best estimate of the saving is 1.1%. The test does
 
 The first five pairs alone had almost the same mean, 1.1%. Their interval, however, extends from −0.3% to 2.6%, with a critical value of 2.78 for five pairs, and contains zero.The first five pairs \| Mean of the 5 differences: 1.14 \| Standard deviation: root of (sum of squared distances from the mean ÷ 4) = 1.16 \| Standard error: 1.16 ÷ √5 = 0.52 \| Critical value for 5 pairs: 2.78, and 2.78 × 0.52 = 1.44 \| 95% interval: −0.3% to 2.6% The same measured gain would have proved nothing.
 
-By this standard, the test of 200 steps in §5 is a single pair. It gives no standard deviation, so no confidence interval can be calculated from it. It could show that nothing was seriously broken, which was its purpose.
-
 The formula applies to a planned test, and the interval to a completed one. Lecture 1.6 (§4) makes the same distinction for the opposite question, whether a change does *no* harm.
 
 Calculate the mean of the differences, plus and minus the critical value times standard deviation ÷ √pairs. If this interval lies above zero, the new version is faster.
@@ -661,7 +658,7 @@ The critical value depends on the number of pairs, and the standard deviation de
 
 **The critical value.** It is taken from the t distribution and depends on the number of pairs: 2.78 for 5, 2.26 for 10, 2.09 for 20, and 2.03 for 34. With only five pairs, a gain equal to the standard deviation would be detected in about 40% of cases.
 
-**Single runs and differences.** If the two runs of a pair are independent, the standard deviation of their difference is 1.4 times that of a single run, and twice as many pairs are required. If a slow machine delays both in the same way, the difference varies less. The differences themselves should therefore be measured.
+**Single runs and differences.** If the two runs of a pair are independent, the standard deviation of their difference is 1.4 times that of a single run, and about twice as many pairs are required as the formula gives with the value for single runs. If a slow machine delays both in the same way, the difference varies less. The differences themselves should therefore be measured.
 
 **Outliers.** Most run times are similar, and a few are much longer because of one slow machine. Such an outlier shifts the mean and inflates the standard deviation. One can remove the slow machine for both versions and report it. Alternatively one can compare medians, the values in the middle, for which the formula and the interval above are not valid. Excluding a run only because it does not fit is not permissible. Lecture 8.1 (§3) treats small samples.
 

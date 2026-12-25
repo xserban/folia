@@ -580,7 +580,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Interpretability tools</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a>.</p></details>
 <p><em>This lecture explains how the internal numbers of a language
 model are read and changed, what this costs on a large model, and what
@@ -660,8 +660,7 @@ intended property. A test with sentences of another kind and a
 comparison with the words alone can reveal this. Even a probe that
 passes both shows only that the information is present. Whether the
 model uses it is shown by changing the activation and observing the
-output. The example was constructed so that each of these steps has a
-clear result.</p>
+output.</p>
 </div>
 <p>One activation is followed here from the reading to the change. Every
 later tool is judged by the steps of this example. It is built for one
@@ -888,10 +887,11 @@ exactly the same cases as probe 1. Besides <em>film</em> (+3) and
 <em>hotel</em> (−3), only <em>the</em> and <em>this</em> contribute,
 with +1 each.<span class="calc">The words alone | Each word counts +1
 for every training sentence of praise that contains it, and −1 for every
-complaint | film: +3, hotel: −3, this: +2 − 1 = +1 | “We would return to
-this hotel.”: this + hotel = 1 − 3 = −2: complaint, which is
-wrong</span> A probe that does no better than the words alone has not
-shown that the activation contains more than these words.</p>
+complaint. A word that a sentence repeats counts once | film: +3, hotel:
+−3, this: +2 − 1 = +1 | “We would return to this hotel.”: this + hotel =
+1 − 3 = −2: complaint, which is wrong</span> A probe that does no better
+than the words alone has not shown that the activation contains more
+than these words.</p>
 <div class="runex">
 <p>The remedy is a training set in which both topics occur with both
 judgements. We take “The film was wonderful.” and “The hotel was dirty.”
@@ -913,10 +913,9 @@ since a count over thousands of sentences would also learn words such as
 <div id="fig-plane" class="figure" data-widget="plane">
 <p><strong>Figure 1.</strong> The eight new sentences with the boundary
 of probe 1. It separates films from hotels, so that the four sentences
-of the other kind lie on the wrong side. The numbers were chosen to
-produce this complete failure. <em>Try:</em> select probe 2, whose
-boundary separates praise from complaints. Then move the sentence about
-the hotel in either direction and compare what the model writes.
+of the other kind lie on the wrong side. <em>Try:</em> select probe 2,
+whose boundary separates praise from complaints. Then move the sentence
+about the hotel in either direction and compare what the model writes.
 <em>Simplified:</em> the second and third number of the activation are
 added, so that the three numbers fit on a plane. The two changes concern
 one sentence and do not reveal the rule of the model.</p>
@@ -1217,11 +1216,11 @@ the engine, so that it is recorded as well.</p>
 <p>Wang et al., the authors of NNceptor, a system for the second
 solution, compared the first two, with 64 requests in a batch. Without
 the recording, vLLM kept <span class="claim"
-src="2612.21589v1#S7.SS2.SSS0.Px3.p1">46% of its normal throughput with
-8 billion parameters and 32% with 405
-billion</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#S7.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS0.Px3.p1">Wang et al. 2026p, Section 7.2 End-to-End Serving Performance, ‘Dense scale (Row 3)’</a></span></span>.
-With interruptions at declared places the largest model, in FP8, kept
-<span class="claim" src="2612.21589v1#S7.SS2.SSS0.Px3.p1">85 to
+src="2612.21589v1#S7.SS2.SSS0.Px3.p1">46% of its normal decoding
+throughput with 8 billion parameters and 32% with 405 billion in
+FP8</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#S7.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS0.Px3.p1">Wang et al. 2026p, Section 7.2 End-to-End Serving Performance, ‘Dense scale (Row 3)’</a></span></span>.
+With interruptions at declared places the largest model kept <span
+class="claim" src="2612.21589v1#S7.SS2.SSS0.Px3.p1">85 to
 94%</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>,
 and the smallest, with 8 billion parameters, <span class="claim"
 src="2612.21589v1#S7.SS2.SSS0.Px3.p1">67 to
@@ -1263,28 +1262,34 @@ src="2612.21589v1#abstract">87 to
 </tr>
 <tr class="odd">
 <td style="text-align: left;">the same</td>
-<td style="text-align: left;">70B, a single request, every layer
-read</td>
-<td style="text-align: left;"><span class="claim"
-src="2612.21589v1#A4.T1">45%</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#A4.T1" target="_blank" rel="noopener" title="paragraph A4.T1">Wang et al. 2026p, Table in Appendix D Cross-Platform Scaling: A100 vs. H100</a></span></span></td>
+<td style="text-align: left;">70B, prompts only, every layer read,
+places declared</td>
+<td style="text-align: left;">one request: <span class="claim"
+src="2612.21589v1#A4.T1">45% on
+H100</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#A4.T1" target="_blank" rel="noopener" title="paragraph A4.T1">Wang et al. 2026p, Table in Appendix D Cross-Platform Scaling: A100 vs. H100</a></span></span>,
+<span class="claim" src="2612.21589v1#A4.T1">82% on
+A100</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup><br>16
+to 256 requests: <span class="claim" src="2612.21589v1#A4.T1">80 to 94%
+on
+H100</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup></td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Goodfire<label id="note-17" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" data-title="Training and Deploying Production Cyber Monitors on Kimi K3">Training and Deploying Production Cyber Monitors on Kimi K3</a></span></span></td>
+style="text-align: left;">Goodfire<label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" data-title="Training and Deploying Production Cyber Monitors on Kimi K3">Training and Deploying Production Cyber Monitors on Kimi K3</a></span></span></td>
 <td style="text-align: left;">Kimi K3, probe built into the engine
 SGLang</td>
 <td style="text-align: left;"><span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p17">no
 loss beyond the noise of the
-benchmark</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p17">Training and Deploying Production Cyber Monitors on Kimi K3, Inference optimizations</a></span></span></td>
+benchmark</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p17">Training and Deploying Production Cyber Monitors on Kimi K3, Inference optimizations</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Alfano et
-al.<label id="note-19" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.37857" target="_blank" rel="noopener" data-title="Monitoring Activations for Real-Time Detection of Cyber Misuse" data-authors="Carlo Alfano, Adam Stein, Neil Gollapudi, and 2 others">Alfano et al. 2026</a>, <em>Monitoring Activations for Real-Time Detection of Cyber Misuse</em></span></span></td>
+al.<label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.37857" target="_blank" rel="noopener" data-title="Monitoring Activations for Real-Time Detection of Cyber Misuse" data-authors="Carlo Alfano, Adam Stein, Neil Gollapudi, and 2 others">Alfano et al. 2026</a>, <em>Monitoring Activations for Real-Time Detection of Cyber Misuse</em></span></span></td>
 <td style="text-align: left;">model Beam on four GPUs, recurrent probe
 that shares a GPU, 64 users</td>
 <td style="text-align: left;"><span class="claim"
-src="2611.37857v1#S4.SS5.p2">95%</span><label id="note-20" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37857v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Alfano et al. 2026, Section 4.5 Inference performance</a></span></span>,
+src="2611.37857v1#S4.SS5.p2">95%</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37857v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Alfano et al. 2026, Section 4.5 Inference performance</a></span></span>,
 and at least 92% at every load tested. The median time to the first
 token rose <span class="claim" src="2611.37857v1#S4.SS5.p2">from 288 to
 385
@@ -1403,7 +1408,7 @@ Gemma Scope, a set of public dictionaries, Google DeepMind stored <span
 class="claim" src="2408.05147v2#S3.SS3.SSS2.Px1.p1">8 billion
 activations for each place that was read, about 100 TiB for one layer of
 Gemma 2
-9B</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.05147v2#S3.SS3.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px1.p1">Lieberum et al. 2024, Section 3.3 Infrastructure, ‘Disk storage’</a></span></span>.
+9B</span><label id="note-21" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.05147v2#S3.SS3.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px1.p1">Lieberum et al. 2024, Section 3.3 Infrastructure, ‘Disk storage’</a></span></span>.
 The formula gives the same, with four bytes for each number.<span
 class="calc">Volume of Gemma Scope for one layer of Gemma 2 9B | 8
 billion tokens × 3,584 numbers × 4 bytes = 115 TB, or 104 TiB</span>
@@ -1411,7 +1416,7 @@ Goodfire recorded one layer of Kimi K2 Thinking, a model with a trillion
 parameters, for <span class="claim"
 src="url_goodfire-com-blog-interpretability-infra-at-frontier-scale-b55e0f02#p7">3
 billion tokens, about 33 TB after
-compression</span><label id="note-22" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/blog/interpretability-infra-at-frontier-scale" target="_blank" rel="noopener" title="paragraph p7">Interpretability Infrastructure at Frontier Scale: Harvestin, Why use an inference server?</a></span></span>.</p>
+compression</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/blog/interpretability-infra-at-frontier-scale" target="_blank" rel="noopener" title="paragraph p7">Interpretability Infrastructure at Frontier Scale: Harvestin, Why use an inference server?</a></span></span>.</p>
 <div class="take">
 <p>Width × bytes for each number × layers gives the volume of one token.
 Decide first whether every token is needed.</p>
@@ -1427,7 +1432,7 @@ for the training of this model (see
 <a class="lec" href="../f1-performance-accounting/index.html#estimates-and-measurements" title="Performance accounting, section 6">§6</a>).
 For comparison, up to eight H100 GPUs read prompts with this model in
 FP8 at <span class="claim" src="2612.21589v1#S7.F6">about 7,000 tokens a
-second</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#S7.F6" target="_blank" rel="noopener" title="paragraph S7.F6">Wang et al. 2026p, Figure 6</a></span></span>
+second</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.21589v1#S7.F6" target="_blank" rel="noopener" title="paragraph S7.F6">Wang et al. 2026p, Figure 6</a></span></span>
 in the measurements for NNceptor, at least about 1.8 times our value for
 each GPU. The disk rate is a low, round number. We chose it because the
 limit between storing and computing again then lies at a few layers and
@@ -1461,8 +1466,8 @@ layers for which one read is as fast as one run | Tokens per second from
 disk, one layer: 1.07 billion ÷ 32,768 = 32,768 | 32,768 ÷ 7,800 = 4.2
 layers</span> <a class="figref" href="#fig-volume">Figure 2</a> shows
 it. A faster storage system moves the limit upwards, and more GPUs move
-it downwards. The assumed disk system is slow. With 20 GB/s for our 16
-GPUs, the rate that a job on 4,096 GPUs receives in the example of
+it downwards. With 20 GB/s for our 16 GPUs, the rate that a job on 4,096
+GPUs receives in the example of
 <a class="lec" href="../f5-2-checkpointing/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.2">Lecture 5.2</a>,
 the limit is 78 layers. From 30 GiB/s on, all 126 layers are read as
 fast as the model runs, and local disks with 3.6 GB/s for each GPU, the
@@ -1488,11 +1493,11 @@ the model even if only an early layer is read.</p>
 <p>Two laboratories have published opposite advice. The Gemini team at
 Google DeepMind <span class="claim" src="2601.11516v4#A9.p1">recommends
 storing the activations for probes on a single
-layer</span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#A9.p1" target="_blank" rel="noopener" title="paragraph A9.p1">Kramár et al. 2026, Appendix I Infrastructure Recommendations</a></span></span>.
+layer</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#A9.p1" target="_blank" rel="noopener" title="paragraph A9.p1">Kramár et al. 2026, Appendix I Infrastructure Recommendations</a></span></span>.
 The team of Constitutional Classifiers++ at Anthropic, whose probe reads
 all layers, computes them again, because the transfer <span
 class="claim" src="2601.04603v1#A5.p4">would take far longer than the
-computation</span><label id="note-25" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A5.p4" target="_blank" rel="noopener" title="paragraph A5.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix E Lessons Learned from Classifier Iteration and Deployment</a></span></span>.
+computation</span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#A5.p4" target="_blank" rel="noopener" title="paragraph A5.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Appendix E Lessons Learned from Classifier Iteration and Deployment</a></span></span>.
 The first team explains the difference by <span class="claim"
 src="2601.11516v4#A9.p1">the number of
 layers</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
@@ -1586,10 +1591,10 @@ a layer where another removal does have an effect.</p>
 <p>In real models no depth is best for all properties. For GPT-4o,
 Tillman and Mossing found <span class="claim"
 src="2504.20271v1#S4.SS3.p2">about 75% of the
-depth</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20271v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Tillman and Mossing 2025, Section 4.3 Optimizing the monitoring methods</a></span></span>
+depth</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20271v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Tillman and Mossing 2025, Section 4.3 Optimizing the monitoring methods</a></span></span>
 suitable. For recognising deception in Llama 3.3 70B, Goldowsky-Dill et
 al. chose <span class="claim" src="2502.03407v1#S3.SS1.p1">layer 22 of
-80</span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Goldowsky-Dill et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS1.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.1 Building Deception Probes">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">§4.1.1, ¶3</a></span></span>.
+80</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Goldowsky-Dill et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS1.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.1 Building Deception Probes">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">§4.1.1, ¶3</a></span></span>.
 Two layers further, the probe <span class="claim"
 src="2502.03407v1#S4.SS1.SSS1.p3">found almost none of the cases in two
 of their
@@ -1604,7 +1609,7 @@ one at the threshold that will be used.</p>
 <p>A probe yields one score for each token. A decision about a text
 needs a rule that combines them. A study at Google DeepMind compared
 such rules on requests about cyber
-attacks<label id="note-28" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.11516" target="_blank" rel="noopener" data-title="Building Production-Ready Probes For Gemini" data-authors="János Kramár, Joshua Engels, Zheng Wang, and 4 others">Kramár et al. 2026</a>, <em>Building Production-Ready Probes For Gemini</em></span></span>:</p>
+attacks<label id="note-28" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.11516" target="_blank" rel="noopener" data-title="Building Production-Ready Probes For Gemini" data-authors="János Kramár, Joshua Engels, Zheng Wang, and 4 others">Kramár et al. 2026</a>, <em>Building Production-Ready Probes For Gemini</em></span></span>:</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -1625,7 +1630,7 @@ security</th>
 <tr class="odd">
 <td style="text-align: left;">Mean of all tokens</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.11516v4#S5.T3">99%</span><label id="note-29" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Kramár et al. 2026, Table 3</a></span></span></td>
+src="2601.11516v4#S5.T3">99%</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Kramár et al. 2026, Table 3</a></span></span></td>
 <td style="text-align: right;">0.5%</td>
 <td style="text-align: right;">8%</td>
 </tr>
@@ -1672,7 +1677,7 @@ the same kind and another kind of
 <a class="lec self" href="#one-activation-read-and-changed">§1</a>, with
 length in the role of the topic. Training on long texts, however, <span
 class="claim" src="2601.11516v4#S1.p6">was more than ten times as
-expensive</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Kramár et al. 2026, Section 1 Introduction</a></span></span>.
+expensive</span><label id="note-30" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Kramár et al. 2026, Section 1 Introduction</a></span></span>.
 The authors selected another remedy: learned weights within windows of
 ten tokens, of which the highest counts. Without long texts in the
 training, this probe misses <span class="claim"
@@ -1680,6 +1685,22 @@ src="2601.11516v4#S5.T3">3% of the long harmful texts, with 1% and 11%
 false
 alarms</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
 in the other two columns.</p>
+<p>Over all data sets of the test, with the weights of the study, the
+judge had the lowest error, <span class="claim"
+src="2601.11516v4#S5.T3">2.0%</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
+against <span class="claim"
+src="2601.11516v4#S5.T3">2.4%</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
+for the probe trained on long texts and <span class="claim"
+src="2601.11516v4#S5.T3">2.6%</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
+for the selected one. It also missed fewer attacks that extend over
+several turns, 14% against 29% and 26%. If misses count a fifth as much,
+the selected probe is ahead, with <span class="claim"
+src="2601.11516v4#A11.T9">0.9%</span><label id="note-31" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kramár et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.11516v4#A11.T9" target="_blank" rel="noopener" title="Kramár et al. 2026, Table 9">Table 9 (Appendix 11)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.11516v4#S1.p9" target="_blank" rel="noopener" title="Kramár et al. 2026, Section 1 Introduction">§1, ¶9</a></span></span>
+against <span class="claim"
+src="2601.11516v4#A11.T9">1.3%</span><sup class="sn-ref"><a href="#note-31" title="Kramár et al. 2026, Table 9">31a</a></sup>.
+The authors call their best probes <span class="claim"
+src="2601.11516v4#S1.p9">comparable with the judge, at a fraction of its
+cost</span><sup class="sn-ref"><a href="#note-31" title="Kramár et al. 2026, Section 1 Introduction">31b</a></sup>.</p>
 <div class="take">
 <p>The rule for combining tokens is a part of the probe. Test it at the
 lengths that will occur in service.</p>
@@ -1709,24 +1730,24 @@ mistake</h3>
 <p>Goldowsky-Dill et al. trained a probe on pairs of inputs that told
 the model <span class="claim" src="2502.03407v1#S3.SS2.SSS1.p1">to
 pretend to be an honest or a deceptive
-person</span><label id="note-31" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Goldowsky-Dill et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.1 Instructed-Pairs Training Dataset’">§3.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.2 Evaluation Datasets’">§3.2.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2502.03407v1#abstract" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, abstract">abstract</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p4" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">§4.1.1, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2502.03407v1#S5.SS1.p2" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 5.1 Are our probes “good enough?”">§5.1, ¶2</a></span></span>.
+person</span><label id="note-32" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Goldowsky-Dill et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS2.SSS1.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.1 Instructed-Pairs Training Dataset’">§3.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.03407v1#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.2 Evaluation Datasets’">§3.2.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2502.03407v1#abstract" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, abstract">abstract</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2502.03407v1#S4.SS1.SSS1.p4" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">§4.1.1, ¶4</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2502.03407v1#S5.SS1.p2" target="_blank" rel="noopener" title="Goldowsky-Dill et al. 2025, Section 5.1 Are our probes “good enough?”">§5.1, ¶2</a></span></span>.
 In the tests, an answer counted as deceptive if <span class="claim"
 src="2502.03407v1#S3.SS2.SSS2.p1">GPT-4o graded it so by a written
-rule</span><sup class="sn-ref"><a href="#note-31" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.2 Evaluation Datasets’">31b</a></sup>.
+rule</span><sup class="sn-ref"><a href="#note-32" title="Goldowsky-Dill et al. 2025, Section 3.2 Datasets, ‘3.2.2 Evaluation Datasets’">32b</a></sup>.
 The probe separated the two groups with an AUROC <span class="claim"
 src="2502.03407v1#abstract">between 0.96 and
-0.999</span><sup class="sn-ref"><a href="#note-31" title="Goldowsky-Dill et al. 2025, abstract">31c</a></sup>.
+0.999</span><sup class="sn-ref"><a href="#note-32" title="Goldowsky-Dill et al. 2025, abstract">32c</a></sup>.
 The authors also applied it to honest answers in the same scenarios, and
 it reacted to them <span class="claim"
 src="2502.03407v1#S4.SS1.SSS1.p4">far more often than to ordinary
-conversations</span><sup class="sn-ref"><a href="#note-31" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">31d</a></sup>.
+conversations</span><sup class="sn-ref"><a href="#note-32" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">32d</a></sup>.
 They suspect that it reads not only whether the answer is deceptive but
 also <span class="claim" src="2502.03407v1#S4.SS1.SSS1.p4">whether the
 scenario concerns
-deception</span><sup class="sn-ref"><a href="#note-31" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">31d</a></sup>.
+deception</span><sup class="sn-ref"><a href="#note-32" title="Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’">32d</a></sup>.
 GPT-4o, which read only the transcript, performed <span class="claim"
 src="2502.03407v1#S5.SS1.p2">about as
-well</span><sup class="sn-ref"><a href="#note-31" title="Goldowsky-Dill et al. 2025, Section 5.1 Are our probes “good enough?”">31e</a></sup>.
+well</span><sup class="sn-ref"><a href="#note-32" title="Goldowsky-Dill et al. 2025, Section 5.1 Are our probes “good enough?”">32e</a></sup>.
 Since GPT-4o had also given the labels, this baseline may have an
 advantage. Both checks of
 <a class="lec self" href="#one-activation-read-and-changed">§1</a>
@@ -1741,12 +1762,12 @@ and
 describe. OpenAI states that probes <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p8">have
 to be trained anew for each new base
-model</span><label id="note-32" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training activation classifiers for safety and alignment</span>, <span class="pl">a</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Introduction">Introduction</a>; <span class="pl">b</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Transfer between model checkpoints">Transfer between model checkpoints</a></span></span>.
+model</span><label id="note-33" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training activation classifiers for safety and alignment</span>, <span class="pl">a</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Introduction">Introduction</a>; <span class="pl">b</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Transfer between model checkpoints">Transfer between model checkpoints</a></span></span>.
 It found <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p22">good
 transfer between many stages of post-training, and less between
 checkpoints of the
-pretraining</span><sup class="sn-ref"><a href="#note-32" title="Training activation classifiers for safety and alignment, Transfer between model checkpoints">32b</a></sup>.</p>
+pretraining</span><sup class="sn-ref"><a href="#note-33" title="Training activation classifiers for safety and alignment, Transfer between model checkpoints">33b</a></sup>.</p>
 <p>Finally, a probe can lose its value if its score becomes a training
 signal. The model may then learn to keep the behaviour and to hide it
 from the probe.
@@ -1763,19 +1784,27 @@ trial</h3>
 million of the work of the 405B model.<span class="calc">Work of a
 linear probe on one layer | 2 × 16,384 = 32,768 FLOPs for each token |
 810 billion ÷ 32,768: one part in 25 million of the work of the
-model</span> Four companies describe such probes. <span class="claim"
-src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p9">OpenAI</span><sup class="sn-ref"><a href="#note-32" title="Training activation classifiers for safety and alignment, Introduction">32a</a></sup>
+model</span> Four companies describe probes, not all of them linear.
+Google DeepMind places <span class="claim"
+src="2601.11516v4#S3.SS1.SSS4.p1">a small
+network</span><label id="note-34" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S3.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS4.p1">Kramár et al. 2026, Section 3.1 Baseline Probe Architectures, ‘3.1.4 Attention Probes’</a></span></span>
+before the learned weights, and OpenAI <span class="claim"
+src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p11">combines
+the two as
+well</span><label id="note-35" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p11">Training activation classifiers for safety and alignment, Architecture</a></span></span>.
+<span class="claim"
+src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p9">OpenAI</span><sup class="sn-ref"><a href="#note-33" title="Training activation classifiers for safety and alignment, Introduction">33a</a></sup>
 states that its probes are in service, and Goodfire that it <span
 class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p4">deployed
 its own on a production inference
-stack</span><label id="note-33" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p4">Training and Deploying Production Cyber Monitors on Kimi K3, Introduction</a></span></span>.
+stack</span><label id="note-36" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p4">Training and Deploying Production Cyber Monitors on Kimi K3, Introduction</a></span></span>.
 Google DeepMind states that its study <span class="claim"
 src="2601.11516v4#S1.p9">informed such a
-use</span><label id="note-34" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S1.p9" target="_blank" rel="noopener" title="paragraph S1.p9">Kramár et al. 2026, Section 1 Introduction</a></span></span>,
+use</span><sup class="sn-ref"><a href="#note-31" title="Kramár et al. 2026, Section 1 Introduction">31b</a></sup>,
 and Anthropic reports <span class="claim" src="2601.04603v1#S6.p3">a
 trial on real
-traffic</span><label id="note-35" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>
+traffic</span><label id="note-37" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p3" target="_blank" rel="noopener" title="paragraph S6.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>
 without effect on the answers. The probe for deception described above
 was only studied.
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.5">Lecture 8.5</a>
@@ -1800,14 +1829,14 @@ matters:</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Anthropic, Jan
-2026<label id="note-36" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span></td>
+2026<label id="note-38" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span></td>
 <td style="text-align: left;">all layers, running average</td>
 <td style="text-align: left;">labels from <span class="claim"
 src="2601.04603v1#S5.SS2.p2">a fine-tuned
-classifier</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Section 5.2 Analysis</a></span></span></td>
+classifier</span><label id="note-39" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Section 5.2 Analysis</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2601.04603v1#S5.SS2.p4">more false alarms on harmless scientific
-requests</span><label id="note-38" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 5.2 Analysis</a></span></span>
+requests</span><label id="note-40" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 5.2 Analysis</a></span></span>
 than with classifiers of text</td>
 </tr>
 <tr class="even">
@@ -1816,48 +1845,51 @@ than with classifiers of text</td>
 <td style="text-align: left;">Kimi K3, inside the engine</td>
 <td style="text-align: left;">sessions with <span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p8">simulated
-users</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p8">Training and Deploying Production Cyber Monitors on Kimi K3, Data</a></span></span></td>
+users</span><label id="note-41" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p8">Training and Deploying Production Cyber Monitors on Kimi K3, Data</a></span></span></td>
 <td style="text-align: left;">results mainly from <span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p19">its
 own sessions, with labels of Claude Opus
-5</span><label id="note-40" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p19">Training and Deploying Production Cyber Monitors on Kimi K3, Evaluating our monitors</a></span></span></td>
+5</span><label id="note-42" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p19">Training and Deploying Production Cyber Monitors on Kimi K3, Evaluating our monitors</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Google DeepMind, Jan
 2026<sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup></td>
-<td style="text-align: left;">one layer, learned weights</td>
-<td style="text-align: left;">long texts, or windows</td>
+<td style="text-align: left;">one layer, learned weights, also within
+windows</td>
+<td style="text-align: left;">short texts for the selected probe, long
+ones for another</td>
 <td style="text-align: left;">adaptive attacks <span class="claim"
 src="2601.11516v4#S1.p9">not clearly
-reduced</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup></td>
+reduced</span><sup class="sn-ref"><a href="#note-31" title="Kramár et al. 2026, Section 1 Introduction">31b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OpenAI, Nov
-2026<label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" data-title="Training activation classifiers for safety and alignment">Training activation classifiers for safety and alignment</a></span></span></td>
+2026<label id="note-43" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" data-title="Training activation classifiers for safety and alignment">Training activation classifiers for safety and alignment</a></span></span></td>
 <td style="text-align: left;">one layer <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p10">near
 the
-middle</span><label id="note-42" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p10">Training activation classifiers for safety and alignment, Architecture</a></span></span>,
+middle</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>,
 learned weights</td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p16">up
 to a million
-texts</span><label id="note-43" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p16">Training activation classifiers for safety and alignment, Training, model selection, and evaluation</a></span></span>,
+texts</span><label id="note-44" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p16">Training activation classifiers for safety and alignment, Training, model selection, and evaluation</a></span></span>,
 labels from a model, <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p17">32
 or more random
-starts</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup></td>
+starts</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup></td>
 <td style="text-align: left;">finds <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p5">only
 what it was trained to
-find</span><label id="note-44" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p5">Training activation classifiers for safety and alignment, Training activation classifiers for safety and alignment</a></span></span></td>
+find</span><label id="note-45" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="paragraph p5">Training activation classifiers for safety and alignment, Training activation classifiers for safety and alignment</a></span></span></td>
 </tr>
 </tbody>
 </table>
-<p>All four combine the probe with other checks, although in Google’s
-study it <span class="claim" src="2601.11516v4#S5.SS2.p1">decides alone
-when its score is
-clear</span><label id="note-45" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kramár et al. 2026, Section 5.2 Cascading Classifiers</a></span></span>.
+<p>All four combine the probe with other checks. A low score ends the
+examination at this stage, and in Google’s study a very high one does
+too, since <span class="claim" src="2601.11516v4#S5.SS2.p1">only
+uncertain cases are passed
+on</span><label id="note-46" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kramár et al. 2026, Section 5.2 Cascading Classifiers</a></span></span>.
 An adaptive attack, named in the table, is one whose author observes the
 safeguard and changes the request accordingly (see
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.5">Lecture 8.5</a>
@@ -1865,7 +1897,7 @@ safeguard and changes the request accordingly (see
 The probes of OpenAI <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p5">complement
 other safeguards and do not replace
-them</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+them</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.
 Rare events are one reason, since even a small false-positive rate then
 produces mostly false alarms.</p>
 <div class="take">
@@ -1930,15 +1962,15 @@ trained dictionaries with up to 34 million entries on one layer of
 Claude 3 Sonnet, and one entry is active for <span class="claim"
 src="url_transformer-circuits-pub-2024-scaling-monosemanticity#p37">descriptions
 of the Golden Gate
-Bridge</span><label id="note-46" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p37">Templeton et al. 2024, scaling monosemanticity, ¶37</a></span></span>.
+Bridge</span><label id="note-47" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p37">Templeton et al. 2024, scaling monosemanticity, ¶37</a></span></span>.
 The Qwen team selected, by means of <span class="claim"
 src="2605.11887v1#S5.SS1.SSS1.p1">4,000 labelled
-texts</span><label id="note-47" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.11887v1#S5.SS1.SSS1.p1" target="_blank" rel="noopener" title="Deng et al. 2026b, Section 5.1 SAE-Based Toxicity Classifier, ‘5.1.1 Toxic Feature Discovery’">§5.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.11887v1#S5.F8" target="_blank" rel="noopener" title="Deng et al. 2026b, Figure 8">Figure 8 (§5)</a></span></span>
+texts</span><label id="note-48" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.11887v1#S5.SS1.SSS1.p1" target="_blank" rel="noopener" title="Deng et al. 2026b, Section 5.1 SAE-Based Toxicity Classifier, ‘5.1.1 Toxic Feature Discovery’">§5.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.11887v1#S5.F8" target="_blank" rel="noopener" title="Deng et al. 2026b, Figure 8">Figure 8 (§5)</a></span></span>
 for each language, a few entries that are active mainly for toxic texts.
 Used as a classifier without further training, they reached at the best
 layer <span class="claim" src="2605.11887v1#S5.F8">an F1 score above
 0.90 on English
-texts</span><sup class="sn-ref"><a href="#note-47" title="Deng et al. 2026b, Figure 8">47b</a></sup>,
+texts</span><sup class="sn-ref"><a href="#note-48" title="Deng et al. 2026b, Figure 8">48b</a></sup>,
 the harmonic mean of precision and recall, with models of 1.7 and 8
 billion parameters.</p>
 <div class="take">
@@ -1995,16 +2027,17 @@ FLOPs</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1
 several hundred times the whole set.</p>
 <p>It is not known how many entries are enough. Templeton et
 al. observed that a concept receives an entry of its own when it is
-about as frequent as one over the number of active entries. For one that
+about as frequent as one over the number of <em>alive</em> entries,
+those that are not dead (see the known faults below). For one that
 occurs once in a billion tokens, <span class="claim"
 src="url_transformer-circuits-pub-2024-scaling-monosemanticity#p132">about
-a billion active
-entries</span><label id="note-48" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Templeton et al. 2024</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="Templeton et al. 2024, scaling monosemanticity, ¶132">scaling monosemanticity, ¶132</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="Templeton et al. 2024, scaling monosemanticity, ¶396">scaling monosemanticity, ¶396</a></span></span>
+a billion alive
+entries</span><label id="note-49" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Templeton et al. 2024</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="Templeton et al. 2024, scaling monosemanticity, ¶132">scaling monosemanticity, ¶132</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="Templeton et al. 2024, scaling monosemanticity, ¶396">scaling monosemanticity, ¶396</a></span></span>
 would be needed. They expect that all features in all layers would
 require <span class="claim"
 src="url_transformer-circuits-pub-2024-scaling-monosemanticity#p396">much
 more computation than the training of the
-model</span><sup class="sn-ref"><a href="#note-48" title="Templeton et al. 2024, scaling monosemanticity, ¶396">48b</a></sup>.</p>
+model</span><sup class="sn-ref"><a href="#note-49" title="Templeton et al. 2024, scaling monosemanticity, ¶396">49b</a></sup>.</p>
 <details class="box">
 <summary>
 Memory, work, and how the numbers arise
@@ -2015,7 +2048,7 @@ optimiser in FP32 require 16 bytes for each parameter, or 275 GB, so
 that one dictionary has to be divided among at least four GPUs. For its
 largest dictionary, OpenAI <span class="claim"
 src="2406.04093v1#A4.SS1.p1">divided the entries among 512
-parts</span><label id="note-49" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#A4.SS1.p1" target="_blank" rel="noopener" title="paragraph A4.SS1.p1">Gao et al. 2024b, D.1 Parallelism</a></span></span>.</p>
+parts</span><label id="note-50" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#A4.SS1.p1" target="_blank" rel="noopener" title="paragraph A4.SS1.p1">Gao et al. 2024b, D.1 Parallelism</a></span></span>.</p>
 <p><em>Work.</em> A training step on one token contains five products
 with a matrix of width × entries: one forward and one for the gradient
 for each of the two matrices, and one that carries the error back
@@ -2023,7 +2056,7 @@ through the second. Each costs 2 × width × entries FLOPs, together 10 ×
 width × entries. Because only few entries are active, all but the first
 product can be reduced greatly. Gao et al. state a gain of <span
 class="claim" src="2406.04093v1#A4.SS2.p4">up to six
-times</span><label id="note-50" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#A4.SS2.p4" target="_blank" rel="noopener" title="paragraph A4.SS2.p4">Gao et al. 2024b, D.2 Kernels</a></span></span>,
+times</span><label id="note-51" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#A4.SS2.p4" target="_blank" rel="noopener" title="paragraph A4.SS2.p4">Gao et al. 2024b, D.2 Kernels</a></span></span>,
 since they count a sixth product. The hours in the table are those
 without this saving.</p>
 <p><em>Relation to the model.</em> With e the ratio of entries to width,
@@ -2040,25 +2073,25 @@ of 10 million tokens and count as dead in both studies cited here. In
 the dictionaries for Claude 3 Sonnet the share was <span class="claim"
 src="url_transformer-circuits-pub-2024-scaling-monosemanticity#p24">2%
 with 1 million entries, 35% with 4 million, and 65% with 34
-million</span><label id="note-51" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p24">Templeton et al. 2024, scaling monosemanticity, ¶24</a></span></span>.
+million</span><label id="note-52" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p24">Templeton et al. 2024, scaling monosemanticity, ¶24</a></span></span>.
 OpenAI, with countermeasures, reports <span class="claim"
 src="2406.04093v1#S2.SS4.p1">7% for its largest dictionary, on
-GPT-4</span><label id="note-52" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Gao et al. 2024b, Section 2.4 Preventing dead latents</a></span></span>.</p>
+GPT-4</span><label id="note-53" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04093v1#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Gao et al. 2024b, Section 2.4 Preventing dead latents</a></span></span>.</p>
 <p><strong>Lost information.</strong> The reconstruction is not exact.
 When OpenAI replaced the activation of GPT-4 by the reconstruction, with
 16 million entries, the loss rose to that of a model trained with <span
 class="claim" src="2406.04093v1#S4.SS1.p3">10% of the computation of
-GPT-4</span><label id="note-53" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.04093v1#S4.SS1.p3" target="_blank" rel="noopener" title="Gao et al. 2024b, Section 4.1 Downstream loss">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.04093v1#S4.SS1.p2" target="_blank" rel="noopener" title="Gao et al. 2024b, Section 4.1 Downstream loss">§4.1, ¶2</a></span></span>.
+GPT-4</span><label id="note-54" for="sn-95" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.04093v1#S4.SS1.p3" target="_blank" rel="noopener" title="Gao et al. 2024b, Section 4.1 Downstream loss">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.04093v1#S4.SS1.p2" target="_blank" rel="noopener" title="Gao et al. 2024b, Section 4.1 Downstream loss">§4.1, ¶2</a></span></span>.
 The same experiment can be reported as <span class="claim"
 src="2406.04093v1#S4.SS1.p2">98.2% of the loss
-recovered</span><sup class="sn-ref"><a href="#note-53" title="Gao et al. 2024b, Section 4.1 Downstream loss">53b</a></sup>,
+recovered</span><sup class="sn-ref"><a href="#note-54" title="Gao et al. 2024b, Section 4.1 Downstream loss">54b</a></sup>,
 if it is compared with deleting the activation completely. The second
 number sounds better, because its reference is a very poor model.</p>
 <p><strong>Entries with gaps.</strong> Chanin et al. examined an entry
 of a dictionary for Gemma 2 2B that stands for “begins with S”. For the
 word “short” it <span class="claim" src="2409.14507v6#S5.SS2.p6">does
 not become
-active</span><label id="note-54" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.14507v6#S5.SS2.p6" target="_blank" rel="noopener" title="paragraph S5.SS2.p6">Chanin et al. 2024, Section 5.2 Why do SAE latents underperform?</a></span></span>,
+active</span><label id="note-55" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.14507v6#S5.SS2.p6" target="_blank" rel="noopener" title="paragraph S5.SS2.p6">Chanin et al. 2024, Section 5.2 Why do SAE latents underperform?</a></span></span>,
 because another entry, which stands for this word, has absorbed the
 information. A description that fits most cases thus conceals
 exceptions.</p>
@@ -2066,13 +2099,13 @@ exceptions.</p>
 dictionary twice, with different random starts. With 131,000 entries on
 one feed-forward network of Llama 3 8B, <span class="claim"
 src="2501.16615v2#abstract">only 30% of the entries
-agreed</span><label id="note-55" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.16615v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Paulo and Belrose 2025, abstract</a></span></span>.
+agreed</span><label id="note-56" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.16615v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Paulo and Belrose 2025, abstract</a></span></span>.
 With an older rule for sparsity, <span class="claim"
 src="2501.16615v2#abstract">the agreement was
-greater</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
+greater</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
 They call the result <span class="claim" src="2501.16615v2#abstract">a
 useful decomposition rather than a complete and universal
-list</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.</p>
+list</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.</p>
 <div class="take">
 <p>Ask of every dictionary: how many entries are dead, what is lost when
 the model runs on the reconstruction, and compared with what.</p>
@@ -2089,9 +2122,7 @@ change the behaviour, and a strong push also damages other abilities.
 Newer tools let a language model describe an activation in words. The
 descriptions are easy to read and can contain invented details.</p>
 </div>
-<p>Three groups of tools build on probes and dictionaries. They want to
-explain a computation, to influence the output, or to make an activation
-readable for people.</p>
+<p>Three groups of tools build on probes and dictionaries.</p>
 <h3 id="attribution-graphs">Attribution graphs</h3>
 <p>A dictionary says which features are active, but not how one leads to
 another. An <span class="term"
@@ -2108,45 +2139,50 @@ Finally, all but the most important nodes and edges are removed. What
 remains <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p57">often
 still “contains hundreds of nodes and tens of thousands of
-edges”</span><label id="note-56" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p57">Ameisen et al. 2025, circuit tracing, ¶57</a></span></span>.</p>
+edges”</span><label id="note-57" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p57">Ameisen et al. 2025, circuit tracing, ¶57</a></span></span>.</p>
 <p>An example of the authors is a prompt that introduces an invented
 “National Digital Analytics Group” and requires its abbreviation. The
 graph shows <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p41">three
 paths, one from each word whose initial is still
-missing</span><label id="note-57" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ameisen et al. 2025</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="Ameisen et al. 2025, circuit tracing, ¶41">circuit tracing, ¶41</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="Ameisen et al. 2025, circuit tracing, ¶75">circuit tracing, ¶75</a></span></span>,
+missing</span><label id="note-58" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ameisen et al. 2025</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="Ameisen et al. 2025, circuit tracing, ¶41">circuit tracing, ¶41</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="Ameisen et al. 2025, circuit tracing, ¶75">circuit tracing, ¶75</a></span></span>,
 which together lead to the output “DAG”. The authors then suppressed the
 features of single words in the real model, with the attention patterns
 still held fixed, and <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p75">the
 features for the corresponding initials became
-weaker</span><sup class="sn-ref"><a href="#note-57" title="Ameisen et al. 2025, circuit tracing, ¶75">57b</a></sup>.
+weaker</span><sup class="sn-ref"><a href="#note-58" title="Ameisen et al. 2025, circuit tracing, ¶75">58b</a></sup>.
 This is the change of
 <a class="lec self" href="#one-activation-read-and-changed">§1</a>,
 applied to a hypothesis from the graph.</p>
 <p>The authors describe three limits
-themselves<label id="note-58" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" data-title="Circuit Tracing: Revealing Computational Graphs in Language Models">Ameisen et al. 2025, circuit tracing</a>, <em>Circuit Tracing: Revealing Computational Graphs in Language Models</em></span></span>.</p>
+themselves<label id="note-59" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" data-title="Circuit Tracing: Revealing Computational Graphs in Language Models">Ameisen et al. 2025, circuit tracing</a>, <em>Circuit Tracing: Revealing Computational Graphs in Language Models</em></span></span>.</p>
 <ul>
 <li>The replacement is not the model. In a small research model with 18
 layers, its most likely next token agreed with that of the real one for
 <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p31">50%
 of the
-prompts</span><label id="note-59" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p31">Ameisen et al. 2025, circuit tracing, ¶31</a></span></span>,
+prompts</span><label id="note-60" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p31">Ameisen et al. 2025, circuit tracing, ¶31</a></span></span>,
 before an error term corrects the difference for the prompt in question.
 The prompts were chosen so that the real model <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p31">predicts
 the token correctly, but with a confidence below
-80%</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</li>
-<li>The effect of a change agrees well one layer later, but <span
-class="claim"
+80%</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.</li>
+<li>The effects of a change in the replacement and in the real model are
+“reasonably similar” one layer later, but <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p164">the
 deviations accumulate over the
-layers</span><label id="note-60" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p164">Ameisen et al. 2025, circuit tracing, ¶164</a></span></span>.</li>
+layers</span><label id="note-61" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p164">Ameisen et al. 2025, circuit tracing, ¶164</a></span></span>.
+For the direction of the effects the damage is gradual, for their size
+it <span class="claim"
+src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p164">can
+be “catastrophically
+detrimental”</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.</li>
 <li>The graph does not explain why attention connected two words. In
 many cases this makes it <span class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p171">essentially
-useless</span><label id="note-61" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p171">Ameisen et al. 2025, circuit tracing, ¶171</a></span></span>.</li>
+useless</span><label id="note-62" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p171">Ameisen et al. 2025, circuit tracing, ¶171</a></span></span>.</li>
 </ul>
 <div class="take">
 <p>A graph supplies hypotheses about one prompt. The evidence is the
@@ -2166,12 +2202,12 @@ strong one makes the text worse. In AxBench, a comparison by Wu et
 al. with 500 concepts on Gemma 2 2B and 9B, a stronger push <span
 class="claim" src="2501.17148v3#S5.SS2.SSS0.Px3.p1">reduced the ability
 to follow the instruction with every
-method</span><label id="note-62" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px3.p1">Wu et al. 2025b, Section 5.2 S Model steering, ‘Steering factor’</a></span></span>.
+method</span><label id="note-63" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px3.p1">Wu et al. 2025b, Section 5.2 S Model steering, ‘Steering factor’</a></span></span>.
 The same applies to entries of dictionaries. Templeton et al. usually
 had to set them <span class="claim"
 src="url_transformer-circuits-pub-2024-scaling-monosemanticity#p447">to
 values outside their observed
-range</span><label id="note-63" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p447">Templeton et al. 2024, scaling monosemanticity, ¶447</a></span></span>
+range</span><label id="note-64" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" title="paragraph p447">Templeton et al. 2024, scaling monosemanticity, ¶447</a></span></span>
 to see interesting effects, and values far outside made the model repeat
 itself.</p>
 <p>A prompt is the natural competitor, since it also changes the
@@ -2192,73 +2228,73 @@ activations for which the answers are known. Transluce trained such
 oracles <span class="claim"
 src="url_transluce-org-scaling-activation-oracles-b5dfc70a#p4">for
 models with up to 1.1 trillion
-parameters</span><label id="note-64" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" title="paragraph p4">Scaling Activation Oracles to Trillion-Parameter Models, Introduction</a></span></span>.</li>
+parameters</span><label id="note-65" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" title="paragraph p4">Scaling Activation Oracles to Trillion-Parameter Models, Introduction</a></span></span>.</li>
 <li>A <em>natural language autoencoder</em> needs no answers. One model
 describes the activation in words, and <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p5">a
 second one reconstructs the activation from the
-words</span><label id="note-65" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶6">¶6</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">¶12</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶45">¶45</a></span></span>.
+words</span><label id="note-66" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶6">¶6</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">¶12</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶45">¶45</a></span></span>.
 The training rewards only this reconstruction. It <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p6">does
 not directly reward descriptions that are readable or
-true</span><sup class="sn-ref"><a href="#note-65" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶6">65b</a></sup>,
+true</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶6">66b</a></sup>,
 and the describing model <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p12">can
 add conclusions that the activation does not
-contain</span><sup class="sn-ref"><a href="#note-65" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">65c</a></sup>.
+contain</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">66c</a></sup>.
 Those in Anthropic’s paper <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p45">recover
 60 to 80% of the
-variance</span><sup class="sn-ref"><a href="#note-65" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶45">65d</a></sup>.</li>
+variance</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶45">66d</a></sup>.</li>
 </ul>
 <p>The second design requires two full language models in training, and
 <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p12">several
 hundred generated tokens for each
-activation</span><sup class="sn-ref"><a href="#note-65" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">65c</a></sup>
+activation</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶12">66c</a></sup>
 in use. A linear probe requires one product. Such a tool therefore suits
 selected tokens, and not all traffic.</p>
 <p>Descriptions can be fluent and wrong. Those of Anthropic’s tool are
 typically right about the subject, but <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p8">can
 contain details about the text that are demonstrably
-false</span><label id="note-66" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶8">¶8</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶9">¶9</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">¶103</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">¶104</a>; <span class="pl">e</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶109">¶109</a></span></span>,
+false</span><label id="note-67" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶8">¶8</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶9">¶9</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">¶103</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">¶104</a>; <span class="pl">e</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶109">¶109</a></span></span>,
 such as the name of a king who was not mentioned. Statements about the
 text can be checked against the text. A statement about what the model
 “suspects” <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p9">cannot
 be checked
-directly</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶9">66b</a></sup>.
+directly</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶9">67b</a></sup>.
 The authors therefore compared how often such statements appeared. They
 were found in <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p103">4%
 of transcripts from ordinary programming
-work</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">66c</a></sup>,
+work</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">67c</a></sup>,
 two of 50, both <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p103">about
 the design of
-evaluations</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">66c</a></sup>,
+evaluations</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">67c</a></sup>,
 and in <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p103">more
 than 5% in 10 of 16
-evaluations</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">66c</a></sup>.
+evaluations</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">67c</a></sup>.
 In seven of the ten, the model itself <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p103">had
 written nothing of the
-kind</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">66c</a></sup>.
+kind</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶103">67c</a></sup>.
 In one evaluation the tool <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p104">reported
 them less often than the model itself wrote
-them</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">66d</a></sup>.
+them</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">67d</a></sup>.
 The authors attribute this to the fifty tokens that it read of a long
 answer. They add that <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p104">even
 tokens next to the written statement did not reveal
-it</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">66d</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶104">67d</a></sup>.
 They conclude that the measure <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p109">changes
 in the expected
-direction</span><sup class="sn-ref"><a href="#note-66" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶109">66e</a></sup>,
+direction</span><sup class="sn-ref"><a href="#note-67" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶109">67e</a></sup>,
 and not that its value is exact.</p>
 <div class="take">
 <p>Treat a description in words as a hypothesis that can be false. Check
@@ -2308,56 +2344,61 @@ and a prompt. An AUROC of 0.5 is chance, and 1 is perfect.</p>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Gemma 2 9B, 113 data sets</td>
-<td style="text-align: left;">Offered probes on dictionary entries and
-on plain activations, a choice by validation data took the entries in
-<span class="claim" src="2502.16681v1#S3.SS1.p4">14 of 113 cases, and
-the final result became slightly
-worse</span><label id="note-67" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16681v1#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Kantamneni et al. 2025, Section 3.1 Standard Conditions</a></span></span></td>
+<td style="text-align: left;">Under standard conditions, offered probes
+on dictionary entries and on plain activations, a choice by validation
+data took the entries in <span class="claim"
+src="2502.16681v1#S3.SS1.p4">14 of 113 cases, and the final result
+became slightly
+worse</span><label id="note-68" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kantamneni et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.16681v1#S3.SS1.p4" target="_blank" rel="noopener" title="Kantamneni et al. 2025, Section 3.1 Standard Conditions">§3.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.16681v1#S3.F6" target="_blank" rel="noopener" title="Kantamneni et al. 2025, Figure 6">Figure 6 (§3)</a></span></span><br>With
+few examples, unequal classes, or wrong labels, the entries brought
+<span class="claim" src="2502.16681v1#S3.F6">no gain on
+average</span><sup class="sn-ref"><a href="#note-68" title="Kantamneni et al. 2025, Figure 6">68b</a></sup></td>
 <td style="text-align: left;">Kantamneni et al.,
-2025<label id="note-68" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.16681" target="_blank" rel="noopener" data-title="Are Sparse Autoencoders Useful? A Case Study in Sparse Probing" data-authors="Subhash Kantamneni, Joshua Engels, Senthooran Rajamanoharan, and 2 others">Kantamneni et al. 2025</a>, <em>Are Sparse Autoencoders Useful? A Case Study in Sparse Probing</em></span></span></td>
+2025<label id="note-69" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.16681" target="_blank" rel="noopener" data-title="Are Sparse Autoencoders Useful? A Case Study in Sparse Probing" data-authors="Subhash Kantamneni, Joshua Engels, Senthooran Rajamanoharan, and 2 others">Kantamneni et al. 2025</a>, <em>Are Sparse Autoencoders Useful? A Case Study in Sparse Probing</em></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Gemma 2 2B and 9B, 500 concepts in
 synthetic texts</td>
 <td style="text-align: left;">AUROC: <span class="claim"
 src="2501.17148v3#S5.T1">0.94 for a plain
-direction</span><label id="note-69" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Wu et al. 2025b, Table 1</a></span></span><br><span
+direction</span><label id="note-70" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Wu et al. 2025b, Table 1</a></span></span><br><span
 class="claim" src="2501.17148v3#S5.T1">0.91 for the words
-alone</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup><br><span
+alone</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup><br><span
 class="claim" src="2501.17148v3#S5.T1">0.70 for a dictionary entry
 chosen by its
-description</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup><br><span
+description</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup><br><span
 class="claim" src="2501.17148v3#S5.T1">0.92 for an entry chosen with
-labels</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup></td>
+labels</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup></td>
 <td style="text-align: left;">Wu et al., AxBench,
-2025<label id="note-70" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.17148" target="_blank" rel="noopener" data-title="AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders" data-authors="Zhengxuan Wu, Aryaman Arora, Atticus Geiger, and 5 others">Wu et al. 2025b</a>, <em>AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders</em></span></span></td>
+2025<label id="note-71" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.17148" target="_blank" rel="noopener" data-title="AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders" data-authors="Zhengxuan Wu, Aryaman Arora, Atticus Geiger, and 5 others">Wu et al. 2025b</a>, <em>AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">GPT-4o, harmful content, wrong answers,
 and sentiment</td>
 <td style="text-align: left;">Probes on dictionary entries of all tokens
 <span class="claim" src="2504.20271v1#S1.p2">were better than plain
-probes</span><label id="note-71" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tillman and Mossing 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20271v1#S1.p2" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20271v1#S4.SS1.p2" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 4.1 Key Results">§4.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20271v1#S4.SS1.p4" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 4.1 Key Results">§4.1, ¶4</a></span></span>
+probes</span><label id="note-72" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tillman and Mossing 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20271v1#S1.p2" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20271v1#S4.SS1.p2" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 4.1 Key Results">§4.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20271v1#S4.SS1.p4" target="_blank" rel="noopener" title="Tillman and Mossing 2025, Section 4.1 Key Results">§4.1, ¶4</a></span></span>
 on the last token, except for sentiment with few examples<br>Plain
 probes after a prompt that names the property <span class="claim"
 src="2504.20271v1#S4.SS1.p2">needed the fewest examples, and with many
 were equal to the
-dictionary</span><sup class="sn-ref"><a href="#note-71" title="Tillman and Mossing 2025, Section 4.1 Key Results">71b</a></sup><br>On
-data of another kind (another language, longer conversations), entries
-were <span class="claim" src="2504.20271v1#S4.SS1.p4">sometimes worse
-than plain probes, in 2 of 4
-cases</span><sup class="sn-ref"><a href="#note-71" title="Tillman and Mossing 2025, Section 4.1 Key Results">71c</a></sup></td>
+dictionary</span><sup class="sn-ref"><a href="#note-72" title="Tillman and Mossing 2025, Section 4.1 Key Results">72b</a></sup><br>On
+data of another kind (another language, or conversations of several
+turns after a training on single messages), entries were <span
+class="claim" src="2504.20271v1#S4.SS1.p4">worse than plain probes in 2
+of 4 cases, at an equal result on the known
+kind</span><sup class="sn-ref"><a href="#note-72" title="Tillman and Mossing 2025, Section 4.1 Key Results">72c</a></sup></td>
 <td style="text-align: left;">Tillman and Mossing,
-2025<label id="note-72" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.20271" target="_blank" rel="noopener" data-title="Investigating task-specific prompts and sparse autoencoders for activation monitoring" data-authors="Henk Tillman, Dan Mossing">Tillman and Mossing 2025</a>, <em>Investigating task-specific prompts and sparse autoencoders for activation monitoring</em></span></span></td>
+2025<label id="note-73" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.20271" target="_blank" rel="noopener" data-title="Investigating task-specific prompts and sparse autoencoders for activation monitoring" data-authors="Henk Tillman, Dan Mossing">Tillman and Mossing 2025</a>, <em>Investigating task-specific prompts and sparse autoencoders for activation monitoring</em></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Llama 3.3 70B, deception</td>
 <td style="text-align: left;">A probe on dictionary entries was <span
 class="claim" src="2502.03407v1#S4.SS2.SSS0.Px2.p1">worse than one on
 plain
-activations</span><label id="note-73" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p1">Goldowsky-Dill et al. 2025, Section 4.2 Comparison to alternative methods, ’Train on sparse auto-encoder (SAE) activa…</a></span></span></td>
+activations</span><label id="note-74" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03407v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p1">Goldowsky-Dill et al. 2025, Section 4.2 Comparison to alternative methods, ’Train on sparse auto-encoder (SAE) activa…</a></span></span></td>
 <td style="text-align: left;">Goldowsky-Dill et al.,
-2025<label id="note-74" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>, <em>Detecting Strategic Deception Using Linear Probes</em></span></span></td>
+2025<label id="note-75" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.03407" target="_blank" rel="noopener" data-title="Detecting Strategic Deception Using Linear Probes" data-authors="Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn">Goldowsky-Dill et al. 2025</a>, <em>Detecting Strategic Deception Using Linear Probes</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><em>Producing a wanted property</em></td>
@@ -2368,19 +2409,20 @@ activations</span><label id="note-73" for="sn-127" class="margin-toggle sidenote
 <td style="text-align: left;">Gemma 2 2B and 9B, scores from 0 to 2</td>
 <td style="text-align: left;"><span class="claim"
 src="2501.17148v3#abstract">Highest for a
-prompt</span><label id="note-75" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.17148v3#abstract" target="_blank" rel="noopener" title="Wu et al. 2025b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.17148v3#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wu et al. 2025b, Section 5.2 S Model steering, ‘Overall scores’">§5.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.17148v3#A5.T4" target="_blank" rel="noopener" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">Table 4 (Appendix 5)</a></span></span>,
-with <span class="claim" src="2501.17148v3#S5.SS2.SSS0.Px1.p1">a clear
-lead only on the 9B
-model</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2025b, Section 5.2 S Model steering, ‘Overall scores’">75b</a></sup><br><span
+prompt</span><label id="note-76" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.17148v3#abstract" target="_blank" rel="noopener" title="Wu et al. 2025b, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.17148v3#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Wu et al. 2025b, Section 5.2 S Model steering, ‘Overall scores’">§5.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.17148v3#A5.T4" target="_blank" rel="noopener" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">Table 4 (Appendix 5)</a></span></span>.
+Among the methods that change activations, only the authors’ own <span
+class="claim" src="2501.17148v3#S5.SS2.SSS0.Px1.p1">came close, and only
+on the 2B
+model</span><sup class="sn-ref"><a href="#note-76" title="Wu et al. 2025b, Section 5.2 S Model steering, ‘Overall scores’">76b</a></sup><br><span
 class="claim" src="2501.17148v3#A5.T4">0.54 for a direction trained by
 the authors’ own
-method</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">75c</a></sup><br><span
+method</span><sup class="sn-ref"><a href="#note-76" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">76c</a></sup><br><span
 class="claim" src="2501.17148v3#A5.T4">0.24 for the difference of the
-means</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">75c</a></sup><br><span
+means</span><sup class="sn-ref"><a href="#note-76" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">76c</a></sup><br><span
 class="claim" src="2501.17148v3#A5.T4">0.17 for a dictionary
-entry</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">75c</a></sup></td>
+entry</span><sup class="sn-ref"><a href="#note-76" title="Wu et al. 2025b, Table in E.2 Mapping natural language to subspaces">76c</a></sup></td>
 <td style="text-align: left;">Wu et al., AxBench,
-2025<sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup></td>
+2025<sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><em>Finding an unknown cause</em></td>
@@ -2394,21 +2436,21 @@ trained fault</td>
 class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p10">found
 the cause more often than the
-baselines</span><label id="note-76" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶10">¶10</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">¶124</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶121">¶121</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶123">¶123</a></span></span>,
+baselines</span><label id="note-77" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Natural Language Autoencoders Produce Unsupervised Explanati</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶10">¶10</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">¶124</a>; <span class="pl">c</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶121">¶121</a>; <span class="pl">d</span> <a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶123">¶123</a></span></span>,
 but <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p124">not
 significantly more of its
-effects</span><sup class="sn-ref"><a href="#note-76" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">76b</a></sup>.
+effects</span><sup class="sn-ref"><a href="#note-77" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">77b</a></sup>.
 A Claude model graded the reports, by a rule <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p121">extended
 to credit evidence from inside the
-model</span><sup class="sn-ref"><a href="#note-76" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶121">76c</a></sup><br><span
+model</span><sup class="sn-ref"><a href="#note-77" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶121">77c</a></sup><br><span
 class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p123">Dictionaries
 did not help
-reliably</span><sup class="sn-ref"><a href="#note-76" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶123">76d</a></sup></td>
+reliably</span><sup class="sn-ref"><a href="#note-77" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶123">77d</a></sup></td>
 <td style="text-align: left;">Anthropic, 2026, own
-tools<label id="note-77" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" data-title="Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations">Natural Language Autoencoders Produce Unsupervised Explanati</a></span></span></td>
+tools<label id="note-78" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" data-title="Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations">Natural Language Autoencoders Produce Unsupervised Explanati</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Two models, unexpected behaviour in
@@ -2416,37 +2458,48 @@ ordinary use: does a given edit of the prompt change it?</td>
 <td style="text-align: left;"><span class="claim"
 src="url_alignment-anthropic-com-2026-chive-e3e2bcf9#p5">None of three
 tools improved on reading the
-transcript</span><label id="note-78" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" title="paragraph p5">Would this change your answer? Evaluating explanations of LL, ¶5</a></span></span>:
+transcript</span><label id="note-79" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" title="paragraph p5">Would this change your answer? Evaluating explanations of LL, ¶5</a></span></span>:
 dictionary, oracle, descriptions in words</td>
 <td style="text-align: left;">Anthropic Fellows Program,
-2026<label id="note-79" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" data-title="Would this change your answer? Evaluating explanations of LLM behavior in the wild with counterfactual experiments">Would this change your answer? Evaluating explanations of LL</a></span></span></td>
+2026<label id="note-80" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" data-title="Would this change your answer? Evaluating explanations of LLM behavior in the wild with counterfactual experiments">Would this change your answer? Evaluating explanations of LL</a></span></span></td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><em>Answering set questions about an
+activation</em></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Qwen3.6 27B, own set of tasks</td>
 <td style="text-align: left;">The oracle was <span class="claim"
 src="url_transluce-org-scaling-activation-oracles-b5dfc70a#p56">better
 on average than all
-baselines</span><label id="note-80" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" title="paragraph p56">Scaling Activation Oracles to Trillion-Parameter Models, Comparison to other Baselines</a></span></span><br><span
-class="claim"
-src="url_transluce-org-scaling-activation-oracles-b5dfc70a#p57">weakest
-at detecting cheating, and at predicting whether the model will write
-that it is being
-tested</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup></td>
+baselines</span><label id="note-81" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" title="paragraph p56">Scaling Activation Oracles to Trillion-Parameter Models, Comparison to other Baselines</a></span></span><br>Compared
+with them it was <span class="claim"
+src="url_transluce-org-scaling-activation-oracles-b5dfc70a#p57">strongest
+at predicting the next step of the reasoning, at naming a concept added
+by steering, and at uncertainty, and weakest at detecting cheating and
+at predicting whether the model will write that it is being
+tested</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup><br>For
+cheating it read <span class="claim"
+src="url_transluce-org-scaling-activation-oracles-b5dfc70a#p58">only the
+last edit of the code, whereas two of the baselines read the entire
+text</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup></td>
 <td style="text-align: left;">Transluce, 2026, own
-tool<label id="note-81" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" data-title="Scaling Activation Oracles to Trillion-Parameter Models">Scaling Activation Oracles to Trillion-Parameter Models</a></span></span></td>
+tool<label id="note-82" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transluce.org/scaling-activation-oracles" target="_blank" rel="noopener" data-title="Scaling Activation Oracles to Trillion-Parameter Models">Scaling Activation Oracles to Trillion-Parameter Models</a></span></span></td>
 </tr>
 </tbody>
 </table>
-<p>Two rows deserve attention. In the second, a count of words reached
-0.91. A test that is so easy without the model separates the better
-methods only weakly. In the first study, the baseline decided the
-result. If dictionary entries of all tokens were compared with a plain
-probe on the last token only, the entries won in <span class="claim"
-src="2502.16681v1#S5.p2">about 20% of 60 data
-sets</span><label id="note-82" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16681v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Kantamneni et al. 2025, Section 5 Why Didn’t This Work: Illusions of SAE Probes</a></span></span>.
+<p>In the second row, a count of words reached 0.91. A test that is so
+easy without the model separates the better methods only weakly. In the
+first study, the baseline decided the result. If dictionary entries of
+all tokens were compared with a plain probe on the last token only, the
+entries won in <span class="claim" src="2502.16681v1#S5.p2">about 20% of
+60 data
+sets</span><label id="note-83" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.16681v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Kantamneni et al. 2025, Section 5 Why Didn’t This Work: Illusions of SAE Probes</a></span></span>.
 When the plain probe was also allowed to use all tokens, <span
 class="claim"
-src="2502.16681v1#S5.p2">9%</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>
+src="2502.16681v1#S5.p2">9%</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>
 remained.</p>
 <div class="take">
 <p>Before accepting an advantage of a complex tool, ask what the best
@@ -2458,16 +2511,16 @@ interpreted</h3>
 simple methods suffice in most cases. Reservations remain. The study of
 GPT-4o judges dictionaries <span class="claim"
 src="2504.20271v1#S5.p2">more favourably
-overall</span><label id="note-83" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20271v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Tillman and Mossing 2025, Section 5 Discussion</a></span></span>
+overall</span><label id="note-84" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20271v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Tillman and Mossing 2025, Section 5 Discussion</a></span></span>
 than the study with 113 data sets. The authors of AxBench attribute the
 poor result of the entries <span class="claim"
 src="2501.17148v3#S6.SS0.SSS0.Px3.p1">partly to their automatic
-descriptions</span><label id="note-84" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px3.p1">Wu et al. 2025b, Section 6 Discussion, ‘SAE concept label quality’</a></span></span>.</p>
+descriptions</span><label id="note-85" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.17148v3#S6.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px3.p1">Wu et al. 2025b, Section 6 Discussion, ‘SAE concept label quality’</a></span></span>.</p>
 <p><strong>For unknown properties</strong>, dictionaries might have
 another purpose. Peng et al. argue that they are weak at acting on a
 concept that is already known, and strong at <span class="claim"
 src="2506.23845v2#abstract">discovering unknown
-ones</span><label id="note-85" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.23845v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Peng et al. 2025, abstract</a></span></span>.
+ones</span><label id="note-86" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.23845v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Peng et al. 2025, abstract</a></span></span>.
 This is a position paper. It agrees with the first rows of the table,
 whereas the rows on unknown causes do not support it, since dictionaries
 brought no reliable gain there. They do not refute it either, because
@@ -2475,30 +2528,35 @@ they set different tasks.</p>
 <p><strong>The two results from Anthropic and its fellowship
 programme</strong> point in different directions, and in our view the
 tasks explain a part of this. In one, a single deliberate fault had to
-be found. Agents that could search the pretraining data of the model
-<span class="claim"
+be found. Agents that could search only the pretraining data of the
+model <span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p124">found
-the documents behind the fault almost at
-once</span><sup class="sn-ref"><a href="#note-76" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">76b</a></sup>,
-without need of the descriptions. These helped agents that had no
-training data, <span class="claim"
+the documents behind the fault almost at once, and the descriptions were
+“almost a distraction” for
+them</span><sup class="sn-ref"><a href="#note-77" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">77b</a></sup>.
+Agents with all training data <span class="claim"
+src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p124">did
+worse, apparently because they searched mainly in those of the
+post-training</span><sup class="sn-ref"><a href="#note-77" title="Natural Language Autoencoders Produce Unsupervised Explanati, ¶124">77b</a></sup>.
+The descriptions helped agents that had no training data, <span
+class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p122">and
 also those that had all of
-it</span><label id="note-86" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="paragraph p122">Natural Language Autoencoders Produce Unsupervised Explanati, ¶122</a></span></span>.
+it</span><label id="note-87" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="paragraph p122">Natural Language Autoencoders Produce Unsupervised Explanati, ¶122</a></span></span>.
 In the other, a proposed cause had to be judged, for thousands of mostly
 simple behaviours. The authors of the negative result add that their
 test <span class="claim"
 src="url_alignment-anthropic-com-2026-chive-e3e2bcf9#p22">is a
 substitute for the real use, and that they still consider the tools
-valuable</span><label id="note-87" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" title="paragraph p22">Would this change your answer? Evaluating explanations of LL, ¶22</a></span></span>.
+valuable</span><label id="note-88" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alignment.anthropic.com/2026/chive/" target="_blank" rel="noopener" title="paragraph p22">Would this change your answer? Evaluating explanations of LL, ¶22</a></span></span>.
 Their results <span class="claim"
 src="url_alignment-anthropic-com-2026-chive-e3e2bcf9#p22">do not refute
 such uses, but do not confirm them
-either</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
+either</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.
 They regard causal statements from such tools <span class="claim"
 src="url_alignment-anthropic-com-2026-chive-e3e2bcf9#p22">only as
 suggestive
-evidence</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</p>
+evidence</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.</p>
 <h3 id="what-laboratories-have-decided">What laboratories have
 decided</h3>
 <ul>
@@ -2506,36 +2564,35 @@ decided</h3>
 understanding of the mechanisms <span class="claim"
 src="url_transformer-circuits-pub-2026-priorities-update-index-html-a14f2b4c#p5">has
 proven
-difficult</span><label id="note-88" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Interpretability team priorities update</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank" rel="noopener" title="Interpretability team priorities update, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank" rel="noopener" title="Interpretability team priorities update, ¶7">¶7</a></span></span>.
+difficult</span><label id="note-89" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Interpretability team priorities update</span>, <span class="pl">a</span> <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank" rel="noopener" title="Interpretability team priorities update, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" target="_blank" rel="noopener" title="Interpretability team priorities update, ¶7">¶7</a></span></span>.
 To locate a behaviour it now mostly studies <span class="claim"
 src="url_transformer-circuits-pub-2026-priorities-update-index-html-a14f2b4c#p7">neurons
 and attention heads in place of
-dictionaries</span><sup class="sn-ref"><a href="#note-88" title="Interpretability team priorities update, ¶7">88b</a></sup>.
+dictionaries</span><sup class="sn-ref"><a href="#note-89" title="Interpretability team priorities update, ¶7">89b</a></sup>.
 It uses descriptions in words for monitoring, but calls such methods
 <span class="claim"
 src="url_transformer-circuits-pub-2026-priorities-update-index-html-a14f2b4c#p5">not
 yet reliable enough as a primary line of
-defence</span><sup class="sn-ref"><a href="#note-88" title="Interpretability team priorities update, ¶5">88a</a></sup>.</li>
+defence</span><sup class="sn-ref"><a href="#note-89" title="Interpretability team priorities update, ¶5">89a</a></sup>.</li>
 <li><strong>Google DeepMind</strong> announced, according to Peng et
 al., <span class="claim" src="2506.23845v2#S1.p2">that it would give
 research on dictionaries a lower
-priority</span><label id="note-89" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.23845v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Peng et al. 2025, Section 1 Introduction</a></span></span>.
+priority</span><label id="note-90" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.23845v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Peng et al. 2025, Section 1 Introduction</a></span></span>.
 We have not read the announcement itself. It later released Gemma Scope
 2, with <span class="claim"
 src="url_deepmind-google-blog-gemma-scope-2-helping-the-ai-safety-com#p10">dictionaries
 for every layer of Gemma
-3</span><label id="note-90" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/" target="_blank" rel="noopener" title="paragraph p10">Google DeepMind 2025, Gemma Scope 2 (blog), What’s new in Gemma Scope 2</a></span></span>.</li>
+3</span><label id="note-91" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/" target="_blank" rel="noopener" title="paragraph p10">Google DeepMind 2025, Gemma Scope 2 (blog), What’s new in Gemma Scope 2</a></span></span>.</li>
 <li><strong>OpenAI</strong> published a study of dictionaries for GPT-4
 in
-2024<label id="note-91" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.04093" target="_blank" rel="noopener" data-title="Scaling and evaluating sparse autoencoders" data-authors="Leo Gao, Tom Dupré la Tour, Henk Tillman, and 6 others">Gao et al. 2024b</a>, <em>Scaling and evaluating sparse autoencoders</em></span></span>.
+2024<label id="note-92" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.04093" target="_blank" rel="noopener" data-title="Scaling and evaluating sparse autoencoders" data-authors="Leo Gao, Tom Dupré la Tour, Henk Tillman, and 6 others">Gao et al. 2024b</a>, <em>Scaling and evaluating sparse autoencoders</em></span></span>.
 Its posts of 2026 that we read describe supervised probes.</li>
 <li><strong>Qwen</strong> published dictionaries for seven of its models
 in 2026 and presents them <span class="claim"
 src="2605.11887v1#abstract">as practical tools for the development of
-models</span><label id="note-92" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11887v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Deng et al. 2026b, abstract</a></span></span>.</li>
+models</span><label id="note-93" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11887v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Deng et al. 2026b, abstract</a></span></span>.</li>
 </ul>
-<p>None of these statements says that dictionaries are useless. They
-show that groups with much experience draw different conclusions.</p>
+<p>Groups with much experience thus draw different conclusions.</p>
 <div class="take">
 <p>We advise beginning with a probe and a prompt if the property is
 known. Use dictionaries and descriptions to find hypotheses, and test
@@ -2553,17 +2610,17 @@ connection with SAEs, on models with up to 2 billion parameters. The
 entries of the transcoders were easier to describe, and in Gemma 2 2B
 the replacement increased the loss by <span class="claim"
 src="2501.18823v2#S2.T1">0.5% in place of
-1.6%</span><label id="note-93" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18823v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Paulo et al. 2025, Table 1</a></span></span>.</li>
+1.6%</span><label id="note-94" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18823v2#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Paulo et al. 2025, Table 1</a></span></span>.</li>
 <li>Ameisen et al. at Anthropic report that transcoders are <span
 class="claim"
 src="url_transformer-circuits-pub-2025-attribution-graphs-methods-htm#p141">substantially
 better than plain neurons, of which the weakly active ones are set to
-zero</span><label id="note-94" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p141">Ameisen et al. 2025, circuit tracing, ¶141</a></span></span>,
+zero</span><label id="note-95" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener" title="paragraph p141">Ameisen et al. 2025, circuit tracing, ¶141</a></span></span>,
 on all their measures.</li>
 <li>Shabalin and Piotrowski find that transcoders reconstruct better,
 but that selected neurons <span class="claim"
 src="2610.24521v1#S1.F2.sf1">yield the more faithful replacement of the
-model</span><label id="note-95" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24521v1#S1.F2.sf1" target="_blank" rel="noopener" title="paragraph S1.F2.sf1">Shabalin and Piotrowski 2026, Section 1 Introduction</a></span></span>.</li>
+model</span><label id="note-96" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24521v1#S1.F2.sf1" target="_blank" rel="noopener" title="paragraph S1.F2.sf1">Shabalin and Piotrowski 2026, Section 1 Introduction</a></span></span>.</li>
 </ul>
 <div class="take">
 <p>Whether learned entries are better than the neurons of the model is
@@ -2601,7 +2658,7 @@ no recommendation.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">circuit-tracer, 0.5.5, 25 Nov
-2026<label id="note-96" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/decoderesearch/circuit-tracer" target="_blank" rel="noopener" data-title="decoderesearch/circuit-tracer">circuit-tracer (repository)</a>, <em>decoderesearch/circuit-tracer</em></span></span></td>
+2026<label id="note-97" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/decoderesearch/circuit-tracer" target="_blank" rel="noopener" data-title="decoderesearch/circuit-tracer">circuit-tracer (repository)</a>, <em>decoderesearch/circuit-tracer</em></span></span></td>
 <td style="text-align: left;">calculate, display, and test attribution
 graphs</td>
 <td style="text-align: left;">existing transcoders, for models with up
@@ -2609,23 +2666,23 @@ to 27 billion parameters</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">CLT-Forge, repository of 30 Jul
-2026<label id="note-97" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/LLM-Interp/CLT-Forge" target="_blank" rel="noopener" data-title="LLM-Interp/CLT-Forge">CLT-Forge (repository)</a>, <em>LLM-Interp/CLT-Forge</em></span></span></td>
+2026<label id="note-98" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/LLM-Interp/CLT-Forge" target="_blank" rel="noopener" data-title="LLM-Interp/CLT-Forge">CLT-Forge (repository)</a>, <em>LLM-Interp/CLT-Forge</em></span></span></td>
 <td style="text-align: left;">train transcoders for graphs</td>
 <td style="text-align: left;">divides the entries among GPUs, shown with
 1 billion parameters</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Natural language autoencoders, page of
-2026<sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup></td>
+2026<sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup></td>
 <td style="text-align: left;">describe activations in words</td>
 <td style="text-align: left;"><span class="claim"
 src="url_transformer-circuits-pub-2026-nla-index-html-5672fb18#p13">training
 code and trained tools for some open
-models</span><label id="note-98" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="paragraph p13">Natural Language Autoencoders Produce Unsupervised Explanati, ¶13</a></span></span></td>
+models</span><label id="note-99" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://transformer-circuits.pub/2026/nla/index.html" target="_blank" rel="noopener" title="paragraph p13">Natural Language Autoencoders Produce Unsupervised Explanati, ¶13</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">nnsight, 0.8.4, 23 Nov
-2026<label id="note-99" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/ndif-team/nnsight" target="_blank" rel="noopener" data-title="ndif-team/nnsight">nnsight (repository)</a>, <em>ndif-team/nnsight</em></span></span></td>
+2026<label id="note-100" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/ndif-team/nnsight" target="_blank" rel="noopener" data-title="ndif-team/nnsight">nnsight (repository)</a>, <em>ndif-team/nnsight</em></span></span></td>
 <td style="text-align: left;">read and change any value inside a PyTorch
 model</td>
 <td style="text-align: left;">tensor and expert parallelism, also in
@@ -2633,36 +2690,36 @@ vLLM. Execution on a shared server</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">nnterp, 2.0.0, 18 Nov
-2026<label id="note-100" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/Butanium/nnterp" target="_blank" rel="noopener" data-title="Butanium/nnterp">nnterp (repository)</a>, <em>Butanium/nnterp</em></span></span></td>
+2026<label id="note-101" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/Butanium/nnterp" target="_blank" rel="noopener" data-title="Butanium/nnterp">nnterp (repository)</a>, <em>Butanium/nnterp</em></span></span></td>
 <td style="text-align: left;">uniform names for the parts of models, on
 nnsight</td>
 <td style="text-align: left;"><span class="claim"
 src="github_butanium_nnterp#p24">98 families of
-models</span><label id="note-101" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/Butanium/nnterp" target="_blank" rel="noopener" title="paragraph p24">nnterp (repository), Supported families</a></span></span></td>
+models</span><label id="note-102" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/Butanium/nnterp" target="_blank" rel="noopener" title="paragraph p24">nnterp (repository), Supported families</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">pyvene, 0.1.8, 26 May
-2025<label id="note-102" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.07809" target="_blank" rel="noopener" data-title="pyvene: A Library for Understanding and Improving PyTorch Models via Interventions" data-authors="Zhengxuan Wu, Atticus Geiger, Aryaman Arora, and 5 others">Wu et al. 2024b</a>, <em>pyvene: A Library for Understanding and Improving PyTorch Models via Interventions</em></span></span></td>
+2025<label id="note-103" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.07809" target="_blank" rel="noopener" data-title="pyvene: A Library for Understanding and Improving PyTorch Models via Interventions" data-authors="Zhengxuan Wu, Atticus Geiger, Aryaman Arora, and 5 others">Wu et al. 2024b</a>, <em>pyvene: A Library for Understanding and Improving PyTorch Models via Interventions</em></span></span></td>
 <td style="text-align: left;">changes of activations, also trained
 ones</td>
 <td style="text-align: left;">PyTorch models</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">SAELens, 6.59.1, 22 Dec
-2026<label id="note-103" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/decoderesearch/SAELens" target="_blank" rel="noopener" data-title="decoderesearch/SAELens">SAELens (repository)</a>, <em>decoderesearch/SAELens</em></span></span></td>
+2026<label id="note-104" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/decoderesearch/SAELens" target="_blank" rel="noopener" data-title="decoderesearch/SAELens">SAELens (repository)</a>, <em>decoderesearch/SAELens</em></span></span></td>
 <td style="text-align: left;">train and load dictionaries</td>
 <td style="text-align: left;">PyTorch models</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">TransformerLens, 4.5.0, 6 Dec
-2026<label id="note-104" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/TransformerLensOrg/TransformerLens" target="_blank" rel="noopener" data-title="TransformerLensOrg/TransformerLens">TransformerLens (repository)</a>, <em>TransformerLensOrg/TransformerLens</em></span></span></td>
+2026<label id="note-105" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/TransformerLensOrg/TransformerLens" target="_blank" rel="noopener" data-title="TransformerLensOrg/TransformerLens">TransformerLens (repository)</a>, <em>TransformerLensOrg/TransformerLens</em></span></span></td>
 <td style="text-align: left;">read and change activations at named
 places</td>
 <td style="text-align: left;">more than 140 families of models</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">vllm-lens, 1.3.0, 2 Oct
-2026<label id="note-105" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/UKGovernmentBEIS/vllm-lens" target="_blank" rel="noopener" data-title="UKGovernmentBEIS/vllm-lens">vllm-lens (repository)</a>, <em>UKGovernmentBEIS/vllm-lens</em></span></span></td>
+2026<label id="note-106" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/UKGovernmentBEIS/vllm-lens" target="_blank" rel="noopener" data-title="UKGovernmentBEIS/vllm-lens">vllm-lens (repository)</a>, <em>UKGovernmentBEIS/vllm-lens</em></span></span></td>
 <td style="text-align: left;">capture and steering for single requests
 in vLLM</td>
 <td style="text-align: left;">tensor and pipeline parallelism, without
@@ -2675,31 +2732,31 @@ code depends on internal details of the engine. nnsight states that it
 is <span class="claim"
 src="url_github-com-ndif-team-nnsight-blob-main-docs-models-vllm-md-cfcefd9d#p87">tested
 with one version of vLLM,
-0.33</span><label id="note-106" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ndif-team/nnsight/blob/main/docs/models/vllm.md" target="_blank" rel="noopener" title="paragraph p87">nnsight documentation, vLLM, vLLM versions</a></span></span>,
+0.33</span><label id="note-107" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/ndif-team/nnsight/blob/main/docs/models/vllm.md" target="_blank" rel="noopener" title="paragraph p87">nnsight documentation, vLLM, vLLM versions</a></span></span>,
 and that another one <span class="claim"
 src="url_github-com-ndif-team-nnsight-blob-main-docs-models-vllm-md-cfcefd9d#p87">can
 be wrong without an
-error</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+error</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>.
 Hooks of remote users are also a risk for security. vllm-lens warns that
 they amount to <span class="claim"
 src="github_ukgovernmentbeis_vllm-lens#p45">the execution of arbitrary
 code on the
-server</span><label id="note-107" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/UKGovernmentBEIS/vllm-lens" target="_blank" rel="noopener" title="paragraph p45">vllm-lens (repository), Generic hooks</a></span></span>.</p>
+server</span><label id="note-108" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/UKGovernmentBEIS/vllm-lens" target="_blank" rel="noopener" title="paragraph p45">vllm-lens (repository), Generic hooks</a></span></span>.</p>
 <p><strong>Public dictionaries.</strong> For all layers they exist,
 among others, for Gemma 2 and <span class="claim"
 src="url_deepmind-google-blog-gemma-scope-2-helping-the-ai-safety-com#p10">Gemma
 3, with up to 27 billion
-parameters</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>
+parameters</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>
 from Google DeepMind, for Llama 3.1
-8B<label id="note-108" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.20526" target="_blank" rel="noopener" data-title="Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders" data-authors="Zhengfu He, Wentao Shu, Xuyang Ge, and 9 others">He et al. 2024</a>, <em>Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders</em></span></span>,
+8B<label id="note-109" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.20526" target="_blank" rel="noopener" data-title="Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders" data-authors="Zhengfu He, Wentao Shu, Xuyang Ge, and 9 others">He et al. 2024</a>, <em>Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders</em></span></span>,
 and for <span class="claim" src="2605.11887v1#S2.T1">seven Qwen
-models</span><label id="note-109" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11887v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Deng et al. 2026b, Table 1</a></span></span>
+models</span><label id="note-110" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.11887v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Deng et al. 2026b, Table 1</a></span></span>
 with up to 35 billion. Goodfire published single layers of <span
 class="claim" src="hf_Goodfire_Llama-3.3-70B-Instruct-SAE-l50#p1">Llama
 3.3
-70B</span><label id="note-110" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Goodfire/Llama-3.3-70B-Instruct-SAE-l50/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p1">Goodfire 2025, SAE for Llama 3.3 70B (model card), Model Information</a></span></span>
+70B</span><label id="note-111" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Goodfire/Llama-3.3-70B-Instruct-SAE-l50/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p1">Goodfire 2025, SAE for Llama 3.3 70B (model card), Model Information</a></span></span>
 and of
-DeepSeek-R1<label id="note-111" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/Goodfire/DeepSeek-R1-SAE-l37/raw/main/README.md" target="_blank" rel="noopener" data-title="Goodfire/DeepSeek-R1-SAE-l37">Goodfire 2025, SAEs for DeepSeek-R1 (model card)</a>, <em>Goodfire/DeepSeek-R1-SAE-l37</em></span></span>.
+DeepSeek-R1<label id="note-112" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/Goodfire/DeepSeek-R1-SAE-l37/raw/main/README.md" target="_blank" rel="noopener" data-title="Goodfire/DeepSeek-R1-SAE-l37">Goodfire 2025, SAEs for DeepSeek-R1 (model card)</a>, <em>Goodfire/DeepSeek-R1-SAE-l37</em></span></span>.
 We found none for Llama 3.1 405B.</p>
 <div class="take">
 <p>Record the versions of tool, engine, and model with every result, and
@@ -2720,9 +2777,8 @@ point. Larger tools supply hypotheses.</p>
 <ul>
 <li><strong>One activation.</strong> The first probe was right for four
 of four sentences of the same kind and for none of four of another kind,
-exactly like a count of words. It had learned the topic, as the
-constructed example intended. Matched training sentences repaired
-it.</li>
+exactly like a count of words. It had learned the topic. Matched
+training sentences repaired it.</li>
 <li><strong>Three claims.</strong> A property can be read, is used, or
 can be controlled. Each claim needs its own test, and a change needs
 controls of the same size.</li>
@@ -2752,9 +2808,11 @@ unknown causes the results differ.</li>
 <h2>10. Open questions</h2>
 <ul>
 <li><strong>Do these tools find causes that text alone does not
-reveal?</strong> A comparison is missing in which investigators search
-for the same unknown fault with the same budget, with and without a view
-of the activations.</li>
+reveal?</strong> For a planted fault,
+<a class="lec self" href="#comparison-with-simple-methods">§7</a>
+reports a comparison. We read none in which investigators search for the
+same unplanted fault with the same budget, with and without a view of
+the activations.</li>
 <li><strong>What does capture cost in one engine with one
 model?</strong> The published values come from the developers of each
 system and use different baselines.</li>
@@ -2762,12 +2820,12 @@ system and use different baselines.</li>
 Some measures showed <span class="claim"
 src="2503.09532v4#S4.SS5.p1">different patterns for a model with 160
 million and one with 2 billion
-parameters</span><label id="note-112" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09532v4#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Karvonen et al. 2025, Section 4.5 Model Scale Effects</a></span></span>.
+parameters</span><label id="note-113" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09532v4#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Karvonen et al. 2025, Section 4.5 Model Scale Effects</a></span></span>.
 For 400 billion we know of no comparison.</li>
 <li><strong>Do dictionaries suit mixtures of experts?</strong> Many
 large models have this form. For transcoders, one study <span
 class="claim" src="2610.24521v1#S5.p4">advises against it in
-practice</span><label id="note-113" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24521v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Shabalin and Piotrowski 2026, Section 5 Discussion</a></span></span>,
+practice</span><label id="note-114" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24521v1#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Shabalin and Piotrowski 2026, Section 5 Discussion</a></span></span>,
 whereas SAEs for the residual stream of such models have been
 published.</li>
 </ul>
@@ -2869,7 +2927,6 @@ activation that should alter the behaviour if the statement is true
 </section>
 <section id="limits-of-the-evidence" class="core">
 <h2>12. Limits of the evidence</h2>
-<p>Four limits concern the lecture as a whole.</p>
 <ul>
 <li><strong>The small example is invented</strong> and built for one
 conclusion. In it, one direction carries the judgement and nothing
@@ -2921,12 +2978,13 @@ billion parameters</td>
 <td style="text-align: left;">strong for these models</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Reading everything in an engine costs most
-of the throughput</td>
+<td style="text-align: left;">Reading every layer in an engine can cost
+most of the throughput</td>
 <td style="text-align: left;">two developers of tools, different
 baselines</td>
-<td style="text-align: left;">direction agrees, sizes not
-comparable</td>
+<td style="text-align: left;">shown for a general tool and for a single
+request, much less for prompts in large batches with declared
+places</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Storing pays only for few layers, at 1
@@ -2952,8 +3010,8 @@ parameters</td>
 <td style="text-align: left;">Simple methods suffice for known
 properties</td>
 <td style="text-align: left;">three studies agree. In a fourth, a plain
-probe with a prompt equals the dictionary if there are many
-examples</td>
+probe with a prompt is better than the dictionary with few examples and
+equal with many</td>
 <td style="text-align: left;">fairly strong for small models, open for
 large ones</td>
 </tr>
@@ -2961,7 +3019,8 @@ large ones</td>
 <td style="text-align: left;">Descriptions in words help to find
 causes</td>
 <td style="text-align: left;">one positive study without gain in the
-effects found, one negative, one mixed</td>
+effects found, one negative. A third tested set questions and not
+causes</td>
 <td style="text-align: left;">unsettled</td>
 </tr>
 </tbody>
@@ -2972,7 +3031,7 @@ effects found, one negative, one mixed</td>
 <p>Four texts are sufficient for a first study:</p>
 <ul>
 <li>Kantamneni et
-al.<sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>,
+al.<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>,
 <a class="lec self" href="#volume-and-time">§3</a> and
 <a class="lec self" href="#sparse-dictionaries">§5</a>: how a comparison
 with strong baselines is made
@@ -2983,24 +3042,24 @@ al.<sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></
 <a class="lec self" href="#sparse-dictionaries">§5</a>: probes for long
 texts (<a class="lec self" href="#probes-in-practice">§4</a>).</li>
 <li>Templeton et
-al.<label id="note-114" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" data-title="Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet">Templeton et al. 2024, scaling monosemanticity</a>, <em>Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet</em></span></span>:
+al.<label id="note-115" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" target="_blank" rel="noopener" data-title="Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet">Templeton et al. 2024, scaling monosemanticity</a>, <em>Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet</em></span></span>:
 what large dictionaries contain, with the limits
 (<a class="lec self" href="#sparse-dictionaries">§5</a>).</li>
 <li>The study from the Anthropic Fellows
-Program<sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>:
+Program<sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>:
 a test that measures whether an explanation predicts anything
 (<a class="lec self" href="#comparison-with-simple-methods">§7</a>).</li>
 </ul>
 <p>Afterwards, by topic: Gao et
-al.<sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>
+al.<sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>
 and Lieberum et
-al.<label id="note-115" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.05147" target="_blank" rel="noopener" data-title="Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2" data-authors="Tom Lieberum, Senthooran Rajamanoharan, Arthur Conmy, and 7 others">Lieberum et al. 2024</a>, <em>Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2</em></span></span>
+al.<label id="note-116" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.05147" target="_blank" rel="noopener" data-title="Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2" data-authors="Tom Lieberum, Senthooran Rajamanoharan, Arthur Conmy, and 7 others">Lieberum et al. 2024</a>, <em>Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2</em></span></span>
 on the training of dictionaries, Ameisen et
-al.<sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>
+al.<sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>
 on graphs, Goldowsky-Dill et
-al.<sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>
+al.<sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>
 on deception, and
-Transluce<sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>
+Transluce<sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>
 on oracles.</p>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f8-6-deployment-accounting/index.html">← Lecture 8.6: Cost and energy of a deployment</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Alfano et al. 2026.</b> Monitoring Activations for Real-Time Detection of Cyber Misuse. Carlo Alfano, Adam Stein, Neil Gollapudi, and 2 others. <a href="https://arxiv.org/abs/2611.37857" rel="noopener">arXiv:2611.37857</a></li><li><b>Arditi et al. 2024.</b> Refusal in Language Models Is Mediated by a Single Direction. Andy Arditi, Oscar Obeso, Aaquib Syed, and 4 others. <a href="https://arxiv.org/abs/2406.11717" rel="noopener">arXiv:2406.11717</a></li><li><b>Chanin et al. 2024.</b> A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders. David Chanin, James Wilken-Smith, Tomáš Dulka, and 3 others. <a href="https://arxiv.org/abs/2409.14507" rel="noopener">arXiv:2409.14507</a></li><li><b>Cunningham et al. 2026 (Constitutional Classifiers++).</b> Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks. Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others. <a href="https://arxiv.org/abs/2601.04603" rel="noopener">arXiv:2601.04603</a></li><li><b>Deng et al. 2026b.</b> Qwen-Scope: Turning Sparse Features into Development Tools for Large Language Models. Boyi Deng, Xu Wang, Yaoning Wang, and 15 others. <a href="https://arxiv.org/abs/2605.11887" rel="noopener">arXiv:2605.11887</a></li><li><b>Gao et al. 2024b.</b> Scaling and evaluating sparse autoencoders. Leo Gao, Tom Dupré la Tour, Henk Tillman, and 6 others. <a href="https://arxiv.org/abs/2406.04093" rel="noopener">arXiv:2406.04093</a></li><li><b>Goldowsky-Dill et al. 2025.</b> Detecting Strategic Deception Using Linear Probes. Nicholas Goldowsky-Dill, Bilal Chughtai, Stefan Heimersheim, Marius Hobbhahn. <a href="https://arxiv.org/abs/2502.03407" rel="noopener">arXiv:2502.03407</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>He et al. 2024.</b> Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders. Zhengfu He, Wentao Shu, Xuyang Ge, and 9 others. <a href="https://arxiv.org/abs/2410.20526" rel="noopener">arXiv:2410.20526</a></li><li><b>Kantamneni et al. 2025.</b> Are Sparse Autoencoders Useful? A Case Study in Sparse Probing. Subhash Kantamneni, Joshua Engels, Senthooran Rajamanoharan, and 2 others. <a href="https://arxiv.org/abs/2502.16681" rel="noopener">arXiv:2502.16681</a></li><li><b>Karvonen et al. 2025.</b> SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability. Adam Karvonen, Can Rager, Johnny Lin, and 12 others. <a href="https://arxiv.org/abs/2503.09532" rel="noopener">arXiv:2503.09532</a></li><li><b>Kramár et al. 2026.</b> Building Production-Ready Probes For Gemini. János Kramár, Joshua Engels, Zheng Wang, and 4 others. <a href="https://arxiv.org/abs/2601.11516" rel="noopener">arXiv:2601.11516</a></li><li><b>Lieberum et al. 2024.</b> Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2. Tom Lieberum, Senthooran Rajamanoharan, Arthur Conmy, and 7 others. <a href="https://arxiv.org/abs/2408.05147" rel="noopener">arXiv:2408.05147</a></li><li><b>Paulo and Belrose 2025.</b> Sparse Autoencoders Trained on the Same Data Learn Different Features. Gonçalo Paulo, Nora Belrose. <a href="https://arxiv.org/abs/2501.16615" rel="noopener">arXiv:2501.16615</a></li><li><b>Paulo et al. 2025.</b> Transcoders Beat Sparse Autoencoders for Interpretability. Gonçalo Paulo, Stepan Shabalin, Nora Belrose. <a href="https://arxiv.org/abs/2501.18823" rel="noopener">arXiv:2501.18823</a></li><li><b>Peng et al. 2025.</b> Position: Use Sparse Autoencoders to Discover Unknowns. Kenny Peng, Rajiv Movva, Jon Kleinberg, and 2 others. <a href="https://arxiv.org/abs/2506.23845" rel="noopener">arXiv:2506.23845</a></li><li><b>Shabalin and Piotrowski 2026.</b> Comparing Sparsified MLPs and Transcoders: Many Transcoder Features Are Neurons in Disguise. Stepan Shabalin, Mateusz Piotrowski. <a href="https://arxiv.org/abs/2610.24521" rel="noopener">arXiv:2610.24521</a></li><li><b>Tillman and Mossing 2025.</b> Investigating task-specific prompts and sparse autoencoders for activation monitoring. Henk Tillman, Dan Mossing. <a href="https://arxiv.org/abs/2504.20271" rel="noopener">arXiv:2504.20271</a></li><li><b>Wang et al. 2026p.</b> White-Box Model Serving at Scale. Zikai Wang, Jaden Fiotto-Kaufman, Adam Belfki, and 3 others. <a href="https://arxiv.org/abs/2612.21589" rel="noopener">arXiv:2612.21589</a></li><li><b>Wu et al. 2024b.</b> pyvene: A Library for Understanding and Improving PyTorch Models via Interventions. Zhengxuan Wu, Atticus Geiger, Aryaman Arora, and 5 others. <a href="https://arxiv.org/abs/2403.07809" rel="noopener">arXiv:2403.07809</a></li><li><b>Wu et al. 2025b.</b> AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders. Zhengxuan Wu, Aryaman Arora, Atticus Geiger, and 5 others. <a href="https://arxiv.org/abs/2501.17148" rel="noopener">arXiv:2501.17148</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Ameisen et al. 2025, circuit tracing.</b> Circuit Tracing: Revealing Computational Graphs in Language Models. <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" rel="noopener">transformer-circuits.pub</a></li><li><b>circuit-tracer (repository).</b> decoderesearch/circuit-tracer. <a href="https://github.com/decoderesearch/circuit-tracer" rel="noopener">github.com</a></li><li><b>CLT-Forge (repository).</b> LLM-Interp/CLT-Forge. <a href="https://github.com/LLM-Interp/CLT-Forge" rel="noopener">github.com</a></li><li><b>Goodfire 2025, SAE for Llama 3.3 70B (model card).</b> Goodfire/Llama-3.3-70B-Instruct-SAE-l50. <a href="https://huggingface.co/Goodfire/Llama-3.3-70B-Instruct-SAE-l50/raw/main/README.md" rel="noopener">huggingface.co</a></li><li><b>Goodfire 2025, SAEs for DeepSeek-R1 (model card).</b> Goodfire/DeepSeek-R1-SAE-l37. <a href="https://huggingface.co/Goodfire/DeepSeek-R1-SAE-l37/raw/main/README.md" rel="noopener">huggingface.co</a></li><li><b>Google DeepMind 2025, Gemma Scope 2 (blog).</b> Gemma Scope 2: Helping the AI Safety Community Deepen Understanding of Complex Language Model Behavior. <a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/" rel="noopener">deepmind.google</a></li><li><b>Interpretability Infrastructure at Frontier Scale: Harvestin.</b> Interpretability Infrastructure at Frontier Scale: Harvesting Activations from a Trillion-Parameter Model. <a href="https://www.goodfire.com/blog/interpretability-infra-at-frontier-scale" rel="noopener">goodfire.com</a></li><li><b>Interpretability team priorities update.</b> <a href="https://transformer-circuits.pub/2026/priorities-update/index.html" rel="noopener">transformer-circuits.pub</a></li><li><b>Natural Language Autoencoders Produce Unsupervised Explanati.</b> Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations. <a href="https://transformer-circuits.pub/2026/nla/index.html" rel="noopener">transformer-circuits.pub</a></li><li><b>nnsight (repository).</b> ndif-team/nnsight. <a href="https://github.com/ndif-team/nnsight" rel="noopener">github.com</a></li><li><b>nnsight documentation, tensor parallelism.</b> ndif-team/nnsight: docs/models/tensor-parallel.md. <a href="https://github.com/ndif-team/nnsight/blob/main/docs/models/tensor-parallel.md" rel="noopener">github.com</a></li><li><b>nnsight documentation, vLLM.</b> ndif-team/nnsight: docs/models/vllm.md. <a href="https://github.com/ndif-team/nnsight/blob/main/docs/models/vllm.md" rel="noopener">github.com</a></li><li><b>nnterp (repository).</b> Butanium/nnterp. <a href="https://github.com/Butanium/nnterp" rel="noopener">github.com</a></li><li><b>SAELens (repository).</b> decoderesearch/SAELens. <a href="https://github.com/decoderesearch/SAELens" rel="noopener">github.com</a></li><li><b>Scaling Activation Oracles to Trillion-Parameter Models.</b> <a href="https://transluce.org/scaling-activation-oracles" rel="noopener">transluce.org</a></li><li><b>Templeton et al. 2024, scaling monosemanticity.</b> Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet. <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/" rel="noopener">transformer-circuits.pub</a></li><li><b>Training activation classifiers for safety and alignment.</b> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" rel="noopener">openai.com</a></li><li><b>Training and Deploying Production Cyber Monitors on Kimi K3.</b> <a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" rel="noopener">goodfire.com</a></li><li><b>TransformerLens (repository).</b> TransformerLensOrg/TransformerLens. <a href="https://github.com/TransformerLensOrg/TransformerLens" rel="noopener">github.com</a></li><li><b>vllm-lens (repository).</b> UKGovernmentBEIS/vllm-lens. <a href="https://github.com/UKGovernmentBEIS/vllm-lens" rel="noopener">github.com</a></li><li><b>vllm-lens, benchmark notebook (repository).</b> UKGovernmentBEIS/vllm-lens: examples/benchmark.ipynb. <a href="https://github.com/UKGovernmentBEIS/vllm-lens/blob/main/examples/benchmark.ipynb" rel="noopener">github.com</a></li><li><b>Would this change your answer? Evaluating explanations of LL.</b> Would this change your answer? Evaluating explanations of LLM behavior in the wild with counterfactual experiments. <a href="https://alignment.anthropic.com/2026/chive/" rel="noopener">alignment.anthropic.com</a></li></ol></section></article></main>
@@ -3653,6 +3712,6 @@ on oracles.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.8 · 2026-12-25 · 155 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-25 · 169 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

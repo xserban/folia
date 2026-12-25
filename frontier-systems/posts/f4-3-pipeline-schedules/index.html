@@ -585,7 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Pipeline schedules</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.16. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows the training step of a model whose layers
 are divided over several servers, and shows how the order of the passes
@@ -682,8 +682,8 @@ group of accelerators that divide every layer among themselves by tensor
 parallelism (see
 <a class="lec" href="../f4-2-tensor-sequence-context/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.2">Lecture 4.2</a>
 <a class="lec" href="../f4-2-tensor-sequence-context/index.html#dividing-the-matrices-of-a-layer" title="Tensor, sequence, and context parallelism, section 1">§1</a>).
-In <span class="claim" src="2407.21783v3#S3.T4">Llama 3 each stage was
-one server with eight
+In <span class="claim" src="2407.21783v3#S3.T4">the first configuration
+of Llama 3, each stage was one server with eight
 GPUs</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>.</p>
 <p>If a whole batch passed through the stages at once, only one stage
 would work at any time, and all others would wait. The batch is
@@ -1131,9 +1131,8 @@ times as many micro-batches, although the batch has not changed.</p>
 <p>With eight chunks, the idle time of the running example decreases
 from 4.7 s to 0.6 s, and the step from 14.8 to 10.7 s. The idle share is
 5.5%.<span class="calc">Eight chunks in the running example | Idle: 4.72
-s ÷ 8 = 0.59 s | Step: 10.06 + 0.59 = 10.65 s, of which idle 5.5%</span>
-Like the 14.8 s, this is a calculated value that contains only
-computation and idle time.</p>
+s ÷ 8 = 0.59 s | Step: 10.06 + 0.59 = 10.65 s, of which idle
+5.5%</span></p>
 </div>
 <div class="take">
 <p>With <em>v</em> chunks on each device, the idle time is divided by
@@ -1189,9 +1188,10 @@ factor is largest for two chunks and decreases with every further one,
 because the additional activations belong to thinner chunks. With 16
 stages it is 1.47 for two chunks and 1.12 for eight.<span
 class="calc">Activations with several chunks | 2 chunks: 1 + 15 ÷ (16 ×
-2) = 1.47 times | 8 chunks: 1 + 15 ÷ (16 × 8) = 1.12 times, or 82
-GB</span> For the running example this would be 82 GB on each GPU of the
-first server, again more than the GPU has. The idle share of 5.5%
+2) = 1.47 times | 8 chunks: 1 + 15 ÷ (16 × 8) = 1.12 times, or 82 GB |
+With weights and gradients: 101 GB</span> For the running example this
+would be 82 GB on each GPU of the first server, and 101 GB with weights
+and gradients, again more than the GPU has. The idle share of 5.5%
 presupposes the usual interleaved schedule, and with it these 82 GB.
 Whether the run had both cannot be determined from the report. With the
 same placement and an undivided backward pass, an order that stores
@@ -1273,14 +1273,16 @@ of Llama 3 also differs in a detail. The usual interleaved schedule
 <span class="claim" src="2104.04473v5#S2.SS2.SSS2.p2">requires that the
 number of micro-batches is a multiple of the number of
 stages</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p2">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’</a></span></span>.
-Llama 3 removed this restriction, so that <span class="claim"
-src="2407.21783v3#S3.SS3.SSS2.p6">a step can have fewer micro-batches
-than stages, or more in order to hide the
+Llama 3 made it adjustable how many micro-batches a server processes in
+succession on one chunk. <span class="claim"
+src="2407.21783v3#S3.SS3.SSS2.p6">A step can then have fewer
+micro-batches than stages, or a chunk can process more in succession to
+hide the
 messages</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.</p>
-<p>The second argument is a method that can be applied to other reports.
-A single measured throughput contains many unknown losses. Two
-configurations of the same run share most of them, and the ratio shows
-the loss that changed.</p>
+<p>The second argument can be applied to other reports. A single
+measured throughput contains many unknown losses. Two configurations of
+the same run share most of them, and the ratio shows the loss that
+changed.</p>
 <div class="take">
 <p>Two configurations of the same run reveal more than one. Their ratio
 removes the losses that they share.</p>
@@ -1295,8 +1297,8 @@ alternating schedule on the same model.</p>
 <p><em>Megatron-LM, 2021.</em> On GPT-3 with 175 billion parameters and
 96 GPUs, interleaving was faster for small batches. <span class="claim"
 src="2104.04473v5#S5.SS3.SSS2.p1">With larger batches the difference
-disappeared, because the idle share decreases anyway and the number of
-messages
+became smaller, because the idle share decreases anyway and the number
+of messages
 increases</span><label id="note-21" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S5.SS3.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS2.p1">Narayanan et al. 2021, 5.3. Pipeline Parallelism, ‘5.3.2. Interleaved versus Non-Interleaved Schedule’</a></span></span>.
 <span class="claim" src="2104.04473v5#S5.SS3.SSS2.p1">Without the
 division of the messages among the GPUs, the simple schedule was even
@@ -1421,9 +1423,9 @@ enough. For a model with 1.5 billion parameters the authors measured
 <span class="claim" src="2401.10241v1#A4.T9">18.5 ms for the forward
 pass, 18.1 ms for the input gradient, and only 9.3 ms for the weight
 gradient</span><label id="note-27" for="sn-46" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2401.10241v1#A4.T9" target="_blank" rel="noopener" title="Qi et al. 2023, Table 9">Table 9 (Appendix 4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2401.10241v1#S5.T5" target="_blank" rel="noopener" title="Qi et al. 2023, Table 5">Table 5 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2401.10241v1#S5.SS3.p2" target="_blank" rel="noopener" title="Qi et al. 2023, Section 5.3 Efficiency of automatic scheduling">§5.3, ¶2</a></span></span>.
-From these times they calculated the idle shares. ZB-H2 still leaves
-gaps, and the share decreases from 24.3% to <span class="claim"
-src="2401.10241v1#S5.T5">10.8% and not to
+From these times, and 0.6 ms for a message, they calculated the idle
+shares. ZB-H2 still leaves gaps, and the share decreases from 24.3% to
+<span class="claim" src="2401.10241v1#S5.T5">10.8% and not to
 zero</span><sup class="sn-ref"><a href="#note-27" title="Qi et al. 2023, Table 5">27b</a></sup>.
 The authors therefore let a program search for the order, given the
 measured times and a memory limit. With twice the memory of 1F1B the
@@ -2228,14 +2230,21 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 as its parts, the idle times are 45, 15, and 14.<span
 class="calc">Bubbles for 16 stages, with equal pass times of 1 |
 Alternating passes: 15 × 3 = 45 | ZB-H1: 15 × (1 + 1 − 1) = 15 |
-DualPipe, if a pair takes 3: (8 − 1) × (3 + 1 − 2) = 14</span> The
-authors state that DualPipe <span class="claim"
+DualPipe, if a pair takes 3: (8 − 1) × (3 + 1 − 2) = 14 | With the pass
+times of <a class="lec self" href="#dividing-the-backward-pass">§3</a>,
+ZB-H1: 15 × (18.5 + 18.1 − 9.3) = 409 ms | DualPipe, if a pair takes
+45.9 ms: 7 × (45.9 + 18.1 − 2 × 9.3) = 317 ms</span> The authors state
+that DualPipe <span class="claim"
 src="2412.19437v2#S3.SS2.SSS1.p3">reduces the idle time significantly
 compared with
 both</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 By this calculation that is true for 1F1B, but hardly for the simpler
-Zero Bubble schedule, unless the combined pass is much shorter than its
-two parts. The report contains no measured comparison.</p>
+Zero Bubble schedule. DualPipe has a clear advantage over the latter if
+the combined pass is shorter than its two parts, which is the purpose of
+the overlap, or if the weight gradients are short. With the pass times
+of <a class="lec self" href="#dividing-the-backward-pass">§3</a> it
+would wait 22% less, even without a shorter combined pass. The report
+contains no measured comparison.</p>
 <p><strong>Predecessors and a variant.</strong> The idea of two
 directions is older. In Chimera <span class="claim"
 src="2308.15762v1#S2.SS2.p4">the two pipelines fill each other’s idle
@@ -2253,8 +2262,10 @@ it</span><label id="note-66" for="sn-120" class="margin-toggle sidenote-number">
 Its devices hold two different stages, as in
 <a class="lec self" href="#schedules-for-a-memory-limit">§4</a>.</p>
 <div class="take">
-<p>The purpose of DualPipe is to hide the exchange between experts. Its
-idle time is similar to that of ZB-H1.</p>
+<p>The main purpose of DualPipe is to hide the exchange between experts.
+Its idle time is similar to that of ZB-H1 if all passes take equally
+long and the overlap saves nothing, and smaller if the overlap saves
+time or the weight gradients are short.</p>
 </div>
 </details>
 <details class="box">
@@ -2336,9 +2347,9 @@ experts</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 6
 <td style="text-align: left;">LongCat-Flash</td>
 <td style="text-align: left;">V-shaped (V-ZB)</td>
 <td style="text-align: left;"><span class="claim"
-src="2509.01322v2#S5.SS3.p4">balanced activation memory, below 60 GB on
-each
-accelerator</span><label id="note-71" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.01322v2#S5.SS3.p4" target="_blank" rel="noopener" title="paragraph S5.SS3.p4">Team et al. 2025f, Section 5.3 Distributed Strategy for Large-scale Training</a></span></span></td>
+src="2509.01322v2#S5.SS3.p4">balanced memory on all stages, with a peak
+below 60
+GB</span><label id="note-71" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.01322v2#S5.SS3.p4" target="_blank" rel="noopener" title="paragraph S5.SS3.p4">Team et al. 2025f, Section 5.3 Distributed Strategy for Large-scale Training</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Qwen3 and Qwen3-Next</td>
@@ -2372,9 +2383,15 @@ interleaved schedule with <span class="claim"
 src="2605.24326v1#S2.SS1.p5">a divided backward
 pass</span><label id="note-74" for="sn-134" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS2.p4" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.2 Complex Scale-Across Design Space">§2.2, ¶4</a></span></span>.
 In every interleaved schedule the last device sends its result back to
-the first one, so with one half of the stages in each building the data
-cross the link twice for each chunk. A V-shaped schedule has no such
-return message. In turn, <span class="claim"
+the first one. With two chunks on each device and half of the devices in
+each building, a micro-batch then crosses the link three times in the
+forward pass. In a V-shaped schedule <span class="claim"
+src="2605.24326v1#S2.SS2.p4">the message from the last to the first
+device is
+absent</span><sup class="sn-ref"><a href="#note-74" title="Li et al. 2026j, Section 2.2 Complex Scale-Across Design Space">74b</a></sup>,
+and the micro-batch crosses the link only twice, once on the way down
+the devices and once on the way back. With <em>v</em> chunks the numbers
+are 2<em>v</em> − 1 and <em>v</em>. In turn, <span class="claim"
 src="2605.24326v1#S2.SS2.p4">its backward pass is divided more finely,
 which costs computation
 time</span><sup class="sn-ref"><a href="#note-74" title="Li et al. 2026j, Section 2.2 Complex Scale-Across Design Space">74b</a></sup>.</p>
@@ -2382,7 +2399,7 @@ time</span><sup class="sn-ref"><a href="#note-74" title="Li et al. 2026j, Secti
 two stages, one on each side of a link whose bandwidth could be reduced.
 <span class="claim" src="2605.24326v1#S4.SS2.p2">DoraPP was faster while
 the link was
-fast</span><label id="note-75" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S4.SS2.p2" target="_blank" rel="noopener" title="Li et al. 2026j, Section 4.2 Pipeline Schedules">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.2 MoE Models">§3.2, ¶1</a></span></span>.
+fast</span><label id="note-75" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S4.SS2.p2" target="_blank" rel="noopener" title="Li et al. 2026j, Section 4.2 Pipeline Schedules">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS2.p1" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.2 MoE Models">§3.2, ¶1</a></span></span>.
 When the link had less than about an eighth of the full bandwidth, <span
 class="claim" src="2605.24326v1#S4.SS2.p2">the V-shaped schedule was
 faster</span><sup class="sn-ref"><a href="#note-75" title="Li et al. 2026j, Section 4.2 Pipeline Schedules">75a</a></sup>.
@@ -2436,7 +2453,7 @@ and computes the loss. The first stage has the embedding, but looking up
 a vector requires hardly any computation. The report on Llama 3 states
 that <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p5">the output
 and the loss made the last stage the
-bottleneck</span><label id="note-76" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p5">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.</p>
+bottleneck</span><label id="note-76" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p5">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.</p>
 <div class="runex">
 <p><strong>The running example.</strong> With a vocabulary of <span
 class="claim" src="2407.21783v3#S3.T3">128,000
@@ -2469,7 +2486,7 @@ with equal calculated work <span class="claim"
 src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p40">had
 a bottleneck 1.14 times as slow as stages that were divided by the times
 measured with
-overlap</span><label id="note-77" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-hu-weifang.pdf" target="_blank" rel="noopener" title="paragraph p40">Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 2.3.2 Variable Overlap Efficiency</a></span></span>.</p>
+overlap</span><label id="note-77" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-hu-weifang.pdf" target="_blank" rel="noopener" title="paragraph p40">Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 2.3.2 Variable Overlap Efficiency</a></span></span>.</p>
 <div class="take">
 <p>The slowest stage sets the pace. Divide the layers by times measured
 with all overlap switched on, and count the output layer as part of a
@@ -2501,7 +2518,7 @@ other schedules suffer in the same way.</p>
 model Hy4-preview on more than 11,000 GPUs, Tencent traced one step with
 <span class="claim" src="2609.34318v1#S3.SS2.p2">micro-batches whose
 durations differed by more than a factor of
-five</span><label id="note-78" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fan et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34318v1#S3.SS2.p2" target="_blank" rel="noopener" title="Fan et al. 2026b, 3.2. Inter-MB Imbalance">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34318v1#S3.SS2.p3" target="_blank" rel="noopener" title="Fan et al. 2026b, 3.2. Inter-MB Imbalance">§3.2, ¶3</a></span></span>.
+five</span><label id="note-78" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fan et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.34318v1#S3.SS2.p2" target="_blank" rel="noopener" title="Fan et al. 2026b, 3.2. Inter-MB Imbalance">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.34318v1#S3.SS2.p3" target="_blank" rel="noopener" title="Fan et al. 2026b, 3.2. Inter-MB Imbalance">§3.2, ¶3</a></span></span>.
 The pipeline was idle for <span class="claim"
 src="2609.34318v1#S3.SS2.p2">46% of the
 step</span><sup class="sn-ref"><a href="#note-78" title="Fan et al. 2026b, 3.2. Inter-MB Imbalance">78a</a></sup>,
@@ -2519,7 +2536,7 @@ micro-batches, or a long document can be divided over more GPUs (see
 With such a method, the same team reduced the idle share of another run,
 on 2,048 GPUs, <span class="claim" src="2609.34318v1#S6.SS3.p2">from 36%
 to
-14%</span><label id="note-79" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34318v1#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">Fan et al. 2026b, 6.3. Production Speedup</a></span></span>.</p>
+14%</span><label id="note-79" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34318v1#S6.SS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS3.p2">Fan et al. 2026b, 6.3. Production Speedup</a></span></span>.</p>
 <div class="take">
 <p>One slow micro-batch delays every stage. Balance micro-batches by
 their work, including attention, and not by their number of tokens.</p>
@@ -2601,12 +2618,13 @@ Idle time in two large runs
 <p>Two companies have published how the idle time of large runs was
 composed. Both describe their own system. Alibaba used interleaved 1F1B.
 For the run described here, Tencent does not name the schedule.</p>
-<p><strong>Alibaba, Qwen3-Next on 8,192 GPUs.</strong> With the improved
-division of the stages, the pipeline was still idle for <span
+<p><strong>Alibaba, Qwen3-Next on 8,192 GPUs.</strong> The authors
+analysed two runs, and this was the more favourable one. With the
+improved division of the stages, the pipeline was still idle for <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p98">835
 ms, or 8.5% of a
-step</span><label id="note-80" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-hu-weifang.pdf" target="_blank" rel="noopener" title="paragraph p98">Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance</a></span></span>.
+step</span><label id="note-80" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-hu-weifang.pdf" target="_blank" rel="noopener" title="paragraph p98">Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance</a></span></span>.
 Of this, <span class="claim"
 src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p98">469
 ms were due to filling and emptying the pipeline, and 366 ms to stages
@@ -2615,8 +2633,15 @@ uneven</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80
 These are 4.8% and 3.7% of the step.<span class="calc">Idle time of one
 run at Alibaba | 835 ms are 8.5%, so the step takes 0.835 ÷ 0.085 = 9.8
 s | Filling and draining: 469 ms, or 4.8% | Uneven stages: 366 ms, or
-3.7%</span> In another run with a trillion parameters, the better
-division and overlap increased the throughput <span class="claim"
+3.7%</span> The part of the exchange between experts that the overlap
+did not hide took <span class="claim"
+src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p97">a
+further
+8.3%</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>,
+and in the less favourable run <span class="claim"
+src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p97">38.9%</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+In a third run with a trillion parameters, the better division and
+overlap increased the throughput <span class="claim"
 src="url_usenix-org-system-files-osdi26-hu-weifang-pdf-a13f9fc0#p94">by
 about
 13%</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>,
@@ -2627,7 +2652,7 @@ stages</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80
 <p><strong>Tencent, 2,048 GPUs.</strong> The method that balances
 attention reduced the idle share as described above. Throughput
 increased <span class="claim" src="2609.34318v1#S6.SS3.p1">1.25 times on
-average</span><label id="note-81" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34318v1#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Fan et al. 2026b, 6.3. Production Speedup</a></span></span>
+average</span><label id="note-81" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.34318v1#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Fan et al. 2026b, 6.3. Production Speedup</a></span></span>
 compared with the scheduler of Megatron-Core.</p>
 <p>The two results cannot be added or ranked, because the models, the
 data, and the clusters differ.</p>
@@ -2648,10 +2673,9 @@ placement follow if memory or messages limit the number of chunks.
 Uneven stages and micro-batches are corrected before a more complicated
 schedule is adopted.</p>
 </div>
-<p>The preceding sections contain many possibilities, but in a given run
-most of them can be excluded quickly. The following order begins with
-the decisions that have the largest effect and need the least
-information.</p>
+<p>The following order begins with the decisions that have the largest
+effect and need the least information, so that most possibilities are
+excluded early.</p>
 <p><strong>1. Is a pipeline needed?</strong> The training state can also
 be divided over many servers without a pipeline (see
 <a class="lec" href="../f4-sharded-data-parallelism/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.1">Lecture 4.1</a>).
@@ -2674,13 +2698,13 @@ experts</span><sup class="sn-ref"><a href="#note-75" title="Li et al. 2026j, Se
 A model with 952 billion parameters was trained <span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p14">without
 a
-pipeline</span><label id="note-82" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span>,
+pipeline</span><label id="note-82" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span>,
 on servers whose GPUs have fast access to a large host memory. Larger
 memories also shorten pipelines. For one model, the developers of
 Megatron-Core use <span class="claim"
 src="2603.07685v2#S9.SS2.SSS2.Px1.p2">4 stages on GPUs with 192 GB,
 where 8 are needed with 80
-GB</span><label id="note-83" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S9.SS2.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S9.SS2.SSS2.Px1.p2">Yan et al. 2026a, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Why This Parallelism Layout?’</a></span></span>.</p>
+GB</span><label id="note-83" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S9.SS2.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S9.SS2.SSS2.Px1.p2">Yan et al. 2026a, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Why This Parallelism Layout?’</a></span></span>.</p>
 <p><strong>2. How many micro-batches does each pipeline
 receive?</strong> Divide the batch by the number of pipelines and by the
 size of a micro-batch, and calculate the idle share. If it is only a few
@@ -2709,11 +2733,11 @@ for 8,192 GPUs. A division of the training state alone would leave a
 quarter of a sequence for each GPU, so a pipeline is useful. The batch
 is divided among 64 pipelines, and each receives 32 micro-batches. By
 our calculation, the simple schedule is idle for 32% of the step. Eight
-chunks would reduce this to 5.5%, and each message takes 5% of the time
-of a chunk, during which other work can proceed. The first stage has to
-hold the activations of 126 layers and slightly more. By our estimate
-they do not fit, so this is the most critical point of the plan and has
-to be measured before the schedule is adopted
+chunks would reduce this to 5.5%, and each message takes 5% of the
+forward pass of a chunk, during which other work can proceed. The first
+stage has to hold the activations of 126 layers and slightly more. By
+our estimate they do not fit, so this is the most critical point of the
+plan and has to be measured before the schedule is adopted
 (<a class="lec self" href="#one-step-of-a-pipeline">§1</a>). On 16,384
 GPUs the calculated idle share increases to 10%. A divided backward pass
 could reduce it further, but the batch would be the more important
@@ -2823,8 +2847,9 @@ chunks, 1.1 times for eight</td>
 </tr>
 </tbody>
 </table>
-<p>The activations are stated for at least as many micro-batches as
-stages.</p>
+<p>The table assumes enough micro-batches: at least as many as stages,
+and nearly twice as many for the values of ZB-H2 and of interleaving.
+With fewer, these two store less, and ZB-H2 also waits.</p>
 </section>
 <section id="open-questions" class="core">
 <h2>9. Open questions</h2>
@@ -2837,8 +2862,9 @@ of two schedules used 512 GPUs
 <li><strong>How do the finer schedules behave with uneven
 micro-batches?</strong> Both production studies of
 <a class="lec self" href="#uneven-stages-and-micro-batches">§6</a>
-traced runs with interleaved 1F1B. In our simulation the other schedules
-lose much time as well, but no measurement is known to us.</li>
+traced runs with interleaved chunks. In our simulation the other
+schedules lose much time as well, but no measurement is known to
+us.</li>
 <li><strong>How large are the activations of a production run?</strong>
 Our estimate for the first stage of Llama 3 exceeds the memory of the
 GPU, although the run needed no recomputation. A published memory budget
@@ -2921,8 +2947,10 @@ long documents, and then those of the stages. Another schedule would
 mainly reduce the 8%
 (<a class="lec self" href="#uneven-stages-and-micro-batches">§6</a>).</li>
 <li>The last stage also computes the output layer and the loss, so it
-sets the pace. Remove a layer from it, or divide the layers by measured
-times. One layer then has to be placed on another stage, or the model is
+sets the pace. Measure how long these two take. If they need more time
+than one layer, move a layer to another stage. If they need less, as in
+the running example (0.65 layers), the stage that receives the layer
+would have nine and become the new bottleneck. The model is then better
 designed with 63 layers
 (<a class="lec self" href="#uneven-stages-and-micro-batches">§6</a>).</li>
 <li>With alternating passes the idle share is 5 ÷ 11 = 45%. Two chunks
@@ -2997,7 +3025,7 @@ pipeline, alternating and interleaved schedules, and the division of
 messages, all in
 <a class="lec self" href="#several-chunks-on-each-device">§2</a> and
 <a class="lec self" href="#schedules-for-a-memory-limit">§4</a> of the
-paper<label id="note-84" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener" data-title="Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" data-authors="Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others">Narayanan et al. 2021</a>, <em>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</em></span></span>.</li>
+paper<label id="note-84" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener" data-title="Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM" data-authors="Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others">Narayanan et al. 2021</a>, <em>Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</em></span></span>.</li>
 <li>Qi et al., <em>Zero Bubble Pipeline Parallelism</em> (2023): the
 divided backward pass, with timelines of all
 schedules<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
@@ -3005,11 +3033,11 @@ schedules<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30
 (2024): the rule for the memory of a schedule, and the V-shaped
 family<sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.</li>
 <li>DeepSeek-AI, <em>DeepSeek-V3 Technical Report</em> (2024), §3.2:
-DualPipe<label id="note-85" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>.</li>
+DualPipe<label id="note-85" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span>.</li>
 <li>Fan et al., <em>HyDra</em> (2026),
 <a class="lec self" href="#dividing-the-backward-pass">§3</a>: a traced
 step of a large run, and the effect of one slow
-micro-batch<label id="note-86" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.34318" target="_blank" rel="noopener" data-title="HyDra: Demystifying and Taming Dynamic Context Parallelism at Production Scale" data-authors="Zihao Fan, Yunzhuo Liu, Bo Jiang, and 4 others">Fan et al. 2026b</a>, <em>HyDra: Demystifying and Taming Dynamic Context Parallelism at Production Scale</em></span></span>.</li>
+micro-batch<label id="note-86" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.34318" target="_blank" rel="noopener" data-title="HyDra: Demystifying and Taming Dynamic Context Parallelism at Production Scale" data-authors="Zihao Fan, Yunzhuo Liu, Bo Jiang, and 4 others">Fan et al. 2026b</a>, <em>HyDra: Demystifying and Taming Dynamic Context Parallelism at Production Scale</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f4-2-tensor-sequence-context/index.html">← Lecture 4.2: Tensor, sequence, and context parallelism</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>Fan et al. 2026b.</b> HyDra: Demystifying and Taming Dynamic Context Parallelism at Production Scale. Zihao Fan, Yunzhuo Liu, Bo Jiang, and 4 others. <a href="https://arxiv.org/abs/2609.34318" rel="noopener">arXiv:2609.34318</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li><b>Korthikanti et al. 2022.</b> Reducing Activation Recomputation in Large Transformer Models. Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others. <a href="https://arxiv.org/abs/2205.05198" rel="noopener">arXiv:2205.05198</a></li><li><b>Li et al. 2026j.</b> ScaleAcross Explorer: Exploring Communication Optimization for Scale-Across AI Model Training. Minghao Li, Alicia Golden, Samuel Hsia, and 14 others. <a href="https://arxiv.org/abs/2605.24326" rel="noopener">arXiv:2605.24326</a></li><li><b>Liang et al. 2024.</b> TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. Wanchao Liang, Tianyu Liu, Less Wright, and 10 others. <a href="https://arxiv.org/abs/2410.06511" rel="noopener">arXiv:2410.06511</a></li><li><b>Liu et al. 2023a.</b> Hanayo: Harnessing Wave-like Pipeline Parallelism for Enhanced Large Model Training Efficiency. Ziming Liu, Shenggan Cheng, Haotian Zhou, Yang You. <a href="https://arxiv.org/abs/2308.15762" rel="noopener">arXiv:2308.15762</a></li><li><b>Narayanan et al. 2021.</b> Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM. Deepak Narayanan, Mohammad Shoeybi, Jared Casper, and 9 others. <a href="https://arxiv.org/abs/2104.04473" rel="noopener">arXiv:2104.04473</a></li><li><b>Qi et al. 2023.</b> Zero Bubble Pipeline Parallelism. Penghui Qi, Xinyi Wan, Guangxing Huang, Min Lin. <a href="https://arxiv.org/abs/2401.10241" rel="noopener">arXiv:2401.10241</a></li><li><b>Qi et al. 2024.</b> Pipeline Parallelism with Controllable Memory. Penghui Qi, Xinyi Wan, Nyamdavaa Amar, Min Lin. <a href="https://arxiv.org/abs/2405.15362" rel="noopener">arXiv:2405.15362</a></li><li><b>Sun et al. 2024a.</b> Seq1F1B: Efficient Sequence-Level Pipeline Parallelism for Large Language Model Training. Ao Sun, Weilin Zhao, Xu Han, and 5 others. <a href="https://arxiv.org/abs/2406.03488" rel="noopener">arXiv:2406.03488</a></li><li><b>Sun et al. 2024b (AdaPipe).</b> AdaPipe: Optimizing Pipeline Parallelism with Adaptive Recomputation and Partitioning. <a href="https://pacman.cs.tsinghua.edu.cn/~cwg/publication/10-1145-3620666-3651359/10-1145-3620666-3651359.pdf" rel="noopener">pacman.cs.tsinghua.edu.cn</a></li><li><b>Team et al. 2025f.</b> LongCat-Flash Technical Report. Meituan LongCat Team, Bayan, Bei Li, and 179 others. <a href="https://arxiv.org/abs/2509.01322" rel="noopener">arXiv:2509.01322</a></li><li><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li><b>Tessera: A Holistic Pipeline Parallelism Framework for Trill.</b> Tessera: A Holistic Pipeline Parallelism Framework for Trillion-Parameter Heterogeneous MoE Training (Operational Systems). <a href="https://www.usenix.org/system/files/osdi26-hu-weifang.pdf" rel="noopener">usenix.org</a></li><li><b>Yan et al. 2026a.</b> Scalable Training of Mixture-of-Experts Models with Megatron Core. Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others. <a href="https://arxiv.org/abs/2603.07685" rel="noopener">arXiv:2603.07685</a></li><li><b>Zmushko et al. 2026.</b> One-Step Gradient Delay is Not a Barrier for Large-Scale Asynchronous Pipeline Parallel LLM Pretraining. Philip Zmushko, Egor Petrov, Nursultan Abdullaev, and 2 others. <a href="https://arxiv.org/abs/2606.30634" rel="noopener">arXiv:2606.30634</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>DeepSeek-AI 2025, DualPipe repository.</b> deepseek-ai/DualPipe. <a href="https://github.com/deepseek-ai/DualPipe" rel="noopener">github.com</a></li><li><b>PyTorch 2.15 Release Blog.</b> <a href="https://pytorch.org/blog/pytorch-2-15-release-blog/" rel="noopener">pytorch.org</a></li><li><b>Sea AI Lab 2025, Zero Bubble blog post.</b> Zero Bubble Pipeline Parallelism. <a href="https://sail.sea.com/blog/articles/56" rel="noopener">sail.sea.com</a></li></ol></section></article></main>
@@ -3662,6 +3690,6 @@ micro-batch<label id="note-86" for="sn-163" class="margin-toggle sidenote-number
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.16 · 2026-12-25 · 152 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.18 · 2026-12-25 · 155 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -586,7 +586,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Accelerators and networks</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.23. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.25. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a>.</p></details>
 <p><em>This lecture follows the data from the inside of one accelerator
 to the network of a cluster, and asks what limits the speed at each
@@ -714,7 +714,7 @@ zero in a fixed pattern. Vendors then state a second peak, twice as
 high. NVIDIA’s brief on its GB200, a module with two GPUs, gives <span
 class="claim"
 src="url_catalogone-com-wp-content-uploads-2024-06-nvidia-blackwell-t#t3">5
-and 10 PFLOP/s in one line, dense and
+and 10 PFLOP/s for 16 bits in one line, dense and
 sparse</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://catalogone.com/wp-content/uploads/2024/06/NVIDIA-Blackwell-Technical-Brief.pdf" target="_blank" rel="noopener" title="paragraph t3">NVIDIA 2024, Blackwell technical brief, NVIDIA GB200 Superchip and GB200 NVL72</a></span></span>.
 A PFLOP/s is 1,000 TFLOP/s. Most models are dense, so the applicable
 peak of each of the two GPUs is 2,500 TFLOP/s.</li>
@@ -773,7 +773,7 @@ class="term"
 data-def="A matrix-multiply unit inside an NVIDIA GPU’s streaming multiprocessor that computes small matrix products in reduced precision at far higher rates than the general-purpose cores (1.2)."
 tabindex="0">tensor cores</span>. On an H100 they provide <span
 class="claim" src="url_jax-ml-github-io-scaling-book-gpus#p7">990
-TFLOP/s, against 66 from the general-purpose
+TFLOP/s in 16 bits, against 66 in 32 bits from the general-purpose
 units</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p7">How to Scale Your Model, Ch. 12, ¶7</a></span></span>.
 (Other sources give 989.)</p>
 <p>The matrix units are located in <em>compute units</em>, parts of the
@@ -801,9 +801,6 @@ with about 31 times the rate of a matrix unit of the H100.<span
 class="calc">One matrix unit of each chip | TPU v5p: 459 TFLOP/s ÷ 8
 units = 57 | H100: 989 TFLOP/s ÷ (132 × 4) units = 1.9 | 57.4 ÷ 1.87 =
 31</span></p>
-<p>Many small compute units can execute different tasks in parallel,
-whereas a few large ones require large and regular matrix products to be
-well utilised.</p>
 <div id="fig-chip" class="figure" data-widget="chip">
 <p><strong>Figure 1.</strong> An H100 divides its arithmetic into 132
 small compute units, and a TPU v5p into two large ones. In both, a small
@@ -901,7 +898,9 @@ cycles</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12
 <p>The measurements are taken from a study of several NVIDIA
 chips<label id="note-15" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.19167" target="_blank" rel="noopener" data-title="Dissecting NVIDIA Blackwell: Tensor Memory And The Limits Of Isolated Kernel Benchmarks" data-authors="Y. Li, Z. Zhou, Z. Li">Li et al. 2026n</a>, <em>Dissecting NVIDIA Blackwell: Tensor Memory And The Limits Of Isolated Kernel Benchmarks</em></span></span>.
 It states latency in clock cycles, and one cycle takes about half a
-nanosecond (0.5 ns).<span class="calc">Values of the table | Fast
+nanosecond (0.5 ns). The bandwidth of the fast memory was measured for
+one compute unit and is multiplied here by 132. A program can use a part
+of this memory as a cache.<span class="calc">Values of the table | Fast
 memory: 132 × 256 KB = 34 MB | 132 × 127.9 bytes in each cycle × 1.98
 GHz = 33 TB/s | Latency at 1.98 GHz: 29 cycles = 15 ns, 272 cycles = 137
 ns, 481 cycles = 243 ns</span> The sizes are from NVIDIA and from
@@ -992,13 +991,13 @@ the ratio rises to 320.</p>
 bandwidth limit of its own. At 9.4 TB/s it requires about 105 operations
 per byte, which is also more than 64. Even the cache therefore cannot
 supply every tile with its own copy of the data at the full rate. A tile
-twice as wide and twice as high, or one transfer that serves four
-neighbouring tiles, gives 128 and is sufficient.<span class="calc">Tiles
-on the H100 | One tile of 128 × 128: 128 ÷ 2 = 64 operations per byte |
-Main memory: 989 ÷ 3.35 = 295, and 295 ÷ 64 = 4.6 | 5 × 5 tiles
-together: 5 × 64 = 320 | Cache: 989 ÷ 9.4 = 105, with 12 TB/s 82 | Tile
-of 256 × 256: 256 ÷ 2 = 128</span> With 12 TB/s the cache requires 82,
-and tiles still have to share.</p>
+twice as wide and twice as high gives 128 and is sufficient. So does a
+square of 2 × 2 tiles, in which each row and each column serves
+two.<span class="calc">Tiles on the H100 | One tile of 128 × 128: 128 ÷
+2 = 64 operations per byte | Main memory: 989 ÷ 3.35 = 295, and 295 ÷ 64
+= 4.6 | 5 × 5 tiles together: 5 × 64 = 320 | Cache: 989 ÷ 9.4 = 105,
+with 12 TB/s 82 | Tile of 256 × 256: 256 ÷ 2 = 128</span> With 12 TB/s
+the cache requires 82, and tiles still have to share.</p>
 <div class="take">
 <p>A 128 × 128 tile alone does not provide enough reuse. Neighbouring
 tiles have to share data as well.</p>
@@ -1342,8 +1341,7 @@ for one user (see
 <a class="lec" href="../f1-performance-accounting/index.html#time-on-one-accelerator" title="Performance accounting, section 2">§2</a>).
 In 8 bits it is 10.4 ms.<span class="calc">Reading 70 billion weights on
 two H100 | 16 bits: 140 GB ÷ 6.7 TB/s = 20.9 ms | 8 bits: 70 GB ÷ 6.7
-TB/s = 10.4 ms</span> The rate of the matrix units has no influence
-here.</p>
+TB/s = 10.4 ms</span></p>
 </div>
 <p><strong>Compute-bound work</strong> gains only as much as the matrix
 units do, and in this respect the chips differ. The table shows the
@@ -1396,7 +1394,7 @@ class="calc">Stated peaks in each format, in TFLOP/s | TPU v5p: 459 and
 459 | MI355X: 2,500, 5,000, and 10,100 | GB200, one GPU: 2,500, 5,000,
 and 10,000 | Trainium3: 632, 2,520, and 2,520, so 4 | Maia 200: 1,263,
 5,050, and 10,100 | Rubin: 4,000, 17,500, and 35,000, so 4.4 and 2 |
-GB300, one GPU: 5 PFLOP/s in 8 bits and 15 in 4 bits, so 3</span> From 8
+GB300: 2 and 6 times the 16-bit rate in 8 and 4 bits, so 3</span> From 8
 to 4 bits, <span class="claim" src="2509.25149v2#S2.p6">NVIDIA’s GB200
 gains a factor of two and its GB300 a factor of
 three</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
@@ -1434,9 +1432,8 @@ whether a model fits on it at all.</p>
 <h3 id="arithmetic-memory-and-balance-of-seven-chips">Arithmetic,
 memory, and balance of seven chips</h3>
 <p>The table lists chips from five vendors. All rates are peaks. The
-last column divides the 16-bit rate by the bandwidth of the main memory.
-The chips will be replaced within a few years, but the method of
-comparison remains the same.</p>
+last column divides the 16-bit rate by the bandwidth of the main
+memory.</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
@@ -1768,8 +1765,6 @@ TPU v4: 275 ÷ 1.2 = 229 | TPU v5p: 459 ÷ 2.765 = 166 | TPU7x: 2,307 ÷
 was not steady. Between the TPU v4 and the TPU v5p the memory bandwidth
 grew faster than the arithmetic, and the balance point fell. The TPU v6e
 in the box, with 560, lies far above both.</p>
-<p>Work that was compute-bound on an older chip may therefore be
-memory-bound on a newer one.</p>
 <div class="take">
 <p>Arithmetic has grown much faster than memory bandwidth, and bandwidth
 between chips has grown least. On a newer chip, estimate again which
@@ -2173,8 +2168,8 @@ neighbours, in three dimensions to six of them. If the ends of each row
 are connected as well, the grid is called a <span class="term"
 data-def="A network in which chips form a grid whose rows and columns wrap around, so each chip links directly to its neighbours along each axis; TPU v4 uses a 3D torus (1.1)."
 tabindex="0">torus</span>. Google’s TPUs are connected this way, <span
-class="claim" src="2606.15870v1#t1">the first ones in two dimensions and
-the large ones since the TPU v4 in
+class="claim" src="2606.15870v1#t1">the TPU v2 and v3 in two dimensions
+and the large ones since the TPU v4 in
 three</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
 The number of links for each chip is independent of the size of the
 grid, so that it can scale to thousands of chips. Communication between
@@ -2274,11 +2269,13 @@ seldom required. In many networks the upper layers therefore have a
 lower capacity, which is called <span class="term"
 data-def="A network layer whose uplinks carry less than the sum of the links below it. At 7:1 (downlink to uplink bandwidth, which Llama 3 writes as 1:7), traffic leaving all at once gets about a seventh of the link rate."
 tabindex="0">oversubscription</span>.</p>
-<p><strong>An example.</strong> Meta trained Llama 3 on a cluster of
-about 24,000 GPUs in eight groups. Between the groups, the network had
-<span class="claim" src="2407.21783v3#S3.SS3.SSS1.p4">only a seventh of
-its full
-capacity</span><label id="note-71" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p4">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>.
+<p><strong>An example.</strong> Meta trained Llama 3 on <span
+class="claim" src="2407.21783v3#S3.SS3.SSS1.p4">up to 16,000
+GPUs</span><label id="note-71" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p4">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>
+of a cluster of about 24,000, in eight groups. Between the groups, the
+network had <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p4">only a
+seventh of its full
+capacity</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>.
 A GPU with a card of 50 GB/s would retain about 7, if all sent to other
 groups simultaneously.<span class="calc">Bandwidth between the groups |
 50 GB/s ÷ 7 = 7 GB/s for each GPU</span> Meta’s job scheduler therefore
@@ -2292,7 +2289,7 @@ A few links were then congested, and the training performance degraded
 by <span class="claim"
 src="url_cs-stanford-edu-keithw-sigcomm2024-sigcomm24-final246-acmpag#p66">up
 to more than
-30%</span><label id="note-72" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs.stanford.edu/~keithw/sigcomm2024/sigcomm24-final246-acmpaginated.pdf" target="_blank" rel="noopener" title="paragraph p66">Gangidi et al. 2024, Section 4.1 ECMP and Path Pinning</a></span></span>.</p>
+30%</span><label id="note-72" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cs.stanford.edu/~keithw/sigcomm2024/sigcomm24-final246-acmpaginated.pdf" target="_blank" rel="noopener" title="paragraph p66">Gangidi et al. 2024, Section 4.1 ECMP and Path Pinning</a></span></span>.</p>
 <div class="take">
 <p>Networks are often oversubscribed between groups of servers, so check
 which machines are allocated to a job.</p>
@@ -2311,7 +2308,7 @@ tabindex="0">optical circuit switches</span>. These do not inspect the
 data but only configure the connections before a job starts, and they
 can <span class="claim" src="2304.01433v3#p31">route the links around a
 failed
-part</span><label id="note-73" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01433v3#p31" target="_blank" rel="noopener" title="paragraph p31">Jouppi et al. 2023, Section 2.3 OCS Availability Benefits</a></span></span>.
+part</span><label id="note-73" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.01433v3#p31" target="_blank" rel="noopener" title="paragraph p31">Jouppi et al. 2023, Section 2.3 OCS Availability Benefits</a></span></span>.
 <a class="lec" href="../f5-failure-at-scale/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.1">Lecture 5.1</a>
 compares how far a fault propagates in such systems
 (<a class="lec self" href="#network-topology">§5</a>).</p>
@@ -2328,7 +2325,7 @@ systems above.</p>
 <p><strong>A network without its top layer.</strong> In the training
 runs of one study, <span class="claim" src="2307.12169v5#S3.SS1.p3">more
 than 99% of all pairs of GPUs exchanged no
-data</span><label id="note-74" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2023a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2307.12169v5#S3.SS1.p3" target="_blank" rel="noopener" title="Wang et al. 2023a, III-A Traffic Pattern of MegatronLM">§3.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2307.12169v5#abstract" target="_blank" rel="noopener" title="Wang et al. 2023a, abstract">abstract</a></span></span>.
+data</span><label id="note-74" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2023a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2307.12169v5#S3.SS1.p3" target="_blank" rel="noopener" title="Wang et al. 2023a, III-A Traffic Pattern of MegatronLM">§3.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2307.12169v5#abstract" target="_blank" rel="noopener" title="Wang et al. 2023a, abstract">abstract</a></span></span>.
 The authors connect only the GPUs that have the same position in their
 servers, and route all other traffic through the fast links inside a
 server. By their calculation, training is as fast as before, and <span
@@ -2345,17 +2342,17 @@ cluster of about 3,000 GPUs, <span class="claim"
 src="2502.03885v6#S1.p7">0.53% of the GPUs could not be used, because
 too few healthy ones were left to complete a group, against 10.04% in
 racks of 72 and 7.56% in a TPU v4
-system</span><label id="note-75" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03885v6#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Shou et al. 2025, 1. Introduction</a></span></span>.
+system</span><label id="note-75" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.03885v6#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Shou et al. 2025, 1. Introduction</a></span></span>.
 A group had 32 GPUs here. The authors evaluated their own design.</p>
 <p><strong>Open standards.</strong> NVLink is proprietary to one vendor.
 Two groups of companies develop standards that all can implement: <span
 class="claim" src="url_en-wikipedia-org-wiki-ualink#p1">UALink for links
 between
-accelerators</span><label id="note-76" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/UALink" target="_blank" rel="noopener" title="paragraph p1">Wikipedia, UALink, UALink</a></span></span>,
+accelerators</span><label id="note-76" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://en.wikipedia.org/wiki/UALink" target="_blank" rel="noopener" title="paragraph p1">Wikipedia, UALink, UALink</a></span></span>,
 and <span class="claim"
 src="url_techpowerup-com-337944-ultra-ethernet-consortium-announces-t#p2">Ultra
 Ethernet for the
-network</span><label id="note-77" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.techpowerup.com/337944/ultra-ethernet-consortium-announces-the-release-of-uec-specification-1-0" target="_blank" rel="noopener" title="paragraph p2">TechPowerUp 2025, UEC 1.0 release, [Ultra Ethernet Consortium Announces the Release of UEC Specification 1.0](https://www.te…</a></span></span>.
+network</span><label id="note-77" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.techpowerup.com/337944/ultra-ethernet-consortium-announces-the-release-of-uec-specification-1-0" target="_blank" rel="noopener" title="paragraph p2">TechPowerUp 2025, UEC 1.0 release, [Ultra Ethernet Consortium Announces the Release of UEC Specification 1.0](https://www.te…</a></span></span>.
 We found no independent measurement of hardware with UALink.</p>
 <div class="take">
 <p>A network can cost less if it connects only the chips that exchange
@@ -2403,14 +2400,14 @@ eight H100 GPUs. Each GPU has four network cards there, with a combined
 writing</td>
 <td style="text-align: right;">3,350</td>
 <td style="text-align: right;"><span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p927">3,038</span><label id="note-78" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p927">Hugging Face, Smol Training Playbook, Once profiling is complete, open the results in the Nsight Compute GUI to view the Memory…</a></span></span></td>
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p927">3,038</span><label id="note-78" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p927">Hugging Face, Smol Training Playbook, Once profiling is complete, open the results in the Nsight Compute GUI to view the Memory…</a></span></span></td>
 <td style="text-align: right;">91%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Between two GPUs, one direction</td>
 <td style="text-align: right;">450</td>
 <td style="text-align: right;"><span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p996">365</span><label id="note-79" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p996">Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch</a></span></span></td>
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p996">365</span><label id="note-79" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p996">Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch</a></span></span></td>
 <td style="text-align: right;">81%</td>
 </tr>
 <tr class="odd">
@@ -2445,20 +2442,19 @@ authors of <em>How to Scale Your Model</em> measured an <span
 class="term"
 data-def="A collective that sums (or otherwise reduces) one buffer across all ranks and leaves the full result on every rank. A ring implementation is a reduce-scatter followed by an all-gather, in which each rank sends and receives just under twice the buffer, a factor that approaches two as ranks are added (1.1)."
 tabindex="0">all-reduce</span>, in which the eight GPUs of a server sum
-their data. For very large buffers each link reached <span class="claim"
+their data. For very large buffers each GPU reached <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p85">about 370
-GB/s</span><label id="note-80" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">How to Scale Your Model</span>, <span class="pl">a</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶85">Ch. 12, ¶85</a>; <span class="pl">b</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶86">Ch. 12, ¶86</a></span></span>,
+GB/s</span><label id="note-80" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">How to Scale Your Model</span>, <span class="pl">a</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶85">Ch. 12, ¶85</a>; <span class="pl">b</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶86">Ch. 12, ¶86</a></span></span>,
 and for 58 MB <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p86">only about
 150</span><sup class="sn-ref"><a href="#note-80" title="How to Scale Your Model, Ch. 12, ¶86">80b</a></sup>.
 On the server of Hugging Face the same operation reached <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p999">480</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>,
-more than the bandwidth of one link, because the switches there
-performed a part of the summation. The first two values give a rule for
-estimates. Between the GPUs of an H100 server, assume about 370 GB/s for
-buffers of about 10 GB, and about 150 for buffers near 60 MB. The step
-in
+more than the 450 that a GPU can send, because the switches there
+performed a part of the summation. For estimates between the GPUs of an
+H100 server, assume about 370 GB/s for buffers of about 10 GB, and about
+150 for buffers near 60 MB. The step in
 <a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 <a class="lec" href="../f1-performance-accounting/index.html#estimating-a-whole-step" title="Performance accounting, section 5">§5</a>
 sends buffers of 67 MB, and therefore uses 150.</p>
@@ -2486,18 +2482,17 @@ and high shares from three studies, with the case behind each.</p>
 <tr class="odd">
 <td style="text-align: left;">Large matrix products</td>
 <td style="text-align: left;"><span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t21">28%,
-one product in 8 bits on an H100
-(NVIDIA)</span><label id="note-81" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph t21">Hugging Face, Smol Training Playbook, [Inside a GPU: Internal Architecture](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span></td>
+src="2510.27583v1#p17">45% on average, MI300X
+(AMD)</span><label id="note-81" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p17" target="_blank" rel="noopener" title="paragraph p17">Ambati and Diep 2025, 2.2. Results</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2510.27583v1#p17">93%, H100 and B200
-(NVIDIA)</span><label id="note-82" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p17" target="_blank" rel="noopener" title="paragraph p17">Ambati and Diep 2025, 2.2. Results</a></span></span></td>
+(NVIDIA)</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Main memory</td>
 <td style="text-align: left;"><span class="claim"
 src="2510.27583v1#p34">81%, MI300X
-(AMD)</span><label id="note-83" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p34" target="_blank" rel="noopener" title="paragraph p34">Ambati and Diep 2025, 3.3. Results</a></span></span></td>
+(AMD)</span><label id="note-82" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p34" target="_blank" rel="noopener" title="paragraph p34">Ambati and Diep 2025, 3.3. Results</a></span></span></td>
 <td style="text-align: left;">91%, H100</td>
 </tr>
 <tr class="odd">
@@ -2505,10 +2500,10 @@ src="2510.27583v1#p34">81%, MI300X
 transfers</td>
 <td style="text-align: left;"><span class="claim"
 src="2510.27583v1#p47">70%, eight MI300X
-together</span><label id="note-84" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p47" target="_blank" rel="noopener" title="paragraph p47">Ambati and Diep 2025, 4.2. Results</a></span></span></td>
+together</span><label id="note-83" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p47" target="_blank" rel="noopener" title="paragraph p47">Ambati and Diep 2025, 4.2. Results</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2612.19167v1#A7.SS4.p5">87%,
-B200</span><label id="note-85" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19167v1#A7.SS4.p5" target="_blank" rel="noopener" title="paragraph A7.SS4.p5">Li et al. 2026n, G.4 Additional microarchitectural coverage</a></span></span></td>
+B200</span><label id="note-84" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19167v1#A7.SS4.p5" target="_blank" rel="noopener" title="paragraph A7.SS4.p5">Li et al. 2026n, G.4 Additional microarchitectural coverage</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Network card</td>
@@ -2516,7 +2511,7 @@ B200</span><label id="note-85" for="sn-149" class="margin-toggle sidenote-number
 <td style="text-align: left;"><span class="claim"
 src="2612.19167v1#A8.T56">98%, two servers with B200, without a
 communication
-library</span><label id="note-86" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19167v1#A8.T56" target="_blank" rel="noopener" title="paragraph A8.T56">Li et al. 2026n, Table 56</a></span></span></td>
+library</span><label id="note-85" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19167v1#A8.T56" target="_blank" rel="noopener" title="paragraph A8.T56">Li et al. 2026n, Table 56</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2525,22 +2520,28 @@ Celestial
 AI<sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>,
 and those for the B200 from the study used in
 <a class="lec self" href="#inside-one-accelerator">§1</a><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.<span
-class="calc">Three shares of the table | H100 in 8 bits: 547 ÷ 1,979 =
-28% | B200, one direction: 779 ÷ 900 = 87% | Network with five or more
-servers: 21 ÷ 50 = 42%</span> For the main memory and the links, 80% is
-a reasonable first estimate, whereas matrix products and the network
-vary by a factor of two to three. The MI300X reached <span class="claim"
-src="2510.27583v1#p19">at most about
-50%</span><label id="note-87" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p19" target="_blank" rel="noopener" title="paragraph p19">Ambati and Diep 2025, 2.2. Results</a></span></span>
-with large matrices. On the H100, 16-bit products with the shapes of a
+class="calc">Shares of the table and the text | H100 in 8 bits: 547 ÷
+1,979 = 28%, 1,366 ÷ 1,979 = 69% | B200, one direction: 779 ÷ 900 = 87%
+| Network with five or more servers: 21 ÷ 50 = 42%</span> For the main
+memory and the links, 80% is a reasonable first estimate, whereas matrix
+products and the network vary by a factor of about two. The MI300X
+reached <span class="claim" src="2510.27583v1#p19">at most about
+50%</span><label id="note-86" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.27583v1#p19" target="_blank" rel="noopener" title="paragraph p19">Ambati and Diep 2025, 2.2. Results</a></span></span>
+with large matrices. On the H100, BF16 products with the shapes of a
 real model reached <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p886">72
 to
-77%</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>,
-well below the 93% of the table. For such products, use a measurement of
-the same chip with the same software. For the links of Google’s TPU v5p,
-<em>How to Scale Your Model</em> shows measurements only in a figure.
-Its text states that TPUs <span class="claim"
+77%</span><label id="note-87" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p886">Hugging Face, Smol Training Playbook, [Inside a GPU: Internal Architecture](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span>,
+well below the 93% of the table. In 8 bits, the software alone made a
+large difference. For one shape, a layer of NVIDIA’s library Transformer
+Engine reached <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t21">547
+TFLOP/s, or 28%, and a bare product up to
+1,366</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>,
+or 69%. For such products, use a measurement of the same chip with the
+same software. For the links of Google’s TPU v5p, <em>How to Scale Your
+Model</em> shows measurements only in a figure. Its text states that
+TPUs <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p86">reach their peak
 bandwidth with much smaller
 messages</span><sup class="sn-ref"><a href="#note-80" title="How to Scale Your Model, Ch. 12, ¶86">80b</a></sup>
@@ -2568,19 +2569,22 @@ host</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">
 which the team had selected deliberately as a baseline. In such a case
 the program still gives correct results, but slowly.</p>
 <p><strong>The software uses only a part of the bandwidth.</strong> On
-the same server, the 42 GB/s through the network cards fell to <span
-class="claim"
+the same server, the 42 GB/s of a transfer between two servers fell to
+<span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1015">about
 21 when five or more servers took
 part</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
 The cards were not the cause. The communication library had opened one
 channel to each partner instead of two, and changing one setting
-restored the full
-bandwidth<sup class="sn-ref"><a href="#note-68" title="Hugging Face, Smol Training Playbook">68b</a></sup>.</p>
+restored the bandwidth in this test. The authors warn that the setting
+<span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1015">may
+slow an
+all-to-all</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
 <p><strong>The clock frequency is lower than stated.</strong> The peak
 of the MI300X assumes 2,100 MHz. In large matrix products with 8 bits it
 ran <span class="claim" src="2510.27583v1#t2">at 1,217
-MHz</span><label id="note-88" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ambati and Diep 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.27583v1#t2" target="_blank" rel="noopener" title="Ambati and Diep 2025, 2.3. Software Efficiency">2.3. Software Efficiency</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.27583v1#p20" target="_blank" rel="noopener" title="Ambati and Diep 2025, 2.3. Software Efficiency">¶20</a></span></span>,
+MHz</span><label id="note-88" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ambati and Diep 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.27583v1#t2" target="_blank" rel="noopener" title="Ambati and Diep 2025, 2.3. Software Efficiency">2.3. Software Efficiency</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.27583v1#p20" target="_blank" rel="noopener" title="Ambati and Diep 2025, 2.3. Software Efficiency">¶20</a></span></span>,
 or 58%.<span class="calc">Clock frequency of the MI300X in 8 bits |
 1,217 ÷ 2,100 = 58%</span> The authors identify <span class="claim"
 src="2510.27583v1#p20">the clock frequency and the software as the main
@@ -2608,8 +2612,7 @@ much more the better machine may cost.</p>
 </div>
 <p>This section treats two decisions. The first is how to partition the
 work and design a model for a given machine, and the second which
-machine to choose for given work. For the first, DeepSeek-V3 is a
-well-documented example.</p>
+machine to choose for given work.</p>
 <h3 id="placement-of-work-on-fast-and-slow-links">Placement of work on
 fast and slow links</h3>
 <p><a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
@@ -2620,7 +2623,7 @@ fastest links. The machine then determines how many parts such a method
 can use. The authors of Megatron-LM recommend <span class="claim"
 src="2104.04473v5#S3.SS2.p4">tensor parallelism over at most the GPUs of
 one server, and pipeline parallelism across servers beyond
-that</span><label id="note-89" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism</a></span></span>.
+that</span><label id="note-89" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism</a></span></span>.
 The first, <span class="term"
 data-def="Each weight matrix is split across accelerators, which exchange partial results inside every layer (Part 4)."
 tabindex="0">tensor parallelism</span>, splits each layer, and the
@@ -2644,11 +2647,11 @@ with computation.</p>
 H800 GPUs</h3>
 <p>DeepSeek trained its model V3 on <span class="claim"
 src="2412.19437v2#S3.SS1.p1">2,048 H800
-GPUs</span><label id="note-90" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters</a></span></span>.
-The H800 has the arithmetic rate of an H100, but the bandwidth of its
-links inside the server was <span class="claim"
+GPUs</span><label id="note-90" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters</a></span></span>.
+In 16 bits the H800 has the arithmetic rate of an H100, but the
+bandwidth of its links inside the server was <span class="claim"
 src="2505.09343v2#S4.SS1.p1">reduced from 900 to 400
-GB/s</span><label id="note-91" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Zhao et al. 2025a, 4.1. Current Hardware Architecture</a></span></span>,
+GB/s</span><label id="note-91" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Zhao et al. 2025a, 4.1. Current Hardware Architecture</a></span></span>,
 to comply with regulations. These are the sums of both directions. In
 one direction it is 200 GB/s instead of 450. The network cards retained
 their full bandwidth of 50 GB/s, so the ratio between inside and outside
@@ -2656,7 +2659,7 @@ was 4 instead of 9.</p>
 <p><strong>Reduced bandwidth inside the server.</strong> DeepSeek <span
 class="claim" src="2505.09343v2#S4.SS2.p2">avoided tensor parallelism in
 training, because of the limited
-bandwidth</span><label id="note-92" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Zhao et al. 2025a, 4.2. Hardware-Aware Parallelism</a></span></span>.
+bandwidth</span><label id="note-92" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Zhao et al. 2025a, 4.2. Hardware-Aware Parallelism</a></span></span>.
 The time that this saved can be estimated. At the stated rates of the
 links, the communication would have added about half to the computation
 time, and on an H100 server about a fifth. At the 160 GB/s that DeepSeek
@@ -2665,8 +2668,8 @@ compared with computation | 9 × 7,168 ÷ (7 × 2) = 4,608 operations for
 each byte sent | 4,608 ÷ 432 TFLOP/s = 10.7 picoseconds of computation |
 H800 at 160 GB/s: 6.25 ÷ 10.7 = 59%, at 200 GB/s: 47% | H100 at 370
 GB/s: 2.7 ÷ 10.7 = 25%, at 450 GB/s: 21% | One sequence: 4,096 × 7,168 ×
-2 bytes = 59 MB, and at 150 GB/s: 6.7 ÷ 10.7 = 63%</span> The box shows
-the calculation.</p>
+2 bytes = 59 MB, and at 150 GB/s: 6.7 ÷ 10.7 = 63% | With 385 TFLOP/s:
+12.0 picoseconds, and at 200 and 450 GB/s 42% and 19%</span></p>
 <p><strong>Lower bandwidth outside the server.</strong> The model is a
 <span class="term"
 data-def="A layer with many expert feed-forward networks of which a router activates only a few per token, so that total parameters grow without growing the compute per token."
@@ -2677,12 +2680,12 @@ Most of its layers contain 256 small networks, the experts, and each
 token is routed to eight of them. In the setup that the authors
 describe, <span class="claim" src="2505.09343v2#S4.SS3.p2">the experts
 are distributed over eight
-servers</span><label id="note-93" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing</a></span></span>,
+servers</span><label id="note-93" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing</a></span></span>,
 so a token could require experts on all eight. DeepSeek modified the
 routing to prevent this: <span class="claim"
 src="2412.19437v2#S3.SS2.SSS2.p1">each token is sent to experts on at
 most four
-servers</span><label id="note-94" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ’3.2.2 Efficient Implementation of Cross-Node All-to-All…</a></span></span>.
+servers</span><label id="note-94" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ’3.2.2 Efficient Implementation of Cross-Node All-to-All…</a></span></span>.
 If several of its experts are on the same server, the token crosses the
 network once and is then <span class="claim"
 src="2505.09343v2#S4.SS3.p2">forwarded over the fast
@@ -2740,7 +2743,7 @@ times (see
 <a class="lec" href="../f1-performance-accounting/index.html#communication" title="Performance accounting, section 4">§4</a>).
 Together this is <span class="claim"
 src="2104.04473v5#S3.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>b</mi><mi>s</mi><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">8bsh(t-1)/t</annotation></semantics></math>
-numbers</span><label id="note-95" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism</a></span></span>,
+numbers</span><label id="note-95" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism</a></span></span>,
 each with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
 bytes.</p>
@@ -2750,12 +2753,17 @@ bytes.</p>
 GPUs, and 16 bits, this is 4,608.</p>
 <p>In its training, each H800 sustained <span class="claim"
 src="2505.09343v2#S5.T4">432
-TFLOP/s</span><label id="note-96" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Zhao et al. 2025a, Table 4</a></span></span>.
+TFLOP/s</span><label id="note-96" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Zhao et al. 2025a, Table 4</a></span></span>.
 At this rate, 4,608 operations take 10.7 picoseconds (millionths of a
 microsecond). Sending one byte takes 6.25 picoseconds at the 160 GB/s
 that DeepSeek reached inside the server, or 59% of that time. At the 370
 GB/s measured on an H100 server it takes 2.7, or 25%. With the stated
-rates of 200 and 450 GB/s the shares are 47% and 21%.</p>
+rates of 200 and 450 GB/s the shares are 47% and 21%. The 432 TFLOP/s
+also count attention to later tokens, which does not contribute to the
+result. Without it the paper gives <span class="claim"
+src="2505.09343v2#S5.T4">385</span><sup class="sn-ref"><a href="#note-96" title="Same paper as note 96">96</a></sup>,
+and all shares fall by about a tenth, to 42% and 19% at the stated
+rates.</p>
 <p>The calculation is ours. It assumes a standard layer without experts,
 the same delivered rate for both GPUs, large buffers, and no overlap of
 computation and communication. DeepSeek does not state the buffer size
@@ -2938,18 +2946,22 @@ the vendors’ own figures. For Rubin and the TPU7x there are <span
 class="claim"
 src="url_mlcommons-org-2026-11-mlperf-training-v6-1-insights#p17">first
 results from
-MLPerf</span><label id="note-97" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://mlcommons.org/2026/11/mlperf-training-v6-1-insights/" target="_blank" rel="noopener" title="paragraph p17">MLPerf Training v6.1: Bigger Clusters, Broader Hardware, Who submitted, and why</a></span></span>,
+MLPerf</span><label id="note-97" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://mlcommons.org/2026/11/mlperf-training-v6-1-insights/" target="_blank" rel="noopener" title="paragraph p17">MLPerf Training v6.1: Bigger Clusters, Broader Hardware, Who submitted, and why</a></span></span>,
 a common benchmark in which the vendors measure their own systems under
 the same rules. They give the time for a whole job. Meta and NVIDIA have
-measured single matrix products of a layer with experts on Rubin. A GPU
-reached <span class="claim"
+measured a layer with experts on Rubin, in kernels that <span
+class="claim"
+src="url_pytorch-org-blog-meta-and--4x-on-vera-rubin-nvl72-with-torchtitan-574d48fd#p10">combine
+the matrix products with the exchange between
+GPUs</span><label id="note-98" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor</span>, <span class="pl">a</span> <a href="https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/" target="_blank" rel="noopener" title="Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor, TorchTitan and PyTorch">TorchTitan and PyTorch</a>; <span class="pl">b</span> <a href="https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/" target="_blank" rel="noopener" title="Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor, Training Benchmark (64 GPUs on NVL72)">Training Benchmark (64 GPUs on NVL72)</a></span></span>.
+A GPU reached <span class="claim"
 src="url_pytorch-org-blog-meta-and--4x-on-vera-rubin-nvl72-with-torchtitan-574d48fd#t1">2,370
 TFLOP/s in 16
-bits</span><label id="note-98" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/" target="_blank" rel="noopener" title="paragraph t1">Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor, Training Benchmark (64 GPUs on NVL72)</a></span></span>,
+bits</span><sup class="sn-ref"><a href="#note-98" title="Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor, Training Benchmark (64 GPUs on NVL72)">98b</a></sup>,
 59% of the stated peak, and <span class="claim"
 src="url_pytorch-org-blog-meta-and--4x-on-vera-rubin-nvl72-with-torchtitan-574d48fd#t1">3,736
 in 8
-bits</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>,
+bits</span><sup class="sn-ref"><a href="#note-98" title="Meta and NVIDIA Accelerate a Muse Spark Open Pretraining Wor, Training Benchmark (64 GPUs on NVL72)">98b</a></sup>,
 only 21% of it.<span class="calc">Rubin in the measurement | 2,370 ÷
 4,000 = 59% | 3,736 ÷ 17,500 = 21%</span> They describe these results as
 early.</li>
@@ -2990,9 +3002,10 @@ server? Give a lower bound and an expected value.</li>
 <ol start="5" type="1">
 <li>A program with large matrix products reaches 55% of the stated peak.
 The memory bandwidth is not the limit. What do you check first?</li>
-<li>A transfer between two servers runs at 21 GB/s, although each GPU
-has 50 GB/s of network bandwidth. With three servers the rate was twice
-as high. What is a likely cause?</li>
+<li>In a job on six servers, transfers between two of them run at 21
+GB/s, although each GPU has 50 GB/s of network bandwidth. With three
+servers in the job the rate was twice as high. What is a likely
+cause?</li>
 </ol>
 <p><strong>Decide</strong></p>
 <ol start="7" type="1">
@@ -3047,9 +3060,13 @@ limit. If the speed of two H100 is sufficient, the limit is 2
 (<a class="lec self" href="#design-for-a-given-machine">§7</a>).</li>
 <li>Use tensor parallelism over the four GPUs of one server at most, and
 pipeline parallelism between servers, so that only the results between
-two groups of layers cross the network. Another possibility is data
-parallelism, in which each server processes different examples
-(<a class="lec self" href="#design-for-a-given-machine">§7</a>).</li>
+two groups of layers cross the network
+(<a class="lec self" href="#design-for-a-given-machine">§7</a>). If the
+model fits on one server and the 16 GPUs serve only the speed, data
+parallelism is another possibility: every server then holds the whole
+model and processes different data (see
+<a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
+<a class="lec" href="../f1-performance-accounting/index.html#communication" title="Performance accounting, section 4">§4</a>).</li>
 </ol>
 </details>
 </section>
@@ -3756,6 +3773,6 @@ years<sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.23 · 2026-12-25 · 144 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.25 · 2026-12-25 · 149 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

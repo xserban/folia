@@ -587,8 +587,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Attention and its alternatives</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.16. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how attention works, why it becomes
 expensive with long contexts, and which designs reduce its cost. Each
 design is examined by the same four questions: what it saves, what is
@@ -1222,23 +1222,32 @@ key</span><label id="note-10" for="sn-10" class="margin-toggle sidenote-number m
 The <span class="claim" src="2405.04434v5#A4.SS1.p1">number of layers
 was
 adjusted</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI et al. 2024a, D.1 Ablation of MHA, GQA, and MQA">10b</a></sup>
-to give all models the same size. In two further pairs, the model with
-latent attention was better than the one with multi-head attention on
-most of the tests, with <span class="claim"
+to give all models the same size. In two further pairs, both mixtures of
+experts (see
+<a class="lec" href="../f3-3-experts-and-optimizers/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.3">Lecture 3.3</a>),
+the model with latent attention was better than the one with multi-head
+attention on most of the tests, with <span class="claim"
 src="2405.04434v5#A4.SS2.p1">14% and 4% of the
 cache</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI et al. 2024a, D.2 Comparison Between MLA and MHA">10c</a></sup>.
 These results come from the developers of the method, and the report
-does not mention repeated runs. MiniMax reached another conclusion on
-sharing in small models of its own. With wider heads, <span
-class="claim" src="2612.07395v1#S3.SS1.SSS4.Px1.p1">one shared key
-matched or slightly exceeded the grouped
-design</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.07395v1#S3.SS1.SSS4.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS4.Px1.p1">Lai et al. 2026c, Section 3.1 Main Branch: Shared-KV MQA, ‘Transitioning to wider-head MQA’</a></span></span>
-with the same size of the cache.</p>
+does not mention repeated runs. MiniMax asked a narrower question in
+small models of its own: whether one shared key can replace two, at the
+same size of the cache. With heads twice as wide, <span class="claim"
+src="2612.07395v1#S3.SS1.SSS4.Px1.p1">one shared key matched or slightly
+exceeded two on general
+tests</span><label id="note-11" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.07395v1#S3.SS1.SSS4.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS4.Px1.p1">Lai et al. 2026c, Section 3.1 Main Branch: Shared-KV MQA, ‘Transitioning to wider-head MQA’</a></span></span>
+and <span class="claim" src="2612.07395v1#S3.SS1.SSS4.Px1.p1">was better
+at finding facts in texts of 32K
+tokens</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
+Separate heads were not part of this comparison.</p>
 <p><strong>Scale.</strong> The comparisons of latent attention were made
-at about 16 and 250 billion parameters, and those of shared heads at
-about 7 billion. Both designs are used at much larger sizes, for example
-in Llama 3.1 405B and in Kimi K2 with one trillion parameters, but such
-use does not show what the design has cost in quality.</p>
+at about 16 and 250 billion parameters, of which <span class="claim"
+src="2405.04434v5#A4.T9">about 2.5 and 21.5 to 25
+billion</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#A4.T9" target="_blank" rel="noopener" title="paragraph A4.T9">DeepSeek-AI et al. 2024a, Table 9</a></span></span>
+are active for a token, and those of shared heads at about 7 billion,
+all of them active. Both designs are used at much larger sizes, for
+example in Llama 3.1 405B and in Kimi K2 with one trillion parameters,
+but such use does not show what the design has cost in quality.</p>
 <div class="take">
 <p>Prefer latent attention to strong sharing where quality matters. Both
 keep every token within reach, but in DeepSeek’s comparisons the scores
@@ -1271,7 +1280,7 @@ tokens</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI et al. 2
 <td style="text-align: left;">MHA and MLA, about 16B</td>
 <td style="text-align: left;"><span class="claim"
 src="2405.04434v5#A4.T9">48.7 and
-50.0</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#A4.T9" target="_blank" rel="noopener" title="paragraph A4.T9">DeepSeek-AI et al. 2024a, Table 9</a></span></span></td>
+50.0</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="2405.04434v5#A4.T9">51.6 and
 50.9</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup></td>
@@ -1284,9 +1293,10 @@ src="2405.04434v5#A4.T9">51.6 and
 </tbody>
 </table>
 <p>Latent attention is not ahead everywhere: in the smaller pair,
-multi-head attention was better on C-Eval. The larger pair was trained
-on few tokens for its size, so the comparison concerns an early part of
-training.</p>
+multi-head attention was better on C-Eval. In the larger pair, the model
+with latent attention was ahead although it had fewer active parameters,
+21.5 against 25.0 billion. This pair was trained on few tokens for its
+size, so the comparison concerns an early part of training.</p>
 <p>A saving that is often quoted, 93% less cache than an earlier model
 of DeepSeek, compares two different models and includes storage in fewer
 bits. The comparison at equal shape is the factor of 57 above.</p>
@@ -1296,7 +1306,7 @@ bits. The comparison at equal shape is the factor of 57 above.</p>
 of heads to 64. With 128 heads, a context of 128K tokens would have
 required <span class="claim" src="2507.20534v2#S2.SS3.SSS0.Px2.p1">83%
 more operations for
-inference</span><label id="note-13" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.3 Model Architecture, ‘Number of Attention Heads’</a></span></span>,
+inference</span><label id="note-13" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.3 Model Architecture, ‘Number of Attention Heads’</a></span></span>,
 whereas the loss would have improved by only <span class="claim"
 src="2507.20534v2#S2.SS3.SSS0.Px2.p1">0.5% to
 1.2%</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.</p>
@@ -1311,7 +1321,7 @@ the attention scores (see
 Moonshot notes that it <span class="claim"
 src="2507.20534v2#S2.SS1.SSS0.Px1.p1">cannot be applied to latent
 attention, because the keys are not fully materialised during
-inference</span><label id="note-14" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ’Training instability when sc…</a></span></span>.
+inference</span><label id="note-14" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p1">Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ’Training instability when sc…</a></span></span>.
 Kimi K2 limits the scores through the optimiser instead (see
 <a class="lec" href="../f3-3-experts-and-optimizers/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.3">Lecture 3.3</a>
 <a class="lec" href="../f3-3-experts-and-optimizers/index.html#muon-in-large-runs" title="Mixture of experts and optimisers, section 8">§8</a>).</p>
@@ -1321,12 +1331,12 @@ of the tokens. In Kimi Linear, a hybrid model
 no position encoding, <span class="claim"
 src="2510.26692v2#S4.SS0.SSS0.Px3.p2">so that they can be run as pure
 multi-query
-attention</span><label id="note-15" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px3.p2">Team et al. 2025c, Section 4 The Kimi Linear Model Architecture, ‘No Position Encoding (NoPE) for MLA Layers’</a></span></span>.
+attention</span><label id="note-15" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px3.p2">Team et al. 2025c, Section 4 The Kimi Linear Model Architecture, ‘No Position Encoding (NoPE) for MLA Layers’</a></span></span>.
 Qwen decided against this for its hybrid, because after post-training
 the variant without positions <span class="claim"
 src="2608.30320v1#S2.SS1.SSS1.Px3.p3">failed to end its answers much
 more
-often</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS1.Px3.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px3.p3">Qiu et al. 2026c, Section 2.1 Attention, ‘GDN Parameterization’</a></span></span>.</p>
+often</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS1.Px3.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px3.p3">Qiu et al. 2026c, Section 2.1 Attention, ‘GDN Parameterization’</a></span></span>.</p>
 </details>
 </section>
 <section id="fewer-entries" class="core">
@@ -1350,14 +1360,14 @@ tokens and between layers</h3>
 <p>DeepSeek’s report on V4.1-Flash, a model with 552 billion parameters,
 describes the size of a cache as a product of <span class="claim"
 src="2609.19969v1#S2.SS3.p1">three
-factors</span><label id="note-17" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">DeepSeek-AI et al. 2026b, Section 2.3 Compressed Sparse Attention 2 (CSA2)</a></span></span>:
+factors</span><label id="note-17" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S2.SS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.p1">DeepSeek-AI et al. 2026b, Section 2.3 Compressed Sparse Attention 2 (CSA2)</a></span></span>:
 the size of an entry, the number of entries for each token, and the
 number of layers that keep entries of their own. The model reduces all
 three.</p>
 <ul>
 <li><strong>The entry.</strong> The latent has 512 numbers. They are
 stored <span class="claim" src="2609.19969v1#S1.p4">in a format with 4
-bits</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.19969v1#S1.p4" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2026b, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.19969v1#S2.SS4.SSS4.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’">§2.4.4, ¶3</a></span></span>
+bits</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.19969v1#S1.p4" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2026b, Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.19969v1#S2.SS4.SSS4.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’">§2.4.4, ¶3</a></span></span>
 in place of 16, and the model <span class="claim"
 src="2609.19969v1#S2.SS4.SSS4.p3">learns to work with this format during
 post-training</span><sup class="sn-ref"><a href="#note-18" title="DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’">18b</a></sup>.
@@ -1367,7 +1377,7 @@ entry, whose purpose
 adds 68, so one entry takes 356 bytes.</li>
 <li><strong>The tokens.</strong> In the first half of the model, <span
 class="claim" src="2609.19969v1#S4.SS2.SSS1.p1">one entry stands for two
-tokens</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">DeepSeek-AI et al. 2026b, Section 4.2 Pre-Training Setups, ‘4.2.1 Model Setups’</a></span></span>.
+tokens</span><label id="note-19" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS1.p1">DeepSeek-AI et al. 2026b, Section 4.2 Pre-Training Setups, ‘4.2.1 Model Setups’</a></span></span>.
 In the second half, every token has its own.</li>
 <li><strong>The layers.</strong> Only 4 of the 40 layers keep such
 entries. Another 34 have queries of their own but read the entries of an
@@ -1378,7 +1388,7 @@ of recent tokens.</li>
 in the second. For each token, the model thus keeps 3 × ½ + 1 = 2.5
 entries, or 890 bytes. This equals <span class="claim"
 src="2609.19969v1#abstract">the figure in the
-report</span><label id="note-20" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">DeepSeek-AI et al. 2026b, abstract</a></span></span>.
+report</span><label id="note-20" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">DeepSeek-AI et al. 2026b, abstract</a></span></span>.
 DeepSeek-V3 keeps 70,272 bytes, 79 times as many.<span class="calc">Two
 caches | DeepSeek-V4.1-Flash: 2.5 entries × 356 bytes = 890 bytes for
 each token | DeepSeek-V3: 61 layers × 576 numbers × 2 bytes = 70,272 |
@@ -1414,14 +1424,14 @@ published total.</p>
 <li><em>The latent.</em> It has 512 numbers of 4 bits, which take 256
 bytes. <span class="claim" src="2609.19969v1#S2.SS4.SSS4.p2">Every 16
 numbers share a scale of one
-byte</span><label id="note-21" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S2.SS4.SSS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS4.p2">DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’</a></span></span>,
+byte</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S2.SS4.SSS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS4.p2">DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’</a></span></span>,
 which adds 32 bytes, so the latent takes 288 bytes.</li>
 <li><em>The index entry.</em> It has <span class="claim"
 src="2609.19969v1#S4.SS2.SSS1.p1">128
 numbers</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
 of 4 bits, or 64 bytes. In the format used here, <span class="claim"
 src="2310.10537v3#S2.T1">32 numbers share a scale of one
-byte</span><label id="note-22" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.10537v3#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Rouhani et al. 2023, Table 1</a></span></span>,
+byte</span><label id="note-22" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.10537v3#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Rouhani et al. 2023, Table 1</a></span></span>,
 which adds 4 bytes, so the index entry takes 68 bytes. Both parts
 together take 356 bytes.</li>
 <li><em>The layers.</em> After two layers with windows only, the first
@@ -1440,11 +1450,13 @@ contribute 3 × 178 = 534 bytes, and one layer with a full entry 356. The
 sum is 890.</li>
 </ol>
 <p>The sources are the report and the specification of the number
-format<label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression" data-authors="DeepSeek-AI, :, Anyi Xu, and 590 others">DeepSeek-AI et al. 2026b</a>, <em>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</em></span></span><label id="note-24" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener" data-title="Microscaling Data Formats for Deep Learning" data-authors="Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others">Rouhani et al. 2023</a>, <em>Microscaling Data Formats for Deep Learning</em></span></span>.
+format<label id="note-23" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.19969" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression" data-authors="DeepSeek-AI, :, Anyi Xu, and 590 others">DeepSeek-AI et al. 2026b</a>, <em>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</em></span></span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.10537" target="_blank" rel="noopener" data-title="Microscaling Data Formats for Deep Learning" data-authors="Bita Darvish Rouhani, Ritchie Zhao, Ankit More, and 30 others">Rouhani et al. 2023</a>, <em>Microscaling Data Formats for Deep Learning</em></span></span>.
 Of the factor of 79 against DeepSeek-V3, a factor of 3.2 is due to the
-entry, mostly to its 4-bit format, and a factor of 24.4 to the smaller
-number of entries. Of the latter, 1.5 comes from having 40 layers in
-place of 61, and 16 from sharing.</p>
+entry, and a factor of 24.4 to the smaller number of entries. The entry
+is smaller only because of its 4-bit format: with the index it holds 640
+numbers, more than the 576 of DeepSeek-V3. Of the factor of 24.4, 1.5
+comes from having 40 layers in place of 61, 1.05 from the two layers
+that have only windows, and 15.2 from sharing.</p>
 <div class="take">
 <p>A published size of a cache can be verified from the configuration.
 Count the bytes of an entry with its scales, then the layers that keep
@@ -1474,7 +1486,7 @@ less favourable result in small models. It compared several ways to
 reduce a cache to the same size, and sharing between layers was <span
 class="claim" src="2612.07395v1#S3.SS1.SSS4.Px2.p2">worse than sharing
 within a layer on all
-tests</span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.07395v1#S3.SS1.SSS4.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS4.Px2.p2">Lai et al. 2026c, Section 3.1 Main Branch: Shared-KV MQA, ’Impact of KV sharing and the head-dimension bott…</a></span></span>.</p>
+tests</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.07395v1#S3.SS1.SSS4.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS4.Px2.p2">Lai et al. 2026c, Section 3.1 Main Branch: Shared-KV MQA, ’Impact of KV sharing and the head-dimension bott…</a></span></span>.</p>
 <p><strong>Scale.</strong> The design is used in a model with 552
 billion parameters, but shared entries were compared directly only in
 small models.</p>
@@ -1538,7 +1550,7 @@ the new token with the index entries of all earlier tokens.</li>
 <li><strong>Read.</strong> <span class="claim"
 src="2512.02556v1#S2.SS1.SSS0.Px1.p3">Only the entries with the highest
 scores are
-retrieved</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025 (DeepSeek-V3.2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Prototype of DSA’">§2.1 (paragraph heading 1), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Sparse Training Stage’">§2.1.1 (paragraph heading 2), ¶1</a></span></span>,
+retrieved</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025 (DeepSeek-V3.2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Prototype of DSA’">§2.1 (paragraph heading 1), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Sparse Training Stage’">§2.1.1 (paragraph heading 2), ¶1</a></span></span>,
 <span class="claim" src="2512.02556v1#S2.SS1.SSS1.Px2.p1">2,048 for each
 token</span><sup class="sn-ref"><a href="#note-26" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Sparse Training Stage’">26b</a></sup>,
 and normal attention is computed over them.</li>
@@ -1549,7 +1561,7 @@ gradient, so the error of the language model does not reach a separate
 scorer directly. DeepSeek trains it by imitation. At first, the model
 uses full attention, and <span class="claim"
 src="2512.02556v1#S2.SS1.SSS1.Px1.p1">everything except the indexer is
-frozen</span><label id="note-27" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px1.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Dense Warm-up Stage’</a></span></span>.
+frozen</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S2.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px1.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.1 DeepSeek Sparse Attention, ‘Dense Warm-up Stage’</a></span></span>.
 The indexer learns to reproduce the attention weights, summed over all
 heads. Then the selection is switched on, and the whole model is trained
 further so that it adapts to reading less. The second phase used <span
@@ -1568,29 +1580,35 @@ Choosing blocks of tokens
 <p>Accelerators read data in contiguous pieces, and <span class="claim"
 src="2502.11089v2#S3.SS3.SSS2.p2">reading many scattered pieces is
 considerably
-slower</span><label id="note-28" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Yuan et al. 2025a, Section 3.3 Algorithm Design, ‘3.3.2 Token Selection’</a></span></span>.
+slower</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Yuan et al. 2025a, Section 3.3 Algorithm Design, ‘3.3.2 Token Selection’</a></span></span>.
 Several designs therefore select blocks.</p>
 <p><em>Native Sparse Attention</em> (NSA), an earlier design with
 authors from DeepSeek, reads three kinds of entries: a compressed
-summary of every block, all tokens of the best 16 blocks of 64 tokens,
-and the last 512 tokens. The scores for the summaries <span
-class="claim" src="2502.11089v2#S3.SS3.SSS2.p4">serve also to choose the
-blocks</span><label id="note-29" for="sn-42" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yuan et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.11089v2#S3.SS3.SSS2.p4" target="_blank" rel="noopener" title="Yuan et al. 2025a, Section 3.3 Algorithm Design, ‘3.3.2 Token Selection’">§3.3.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.11089v2#S5.T4" target="_blank" rel="noopener" title="Yuan et al. 2025a, Table 4">Table 4 (§5)</a></span></span>,
+summary every 16 tokens, each covering 32 of them, all tokens of 16
+blocks of 64 tokens, and the last 512 tokens. Three of the 16 blocks
+<span class="claim" src="2502.11089v2#S4.SS1.p1">are fixed, the first
+one and two
+nearby</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yuan et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.11089v2#S4.SS1.p1" target="_blank" rel="noopener" title="Yuan et al. 2025a, Section 4.1 Pretraining Setup">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.11089v2#S3.SS3.SSS2.p4" target="_blank" rel="noopener" title="Yuan et al. 2025a, Section 3.3 Algorithm Design, ‘3.3.2 Token Selection’">§3.3.2, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2502.11089v2#S5.T4" target="_blank" rel="noopener" title="Yuan et al. 2025a, Table 4">Table 4 (§5)</a></span></span>,
+and the others are those with the highest scores. The scores for the
+summaries <span class="claim" src="2502.11089v2#S3.SS3.SSS2.p4">serve
+also to choose the
+blocks</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Section 3.3 Algorithm Design, ‘3.3.2 Token Selection’">29b</a></sup>,
 so that no separate indexer is needed. For a context of 65,536 tokens, a
 step reads <span class="claim" src="2502.11089v2#S5.T4">5,632
-entries</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Table 4">29b</a></sup>.</p>
+entries</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Table 4">29c</a></sup>,
+of which about 4,096 are summaries.</p>
 <p>Moonshot’s <em>Mixture of Block Attention</em> (MoBA) scores a block
 by <span class="claim" src="2502.13189v1#S2.SS2.p2">the product of the
 query with the mean of its
-keys</span><label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.13189v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Lu et al. 2025a, Section 2.2 MoBA Architecture</a></span></span>.
+keys</span><label id="note-30" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.13189v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Lu et al. 2025a, Section 2.2 MoBA Architecture</a></span></span>.
 It needs no additional parameters, so a layer can be switched between
 full and sparse
-attention<label id="note-31" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.13189" target="_blank" rel="noopener" data-title="MoBA: Mixture of Block Attention for Long-Context LLMs" data-authors="Enzhe Lu, Zhejun Jiang, Jingyuan Liu, and 22 others">Lu et al. 2025a</a>, <em>MoBA: Mixture of Block Attention for Long-Context LLMs</em></span></span>.</p>
+attention<label id="note-31" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.13189" target="_blank" rel="noopener" data-title="MoBA: Mixture of Block Attention for Long-Context LLMs" data-authors="Enzhe Lu, Zhejun Jiang, Jingyuan Liu, and 22 others">Lu et al. 2025a</a>, <em>MoBA: Mixture of Block Attention for Long-Context LLMs</em></span></span>.</p>
 <p>Heads that share entries also share one selection. If each of them
 chose its own tokens, <span class="claim"
 src="2502.11089v2#S2.SS1.p3">the entries to be read would be the union
 of all
-choices</span><label id="note-32" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Yuan et al. 2025a, Section 2.1 The Illusion of Efficient Inference</a></span></span>,
+choices</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Yuan et al. 2025a, Section 2.1 The Illusion of Efficient Inference</a></span></span>,
 and little would be saved.</p>
 <p>The search becomes cheaper with larger blocks, because there are
 fewer scores to compute. In return, a block brings many irrelevant
@@ -1609,7 +1627,7 @@ the index still contains one entry for every token.</p>
 DeepSeek-V3.2. In the implementation of another team, an index entry has
 <span class="claim" src="2610.04635v1#A2.SS1.p2">132 bytes: 128 numbers
 of 8 bits and a
-scale</span><label id="note-33" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04635v1#A2.SS1.p2" target="_blank" rel="noopener" title="paragraph A2.SS1.p2">Wang et al. 2026e, B.1 Cache Storage and Fixed Parameters</a></span></span>.
+scale</span><label id="note-33" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04635v1#A2.SS1.p2" target="_blank" rel="noopener" title="paragraph A2.SS1.p2">Wang et al. 2026e, B.1 Cache Storage and Fixed Parameters</a></span></span>.
 At 128K tokens, full latent attention reads 151 MB in each layer. With
 the selection it reads 17.3 MB of index and 2.4 MB of selected entries,
 together 19.7 MB, which is 7.7 times less. Although only one token in 64
@@ -1648,7 +1666,7 @@ picture and add a reservation. The LongCat team measured one layer of
 this kind during decode on its own accelerators. The search took <span
 class="claim" src="2608.01662v2#S2.T1">26% of the time of the layer at
 4K tokens, 61% at 128K, and 90% at
-1,024K</span><label id="note-34" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S2.T1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 1">Table 1 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S1.p3" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 1 Introduction">§1, ¶3</a></span></span>,
+1,024K</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S2.T1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 1">Table 1 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S1.p3" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 1 Introduction">§1, ¶3</a></span></span>,
 while the time to read the selected entries remained constant. This
 reading was also much slower than its few bytes suggest. By the
 calculation of its authors, scattered entries reach only <span
@@ -1677,19 +1695,22 @@ goes further and combines four entries into one with learned weights,
 which leaves <span class="claim"
 src="url_raw-githubusercontent-com--ai-mflashkv-main-docs-mflashkv-minimax-pdf-15d19f70#p65">18
 bytes for each token and
-layer</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p65">MFlashKV (Xu et al. 2026), 5.3. Keeping Selection Within Its Window</a></span></span>.</li>
+layer</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p65">MFlashKV (Xu et al. 2026), 5.3. Keeping Selection Within Its Window</a></span></span>.</li>
 <li><em>A search in two steps.</em> Blocks are scored first, and then
 the single tokens in the best blocks. The LongCat team found this <span
 class="claim" src="2608.01662v2#S4.SS1.SSS2.p2">4.1 times faster at
 1,024K
-tokens</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S4.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p2">Zan et al. 2026 (LongCat Sparse Attention), Section 4.1 Efficient Kernel Design and Implementation, ’4.1.2 Index-Selection Operator f…</a></span></span>
+tokens</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S4.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p2">Zan et al. 2026 (LongCat Sparse Attention), Section 4.1 Efficient Kernel Design and Implementation, ’4.1.2 Index-Selection Operator f…</a></span></span>
 in prefill, but <span class="claim"
-src="2608.01662v2#S4.SS1.SSS2.p2">slower below
-128K</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.</li>
+src="2608.01662v2#S4.SS1.SSS2.p2">slower up to
+128K</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.
+Both are equally fast at <span class="claim"
+src="2608.01662v2#S4.SS1.SSS2.p2">around 200K
+tokens</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.</li>
 <li><em>Fewer searches.</em> Several layers share one selection. The
 results are mixed. One study <span class="claim"
 src="2603.12201v1#abstract">removed 75% of the searches with negligible
-loss</span><label id="note-37" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bai et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.12201v1#abstract" target="_blank" rel="noopener" title="Bai et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.12201v1#S4.T4" target="_blank" rel="noopener" title="Bai et al. 2026, Table 4">Table 4 (§4)</a></span></span>
+loss</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bai et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.12201v1#abstract" target="_blank" rel="noopener" title="Bai et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.12201v1#S4.T4" target="_blank" rel="noopener" title="Bai et al. 2026, Table 4">Table 4 (§4)</a></span></span>
 in a model with 30 billion parameters. In first tests with GLM-5, which
 has 744 billion, its average on long tasks changed only <span
 class="claim" src="2603.12201v1#S4.T4">from 78.4 to
@@ -1701,7 +1722,7 @@ Meituan’s LongCat team found that retrieval at 128K tokens in a model
 with 69 billion parameters reached <span class="claim"
 src="2608.01662v2#S5.SS3.SSS3.p3">82% when four layers shared a
 selection, and 96% when two
-did</span><label id="note-38" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S5.SS3.SSS3.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS3.p3">Zan et al. 2026 (LongCat Sparse Attention), Section 5.3 Ablation Studies, ’5.3.3 Cross-Layer Distillation Is Essential for Index Reus…</a></span></span>.
+did</span><label id="note-38" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S5.SS3.SSS3.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS3.p3">Zan et al. 2026 (LongCat Sparse Attention), Section 5.3 Ablation Studies, ’5.3.3 Cross-Layer Distillation Is Essential for Index Reus…</a></span></span>.
 These studies compare a model with selection to the same model with
 fewer searches, and not to full attention.</li>
 </ul>
@@ -1717,7 +1738,7 @@ Long video inputs
 <p>Video fills a context faster than text. In NVIDIA’s Nemotron 3 Nano
 Omni, <span class="claim" src="2604.24954v2#S4.SS6.p3">512 frames
 produce about 141,000
-tokens</span><label id="note-39" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24954v2#S4.SS6.p3" target="_blank" rel="noopener" title="paragraph S4.SS6.p3">NVIDIA 2026 (Nano Omni), Section 4.6 Conv3D and Efficient Video Sampling (EVS)</a></span></span>.
+tokens</span><label id="note-39" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24954v2#S4.SS6.p3" target="_blank" rel="noopener" title="paragraph S4.SS6.p3">NVIDIA 2026 (Nano Omni), Section 4.6 Conv3D and Efficient Video Sampling (EVS)</a></span></span>.
 Two savings can be combined. The encoder can merge similar frames, which
 reduces the number of tokens (see
 <a class="lec" href="../f3-5-multimodal/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.5">Lecture 3.5</a>
@@ -1727,7 +1748,7 @@ And a selection reduces how many of them each new token reads.</p>
 tokens of up to 128K. Its developers report that prefill became <span
 class="claim" src="2606.10651v1#S5.SS3.p2">more than 3 times, and decode
 more than 5 times
-cheaper</span><label id="note-40" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10651v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Kwai Keye Team 2026, Section 5.3 Efficient Inference for GQA+DSA</a></span></span>
+cheaper</span><label id="note-40" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10651v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Kwai Keye Team 2026, Section 5.3 Efficient Inference for GQA+DSA</a></span></span>
 than with full attention. Neighbouring tokens select similar entries:
 <span class="claim" src="2606.10651v1#S5.SS3.p2">16 of them needed only
 about 8K different
@@ -1751,20 +1772,20 @@ query can still find it.</p>
 <p><strong>Evidence.</strong> Several teams compared sparse with full
 attention under equal conditions. NSA had <span class="claim"
 src="2502.11089v2#S4.T1">the higher average over nine general
-tests</span><label id="note-41" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yuan et al. 2025a, Table 1</a></span></span>,
+tests</span><label id="note-41" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yuan et al. 2025a, Table 1</a></span></span>,
 0.456 against 0.443. MiniMax reports that its block design <span
 class="claim" src="2606.13392v2#abstract">performs on par with
 grouped-query
-attention</span><label id="note-42" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Lai et al. 2026b, abstract</a></span></span>.
+attention</span><label id="note-42" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Lai et al. 2026b, abstract</a></span></span>.
 The LongCat team converted partly trained models and, on tests of
 knowledge, reasoning, and code, found <span class="claim"
 src="2608.01662v2#S5.SS2.SSS0.Px2.p1">comparable scores on all tests,
 with no consistent
-winner</span><label id="note-43" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px2.p1">Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Overall capability evaluation’</a></span></span>.
+winner</span><label id="note-43" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.01662v2#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px2.p1">Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Overall capability evaluation’</a></span></span>.
 For DeepSeek-V3.2, which was converted from a trained model, the report
 states in words that it observed <span class="claim"
 src="2512.02556v1#S2.SS2.SSS0.Px1.p1">no substantial
-degradation</span><label id="note-44" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025 (DeepSeek-V3.2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.2 Parity Evaluation, ‘Standard Benchmark’">§2.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.2 Parity Evaluation, ‘Long Context Eval’">§2.2 (paragraph heading 3), ¶1</a></span></span>.
+degradation</span><label id="note-44" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI 2025 (DeepSeek-V3.2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.2 Parity Evaluation, ‘Standard Benchmark’">§2.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.02556v1#S2.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.2 Parity Evaluation, ‘Long Context Eval’">§2.2 (paragraph heading 3), ¶1</a></span></span>.
 It also cites independent tests of long contexts, in one of which the
 converted model was <span class="claim"
 src="2512.02556v1#S2.SS2.SSS0.Px3.p1">four points
@@ -1772,13 +1793,13 @@ better</span><sup class="sn-ref"><a href="#note-44" title="DeepSeek-AI 2025 (Dee
 A conversion is not always free of loss. After 100 billion tokens of
 adaptation, Huawei’s openPangu-2.0 had <span class="claim"
 src="url_huggingface-co-openpangu--main-openpangu-2-0-20tech-20report-pdf-e65ee18b#p13">mostly
-recovered</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf" target="_blank" rel="noopener" title="paragraph p13">Huawei 2026 (openPangu-2.0), Section 2.1 Attention Architecture</a></span></span>,
+recovered</span><label id="note-45" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf" target="_blank" rel="noopener" title="paragraph p13">Huawei 2026 (openPangu-2.0), Section 2.1 Attention Architecture</a></span></span>,
 in the words of its report.</p>
 <p><strong>Scale.</strong> The comparisons with numbers cover 27 billion
 parameters (NSA), 109 billion (MiniMax), 125 billion (Qwen, Research
 part below), and <span class="claim" src="2608.01662v2#S5.T6">560
 billion, of which 27 billion are
-active,</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S5.T6" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 6">Table 6 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.1 Setup, ‘Training’">§5.1 (paragraph heading 2), ¶1</a></span></span>
+active,</span><label id="note-46" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S5.T6" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 6">Table 6 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.1 Setup, ‘Training’">§5.1 (paragraph heading 2), ¶1</a></span></span>
 for LongCat. LongCat’s model was converted late, <span class="claim"
 src="2608.01662v2#S5.SS1.SSS0.Px2.p1">in the last third of a
 long-context
@@ -1814,26 +1835,26 @@ the developers’ own.</p>
 <td style="text-align: left;">NSA, blocks</td>
 <td style="text-align: left;"><span class="claim"
 src="2502.11089v2#S4.SS1.p1">27B parameters, 3B
-active</span><label id="note-47" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.11089v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Yuan et al. 2025a, Section 4.1 Pretraining Setup</a></span></span>,
+active</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Section 4.1 Pretraining Setup">29a</a></sup>,
 sparse from the beginning</td>
 <td style="text-align: left;">full attention, same recipe</td>
 <td style="text-align: left;">better <span class="claim"
 src="2502.11089v2#S4.SS3.p1">on 7 of 9
-tests</span><label id="note-48" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yuan et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.11089v2#S4.SS3.p1" target="_blank" rel="noopener" title="Yuan et al. 2025a, Section 4.3 Performance Comparison">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.11089v2#S4.T2" target="_blank" rel="noopener" title="Yuan et al. 2025a, Table 2">Table 2 (§4)</a></span></span>.
+tests</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yuan et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.11089v2#S4.SS3.p1" target="_blank" rel="noopener" title="Yuan et al. 2025a, Section 4.3 Performance Comparison">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.11089v2#S4.T2" target="_blank" rel="noopener" title="Yuan et al. 2025a, Table 2">Table 2 (§4)</a></span></span>.
 On LongBench <span class="claim" src="2502.11089v2#S4.T2">0.469 against
-0.437</span><sup class="sn-ref"><a href="#note-48" title="Yuan et al. 2025a, Table 2">48b</a></sup></td>
+0.437</span><sup class="sn-ref"><a href="#note-47" title="Yuan et al. 2025a, Table 2">47b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MiniMax Sparse Attention, blocks of
 128</td>
 <td style="text-align: left;">109B parameters, <span class="claim"
 src="2606.13392v2#S5.SS1.SSS0.Px2.p1">3T
-tokens</span><label id="note-49" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Lai et al. 2026b, Section 5.1 Setup, ‘Training Budget’</a></span></span>,
+tokens</span><label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px2.p1">Lai et al. 2026b, Section 5.1 Setup, ‘Training Budget’</a></span></span>,
 from the beginning or converted</td>
 <td style="text-align: left;">full attention, same budget</td>
 <td style="text-align: left;"><span class="claim"
 src="2606.13392v2#S5.SS3.p1">broadly
-competitive</span><label id="note-50" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Lai et al. 2026b, Section 5.3 Main Results</a></span></span>,
+competitive</span><label id="note-49" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.13392v2#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Lai et al. 2026b, Section 5.3 Main Results</a></span></span>,
 with remaining gaps that depend on the test</td>
 </tr>
 <tr class="odd">
@@ -1844,11 +1865,11 @@ for long contexts</td>
 <td style="text-align: left;">latent attention</td>
 <td style="text-align: left;">average of six kinds of long tasks <span
 class="claim" src="2608.01662v2#S5.T7">64.4 against
-62.7</span><label id="note-51" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S5.T7" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 7">Table 7 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Long-context evaluation’">§5.2 (paragraph heading 1), ¶1</a></span></span>.
+62.7</span><label id="note-50" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zan et al. 2026 (LongCat Sparse Attention)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.01662v2#S5.T7" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Table 7">Table 7 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.01662v2#S5.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Long-context evaluation’">§5.2 (paragraph heading 1), ¶1</a></span></span>.
 The authors attribute most of the gain to <span class="claim"
 src="2608.01662v2#S5.SS2.SSS0.Px1.p1">shorter answers, of which fewer
 were cut
-off</span><sup class="sn-ref"><a href="#note-51" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Long-context evaluation’">51b</a></sup></td>
+off</span><sup class="sn-ref"><a href="#note-50" title="Zan et al. 2026 (LongCat Sparse Attention), Section 5.2 Results of LSA, ‘Long-context evaluation’">50b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Qwen Sparse Attention, small blocks</td>
@@ -1858,18 +1879,18 @@ layers of a hybrid</td>
 these layers</td>
 <td style="text-align: left;">average of eight tests with short contexts
 <span class="claim" src="2608.30320v1#S2.SS1.SSS2.Px5.p1">76.8 against
-75.9</span><label id="note-52" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2.Px5.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.Px5.p1">Qiu et al. 2026c, Section 2.1 Attention, ‘Evaluation of QSA’</a></span></span></td>
+75.9</span><label id="note-51" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2.Px5.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.Px5.p1">Qiu et al. 2026c, Section 2.1 Attention, ‘Evaluation of QSA’</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>The table of NSA on decoding speed, with a factor of 11.6 at 64K
 tokens, is <span class="claim" src="2502.11089v2#S5.T4">an expectation
 derived from the number of tokens
-read</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Table 4">29b</a></sup>
+read</span><sup class="sn-ref"><a href="#note-29" title="Yuan et al. 2025a, Table 4">29c</a></sup>
 and not a measurement. Qwen measured its attention module <span
 class="claim" src="2608.30320v1#S2.SS1.SSS2.Px7.p2">7.6 times faster in
 prefill and 4.9 times faster in
-decode</span><label id="note-53" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2.Px7.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.Px7.p2">Qiu et al. 2026c, Section 2.1 Attention, ‘Efficiency Analysis’</a></span></span>
+decode</span><label id="note-52" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2.Px7.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.Px7.p2">Qiu et al. 2026c, Section 2.1 Attention, ‘Efficiency Analysis’</a></span></span>
 at 1M tokens, and MiniMax, at the same length, <span class="claim"
 src="2606.13392v2#abstract">14.2 and 7.6
 times</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup>.</p>
@@ -1879,7 +1900,7 @@ times</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42"
 one. In one study, the quality of such models <span class="claim"
 src="2309.17453v4#S3.F3">collapsed as soon as the first tokens of the
 text left the
-window</span><label id="note-54" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.17453v4#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Xiao et al. 2023, Figure 3</a></span></span>.
+window</span><label id="note-53" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.17453v4#S3.F3" target="_blank" rel="noopener" title="paragraph S3.F3">Xiao et al. 2023, Figure 3</a></span></span>.
 The reason lies in the softmax. Its weights have to add up to 1, so a
 head that finds nothing relevant must still place its weight somewhere,
 and trained models place it on the first tokens. These are called <span
@@ -1889,7 +1910,7 @@ tabindex="0">attention sinks</span>. In a model that is trained with
 windows, Xiaomi found that <span class="claim"
 src="2601.02780v2#S2.SS2.SSS1.Px2.p1">the quality suffered without a
 substitute for the sink, and recovered with
-it</span><label id="note-55" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S2.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px2.p1">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Section 2.2 Hybrid Sliding Window Attention Architecture, ’Ablation on Attention Sink Bia…</a></span></span>.</p>
+it</span><label id="note-54" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S2.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px2.p1">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Section 2.2 Hybrid Sliding Window Attention Architecture, ’Ablation on Attention Sink Bia…</a></span></span>.</p>
 </details>
 <details class="deep" id="selection-two-layers-ahead"><summary>Selection two layers ahead <span class="lvl-tag">Research level</span></summary>
 <p>If the cache is kept in slower memory outside the accelerator, a
@@ -1897,21 +1918,24 @@ layer that selects tokens has to wait until they arrive. For MiniMax-M4,
 the indexer of a layer therefore <span class="claim"
 src="url_raw-githubusercontent-com--ai-mflashkv-main-docs-mflashkv-minimax-pdf-15d19f70#p21">works
 on the state of the token two layers
-earlier</span><label id="note-56" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p21">MFlashKV (Xu et al. 2026), 1. Introduction</a></span></span>,
+earlier</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p21">MFlashKV (Xu et al. 2026), 1. Introduction</a></span></span>,
 so that the entries can be fetched while other layers compute.</p>
 <p>The change has to be trained. Without adaptation, the earlier
 selection alone lowered the score. In a search for several keys in 32K
 tokens, it fell <span class="claim"
 src="url_raw-githubusercontent-com--ai-mflashkv-main-docs-mflashkv-minimax-pdf-15d19f70#p18">from
 81.8% to
-70.2%</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+70.2%</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 In continued training from a later checkpoint, the score at 128K tokens
 <span class="claim"
 src="url_raw-githubusercontent-com--ai-mflashkv-main-docs-mflashkv-minimax-pdf-15d19f70#p163">fell
 from 98.0% to 97.6% at the change and then rose to
-99.8%</span><label id="note-57" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p163">MFlashKV (Xu et al. 2026), 8.4. Model Quality and Adaptation</a></span></span>.
-The two tests differ in checkpoint and length, so they do not show how
-much of the first loss was recovered.
+99.8%</span><label id="note-56" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener" title="paragraph p163">MFlashKV (Xu et al. 2026), 8.4. Model Quality and Adaptation</a></span></span>.
+At 32K tokens, this later checkpoint <span class="claim"
+src="url_raw-githubusercontent-com--ai-mflashkv-main-docs-mflashkv-minimax-pdf-15d19f70#p163">had
+already reached 100% before the change and stayed
+there</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
+so the tests do not show how much of the first loss was recovered.
 <a class="lec" href="../f7-2-kv-cache/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.2">Lecture 7.2</a>
 <a class="lec" href="../f7-2-kv-cache/index.html#slower-stores" title="The key-value cache, section 4">§4</a>
 describes the storage of such caches, and the further loss when the
@@ -1958,7 +1982,7 @@ every length of the text, and the 64 states of a layer take 4.2 MB. We
 assume 4 bytes for each number, because errors of rounding accumulate in
 a state. With 2 bytes, as in <span class="claim"
 src="2604.03444v4#S2.T1">the calculation for Olmo’s
-hybrid</span><label id="note-58" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.03444v4#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Merrill et al. 2026, Table 1</a></span></span>,
+hybrid</span><label id="note-57" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.03444v4#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Merrill et al. 2026, Table 1</a></span></span>,
 it would be half as large. The grouped cache reaches 4.2 MB after 1,024
 tokens. At 128K tokens it is 128 times larger.<span class="calc">State
 and cache of one layer | State: 64 heads × 128 × 128 numbers × 4 bytes =
@@ -1971,7 +1995,7 @@ But a space with 128 dimensions has room for only 128 mutually
 perpendicular directions. <span class="claim"
 src="2412.06464v3#S1.p3">The number of keys that can be stored without
 interference is limited by the
-dimension</span><label id="note-59" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Yang et al. 2024a, Section 1 Introduction</a></span></span>.
+dimension</span><label id="note-58" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Yang et al. 2024a, Section 1 Introduction</a></span></span>.
 With thousands of tokens, the keys overlap, and each answer contains
 parts of other values. The softmax avoids this, since it can give almost
 all weight to one token, however many others there are.</p>
@@ -1987,13 +2011,13 @@ Before each new token, the state is multiplied by a number between 0 and
 1, called a gate, which the layer computes from the token. Old content
 fades. The weakness is that <span class="claim"
 src="2412.06464v3#S1.p4">all stored facts are forgotten
-equally</span><label id="note-60" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Yang et al. 2024a, Section 1 Introduction</a></span></span>,
+equally</span><label id="note-59" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Yang et al. 2024a, Section 1 Introduction</a></span></span>,
 including those that are still needed.</p>
 <p>The second is <em>overwriting</em>, known as the delta rule. Before a
 new value is written, the layer reads what is already stored under its
 key, and removes it. In this way it <span class="claim"
 src="2412.06464v3#S1.p5">changes only a single fact at a
-time</span><label id="note-61" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Yang et al. 2024a, Section 1 Introduction</a></span></span>.
+time</span><label id="note-60" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Yang et al. 2024a, Section 1 Introduction</a></span></span>.
 A repeated or corrected statement replaces the old one and does not add
 to it.</p>
 <p>The two complement each other. Forgetting clears the whole memory
@@ -2001,7 +2025,7 @@ quickly, for example when a new topic begins, and overwriting corrects a
 single fact. <em>Gated DeltaNet</em> combines them, and <em>Kimi Delta
 Attention</em> (KDA) refines the combination, with <span class="claim"
 src="2510.26692v2#S1.p4">a gate of its own for each dimension of the
-key</span><label id="note-62" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2025c, Section 1 Introduction</a></span></span>.
+key</span><label id="note-61" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2025c, Section 1 Introduction</a></span></span>.
 <a class="figref" href="#fig-memory">Figure 5</a> shows the difference
 in a small memory with room for eight facts.</p>
 <div id="fig-memory" class="figure" data-widget="memory">
@@ -2046,7 +2070,9 @@ The last term writes the new value.</p>
 <ul>
 <li><em>Linear attention</em> omits the bracket and sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>β</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = \beta = 1</annotation></semantics></math>.</li>
-<li><em>Forgetting</em> omits the bracket and lets the layer choose
+<li><em>Forgetting</em> omits the bracket, sets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\beta = 1</annotation></semantics></math>,
+and lets the layer choose
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>.
 Mamba-2 and similar layers belong here.</li>
 <li><em>Overwriting</em>, or DeltaNet, sets
@@ -2068,7 +2094,7 @@ afterwards returns exactly
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf v</annotation></semantics></math>,
 whatever was stored before. The sources are the papers on Gated DeltaNet
 and Kimi
-Linear<label id="note-63" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks: Improving Mamba2 with Delta Rule" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2024a</a>, <em>Gated Delta Networks: Improving Mamba2 with Delta Rule</em></span></span><label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear: An Expressive, Efficient Attention Architecture" data-authors="Kimi Team, Yu Zhang, Zongyu Lin, and 57 others">Team et al. 2025c</a>, <em>Kimi Linear: An Expressive, Efficient Attention Architecture</em></span></span>.</p>
+Linear<label id="note-62" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener" data-title="Gated Delta Networks: Improving Mamba2 with Delta Rule" data-authors="Songlin Yang, Jan Kautz, Ali Hatamizadeh">Yang et al. 2024a</a>, <em>Gated Delta Networks: Improving Mamba2 with Delta Rule</em></span></span><label id="note-63" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear: An Expressive, Efficient Attention Architecture" data-authors="Kimi Team, Yu Zhang, Zongyu Lin, and 57 others">Team et al. 2025c</a>, <em>Kimi Linear: An Expressive, Efficient Attention Architecture</em></span></span>.</p>
 <div class="take">
 <p>The rules differ only in which of the two coefficients a layer may
 choose, and in whether the old value is removed.</p>
@@ -2083,27 +2109,32 @@ What was not written, or has been overwritten, cannot be recovered, even
 if a later question makes it important.</p>
 <p><strong>Evidence.</strong> The authors of Gated DeltaNet compared
 purely recurrent models with a Transformer in tasks that require
-recalling facts from the context. The recurrent models with forgetting
+recalling facts from the context. With texts cut to <span class="claim"
+src="2412.06464v3#S4.T4">2K
+tokens</span><label id="note-64" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yang et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.06464v3#S4.T4" target="_blank" rel="noopener" title="Yang et al. 2024a, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.06464v3#S3.T2" target="_blank" rel="noopener" title="Yang et al. 2024a, Table 2">Table 2 (§3)</a></span></span>,
+the best two of six recurrent models, Mamba-2 and Gated DeltaNet,
 reached <span class="claim" src="2412.06464v3#S4.T4">29.8 and
-30.6</span><label id="note-65" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yang et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.06464v3#S4.T4" target="_blank" rel="noopener" title="Yang et al. 2024a, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.06464v3#S3.T2" target="_blank" rel="noopener" title="Yang et al. 2024a, Table 2">Table 2 (§3)</a></span></span>,
+30.6</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 4">64a</a></sup>,
+the other four <span class="claim" src="2412.06464v3#S4.T4">at most
+26.2</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 4">64a</a></sup>,
 and the Transformer <span class="claim"
-src="2412.06464v3#S4.T4">37.0</span><sup class="sn-ref"><a href="#note-65" title="Yang et al. 2024a, Table 4">65a</a></sup>.
+src="2412.06464v3#S4.T4">37.0</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 4">64a</a></sup>.
 In an easy search for a hidden pass key, Gated DeltaNet <span
 class="claim" src="2412.06464v3#S3.T2">still reached 91.8 at 8K
-tokens</span><sup class="sn-ref"><a href="#note-65" title="Yang et al. 2024a, Table 2">65b</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 2">64b</a></sup>.
 In the search for a number in a long text, it fell <span class="claim"
 src="2412.06464v3#S3.T2">from 92.2 at 4K tokens to 29.6 at
-8K</span><sup class="sn-ref"><a href="#note-65" title="Yang et al. 2024a, Table 2">65b</a></sup>.
-No such loss is reported for general language modelling. The authors of
-Mamba, a recurrent layer with forgetting, report that their model with 3
-billion parameters <span class="claim"
+8K</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 2">64b</a></sup>.
+No such loss is reported in general tests with short texts. The authors
+of Mamba, a recurrent layer with forgetting, report that their model
+with 3 billion parameters <span class="claim"
 src="2312.00752v2#abstract">outperforms Transformers of the same
-size</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.00752v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Gu and Dao 2023, abstract</a></span></span>.
+size</span><label id="note-65" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.00752v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Gu and Dao 2023, abstract</a></span></span>.
 The Kimi team, whose own layer is of this type, considers the limitation
 fundamental: <span class="claim"
 src="2510.26692v2#S4.SS0.SSS0.Px2.p1">retrieval from long contexts
 remains the main bottleneck of pure linear
-attention</span><label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Team et al. 2025c, Section 4 The Kimi Linear Model Architecture, ‘Hybrid model architecture’</a></span></span>.</p>
+attention</span><label id="note-66" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p1">Team et al. 2025c, Section 4 The Kimi Linear Model Architecture, ‘Hybrid model architecture’</a></span></span>.</p>
 <p><strong>Scale.</strong> The comparisons of retrieval used 1.3 billion
 parameters and contexts of at most 8K tokens. We hold no comparison of a
 purely recurrent language model with attention at the scale of current
@@ -2118,12 +2149,12 @@ limit follows from the method itself.</p>
 theory of dynamical systems. Its state is updated by coefficients that
 depend on the token, and its cost <span class="claim"
 src="2312.00752v2#abstract">grows linearly with the length of the
-sequence</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.
+sequence</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.
 Mamba-2 showed that a restricted form of this layer is a kind of linear
 attention with a forgetting gate. In this form it can be computed with
 matrix products, which made it <span class="claim"
 src="2405.21060v1#abstract">2 to 8 times
-faster</span><label id="note-68" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao and Gu 2024, abstract</a></span></span>
+faster</span><label id="note-67" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao and Gu 2024, abstract</a></span></span>
 than its predecessor.</p>
 <p>A second line of work regards the state as a small model that is
 trained while the text is read. Writing a fact with the delta rule is
@@ -2131,14 +2162,22 @@ one step of gradient descent on the error of recalling it. Then the
 memory need not be a matrix. In layers with <em>test-time training</em>,
 <span class="claim" src="2407.04620v4#abstract">the hidden state is
 itself a model, and the update rule is a step of
-learning</span><label id="note-69" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.04620v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sun et al. 2024b, abstract</a></span></span>.
-A later design of this kind <span class="claim"
-src="2512.23675v2#abstract">followed the quality of full attention as
-the context grew, whereas Mamba-2 and Gated DeltaNet did
-not</span><label id="note-70" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.23675v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tandon et al. 2025, abstract</a></span></span>,
-in models with 3 billion parameters. All three designs in this
-comparison also contained sliding windows. We hold no comparison at
-larger scale.</p>
+learning</span><label id="note-68" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.04620v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sun et al. 2024b, abstract</a></span></span>.
+A later method, TTT-E2E, adds no such layer. It is a Transformer with
+sliding windows that <span class="claim"
+src="2512.23675v2#abstract">continues to train its own weights on the
+text that it
+reads</span><label id="note-69" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tandon et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.23675v2#abstract" target="_blank" rel="noopener" title="Tandon et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.23675v2#S3.SS5.p2" target="_blank" rel="noopener" title="Tandon et al. 2025, Section 3.5 Needle in a Haystack">§3.5, ¶2</a></span></span>.
+In models with 3 billion parameters, <span class="claim"
+src="2512.23675v2#abstract">its loss followed that of full attention as
+the context grew, whereas the losses of Mamba-2 and Gated DeltaNet did
+not</span><sup class="sn-ref"><a href="#note-69" title="Tandon et al. 2025, abstract">69a</a></sup>.
+A low loss did not imply exact retrieval: in searches for hidden facts,
+<span class="claim" src="2512.23675v2#S3.SS5.p2">full attention was far
+ahead of all other designs, TTT-E2E
+included</span><sup class="sn-ref"><a href="#note-69" title="Tandon et al. 2025, Section 3.5 Needle in a Haystack">69b</a></sup>.
+All three designs in this comparison also contained sliding windows. We
+hold no comparison at larger scale.</p>
 </details>
 </section>
 <section id="recurrent-layers-on-parallel-hardware" class="core">
@@ -2168,13 +2207,14 @@ have to take 131,072 steps in sequence, each of them small.</p>
 is mostly addition. Consider a chunk of 64 tokens. What a token in this
 chunk reads has two parts. One comes from the state at the beginning of
 the chunk, which is the same for all 64 tokens, so they can be read
-together in one matrix product. The other comes from the earlier tokens
-of the same chunk, and is a small attention over at most 63 tokens,
-again a matrix product. At the end, all contributions of the chunk are
-added to the state at once, and this state is passed on. In place of
-131,072 small steps there are 2,048 larger ones, and <span class="claim"
+together in one matrix product. The other comes from the same chunk,
+namely from the earlier tokens in it and the token itself, and is a
+small attention over at most 64 tokens, again a matrix product. At the
+end, all contributions of the chunk are added to the state at once, and
+this state is passed on. In place of 131,072 small steps there are 2,048
+larger ones, and <span class="claim"
 src="2412.06464v3#S2.SS1.SSS0.Px1.p2">the products inside a chunk run in
-parallel</span><label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S2.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p2">Yang et al. 2024a, Section 2.1 Mamba2: Linear Attention with decay, ‘Chunkwise training’</a></span></span>.</p>
+parallel</span><label id="note-70" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S2.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px1.p2">Yang et al. 2024a, Section 2.1 Mamba2: Linear Attention with decay, ‘Chunkwise training’</a></span></span>.</p>
 <p>The size of the chunk is a compromise between fewer sequential steps
 and additional operations inside each chunk. It does not change the
 result, apart from rounding.</p>
@@ -2205,7 +2245,7 @@ with two matrices of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 columns each. This is <span class="claim" src="2412.06464v3#S1.p7">known
 from numerical linear algebra as the WY
-representation</span><label id="note-72" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Yang et al. 2024a, Section 1 Introduction</a></span></span>,
+representation</span><label id="note-71" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Yang et al. 2024a, Section 1 Introduction</a></span></span>,
 where it is used for products of reflections. The columns of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
 are found one after another, but this needs only the keys of the chunk,
@@ -2226,7 +2266,7 @@ Operations compared with attention
 <p>The Kimi Linear report gives a count of operations for one head. For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
 tokens, KDA needs <span class="claim"
-src="2510.26692v2#S6.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>T</mi><msubsup><mi>d</mi><mi>h</mi><mn>2</mn></msubsup><mo>+</mo><mn>3</mn><mi>T</mi><mi>C</mi><msub><mi>d</mi><mi>h</mi></msub><mo>+</mo><mi>T</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">6T d_h^2 + 3TC d_h + TC^2</annotation></semantics></math></span><label id="note-73" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px1.p1">Team et al. 2025c, Section 6.3 Complexity Analysis, ‘Training flops’</a></span></span>
+src="2510.26692v2#S6.SS3.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>T</mi><msubsup><mi>d</mi><mi>h</mi><mn>2</mn></msubsup><mo>+</mo><mn>3</mn><mi>T</mi><mi>C</mi><msub><mi>d</mi><mi>h</mi></msub><mo>+</mo><mi>T</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">6T d_h^2 + 3TC d_h + TC^2</annotation></semantics></math></span><label id="note-72" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px1.p1">Team et al. 2025c, Section 6.3 Complexity Analysis, ‘Training flops’</a></span></span>
 operations with heads of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>h</mi></msub><annotation encoding="application/x-tex">d_h</annotation></semantics></math>
 numbers and chunks of
@@ -2236,13 +2276,18 @@ tokens, and full attention
 <div class="runex">
 <p>With heads of 128 numbers, as in the running example, and chunks of
 64 tokens, KDA requires 126,976 operations for each token and head,
-whatever the length. Attention requires 256 for each pair of tokens.
-Below 496 tokens, attention needs fewer operations. At 128K tokens it
-needs 264 times as many.<span class="calc">Operations for one head |
-KDA, for each token: 6 × 128² + 3 × 64 × 128 + 64² = 126,976 |
-Attention, for each token: 2 × 128 × T = 256 × T | Equal at 126,976 ÷
-256 = 496 tokens | At 131,072 tokens: 256 × 131,072 ÷ 126,976 =
-264</span></p>
+whatever the length. Attention requires 4 × 128 = 512 for each token
+that is read, as in <a class="lec self" href="#smaller-entries">§1</a>.
+On average over a text, a token reads half of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+tokens, which gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mspace width="0.167em"></mspace><mi>T</mi></mrow><annotation encoding="application/x-tex">256\,T</annotation></semantics></math>
+operations for each token. Below 496 tokens, attention needs fewer
+operations. At 128K tokens it needs 264 times as many.<span
+class="calc">Operations for one head | KDA, for each token: 6 × 128² + 3
+× 64 × 128 + 64² = 126,976 | Attention, for each token: 2 × 128 × T =
+256 × T | Equal at 126,976 ÷ 256 = 496 tokens | At 131,072 tokens: 256 ×
+131,072 ÷ 126,976 = 264</span></p>
 </div>
 <p>The measured gain is much smaller than this ratio. The model of the
 report is a hybrid, in which every fourth layer still has full attention
@@ -2251,7 +2296,7 @@ become at most 4 times cheaper. The other parts of the model have to be
 computed as well. Prefill of the whole model was <span class="claim"
 src="2510.26692v2#S5.SS6.SSS0.Px1.p1">2.3 times faster at 512K tokens
 and 2.9 times faster at
-1M</span><label id="note-74" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS6.SSS0.Px1.p1">Team et al. 2025c, Section 5.6 Efficiency Comparison, ‘Prefilling &amp; Decoding speed’</a></span></span>.</p>
+1M</span><label id="note-73" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.SS6.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS6.SSS0.Px1.p1">Team et al. 2025c, Section 5.6 Efficiency Comparison, ‘Prefilling &amp; Decoding speed’</a></span></span>.</p>
 <div class="take">
 <p>Ratios of operations between recurrent and full attention are large.
 Measured gains for whole models are far smaller, and appear only at long
@@ -2333,46 +2378,46 @@ teams chose, not what is best.</p>
 <td style="text-align: left;">linear attention (Lightning
 Attention)</td>
 <td style="text-align: left;"><span class="claim"
-src="2501.08313v1#S1.p4">7:1</span><label id="note-75" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.08313v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">MiniMax et al. 2025a, Section 1 Introduction</a></span></span></td>
+src="2501.08313v1#S1.p4">7:1</span><label id="note-74" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.08313v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">MiniMax et al. 2025a, Section 1 Introduction</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ling-2.6</td>
 <td style="text-align: left;">linear attention (Lightning
 Attention)</td>
 <td style="text-align: left;"><span class="claim"
-src="2606.15079v1#S2.SS1.p1">7:1</span><label id="note-76" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Li et al. 2026k, Section 2.1 Hybrid Linear Attention Retrofit</a></span></span></td>
+src="2606.15079v1#S2.SS1.p1">7:1</span><label id="note-75" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Li et al. 2026k, Section 2.1 Hybrid Linear Attention Retrofit</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Kimi K3</td>
 <td style="text-align: left;">KDA</td>
 <td style="text-align: left;"><span class="claim"
 src="2607.24653v2#S3.T1">69 layers to
-24</span><label id="note-77" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Team et al. 2026b, Table 1</a></span></span></td>
+24</span><label id="note-76" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Team et al. 2026b, Table 1</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MiMo-V2-Flash</td>
 <td style="text-align: left;">window of 128 tokens</td>
 <td style="text-align: left;"><span class="claim"
-src="2601.02780v2#abstract">5:1</span><label id="note-78" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), abstract</a></span></span></td>
+src="2601.02780v2#abstract">5:1</span><label id="note-77" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), abstract</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Olmo 3</td>
 <td style="text-align: left;">window of 4,096 tokens</td>
 <td style="text-align: left;"><span class="claim"
-src="2512.13961v2#S3.SS2.SSS0.Px1.p2">3:1</span><label id="note-79" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p2">Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Architecture’</a></span></span></td>
+src="2512.13961v2#S3.SS2.SSS0.Px1.p2">3:1</span><label id="note-78" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p2">Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Architecture’</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>Kimi Linear tested the ratio directly in small models of 16 layers.
 The perplexity was <span class="claim" src="2510.26692v2#S5.T1">5.77 for
 full attention, 5.65 at 3:1, 5.70 at 7:1, and 5.82 at
-15:1</span><label id="note-80" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener" title="Team et al. 2025c, Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26692v2#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Team et al. 2025c, Section 5.2 Ablation on Key Components of Kimi Linear, ‘Hybrid ratio’">§5.2 (paragraph heading 3), ¶1</a></span></span>.
+15:1</span><label id="note-79" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener" title="Team et al. 2025c, Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26692v2#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Team et al. 2025c, Section 5.2 Ablation on Key Components of Kimi Linear, ‘Hybrid ratio’">§5.2 (paragraph heading 3), ¶1</a></span></span>.
 The authors conclude that 3:1 is best and that 7:1 is <span
 class="claim" src="2510.26692v2#S5.SS2.SSS0.Px3.p1">significantly
-worse</span><sup class="sn-ref"><a href="#note-80" title="Team et al. 2025c, Section 5.2 Ablation on Key Components of Kimi Linear, ‘Hybrid ratio’">80b</a></sup>.
+worse</span><sup class="sn-ref"><a href="#note-79" title="Team et al. 2025c, Section 5.2 Ablation on Key Components of Kimi Linear, ‘Hybrid ratio’">79b</a></sup>.
 In a similar study with another recurrent layer, Ant Group found <span
 class="claim" src="2606.15079v1#S2.SS1.SSS2.p2">7:1
-best</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p2">Li et al. 2026k, Section 2.1 Hybrid Linear Attention Retrofit, ‘2.1.2 Hybrid Ratio Selection’</a></span></span>.
+best</span><label id="note-80" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p2">Li et al. 2026k, Section 2.1 Hybrid Linear Attention Retrofit, ‘2.1.2 Hybrid Ratio Selection’</a></span></span>.
 Perplexity says little about retrieval from long contexts, so neither
 test determines the ratio for such tasks.</p>
 <div class="take">
@@ -2389,8 +2434,11 @@ that have to be combined in several steps require several full layers in
 succession, and a hybrid has fewer of them.</p>
 <p><strong>Evidence.</strong> The published results disagree, and the
 size of the model and the tests differ between them. The first four rows
-rest mostly on tests with short texts. The last is a task of RULER, a
-collection of retrieval tests at fixed lengths, with 128K tokens.</p>
+rest mostly on tests with short texts. The model in the first row has
+windows of 2K tokens in place of full layers, and its texts are cut to
+the same length, so the row does not test retrieval from beyond a
+window. The last is a task of RULER, a collection of retrieval tests at
+fixed lengths, with 128K tokens.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -2406,45 +2454,46 @@ collection of retrieval tests at fixed lengths, with 128K tokens.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Gated DeltaNet,
-hybrid<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup></td>
+<td style="text-align: left;">Gated DeltaNet with <span class="claim"
+src="2412.06464v3#S4.SS0.SSS0.Px1.p1">windows of 2K
+tokens</span><label id="note-81" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Yang et al. 2024a, Section 4 Experiments, ‘Setup’</a></span></span></td>
 <td style="text-align: left;">1.3B</td>
 <td style="text-align: left;">better at recalling facts: <span
 class="claim" src="2412.06464v3#S4.T4">39.0 and
-40.1</span><sup class="sn-ref"><a href="#note-65" title="Yang et al. 2024a, Table 4">65a</a></sup>
+40.1</span><sup class="sn-ref"><a href="#note-64" title="Yang et al. 2024a, Table 4">64a</a></sup>
 against 37.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Qwen, 3:1 with recurrent
-layers<label id="note-82" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener" data-title="On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability" data-authors="Zihan Qiu, Zekun Wang, Xiao Li, and 33 others">Qiu et al. 2026c</a>, <em>On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability</em></span></span></td>
+layers<label id="note-82" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.30320" target="_blank" rel="noopener" data-title="On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability" data-authors="Zihan Qiu, Zekun Wang, Xiao Li, and 33 others">Qiu et al. 2026c</a>, <em>On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability</em></span></span></td>
 <td style="text-align: left;">25B, 3B active</td>
 <td style="text-align: left;">better average: <span class="claim"
 src="2608.30320v1#S2.T1">53.8 against
-49.9</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Qiu et al. 2026c, Table 1</a></span></span></td>
+49.9</span><label id="note-83" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30320v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Qiu et al. 2026c, Table 1</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Kimi Linear,
-3:1<sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup></td>
+3:1<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup></td>
 <td style="text-align: left;">48B, 3B active</td>
 <td style="text-align: left;">better on MMLU-Pro: <span class="claim"
 src="2510.26692v2#S5.T3">51.0 against
-47.2</span><label id="note-84" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Team et al. 2025c, Table 3</a></span></span></td>
+47.2</span><label id="note-84" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Team et al. 2025c, Table 3</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MiniMax-01,
-7:1<label id="note-85" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener" data-title="MiniMax-01: Scaling Foundation Models with Lightning Attention" data-authors="MiniMax, Aonian Li, Bangwei Gong, and 87 others">MiniMax et al. 2025a</a>, <em>MiniMax-01: Scaling Foundation Models with Lightning Attention</em></span></span></td>
+7:1<label id="note-85" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.08313" target="_blank" rel="noopener" data-title="MiniMax-01: Scaling Foundation Models with Lightning Attention" data-authors="MiniMax, Aonian Li, Bangwei Gong, and 87 others">MiniMax et al. 2025a</a>, <em>MiniMax-01: Scaling Foundation Models with Lightning Attention</em></span></span></td>
 <td style="text-align: left;">28B, 5B active</td>
 <td style="text-align: left;"><span class="claim"
 src="2501.08313v1#S2.SS3.p2">better on most
-tests</span><label id="note-86" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.08313v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">MiniMax et al. 2025a, Section 2.3 Module Ablations in MoE</a></span></span></td>
+tests</span><label id="note-86" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.08313v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">MiniMax et al. 2025a, Section 2.3 Module Ablations in MoE</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">MiniMax-M2,
-windows<label id="note-87" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.26494" target="_blank" rel="noopener" data-title="The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence" data-authors="Aili Chen, Aonian Li, Baichuan Zhou, and 215 others">Chen et al. 2026i</a>, <em>The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence</em></span></span></td>
+windows<label id="note-87" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.26494" target="_blank" rel="noopener" data-title="The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence" data-authors="Aili Chen, Aonian Li, Baichuan Zhou, and 215 others">Chen et al. 2026i</a>, <em>The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence</em></span></span></td>
 <td style="text-align: left;">230B, 10B active</td>
 <td style="text-align: left;">worse at 128K tokens: <span class="claim"
 src="2605.26494v2#S2.T2">72 against
-90</span><label id="note-88" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Chen et al. 2026i, Table 2</a></span></span></td>
+90</span><label id="note-88" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Chen et al. 2026i, Table 2</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2453,7 +2502,7 @@ hybrid, MiniMax-01, and then returned to full attention for MiniMax-M2.
 The team writes that it <span class="claim"
 src="2605.26494v2#S2.SS2.SSS2.p1">found no variant that reliably reached
 the quality of full attention in
-production</span><label id="note-89" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’">§2.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p2" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’">§2.2.2, ¶2</a></span></span>.
+production</span><label id="note-89" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’">§2.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p2" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’">§2.2.2, ¶2</a></span></span>.
 During the development of the earlier hybrid, standard tests had shown
 no difference. <span class="claim" src="2605.26494v2#S2.SS2.SSS2.p2">At
 a larger scale, clear deficits appeared in reasoning over several
@@ -2466,13 +2515,13 @@ MMLU, with 85.5 and
 This experience concerns only the variants that MiniMax tested.</p>
 <p><strong>Scale.</strong> Very large hybrids are in use. Kimi K3 has
 <span class="claim" src="2607.24653v2#S3.T1">2.78 trillion
-parameters</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+parameters</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>.
 Its report contains no comparison with a version that uses full
 attention only. Ant Group’s Ling-2.6 was converted from a model with one
 trillion parameters and full attention. It exceeds its predecessor in
 most tests, but only after <span class="claim"
 src="2606.15079v1#S2.SS3.SSS2.p1">about 9.6 trillion further
-tokens</span><label id="note-90" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS3.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p1">Li et al. 2026k, Section 2.3 Pre-training Recipe, ‘2.3.2 Multi-Stage Training’</a></span></span>
+tokens</span><label id="note-90" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15079v1#S2.SS3.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS2.p1">Li et al. 2026k, Section 2.3 Pre-training Recipe, ‘2.3.2 Multi-Stage Training’</a></span></span>
 of training, so the effect of the design cannot be separated. The
 largest equal comparison that we hold is that of MiniMax, and its result
 was negative. It concerns windows. For recurrent layers, the largest
@@ -2501,12 +2550,12 @@ tokens</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88
 MiniMax-M2 has 230 billion.</li>
 <li><em>Training.</em> MiniMax <span class="claim"
 src="2605.26494v2#S2.SS2.SSS2.p4">continued the training of an existing
-model</span><label id="note-91" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’</a></span></span>,
+model</span><label id="note-91" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p4">Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’</a></span></span>,
 whereas Qwen trained from the beginning. At Xiaomi, a hybrid with
 windows of 128 tokens in a model with 32 billion parameters <span
 class="claim" src="2601.02780v2#S2.T3">equalled full attention on RULER
 at 32K
-tokens</span><label id="note-92" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S2.T3" target="_blank" rel="noopener" title="paragraph S2.T3">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Table 3</a></span></span>.
+tokens</span><label id="note-92" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S2.T3" target="_blank" rel="noopener" title="paragraph S2.T3">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Table 3</a></span></span>.
 A larger window of 512 tokens was worse there.</li>
 </ul>
 <p>The results are therefore compatible, and they caution against
@@ -2516,7 +2565,7 @@ developers compared a hybrid with recurrent layers to their previous
 model, which uses windows, and found that it reached the same accuracy
 on MMLU <span class="claim" src="2604.03444v4#S1.p3">with 49% fewer
 training
-tokens</span><label id="note-93" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Merrill et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.03444v4#S1.p3" target="_blank" rel="noopener" title="Merrill et al. 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.03444v4#A1.SS1.p3" target="_blank" rel="noopener" title="Merrill et al. 2026, A.1 Pretraining">Appendix 1.1, ¶3</a></span></span>.
+tokens</span><label id="note-93" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Merrill et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.03444v4#S1.p3" target="_blank" rel="noopener" title="Merrill et al. 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.03444v4#A1.SS1.p3" target="_blank" rel="noopener" title="Merrill et al. 2026, A.1 Pretraining">Appendix 1.1, ¶3</a></span></span>.
 The two runs <span class="claim" src="2604.03444v4#A1.SS1.p3">used
 different mixtures of
 data</span><sup class="sn-ref"><a href="#note-93" title="Merrill et al. 2026, A.1 Pretraining">93b</a></sup>,
@@ -2532,7 +2581,7 @@ any token, because each entry belongs to one token. A state is a summary
 up to one particular position. It can be reused only if a copy was saved
 exactly there. Moonshot notes for Kimi K3 that <span class="claim"
 src="2607.24653v2#S5.SS4.SSS1.p1">the hybrid makes prefix caching more
-difficult</span><label id="note-94" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘5.4.1 KDA-Aware Prefix Cache Management’">§5.4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘Consistency under concurrent scheduling’">§5.4.1 (paragraph heading 3), ¶1</a></span></span>.
+difficult</span><label id="note-94" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘5.4.1 KDA-Aware Prefix Cache Management’">§5.4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘Consistency under concurrent scheduling’">§5.4.1 (paragraph heading 3), ¶1</a></span></span>.
 Its software therefore saves states at regular positions, so that a
 shared beginning can be reused <span class="claim"
 src="2607.24653v2#S5.SS4.SSS1.Px3.p1">at every boundary of 512
@@ -2540,7 +2589,7 @@ tokens</span><sup class="sn-ref"><a href="#note-94" title="Team et al. 2026b, S
 MiniMax names <span class="claim"
 src="2605.26494v2#S2.SS2.SSS2.p3">immature software for linear and
 sparse
-attention</span><label id="note-95" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’</a></span></span>
+attention</span><label id="note-95" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.26494v2#S2.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p3">Chen et al. 2026i, Section 2.2 Model Design Choice, ‘2.2.2 Attention’</a></span></span>
 as a further reason for its return to full attention.
 <a class="lec" href="../f7-2-kv-cache/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.2">Lecture 7.2</a>
 treats the reuse of caches in detail.</p>
@@ -2696,7 +2745,8 @@ measured for scattered reads on the intended machine.</p>
 <h3 id="what-the-evidence-supports">What the evidence supports</h3>
 <p>The following table collects the answers from the “Saving, loss, and
 evidence” subsections. It is a judgement about published reports, almost
-all of which come from the developers of the respective design.</p>
+all of which come from the developers of the respective design. Sizes
+are total parameters, also for mixtures of experts.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2719,7 +2769,8 @@ attention</th>
 <td style="text-align: left;">mark a token differently in each head</td>
 <td style="text-align: left;">about 7B parameters</td>
 <td style="text-align: left;">loss against separate heads. In another
-study, one shared key with wider heads equalled two</td>
+study, one shared key with wider heads equalled two at the same size of
+the cache</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Latent attention</td>
@@ -2982,8 +3033,8 @@ states are favoured by this assumption.</li>
 <li><strong>The variants of the running example do not exist.</strong>
 The sizes of the latent and the index were taken from other models, and
 the 4 bytes for each number of the state are our assumption.</li>
-<li><strong>Comparisons of quality come from the developers,</strong>
-who also chose the tests and the baseline.</li>
+<li><strong>Comparisons of quality come almost entirely from the
+developers,</strong> who also chose the tests and the baseline.</li>
 <li><strong>The tests cover little of what matters.</strong> Many
 comparisons used short texts. Finding a single hidden fact is easier
 than combining several.</li>
@@ -3000,15 +3051,15 @@ and its author in mind.</p>
 <ul>
 <li>DeepSeek-V2 (2024): the introduction of latent attention, with the
 comparisons in its
-appendix<label id="note-96" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener" data-title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others">DeepSeek-AI et al. 2024a</a>, <em>DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</em></span></span>.</li>
+appendix<label id="note-96" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener" data-title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others">DeepSeek-AI et al. 2024a</a>, <em>DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</em></span></span>.</li>
 <li>DeepSeek-V3.2 (2025): learned selection in a large model, in a short
-report<label id="note-97" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>, <em>DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</em></span></span>.</li>
+report<label id="note-97" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.02556" target="_blank" rel="noopener" data-title="DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models" data-authors="DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others">DeepSeek-AI 2025 (DeepSeek-V3.2)</a>, <em>DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models</em></span></span>.</li>
 <li>Yang et al., <em>Gated Delta Networks</em> (2024): forgetting and
 overwriting, with tests of what each
-contributes<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.</li>
+contributes<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.</li>
 <li>Kimi Linear (2025): a hybrid from the choice of the ratio to its
 measured
-speed<sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.</li>
+speed<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.</li>
 <li>The MiniMax-M2 report (2026): why a team returned to full
 attention<sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</li>
 </ul>
@@ -3663,6 +3714,6 @@ attention<sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.16 · 2026-12-25 · 130 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-25 · 140 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

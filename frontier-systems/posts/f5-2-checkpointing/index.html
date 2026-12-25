@@ -590,7 +590,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Checkpointing</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a training job saves its state, so that
 an interruption destroys only a few minutes of work. It follows one
@@ -828,8 +828,7 @@ shows that the checkpoint is complete, but not that its content is
 correct.</p>
 </div>
 <p>We follow one checkpoint of a small invented job. Every number in
-this section is chosen so that it can be calculated by hand. The larger
-systems of the later sections work according to the same steps.</p>
+this section is chosen so that it can be calculated by hand.</p>
 <h3 id="copy-write-and-commit">Copy, write, and commit</h3>
 <p>A model with 2 billion parameters is trained on four servers. One
 step takes one second, and the job saves every 300 steps. A checkpoint
@@ -893,8 +892,8 @@ GB of 7 GB | Steps since step 2,700: 300 + 17 = 317</span></p>
 decide. It could not decide easily from the files alone: the folder
 contains four files with the correct names, and a file that ends too
 early looks like any other in a list. The absence of the marker is
-sufficient, because the marker is written only after everything else.
-The conditions for this are discussed below.</p>
+sufficient, because the marker is written only after everything
+else.</p>
 <p>The time of the failure determines the result, as
 <a class="figref" href="#fig-commit">Figure 1</a> shows.</p>
 <ul>
@@ -1283,14 +1282,14 @@ work</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">
 class="claim"
 src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p6">an
 interruption almost certainly happens during the
-job</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frank et al. (IPDPS)</span>, <span class="pl">a</span> <a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="Frank et al. (IPDPS), I. INTRODUCTION">I. INTRODUCTION</a>; <span class="pl">b</span> <a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="Frank et al. (IPDPS), Improving checkpointing intervals by considering individual job failure probabilities">Improving checkpointing intervals by considering individual job failure probabilities</a></span></span>.
+job</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frank et al. (IPDPS)</span>, <span class="pl">a</span> <a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="Frank et al. (IPDPS), I. INTRODUCTION">I. INTRODUCTION</a>; <span class="pl">b</span> <a href="https://salkhordeh.de/publication/checkpointing-ipdps/checkpointing-ipdps.pdf" target="_blank" rel="noopener" title="Frank et al. (IPDPS), VII. CONCLUSION">VII. CONCLUSION</a></span></span>.
 A job that ends after a few hours may never be interrupted, and should
 save less often. By taking this into account, one study <span
 class="claim"
-src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p3">saved
-up to 40% of the
-checkpoints</span><sup class="sn-ref"><a href="#note-22" title="Frank et al. (IPDPS), Improving checkpointing intervals by considering individual job failure probabilities">22b</a></sup>
-for single jobs.</li>
+src="url_salkhordeh-de-publication-checkpointing-ipdps-checkpointing#p129">saved
+up to 40% of the average cost of
+checkpointing</span><sup class="sn-ref"><a href="#note-22" title="Frank et al. (IPDPS), VII. CONCLUSION">22b</a></sup>
+for single jobs with a medium risk of failure.</li>
 </ul>
 <p>If failures are caused by the writing itself, for example by an
 overloaded file system, <span class="claim"
@@ -1428,9 +1427,9 @@ crashed</span><label id="note-29" for="sn-46" class="margin-toggle sidenote-numb
 This helps against a crash of the program, but not against the loss of
 the server.</p>
 <div class="take">
-<p>Measure the stall and the time until the commit separately. The stall
-is paid at every checkpoint, and the time until the commit at every
-interruption.</p>
+<p>Measure the stall and the background write separately, the second
+from the end of the stall to the commit. The stall is paid at every
+checkpoint, and the background write at every interruption.</p>
 </div>
 <h3 id="three-designs-compared">Three designs compared</h3>
 <div class="runex">
@@ -1449,7 +1448,9 @@ assumed so far.</li>
 8,960 GPUs, ByteDance reports <span class="claim"
 src="2407.20143v4#S6.T8">a stall of 0.59 seconds and 51 seconds until
 the checkpoint was
-saved</span><label id="note-30" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.T8" target="_blank" rel="noopener" title="paragraph S6.T8">Wan et al. 2024, Table 8</a></span></span>.</li>
+saved</span><label id="note-30" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S6.T8" target="_blank" rel="noopener" title="paragraph S6.T8">Wan et al. 2024, Table 8</a></span></span>.
+The 51 seconds include the stall, so the background write takes about
+50.</li>
 <li><strong>In host memory.</strong> Each server keeps its state in its
 own memory and in that of another server, as described in
 <a class="lec self" href="#copies-in-the-memory-of-other-servers">§5</a>.
@@ -1782,11 +1783,11 @@ ByteCheckpoint’s authors found that this <span class="claim"
 src="2407.20143v4#S4.SS1.p1">distributes the work
 unevenly</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
 since the servers of the first copy write much and the others little. A
-better plan gives a similar number of bytes to each server. The same
-applies to the state of the optimiser, if it is divided over the copies
-(see
+better plan gives a similar number of bytes to each server. If the state
+of the optimiser is divided over the copies (see
 <a class="lec" href="../f4-sharded-data-parallelism/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.1">Lecture 4.1</a>
-<a class="lec" href="../f4-sharded-data-parallelism/index.html#groups-of-limited-size-and-split-layers" title="Sharded data parallelism, section 3">§3</a>).</p>
+<a class="lec" href="../f4-sharded-data-parallelism/index.html#groups-of-limited-size-and-split-layers" title="Sharded data parallelism, section 3">§3</a>),
+each server simply writes its own part.</p>
 <div class="runex">
 <p>In the ideal case, each of the 2,048 servers writes 2.8 GB. If the
 checkpoint is to be stored after 51 seconds, as in the measured system
@@ -1818,7 +1819,7 @@ class="calc">Rate of one save | 5.67 TB ÷ 51 s = 111 GB/s | For each of
 13.6 min: 7 GB/s, and 111 ÷ 7 = 16 | Background design, average over 1.9
 min: 50 GB/s, and 111 ÷ 50 = 2.2</span>
 <a class="lec" href="../f5-5-training-platform/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.5">Lecture 5.5</a>
-explains how a storage system is sized. The one for Llama 3 delivered
+explains how a storage system is sized. The one for Llama 3 supports
 <span class="claim" src="2407.21783v3#S3.SS3.SSS1.p3">2 TB per second
 continuously and up to 7 TB per
 second</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
@@ -1928,7 +1929,7 @@ often.</p>
 </div>
 <p>The background write of
 <a class="lec self" href="#saving-while-training-continues">§3</a> took
-51 seconds, because the data went to a remote storage system. With
+about 50 seconds, because the data went to a remote storage system. With
 copies in the memory of other servers, a checkpoint can be complete
 within about one training step.</p>
 <h3 id="host-memory-as-the-first-store">Host memory as the first
@@ -1992,9 +1993,10 @@ rarely</span><label id="note-50" for="sn-81" class="margin-toggle sidenote-numbe
 If the partner is in the same rack, both copies are then lost with
 certainty. A group of machines that can fail for one common reason is
 called a <em>failure domain</em>, and the two copies have to be in
-different ones.<span class="calc">Chance that both copies are lost |
-Partner of a failed server: 1 of the 15 others = 6.7% | In a rack of
-four: 1 of the 3 others = 33%</span>
+different ones.<span class="calc">Chance that both copies are lost | Two
+independent failures: the partner is 1 of the 15 others = 6.7%, wherever
+the copies are | A whole rack fails: 100% with the partners in this
+rack, 0% with the partners in another one</span>
 <a class="figref" href="#fig-placement">Figure 3</a> shows the
 difference.</p>
 <div id="fig-placement" class="figure" data-widget="placement">
@@ -2091,8 +2093,9 @@ reported from a large production run in the sources read here.</p>
 <li><strong>Calculate the state a second time.</strong> If a server
 outside the job receives the same gradients, it can perform the same
 optimiser steps and always has the current state. <span class="claim"
-src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p3">All
-information for a checkpoint is already in the network as
+src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p3">In
+data-parallel training, all information for a checkpoint is already in
+the network as
 gradients</span><label id="note-56" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bhardwaj et al. (Checkmate)</span>, <span class="pl">a</span> <a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="Bhardwaj et al. (Checkmate), abstract">abstract</a>; <span class="pl">b</span> <a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="Bhardwaj et al. (Checkmate), Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">c</span> <a href="https://frank.csail.mit.edu/assets/files/checkmate_nsdi.pdf" target="_blank" rel="noopener" title="Bhardwaj et al. (Checkmate), Section 8 Discussion">Section 8 Discussion</a></span></span>,
 as the authors of Checkmate write. It was tested <span class="claim"
 src="url_frank-csail-mit-edu-assets-files-checkmate-nsdi-pdf#p17">with
@@ -2280,11 +2283,11 @@ explains how the last correct checkpoint is found. Here the question is
 only whether it still exists.</p>
 <div class="runex">
 <p><strong>Keeping everything is too expensive.</strong> With a
-checkpoint every 15 minutes, the 54 days of Llama 3 would produce 5,184
-checkpoints of 5.7 TB, or 29 PB in total.<span class="calc">Storage if
-every checkpoint is kept | 54 days × 24 h × 4 an hour = 5,184
-checkpoints | × 5.67 TB = 29.4 PB | With one every 1.9 min: 232
-PB</span> This is about an eighth of <span class="claim"
+checkpoint every 15 minutes, the 54 days of Llama 3 that Meta evaluated
+would produce 5,184 checkpoints of 5.7 TB, or 29 PB in total.<span
+class="calc">Storage if every checkpoint is kept | 54 days × 24 h × 4 an
+hour = 5,184 checkpoints | × 5.67 TB = 29.4 PB | With one every 1.9 min:
+232 PB</span> This is about an eighth of <span class="claim"
 src="2407.21783v3#S3.SS3.SSS1.p3">the 240 PB of
 storage</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>
 that Meta reports for this training. With an interval of 1.9 minutes, as
@@ -2349,12 +2352,19 @@ the rate of silent errors. The loss and the best interval are</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>C</mi><mi>τ</mi></mfrac><mo>+</mo><mfrac><mrow><mi>a</mi><mspace width="0.167em"></mspace><mi>τ</mi></mrow><mn>2</mn></mfrac><mo>+</mo><mi>b</mi><mspace width="0.167em"></mspace><mi>τ</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>C</mi></mrow><mrow><mi>a</mi><mo>+</mo><mn>2</mn><mi>b</mi></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \frac{C}{\tau} + \frac{a\,\tau}{2} + b\,\tau , \qquad \tau = \sqrt{\frac{2C}{a+2b}} .
 </annotation></semantics></math></p>
-<p>If both occur equally often, the best interval is 58% of the usual
-one.<span class="calc">Interval with errors found late | Interruptions:
-rate a. Silent errors: rate b, found by a check before each checkpoint |
-Loss: C/τ + a·τ/2 + b·τ, smallest at τ = √(2C ÷ (a + 2b)) | With b = a:
-√(1/3) = 58% of the usual interval</span> In practice, no check finds
-every error, and the rate of silent errors is hardly known (see
+<p>If both occur equally often, the best interval is 58% of the one
+without silent errors, for the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.
+The time of the check increases
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+and lengthens the interval again.<span class="calc">Interval with errors
+found late | Interruptions: rate a. Silent errors: rate b, found by a
+check before each checkpoint | Loss: C/τ + a·τ/2 + b·τ, smallest at τ =
+√(2C ÷ (a + 2b)) | With b = a: √(1/3) = 58% of the interval without
+silent errors, for the same C | If the check takes as long as the
+checkpoint, C doubles: √(2/3) = 82% of the interval without check and
+silent errors</span> In practice, no check finds every error, and the
+rate of silent errors is hardly known (see
 <a class="lec" href="../f5-4-silent-data-corruption/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.4">Lecture 5.4</a>).
 The formula therefore shows a direction and not a value: silent errors
 justify shorter intervals only if they are checked for at every
@@ -2534,14 +2544,18 @@ class="claim"
 src="2611.26358v1#S6.SS7.SSS3.p1">“negligible”</span><label id="note-72" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS7.SSS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS7.SSS3.p1">Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’</a></span></span></td>
 <td style="text-align: left;">103 restarts, <span class="claim"
 src="2611.26358v1#S6.SS6.SSS0.Px2.p1">median 9.7
-min</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup></td>
+min</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>
+to the first step, <span class="claim"
+src="2611.26358v1#S6.SS6.SSS0.Px2.p2">about an
+hour</span><label id="note-73" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS6.SSS0.Px2.p2" target="_blank" rel="noopener" title="paragraph S6.SS6.SSS0.Px2.p2">Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’</a></span></span>
+to the usual speed</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S6.T26">77.0% of the
-time</span><label id="note-73" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.T26" target="_blank" rel="noopener" title="paragraph S6.T26">Team et al. 2026c, Table 26</a></span></span></td>
+time</span><label id="note-74" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.T26" target="_blank" rel="noopener" title="paragraph S6.T26">Team et al. 2026c, Table 26</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Beam
-2.0<label id="note-74" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" data-title="Pretraining Beam 2.0">Reflection 2026, Beam 2.0 post</a>, <em>Pretraining Beam 2.0</em></span></span></td>
+2.0<label id="note-75" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" data-title="Pretraining Beam 2.0">Reflection 2026, Beam 2.0 post</a>, <em>Pretraining Beam 2.0</em></span></span></td>
 <td style="text-align: left;">not stated</td>
 <td style="text-align: left;"><span class="claim"
 src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p31">195 stops of
@@ -2557,21 +2571,21 @@ time</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">
 </tr>
 <tr class="even">
 <td style="text-align: left;">Job on 32,000 GPUs at
-Meta<label id="note-75" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.00277" target="_blank" rel="noopener" data-title="Training LLMs with Fault Tolerant HSDP on 100,000 GPUs" data-authors="Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others">Salpekar et al. 2026</a>, <em>Training LLMs with Fault Tolerant HSDP on 100,000 GPUs</em></span></span></td>
+Meta<label id="note-76" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.00277" target="_blank" rel="noopener" data-title="Training LLMs with Fault Tolerant HSDP on 100,000 GPUs" data-authors="Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others">Salpekar et al. 2026</a>, <em>Training LLMs with Fault Tolerant HSDP on 100,000 GPUs</em></span></span></td>
 <td style="text-align: left;">not stated</td>
 <td style="text-align: left;"><span class="claim"
 src="2602.00277v1#S2.SS2.p1">2.3 interruptions for 1,000 servers and
-day</span><label id="note-76" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Salpekar et al. 2026, Section 2.2 Hardware Reliability</a></span></span></td>
+day</span><label id="note-77" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Salpekar et al. 2026, Section 2.2 Hardware Reliability</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2602.00277v1#S2.SS2.p1">95 to 97% of the
-time</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
+time</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup></td>
 </tr>
 </tbody>
 </table>
 <p>The last column is defined differently in each report, so the rows
 cannot be ranked. The values of LongCat allow an estimate. The run took
 <span class="claim" src="2509.01322v2#S1.p4">at most 30
-days</span><label id="note-77" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.01322v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2025f, Section 1 Introduction</a></span></span>.
+days</span><label id="note-78" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.01322v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2025f, Section 1 Introduction</a></span></span>.
 The missing 1.52% are then at most 33 minutes for each of the 20
 faults.<span class="calc">Loss of LongCat-Flash for each fault | 30 days
 × 24 h × 1.52% = 10.9 h | 10.9 h ÷ 20 faults = 33 min</span> This
@@ -2593,10 +2607,10 @@ prevent.</p>
 <h2>9. Summary</h2>
 <div class="l1">
 <p><strong>In short.</strong> A checkpoint is copied, written, and
-committed. Its stall is paid at every save, and the time until the
-commit at every interruption. The best interval follows from the stall
-and the time between interruptions. When saving has become cheap, the
-restart limits the job.</p>
+committed. Its stall is paid at every save, and the time of the
+background write at every interruption. The best interval follows from
+the stall and the time between interruptions. When saving has become
+cheap, the restart limits the job.</p>
 </div>
 <p><strong>What the example has shown.</strong> We calculated the
 checkpoint of Llama 3 405B with 5.7 TB. If training stalls for half a
@@ -2614,8 +2628,8 @@ last, into a new or emptied folder, and the previous checkpoint is never
 overwritten.</li>
 <li>The best interval is √(2 × stall × time between interruptions). An
 error of a factor of two costs little.</li>
-<li>By our calculation, the time until the commit costs as much as a
-restart that is longer by the same time.</li>
+<li>By our calculation, the background write, up to the commit, costs as
+much as a restart that is longer by the same time.</li>
 <li>The slowest server decides when a checkpoint is complete. Test the
 save at full size.</li>
 <li>A second copy belongs in a place that does not fail together with
@@ -2916,13 +2930,13 @@ percentage. Measure the four numbers on your own cluster.</p>
 <ul>
 <li>Benoit et al., <em>Checkpointing à la Young/Daly: an overview</em>:
 the best interval, its derivation, and its limits, in a few
-pages<label id="note-78" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>, <em>Checkpointing à la Young/Daly: An Overview</em></span></span>.</li>
+pages<label id="note-79" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="http://www.ittc.ku.edu/~sun/publications/ic322.pdf" target="_blank" rel="noopener" data-title="Checkpointing à la Young/Daly: An Overview">Benoit et al., Young/Daly overview</a>, <em>Checkpointing à la Young/Daly: An Overview</em></span></span>.</li>
 <li>Wan et al., <em>ByteCheckpoint</em> (2024): how a production system
 plans, writes, and loads a checkpoint, with measurements up to 8,960
 GPUs<sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.</li>
 <li>Wang et al., <em>GEMINI</em> (2023): copies in the memory of other
 servers, and where to place
-them<label id="note-79" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>, <em>Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints</em></span></span>.</li>
+them<label id="note-80" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf" target="_blank" rel="noopener" data-title="Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints">Wang et al. 2023 (GEMINI)</a>, <em>Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints</em></span></span>.</li>
 <li>Kang et al. (2026): the path of a checkpoint to the storage system,
 measured over 55 days on one
 cluster<sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.</li>
@@ -3581,6 +3595,6 @@ restarts<sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71<
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 126 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.20 · 2026-12-25 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

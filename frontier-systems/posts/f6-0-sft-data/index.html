@@ -601,7 +601,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Supervised fine-tuning</h1>
 <p class="subtitle">data and loss</p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a model that continues text is trained
 to answer. It follows one short conversation from its messages to its
@@ -1017,17 +1017,18 @@ so the model would be trained in a situation that does not occur. An
 data-def="A matrix that sets which earlier positions each token may attend to. In a packed sequence a block-diagonal (document) mask stops tokens from attending across document boundaries."
 tabindex="0">attention mask</span> therefore restricts each token to its
 own conversation, and the positions are counted again from 0 at each
-beginning. This also saves work. The number of comparisons between
-tokens falls from 784 to 400.<span class="calc">Comparisons with and
-without a mask between the examples | Without: 28² = 784 | With: 16² +
-12² = 400, or 51%</span></p>
+beginning. This also saves work. If each token is compared with itself
+and the earlier ones, the number of comparisons falls from 406 to
+214.<span class="calc">Comparisons with and without a mask between the
+examples | A sequence of n tokens: n × (n + 1) ÷ 2 | Without: 28 × 29 ÷
+2 = 406 | With: 16 × 17 ÷ 2 + 12 × 13 ÷ 2 = 214, or 53%</span></p>
 <p><strong>No loss across the boundary.</strong> At the end token of the
 first conversation, the next token is the header of the second, which
 must not count as a target. Here the ordinary mask prevents this,
 because the header of a user is context.</p>
-<p>These two masks have different purposes, and they are often confused.
-The attention mask determines what a token can <em>see</em>, and the
-loss mask determines what the model is <em>trained on</em>.</p>
+<p>These two masks are often confused. The attention mask determines
+what a token can <em>see</em>, and the loss mask determines what the
+model is <em>trained on</em>.</p>
 <div class="take">
 <p>Pack short conversations to avoid padding, and keep them apart: with
 an attention mask, with positions that restart, and with no loss across
@@ -1066,9 +1067,10 @@ src="url_github-com-allenai-open--main-open-instruct-dataset-transformation-py-3
 on the wrong
 tokens</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/open-instruct/blob/main/open_instruct/dataset_transformation.py" target="_blank" rel="noopener" title="paragraph p122">open-instruct source, dataset_transformation.py (read 2026-12-23), TODO: allow passing in sftmessage key, so we can train on “chosen” of pref dataset</a></span></span>.
 The table orders such faults by what they do to the small example. The
-third column is our own reasoning from the mask. Only the first row has
-been observed in one of the reports, where the user found that the model
-<span class="claim"
+third column is our own reasoning from the mask. Effects have been
+reported for only two rows. With the last, the program of one user
+continued with a loss of zero, and with the first, the model <span
+class="claim"
 src="url_github-com-huggingface-trl-issues-3728-01a02c9d#p2">continuously
 wrote the marker of a new
 message</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.</p>
@@ -1114,9 +1116,8 @@ time</td>
 for the reason given in
 <a class="lec self" href="#one-conversation-as-a-training-example">§1</a>.
 Only a step without any counted token is conspicuous, because its loss
-is zero or undefined. The value of the loss would differ from that of a
-correct run. For a new data set, however, the correct value is not
-known.</p>
+is zero or undefined. For a new data set, the correct value of the loss
+is not known.</p>
 <p><strong>A check that finds them.</strong> Take some examples from
 each source of the data, <em>after</em> all steps of preparation,
 exactly as the model receives them. Print only the tokens that count, as
@@ -1137,8 +1138,9 @@ existed and how it can be reproduced. None measures its effect on a
 large model.</p>
 <ul>
 <li><strong>Lost by packing (TRL, issue 3728).</strong> The mask was no
-longer present after packing. A second user reproduced the fault, and
-the issue is <span class="claim"
+longer present after packing. A second participant accepted the report
+after a command to reproduce it was given, and the issue is <span
+class="claim"
 src="url_github-com-huggingface-trl-issues-3728-01a02c9d#p1">closed as
 completed</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/trl/issues/3728" target="_blank" rel="noopener" title="paragraph p1">TRL issue 3728, ¶1</a></span></span>.</li>
 <li><strong>Lost by a faster way of computing the loss (TRL, issue
@@ -1245,10 +1247,10 @@ and the model continues, for example with a new question. This looks
 like a wrong mask (our reasoning).</p>
 <p>In a large project, the data, the evaluation, and the serving program
 are often maintained by different teams. Each needs the same version of
-the template. Two habits help. The conversations are stored as messages
-and converted into tokens as late as possible, because messages remain
-usable when the format changes. In addition, the template has a version,
-which is recorded with every set of tokens and with every model.</p>
+the template. Conversations should be stored as messages and converted
+into tokens as late as possible, because messages remain usable when the
+format changes. The template should have a version, which is recorded
+with every set of tokens and with every model.</p>
 <div class="take">
 <p>The template belongs to the model like its weights. Store
 conversations as messages, and use one recorded version of the template
@@ -1279,7 +1281,8 @@ Qwen3-Coder-Next on several formats of tool calls, and reports that
 <span class="claim" src="2603.00729v1#S4.SS2.SSS2.Px1.p6">its result on
 a coding benchmark improved with their variety, at the same amount of
 data</span><label id="note-17" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.00729v1#S4.SS2.SSS2.Px1.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px1.p6">Cao et al. 2026 (Qwen3-Coder-Next), Section 4.2 Expert Models, ‘Data and Tool Calling’</a></span></span>.
-This is the vendor’s own evaluation, published without the values.</p>
+This is the vendor’s own evaluation. Its values stand in a figure that
+our copy of the report does not contain.</p>
 <p><strong>Content that looks like a marker.</strong> A message can
 contain the written form of a special token, for example in a text about
 chat templates. Many programs then convert it into the real token. The
@@ -1679,9 +1682,9 @@ student becomes best. Filters should be compared with a random
 selection. The steps are repeated for each new model, so their results
 are stored.</p>
 </div>
-<p>Large numbers of examples are produced in a few steps. These are
-ordinary data processing, but they are carried out again and again: with
-each version of the model, each new evaluation, and each change of the
+<p>Large numbers of examples are produced in a few steps of ordinary
+data processing, which are carried out again and again: with each
+version of the model, each new evaluation, and each change of the
 format.</p>
 <h3 id="five-steps-and-when-they-are-repeated">Five steps, and when they
 are repeated</h3>
@@ -1754,15 +1757,20 @@ other model <span class="claim" src="2512.13961v2#S4.SS3.p2">reduced the
 performance of their fine-tuned model, which they interpret as
 approaching saturation of learning by
 imitation</span><label id="note-37" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Olmo Team 2025 (Olmo 3), Section 4.3 Preference Tuning with Delta Learning</a></span></span>.</p>
-<p>The writing of the answers can cost more than the training on them.
-For all stages of Olmo 3’s post-training, synthetic data took <span
+<p>The writing of the answers can be a large expense of its own. For all
+stages of Olmo 3’s post-training, synthetic data took <span
 class="claim" src="2605.01158v1#S3.SS2.SSS0.Px3.p1">about 4.9 million
-GPU-hours</span><label id="note-38" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#S3.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’">§3.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’">§4.1 (paragraph heading 1), ¶1</a></span></span>
-on an older type of accelerator. The hours <span class="claim"
-src="2605.01158v1#S4.SS1.SSS0.Px1.p1">cannot be compared
+GPU-hours</span><label id="note-38" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#S3.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’">§3.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’">§4.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.01158v1#A1.T5" target="_blank" rel="noopener" title="Morrison et al. 2026, Table 5">Table 5 (Appendix 1)</a></span></span>
+on AMD’s MI250X, of which each chip counts as two GPUs. The hours <span
+class="claim" src="2605.01158v1#S4.SS1.SSS0.Px1.p1">cannot be compared
 directly</span><sup class="sn-ref"><a href="#note-38" title="Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’">38b</a></sup>
-with the H100-hours of the training, but all SFT runs of the project
-together took about 0.3 million of those.</p>
+with the H100-hours of the training. Of those, all post-training runs of
+the project took about 1.8 million, and the SFT runs among them <span
+class="claim" src="2605.01158v1#A1.T5">about 0.3
+million</span><sup class="sn-ref"><a href="#note-38" title="Morrison et al. 2026, Table 5">38c</a></sup>.<span
+class="calc">All post-training runs of Olmo 3, in H100-hours | SFT
+299,635, preference optimisation 67,269, reinforcement learning 503,049
++ 909,581 | Together 1,779,534, or about 1.8 million</span></p>
 <div class="take">
 <p>Choose a teacher by the student that it produces, on a small run.
 Plan the generation of answers as a job of its own.</p>
@@ -1775,7 +1783,7 @@ Answers written by the model that is being trained
 generated <span class="claim" src="2407.21783v3#S4.SS2.SSS2.p4">between
 10 and 30 answers to each request with the latest model, and a reward
 model selected the
-best</span><label id="note-39" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p4">Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.2 SFT Data’</a></span></span>.
+best</span><label id="note-39" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p4">Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.2 SFT Data’</a></span></span>.
 A <span class="term"
 data-def="A language model with a scalar output head, trained on preference comparisons to score a response to a prompt; used as the reward in RLHF and as a judge for rejection sampling (6.2)."
 tabindex="0">reward model</span> estimates how good an answer is (see
@@ -1785,11 +1793,11 @@ then be generated only when the previous round is finished.</p>
 <p>DeepSeek-R1’s examples of reasoning were generated in the same way
 <span class="claim" src="2501.12948v2#A2.SS3.SSS3.Px1.p1">from a
 checkpoint of its first stage of reinforcement
-learning</span><label id="note-40" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A2.SS3.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph A2.SS3.SSS3.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), B.3 Data Recipe, ‘Reasoning Data’</a></span></span>.
+learning</span><label id="note-40" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A2.SS3.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph A2.SS3.SSS3.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), B.3 Data Recipe, ‘Reasoning Data’</a></span></span>.
 For Qwen3, which can answer with or without visible reasoning, <span
 class="claim" src="2505.09388v1#S4.SS3.SSS0.Px1.p1">the model itself
 wrote the examples with
-reasoning</span><label id="note-41" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09388v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Yang et al. 2025a, Section 4.3 Thinking Mode Fusion, ‘Construction of SFT data’</a></span></span>,
+reasoning</span><label id="note-41" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09388v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Yang et al. 2025a, Section 4.3 Thinking Mode Fusion, ‘Construction of SFT data’</a></span></span>,
 so that further SFT would not degrade this ability.</p>
 <div class="take">
 <p>If the model is its own teacher, each new version changes the
@@ -1808,17 +1816,18 @@ It starts from random values.</p>
 <p>NVIDIA’s Nemotron 3 Nano Omni was trained in steps. First <span
 class="claim" src="2604.24954v2#S3.SS1.SSS1.p1">the projector was
 trained alone on about 15.5 billion
-tokens</span><label id="note-42" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026 (Nano Omni)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS1.p1" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.1 Stage 0: Vision projector warmup’">§3.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS2.p1" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">§3.1.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS2.p4" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">§3.1.2, ¶4</a></span></span>,
+tokens</span><label id="note-42" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026 (Nano Omni)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS1.p1" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.1 Stage 0: Vision projector warmup’">§3.1.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS2.p1" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">§3.1.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.24954v2#S3.SS1.SSS2.p4" target="_blank" rel="noopener" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">§3.1.2, ¶4</a></span></span>,
 while the other parts were kept fixed. Then <span class="claim"
 src="2604.24954v2#S3.SS1.SSS2.p1">the language model and the encoder
 were trained together with
 it</span><sup class="sn-ref"><a href="#note-42" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">42b</a></sup>
 on <span class="claim" src="2604.24954v2#S3.SS1.SSS2.p4">214.8 billion
 tokens</span><sup class="sn-ref"><a href="#note-42" title="NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’">42c</a></sup>.
-For the larger Nemotron 3.5 Super, the team gives a reason for training
-in stages: <span class="claim" src="2610.38095v1#S3.SS1.p1">learning
-vision and text at the same time is
-difficult</span><label id="note-43" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning</a></span></span>.
+The larger Nemotron 3.5 Super also began with the projector. Its joint
+fine-tuning was then divided into two steps with different mixtures,
+because <span class="claim" src="2610.38095v1#S3.SS1.p1">learning vision
+and text at the same time is
+difficult</span><label id="note-43" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning</a></span></span>.
 The reports compare no other order.</p>
 <div class="take">
 <p>Training the new part alone first is the practice of one vendor. It
@@ -1837,7 +1846,7 @@ imitated. Olmo 3 removed examples with, among others, <span
 class="claim" src="2512.13961v2#S4.SS2.SSS1.Px2.p1">non-commercial or
 unclear licences, incomplete reasoning, mentions of other developers,
 and excessive
-repetition</span><label id="note-44" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S4.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘Step 2: filtering’">§4.2.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#Ax2.SS7.SSS1.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’">A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’</a></span></span>.
+repetition</span><label id="note-44" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S4.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘Step 2: filtering’">§4.2.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#Ax2.SS7.SSS1.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’">A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’</a></span></span>.
 Each rule affected <span class="claim"
 src="2512.13961v2#Ax2.SS7.SSS1.p1">between 0 and 1% of most
 sets</span><sup class="sn-ref"><a href="#note-44" title="Olmo Team 2025 (Olmo 3), A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’">44b</a></sup>.
@@ -1849,14 +1858,13 @@ model that had already been fine-tuned. From 63,200 examples, each
 filter supplied 31,600. <span class="claim"
 src="2506.04178v2#S4.SS5.p2">Training on all examples without any filter
 was about as good as every
-filter</span><label id="note-45" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Guha et al. 2025, Section 4.5 Answer Filtering</a></span></span>,
-and the authors omitted this step. Against a <em>random</em> half, the
-best filter was better by 2.5 points in programming and by 1 point in
-science, and in mathematics no filter was better. A correct result is
-thus not the only useful property of an example, since a long attempt
-with a wrong end can still show useful steps (our interpretation). The
-experiment does not show whether the same holds for millions of examples
-or for a larger model.</p>
+filter</span><label id="note-45" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Guha et al. 2025, Section 4.5 Answer Filtering</a></span></span>,
+and the authors omitted this step. On the average of all evaluations,
+the best filter exceeded a <em>random</em> half by 2.5 points for data
+on programming and by 1 point for data on science. For data on
+mathematics none did. A correct result is thus not the only useful
+property of an example, since a long attempt with a wrong end can still
+show useful steps (our interpretation).</p>
 <p>One rule follows from the cost alone, whatever a single comparison
 shows. A filter that halves the data also halves the training time, but
 so does a random choice. A filter is worth its cost only if its
@@ -1872,7 +1880,7 @@ The comparison of filters in numbers
 </summary>
 <p>Average scores of the 7B model in the experiments of OpenThoughts, by
 kind of
-data<label id="note-46" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.04178" target="_blank" rel="noopener" data-title="OpenThoughts: Data Recipes for Reasoning Models" data-authors="Etash Guha, Ryan Marten, Sedrick Keh, and 47 others">Guha et al. 2025</a>, <em>OpenThoughts: Data Recipes for Reasoning Models</em></span></span>:</p>
+data<label id="note-46" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.04178" target="_blank" rel="noopener" data-title="OpenThoughts: Data Recipes for Reasoning Models" data-authors="Etash Guha, Ryan Marten, Sedrick Keh, and 47 others">Guha et al. 2025</a>, <em>OpenThoughts: Data Recipes for Reasoning Models</em></span></span>:</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1894,7 +1902,7 @@ data<label id="note-46" for="sn-79" class="margin-toggle sidenote-number"></labe
 <tr class="odd">
 <td style="text-align: left;">Mathematics</td>
 <td style="text-align: right;"><span class="claim"
-src="2506.04178v2#A19.T45">41.9</span><label id="note-47" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T45" target="_blank" rel="noopener" title="paragraph A19.T45">Guha et al. 2025, Table 45</a></span></span></td>
+src="2506.04178v2#A19.T45">41.9</span><label id="note-47" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T45" target="_blank" rel="noopener" title="paragraph A19.T45">Guha et al. 2025, Table 45</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
 src="2506.04178v2#A19.T45">41.6</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup></td>
 <td style="text-align: left;"><span class="claim"
@@ -1906,7 +1914,7 @@ src="2506.04178v2#A19.T45">40.0</span><sup class="sn-ref"><a href="#note-47" tit
 <tr class="even">
 <td style="text-align: left;">Code</td>
 <td style="text-align: right;"><span class="claim"
-src="2506.04178v2#A19.T44">42.2</span><label id="note-48" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T44" target="_blank" rel="noopener" title="paragraph A19.T44">Guha et al. 2025, Table 44</a></span></span></td>
+src="2506.04178v2#A19.T44">42.2</span><label id="note-48" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T44" target="_blank" rel="noopener" title="paragraph A19.T44">Guha et al. 2025, Table 44</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
 src="2506.04178v2#A19.T44">39.8</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup></td>
 <td style="text-align: left;"><span class="claim"
@@ -1918,7 +1926,7 @@ src="2506.04178v2#A19.T44">40.7</span><sup class="sn-ref"><a href="#note-48" tit
 <tr class="odd">
 <td style="text-align: left;">Science</td>
 <td style="text-align: right;"><span class="claim"
-src="2506.04178v2#A19.T46">38.3</span><label id="note-49" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T46" target="_blank" rel="noopener" title="paragraph A19.T46">Guha et al. 2025, Table 46</a></span></span></td>
+src="2506.04178v2#A19.T46">38.3</span><label id="note-49" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04178v2#A19.T46" target="_blank" rel="noopener" title="paragraph A19.T46">Guha et al. 2025, Table 46</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
 src="2506.04178v2#A19.T46">36.5</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
 <td style="text-align: left;"><span class="claim"
@@ -1929,18 +1937,28 @@ src="2506.04178v2#A19.T46">35.6</span><sup class="sn-ref"><a href="#note-49" tit
 </tr>
 </tbody>
 </table>
-<p>The standard errors are 0.3 to 0.5. By our reading they describe
-repeated evaluations and not repeated training. The best of several
-filters also looks better than it is, because it was selected after the
-results were known (the <span class="term"
+<p>Each score is an average over evaluations of code, mathematics, and
+science. On the science evaluations alone, the best filter for science
+data scored <span class="claim"
+src="2506.04178v2#A19.T46">48.8</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+the same as the <span class="claim" src="2506.04178v2#A19.T46">random
+half</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+and all data <span class="claim"
+src="2506.04178v2#A19.T46">51.9</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</p>
+<p>The standard errors of the averages are 0.3 to 0.5. By our reading
+they describe repeated evaluations and not repeated training. The best
+of several filters also looks better than it is, because it was selected
+after the results were known (the <span class="term"
 data-def="The upward bias of the best of several noisy estimates: choosing the largest of N noisy scores partly selects the luckiest noise, so its expected score exceeds its true quality (8.2)."
 tabindex="0">winner’s curse</span>).</p>
 <p>Llama 3 used scores in another way. Two judges, a reward model and a
 language model, <span class="claim"
-src="2407.21783v3#S4.SS2.SSS3.p4">disagreed often, and their combination
-found the good examples
-best</span><label id="note-50" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS2.SSS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p4">Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.3 Data Processing and Quality Control’</a></span></span>
-on an internal test.</p>
+src="2407.21783v3#S4.SS2.SSS3.p4">disagreed often. Examples accepted by
+either of them were kept, since the combination had the highest
+recall</span><label id="note-50" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS2.SSS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p4">Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.3 Data Processing and Quality Control’</a></span></span>
+on an internal test. Recall is the share of the good examples that are
+found. The passage does not say how many bad ones were accepted as
+well.</p>
 <div class="take">
 <p>In this experiment no filter was better than all data by more than
 the error of the evaluation.</p>
@@ -1958,18 +1976,18 @@ specific to SFT.</p>
 were often generated again, so they differ from the published solution.
 Tülu 3 therefore <span class="claim"
 src="2411.15124v5#S3.SS2.p3">compared the requests
-alone</span><label id="note-51" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Lambert et al. 2024a, Section 3.2 Prompt Decontamination</a></span></span>.</li>
+alone</span><label id="note-51" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Lambert et al. 2024a, Section 3.2 Prompt Decontamination</a></span></span>.</li>
 <li><strong>Expect overlap.</strong> Some sets were built from the same
 sources as the evaluations. From one collection for mathematics, Tülu 3
 removed <span class="claim"
-src="2411.15124v5#S3.T8">11.3%</span><label id="note-52" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S3.T8" target="_blank" rel="noopener" title="paragraph S3.T8">Lambert et al. 2024a, Table 8</a></span></span>,
+src="2411.15124v5#S3.T8">11.3%</span><label id="note-52" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S3.T8" target="_blank" rel="noopener" title="paragraph S3.T8">Lambert et al. 2024a, Table 8</a></span></span>,
 the largest of five shares. A later study searched by meaning in the
 post-training data of Olmo 3 and in 1% of its pretraining data. Although
 the team had filtered the post-training data by shared word sequences,
 the study found <span class="claim"
 src="2602.12413v2#abstract">counterparts for 76% of one programming test
 and for all of
-another</span><label id="note-53" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.12413v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Spiesberger et al. 2026, abstract</a></span></span>.
+another</span><label id="note-53" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.12413v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Spiesberger et al. 2026, abstract</a></span></span>.
 Many of these are different problems with the same solution (see
 <a class="lec" href="../f2-2-matching-text/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.2">Lecture 2.2</a>
 <a class="lec" href="../f2-2-matching-text/index.html#decontamination" title="Deduplication and decontamination, section 7">§7</a>).</li>
@@ -2016,7 +2034,7 @@ million</span><sup class="sn-ref"><a href="#note-1" title="Lambert et al. 2024a
 <td style="text-align: left;">DeepSeek-V3, 2024</td>
 <td style="text-align: right;"><span class="claim"
 src="2412.19437v2#S5.SS1.p1">1.5
-million</span><label id="note-54" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">DeepSeek-AI et al. 2024b, Section 5.1 Supervised Fine-Tuning</a></span></span></td>
+million</span><label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">DeepSeek-AI et al. 2024b, Section 5.1 Supervised Fine-Tuning</a></span></span></td>
 <td style="text-align: right;">not stated</td>
 <td style="text-align: left;">models of the developer, people check part
 of them</td>
@@ -2025,7 +2043,7 @@ of them</td>
 <td style="text-align: left;">DeepSeek-R1, 2025</td>
 <td style="text-align: right;"><span class="claim"
 src="2501.12948v2#A2.T5">0.80
-million</span><label id="note-55" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A2.T5" target="_blank" rel="noopener" title="paragraph A2.T5">DeepSeek-AI 2025 (DeepSeek-R1), Table 5</a></span></span></td>
+million</span><label id="note-55" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A2.T5" target="_blank" rel="noopener" title="paragraph A2.T5">DeepSeek-AI 2025 (DeepSeek-R1), Table 5</a></span></span></td>
 <td style="text-align: right;">4.3 billion</td>
 <td style="text-align: left;">its own checkpoint, and others</td>
 </tr>
@@ -2033,7 +2051,7 @@ million</span><label id="note-55" for="sn-99" class="margin-toggle sidenote-numb
 <td style="text-align: left;">Olmo 3 Think 32B, 2025</td>
 <td style="text-align: right;"><span class="claim"
 src="2512.13961v2#S4.T17">2.25
-million</span><label id="note-56" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.T17" target="_blank" rel="noopener" title="paragraph S4.T17">Olmo Team 2025 (Olmo 3), Table 17</a></span></span></td>
+million</span><label id="note-56" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.T17" target="_blank" rel="noopener" title="paragraph S4.T17">Olmo Team 2025 (Olmo 3), Table 17</a></span></span></td>
 <td style="text-align: right;">about 22.6 billion</td>
 <td style="text-align: left;">mostly QwQ-32B, and other open models</td>
 </tr>
@@ -2041,7 +2059,7 @@ million</span><label id="note-56" for="sn-100" class="margin-toggle sidenote-num
 <td style="text-align: left;">Llama-Nemotron, 2025</td>
 <td style="text-align: right;"><span class="claim"
 src="2505.00949v5#S3.T2">33
-million</span><label id="note-57" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.00949v5#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Bercovich et al. 2025, Table 2</a></span></span></td>
+million</span><label id="note-57" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.00949v5#S3.T2" target="_blank" rel="noopener" title="paragraph S3.T2">Bercovich et al. 2025, Table 2</a></span></span></td>
 <td style="text-align: right;">not stated</td>
 <td style="text-align: left;">several open models</td>
 </tr>
@@ -2049,7 +2067,7 @@ million</span><label id="note-57" for="sn-101" class="margin-toggle sidenote-num
 <td style="text-align: left;">INTELLECT-4, 2026</td>
 <td style="text-align: right;"><span class="claim"
 src="2612.35428v2#S1.p7">5.2
-million</span><label id="note-58" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Intellect et al. 2026, Section 1 Introduction</a></span></span></td>
+million</span><label id="note-58" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Intellect et al. 2026, Section 1 Introduction</a></span></span></td>
 <td style="text-align: right;">74 billion</td>
 <td style="text-align: left;">open models</td>
 </tr>
@@ -2089,7 +2107,7 @@ exceeds two thirds. Against a random selection it never saves any.</p>
 gradients resemble those of a target task, and <span class="claim"
 src="2402.04333v3#abstract">5% of the data often sufficed for it to
 exceed the full
-set</span><label id="note-59" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xia et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.04333v3#abstract" target="_blank" rel="noopener" title="Xia et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.04333v3#S5.T4" target="_blank" rel="noopener" title="Xia et al. 2024, Table 4">Table 4 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2402.04333v3#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’">§5.1 (paragraph heading 1), ¶1</a></span></span>,
+set</span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xia et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.04333v3#abstract" target="_blank" rel="noopener" title="Xia et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.04333v3#S5.T4" target="_blank" rel="noopener" title="Xia et al. 2024, Table 4">Table 4 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2402.04333v3#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’">§5.1 (paragraph heading 1), ¶1</a></span></span>,
 for models of 7 and 13 billion parameters and one target at a time. Its
 features took <span class="claim" src="2402.04333v3#S5.T4">48 hours on
 one
@@ -2097,11 +2115,12 @@ A100</span><sup class="sn-ref"><a href="#note-59" title="Xia et al. 2024, Table
 for <span class="claim" src="2402.04333v3#S5.SS1.SSS0.Px1.p1">about
 270,000
 examples</span><sup class="sn-ref"><a href="#note-59" title="Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’">59c</a></sup>.
-At this rate, the pool of Tülu 3 would need about 4,100 GPU-hours, more
-than its final training run took.<span class="calc">Scoring a large pool
-with gradients | 48 h × 23,327,961 ÷ 270,000 = about 4,100
-A100-hours</span> The authors report that <span class="claim"
-src="2402.04333v3#abstract">a smaller model can select for a larger
+At this rate, the pool of Tülu 3 would need about 4,100 A100-hours for
+examples of similar length, and more with a larger model.<span
+class="calc">Scoring a large pool with gradients | 48 h × 23,327,961 ÷
+270,000 = about 4,100 A100-hours</span> The authors report that <span
+class="claim" src="2402.04333v3#abstract">a smaller model can select for
+a larger
 one</span><sup class="sn-ref"><a href="#note-59" title="Xia et al. 2024, abstract">59a</a></sup>,
 which reduces this cost.</p>
 </details>
@@ -2112,7 +2131,7 @@ a problem by different routes. Compared with similar routes, and with
 the same number of examples, <span class="claim"
 src="2609.33780v1#abstract">the model solved more problems after
 reinforcement
-learning</span><label id="note-60" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.33780v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2026g, abstract</a></span></span>,
+learning</span><label id="note-60" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.33780v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Zhang et al. 2026g, abstract</a></span></span>,
 although its mean accuracy before that stage was <span class="claim"
 src="2609.33780v1#abstract">slightly
 lower</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
@@ -2153,7 +2172,7 @@ million numbers, an addition of rank 16 has only 262,144. All these
 pairs together are the <em>adapter</em>. After training, the product
 <span class="claim" src="2106.09685v2#S4.SS1.p4">can be added to the
 weights, so that the model is as fast as
-before</span><label id="note-61" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices</a></span></span>.</p>
+before</span><label id="note-61" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices</a></span></span>.</p>
 <div class="runex">
 <p><strong>Memory.</strong> An adapter of rank 16 on all matrices of the
 70B model has 207 million numbers. Its training state requires 3.3 GB.
@@ -2181,7 +2200,7 @@ nevertheless takes long for a large data set, because each GPU has to
 process much more. One measurement by the authors of LoRA agrees in
 magnitude: on GPT-3, the rate per GPU increased <span class="claim"
 src="2106.09685v2#S4.SS2.p2">from 32.5 to 43.1 tokens per
-second</span><label id="note-62" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Hu et al. 2021, Section 4.2 Applying LoRA to Transformer</a></span></span>,
+second</span><label id="note-62" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Hu et al. 2021, Section 4.2 Applying LoRA to Transformer</a></span></span>,
 by a third.</p>
 <div class="take">
 <p>An adapter saves most of the memory and at most a third of the
@@ -2194,7 +2213,7 @@ the adapter. Two studies show both sides.</p>
 <p>Biderman et al. trained Llama 2 7B on code and mathematics. For a set
 of 73 million tokens of programming tasks, a high rank of 256 <span
 class="claim" src="2405.09673v2#S4.SS1.p5">matched the training of all
-weights</span><label id="note-63" for="sn-112" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Biderman et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.09673v2#S4.SS1.p5" target="_blank" rel="noopener" title="Biderman et al. 2024a, Section 4.1 Target-domain performance: LoRA at low ranks underperforms full finetuning">§4.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener" title="Biderman et al. 2024a, abstract">abstract</a></span></span>,
+weights</span><label id="note-63" for="sn-116" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Biderman et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.09673v2#S4.SS1.p5" target="_blank" rel="noopener" title="Biderman et al. 2024a, Section 4.1 Target-domain performance: LoRA at low ranks underperforms full finetuning">§4.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.09673v2#abstract" target="_blank" rel="noopener" title="Biderman et al. 2024a, abstract">abstract</a></span></span>,
 with 0.498 against 0.497 on one test, whereas rank 16 reached 0.358. A
 more sensitive evaluation with several attempts for each problem <span
 class="claim" src="2405.09673v2#S4.SS1.p5">still favoured full training
@@ -2202,7 +2221,7 @@ below 64
 attempts</span><sup class="sn-ref"><a href="#note-63" title="Biderman et al. 2024a, Section 4.1 Target-domain performance: LoRA at low ranks underperforms full finetuning">63a</a></sup>.
 When the authors continued <em>pretraining</em> on up to 20 billion
 tokens, no rank closed the
-gap<label id="note-64" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024a</a>, <em>LoRA Learns Less and Forgets Less</em></span></span>.
+gap<label id="note-64" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.09673" target="_blank" rel="noopener" data-title="LoRA Learns Less and Forgets Less" data-authors="Dan Biderman, Jacob Portes, Jose Javier Gonzalez Ortiz, and 9 others">Biderman et al. 2024a</a>, <em>LoRA Learns Less and Forgets Less</em></span></span>.
 In return, the adapters <span class="claim"
 src="2405.09673v2#abstract">preserved the abilities outside the trained
 domain
@@ -2211,7 +2230,7 @@ better</span><sup class="sn-ref"><a href="#note-63" title="Biderman et al. 2024
 from 1 to 512. For <span class="claim"
 src="url_thinkingmachines-ai-blog-lora#p12">small and medium sets of
 instructions and reasoning, the adapters performed as well as full
-training</span><label id="note-65" for="sn-116" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Schulman and Thinking Machines Lab 2025</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, What matters for LoRA">LoRA Without Regret, What matters for LoRA</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Discussion">LoRA Without Regret, Discussion</a></span></span>.
+training</span><label id="note-65" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Schulman and Thinking Machines Lab 2025</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, What matters for LoRA">LoRA Without Regret, What matters for LoRA</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Discussion">LoRA Without Regret, Discussion</a></span></span>.
 One condition was that <span class="claim"
 src="url_thinkingmachines-ai-blog-lora#p67">all layers are adapted,
 especially the feed-forward
@@ -2255,7 +2274,7 @@ attention 51,200, feed-forward part 110,592 | Attention only: 2 bytes ×
 <p>Since the frozen weights are almost the entire memory, they can be
 stored with fewer bits. QLoRA <span class="claim"
 src="2305.14314v1#abstract">trains adapters on a frozen base of 4
-bits</span><label id="note-66" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dettmers et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener" title="Dettmers et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.14314v1#S1.p4" target="_blank" rel="noopener" title="Dettmers et al. 2023, Section 1 Introduction">§1, ¶4</a></span></span>.
+bits</span><label id="note-66" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dettmers et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.14314v1#abstract" target="_blank" rel="noopener" title="Dettmers et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.14314v1#S1.p4" target="_blank" rel="noopener" title="Dettmers et al. 2023, Section 1 Introduction">§1, ¶4</a></span></span>.
 Its authors report that a 65B model then needs <span class="claim"
 src="2305.14314v1#S1.p4">less than 48 GB in place of more than 780
 GB</span><sup class="sn-ref"><a href="#note-66" title="Dettmers et al. 2023, Section 1 Introduction">66b</a></sup>.
@@ -2275,7 +2294,7 @@ adapter. The frozen weights determine the memory of the run.</p>
 synthetic data, according to which a network can store <span
 class="claim" src="url_thinkingmachines-ai-blog-lora#p71">2 bits for
 each
-parameter</span><label id="note-67" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="paragraph p71">Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?</a></span></span>.
+parameter</span><label id="note-67" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="paragraph p71">Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?</a></span></span>.
 It estimates that a data set contains <span class="claim"
 src="url_thinkingmachines-ai-blog-lora#p72">about 1 bit for each
 token</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
@@ -2292,7 +2311,7 @@ so it can only show an order of magnitude.</p>
 <p><strong>Batch size.</strong> In the same study, adapters <span
 class="claim" src="url_thinkingmachines-ai-blog-lora#p22">tolerated
 large batches less well in some settings, at every
-rank</span><label id="note-68" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Schulman and Thinking Machines Lab 2025</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Batch size effects">LoRA Without Regret, Batch size effects</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret">LoRA Without Regret</a></span></span>,
+rank</span><label id="note-68" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Schulman and Thinking Machines Lab 2025</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Batch size effects">LoRA Without Regret, Batch size effects</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret">LoRA Without Regret</a></span></span>,
 which was tested on 10,000 examples. This limits the number of
 accelerators among which such a run can be
 divided<sup class="sn-ref"><a href="#note-68" title="Schulman and Thinking Machines Lab 2025, LoRA Without Regret">68b</a></sup>.</p>
@@ -2300,14 +2319,14 @@ divided<sup class="sn-ref"><a href="#note-68" title="Schulman and Thinking Machi
 proposed. Lee et al. compared nine with the original and found that
 <span class="claim" src="2602.04998v2#abstract">after tuning of the
 learning rate all reached similar results, within 1 to
-2%</span><label id="note-69" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04998v2#abstract" target="_blank" rel="noopener" title="Lee et al. 2026a, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04998v2#S1.p5" target="_blank" rel="noopener" title="Lee et al. 2026a, Section 1 Introduction">§1, ¶5</a></span></span>,
+2%</span><label id="note-69" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lee et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.04998v2#abstract" target="_blank" rel="noopener" title="Lee et al. 2026a, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.04998v2#S1.p5" target="_blank" rel="noopener" title="Lee et al. 2026a, Section 1 Introduction">§1, ¶5</a></span></span>,
 for <span class="claim" src="2602.04998v2#S1.p5">models from 0.6 to 13
 billion
 parameters</span><sup class="sn-ref"><a href="#note-69" title="Lee et al. 2026a, Section 1 Introduction">69b</a></sup>.
 The learning rate therefore deserves attention before the variant. For
 LoRA, Thinking Machines found a rate <span class="claim"
 src="url_thinkingmachines-ai-blog-lora#p56">ten times that of full
-training</span><label id="note-70" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="paragraph p56">Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Optimal learning rates for LoRA vs. FullFT</a></span></span>
+training</span><label id="note-70" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener" title="paragraph p56">Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Optimal learning rates for LoRA vs. FullFT</a></span></span>
 to be best in its experiments.</p>
 </details>
 </section>
@@ -2373,10 +2392,10 @@ Compute of two other projects, for comparison
 </summary>
 <p>Reported sizes differ widely. One of the runs of Olmo 3 Think 32B
 took <span class="claim" src="2605.01158v1#A1.T4">about 9,000
-GPU-hours</span><label id="note-71" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Morrison et al. 2026, Table 4</a></span></span>,
+GPU-hours</span><label id="note-71" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Morrison et al. 2026, Table 4</a></span></span>,
 on 256 GPUs. The post-training of DeepSeek-V3 took <span class="claim"
 src="2412.19437v2#S1.T1">5,000 of 2.8 million GPU-hours in the final
-runs</span><label id="note-72" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">DeepSeek-AI et al. 2024b, Table 1</a></span></span>.</p>
+runs</span><label id="note-72" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">DeepSeek-AI et al. 2024b, Table 1</a></span></span>.</p>
 <div class="take">
 <p>Before you compare such numbers, establish which runs and stages they
 include.</p>
@@ -2414,11 +2433,11 @@ objective.</p>
 gave different results. It notes that <span class="claim"
 src="2411.15124v5#S4.SS3.SSS2.p4">a change of the accumulation can then
 have large effects on
-performance</span><label id="note-73" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S4.SS3.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.p4">Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘4.3.2 Batch Aggregation’</a></span></span>.
+performance</span><label id="note-73" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S4.SS3.SSS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.p4">Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘4.3.2 Batch Aggregation’</a></span></span>.
 The remedy is simple: <span class="claim"
 src="hf_blog_gradient_accumulation#p11">the total loss of all batches in
 a step is divided by the total number of tokens in
-them</span><label id="note-74" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/gradient_accumulation/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p11">Hugging Face blog 2024, Fixing Gradient Accumulation, ¶11</a></span></span>,
+them</span><label id="note-74" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/gradient_accumulation/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p11">Hugging Face blog 2024, Fixing Gradient Accumulation, ¶11</a></span></span>,
 where for SFT only the tokens that count are included. The accelerators
 have to exchange one number before the update.</p>
 <p>It can be reasonable to give each <em>example</em> the same weight.
@@ -2451,13 +2470,13 @@ rate</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">
 The gradient then grows with the number of tokens, and Yao et
 al. observed <span class="claim" src="2503.07680v3#S4.SS3.p6">very large
 values at long
-sequences</span><label id="note-75" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S4.SS3.p6" target="_blank" rel="noopener" title="paragraph S4.SS3.p6">Yao et al. 2025, Section 4.3 Dynamic Training Pipeline</a></span></span>.
+sequences</span><label id="note-75" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S4.SS3.p6" target="_blank" rel="noopener" title="paragraph S4.SS3.p6">Yao et al. 2025, Section 4.3 Dynamic Training Pipeline</a></span></span>.
 A learning rate therefore belongs to one form of the loss. A user who
 combined the published learning rate of Tülu 3 8B with a later version
 of the program obtained <span class="claim"
 src="url_github-com-allenai-open-instruct-issues-1728-f28206b8#t1">59.9
 in place of
-75.6</span><label id="note-76" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">open-instruct issue 1728</span>, <span class="pl">a</span> <a href="https://github.com/allenai/open-instruct/issues/1728" target="_blank" rel="noopener" title="open-instruct issue 1728, Performance gap">Performance gap</a>; <span class="pl">b</span> <a href="https://github.com/allenai/open-instruct/issues/1728" target="_blank" rel="noopener" title="open-instruct issue 1728, Comment (abhishekraok, 2026-10-05)">Comment (abhishekraok, 2026-10-05)</a></span></span>
+75.6</span><label id="note-76" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">open-instruct issue 1728</span>, <span class="pl">a</span> <a href="https://github.com/allenai/open-instruct/issues/1728" target="_blank" rel="noopener" title="open-instruct issue 1728, Performance gap">Performance gap</a>; <span class="pl">b</span> <a href="https://github.com/allenai/open-instruct/issues/1728" target="_blank" rel="noopener" title="open-instruct issue 1728, Comment (abhishekraok, 2026-10-05)">Comment (abhishekraok, 2026-10-05)</a></span></span>
 on a test of mathematics. The discussion <span class="claim"
 src="url_github-com-allenai-open-instruct-issues-1728-f28206b8#p30">does
 not establish how much of this is due to the
@@ -2475,8 +2494,8 @@ square of the length of each <em>conversation</em>, because tokens see
 only their own one. Two conversations of 2,000 tokens require twice the
 attention work of four with 1,000.</p>
 <p>How much this matters depends on the length. In training, attention
-adds 6 operations for each layer, each number of the width, and each
-token of the example (see
+adds for each token 6 operations for each layer, each number of the
+width, and each token of its example (see
 <a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 <a class="lec" href="../f1-performance-accounting/index.html#counting-operations-and-bytes" title="Performance accounting, section 1">§1</a>).
 For the 70B model, it equals the work in the matrices when a single
@@ -2550,7 +2569,7 @@ then consist only of long documents. Yao et al. tested two measures of
 this kind with a 70B model and a mixture of short and long data.
 Separate sequence lengths for short and long examples reduced the time
 by 25%, and balanced work in addition reduced it by a further
-7%<label id="note-77" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.07680" target="_blank" rel="noopener" data-title="Hierarchical Balance Packing: Towards Efficient Supervised Fine-tuning for Long-Context LLM" data-authors="Yongqiang Yao, Jingru Tan, Kaihuan Liang, and 7 others">Yao et al. 2025</a>, <em>Hierarchical Balance Packing: Towards Efficient Supervised Fine-tuning for Long-Context LLM</em></span></span>.<span
+7%<label id="note-77" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.07680" target="_blank" rel="noopener" data-title="Hierarchical Balance Packing: Towards Efficient Supervised Fine-tuning for Long-Context LLM" data-authors="Yongqiang Yao, Jingru Tan, Kaihuan Liang, and 7 others">Yao et al. 2025</a>, <em>Hierarchical Balance Packing: Towards Efficient Supervised Fine-tuning for Long-Context LLM</em></span></span>.<span
 class="calc">Two measures in turn, 70B model | Two lengths: 44.4 → 33.3
 GPU-days, 25% less | Balance in addition: 33.3 → 31.1, 7%
 less</span></p>
@@ -2569,7 +2588,7 @@ Packing and balance, measured
 3.1 8B on data of Tülu 3. At a length of 4,096, <span class="claim"
 src="2503.07680v3#S3.T4">random batches took 8.0 GPU-days, and packed
 ones
-3.1</span><label id="note-78" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Yao et al. 2025, Table 3</a></span></span>.
+3.1</span><label id="note-78" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Yao et al. 2025, Table 3</a></span></span>.
 In the random batches 42% of the positions were padding. Sorting the
 examples by length was almost as good, with 3.3.</p>
 <p><strong>Balance.</strong> For Llama 3.1 70B on a mixture of short and
@@ -2590,7 +2609,7 @@ turn<sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a><
 <tr class="odd">
 <td style="text-align: left;">One length for all sequences</td>
 <td style="text-align: right;"><span class="claim"
-src="2503.07680v3#S5.T6">44.4</span><label id="note-79" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Yao et al. 2025, Table 6</a></span></span></td>
+src="2503.07680v3#S5.T6">44.4</span><label id="note-79" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.07680v3#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Yao et al. 2025, Table 6</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Separate lengths for short and long
@@ -2612,7 +2631,7 @@ step, the number of updates decreases. In a test of Kundu et al. with 7B
 models, packing as tightly as possible raised the throughput, but the
 loss was worse after one epoch, <span class="claim"
 src="2407.09105v6#S4.SS1.p6">because far fewer steps were
-taken</span><label id="note-80" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.09105v6#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Kundu et al. 2024, Section 4.1 Main Results</a></span></span>.
+taken</span><label id="note-80" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.09105v6#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Kundu et al. 2024, Section 4.1 Main Results</a></span></span>.
 The number of examples in a step should therefore remain the same when
 packing is introduced.</p>
 <p><strong>Boundaries in other layers.</strong> Restarted positions
@@ -2620,7 +2639,7 @@ inform the attention layers only. In a model with recurrent layers,
 users found that <span class="claim"
 src="url_github-com-huggingface-transformers-issues-44717-156640dc#p11">their
 state continued across the
-boundary</span><label id="note-81" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/transformers/issues/44717" target="_blank" rel="noopener" title="paragraph p11">Transformers issue 44717, Comment (sdharani91, 2026-03-18)</a></span></span>.
+boundary</span><label id="note-81" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/transformers/issues/44717" target="_blank" rel="noopener" title="paragraph p11">Transformers issue 44717, Comment (sdharani91, 2026-03-18)</a></span></span>.
 A test finds this: two examples must give the same outputs packed and
 separately, up to rounding.</p>
 <div class="take">
@@ -2643,7 +2662,7 @@ al. measured this for a 7B model: with 8,000-token sequences,
 communication took <span class="claim" src="2412.01523v3#S2.T1">7.8% of
 the time in groups of 8, which lie within one server, and 42.4% in
 groups of 32, which extend over
-several</span><label id="note-82" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.01523v3#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Wang et al. 2024e, Table 1</a></span></span>.
+several</span><label id="note-82" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.01523v3#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Wang et al. 2024e, Table 1</a></span></span>.
 Systems therefore use two layouts, or groups of different sizes within
 one step.</p>
 <p><strong>Number format.</strong> If a model will be served with 4 or 8
@@ -2653,13 +2672,13 @@ data-def="Training or fine-tuning with quantization simulated in the forward pas
 tabindex="0">quantisation-aware training</span>. Kimi K3 does this <span
 class="claim" src="2607.24653v2#S4.SS1.SSS1.p1">from SFT onward, with
 weights of 4 and activations of 8
-bits</span><label id="note-83" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Team et al. 2026b, Section 4.1 Method, ‘4.1.1 Supervised Fine-Tuning’</a></span></span>,
+bits</span><label id="note-83" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Team et al. 2026b, Section 4.1 Method, ‘4.1.1 Supervised Fine-Tuning’</a></span></span>,
 and GLM-5 also uses <span class="claim"
 src="2602.15763v2#S2.SS4.SSS3.p1">4-bit weights in
-SFT</span><label id="note-84" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15763v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.p1">GLM-5 Team 2026, Section 2.4 Training Infrastructure, ‘2.4.3 INT4 Quantization-aware training’</a></span></span>.
+SFT</span><label id="note-84" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15763v2#S2.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.p1">GLM-5 Team 2026, Section 2.4 Training Infrastructure, ‘2.4.3 INT4 Quantization-aware training’</a></span></span>.
 Beam was instead converted <span class="claim"
 src="2611.26358v1#S4.SS5.p1">after training, without further
-training</span><label id="note-85" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Team et al. 2026c, Section 4.5 Quantization</a></span></span>.
+training</span><label id="note-85" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Team et al. 2026c, Section 4.5 Quantization</a></span></span>.
 None of these passages compares the two ways.</p>
 <div class="take">
 <p>Separate layouts for short and long examples avoid unnecessary
@@ -2672,7 +2691,7 @@ is not decided by these reports.</p>
 Qwen3 32B on 16 GPUs, the examples had been divided equally. After
 packing, one accelerator had 30,835 sequences and another 30,888, a
 difference of <span class="claim"
-src="2608.05944v1#S5.SS3.p1">0.17%</span><label id="note-86" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.3 Root cause: per-rank packed-block imbalance">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS1.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.1 Observed symptom">§5.1, ¶1</a></span></span>.
+src="2608.05944v1#S5.SS3.p1">0.17%</span><label id="note-86" for="sn-153" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.3 Root cause: per-rank packed-block imbalance">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS1.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.1 Observed symptom">§5.1, ¶1</a></span></span>.
 When the first had finished its data, it began to save the checkpoint,
 whereas others still waited for its gradient. <span class="claim"
 src="2608.05944v1#S5.SS1.p1">All 16 GPUs stood still for three
@@ -2693,11 +2712,11 @@ accelerators, and run one small data set to its end.</p>
 all SFT runs together took <span class="claim"
 src="2605.01158v1#A1.T5">about 300,000 GPU-hours, of which 21,000 were
 final
-runs</span><label id="note-87" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Morrison et al. 2026, Table 5</a></span></span>.
+runs</span><sup class="sn-ref"><a href="#note-38" title="Morrison et al. 2026, Table 5">38c</a></sup>.
 The other 93% were development, which in this study comprises searches
 for settings, experiments with the mixture, ablations, and failed runs.
 For pretraining, the share of development was <span class="claim"
-src="2605.01158v1#A1.T5">68%</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
+src="2605.01158v1#A1.T5">68%</span><sup class="sn-ref"><a href="#note-38" title="Morrison et al. 2026, Table 5">38c</a></sup>.
 One reason is probably the size of a run. Pretraining on the full scale
 can hardly be repeated, whereas an SFT run can, so decisions can be made
 by comparing several runs.</p>
@@ -2720,10 +2739,10 @@ context for each answer. One pass for each turn multiplies the work.
 Goru et al. place each answer in the sequence twice, once with its
 reasoning as a target and once without it as context, and <span
 class="claim" src="2504.18246v2#abstract">prove that the loss is
-identical</span><label id="note-88" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.18246v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Goru et al. 2025, abstract</a></span></span>.
+identical</span><label id="note-87" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.18246v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Goru et al. 2025, abstract</a></span></span>.
 Laguna avoids the problem by keeping <span class="claim"
 src="2605.27605v1#S4.SS1.SSS2.p2">all earlier reasoning
-visible</span><label id="note-89" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p2">Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.2 Formatting and Structured Outputs’</a></span></span>.</p>
+visible</span><label id="note-88" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.p2">Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.2 Formatting and Structured Outputs’</a></span></span>.</p>
 </details>
 </section>
 <section id="summary" class="core">
@@ -3119,10 +3138,10 @@ teachers</td>
 <a class="lec self" href="#building-the-data-set">§4</a>: the most
 complete account of how a mixture was built and tested, with the fault
 in the
-average<label id="note-90" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15124" target="_blank" rel="noopener" data-title="Tulu 3: Pushing Frontiers in Open Language Model Post-Training" data-authors="Nathan Lambert, Jacob Morrison, Valentina Pyatkin, and 20 others">Lambert et al. 2024a</a>, <em>Tulu 3: Pushing Frontiers in Open Language Model Post-Training</em></span></span>.</li>
+average<label id="note-89" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15124" target="_blank" rel="noopener" data-title="Tulu 3: Pushing Frontiers in Open Language Model Post-Training" data-authors="Nathan Lambert, Jacob Morrison, Valentina Pyatkin, and 20 others">Lambert et al. 2024a</a>, <em>Tulu 3: Pushing Frontiers in Open Language Model Post-Training</em></span></span>.</li>
 <li>Olmo Team, <em>Olmo 3</em> (2025), §4.2: sources, filters, and
 mixing experiments for a reasoning
-model<label id="note-91" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>.</li>
+model<label id="note-90" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>.</li>
 <li>Guha et al., <em>OpenThoughts</em> (2025): each step of the pipeline
 varied
 separately<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</li>
@@ -3784,6 +3803,6 @@ measurements<sup class="sn-ref"><a href="#note-77" title="Same paper as note 77"
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 149 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-25 · 153 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

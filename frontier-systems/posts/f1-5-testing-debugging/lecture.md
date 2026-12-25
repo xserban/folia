@@ -1,6 +1,6 @@
 # Testing and debugging machine-learning systems code
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.9 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training program is tested for correctness, and how the cause of a failure is identified. Reading time about 35 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the derivation of the measured tolerance, proofs of equality, automatic reduction, harder kinds of hangs, the search for the first differing bit, and bitwise agreement as a permanent test). Closed boxes hold tables, programs, and details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.1 (collective operations and utilisation), 1.2 §2 (number formats), and 1.4 §6 (how results are made reproducible).*
@@ -67,7 +67,7 @@ Faults show one of three symptoms. In a *crash* the program terminates with an e
 
 One study, CaMFuzz, collected 133 confirmed faults from four widely used frameworks for distributed training: DeepSpeed, Accelerate, Colossal-AI, and Megatron-LM. Of these, about 60% crashed the training, nearly 30% led to wrong numbers without a message, and about 10% caused a hang [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Most reported faults are therefore visible.
 
-The three symptoms differ in their cost. A crash occurs at a known moment, and its message is a first clue. A hang gives no message, but it is noticed after a while, because no new steps are completed. Wrong numbers are hard to detect: “training appears normal while the model is corrupted” [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Weeks of further training can then be based on the fault.
+A crash occurs at a known moment, and its message is a first clue. A hang gives no message, but it is noticed after a while, because no new steps are completed. Wrong numbers are hard to detect: “training appears normal while the model is corrupted” [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Weeks of further training can then be based on the fault.
 
 Pay most attention to wrong numbers, because they give no sign, whereas crashes and hangs are noticed.
 
@@ -109,10 +109,10 @@ The percentages in seven published collections of faults differ widely, because 
 | Study of training systems, FSE 2025 (Gao et al. 2025 (LLM training systems, abstract)) | 300 reports with fixes [Gao et al. 2025 (LLM training systems, abstract), An Empirical Study of Issues in Large Language Model Training Systems] | misuse of an interface 19.67%, configuration errors 18.33%, general code errors 16.33% [Gao et al. 2025 (LLM training systems, abstract), An Empirical Study of Issues in Large Language Model Training Systems] |
 | CaMFuzz, distributed training (CaMFuzz paper)                                          | 133 confirmed faults [CaMFuzz paper, Section 3 Motivation Study]                                                                                 | the shares given above                                                                                                                                                                                           |
 | Gao et al., libraries of GPU kernels (Gao et al. 2026b)                                | 300 reports [Gao et al. 2026b, III-B Data Collection]                                                                                            | more than half arise before execution on the device [Gao et al. 2026b, IV What are the common symptoms?]                                                                                                         |
-| Liu et al., inference engines (Liu et al. 2025l)                                       | 929 faults [Liu et al. 2025l, 3.3. Manual Labeling]                                                                                              | hangs 4%, silent errors 1% [Liu et al. 2025l, 4.2. Symptom Distribution, ‘4.2.3. Inference/Serving’]                                                                                                             |
+| Liu et al., inference engines (Liu et al. 2025l)                                       | 929 faults [Liu et al. 2025l, 3.3. Manual Labeling]                                                                                              | crashes 65%, unexpected output 13%, hangs 4%, silent errors 1% [Liu et al. 2025l, 4.2. Symptom Distribution, ‘4.2.3. Inference/Serving’]                                                                         |
 | Plumbline, new models in training (Wen et al. 2026a)                                   | 61 problems found by its own checks                                                                                                              | 32 of 61 silent                                                                                                                                                                                                  |
 
-The first six counted what users had reported, whereas the seventh searched for faults by comparison with a reference, and about half of what it found was silent. The two results are consistent if silent faults are seldom reported. None of these numbers indicates how often a running job fails.
+The first six counted what users had reported, whereas the seventh searched for faults by comparison with a reference, and about half of what it found was silent. The two results are consistent if silent faults are seldom reported. The definitions differ as well, since Liu et al. count wrong or unreadable output separately from silent errors. None of these numbers indicates how often a running job fails.
 
 Interpret these percentages as shares of what users reported. Silent faults are probably undercounted.
 
@@ -182,7 +182,7 @@ Types that a program can check
 
 Some programs verify that each value is used according to its state. The author assigns each value a type that states whether it is replicated, partial, or sharded, and the type checker tests whether the types are compatible.
 
-The rules are few. A partial value may not enter an operation such as a division before it has been reduced [Megatron-LM issue 7452, AI report]. And a partial value may not be used as if it were replicated, or a replicated one as if it were partial [Megatron-LM issue 7452, AI report]. The second rule detects the omitted and the repeated reduction of Figure 1.
+The rules are few. A partial value may not enter a nonlinear operation, such as a division, before it has been reduced [Megatron-LM issue 7452, AI report]. And a partial value may not be used as if it were replicated, or a replicated one as if it were partial [Megatron-LM issue 7452, AI report]. The second rule detects the omitted and the repeated reduction of Figure 1.
 
 The library `spmd_types`, used in PyTorch’s training framework torchtitan, checks such rules. A split over several GPUs can be checked on a single device [SPMD types in TorchTitan, spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD], and the type checker is disabled in the production run, so that it adds no overhead there [SPMD types in TorchTitan, spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD].
 
@@ -216,7 +216,7 @@ def loss(rank, group, fixed):
 
 For the logits 0, 1, 2, and 3, the fourth token as target, and α = 0.2, one device gives a loss of 0.840. The faulty version gives 1.440 on the first device and 0.640 on the second. The corrected version gives 0.840 on both. The report has the same values [Megatron-LM issue 7452, 1. Vocab-parallel label smoothing uses the local vocabulary].
 
-Two comparisons can detect the fault. The devices can be compared with each other, since a loss should be identical everywhere, and each can be compared with the single device. Both can miss it. With four equal logits the faulty code gives the correct value. With the logits 0, 3, 3, and 0, both devices give 1.342. They agree, but the correct value is 1.142. We did not run Megatron-LM itself. By 10 December 2026 no fix for this fault had been merged [Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)], while five of the thirteen findings on the list had been fixed, by our count.
+Two comparisons can detect the fault. The devices can be compared with each other, since a loss should be identical everywhere, and each can be compared with the single device. Both can miss it. With four equal logits the faulty code gives the correct value. With the logits 0, 3, 3, and 0 and the second token as target, both devices give 1.342. They agree, but the correct value is 1.142. We did not run Megatron-LM itself. By 10 December 2026 no fix for this fault had been merged [Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)], while five of the thirteen findings on the list had been fixed, by our count.
 
 Compare the devices with each other and with a reference, because each comparison can pass by accident.
 
@@ -244,7 +244,7 @@ The first kind is a *stored result*. The program is run once, and its result is 
 
 The second kind is an *independent implementation* of the same computation. Both receive the same input, and their results are compared. In our running example this is the transformer on one device, which has no communication and therefore none of the faults of §2.
 
-The third kind is a *property* that every correct program satisfies, whatever the numbers are. Two devices that hold replicas of the same weights must hold equal values, for example. No second implementation is required for this.
+The third kind is a *property* that every correct program satisfies, whatever the numbers are. Two devices that hold replicas of the same weights must hold equal values, for example.
 
 All three fail in the same way if the reference is produced by the code under test. A mistake in a shared function then affects both sides, and the two sides agree. Plumbline therefore follows the rule that none of its references is produced by the code under test [Wen et al. 2026a, Table 1]. Even two different implementations often use the same library, and the test provides no evidence about the components that they share.
 
@@ -268,7 +268,7 @@ def test_one_step():
 
 The test executes the same step twice, on one device and on two, both times in 32 bits. It compares the two losses, and then the gradients of each part of the model by name. If a relative difference exceeds one part in 100,000, the test fails and names the part.
 
-One operation is hidden in `split.grads`. On two devices each holds only a shard of a sharded gradient. Before the comparison an all-gather assembles the shards, in the order in which the matrix was split. Where the gradient is replicated, both replicas are compared. A gradient that is still partial is reduced first (§2).
+One operation is hidden in `split.grads`. On two devices each holds only a shard of a sharded gradient. Before the comparison an all-gather assembles the shards, in the order in which the matrix was split. Where the gradient is replicated, both replicas are compared. A gradient that is still partial by design is reduced first (§2). If the program should already have reduced it, the test must not do so, because it would hide the fault.
 
 Three things must be identical at the start, or the results differ without any fault: the weights, the data and their order, and all random choices. The last cannot be reproduced when the model is split [PyTorch tensor-parallel test, Owner(s): \["oncall: distributed"\]], because each device draws its own random numbers for its shard. Dropout is therefore disabled.
 
@@ -349,13 +349,13 @@ Two measured thresholds for a tolerance
 
 At which multiple of the rounding error should a test fail? The method of Figure 3 leaves this open, and two published tools decide it differently.
 
-**TTrace** specifies no factor. It suspects a program whose difference from the reference clearly exceeds the rounding error or follows another pattern over the layers [Jiang et al. 2025b, Section 4.5 Perturbation-Based Error Estimation]. Its theory gives an approximate magnitude. In a network with residual connections, the relative error after layer $l$ of the forward pass is in expectation at most about [Jiang et al. 2025b, Section 5.1 Analysis of Expected Numerical Errors]
+**TTrace** specifies no factor. It suspects a program whose difference from the reference clearly exceeds the rounding error or follows another pattern over the layers [Jiang et al. 2025b, Section 4.5 Perturbation-Based Error Estimation]. Its theory gives an approximate magnitude. In a network with residual connections, the relative error after layer $l$ of the forward pass is in expectation at most of the order of [Jiang et al. 2025b, Section 5.1 Analysis of Expected Numerical Errors]
 
 $$
 \eta\,\sqrt{l}\;\varepsilon_{\mathrm{mch}},
 $$
 
-where $\varepsilon_{\mathrm{mch}}$ is the machine epsilon, the smallest relative step of the number format, and $\eta$ depends on the numerical stability of each layer’s implementation (Jiang et al. 2025b). The square root is expected when independent rounding errors accumulate like the steps of a random walk. With $\eta=1$ and 64 layers this is 8 machine epsilons, about 6% in BF16 and one part in a million in FP32.Size of the rounding error after 64 layers \| √64 = 8 \| BF16: 8 × 2⁻⁷ = 6.25% \| FP32: 8 × 2⁻²³ = 9.5 × 10⁻⁷
+where $\varepsilon_{\mathrm{mch}}$ is the machine epsilon, the smallest relative step of the number format, and $\eta$ depends on the numerical stability of each layer’s implementation (Jiang et al. 2025b). The square root is expected when independent rounding errors accumulate like the steps of a random walk. With $\eta=1$ and no further constant, 64 layers give 8 machine epsilons, about 6% in BF16 and one part in a million in FP32.Size of the rounding error after 64 layers \| √64 = 8 \| BF16: 8 × 2⁻⁷ = 6.25% \| FP32: 8 × 2⁻²³ = 9.5 × 10⁻⁷
 
 **Plumbline** compares the gradients of groups of weights. It measures two differences that occur without any fault: between two runs of the same recipe, and between 16 and 32 bits [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’]. The larger is called the noise floor, and a test fails above four times the floor. Without a known fault the largest value was 3.44 times the floor [Wen et al. 2026a, Section 4.4 Across Use Cases, ‘Calibration of the checks’]. Steps that failed because of a known fault reached at least 4.35 times [Wen et al. 2026a, Section 4.4 Across Use Cases, ‘Calibration of the checks’]. The second number proves little, since every step that fails this test lies above 4 by definition.
 
@@ -369,7 +369,7 @@ When a model is too large for one device, another reference has to be found. A c
 
 If several splits have to be checked, each should be compared with the same reference and not with the previous one, since small acceptable differences can accumulate along a series of comparisons [torchtitan debugging guide, Convergence comparison].
 
-The loading of the weights has to be tested too. In the Megatron-LM list, a model of four layers was saved from one device and loaded on two. The second device received layers 1 and 2 again, in place of 3 and 4, without an error [Megatron-LM issue 7452, 12. Megatron-FSDP checkpoint restore uses local layer names as global names].
+The loading of the weights has to be tested too. In the Megatron-LM list, a model of four layers was saved from a run without a split by layers, and loaded into one that divided the layers between two devices. The second device received layers 1 and 2 again, in place of 3 and 4, without an error [Megatron-LM issue 7452, 12. Megatron-FSDP checkpoint restore uses local layer names as global names].
 
 Compare two layouts, one of which has been validated at small size.
 
@@ -403,11 +403,11 @@ $$
 \text{split program:}\quad \sum_{k=1}^{L}J_k\,(\delta'_k-\delta_k).
 $$
 
-Here $\Delta X$ is the perturbation of the input, $\delta^{*}_k$ are the rounding errors of the perturbed run, and $\delta'_k$ those of the split program. The factors $J_k$ are the same in both. The two sums have about the same magnitude if the perturbation changes the roundings as much as another order of additions does. This is an assumption, and it does not follow from the smoothness of the layers. It is plausible, because a relative change of one machine epsilon is about one unit in the last place, enough to change many roundings. In our network the error of the split program after the last layer was 0.8 (BF16) and 0.9 (FP32) times the response to the perturbation, as a median over 200 sets of weights.
+Here $\Delta X$ is the perturbation of the input, $\delta^{*}_k$ are the rounding errors of the perturbed run, and $\delta'_k$ those of the split program. The factors $J_k$ are the same in both. The perturbed run has one term more, $J_0\,\Delta X$, the propagated perturbation itself. If the $J_k$ are of similar size, it is about as large as one term of the sums. It therefore matters most in the first layers, whereas the sums dominate after many. The two sums have about the same magnitude if the perturbation changes the roundings as much as another order of additions does. This is an assumption, and it does not follow from the smoothness of the layers. It is plausible, because a relative change of one machine epsilon is about one unit in the last place, enough to change many roundings. In our network the error of the split program after the last layer was 0.8 (BF16) and 0.9 (FP32) times the response to the perturbation, as a median over 200 sets of weights.
 
 The scale has three weaknesses. First, the network may hardly react to the chosen perturbation. The scale is then too small, and a correct program appears suspicious. Second, a rounding error common to both runs of the reference cancels in their difference, so an inaccurate reference is not detected. Third, a program that rounds too coarsely can stay close to the scale. When the sums of our network were accumulated in BF16 in place of FP32, the largest ratio was only 1.0 to 2.5 over 40 sets of weights.
 
-The method rests on the assumption that a small perturbation changes the roundings as much as another order of additions does.
+In a deep network the method rests on the assumption that a small perturbation changes the roundings as much as another order of additions does.
 
 #### Proofs of equality (research level)
 
@@ -476,7 +476,7 @@ The first row of the table can be calculated. A signed 32-bit integer can be at 
 
 In a report to PyTorch, attention scores of many sequences were combined in one tensor, and shorter sequences were padded to the longest. With 128 sequences, 8 heads, and a longest sequence of 1,456 tokens, the program crashed [PyTorch issue 207105, Reproducer]. The tensor has 128 × 8 × 1,456 × 1,456, or about 2.17 billion, elements, 1.1% more than the limit.Elements in the tensor \| 1,456² = 2,119,936 \| 128 × 8 × 2,119,936 = 2,170,814,464 \| Largest signed 32-bit integer: 2³¹ − 1 = 2,147,483,647 \| Ratio 1.011
 
-With 126 sequences the count is still within the limit, and with 127 it is not.Just below and just above the limit \| 126 × 8 × 2,119,936 = 2,136,895,488, below 2,147,483,647 \| 127 × 8 × 2,119,936 = 2,153,854,976, above it Running both sizes requires one GPU and no model.
+With 126 sequences the count is still within the limit, and with 127 it is not.Just below and just above the limit \| 126 × 8 × 2,119,936 = 2,136,895,488, below 2,147,483,647 \| 127 × 8 × 2,119,936 = 2,153,854,976, above it The report also gives a second condition, by which only the start of the last sequence has to lie within the limit [PyTorch issue 207105, Root cause analysis]. Then 127 sequences still work and 128 fail. A test should therefore cover 126 to 128, which requires one GPU and no model.
 
 Calculate the limit, and test just below and just above it.
 
@@ -524,13 +524,13 @@ Test plans of five projects
 
 The test plans of five open projects are compared here, based on their own documentation as of December 2026. A merge queue in the table is a queue in which accepted changes are tested one after another, each on top of the preceding one.
 
-| Project                                        | At every change                                                                                                                                                                                             | Later or less often                                                                                                                                                                 |
-|:-----------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| torchtitan (torchtitan test README)            | one GPU with simulated groups, eight for tests with real ones [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’]                                                            | the whole set with real communication after merging [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’]                                              |
-| Megatron-LM (Megatron-LM CI guide)             | after a maintainer’s comment, the smallest set [Megatron-LM CI guide, Answer-First CI Facts], or on request a larger one with four steps and no golden values [Megatron-LM CI guide, Answer-First CI Facts] | the larger set with golden values in the merge queue [Megatron-LM CI guide, Answer-First CI Facts]                                                                                  |
-| MaxText (MaxText test review rules)            | thousands of tests on CPUs and hundreds on TPUs [MaxText test review rules, MaxText Review Focus Area: Test Quality and Runtime Efficiency]                                                                 | full-size configurations only to check memory and shapes [MaxText test review rules, What to check]                                                                                 |
-| DeepSpeed (DeepSpeed contributing guide)       | a preview of the GPU tests that would be selected by the changed files [DeepSpeed contributing guide, ¶9]                                                                                                   | some of these tests in the merge queue, if a label requests them [DeepSpeed contributing guide, ¶9]. If the selection is uncertain, all of them [DeepSpeed contributing guide, ¶10] |
-| SGLang (SGLang CI guide) (an inference engine) | after approval, three groups in order, where a failure in the first skips the others [SGLang CI guide, Fail-Fast Layers]                                                                                    | twice a day on the main branch [SGLang CI guide, Tiers]                                                                                                                             |
+| Project                                        | At every change                                                                                                                                                                                             | Later or less often                                                                                                                                                                             |
+|:-----------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| torchtitan (torchtitan test README)            | one GPU with simulated groups, eight for tests with real ones [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’]                                                            | the whole set with real communication after merging [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’]                                                          |
+| Megatron-LM (Megatron-LM CI guide)             | after a maintainer’s comment, the smallest set [Megatron-LM CI guide, Answer-First CI Facts], or on request a larger one with four steps and no golden values [Megatron-LM CI guide, Answer-First CI Facts] | the larger set with golden values in the merge queue [Megatron-LM CI guide, Answer-First CI Facts]                                                                                              |
+| MaxText (MaxText test review rules)            | thousands of tests on CPUs and hundreds on TPUs [MaxText test review rules, MaxText Review Focus Area: Test Quality and Runtime Efficiency]                                                                 | full-size configurations only to check memory and shapes [MaxText test review rules, What to check]                                                                                             |
+| DeepSpeed (DeepSpeed contributing guide)       | a preview of the GPU tests that would be selected by the changed files [DeepSpeed contributing guide, ¶9]                                                                                                   | for some workflows, these tests in the merge queue, if a label requests them [DeepSpeed contributing guide, ¶9]. If the selection is uncertain, all of them [DeepSpeed contributing guide, ¶10] |
+| SGLang (SGLang CI guide) (an inference engine) | after approval, three groups in order, where a failure in the first skips the others [SGLang CI guide, Fail-Fast Layers]                                                                                    | twice a day on the main branch [SGLang CI guide, Tiers]                                                                                                                                         |
 
 Reserve some expensive tests for fewer occasions, as all five projects do.
 
@@ -691,7 +691,7 @@ Let a small job with unequal amounts of data run to its end, because this kind o
 
 After the timeout one device writes an error message, and it is natural to examine that device first. However, it is rarely the one at fault [PyTorch blog, Flight Recorder, Why is the NCCL watchdog timeout hard to debug?]. Its timeout expired first because it had waited longest. It had arrived early, so it was probably working correctly.
 
-The preceding collectives of each device provide more information. PyTorch’s flight recorder keeps a record of the most recent collectives on every device, with their order and state. It records unless its size has been set to 0 [PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables]. After a timeout each device writes its records to a file. All files are copied into one folder, and the program `torchfrtrace` reports the devices that are probably at fault [PyTorch flight recorder tutorial, Analyzing Flight Recorder Dumps]. It aligns the records and searches for the first position at which they differ.
+The preceding collectives of each device provide more information. PyTorch’s flight recorder keeps a record of the most recent collectives on every device, with their order and state. It records unless its size has been set to 0 [PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables]. After a timeout each device can write its records to a file. This is enabled by default [PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables] according to PyTorch’s reference page and disabled [PyTorch flight recorder tutorial, Enabling Flight Recorder] according to its tutorial, so it should be set explicitly. All files are copied into one folder, and the program `torchfrtrace` reports the devices that are probably at fault [PyTorch flight recorder tutorial, Analyzing Flight Recorder Dumps]. It aligns the records and searches for the first position at which they differ.
 
 **Figure 4.** Four devices should perform the same four collectives in the same order. Device 3 skipped the second one, so all of them wait. Device 1 reports first, but the records show that device 3 is the one that differs. *Try:* step back in time to see that all four look alike while they wait. Then choose “network fault”, where the records agree and the search has to continue outside the program. *Simplified:* one group of devices, invented times, and records from every device.
 
@@ -716,7 +716,7 @@ Not every interruption is a hang. While a checkpoint is saved, the GPUs wait as 
 
 The search has to be prepared. Recording must be enabled, every device must be able to write its records, and the location of the files must be known. The most reliable way to verify this is to cause a hang deliberately once. Hangs in a production run are the subject of Lecture 5.3 §2 and §3.
 
-Enable the recording before the run, because the records cannot be obtained afterwards. In one company’s report most causes lay in the part of the program that runs on the CPU.
+Verify before the run that the records are kept and written, because the records cannot be obtained afterwards. In one company’s report most causes lay in the part of the program that runs on the CPU.
 
 Power and utilisation as evidence
 
@@ -794,20 +794,18 @@ Code that is correct for each group can still deadlock if a device belongs to se
 
 During the training of K2-Horizon, a model with 375 billion parameters, “the loss jumped from about 0.9 to about 18” [Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’]. Such a sudden increase is called a loss spike. The curve looks the same whether one batch contained unusual data, a rounding error was amplified, or a chip multiplied incorrectly. Experiments can narrow down the cause. Spikes that originate in the architecture of the model are treated in Lecture 3.1 §5.
 
-Three methods follow: for a single run that has failed, for a bad run that can be compared with a good one, and for a failure in one number format only.
-
 ### The order of the checks
 
 The idea is to repeat the same step and to change one condition each time. This requires a checkpoint from shortly before the spike, with the weights, the state of the optimiser, the position in the data, and the state of the random number generators. It also requires a deterministic program (see Lecture 1.4 §6). The spike “recurs” if the loss jumps at the same step or within a few steps of it.
 
 The table gives the order that we recommend. The first two rows belong together, because a defective chip is unlikely only if the spike has also recurred on other devices.
 
-| Repeat the step         | If the spike recurs                                       | If it does not                                        |
-|:------------------------|:----------------------------------------------------------|:------------------------------------------------------|
-| 1\. on the same devices | data, program, number format, or a chip that always fails | chance: timing, or a device that fails intermittently |
-| 2\. on other devices    | data, program, or number format                           | one of the first devices                              |
-| 3\. with other data     | state of the model or optimiser                           | this batch                                            |
-| 4\. in 32 bits          | data or program                                           | number format                                         |
+| Repeat the step         | If the spike recurs                                                                        | If it does not                                        |
+|:------------------------|:-------------------------------------------------------------------------------------------|:------------------------------------------------------|
+| 1\. on the same devices | data, state of the model or optimiser, program, number format, or a chip that always fails | chance: timing, or a device that fails intermittently |
+| 2\. on other devices    | data, state, program, or number format                                                     | one of the first devices                              |
+| 3\. with other data     | state, program, or number format                                                           | this batch                                            |
+| 4\. in 32 bits          | data, state, or program                                                                    | number format                                         |
 
 The data were part of the cause in the work on OLMo 2. The team examined the batches in which spikes had occurred and found many documents with long repeated sequences of tokens [OLMo et al. 2024, Section 3.1 Repeated n-Grams]. The relation was not deterministic. The same sequence could cause a spike in one order of the data, and none after the data had been reshuffled [OLMo et al. 2024, Section 3.1 Repeated n-Grams]. On average, however, spikes became less frequent when such sequences were removed [OLMo et al. 2024, Section 3.1 Repeated n-Grams]. In the table this corresponds to row 3, and it shows that a batch may be harmful only in combination with a certain state of the model.
 
@@ -849,7 +847,7 @@ Invalid numbers
 
 An invalid number propagates quickly, so its origin has to be traced. A sum with one NaN in it is NaN. After a single all-reduce every device therefore holds it, and the device that reports it provides no information about the origin. The search has to examine the inputs of the collective, before the values were combined.
 
-PyTorch can perform this check. If the variable `TORCH_DIST_NAN_CHECK` is set, the inputs of every collective are checked for NaN [PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables]. The check is disabled by default. It does not detect a NaN that arises in the collective itself, for example when one device sends plus infinity and another minus infinity. It is therefore better to test for infinite values as well.
+PyTorch can perform this check. If the variable `TORCH_DIST_NAN_CHECK` is set to 1, the inputs of every collective are checked for NaN [PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables]. The check is disabled by default. It does not detect a NaN that arises in the collective itself, for example when one device sends plus infinity and another minus infinity. It is therefore better to test for infinite values as well.
 
 The line of code in the error message can also mislead. The GPU executes asynchronously, that is, behind the program, so that the reported line is usually the wrong one [Bekman, The Art of Debugging, Cryptic CUDA errors]. Synchronous execution can be enforced. The report then becomes exact, but race conditions may appear or disappear [Bekman, The Art of Debugging, Localization techniques].
 
@@ -863,7 +861,7 @@ The authors did not simply replace the kernel. In every step they computed the g
 
 A second experiment in the same paper provides weaker evidence. With PyTorch’s own attention kernel in BF16, all six runs collapsed [Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention], and with attention in 32 bits none did [Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention]. But this changed the implementation together with the number format [Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention], so the two effects cannot be separated.
 
-The models were small, and they were trained without weight decay and at a high learning rate [Xie et al. 2026b, Section 2 Where the Errors Come From]. Large models may behave differently.
+The models were small, and they were trained without weight decay and at a learning rate that stayed near its peak [Xie et al. 2026b, Section 2 Where the Errors Come From]. Large models may behave differently.
 
 Change one quantity only, and leave the rest of the step unchanged.
 
@@ -881,7 +879,7 @@ The first difference on each device is then interpreted as follows.
 | different inputs and outputs     | the difference originated elsewhere [NVIDIA 2026, deterministic pretraining, Compare traces offline] | trace it back                |
 | no origin on any recorded device | it was not recorded [NVIDIA 2026, deterministic pretraining, Compare traces offline]                 | record more steps or devices |
 
-If many devices identify the same operator, this operator itself is probably nondeterministic [NVIDIA 2026, deterministic pretraining, Compare traces offline]. If only a few do, their placement in the network or their input is suspect [NVIDIA 2026, deterministic pretraining, Compare traces offline]. The method can miss custom kernels that do not pass through PyTorch [NVIDIA 2026, deterministic pretraining, Rule out false alarms]. The post proposes a procedure and does not report how many faults were found with it.
+If many devices identify the same operator, this operator itself is probably nondeterministic [NVIDIA 2026, deterministic pretraining, Compare traces offline]. If only a few do, their placement in the network or their input is suspect [NVIDIA 2026, deterministic pretraining, Compare traces offline]. The method can miss custom kernels that are not called through PyTorch’s dispatcher [NVIDIA 2026, deterministic pretraining, Rule out false alarms]. The post proposes a procedure and does not report how many faults were found with it.
 
 An operator with equal inputs and different outputs is the possible origin.
 

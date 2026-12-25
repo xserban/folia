@@ -584,7 +584,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Sharded data parallelism</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.24. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.25. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how accelerators that process different
 data can share one copy of the training state, what they have to
@@ -792,7 +792,7 @@ speed of the eight cards together allows <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p94">about 400 GB/s for a
 gather or a
 reduce-scatter</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p94">How to Scale Your Model, Ch. 12, ¶94</a></span></span>.</li>
-<li>A <strong>rail group</strong> has one GPU in each server. The cards
+<li>A <strong>rail group</strong> has one GPU in each server. The GPUs
 at the same position in all servers are called a <span class="claim"
 src="2611.18075v1#S3.SS4.SSS2.p1">rail</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18075v1#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">He et al. 2026d, III-D Zero-SM Collectives, ‘III-D 2 Hierarchical AllGather’</a></span></span>.
 Each GPU has only its own card, with 50 GB/s.</li>
@@ -820,11 +820,16 @@ use the 50 GB/s of the card, of which <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1015">42
 to
 43</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>
-were measured between two GPUs in tests with two to four servers. With
-five or more, the default setting of the library <span class="claim"
+were measured between two GPUs, each with four cards of 12.5 GB/s, on
+two to four servers. With five or more, the default setting of the
+library <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1015">reached
 only half of
-this</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.</p>
+this</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>,
+and <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1015">another
+setting restored the
+rate</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.</p>
 </div>
 <div class="take">
 <p>Count the GPUs of each server that belong to the group. Their network
@@ -845,7 +850,7 @@ servers | Limit: 50 GB/s × 255 ÷ 248 = 51.4 GB/s</span> The measured
 rates are far higher for large buffers, so one copy serves several GPUs.
 The table lists the measurements for a gather on H100 servers with eight
 cards of 50
-GB/s<label id="note-7" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.11303" target="_blank" rel="noopener" data-title="NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits" data-authors="Hanan Shteingart, Amedeo Sapio, Chen Avin, and 7 others">Shteingart et al. 2026</a>, <em>NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits</em></span></span>.
+GB/s<label id="note-7" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.11303" target="_blank" rel="noopener" data-title="NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits" data-authors="Hanan Shteingart, Amedeo Sapio, Chen Avin, and 7 others">Shteingart et al. 2026</a>, <em>NCCL-BOT: Closing the Loop on NCCL’s Cost Model with Online Bandits</em></span></span>.
 The first value belongs to one protocol of the library NCCL, the second
 to another.</p>
 <table>
@@ -893,14 +898,18 @@ to another.</p>
 almost four times slower. The values for the reduce-scatter are nearly
 the same.</p>
 <p>The rated values explain the upper end. In a gather over eight
-servers, each server lacks 7/8 of the tensor and receives it through
-eight cards. Inside, each GPU receives 63/64 of the tensor over links of
-450 GB/s. Both take about 2.2 ms for each GB of the tensor, so that 450
-GB/s in the convention of the tests is the upper bound.<span
-class="calc">A gather over eight whole servers at rated speed | Network:
-7/8 ÷ (8 × 50 GB/s) = 2.19 ms for each GB of the tensor | Inside: 63/64
-÷ 450 GB/s = 2.19 ms | In the convention of the tests: 63/64 ÷ 2.19 ms =
-450 GB/s</span></p>
+servers, each server lacks 7/8 of the tensor. If one copy of it enters
+through the eight cards, this takes about 2.2 ms for each GB of the
+tensor. The exchange inside the server takes less, so the cards set the
+upper bound, which is 450 GB/s in the convention of the tests. The
+measurements in the table used a ring over all GPUs. With eight servers,
+63/64 of the tensor then passes from server to server, and the bound is
+400 GB/s.<span class="calc">A gather over eight whole servers at rated
+speed | Network: 7/8 ÷ (8 × 50 GB/s) = 2.19 ms for each GB of the tensor
+| Inside: each GPU receives 63/64 − 7/64 = 7/8 from its neighbours, ÷
+450 GB/s = 1.94 ms, at the same time | In the convention of the tests:
+63/64 ÷ 2.19 ms = 450 GB/s | In a ring over all GPUs: 63/64 ÷ (8 × 50
+GB/s) = 2.46 ms, or 400 GB/s</span></p>
 <div class="take">
 <p>Use a rate that was measured with buffers of the same size and with a
 similar number of servers.</p>
@@ -1034,7 +1043,7 @@ update one part of the weights without knowing the rest.</p>
 <p>Plain data parallelism does not use this freedom. PyTorch’s
 implementation, DDP, <span class="claim"
 src="2304.11277v2#S2.SS1.p2">keeps a full copy of the model on each
-device</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Zhao et al. 2023, 2.1. Model Replication</a></span></span>
+device</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Zhao et al. 2023, 2.1. Model Replication</a></span></span>
 and therefore <span class="claim" src="2304.11277v2#S2.SS1.p2">requires
 all parameters, gradients, and optimiser states to fit in the memory of
 one
@@ -1044,7 +1053,7 @@ All copies perform the same update with the same averaged gradient, so
 this repetition is <span class="term"
 data-def="Zero Redundancy Optimizer: data parallelism that shards model state across the data-parallel ranks in three cumulative stages, optimizer state (1), gradients (2) and parameters (3) (1.1, 1.3)."
 tabindex="0">ZeRO</span>, short for Zero Redundancy
-Optimizer<label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>, <em>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</em></span></span>.</p>
+Optimizer<label id="note-9" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>, <em>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</em></span></span>.</p>
 <div class="take">
 <p>The optimiser state is used once in a step, and the weights of a
 layer twice for a short time. All other copies of them are
@@ -1070,7 +1079,7 @@ for the second, and so on. A needs the averaged gradient only for its
 own quarter, which is what a reduce-scatter delivers. It updates <span
 class="claim" src="1910.02054v3#S5.SS1.p1">this part of the weights, and
 at the end of the step a gather gives everyone all updated
-weights</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning</a></span></span>.
+weights</span><label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning</a></span></span>.
 The first trip of the ring thus carries gradients, and the second
 carries weights in their place. The traffic remains 3 GB.</p>
 <p><strong>Stage 2: the gradients are divided too.</strong> As soon as
@@ -1078,7 +1087,7 @@ the backward pass has finished a layer, its gradient is sent and added
 up, and each accelerator <span class="claim"
 src="1910.02054v3#S5.SS2.p1">keeps only its own quarter and releases the
 memory of the
-rest</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning</a></span></span>.
+rest</span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning</a></span></span>.
 The traffic is again 3 GB.</p>
 <p><strong>Stage 3: the weights are divided too.</strong> Each
 accelerator now holds a quarter of every tensor, 4 GB in total. It
@@ -1090,7 +1099,7 @@ proceeds as follows.</p>
 of layer 1. A holds 0.125 GB of them, receives 0.375 GB, computes, and
 <span class="claim" src="1910.02054v3#S7.SS2.SSS2.p1">discards what it
 has
-received</span><label id="note-12" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p1">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>.</li>
+received</span><label id="note-12" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p1">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>.</li>
 <li><em>Layers 2 to 4</em> follow in the same way.</li>
 <li><em>Backward pass, layer 4.</em> The weights of layer 4 are <span
 class="claim" src="1910.02054v3#S7.SS2.SSS2.p1">gathered once
@@ -1112,7 +1121,7 @@ forward pass, weights for the backward pass, and gradients = 3 × 1.5 =
 4.5 GB</span> The authors of ZeRO reach the same result in general:
 stages 1 and 2 send <span class="claim"
 src="1910.02054v3#S7.SS2.SSS1.p1">exactly as much as plain data
-parallelism</span><label id="note-13" for="sn-18" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.1 Communication Volume with P o ​ s + g P…">§7.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…">§7.2.2, ¶2</a></span></span>,
+parallelism</span><label id="note-13" for="sn-19" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.1 Communication Volume with P o ​ s + g P…">§7.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…">§7.2.2, ¶2</a></span></span>,
 and stage 3 sends <span class="claim"
 src="1910.02054v3#S7.SS2.SSS2.p2">1.5 times as
 much</span><sup class="sn-ref"><a href="#note-13" title="Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…">13b</a></sup>.</p>
@@ -1208,14 +1217,13 @@ of the tensor, which is close to all of it for any large group.</p>
 of 1,120 GB leaves 17.5 GB on each, against the 80 GB of an H100. With
 full copies or with stage 1, a GPU would exchange 276 GB in a step, but
 the weights and gradients alone would not fit. Full division exchanges
-413 GB. The 64 GPUs are a whole-server group, so this takes 1.4 s at 300
-GB/s. At half of the peak rate, the computation of the step takes 13.9
-s.<span class="calc">The large model on 64 members | State: 16 bytes ×
-70 billion = 1,120 GB, ÷ 64 = 17.5 GB | One exchange of all weights or
-gradients: 63/64 × 140 GB = 137.8 GB, at 300 GB/s 0.46 s | Two
-exchanges: 276 GB, 0.9 s | Three exchanges: 413 GB, 1.4 s, and in a rail
-group at 50 GB/s 8.3 s | Computation: 6 × 70 billion × 16,384 ÷ 494.5
-TFLOP/s = 13.9 s</span></p>
+413 GB, which takes 1.4 s at 300 GB/s. At half of the peak rate, the
+computation of the step takes 13.9 s.<span class="calc">The large model
+on 64 members | State: 16 bytes × 70 billion = 1,120 GB, ÷ 64 = 17.5 GB
+| One exchange of all weights or gradients: 63/64 × 140 GB = 137.8 GB,
+at 300 GB/s 0.46 s | Two exchanges: 276 GB, 0.9 s | Three exchanges: 413
+GB, 1.4 s, and in a rail group at 50 GB/s 8.3 s | Computation: 6 × 70
+billion × 16,384 ÷ 494.5 TFLOP/s = 13.9 s</span></p>
 </div>
 <p>If the GPU waited for the whole exchange, the step would be 10%
 longer. If the 64 GPUs stood in 64 different servers, the exchange would
@@ -1225,9 +1233,8 @@ be <span class="claim" src="2304.11277v2#S2.SS1.p2">exchanged while the
 backward pass continues with the earlier
 layers</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
 and no layer waits for it. Under full division, the exchange stands
-before every layer, whose computation cannot begin without the weights.
-<a class="lec self" href="#gathering-the-weights-layer-by-layer">§2</a>
-shows how the waiting time can still be avoided.</p>
+before every layer, whose computation cannot begin without the
+weights.</p>
 <div class="take">
 <p>More members reduce the memory on each, but not the bytes that each
 one sends. What matters for the duration is whether a layer has to wait
@@ -1280,30 +1287,30 @@ What the ZeRO paper measured
 do not. The authors <span class="claim"
 src="1910.02054v3#S10.p1">implemented stages 1 and 2, together with
 methods for the remaining
-memory</span><label id="note-14" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S10.p1" target="_blank" rel="noopener" title="paragraph S10.p1">Rajbhandari et al. 2019, Section 10 Implementation and Evaluation</a></span></span>.</p>
+memory</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S10.p1" target="_blank" rel="noopener" title="paragraph S10.p1">Rajbhandari et al. 2019, Section 10 Implementation and Evaluation</a></span></span>.</p>
 <ul>
 <li><em>Memory, calculated.</em> For a model with 7.5 billion parameters
 on 64 members, the three stages leave <span class="claim"
 src="1910.02054v3#S5.T1">31.4, 16.6, and 1.88
-GB</span><label id="note-15" for="sn-22" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S5.T1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S5.SS1.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning">§5.1, ¶2</a></span></span>
+GB</span><label id="note-15" for="sn-23" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbhandari et al. 2019</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/1910.02054v3#S5.T1" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/1910.02054v3#S5.SS1.p2" target="_blank" rel="noopener" title="Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning">§5.1, ¶2</a></span></span>
 on each, against <span class="claim" src="1910.02054v3#S5.SS1.p2">120 GB
 with full
 copies</span><sup class="sn-ref"><a href="#note-15" title="Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning">15b</a></sup>.</li>
 <li><em>Speed, measured.</em> The system trained <span class="claim"
 src="1910.02054v3#S10.SS2.p1">models of up to 170 billion parameters on
 400
-GPUs</span><label id="note-16" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S10.SS2.p1" target="_blank" rel="noopener" title="paragraph S10.SS2.p1">Rajbhandari et al. 2019, Section 10.2 Speed and Model Size</a></span></span>,
+GPUs</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S10.SS2.p1" target="_blank" rel="noopener" title="paragraph S10.SS2.p1">Rajbhandari et al. 2019, Section 10.2 Speed and Model Size</a></span></span>,
 in combination with a split of the layers.</li>
 <li><em>A trillion parameters.</em> The claim that this is possible on
 1,024 GPUs is <span class="claim" src="1910.02054v3#S1.p11">a division
 of 16 TB of state by
-1,024</span><label id="note-17" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p11" target="_blank" rel="noopener" title="paragraph S1.p11">Rajbhandari et al. 2019, Section 1 Extended Introduction</a></span></span>,
+1,024</span><label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S1.p11" target="_blank" rel="noopener" title="paragraph S1.p11">Rajbhandari et al. 2019, Section 1 Extended Introduction</a></span></span>,
 and was not a training run.</li>
 </ul>
 <p>Stage 3 was measured by later systems. PaLM was trained on TPUs with
 <span class="claim" src="2204.02311v5#S4.p4">each weight tensor divided
 over 3,072 chips, 12 ways by splitting the layers and 256 ways by full
-division</span><label id="note-18" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Chowdhery et al. 2022, Section 4 Training Infrastructure</a></span></span>.
+division</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Chowdhery et al. 2022, Section 4 Training Infrastructure</a></span></span>.
 <a class="lec self" href="#gathering-the-weights-layer-by-layer">§2</a>
 gives the measurements of PyTorch’s implementation.</p>
 <div class="take">
@@ -1334,17 +1341,17 @@ on it is the main source of this section.</p>
 <p>A program has to decide how much it gathers at once. FSDP <span
 class="claim" src="2304.11277v2#S1.p3">breaks the model into units and
 gathers, uses, and discards the weights unit by
-unit</span><label id="note-19" for="sn-27" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="Zhao et al. 2023, 1. Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3. System Design">§3, ¶1</a></span></span>.
+unit</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S1.p3" target="_blank" rel="noopener" title="Zhao et al. 2023, 1. Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3. System Design">§3, ¶1</a></span></span>.
 At any moment, <span class="claim" src="2304.11277v2#S3.p1">only one
 unit is present as a whole, and the optimiser state remains divided
 throughout</span><sup class="sn-ref"><a href="#note-19" title="Zhao et al. 2023, 3. System Design">19b</a></sup>.
 In this lecture a unit is one layer.</p>
 <p>A large unit occupies much memory, and small ones require many small
-exchanges, which use the network inefficiently. In FSDP’s test, the
-total time began to increase rapidly <span class="claim"
+exchanges, which use the network inefficiently. In FSDP’s test, the time
+of the communication began to increase rapidly <span class="claim"
 src="2304.11277v2#S3.SS2.SSS1.p4">when a gather contained fewer than 33
-million
-numbers</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p4">Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’</a></span></span>.</p>
+million numbers of 32 bits, or 132
+MB</span><label id="note-20" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p4">Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’</a></span></span>.</p>
 <div class="runex">
 <p>A layer of the running example has 875 million parameters, far above
 this limit. Its weights occupy 1.75 GB, which is small compared with 80
@@ -1403,7 +1410,7 @@ order matters. FSDP runs them one after the other. If the gradients of a
 layer were sent first, <span class="claim"
 src="2304.11277v2#S3.SS3.SSS2.p1">they would delay the next gather and
 thereby the next
-computation</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS3.SSS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’">§3.3.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’">§3.3.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2304.11277v2#S5.SS2.p3" target="_blank" rel="noopener" title="Zhao et al. 2023, 5.2. Model Scale">§5.2, ¶3</a></span></span>.
+computation</span><label id="note-21" for="sn-31" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS3.SSS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’">§3.3.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’">§3.3.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2304.11277v2#S5.SS2.p3" target="_blank" rel="noopener" title="Zhao et al. 2023, 5.2. Model Scale">§5.2, ¶3</a></span></span>.
 FSDP therefore <span class="claim"
 src="2304.11277v2#S3.SS3.SSS2.p2">requests the next weights before it
 sends the current
@@ -1446,7 +1453,7 @@ gather | 63/64 × 2 bytes × 494.5 TFLOP/s ÷ (2 × 300 GB/s) = 1,623 tokens
 of 4,096 tokens is sufficient in both cases. The authors of <em>How to
 Scale Your Model</em> obtain <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p142">about 2,475
-tokens</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p142">How to Scale Your Model, Ch. 12, ¶142</a></span></span>,
+tokens</span><label id="note-22" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p142">How to Scale Your Model, Ch. 12, ¶142</a></span></span>,
 with the full peak rate and the rated 400 GB/s.</p>
 </div>
 <p>The backward pass has the same threshold as the forward pass, because
@@ -1490,7 +1497,7 @@ and the bytes are those of the weights and of the gradients. If both
 have 2 bytes, the ratio is the same as in the forward pass. Many
 programs send the gradients in 32 bits, which is <span class="claim"
 src="2410.06511v3#A1.p6">the default in
-TorchTitan</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A1.p6" target="_blank" rel="noopener" title="paragraph A1.p6">Liang et al. 2024, Appendix A Composable 4D parallelism walkthrough</a></span></span>,
+TorchTitan</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A1.p6" target="_blank" rel="noopener" title="paragraph A1.p6">Liang et al. 2024, Appendix A Composable 4D parallelism walkthrough</a></span></span>,
 PyTorch’s reference system for training. The threshold of the backward
 pass is then 1.5 times as high, or about 2,400 tokens at half of the
 peak rate.<span class="calc">Gradients sent in 32 bits | Backward pass
@@ -1523,7 +1530,7 @@ it.</p>
 layer occupies memory, so FSDP <span class="claim"
 src="2304.11277v2#S3.SS4.SSS2.p2">permits at most two gathers at the
 same
-time</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS4.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.4. Memory Management, ‘3.4.2. Rate Limiter’">§3.4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S5.SS3.p4" target="_blank" rel="noopener" title="Zhao et al. 2023, 5.3. Throttle Communications">§5.3, ¶4</a></span></span>,
+time</span><label id="note-24" for="sn-36" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS4.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.4. Memory Management, ‘3.4.2. Rate Limiter’">§3.4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S5.SS3.p4" target="_blank" rel="noopener" title="Zhao et al. 2023, 5.3. Throttle Communications">§5.3, ¶4</a></span></span>,
 which is the smallest number that still allows overlap. The effect of
 this limit depends on the model: <span class="claim"
 src="2304.11277v2#S5.SS3.p4">one became up to five times faster, and
@@ -1535,7 +1542,7 @@ full division often sufficient as the first way of dividing a model when
 communication is faster than computation, for example <span
 class="claim" src="2410.06511v3#S3.SS3.SSS1.p1">up to about 512 GPUs,
 and point to the latency beyond
-that</span><label id="note-25" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’</a></span></span>.
+that</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S3.SS3.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p1">Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’</a></span></span>.
 Measured on H100 servers, the latency of an all-reduce rose <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1022">from
@@ -1545,7 +1552,7 @@ This is little beside the 5.7 ms of a gather in the example, but a large
 part of the time for a small layer. FSDP’s authors measured <span
 class="claim" src="2304.11277v2#S5.SS4.p6">a loss of 7% in the rate of
 each GPU from 8 to 512
-GPUs</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p6" target="_blank" rel="noopener" title="paragraph S5.SS4.p6">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>
+GPUs</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p6" target="_blank" rel="noopener" title="paragraph S5.SS4.p6">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>
 for a model with 11 billion parameters.</p>
 <p><strong>Slower computation.</strong> An exchange also uses parts of
 the GPU, so the computation beside it becomes slower.
@@ -1554,7 +1561,7 @@ the GPU, so the computation beside it becomes slower.
 gives measurements. For complete steps with FSDP, a version that leaves
 the transfer to copy engines gained <span class="claim"
 src="2611.18075v1#abstract">at most
-3.5%</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18075v1#abstract" target="_blank" rel="noopener" title="He et al. 2026d, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18075v1#S4.SS4.p4" target="_blank" rel="noopener" title="He et al. 2026d, IV-D End-to-End Training">§4.4, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.18075v1#S4.SS4.SSS1.p1" target="_blank" rel="noopener" title="He et al. 2026d, IV-D End-to-End Training, ‘IV-D 1 FSDP Results’">§4.4.1, ¶1</a></span></span>
+3.5%</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18075v1#abstract" target="_blank" rel="noopener" title="He et al. 2026d, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18075v1#S4.SS4.p4" target="_blank" rel="noopener" title="He et al. 2026d, IV-D End-to-End Training">§4.4, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.18075v1#S4.SS4.SSS1.p1" target="_blank" rel="noopener" title="He et al. 2026d, IV-D End-to-End Training, ‘IV-D 1 FSDP Results’">§4.4.1, ¶1</a></span></span>
 over an older method, in <span class="claim"
 src="2611.18075v1#S4.SS4.p4">12 configurations on 32 or 64
 GPUs</span><sup class="sn-ref"><a href="#note-27" title="He et al. 2026d, IV-D End-to-End Training">27b</a></sup>.
@@ -1702,17 +1709,16 @@ A100s, and with the exception of 128 GPUs at a batch size of 2, where
 fragmented memory reduced the rate considerably, FSDP reached <span
 class="claim" src="2304.11277v2#S5.SS4.p5">173 and 186 TFLOP/s on each
 GPU with batch sizes of 1 and 2, or 55 and 60% of the peak
-rate</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p5" target="_blank" rel="noopener" title="paragraph S5.SS4.p5">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>.</li>
+rate</span><label id="note-28" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS4.p5" target="_blank" rel="noopener" title="paragraph S5.SS4.p5">Zhao et al. 2023, 5.4. Efficient Training for Large Models</a></span></span>.</li>
 <li><em>Small models.</em> With 0.6 and 2.3 billion parameters, FSDP and
-plain copies <span class="claim" src="2304.11277v2#S5.SS2.p2">were
-equally
-fast</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Zhao et al. 2023, 5.2. Model Scale</a></span></span>.
+plain copies <span class="claim" src="2304.11277v2#S5.SS2.p2">performed
+similarly</span><label id="note-29" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Zhao et al. 2023, 5.2. Model Scale</a></span></span>.
 Larger models did not fit with
-copies<label id="note-30" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023</a>, <em>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</em></span></span>.</li>
+copies<label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023</a>, <em>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</em></span></span>.</li>
 <li><em>FSDP2.</em> The present version no longer packs a unit into one
 buffer. It <span class="claim" src="2410.06511v3#A2.SS1.p1">divides each
 parameter by itself along its first
-dimension</span><label id="note-31" for="sn-46" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p3" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶3</a></span></span>,
+dimension</span><label id="note-31" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.06511v3#A2.SS1.p3" target="_blank" rel="noopener" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">Appendix 2.1, ¶3</a></span></span>,
 which also <span class="claim" src="2410.06511v3#A2.SS1.p1">makes
 smaller number formats for single tensors
 possible</span><sup class="sn-ref"><a href="#note-31" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">31a</a></sup>.
@@ -1722,20 +1728,20 @@ lower</span><sup class="sn-ref"><a href="#note-31" title="Liang et al. 2024, B.
 and the throughput <span class="claim" src="2410.06511v3#A2.SS1.p3">1.5%
 higher</span><sup class="sn-ref"><a href="#note-31" title="Liang et al. 2024, B.1 Fully Sharded Data Parallel">31c</a></sup>
 for a model with 7 billion parameters. The number of GPUs is not
-stated<label id="note-32" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>, <em>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training</em></span></span>.</li>
+stated<label id="note-32" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.06511" target="_blank" rel="noopener" data-title="TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training" data-authors="Wanchao Liang, Tianyu Liu, Less Wright, and 10 others">Liang et al. 2024</a>, <em>TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training</em></span></span>.</li>
 <li><em>Several passes.</em> TorchTitan gathers the weights once for all
 passes <span class="claim" src="2410.06511v3#A2.SS10.SSS1.p3">whenever a
 pipeline causes several passes in a
-step</span><label id="note-33" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A2.SS10.SSS1.p3" target="_blank" rel="noopener" title="paragraph A2.SS10.SSS1.p3">Liang et al. 2024, B.10 Extended Experiments Analysis: Performance and Loss Converging, ‘B.10.1 Performance’</a></span></span>,
+step</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#A2.SS10.SSS1.p3" target="_blank" rel="noopener" title="paragraph A2.SS10.SSS1.p3">Liang et al. 2024, B.10 Extended Experiments Analysis: Performance and Loss Converging, ‘B.10.1 Performance’</a></span></span>,
 the third row of the table above. Llama 3 <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p2">divided the optimiser state and the
 gradients but kept the weights after the forward pass, to avoid a second
-gather</span><label id="note-34" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.</li>
+gather</span><label id="note-34" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p2">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.</li>
 <li><em>Megatron-FSDP.</em> NVIDIA’s release notes report that its
 version 2 was <span class="claim"
 src="url_github-com-nvidia-megatron-lm-releases-tag-core-v0-21-0-8f9b3e02#p3">10%
 faster than PyTorch’s on 576 GB300
-GPUs</span><label id="note-35" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/releases/tag/core_v0.21.0" target="_blank" rel="noopener" title="paragraph p3">Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM, ‘Parallelism’</a></span></span>.
+GPUs</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/releases/tag/core_v0.21.0" target="_blank" rel="noopener" title="paragraph p3">Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM, ‘Parallelism’</a></span></span>.
 PyTorch’s version was used there through an integration that, by the
 same notes, <span class="claim"
 src="url_github-com-nvidia-megatron-lm-releases-tag-core-v0-21-0-8f9b3e02#p3">had
@@ -1766,7 +1772,7 @@ sharding</em>, the accelerators are partitioned into groups. Each group
 holds one complete state, divided over its members, and <span
 class="claim" src="2304.11277v2#S3.SS2.SSS2.p1">the groups are copies of
 one
-another</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’">§3.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’">§3.2.2, ¶2</a></span></span>.
+another</span><label id="note-36" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’">§3.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.p1" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies">§3.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p2" target="_blank" rel="noopener" title="Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’">§3.2.2, ¶2</a></span></span>.
 The two arrangements known from
 <a class="lec self" href="#one-step-with-a-divided-state">§1</a> are the
 extreme cases: <span class="claim" src="2304.11277v2#S3.SS2.p1">one
@@ -1812,7 +1818,7 @@ The saving of groups inside a server
 <p>FSDP’s authors calculate a larger saving, <span class="claim"
 src="2304.11277v2#S3.SS2.SSS2.p4">by the number of GPUs in a server
 compared with full
-copies</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p4">Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’</a></span></span>.
+copies</span><label id="note-37" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.SSS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p4">Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’</a></span></span>.
 Their formulas count the traffic of a ring for each GPU, and not one
 copy for each server. If one copy enters each server, full copies and
 groups inside a server both have two trips over the network, and full
@@ -1840,7 +1846,7 @@ sequence of 8,192</span> The authors of <em>How to Scale Your Model</em>
 point out that data parallelism alone would require <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p143">at least 40 million
 tokens in a
-step</span><label id="note-38" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p143">How to Scale Your Model, Ch. 12, ¶143</a></span></span>
+step</span><label id="note-38" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="paragraph p143">How to Scale Your Model, Ch. 12, ¶143</a></span></span>
 for this number of GPUs, if the gathers are to be hidden at the full
 peak rate.</p>
 <p>Such a run has to divide the model itself, so that several GPUs
@@ -1904,7 +1910,7 @@ whole until the last of them, which the report does not state. Only two
 exchanges then remain: one gather of the weights, and one reduce-scatter
 of the gradients, which Llama 3 <span class="claim"
 src="2407.21783v3#S3.SS3.SSS2.p10">sends in 32
-bits</span><label id="note-39" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p10" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p10">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
+bits</span><label id="note-39" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p10" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p10">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
 Together they are 19 GB for each GPU, which takes 0.4 s at 50 GB/s,
 because the 64 members stand in different servers and form a rail group.
 The whole step takes about 11.6 s at the reported compute rate.<span
@@ -1918,7 +1924,7 @@ data-parallel exchange amounts to 3% of the step, even if nothing hides
 it.</p>
 <p>The authors place data parallelism on the outermost level, where the
 network is
-slowest<label id="note-40" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
+slowest<label id="note-40" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
 <a class="lec" href="../f4-5-composing-parallelism/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.5">Lecture 4.5</a>
 <a class="lec" href="../f4-5-composing-parallelism/index.html#training-across-buildings-and-sites" title="Combining forms of parallelism, section 5">§5</a>
 treats this choice.</p>
@@ -1944,10 +1950,10 @@ When an outermost pipeline is better
 <p>The authors of Llama 3 place data parallelism on the outermost level,
 <span class="claim" src="2407.21783v3#S3.SS3.SSS2.p9">because
 prefetching the weights and reducing the gradients can tolerate a longer
-latency</span><label id="note-41" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p9">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
+latency</span><label id="note-41" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS2.p9" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.p9">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’</a></span></span>.
 Meta applied the same reasoning to training on <span class="claim"
 src="2605.24326v1#S2.SS1.p1">100,000 GPUs in several
-buildings</span><label id="note-42" for="sn-65" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p1" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶5</a></span></span>.
+buildings</span><label id="note-42" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24326v1#S2.SS1.p1" target="_blank" rel="noopener" title="Li et al. 2026j, Section 2.1 Cross-Building Training Configurations">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24326v1#S3.SS1.p5" target="_blank" rel="noopener" title="Li et al. 2026j, Section 3.1 Dense Models">§3.1, ¶5</a></span></span>.
 With data parallelism as the outermost level, traffic between the
 buildings <span class="claim" src="2605.24326v1#S3.SS1.p5">occurs only
 twice in each
@@ -1961,7 +1967,7 @@ when the batches, and with them the number of passes, were small. For
 mixtures of experts they consider it <span class="claim"
 src="2605.24326v1#S1.p7">the better choice as the number of experts
 grows, because the weights cause more
-traffic</span><label id="note-43" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.24326v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Li et al. 2026j, Section 1 Introduction</a></span></span>.</p>
+traffic</span><label id="note-43" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.24326v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Li et al. 2026j, Section 1 Introduction</a></span></span>.</p>
 <div class="take">
 <p>Few passes in a step and many experts speak against data parallelism
 as the outermost level.</p>
@@ -2002,37 +2008,37 @@ stage 1 has two.</p>
 <tbody>
 <tr class="odd">
 <td
-style="text-align: left;">DeepSeek-V3<label id="note-44" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span></td>
+style="text-align: left;">DeepSeek-V3<label id="note-44" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" data-title="DeepSeek-V3 Technical Report" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others">DeepSeek-AI et al. 2024b</a>, <em>DeepSeek-V3 Technical Report</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2412.19437v2#S3.SS2.p1">stage 1, with a pipeline of 16 stages and
 experts over 64
-GPUs</span><label id="note-45" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework</a></span></span></td>
+GPUs</span><label id="note-45" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework</a></span></span></td>
 <td style="text-align: left;">none</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">MAI-Base-1<label id="note-46" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" data-title="MAI-Thinking-1: Building a Hill-Climbing Machine">MAI-Thinking-1: Building a Hill-Climbing Machine</a></span></span></td>
+style="text-align: left;">MAI-Base-1<label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" data-title="MAI-Thinking-1: Building a Hill-Climbing Machine">MAI-Thinking-1: Building a Hill-Climbing Machine</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p108">stage
 2 for pretraining, and stage 3 only in the last phase of
-mid-training</span><label id="note-47" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p108">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases</a></span></span></td>
+mid-training</span><label id="note-47" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p108">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases</a></span></span></td>
 <td style="text-align: left;">memory, with one pass in a step (for its
 second version)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Mistral Large
-4<label id="note-48" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span></td>
+4<label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p12">stage
-2</span><label id="note-49" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p12">Mistral Large 4, Section 2.3 Training</a></span></span></td>
+2</span><label id="note-49" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p12">Mistral Large 4, Section 2.3 Training</a></span></span></td>
 <td style="text-align: left;">none</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Kimi
-K3<label id="note-50" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener" data-title="Kimi K3: Open Frontier Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 399 others">Team et al. 2026b</a>, <em>Kimi K3: Open Frontier Intelligence</em></span></span></td>
+K3<label id="note-50" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.24653" target="_blank" rel="noopener" data-title="Kimi K3: Open Frontier Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 399 others">Team et al. 2026b</a>, <em>Kimi K3: Open Frontier Intelligence</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2607.24653v2#S5.SS2.SSS2.Px5.p1">gradients divided inside a
-pipeline</span><label id="note-51" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.SSS2.Px5.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.Px5.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ’Pipeline ZeRO-2 gradient sharding and offlo…</a></span></span>,
+pipeline</span><label id="note-51" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.SSS2.Px5.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.Px5.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ’Pipeline ZeRO-2 gradient sharding and offlo…</a></span></span>,
 with <span class="claim" src="2607.24653v2#S5.SS2.SSS2.Px5.p1">the
 shards in the memory of the
 CPU</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
@@ -2040,10 +2046,10 @@ CPU</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">5
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">Olmo-core<label id="note-52" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.18956" target="_blank" rel="noopener" data-title="Supercharging Olmo-core for Efficient and Scalable MoE Training" data-authors="Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, and 8 others">Tao et al. 2026</a>, <em>Supercharging Olmo-core for Efficient and Scalable MoE Training</em></span></span></td>
+style="text-align: left;">Olmo-core<label id="note-52" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.18956" target="_blank" rel="noopener" data-title="Supercharging Olmo-core for Efficient and Scalable MoE Training" data-authors="Tianhua Tao, Akshita Bhagia, Dirk Groeneveld, and 8 others">Tao et al. 2026</a>, <em>Supercharging Olmo-core for Efficient and Scalable MoE Training</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.18956v1#S4.p1">weights kept in place between the
-passes</span><label id="note-53" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S4.p1" target="_blank" rel="noopener" title="Tao et al. 2026, Section 4 Distributed Data Parallel">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S4.F9" target="_blank" rel="noopener" title="Tao et al. 2026, Figure 9">Figure 9 (§4)</a></span></span>,
+passes</span><label id="note-53" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S4.p1" target="_blank" rel="noopener" title="Tao et al. 2026, Section 4 Distributed Data Parallel">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S4.F9" target="_blank" rel="noopener" title="Tao et al. 2026, Figure 9">Figure 9 (§4)</a></span></span>,
 and only the master copy and the optimiser state divided, or <span
 class="claim" src="2611.18956v1#S4.F9">6 +
 12/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
@@ -2054,11 +2060,11 @@ members</span><sup class="sn-ref"><a href="#note-53" title="Tao et al. 2026, Fi
 </tr>
 <tr class="even">
 <td style="text-align: left;">EUROPA, 952 billion
-parameters<label id="note-54" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" data-title="Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan">EUROPA 2026, 1T MoE on JUPITER</a>, <em>Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan</em></span></span></td>
+parameters<label id="note-54" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" data-title="Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan">EUROPA 2026, 1T MoE on JUPITER</a>, <em>Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p14">stage
 3 over 384 GPUs, without a
-pipeline</span><label id="note-55" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span></td>
+pipeline</span><label id="note-55" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p14">EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints</a></span></span></td>
 <td style="text-align: left;">gathers are easier to hide than the
 exchange between experts
 (<a class="lec self" href="#host-memory-and-fewer-bits">§7</a>)</td>
@@ -2068,7 +2074,7 @@ exchange between experts
 <p>With a single pass in each step, stage 2 <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p153">reduced
 the memory of the gradients of Microsoft’s MAI-Base-1 without additional
-communication</span><label id="note-56" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p153">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.4 Co-optimizing Performance with Model Architecture</a></span></span>.
+communication</span><label id="note-56" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p153">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.4 Co-optimizing Performance with Model Architecture</a></span></span>.
 For a later and larger version, stage 3 was tried. A profile showed that
 <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p156">the
@@ -2077,7 +2083,7 @@ communication</span><sup class="sn-ref"><a href="#note-56" title="Same paper as 
 and after activations had been moved to the host, the team returned to
 stage 2. The developers of Olmo-core keep <span class="claim"
 src="2611.18956v1#S4.SS5.p2">full or hybrid division for dense
-models</span><label id="note-57" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Tao et al. 2026, Section 4.5 DDP and FSDP Optimize Different Bottlenecks</a></span></span>.
+models</span><label id="note-57" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S4.SS5.p2" target="_blank" rel="noopener" title="paragraph S4.SS5.p2">Tao et al. 2026, Section 4.5 DDP and FSDP Optimize Different Bottlenecks</a></span></span>.
 The runs differ in size and network, and no report compares its choice
 with the others at full size.</p>
 <div class="take">
@@ -2133,8 +2139,8 @@ GPU</th>
 rate.<span class="calc">Thresholds on four networks | 63/64 × 494.5
 TFLOP/s ÷ bandwidth: at 400 GB/s 1,217, at 300 1,623, at 200 2,434, at
 12.5 38,942 tokens | One pass at 12.5 GB/s: 413 GB ÷ 12.5 GB/s = 33
-s</span> With one slow card, no pass of the example hides its gathers,
-and the exchanges of a single pass take 33 s.</p>
+s</span> With one slow card, no pass of the example hides its
+gathers.</p>
 <p><strong>A second copy inside the server.</strong> The weights do not
 change between the forward and the backward pass. When a layer has been
 gathered for the forward pass, each of the eight GPUs of a server can
@@ -2142,10 +2148,10 @@ keep an eighth of it, and the second gather then takes place inside the
 server. This is one part of a system called ZeRO++: <span class="claim"
 src="2407.01614v3#S3.p1">the weights are divided into a second copy,
 which each server holds
-completely</span><label id="note-58" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Dai et al. 2024b, Section 3 Algorithm</a></span></span>.
+completely</span><label id="note-58" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Dai et al. 2024b, Section 3 Algorithm</a></span></span>.
 The traffic between servers <span class="claim"
 src="2602.06499v1#S6.SS2.p5">falls by a
-third</span><label id="note-59" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S6.SS2.p5" target="_blank" rel="noopener" title="paragraph S6.SS2.p5">Park et al. 2026a, VI-B Communication Volume Analysis</a></span></span>,
+third</span><label id="note-59" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S6.SS2.p5" target="_blank" rel="noopener" title="paragraph S6.SS2.p5">Park et al. 2026a, VI-B Communication Volume Analysis</a></span></span>,
 because one of three exchanges disappears.</p>
 <div class="runex">
 <p>In the example, the second copy occupies 17.5 GB on each GPU. With
@@ -2175,7 +2181,7 @@ The second copy in the host memory
 system FCDP does this: in the backward pass each GPU <span class="claim"
 src="2602.06499v1#S4.SS3.p2">loads its part from the host, and the GPUs
 of the server exchange the parts among
-themselves</span><label id="note-60" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Park et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.06499v1#S4.SS3.p2" target="_blank" rel="noopener" title="Park et al. 2026a, IV-C FCDP-Sched : Parameter Scheduling">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.06499v1#S3.SS3.p1" target="_blank" rel="noopener" title="Park et al. 2026a, III-C Host Memory as Underutilized Resource">§3.3, ¶1</a></span></span>.
+themselves</span><label id="note-60" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Park et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.06499v1#S4.SS3.p2" target="_blank" rel="noopener" title="Park et al. 2026a, IV-C FCDP-Sched : Parameter Scheduling">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.06499v1#S3.SS3.p1" target="_blank" rel="noopener" title="Park et al. 2026a, III-C Host Memory as Underutilized Resource">§3.3, ¶1</a></span></span>.
 On the test cluster of the authors, loading 16 GB from the host <span
 class="claim" src="2602.06499v1#S3.SS3.p1">took 0.61 s, against 0.95 s
 for a gather over the
@@ -2223,47 +2229,47 @@ choice.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">ZeRO++ with a second copy,
-repaired<label id="note-61" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.01614" target="_blank" rel="noopener" data-title="Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks" data-authors="Yun Dai, Tejas Dharamsi, Byron Hsu, and 2 others">Dai et al. 2024b</a>, <em>Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks</em></span></span></td>
+repaired<label id="note-61" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.01614" target="_blank" rel="noopener" data-title="Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks" data-authors="Yun Dai, Tejas Dharamsi, Byron Hsu, and 2 others">Dai et al. 2024b</a>, <em>Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2407.01614v3#S4.T2">20 to 98% faster than without the
-copy</span><label id="note-62" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Dai et al. 2024b, Table 2</a></span></span></td>
+copy</span><label id="note-62" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Dai et al. 2024b, Table 2</a></span></span></td>
 <td style="text-align: left;">fine-tuning of four models, with gradients
 sent in fewer bits in all runs</td>
 <td style="text-align: left;"><span class="claim"
 src="2407.01614v3#S4.SS1.p1">one network card of 12.5 Gb/s for a whole
-server</span><label id="note-63" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Dai et al. 2024b, Section 4.1 Experimentation setup</a></span></span>,
+server</span><label id="note-63" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Dai et al. 2024b, Section 4.1 Experimentation setup</a></span></span>,
 about 1.6 GB/s</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">FCDP<label id="note-64" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.06499" target="_blank" rel="noopener" data-title="FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training" data-authors="Gyeongseo Park, Eungyeong Lee, Song-woo Sok, and 5 others">Park et al. 2026a</a>, <em>FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training</em></span></span></td>
+style="text-align: left;">FCDP<label id="note-64" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.06499" target="_blank" rel="noopener" data-title="FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training" data-authors="Gyeongseo Park, Eungyeong Lee, Song-woo Sok, and 5 others">Park et al. 2026a</a>, <em>FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2602.06499v1#S5.SS3.p2">up to 41% faster than stage
-3</span><label id="note-65" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Park et al. 2026a, V-C Maximum Batch Size Performance</a></span></span></td>
+3</span><label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Park et al. 2026a, V-C Maximum Batch Size Performance</a></span></span></td>
 <td style="text-align: left;">10 billion parameters, 32 A40 GPUs</td>
 <td style="text-align: left;"><span class="claim"
 src="2602.06499v1#S5.SS1.p1">four
-servers</span><label id="note-66" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Park et al. 2026a, V-A Methodology</a></span></span>
+servers</span><label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.06499v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Park et al. 2026a, V-A Methodology</a></span></span>
 with a network of 100 Gb/s</td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">Lins<label id="note-67" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" data-title="Lins: Reducing Communication Overhead of ZeRO for Efficient LLM Training">Lins: Reducing Communication Overhead of ZeRO for Efficient</a></span></span></td>
+style="text-align: left;">Lins<label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" data-title="Lins: Reducing Communication Overhead of ZeRO for Efficient LLM Training">Lins: Reducing Communication Overhead of ZeRO for Efficient</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p81">51% of the peak
 rate, against 36% with stage 1 and about 4% with stage
-3</span><label id="note-68" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p81">Lins: Reducing Communication Overhead of ZeRO for Efficient, B. End-to-End System Evaluation</a></span></span></td>
+3</span><label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p81">Lins: Reducing Communication Overhead of ZeRO for Efficient, B. End-to-End System Evaluation</a></span></span></td>
 <td style="text-align: left;">7 billion parameters on 1,024 GPUs</td>
 <td style="text-align: left;">such a model fits with stage 1, so full
 division over 1,024 GPUs is the wrong baseline</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">HyperParallel-FSDP<label id="note-69" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.21594" target="_blank" rel="noopener" data-title="HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods" data-authors="Mo Sun, Yifan Yao, Yanwei Liu, and 14 others">Sun et al. 2026a</a>, <em>HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods</em></span></span></td>
+style="text-align: left;">HyperParallel-FSDP<label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.21594" target="_blank" rel="noopener" data-title="HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods" data-authors="Mo Sun, Yifan Yao, Yanwei Liu, and 14 others">Sun et al. 2026a</a>, <em>HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px1.p1">steps 30% shorter than with
 PyTorch’s
-FSDP2</span><label id="note-70" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px1.p1">Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ’Experiment B: 16-Die Comparison against PyTorc…</a></span></span></td>
+FSDP2</span><label id="note-70" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px1.p1">Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ’Experiment B: 16-Die Comparison against PyTorc…</a></span></span></td>
 <td style="text-align: left;">30 billion parameters on 16 Ascend
 chips</td>
 <td style="text-align: left;"><span class="claim"
@@ -2277,12 +2283,12 @@ differed</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 
 <span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p11">whether each is
 copied, fully divided, or divided within a
-group</span><label id="note-71" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p11">Lins: Reducing Communication Overhead of ZeRO for Efficient, I. INTRODUCTION</a></span></span>.
+group</span><label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p11">Lins: Reducing Communication Overhead of ZeRO for Efficient, I. INTRODUCTION</a></span></span>.
 In the larger test of HyperParallel-FSDP, with 505 billion parameters
 and experts, <span class="claim"
 src="2609.21594v1#S7.SS3.SSS0.Px4.p1">the data-parallel exchange was
 only 2.9% of the step, against 19.5% for the exchange between
-experts</span><label id="note-72" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px4.p1">Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ’Experiment D: 505B-Parameter Scale Demonstrati…</a></span></span>.</p>
+experts</span><label id="note-72" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S7.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.SSS0.Px4.p1">Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ’Experiment D: 505B-Parameter Scale Demonstrati…</a></span></span>.</p>
 <div class="take">
 <p>Before transferring a reported gain, compare the bandwidth of the
 test cluster with that of your own.</p>
@@ -2296,7 +2302,7 @@ Weights in 8 bits
 If the model computes in 8 bits, the weights can in many cases be sent
 in 8 bits as well, which <span class="claim"
 src="2603.07685v2#S5.SS2.SSS2.p1">halves the bytes of each
-gather</span><label id="note-73" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S5.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.p1">Yan et al. 2026a, 5.2. The Impact from Reduced-Precision Training on All Three Walls, ’5.2.2. Breaking the…</a></span></span>
+gather</span><label id="note-73" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S5.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.p1">Yan et al. 2026a, 5.2. The Impact from Reduced-Precision Training on All Three Walls, ’5.2.2. Breaking the…</a></span></span>
 compared with 16 bits. Computation in 8 bits is usually faster, however.
 An H100 has twice the peak rate in this format, and if a program gains
 this factor, the threshold does not fall. If a model computes in 16
@@ -2304,7 +2310,7 @@ bits, weights sent in 8 bits lose precision. ZeRO++ offers this, and
 other authors who tested it <span class="claim"
 src="url_tianweiz07-github-io-papers-24-iwqos-pdf#p29">disabled this
 option to keep the quality of the models
-comparable</span><label id="note-74" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p29">Lins: Reducing Communication Overhead of ZeRO for Efficient, B. Trade-off between Communication and Memory</a></span></span>.</p>
+comparable</span><label id="note-74" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://tianweiz07.github.io/Papers/24-iwqos.pdf" target="_blank" rel="noopener" title="paragraph p29">Lins: Reducing Communication Overhead of ZeRO for Efficient, B. Trade-off between Communication and Memory</a></span></span>.</p>
 <p>The scaled format MXFP8 (see
 <a class="lec" href="../f3-4-low-precision-kernels/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.4">Lecture 3.4</a>
 <a class="lec" href="../f3-4-low-precision-kernels/index.html#scales-for-blocks-of-values" title="Low-precision training, section 1">§1</a>)
@@ -2329,11 +2335,11 @@ prefetching. The program copied the weights into the second copy in the
 background. With prefetching, the gather for the backward pass could be
 started <span class="claim" src="2407.01614v3#S3.p6">while this copy was
 still being written, and then collected uninitialised
-values</span><label id="note-75" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S3.p6" target="_blank" rel="noopener" title="paragraph S3.p6">Dai et al. 2024b, Section 3 Algorithm</a></span></span>.
+values</span><label id="note-75" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.01614v3#S3.p6" target="_blank" rel="noopener" title="paragraph S3.p6">Dai et al. 2024b, Section 3 Algorithm</a></span></span>.
 The losses became invalid numbers.</p>
 <p>The repair was <span class="claim" src="2407.01614v3#S3.p7">a
 synchronisation between the copy and the
-gather</span><label id="note-76" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dai et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.01614v3#S3.p7" target="_blank" rel="noopener" title="Dai et al. 2024b, Section 3 Algorithm">§3, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.01614v3#S1.p7" target="_blank" rel="noopener" title="Dai et al. 2024b, Section 1 Introduction">§1, ¶7</a></span></span>.
+gather</span><label id="note-76" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dai et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.01614v3#S3.p7" target="_blank" rel="noopener" title="Dai et al. 2024b, Section 3 Algorithm">§3, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.01614v3#S1.p7" target="_blank" rel="noopener" title="Dai et al. 2024b, Section 1 Introduction">§1, ¶7</a></span></span>.
 The authors note that the failures <span class="claim"
 src="2407.01614v3#S1.p7">depended on the hardware and the
 network</span><sup class="sn-ref"><a href="#note-76" title="Dai et al. 2024b, Section 1 Introduction">76b</a></sup>,
@@ -2361,7 +2367,7 @@ rest. FSDP’s authors point out that full division is no longer
 equivalent to training on one device <span class="claim"
 src="2304.11277v2#S7.SS2.SSS1.p1">if the optimiser depends on the whole
 tensor or its
-structure</span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p1">Zhao et al. 2023, 7.2. Limitations, ‘7.2.1. Mathematical Equivalence’</a></span></span>.</p>
+structure</span><label id="note-77" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S7.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS1.p1">Zhao et al. 2023, 7.2. Limitations, ‘7.2.1. Mathematical Equivalence’</a></span></span>.</p>
 <h3 id="why-a-strip-is-not-enough">Why a strip is not enough</h3>
 <p>FSDP divides a matrix along its first dimension, so that each member
 holds some of its rows. Muon computes its update from the whole matrix.
@@ -2371,7 +2377,7 @@ to a similar strength (see
 <a class="lec" href="../f3-3-experts-and-optimizers/index.html#matrix-optimisers" title="Mixture of experts and optimisers, section 7">§7</a>),
 and <span class="claim" src="2607.05895v2#abstract">requires each
 complete matrix as its
-input</span><label id="note-78" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Gao et al. 2026a, abstract</a></span></span>.
+input</span><label id="note-78" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Gao et al. 2026a, abstract</a></span></span>.
 The rows of one member do not contain this information.</p>
 <p>The simplest remedy is to gather every matrix on every member before
 the update. This has two disadvantages. The exchange is not hidden,
@@ -2379,7 +2385,7 @@ because no other computation takes place at the end of the step, and all
 members perform the same matrix products, so the work is <span
 class="claim" src="2609.21594v1#S6.SS1.p1">repeated once for each member
 of the
-group</span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Sun et al. 2026a, 6.1. Challenges: Matrix Semantics vs. Sharded Layouts</a></span></span>.</p>
+group</span><label id="note-79" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.21594v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Sun et al. 2026a, 6.1. Challenges: Matrix Semantics vs. Sharded Layouts</a></span></span>.</p>
 <div class="take">
 <p>Check whether an optimiser treats each number by itself. If not, the
 way in which tensors are divided has to respect the matrices.</p>
@@ -2389,7 +2395,7 @@ way in which tensors are divided has to respect the matrices.</p>
 divided, but along the boundaries between matrices. One member stores a
 matrix completely, and <span class="claim" src="2607.05895v2#S3.p1">the
 others store nothing of
-it</span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Gao et al. 2026a, Section 3 Approach: Owner-Shaped ZeRO-3</a></span></span>.
+it</span><label id="note-80" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Gao et al. 2026a, Section 3 Approach: Owner-Shaped ZeRO-3</a></span></span>.
 The reduce-scatter delivers the whole gradient of the matrix to its
 owner, which updates it without any exchange. The gather sends it to all
 others as before. The difficulty is balance. A layer contains only a few
@@ -2404,11 +2410,11 @@ matrix is processed only once.</p>
 src="2606.19348v1#S3.SS4.SSS1.p2">limits the number of members among
 which the state is divided, and assigns whole matrices to them so that
 the load is
-balanced</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S3.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p2">DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’</a></span></span>.
+balanced</span><label id="note-81" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S3.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p2">DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’</a></span></span>.
 Microsoft exchanges the strips of MAI-Base-2 and <span class="claim"
 src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p42">returns
 the updates in a second
-exchange</span><label id="note-82" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p42">Frontier Pre-training at Microsoft AI, Scaling Muon</a></span></span>.
+exchange</span><label id="note-82" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p42">Frontier Pre-training at Microsoft AI, Scaling Muon</a></span></span>.
 On 16,000 GPUs the whole step of Muon took <span class="claim"
 src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p46">2.1%
 of the time of a training step, or 165
@@ -2439,14 +2445,14 @@ MatrixFSDP, a system with owners, describe the same effect in general:
 <span class="claim" src="2607.05895v2#S4.SS2.SSS0.Px1.p1">a unit with
 one large owner uses the bandwidth badly, and a balanced one matches
 ordinary
-division</span><label id="note-83" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Gao et al. 2026a, Section 4.2 Owner-segment communication collectives, ‘Bandwidth model’</a></span></span>.</p>
+division</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05895v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Gao et al. 2026a, Section 4.2 Owner-segment communication collectives, ‘Bandwidth model’</a></span></span>.</p>
 <p>Three remedies follow. A unit can contain more layers, the group can
 be smaller, as in DeepSeek-V4, or the matrices can be experts, of which
 a layer has hundreds. The EUROPA consortium uses the last property, so
 that <span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p17">every
 GPU updates its own experts without any
-communication</span><label id="note-84" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p17">EUROPA 2026, 1T MoE on JUPITER, FlexShard: Muon without the communication</a></span></span>.</p>
+communication</span><label id="note-84" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p17">EUROPA 2026, 1T MoE on JUPITER, FlexShard: Muon without the communication</a></span></span>.</p>
 <div class="take">
 <p>Compare the largest matrix of a unit with the even share of a
 member.</p>
@@ -2458,7 +2464,7 @@ Measurements and two further runs
 </summary>
 <p><strong>MatrixFSDP</strong> was tested on <span class="claim"
 src="2607.05895v2#S5.SS1.p1">up to 64 A100
-GPUs</span><label id="note-85" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.1 Setup">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS2.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.2 Optimizer-step and end-to-end speedup">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS5.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.5 Scaling">§5.5, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS4.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.4 Memory">§5.4, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2607.05895v2#S7.p2" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 7 Conclusion">§7, ¶2</a></span></span>.
+GPUs</span><label id="note-85" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.1 Setup">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS2.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.2 Optimizer-step and end-to-end speedup">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS5.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.5 Scaling">§5.5, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS6.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.6 Model-size scaling">§5.6, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2607.05895v2#S5.SS4.p1" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 5.4 Memory">§5.4, ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2607.05895v2#S7.p2" target="_blank" rel="noopener" title="Gao et al. 2026a, Section 7 Conclusion">§7, ¶2</a></span></span>.
 On one server, the step of the optimiser took <span class="claim"
 src="2607.05895v2#S5.SS2.p1">87 ms, against 367 ms with PyTorch’s
 standard
@@ -2467,18 +2473,23 @@ From one to eight servers, the advantage of the optimiser step grew
 <span class="claim" src="2607.05895v2#S5.SS5.p1">from 4.2 to 54.6 times,
 and that of the whole step from 1.37 to at most 2.15
 times</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 5.5 Scaling">85c</a></sup>.
-The model grew with the number of GPUs. For a model with 4.3 billion
-parameters, its peak memory was <span class="claim"
-src="2607.05895v2#S5.SS4.p1">29%
-higher</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 5.4 Memory">85d</a></sup>,
+The model grew with the number of GPUs. In a second test, on 64 GPUs
+with models of 1.7 to 32 billion parameters, the whole step was <span
+class="claim" src="2607.05895v2#S5.SS6.p1">1.85 to 3.3 times as
+fast</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 5.6 Model-size scaling">85d</a></sup>,
+with the highest value for the smallest model. For a model with 4.3
+billion parameters, MatrixFSDP needed at its peak <span class="claim"
+src="2607.05895v2#S5.SS4.p1">0.6 GB more on each GPU than PyTorch’s
+version, or
+29%</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 5.4 Memory">85e</a></sup>,
 and the authors expect <span class="claim" src="2607.05895v2#S7.p2">a
 smaller gain on a single server, with many passes in a step, or with too
 many members for the matrices of a
-unit</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 7 Conclusion">85e</a></sup>.</p>
+unit</span><sup class="sn-ref"><a href="#note-85" title="Gao et al. 2026a, Section 7 Conclusion">85f</a></sup>.</p>
 <p><strong>HyperParallel-FSDP</strong> keeps the strips and <span
 class="claim" src="2609.21594v1#S6.SS4.p1">assigns the computation of
 each matrix to one
-member</span><label id="note-86" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.21594v1#S6.SS4.p1" target="_blank" rel="noopener" title="Sun et al. 2026a, 6.4. Shard-Domain Deduplication">§6.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.21594v1#S7.T7" target="_blank" rel="noopener" title="Sun et al. 2026a, Table 7">Table 7 (§7)</a></span></span>.
+member</span><label id="note-86" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.21594v1#S6.SS4.p1" target="_blank" rel="noopener" title="Sun et al. 2026a, 6.4. Shard-Domain Deduplication">§6.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.21594v1#S7.T7" target="_blank" rel="noopener" title="Sun et al. 2026a, Table 7">Table 7 (§7)</a></span></span>.
 In three comparisons on 16 chips, its combined time was 5 to 16%
 shorter, for example <span class="claim" src="2609.21594v1#S7.T7">16%
 against
@@ -2490,7 +2501,7 @@ step<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a><
 <p><strong>Kimi K3</strong> also divides into strips. Each member <span
 class="claim" src="2607.24653v2#S5.SS2.SSS2.Px6.p1">fetches only the
 parts of the matrices that it
-owns</span><label id="note-87" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.SSS2.Px6.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.Px6.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ‘P2P-based Muon orthogonalization’</a></span></span>.
+owns</span><label id="note-87" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS2.SSS2.Px6.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS2.Px6.p1">Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ‘P2P-based Muon orthogonalization’</a></span></span>.
 The report gives no time.</p>
 <p><strong>DeepSeek-V4</strong> fills the shares of its members to equal
 size, which costs <span class="claim"
@@ -2499,7 +2510,7 @@ memory with at most five matrices for each
 member</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
 For its experts <span class="claim" src="2606.19348v1#S3.SS4.SSS1.p3">no
 limit was
-needed</span><label id="note-88" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S3.SS4.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p3">DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’</a></span></span>.</p>
+needed</span><label id="note-88" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S3.SS4.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p3">DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’</a></span></span>.</p>
 <div class="take">
 <p>The gain of owners is large for the step of the optimiser and much
 smaller for the whole training step.</p>
@@ -2518,7 +2529,7 @@ belongs to two members. The developers of TorchTitan report that they
 were <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p24">forced
 to gather the weights in 16 bits, or to send the scales in separate
-exchanges</span><label id="note-89" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p24">PyTorch 2026, TorchTitan and TitanRL post, FlexShard</a></span></span>.</p>
+exchanges</span><label id="note-89" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p24">PyTorch 2026, TorchTitan and TitanRL post, FlexShard</a></span></span>.</p>
 <p>Their extension FlexShard therefore <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p22">permits
 shards along the boundaries of blocks, and also whole matrices with one
@@ -2528,8 +2539,8 @@ shortened the step of Llama 3 405B <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p24">by
 up to
 20%</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>,
-and owners shortened the step of the optimiser for DeepSeek-V3 <span
-class="claim"
+and owners, combined with aligned shards, shortened the step of the
+optimiser for DeepSeek-V3 <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p23">by
 up to
 79%</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.</p>
@@ -2592,7 +2603,7 @@ operations | 11 of 33.5 bytes for each token and number of the width |
 One sequence: 90 GB × 22.5 ÷ 33.5 = 60.4 GB</span> Megatron Core states
 an additional computation of <span class="claim"
 src="2603.07685v2#S4.SS1.SSS4.p3">less than
-5%</span><label id="note-90" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS4.p3">Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘4.1.4. Recomputation: Trading Compute for Memory’</a></span></span>
+5%</span><label id="note-90" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS4.p3">Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘4.1.4. Recomputation: Trading Compute for Memory’</a></span></span>
 for such a selection.</p>
 <p><strong>Whole layers.</strong> If more memory is needed, the program
 stores only the input of each layer. In the backward pass it computes
@@ -2611,7 +2622,7 @@ for each parameter and token in the forward pass and 4 in the backward
 pass, so 2 more are a third. Korthikanti and co-authors measured <span
 class="claim" src="2205.05198v1#S6.SS2.p1">one layer of a model with 22
 billion
-parameters</span><label id="note-91" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>,
+parameters</span><label id="note-91" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>,
 and found 39%.</p>
 <p><strong>A part of the layers.</strong> A program can recompute some
 layers completely and store the others.</p>
@@ -2657,7 +2668,7 @@ longer sequences and stored layer inputs only, the throughput rose <span
 class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p20">from
 90 to 370 tokens per second on each
-GPU</span><label id="note-92" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p20">EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace</a></span></span>.
+GPU</span><label id="note-92" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p20">EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace</a></span></span>.
 <a class="lec self" href="#host-memory-and-fewer-bits">§7</a> returns to
 this
 run<sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.</p>
@@ -2734,7 +2745,7 @@ data-def="An exact attention kernel that processes queries, keys and values in t
 tabindex="0">FlashAttention</span> <span class="claim"
 src="2205.14135v2#S3.SS1.p4">recompute them block by block in the
 backward
-pass</span><label id="note-93" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
+pass</span><label id="note-93" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
 Otherwise they would add another 172 GB for each sequence, at 2 bytes
 for each score.<span class="calc">Attention scores | 64 heads × 4,096 ×
 4,096 × 2 bytes × 80 layers = 172 GB | The formula in
@@ -2749,7 +2760,7 @@ network, so the agreement is partly a coincidence.</p>
 show which operations matter there: <span class="claim"
 src="2603.07685v2#S4.T4">30.4 GB on each GPU for the projection in its
 attention, 3.8 GB for the activation function, and 8.2 GB for the
-normalisations</span><label id="note-94" for="sn-138" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.T4" target="_blank" rel="noopener" title="Yan et al. 2026a, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S6.SS2.p4" target="_blank" rel="noopener" title="Yan et al. 2026a, 6.2. Managing Activation Memory Growth">§6.2, ¶4</a></span></span>.
+normalisations</span><label id="note-94" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.07685v2#S4.T4" target="_blank" rel="noopener" title="Yan et al. 2026a, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.07685v2#S6.SS2.p4" target="_blank" rel="noopener" title="Yan et al. 2026a, 6.2. Managing Activation Memory Growth">§6.2, ¶4</a></span></span>.
 Recomputing the attention itself is a poor choice for long texts. With
 64,000 tokens it <span class="claim" src="2603.07685v2#S6.SS2.p4">added
 18% of computation and saved 9
@@ -2758,7 +2769,7 @@ GB</span><sup class="sn-ref"><a href="#note-94" title="Yan et al. 2026a, 6.2. M
 over a third arises because the backward pass is shorter than its
 operations suggest, which they attribute to <span class="claim"
 src="2205.05198v1#S6.SS2.p2">an overlap of its communication with
-computation</span><label id="note-95" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>.</p>
+computation</span><label id="note-95" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>.</p>
 <div class="take">
 <p>Compare the bytes that an operation stores with the operations that
 it requires.</p>
@@ -2799,7 +2810,7 @@ in both cases. The rule goes back to a paper of 2016 that we did not
 read. The ZeRO paper summarises it as <span class="claim"
 src="1910.02054v3#S3.SS2.p1">a reduction to about the square root of the
 activations for a third more
-computation</span><label id="note-96" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Rajbhandari et al. 2019, Section 3.2 Residual Memory Consumption</a></span></span>.</p>
+computation</span><label id="note-96" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Rajbhandari et al. 2019, Section 3.2 Residual Memory Consumption</a></span></span>.</p>
 <div class="take">
 <p>Segments of two layers save about a quarter of the remaining
 activations in the example.</p>
@@ -2811,13 +2822,13 @@ back (see
 <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.4">Lecture 4.4</a>).
 If the recomputed region contains this exchange, <span class="claim"
 src="2611.18956v1#S13.SS2.p1">it is performed again, with the same
-bytes</span><label id="note-97" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S13.SS2.p1" target="_blank" rel="noopener" title="paragraph S13.SS2.p1">Tao et al. 2026, Section 13.2 Recomputing a Routed Block Repeats Its Communication</a></span></span>.
+bytes</span><label id="note-97" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S13.SS2.p1" target="_blank" rel="noopener" title="paragraph S13.SS2.p1">Tao et al. 2026, Section 13.2 Recomputing a Routed Block Repeats Its Communication</a></span></span>.
 The cost of full recomputation then consists of repeated computation and
 repeated transport.</p>
 <p>The developers of Olmo-core measured this for a small model with one
 dense layer and seven layers with experts, <span class="claim"
 src="2611.18956v1#S13.T29">on four B300
-GPUs</span><label id="note-98" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S13.T29" target="_blank" rel="noopener" title="Tao et al. 2026, Table 29">Table 29 (§13)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S13.F62" target="_blank" rel="noopener" title="Tao et al. 2026, Figure 62">Figure 62 (§13)</a></span></span>.
+GPUs</span><label id="note-98" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S13.T29" target="_blank" rel="noopener" title="Tao et al. 2026, Table 29">Table 29 (§13)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S13.F62" target="_blank" rel="noopener" title="Tao et al. 2026, Figure 62">Figure 62 (§13)</a></span></span>.
 Recomputing every layer reduced the peak memory from 103 to 77 GiB and
 the throughput <span class="claim" src="2611.18956v1#S13.F62">from 54.7
 to 43.2 thousand tokens per second on each GPU, or by
@@ -2830,7 +2841,7 @@ or across servers, the share of the exchange can be different.</p>
 <p>Their advice is to <span class="claim"
 src="2611.18956v1#S13.SS5.p2">begin with the smallest region that meets
 the memory limit, if possible one without the
-exchange</span><label id="note-99" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S13.SS5.p2" target="_blank" rel="noopener" title="paragraph S13.SS5.p2">Tao et al. 2026, Section 13.5 Choosing a Recompute Policy</a></span></span>.
+exchange</span><label id="note-99" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S13.SS5.p2" target="_blank" rel="noopener" title="paragraph S13.SS5.p2">Tao et al. 2026, Section 13.5 Choosing a Recompute Policy</a></span></span>.
 The attention of the layer, or the computation inside the experts, can
 be recomputed without sending a token again.</p>
 <div class="take">
@@ -2859,7 +2870,7 @@ tabindex="0">PCIe</span> (see
 <a class="lec" href="../f1-2-machine-model/index.html#links-between-accelerators" title="Accelerators and networks, section 4">§4</a>).
 The measured bandwidth for one GPU is <span class="claim"
 src="2611.18956v1#S15.T32">53 GB/s, where the specification allows
-63</span><label id="note-100" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S15.T32" target="_blank" rel="noopener" title="Tao et al. 2026, Table 32">Table 32 (§15)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p1" target="_blank" rel="noopener" title="Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe">§15.1, ¶1</a></span></span>.
+63</span><label id="note-100" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S15.T32" target="_blank" rel="noopener" title="Tao et al. 2026, Table 32">Table 32 (§15)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p1" target="_blank" rel="noopener" title="Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe">§15.1, ¶1</a></span></span>.
 We calculate with 53 GB/s, but a server can provide less. In the one
 described in
 <a class="lec" href="../f1-2-machine-model/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.2">Lecture 1.2</a>
@@ -2887,7 +2898,7 @@ step would take 14.5 s in place of 15.1 s.</p>
 H100s with long sequences, moving the optimiser state cost <span
 class="claim" src="2603.07685v2#S6.SS2.p3">about 2% of the throughput in
 the worst
-case</span><label id="note-101" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Yan et al. 2026a, 6.2. Managing Activation Memory Growth</a></span></span>.</p>
+case</span><label id="note-101" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Yan et al. 2026a, 6.2. Managing Activation Memory Growth</a></span></span>.</p>
 <div class="take">
 <p>Move first what is used once in a step. Compare the time of the
 transfer, there and back, with the duration of the step.</p>
@@ -2908,11 +2919,11 @@ in 58 ms = 4.6 GB/s</span></p>
 <p>In practice the link is slower, because transfers in both directions
 at the same time <span class="claim" src="2611.18956v1#S15.SS1.p6">slow
 each other down by 15 to
-25%</span><label id="note-102" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p6" target="_blank" rel="noopener" title="paragraph S15.SS1.p6">Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe</a></span></span>.</p>
+25%</span><label id="note-102" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p6" target="_blank" rel="noopener" title="paragraph S15.SS1.p6">Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe</a></span></span>.</p>
 <p>Large runs move a selection. Megatron Core reports <span
 class="claim" src="2603.07685v2#S4.SS1.SSS5.Px8.p1">10 to 18% less
 memory for 1.6 to 2% of the
-throughput</span><label id="note-103" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS5.Px8.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS5.Px8.p1">Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘Performance’</a></span></span>.</p>
+throughput</span><label id="note-103" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.07685v2#S4.SS1.SSS5.Px8.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS5.Px8.p1">Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘Performance’</a></span></span>.</p>
 <div class="take">
 <p>Divide the bytes of a layer by its computing time and compare the
 result with the bandwidth of the link. Usually only a selected part can
@@ -2928,7 +2939,7 @@ The other two 32-bit numbers, the moments of Adam, are running averages,
 and tolerate more rounding. DeepSeek-V3 stores them <span class="claim"
 src="2412.19437v2#S3.SS3.SSS3.Px1.p1">in 16 bits, without an observable
 loss of
-quality</span><label id="note-104" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS3.Px1.p1">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’</a></span></span>,
+quality</span><label id="note-104" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS3.Px1.p1">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’</a></span></span>,
 while the master copy and the accumulated gradients <span class="claim"
 src="2412.19437v2#S3.SS3.SSS3.Px1.p1">remain in 32
 bits</span><sup class="sn-ref"><a href="#note-104" title="Same paper as note 104">104</a></sup>.
@@ -2951,7 +2962,7 @@ They take 63 GB/s for this link, for which NVIDIA states 64 (see
 <a class="lec" href="../f1-2-machine-model/index.html#links-between-accelerators" title="Accelerators and networks, section 4">§4</a>).
 Only <span class="claim" src="2611.18956v1#S15.SS1.p8">about a sixth
 could have been
-hidden</span><label id="note-105" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p8" target="_blank" rel="noopener" title="Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe">§15.1, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S24.SS1.p3" target="_blank" rel="noopener" title="Tao et al. 2026, Section 24.1 Reducing Costs That Repeat Across the Step">§24.1, ¶3</a></span></span>,
+hidden</span><label id="note-105" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tao et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.18956v1#S15.SS1.p8" target="_blank" rel="noopener" title="Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe">§15.1, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.18956v1#S24.SS1.p3" target="_blank" rel="noopener" title="Tao et al. 2026, Section 24.1 Reducing Costs That Repeat Across the Step">§24.1, ¶3</a></span></span>,
 and they decided against this method. They add that this is <span
 class="claim" src="2611.18956v1#S24.SS1.p3">a calculation for their
 case, and no general
@@ -2960,7 +2971,7 @@ verdict</span><sup class="sn-ref"><a href="#note-105" title="Tao et al. 2026, S
 recomputes and compresses first, and then <span class="claim"
 src="2507.20534v2#S2.SS4.SSS3.Px3.p1">moves the remaining activations to
 the host while the GPU
-computes</span><label id="note-106" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’">§2.4.3 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’">§2.4.2, ¶2</a></span></span>.
+computes</span><label id="note-106" for="sn-158" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px3.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’">§2.4.3 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS2.p2" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’">§2.4.2, ¶2</a></span></span>.
 Kimi K2 <span class="claim" src="2507.20534v2#S2.SS4.SSS2.p2">keeps the
 optimiser state on the GPU when it is divided over many servers, and
 moves a part of it to the host when there are only about
@@ -2968,18 +2979,18 @@ moves a part of it to the host when there are only about
 DeepSeek-V3 keeps an average of its weights, which is not needed for
 training itself, <span class="claim"
 src="2412.19437v2#S3.SS2.SSS3.Px2.p1">in the memory of the
-CPU</span><label id="note-107" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Exponential Moving Average in CPU’</a></span></span>.
+CPU</span><label id="note-107" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Exponential Moving Average in CPU’</a></span></span>.
 The authors of ZeRO kept the training state off the host in 2019,
 because in earlier work <span class="claim"
 src="1910.02054v3#S2.SS2.SSS2.p1">up to half of the training time was
 spent on such
-transfers</span><label id="note-108" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p1">Rajbhandari et al. 2019, Section 2.2 Non-parallelism based approach to reduce memory, ‘2.2.2 CPU Offload’</a></span></span>.
+transfers</span><label id="note-108" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S2.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS2.p1">Rajbhandari et al. 2019, Section 2.2 Non-parallelism based approach to reduce memory, ‘2.2.2 CPU Offload’</a></span></span>.
 The results differ because of what is moved, how often, and whether the
 transfer overlaps with computation.</p>
 <p><strong>Activations in 8 bits.</strong> Kimi K2 stores the inputs of
 several large products <span class="claim"
 src="2507.20534v2#S2.SS4.SSS3.Px2.p1">in 8
-bits</span><label id="note-109" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’</a></span></span>
+bits</span><label id="note-109" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S2.SS4.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS3.Px2.p1">Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’</a></span></span>
 but does <span class="claim" src="2507.20534v2#S2.SS4.SSS3.Px2.p1">not
 compute in 8 bits, because preliminary tests suggested a risk for the
 quality</span><sup class="sn-ref"><a href="#note-109" title="Same paper as note 109">109</a></sup>.</p>
@@ -2996,7 +3007,7 @@ All methods together: a trillion parameters on JUPITER
 mixture of experts with <span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#t1">952
 billion parameters, of which 33 billion are active for each
-token</span><label id="note-110" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph t1">EUROPA 2026, 1T MoE on JUPITER, Featured projects</a></span></span>,
+token</span><label id="note-110" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph t1">EUROPA 2026, 1T MoE on JUPITER, Featured projects</a></span></span>,
 on the European supercomputer JUPITER. Each module joins a GPU with 96
 GB to a CPU with 120 GB. The link between them carries 900 GB/s, <span
 class="claim"
@@ -3020,9 +3031,10 @@ links, whereas the gathers of the weights can be hidden and use the
 network.</p>
 <p><strong>Steps.</strong> The team reports the gains one by one. They
 do not form one sequence, because the length of the sequences changed as
-well: it began at 32,768 tokens and <span class="claim"
+well. The first result was obtained at 32,768 tokens, and the length
+then <span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p22">grew
-to 49,152 and then to
+to 49,152 and, after the change to Muon, to
 65,536</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>.</p>
 <table>
 <colgroup>
@@ -3050,7 +3062,7 @@ to
 </tr>
 <tr class="even">
 <td style="text-align: left;">Move these inputs to the CPU</td>
-<td style="text-align: left;"><span class="claim"
+<td style="text-align: left;">at 65,536 tokens, <span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p21">55
 GiB on each
 GPU</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>
@@ -3076,14 +3088,14 @@ pool of the computation</td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p27">996
 to
-1,210</span><label id="note-111" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p27">EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams</a></span></span></td>
+1,210</span><label id="note-111" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p27">EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">All together, with further measures</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-training-a--infrastructure-with-pytorch-and-torchtitan-b3d62ff2#p31">about
-1,300</span><label id="note-112" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p31">EUROPA 2026, 1T MoE on JUPITER, Upstreaming contributions and closing remarks</a></span></span></td>
+1,300</span><label id="note-112" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/" target="_blank" rel="noopener" title="paragraph p31">EUROPA 2026, 1T MoE on JUPITER, Upstreaming contributions and closing remarks</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -3132,11 +3144,11 @@ TRANSIT moves only the overflow. It places all tensors in a memory that
 CPU and GPU share, and lets the GPU <span class="claim"
 src="2610.07593v2#S4.SS2.p4">read pages on the host in place, without
 copying them
-first</span><label id="note-113" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07593v2#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Kim et al. 2026b, 4.2. Implementation and Deployment</a></span></span>.</p>
+first</span><label id="note-113" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07593v2#S4.SS2.p4" target="_blank" rel="noopener" title="paragraph S4.SS2.p4">Kim et al. 2026b, 4.2. Implementation and Deployment</a></span></span>.</p>
 <p>For Llama 3 70B on 16 H100s, TRANSIT left 26 GB for each GPU on the
 host, whereas three other methods <span class="claim"
 src="2610.07593v2#S5.SS2.p2">moved 80, 108, and 125
-GB</span><label id="note-114" for="sn-179" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS2.p2" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.2. Memory Oversubscription Performance">§5.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">§5.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS3.p2" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">§5.3, ¶2</a></span></span>.
+GB</span><label id="note-114" for="sn-181" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS2.p2" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.2. Memory Oversubscription Performance">§5.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">§5.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.07593v2#S5.SS3.p2" target="_blank" rel="noopener" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">§5.3, ¶2</a></span></span>.
 It reached <span class="claim" src="2610.07593v2#S5.SS2.p2">433 TFLOP/s
 on each
 GPU</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.2. Memory Oversubscription Performance">114a</a></sup>,
@@ -3144,10 +3156,10 @@ against <span class="claim" src="2610.07593v2#S5.SS2.p2">258, 272, and
 305</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.2. Memory Oversubscription Performance">114a</a></sup>
 with these methods, and 418 on 24 GPUs without any transfer. All runs
 used full recomputation. Part of the difference is the amount that is
-moved, and not only the way of moving it. In a separate test, the rate
-of each GPU stayed <span class="claim"
-src="2610.07593v2#S5.SS3.p1">above 90% with up to half the
-GPUs</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">114b</a></sup>.
+moved, and not only the way of moving it. In a separate test, each GPU
+kept <span class="claim" src="2610.07593v2#S5.SS3.p1">more than 90% of
+its rate without transfers when up to half of the GPUs were
+removed</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">114b</a></sup>.
 With larger reductions, of 60 and 75%, it fell <span class="claim"
 src="2610.07593v2#S5.SS3.p2">by 18 and
 25%</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">114c</a></sup>
@@ -3225,7 +3237,7 @@ exchanges inside the layers reach.</p>
 <tr class="odd">
 <td style="text-align: right;">40%</td>
 <td style="text-align: right;">18.9 s</td>
-<td style="text-align: left;">20.9 to 27.7 s</td>
+<td style="text-align: left;">21.0 to 27.7 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">50%</td>
@@ -3241,7 +3253,7 @@ exchanges inside the layers reach.</p>
 </table>
 <p>In the table, full division is faster at every compute rate.<span
 class="calc">Steps at other compute rates | 40% of the peak: full
-division 18.9 s, split layers 20.9 s at 370 GB/s to 25.7 s at 150 GB/s,
+division 18.9 s, split layers 21.0 s at 370 GB/s to 25.7 s at 150 GB/s,
 and up to 27.7 s with exposed sequence parallelism | 50% of the peak:
 full division 15.1 s, split layers 17.5 s at 370 GB/s to 22.3 s at 150
 GB/s, and up to 24.3 s with exposed sequence parallelism | 70% of the
@@ -3276,7 +3288,7 @@ measurement can decide.</p>
 sequence. In a test of Megatron-LM with sequences of 4,096 tokens, a
 model with 70 billion parameters had <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p190">2,048 tokens for each
-GPU</span><label id="note-115" for="sn-184" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">How to Scale Your Model</span>, <span class="pl">a</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶190">Ch. 12, ¶190</a>; <span class="pl">b</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶191">Ch. 12, ¶191</a></span></span>,
+GPU</span><label id="note-115" for="sn-186" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">How to Scale Your Model</span>, <span class="pl">a</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶190">Ch. 12, ¶190</a>; <span class="pl">b</span> <a href="https://jax-ml.github.io/scaling-book/gpus" target="_blank" rel="noopener" title="How to Scale Your Model, Ch. 12, ¶191">Ch. 12, ¶191</a></span></span>,
 half a sequence, and was <span class="claim"
 src="url_jax-ml-github-io-scaling-book-gpus#p191">divided over 16
 GPUs</span><sup class="sn-ref"><a href="#note-115" title="How to Scale Your Model, Ch. 12, ¶191">115b</a></sup>.</p>
@@ -3285,20 +3297,21 @@ GPUs</span><sup class="sn-ref"><a href="#note-115" title="How to Scale Your Mode
 The calculation for split layers
 </summary>
 <p>Each server processes its 32 sequences one after another. The
-computation takes 13.9 s, and the exposed part of the gradient exchange,
-in rail groups, 0.3 s. The exchanges inside the layers are added. With
-the 370 GB/s that were measured for very large buffers they take 3.3 s,
-and the step 17.5 s. With the 150 GB/s measured for buffers of similar
-size they take 8.0 s, and the step 22.3 s.<span class="calc">The step
-with split layers on 64 GPUs | State with stage 1: (4 + 12 ÷ 8) × 70
-billion ÷ 8 = 48.1 GB, and activations of one sequence 11.2 GB, together
-59.4 GB | Computation: 13.9 s | Exchange inside the layers: 8.0 s at 150
-GB/s, 3.3 s at 370 GB/s | Gradients: 2 × 7/8 × 17.5 GB ÷ 50 GB/s = 0.61
-s, of which 0.29 s are hidden by the last backward pass | Sum: 22.3 or
-17.5 s | With the further quarter of sequence parallelism, if none of it
-is hidden: 24.3 or 18.3 s</span> The 59 GB presuppose sequence
-parallelism. If its further exchanges are not hidden, the step takes
-18.3 to 24.3 s.</p>
+computation takes 13.9 s, and the exposed part of the exchange of
+gradients and updated weights, in rail groups, 0.3 s. The exchanges
+inside the layers are added. With the 370 GB/s that were measured for
+very large buffers they take 3.3 s, and the step 17.5 s. With the 150
+GB/s measured for buffers of similar size they take 8.0 s, and the step
+22.3 s.<span class="calc">The step with split layers on 64 GPUs | State
+with stage 1: (4 + 12 ÷ 8) × 70 billion ÷ 8 = 48.1 GB, and activations
+of one sequence 11.2 GB, together 59.4 GB | Computation: 13.9 s |
+Exchange inside the layers: 8.0 s at 150 GB/s, 3.3 s at 370 GB/s |
+Gradients and updated weights: 2 × 7/8 × 17.5 GB ÷ 50 GB/s = 0.61 s. The
+last backward pass hides 0.29 of the 0.31 s for the gradients | Sum:
+22.3 or 17.5 s | With the further quarter of sequence parallelism, if
+none of it is hidden: 24.3 or 18.3 s</span> The 59 GB presuppose
+sequence parallelism. If its further exchanges are not hidden, the step
+takes 18.3 to 24.3 s.</p>
 <p><a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 <a class="lec" href="../f1-performance-accounting/index.html#estimating-a-whole-step" title="Performance accounting, section 5">§5</a>
 obtained 15.5 s for the same split of the layers at 150 GB/s, on 512
@@ -3455,14 +3468,14 @@ for new optimisers.</p>
 <li><strong>A comparison under equal conditions.</strong> We found no
 study that compares all these arrangements on one model and cluster with
 equal batches. The closest one ran Llama 3 70B <span class="claim"
-src="2610.07593v2#S5.SS3.p1">with full division, with split layers, and
-with a
+src="2610.07593v2#S5.SS3.p1">with full division, with full division and
+split layers, and with split layers and a
 pipeline</span><sup class="sn-ref"><a href="#note-114" title="Kim et al. 2026b, 5.3. Scale-In Efficiency">114b</a></sup>,
 but with global batches of <span class="claim"
 src="2610.07593v2#S5.T1">240, 48, and 30
-sequences</span><label id="note-116" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07593v2#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Kim et al. 2026b, Table 1</a></span></span>.
+sequences</span><label id="note-116" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07593v2#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Kim et al. 2026b, Table 1</a></span></span>.
 It shows the rates only in a
-figure<label id="note-117" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.07593" target="_blank" rel="noopener" data-title="TRANSIT: Transparent Scale-in for Multi-Node LLM Training" data-authors="Hyungyo Kim, Nicholas Satchanov, Hrishi Shah, and 9 others">Kim et al. 2026b</a>, <em>TRANSIT: Transparent Scale-in for Multi-Node LLM Training</em></span></span>.</li>
+figure<label id="note-117" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.07593" target="_blank" rel="noopener" data-title="TRANSIT: Transparent Scale-in for Multi-Node LLM Training" data-authors="Hyungyo Kim, Nicholas Satchanov, Hrishi Shah, and 9 others">Kim et al. 2026b</a>, <em>TRANSIT: Transparent Scale-in for Multi-Node LLM Training</em></span></span>.</li>
 <li><strong>The best way to divide matrices.</strong> Owners of whole
 matrices and an exchange inside the optimiser are both in use in large
 runs. Which one is preferable depends on the size of the units, the
@@ -3565,18 +3578,16 @@ their developers.</p>
 are our calculations. They assume half of the peak rate, equal layers,
 and one exchange at a time, and have not been compared with a measured
 step. They omit the attention scores, data loading, and waiting for slow
-members.
-<a class="lec self" href="#gathering-the-weights-layer-by-layer">§2</a>
-and <a class="lec self" href="#choosing-an-arrangement">§8</a> show how
-the results change with the compute rate.</li>
+members.</li>
 <li><strong>The rate of a gather.</strong> The 300 GB/s were measured in
 tests that did nothing else, <span class="claim"
 src="2611.11303v1#S5.SS0.SSS0.Px1.p1">with a protocol set by
-hand</span><label id="note-118" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Shteingart et al. 2026, Section 5 Evaluation protocol, ‘Data and replay’</a></span></span>,
+hand</span><label id="note-118" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.11303v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Shteingart et al. 2026, Section 5 Evaluation protocol, ‘Data and replay’</a></span></span>,
 with eight cards of 400 Gb/s for each server, and at most 32 servers.
 During training the exchange shares the GPU and the network with other
-work. For rail groups we use the rated 50 GB/s, although the default
-setting of the library reached less than half of it (Background).</li>
+work. For rail groups we use the rated 50 GB/s, although a test between
+two GPUs reached less than half of it with the default setting on five
+or more servers (Background).</li>
 <li><strong>Slower computation beside an exchange.</strong> The
 estimates treat hidden communication as free. Its total cost is not
 known from our sources.</li>
@@ -3649,13 +3660,13 @@ style="text-align: left;">developers<sup class="sn-ref"><a href="#note-64" title
 <td style="text-align: left;">Muon: 2.1% of the step</td>
 <td style="text-align: left;">16,000 GPUs</td>
 <td style="text-align: left;">operator’s
-report<label id="note-119" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span></td>
+report<label id="note-119" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Recomputing a whole layer: 39% longer</td>
 <td style="text-align: left;">one layer, 22 billion parameters</td>
 <td style="text-align: left;">authors of the
-method<label id="note-120" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>, <em>Reducing Activation Recomputation in Large Transformer Models</em></span></span></td>
+method<label id="note-120" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>, <em>Reducing Activation Recomputation in Large Transformer Models</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Recomputing all layers with experts: 21%
@@ -3669,7 +3680,7 @@ style="text-align: left;">developers<sup class="sn-ref"><a href="#note-52" title
 the worst case</td>
 <td style="text-align: left;">DeepSeek-V3, 256 H100s</td>
 <td
-style="text-align: left;">developers<label id="note-121" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026a</a>, <em>Scalable Training of Mixture-of-Experts Models with Megatron Core</em></span></span></td>
+style="text-align: left;">developers<label id="note-121" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.07685" target="_blank" rel="noopener" data-title="Scalable Training of Mixture-of-Experts Models with Megatron Core" data-authors="Zijie Yan, Hongxiao Bai, Xin Yao, and 42 others">Yan et al. 2026a</a>, <em>Scalable Training of Mixture-of-Experts Models with Megatron Core</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Part of the activations on the host: 10 to
@@ -4364,6 +4375,6 @@ network<sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.24 · 2026-12-25 · 178 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.25 · 2026-12-25 · 180 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

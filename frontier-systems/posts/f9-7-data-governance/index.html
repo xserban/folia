@@ -614,7 +614,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Data governance</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.13. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.15. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what has to be known about a document
 before a model is trained on it, and why it cannot be added later.
@@ -629,8 +629,8 @@ a short definition on hover. A small number after a statement leads to a note th
 builds on 9.1, whose example it continues, and on 2.1 and 2.2.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>The training data of a language model were written by other people.
-The web part of the collection from which the pretraining data of Olmo 3
-were drawn holds <span class="claim"
+The largest web part of the collection from which the pretraining data
+of Olmo 3 were drawn holds <span class="claim"
 src="hf_datasets_allenai_dolma3_pool#t1">8.14 trillion tokens in 9.67
 billion
 documents</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/allenai/dolma3_pool/raw/main/README.md" target="_blank" rel="noopener" title="paragraph t1">Dolma 3 pool data card, Dataset Sources</a></span></span>.
@@ -896,8 +896,8 @@ teaching. Not for sale.” The program that extracted the text removed
 this line together with the menu and the footer of the page.</p>
 </div>
 <p>There are thus two statements, about two different objects. The
-licence of the collection covers the work of assembling it. The licence
-most often used for large web corpora, ODC-By, <span class="claim"
+licence of the collection covers the work of assembling it. A licence
+commonly used for large web corpora, ODC-By, <span class="claim"
 src="2506.05209v1#S2.SS1.SSS0.Px2.p1">by definition leaves the single
 documents of a corpus outside its
 scope</span><label id="note-3" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.05209v1#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Kandpal et al. 2025, Section 2.1 License due diligence, ‘Use of collection licenses’</a></span></span>,
@@ -945,7 +945,7 @@ use.</p>
 either case the team must know of it. The record needs the rules as they
 stood on the day of the fetch, the rules at the latest check, and both
 dates. A site can also state restrictions in its terms of service, as
-ordinary prose. If nobody read them, the record should say so.</p>
+ordinary prose.</p>
 <div class="take">
 <p>Record what the site stated for crawlers together with the date, and
 state which signals were not examined.</p>
@@ -1149,10 +1149,10 @@ programs. A program finds a licence only where it is stated in a form
 that it knows, and a corpus restricted to known terms is therefore built
 from selected sources. Objections in robots.txt can be applied
 automatically, but they name crawlers and addresses, not works. Between
-2023 and 2024 they became frequent: corpora filtered by the files of
-2024 or 2025 lose about 5% to 8% of their tokens. The objection does not
-reach copies at other addresses, and it is disputed whether it reaches
-copies made earlier.</p>
+2023 and 2024 they became frequent: English corpora filtered by the
+files of 2024 or 2025 lose about 5% to 8% of their tokens. The objection
+does not reach copies at other addresses, and it is disputed whether it
+reaches copies made earlier.</p>
 </div>
 <p>For the web part of a corpus a program has to answer the questions of
 <a class="lec self" href="#one-document-and-its-record">§1</a>, and its
@@ -1441,24 +1441,36 @@ it</td>
 </tbody>
 </table>
 <p>Sources: <span class="claim" src="2411.15091v2#S5.SS2.SSS1.p1">the
-crawlers</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15091v2#S5.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS1.p1">Liu et al. 2024e, 5.2. Results, ‘5.2.1. Passive Measurement’</a></span></span>,
+crawlers</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2024e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15091v2#S5.SS2.SSS1.p1" target="_blank" rel="noopener" title="Liu et al. 2024e, 5.2. Results, ‘5.2.1. Passive Measurement’">§5.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15091v2#S5.SS2.SSS2.p1" target="_blank" rel="noopener" title="Liu et al. 2024e, 5.2. Results, ‘5.2.2. Active Measurement’">§5.2.2, ¶1</a></span></span>,
 among which the crawler of Common Crawl also followed the file, while a
 further crawler of OpenAI, used by its assistant, came once without
-fetching it; <span class="claim" src="2607.14447v2#S6.SS2.SSS2.p1">the
-consumer
-products</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14447v2#S6.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS2.p1">Lopez-Fonseca et al. 2026, Section 6.2 Results, ‘6.2.2 Assistants accessing disallowed resources’</a></span></span>;
+fetching it, although <span class="claim"
+src="2411.15091v2#S5.SS2.SSS2.p1">it and the crawler of Meta’s assistant
+followed the
+file</span><sup class="sn-ref"><a href="#note-15" title="Liu et al. 2024e, 5.2. Results, ‘5.2.2. Active Measurement’">15b</a></sup>
+when the authors triggered them; <span class="claim"
+src="2607.14447v2#S6.SS2.SSS2.p1">the consumer
+products</span><label id="note-16" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14447v2#S6.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS2.p1">Lopez-Fonseca et al. 2026, Section 6.2 Results, ‘6.2.2 Assistants accessing disallowed resources’</a></span></span>;
 <span class="claim" src="2612.05667v2#S4.SS1.p2">the answers with a
 given
-address</span><label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05667v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hartmann et al. 2026, 4.1. Aggregate compliance rates across API providers</a></span></span>.
+address</span><label id="note-17" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05667v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hartmann et al. 2026, 4.1. Aggregate compliance rates across API providers</a></span></span>.
 In the last column a refusal stood either in robots.txt or in a tag
-inside the page, which must be fetched to be read. The shares join the
-two.</p>
+inside the page, which must be fetched to be read. Anthropic’s 33.1%
+were <span class="claim" src="2612.05667v2#S4.SS1.p2">all tagged pages,
+and none was refused in
+robots.txt</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.
+Without an address, xAI’s service was <span class="claim"
+src="2612.05667v2#S4.SS1.p2">the only one that returned pages refused in
+robots.txt</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>,
+and <span class="claim" src="2612.05667v2#S4.SS1.p2">it and Anthropic’s
+returned content of tagged pages in 9.8% and 4.1% of the
+queries</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</p>
 <p>The two tests of 2026 disagree on Google’s assistant. They used
 different products and models, and whether this explains the difference
 is not established. The authors of the first test add that such access
 <span class="claim" src="2607.14447v2#S2.SS5.p2">“does not, by itself,
 establish that the access was unauthorized or
-unlawful”</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14447v2#S2.SS5.p2" target="_blank" rel="noopener" title="paragraph S2.SS5.p2">Lopez-Fonseca et al. 2026, Section 2.5 The Robots Exclusion Protocol and the Governance of Crawling</a></span></span>.</p>
+unlawful”</span><label id="note-18" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.14447v2#S2.SS5.p2" target="_blank" rel="noopener" title="paragraph S2.SS5.p2">Lopez-Fonseca et al. 2026, Section 2.5 The Robots Exclusion Protocol and the Governance of Crawling</a></span></span>.</p>
 <div class="take">
 <p>The result of such a test holds for one product at one time. Test
 your own crawler and the suppliers of your data.</p>
@@ -1474,7 +1486,7 @@ elsewhere.</p>
 than the objections. Common Crawl follows robots.txt, but <span
 class="claim" src="2504.06219v2#S3.p1">it applies the restrictions only
 while it
-crawls</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.06219v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Fan et al. 2025, Section 3 Data Inspection</a></span></span>.
+crawls</span><label id="note-19" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.06219v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Fan et al. 2025, Section 3 Data Inspection</a></span></span>.
 Does a refusal of October 2024 concern a copy of May 2023, as in the
 example? The texts that we hold give different answers.</p>
 <ul>
@@ -1483,13 +1495,13 @@ Internet Engineering Task Force (IETF) of August 2026 states that <span
 class="claim"
 src="url_datatracker-ietf-org-doc-draft-ietf-aipref-attach#p3">a change
 of robots.txt has no retroactive effect on
-resources</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://datatracker.ietf.org/doc/draft-ietf-aipref-attach/" target="_blank" rel="noopener" title="paragraph p3">IETF draft, attaching AI preferences, August 2026, Associating AI Usage Preferences with Content in HTTP</a></span></span>.
+resources</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://datatracker.ietf.org/doc/draft-ietf-aipref-attach/" target="_blank" rel="noopener" title="paragraph p3">IETF draft, attaching AI preferences, August 2026, Associating AI Usage Preferences with Content in HTTP</a></span></span>.
 It is a draft and has no force as a standard.</li>
 <li><strong>Applied to all earlier copies.</strong> The developers of
 Apertus fetched the files of about two million domains in January 2025,
 and <span class="claim" src="2509.14233v2#S3.SS1.SSS1.p2">everything
 that these files blocked was deleted from all crawls of 2013 to
-2024</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S3.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p2">Apertus team 2025, Section 3.1 Data Compliance, ‘3.1.1 Consent: robots.txt with Hindsight’</a></span></span>,
+2024</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S3.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p2">Apertus team 2025, Section 3.1 Data Compliance, ‘3.1.1 Consent: robots.txt with Hindsight’</a></span></span>,
 with an estimated loss of <span class="claim"
 src="2509.14233v2#S3.SS1.SSS1.p2">about 8% of the English and 4% of the
 multilingual
@@ -1500,20 +1512,20 @@ tokens</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19
 </ul>
 <p>Directive (EU) 2019/790 makes its exception depend on a reservation.
 The passages held here do not say what a reservation made after a copy
-means for that copy. A pipeline can follow either rule only if it knows
-both dates.</p>
+means for that copy.</p>
 <div class="take">
 <p>Store the signal of the day of the fetch and that of the latest
 check, each with its date, and state which of them the corpus
 follows.</p>
 </div>
 <h3 id="copies-at-other-addresses">Copies at other addresses</h3>
-<p>An objection by address removes addresses and not texts. Fan and
-co-authors simulated the case in which every news publisher objects.
-Removing the articles of 1,158 publishers took away <span class="claim"
+<p>An objection by address removes addresses and not texts. In their
+corpus, already filtered by robots.txt, Fan and co-authors simulated the
+case in which every news publisher objects. Removing the remaining
+articles of 1,158 publishers took away <span class="claim"
 src="2504.06219v2#S5.SS2.SSS0.Px1.p2">about 4% of the
-tokens</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.06219v2#S5.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px1.p2">Fan et al. 2025, Section 5.2 Compliance Gap Measured from Training from Scratch, ’What If All News Publish…</a></span></span>.
-Removing the passages that other sites had copied from these articles
+tokens</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.06219v2#S5.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS0.Px1.p2">Fan et al. 2025, Section 5.2 Compliance Gap Measured from Training from Scratch, ’What If All News Publish…</a></span></span>.
+Removing the passages that other sites had copied from news articles
 took away <span class="claim" src="2504.06219v2#S5.SS2.SSS0.Px1.p2">a
 further
 14%</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
@@ -1534,22 +1546,23 @@ not a W3C standard, lets a site state a reservation for text and data
 mining <span class="claim"
 src="url_w3-org-community-reports-tdmrep-cg-final-tdmrep-20240510#p30">with
 a field set to
-1</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/" target="_blank" rel="noopener" title="paragraph p30">TDMRep, W3C community group report 2024, ¶30</a></span></span>.
+1</span><label id="note-23" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/" target="_blank" rel="noopener" title="paragraph p30">TDMRep, W3C community group report 2024, ¶30</a></span></span>.
 A working group of the IETF drafts a vocabulary with a category for AI
 training. By the draft of 14 December 2026, which does not reflect a
 consensus of the group, compliance would include <span class="claim"
 src="url_datatracker-ietf-org-doc-draft-ietf-aipref-vocab#p3">passing on
 the preferences for the training data with every distribution of the
-model</span><label id="note-24" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/" target="_blank" rel="noopener" title="paragraph p3">IETF draft, AI preferences vocabulary, December 2026, A Vocabulary For Expressing AI Usage Preferences</a></span></span>.</p>
+model</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/" target="_blank" rel="noopener" title="paragraph p3">IETF draft, AI preferences vocabulary, December 2026, A Vocabulary For Expressing AI Usage Preferences</a></span></span>.</p>
 <p>A picture has two addresses, that of the page on which it appears and
 that of the server that stores it. The objection of a site is stated for
 the first, whereas image data sets often record only the second. The
 developers of Apertus 1.5 report that in this case <span class="claim"
 src="2610.15542v1#S3.SS1.SSS1.p2">objections stated for a domain cannot
 be applied for technical
-reasons</span><label id="note-25" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S3.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p2">Apertus et al. 2026, Section 3.1 Pretraining Data, ‘3.1.1 Compliance and Provenance’</a></span></span>.
+reasons</span><label id="note-25" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S3.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p2">Apertus et al. 2026, Section 3.1 Pretraining Data, ‘3.1.1 Compliance and Provenance’</a></span></span>.
 Where the page is recorded, the rule for unknown domains decides nearly
-everything: admitting only domains with a recorded file <span
+everything: admitting only domains in the list of robots.txt files that
+the developers had collected for the text corpus FineWeb <span
 class="claim" src="2610.15542v1#S3.SS1.SSS1.p2">would discard about 96%
 of one collection, while excluding only known refusals removes about
 2%</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>.
@@ -1566,17 +1579,18 @@ file, since an objection is stated for the page.</p>
 <p><strong>In short.</strong> Email addresses and telephone numbers are
 detected with patterns, because larger models are too slow for trillions
 of tokens. In one measured corpus 77% of the strings flagged as email
-addresses were real, and 22% of those flagged as American telephone
-numbers. Over a trillion tokens this means millions of harmless strings
-altered. How many real ones remain is mostly unknown, since nobody has
-marked them all in a web corpus. A page that describes a person without
-a formatted identifier is not detected by patterns at all.</p>
+addresses were real, and 22% of those flagged as telephone numbers of
+the United States and Canada. Over a trillion tokens this means millions
+of harmless strings altered. How many real ones remain is mostly
+unknown, since nobody has marked them all in a web corpus. A page that
+describes a person without a formatted identifier is not detected by
+patterns at all.</p>
 </div>
 <p>A model can repeat what it was trained on, personal data included. In
 a sample of 483 instances from the Pile, a mixed corpus of 383 billion
 tokens, the model Pythia-6.9b reproduced <span class="claim"
 src="2602.20580v1#abstract">13.6%
-verbatim</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.20580v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Subramani et al. 2026, abstract</a></span></span>
+verbatim</span><label id="note-26" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.20580v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Subramani et al. 2026, abstract</a></span></span>
 when it was given the words that preceded them. The authors tested one
 family of models, of up to 6.9 billion parameters. Developers therefore
 search for such data before training.</p>
@@ -1637,7 +1651,7 @@ Canada</td>
 </tbody>
 </table>
 <p>The counts are <span class="claim" src="2602.20580v1#S2.T1">from the
-paper</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.20580v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Subramani et al. 2026, Table 1</a></span></span>,
+paper</span><label id="note-27" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.20580v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Subramani et al. 2026, Table 1</a></span></span>,
 and the precision is their ratio.<span class="calc">Precision of the
 three patterns | Email: 12,623,478 ÷ 16,389,977 = 77% | IP address:
 4,411,309 ÷ 7,801,628 = 57% | Telephone: 278,332 ÷ 1,275,862 =
@@ -1646,7 +1660,7 @@ whereas a string with the form of an email address is rarely anything
 else (our explanation). An earlier study of web pages found <span
 class="claim" src="url_aclanthology-org-2023-trustnlp-1-18-pdf#t3">67.5%
 for telephone numbers and 74.5% for email
-addresses</span><label id="note-28" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2023.trustnlp-1.18.pdf" target="_blank" rel="noopener" title="paragraph t3">Subramani et al. 2023, Section 4.3 Evaluating a Large Random Sample of PI Detections</a></span></span>
+addresses</span><label id="note-28" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2023.trustnlp-1.18.pdf" target="_blank" rel="noopener" title="paragraph t3">Subramani et al. 2023, Section 4.3 Evaluating a Large Random Sample of PI Detections</a></span></span>
 with other patterns.</p>
 <div class="take">
 <p>A precision belongs to one set of patterns on one corpus. Draw a new
@@ -1729,7 +1743,7 @@ cent.</p>
 </table>
 <p>The values are from <span class="claim"
 src="2305.06161v2#S4.T8">Table 8 of the
-report</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2023a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.06161v2#S4.T8" target="_blank" rel="noopener" title="Li et al. 2023a, Table 8">Table 8 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.06161v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="Li et al. 2023a, Section 4.3 PII detection model, ‘Comparison against regex baseline’">§4.3 (paragraph heading 3), ¶1</a></span></span>.
+report</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2023a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.06161v2#S4.T8" target="_blank" rel="noopener" title="Li et al. 2023a, Table 8">Table 8 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.06161v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="Li et al. 2023a, Section 4.3 PII detection model, ‘Comparison against regex baseline’">§4.3 (paragraph heading 3), ¶1</a></span></span>.
 Two facts favour the patterns. The email pattern was revised <span
 class="claim" src="2305.06161v2#S4.SS3.SSS0.Px3.p1">during the
 evaluation on this
@@ -1748,10 +1762,9 @@ measured”.</p>
 </div>
 <h3 id="persons-without-an-identifier">Persons without an
 identifier</h3>
-<p>Personal data are more than formatted strings. A page can name an
-illness, an employer, and a town without containing anything that a
-pattern would match. The Olmo 3 team therefore classified its PDFs by
-the type of document (see
+<p>A page can name an illness, an employer, and a town without
+containing anything that a pattern would match. The Olmo 3 team
+therefore classified its PDFs by the type of document (see
 <a class="lec" href="../f2-crawl-to-documents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.1">Lecture 2.1</a>
 <a class="lec" href="../f2-crawl-to-documents/index.html#heuristic-filters" title="From web crawl to documents, section 4">§4</a>).
 The report gives no precision or recall for this step, and it covered
@@ -1760,7 +1773,7 @@ remain in most corpora. The card of the web corpus FineWeb says so
 openly: <span class="claim"
 src="hf_datasets_HuggingFaceFW_fineweb#p51">the corpus very probably
 contains some personally identifiable
-information</span><label id="note-30" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p51">FineWeb data card, Personal and Sensitive Information</a></span></span>.</p>
+information</span><label id="note-30" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p51">FineWeb data card, Personal and Sensitive Information</a></span></span>.</p>
 <div class="take">
 <p>“Personal data removed” should read “these formats replaced”. Say
 which kinds were not searched for.</p>
@@ -1788,7 +1801,7 @@ also asked for its removal from the models.</p>
 src="2412.06966v2#S1.p3">an entry can be deleted from a database,
 whereas the parameters of a model offer no clean way to find, target,
 and remove one piece of
-information.</span><label id="note-31" for="sn-46" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cooper et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.06966v2#S1.p3" target="_blank" rel="noopener" title="Cooper et al. 2024, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.06966v2#S1.p4" target="_blank" rel="noopener" title="Cooper et al. 2024, Section 1 Introduction">§1, ¶4</a></span></span>
+information.</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cooper et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.06966v2#S1.p3" target="_blank" rel="noopener" title="Cooper et al. 2024, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.06966v2#S1.p4" target="_blank" rel="noopener" title="Cooper et al. 2024, Section 1 Introduction">§1, ¶4</a></span></span>
 Every training step changes all weights a little, and later steps build
 on the change. What remains is <span class="claim"
 src="2412.06966v2#S1.p3">to train a new
@@ -1828,14 +1841,14 @@ GPU-hours | 192 ÷ 64 GPUs = 3 hours of the whole cluster</span></p>
 <p>The training of the shared base of Olmo 3 32B, from pretraining to a
 first stage of fine-tuning, took <span class="claim"
 src="2605.01158v1#S4.T2">1,120,912
-GPU-hours</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Morrison et al. 2026, Table 2</a></span></span>.
+GPU-hours</span><label id="note-32" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Morrison et al. 2026, Table 2</a></span></span>.
 The most expensive filter in this lecture, StarCoder’s trained tagger,
 needed <span class="claim" src="2305.06161v2#S4.SS3.SSS0.Px7.p1">800
 GPU-hours for 815
-GB</span><label id="note-33" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.06161v2#S4.SS3.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px7.p1">Li et al. 2023a, Section 4.3 PII detection model, ‘Compute resources’</a></span></span>.
+GB</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.06161v2#S4.SS3.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px7.p1">Li et al. 2023a, Section 4.3 PII detection model, ‘Compute resources’</a></span></span>.
 For the <span class="claim" src="2512.13961v2#S2.SS1.p1">about six
 trillion pretraining
-tokens</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training</a></span></span>
+tokens</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training</a></span></span>
 of the Olmo model this would be about 24,000 GPU-hours, so training
 again costs nearly 50 times as much as the most expensive filter.<span
 class="calc">A filter against a new training run | 6 trillion tokens × 4
@@ -1865,7 +1878,7 @@ purposes and means of the processing, has to inform the person about the
 action taken <span class="claim"
 src="url_eur-lex-europa-eu-eli-reg-2016-679-oj-eng-9abc9e83#p92">“without
 undue delay and in any event within one
-month”</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng" target="_blank" rel="noopener" title="paragraph p92">Regulation (EU) 2016/679, GDPR, ¶92</a></span></span>,
+month”</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng" target="_blank" rel="noopener" title="paragraph p92">Regulation (EU) 2016/679, GDPR, ¶92</a></span></span>,
 a period that can be extended by two months where necessary.</p>
 <p>The EDPB addressed models in its Opinion 28/2024 of 17 December 2024.
 An opinion guides the national authorities, and it is neither a statute
@@ -1875,7 +1888,7 @@ nor a judgment.</p>
 trained with personal data <span class="claim"
 src="url_edpb-europa-eu-system-files-2024-12-edpb-opinion-202428-ai-models-en-pdf-5a31e3b1#p5">“cannot,
 in all cases, be considered
-anonymous”</span><label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p5">EDPB Opinion 28/2024, Executive summary</a></span></span>.
+anonymous”</span><label id="note-36" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p5">EDPB Opinion 28/2024, Executive summary</a></span></span>.
 Whether one is anonymous is assessed case by case.</li>
 <li><strong>The measures can reach the model.</strong> If an
 infringement has been found, the authorities may order measures. These
@@ -1885,24 +1898,25 @@ part of the dataset that was processed unlawfully or, where this is not
 possible, depending on the facts at hand, having regard to the
 proportionality of the measure, ordering the erasure of the whole
 dataset used to develop the AI model and/or the AI model
-itself”</span><label id="note-37" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p202">EDPB Opinion 28/2024, Section 3.4 On the possible impact of an unlawful processing in the development of an AI…</a></span></span>.</li>
+itself”</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p202">EDPB Opinion 28/2024, Section 3.4 On the possible impact of an unlawful processing in the development of an AI…</a></span></span>.</li>
 </ul>
 <p>The opinion also names a precaution. Among the measures that can
 count in a developer’s favour is the exclusion of <span class="claim"
 src="url_edpb-europa-eu-system-files-2024-12-edpb-opinion-202428-ai-models-en-pdf-5a31e3b1#p191">websites,
 or parts of them, that clearly object to scraping and the reuse of their
 content for AI training
-data</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p191">EDPB Opinion 28/2024, 102. Measures that facilitate the exercise of individuals’ rights</a></span></span>,
+data</span><label id="note-38" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" target="_blank" rel="noopener" title="paragraph p191">EDPB Opinion 28/2024, 102. Measures that facilitate the exercise of individuals’ rights</a></span></span>,
 for example by respecting robots.txt. Guidelines of the same board on
 web scraping, adopted on 7 July 2026 in a version for public
-consultation, add that the absence of such a file <span class="claim"
+consultation, add that the absence or non-applicability of such a file
+<span class="claim"
 src="url_edpb-europa-eu-system-files--guidelines-2020603-webscraping-v1-en-0-pdf-2f48edaa#p68">“does
 not amount to consent within the meaning of the
-GDPR”</span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_2020603_webscraping_v1_en_0.pdf" target="_blank" rel="noopener" title="paragraph p68">Guidelines 03/2026 on web scraping in the context of generat, Consent</a></span></span>.</p>
+GDPR”</span><label id="note-39" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_2020603_webscraping_v1_en_0.pdf" target="_blank" rel="noopener" title="paragraph p68">Guidelines 03/2026 on web scraping in the context of generat, Consent</a></span></span>.</p>
 <p>Whether the right to erasure in Article 17 GDPR extends to the
 weights of a trained model is, in the words of Cooper and co-authors,
 <span class="claim" src="2412.06966v2#S2.p1">still very much up for
-debate</span><label id="note-40" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06966v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Cooper et al. 2024, Section 2 Background and motivations for machine unlearning</a></span></span>.
+debate</span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06966v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Cooper et al. 2024, Section 2 Background and motivations for machine unlearning</a></span></span>.
 The texts held here do not settle it.</p>
 <div class="take">
 <p>A developer who can show which documents are affected and which
@@ -2003,7 +2017,7 @@ had bought and scanned some books. By the account of the court, which at
 this stage <span class="claim"
 src="url_copyrightalliance-org-wp-content-uploads-2025-06-bartz-v-ant#p1046">took
 the authors’ version of the
-facts</span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bartz v. Anthropic</span>, <span class="pl">a</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, CONCLUSION">order of 23 June 2025, CONCLUSION</a>; <span class="pl">b</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 2 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 2 of 32</a>; <span class="pl">c</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, (ii) The Pirated Library Copies">order of 23 June 2025, (ii) The Pirated Library Copies</a>; <span class="pl">d</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 5 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 5 of 32</a></span></span>,
+facts</span><label id="note-41" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bartz v. Anthropic</span>, <span class="pl">a</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, CONCLUSION">order of 23 June 2025, CONCLUSION</a>; <span class="pl">b</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 2 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 2 of 32</a>; <span class="pl">c</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, (ii) The Pirated Library Copies">order of 23 June 2025, (ii) The Pirated Library Copies</a>; <span class="pl">d</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 5 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 5 of 32</a></span></span>,
 it could have bought books from the start, but <span class="claim"
 src="url_copyrightalliance-org-wp-content-uploads-2025-06-bartz-v-ant#p69">“preferred
 to steal
@@ -2028,7 +2042,7 @@ each use separately. The use of the books for training was <span
 class="claim"
 src="url_copyrightalliance-org-wp-content-uploads-2025-06-bartz-v-ant#p313">“exceedingly
 transformative and was a fair
-use”</span><label id="note-42" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bartz v. Anthropic</span>, <span class="pl">a</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 9 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 9 of 32</a>; <span class="pl">b</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, 5. OVERALL ANALYSIS">order of 23 June 2025, 5. OVERALL ANALYSIS</a></span></span>.
+use”</span><label id="note-42" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bartz v. Anthropic</span>, <span class="pl">a</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 9 of 32">order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 9 of 32</a>; <span class="pl">b</span> <a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="Bartz v. Anthropic, order of 23 June 2025, 5. OVERALL ANALYSIS">order of 23 June 2025, 5. OVERALL ANALYSIS</a></span></span>.
 The scanning of bought books was a fair use for another reason: <span
 class="claim"
 src="url_copyrightalliance-org-wp-content-uploads-2025-06-bartz-v-ant#p1043">the
@@ -2047,7 +2061,7 @@ on them. A later opinion of the court, on the settlement, calls <span
 class="claim"
 src="url_govinfo-gov-content-pkg--05417-pdf-uscourts-cand-3-24-cv-05417-5-pdf-f288913b#p137">the
 authors’ case on the downloads strong, but their success at a trial not
-certain</span><label id="note-43" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_24-cv-05417/pdf/USCOURTS-cand-3_24-cv-05417-5.pdf" target="_blank" rel="noopener" title="paragraph p137">Bartz v. Anthropic, opinion of 17 October 2025, (i) The Churchill Implied Factors</a></span></span>,
+certain</span><label id="note-43" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_24-cv-05417/pdf/USCOURTS-cand-3_24-cv-05417-5.pdf" target="_blank" rel="noopener" title="paragraph p137">Bartz v. Anthropic, opinion of 17 October 2025, (i) The Churchill Implied Factors</a></span></span>,
 and describes the library as <span class="claim"
 src="url_govinfo-gov-content-pkg--05417-pdf-uscourts-cand-3-24-cv-05417-5-pdf-f288913b#p137">“not
 a fair use, at least not on the summary judgment
@@ -2066,7 +2080,7 @@ the disclosure of evidence. Before the trial the parties settled, and on
 20 July 2026 the court <span class="claim"
 src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p34">approved
 the
-settlement</span><label id="note-44" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</span>, <span class="pl">a</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, SAN FRANCISCO DIVISION">SAN FRANCISCO DIVISION</a>; <span class="pl">b</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, 2. Rule 23(e)(2)">2. Rule 23(e)(2)</a>; <span class="pl">c</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, III. CONCLUSION">III. CONCLUSION</a>; <span class="pl">d</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23">Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23</a>; <span class="pl">e</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA">UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</a></span></span>,
+settlement</span><label id="note-44" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</span>, <span class="pl">a</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, SAN FRANCISCO DIVISION">SAN FRANCISCO DIVISION</a>; <span class="pl">b</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, 2. Rule 23(e)(2)">2. Rule 23(e)(2)</a>; <span class="pl">c</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, III. CONCLUSION">III. CONCLUSION</a>; <span class="pl">d</span> <a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23">Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23</a></span></span>,
 with <span class="claim"
 src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p133">a
 fund of $1.5
@@ -2076,10 +2090,15 @@ src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-p
 the
 action</span><sup class="sn-ref"><a href="#note-44" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, III. CONCLUSION">44c</a></sup>.
 The settlement is an agreement and not a finding. Anthropic has to
-destroy the files downloaded from LibGen and PiLiMi, <span class="claim"
+destroy the files downloaded from LibGen and PiLiMi and <span
+class="claim"
+src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p559">all
+copies that derive from
+them</span><sup class="sn-ref"><a href="#note-44" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23">44d</a></sup>,
+<span class="claim"
 src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p559">subject
 to duties to preserve
-them</span><sup class="sn-ref"><a href="#note-44" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23">44d</a></sup>.<sup class="sn-ref"><a href="#note-44" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA">44e</a></sup>.</p>
+them</span><sup class="sn-ref"><a href="#note-44" title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, Case 4:24-cv-05417-AMO Document 680 Filed 07/20/26 Page 16 of 23">44d</a></sup>.</p>
 <p><strong>Kadrey v. Meta.</strong> <em>The dispute.</em> Thirteen
 authors sued Meta for downloading their books from “shadow libraries”
 such as LibGen and training its Llama models on them. By the account of
@@ -2088,7 +2107,7 @@ the court, Meta had failed to acquire licences, and in spring 2023,
 src="url_govinfo-gov-content-pkg--03417-pdf-uscourts-cand-3-23-cv-03417-37-pdf-7816a51d#p39">after
 an escalation to its chief executive, “decided to just use the works
 acquired from LibGen as training
-data”</span><label id="note-45" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" title="paragraph p39">Kadrey v. Meta, order of 25 June 2025, B</a></span></span>.
+data”</span><label id="note-45" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" title="paragraph p39">Kadrey v. Meta, order of 25 June 2025, B</a></span></span>.
 It then <span class="claim"
 src="url_govinfo-gov-content-pkg--03417-pdf-uscourts-cand-3-23-cv-03417-37-pdf-7816a51d#p39">gave
 up seeking
@@ -2103,7 +2122,7 @@ two arguments on the market: <span class="claim"
 src="url_govinfo-gov-content-pkg--03417-pdf-uscourts-cand-3-23-cv-03417-37-pdf-7816a51d#p18">Llama
 could not give out enough text of the books to matter, and the authors
 had no right to a market for licences to train on
-them</span><label id="note-46" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" title="paragraph p18">Kadrey v. Meta, order of 25 June 2025, UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</a></span></span>.
+them</span><label id="note-46" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" title="paragraph p18">Kadrey v. Meta, order of 25 June 2025, UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</a></span></span>.
 He also limited what the ruling means: it <span class="claim"
 src="url_govinfo-gov-content-pkg--03417-pdf-uscourts-cand-3-23-cv-03417-37-pdf-7816a51d#p19">affects
 only the thirteen
@@ -2134,7 +2153,7 @@ open</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">
 and on 25 March 2026 the court <span class="claim"
 src="url_govinfo-gov-content-pkg--03417-pdf-uscourts-cand-3-23-cv-03417-41-pdf-1ecd4c47#p26">allowed
 a further claim, of contributory
-infringement,</span><label id="note-47" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-41.pdf" target="_blank" rel="noopener" title="paragraph p26">Kadrey v. Meta, order of 25 March 2026, UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</a></span></span>
+infringement,</span><label id="note-47" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-41.pdf" target="_blank" rel="noopener" title="paragraph p26">Kadrey v. Meta, order of 25 March 2026, UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</a></span></span>
 connected with it. Neither has been decided in the texts held.</p>
 <p>The two judges differ on the downloads. In <em>Bartz</em> the library
 of pirated copies was a use of its own. In <em>Kadrey</em> the judge
@@ -2161,7 +2180,7 @@ the service of its competitor Thomson Reuters.</p>
 Third Circuit held that <span class="claim"
 src="url_www2-ca3-uscourts-gov-opinarch-252153p-pdf#p13">“Thomson
 Reuters’s materials are copyrightable and that ROSS’s use was not
-fair”</span><label id="note-48" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Thomson Reuters v. ROSS</span>, <span class="pl">a</span> <a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, THOMSON REUTERS ENTERPRISE CENTRE GMBH; WEST PUBLISHING CORP">3d Cir., 29 September 2026, THOMSON REUTERS ENTERPRISE CENTRE GMBH; WEST PUBLISHING CORP</a>; <span class="pl">b</span> <a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, 1. Purpose and Character of the Use">3d Cir., 29 September 2026, 1. Purpose and Character of the Use</a></span></span>.
+fair”</span><label id="note-48" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Thomson Reuters v. ROSS</span>, <span class="pl">a</span> <a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, THOMSON REUTERS ENTERPRISE CENTRE GMBH; WEST PUBLISHING CORP">3d Cir., 29 September 2026, THOMSON REUTERS ENTERPRISE CENTRE GMBH; WEST PUBLISHING CORP</a>; <span class="pl">b</span> <a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, 1. Purpose and Character of the Use">3d Cir., 29 September 2026, 1. Purpose and Character of the Use</a></span></span>.
 It called the use <span class="claim"
 src="url_www2-ca3-uscourts-gov-opinarch-252153p-pdf#p50">“highly
 commercial and minimally
@@ -2170,14 +2189,14 @@ transformative”</span><sup class="sn-ref"><a href="#note-48" title="Thomson Re
 the system of ROSS <span class="claim"
 src="url_www2-ca3-uscourts-gov-opinarch-252153p-pdf#p19">was not
 generative AI, and so would produce no new
-expression</span><label id="note-49" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="paragraph p19">Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, I. FACTS &amp; PROCEDURAL HISTORY</a></span></span>.
+expression</span><label id="note-49" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www2.ca3.uscourts.gov/opinarch/252153p.pdf" target="_blank" rel="noopener" title="paragraph p19">Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, I. FACTS &amp; PROCEDURAL HISTORY</a></span></span>.
 A decision of a court of appeals binds <span class="claim"
 src="url_uscourts-gov-about-federal--role-and-structure-about-us-courts-appeals-11765994#p4">the
 lower courts of its own
-circuit</span><label id="note-50" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.uscourts.gov/about-federal-courts/court-role-and-structure/about-us-courts-appeals" target="_blank" rel="noopener" title="paragraph p4">US Courts, About the Courts of Appeals, What are Courts of Appeals?</a></span></span>.
+circuit</span><label id="note-50" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.uscourts.gov/about-federal-courts/court-role-and-structure/about-us-courts-appeals" target="_blank" rel="noopener" title="paragraph p4">US Courts, About the Courts of Appeals, What are Courts of Appeals?</a></span></span>.
 California and New York belong to <span class="claim"
 src="url_govinfo-gov-content-pkg--uscode-2023-title28-parti-chap3-sec41-htm-2332b687#t1">other
-circuits</span><label id="note-51" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCODE-2023-title28/html/USCODE-2023-title28-partI-chap3-sec41.htm" target="_blank" rel="noopener" title="paragraph t1">28 U.S.C. § 41, circuits, t1</a></span></span>.</p>
+circuits</span><label id="note-51" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.govinfo.gov/content/pkg/USCODE-2023-title28/html/USCODE-2023-title28-partI-chap3-sec41.htm" target="_blank" rel="noopener" title="paragraph t1">28 U.S.C. § 41, circuits, t1</a></span></span>.</p>
 <div class="take">
 <p>In the United States, two rulings of first instance favoured the
 developers on training, on different grounds, and one appellate ruling
@@ -2192,7 +2211,7 @@ after the evidence had been heard, since it <span class="claim"
 src="url_caselaw-nationalarchives-gov-uk-ewca-civ-2026-1599#p32">acknowledged
 that no evidence placed any training or development of the model in the
 United
-Kingdom</span><label id="note-52" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="paragraph p32">Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶32</a></span></span>.
+Kingdom</span><label id="note-52" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="paragraph p32">Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶32</a></span></span>.
 It also did not pursue its claim on outputs, because the prompts
 concerned <span class="claim"
 src="url_caselaw-nationalarchives-gov-uk-ewca-civ-2026-1599#p32">had
@@ -2203,7 +2222,7 @@ Getty’s appeal on the weights, for two reasons. The provisions concern
 an “article”, which <span class="claim"
 src="url_caselaw-nationalarchives-gov-uk-ewca-civ-2026-1599#p179">“means
 a tangible
-object”</span><label id="note-53" for="sn-95" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Getty Images v. Stability AI [2026] EWCA Civ 1599</span>, <span class="pl">a</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶179">¶179</a>; <span class="pl">b</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶254">¶254</a>; <span class="pl">c</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶34">¶34</a></span></span>,
+object”</span><label id="note-53" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Getty Images v. Stability AI [2026] EWCA Civ 1599</span>, <span class="pl">a</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶179">¶179</a>; <span class="pl">b</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶254">¶254</a>; <span class="pl">c</span> <a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶34">¶34</a></span></span>,
 and downloads are not tangible. In case this were wrong, the court added
 that an article can be an infringing copy only <span class="claim"
 src="url_caselaw-nationalarchives-gov-uk-ewca-civ-2026-1599#p254">“if it
@@ -2220,13 +2239,13 @@ extent”</span><sup class="sn-ref"><a href="#note-53" title="Getty Images v. St
 infringe copyright. The court noted that <span class="claim"
 src="url_caselaw-nationalarchives-gov-uk-ewca-civ-2026-1599#p22">other
 claims, on other facts, might have another
-outcome</span><label id="note-54" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="paragraph p22">Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶22</a></span></span>.</p>
+outcome</span><label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" title="paragraph p22">Getty Images v. Stability AI [2026] EWCA Civ 1599, ¶22</a></span></span>.</p>
 <p><strong>GEMA v. OpenAI.</strong> <em>The dispute.</em> GEMA, a German
 collecting society for musical works, sued two OpenAI companies over
 <span class="claim"
 src="url_gesetze-bayern-de-content-document-y-300-z-beckrs-b-2025-n-30204-87e8024f#p45">nine
 song
-lyrics</span><label id="note-55" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GEMA v. OpenAI</span>, <span class="pl">a</span> <a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="GEMA v. OpenAI, LG München I, 42 O 14139/24, Tatbestand">LG München I, 42 O 14139/24, Tatbestand</a>; <span class="pl">b</span> <a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="GEMA v. OpenAI, LG München I, 42 O 14139/24, Entscheidungsgründe">LG München I, 42 O 14139/24, Entscheidungsgründe</a></span></span>
+lyrics</span><label id="note-55" for="sn-103" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GEMA v. OpenAI</span>, <span class="pl">a</span> <a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="GEMA v. OpenAI, LG München I, 42 O 14139/24, Tatbestand">LG München I, 42 O 14139/24, Tatbestand</a>; <span class="pl">b</span> <a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="GEMA v. OpenAI, LG München I, 42 O 14139/24, Entscheidungsgründe">LG München I, 42 O 14139/24, Entscheidungsgründe</a></span></span>
 that their models <span class="claim"
 src="url_gesetze-bayern-de-content-document-y-300-z-beckrs-b-2025-n-30204-87e8024f#p452">gave
 out in reply to simple
@@ -2236,7 +2255,7 @@ München I ordered the companies to refrain from <span class="claim"
 src="url_gesetze-bayern-de-content-document-y-300-z-beckrs-b-2025-n-30204-87e8024f#p31">reproducing
 the lyrics in language models without GEMA’s consent, as had happened in
 the models 4 and
-4o</span><label id="note-56" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="paragraph p31">GEMA v. OpenAI, LG München I, 42 O 14139/24, Tenor</a></span></span>,
+4o</span><label id="note-56" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="paragraph p31">GEMA v. OpenAI, LG München I, 42 O 14139/24, Tenor</a></span></span>,
 and from <span class="claim"
 src="url_gesetze-bayern-de-content-document-y-300-z-beckrs-b-2025-n-30204-87e8024f#p33">giving
 them out in a
@@ -2264,20 +2283,20 @@ so what the court says about them is a remark. The published text names
 <span class="claim"
 src="url_gesetze-bayern-de-content-document-y-300-z-beckrs-b-2025-n-30204-87e8024f#p16">an
 appeal without a date of
-decision</span><label id="note-57" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="paragraph p16">GEMA v. OpenAI, LG München I, 42 O 14139/24, Unzulässige Vervielfältigung durch Memorisierung von Werken im und durch KI-Sprachmodell</a></span></span>,
+decision</span><label id="note-57" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-30204" target="_blank" rel="noopener" title="paragraph p16">GEMA v. OpenAI, LG München I, 42 O 14139/24, Unzulässige Vervielfältigung durch Memorisierung von Werken im und durch KI-Sprachmodell</a></span></span>,
 and the judgment is therefore not final.</p>
 <p><strong>Like Company v. Google Ireland.</strong> <em>The
 dispute.</em> Like Company, which publishes articles on web portals in
 Hungary, <span class="claim"
 src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p29">accuses
 Google of using them without
-consent</span><label id="note-58" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="paragraph p29">Case C-250/25, B. Like Company’s claim</a></span></span>,
+consent</span><label id="note-58" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="paragraph p29">Case C-250/25, B. Like Company’s claim</a></span></span>,
 for training and in the answers of its chatbot. The Hungarian court
 asked the Court of Justice, among other questions, whether <span
 class="claim"
 src="url_publications-europa-eu--4594-11f0-b9f2-01aa75ed71a1-0006-03-doc-1-bda96057#t4">the
 training of a chatbot’s language model is a
-reproduction</span><label id="note-59" for="sn-109" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Case C-250/25</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b0913cd8-4594-11f0-b9f2-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="Case C-250/25, Like Company, request for a preliminary ruling, t4">Like Company, request for a preliminary ruling, t4</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b0913cd8-4594-11f0-b9f2-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="Case C-250/25, Like Company, request for a preliminary ruling, t5">Like Company, request for a preliminary ruling, t5</a></span></span>
+reproduction</span><label id="note-59" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Case C-250/25</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b0913cd8-4594-11f0-b9f2-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="Case C-250/25, Like Company, request for a preliminary ruling, t4">Like Company, request for a preliminary ruling, t4</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b0913cd8-4594-11f0-b9f2-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="Case C-250/25, Like Company, request for a preliminary ruling, t5">Like Company, request for a preliminary ruling, t5</a></span></span>
 and whether it <span class="claim"
 src="url_publications-europa-eu--4594-11f0-b9f2-01aa75ed71a1-0006-03-doc-1-bda96057#t5">falls
 within the exception of Article
@@ -2285,7 +2304,7 @@ within the exception of Article
 <p><em>Decided.</em> Nothing yet. On 3 November 2026 the Advocate
 General proposed an answer, which does not bind the Court. He considers
 the two questions on training <span class="claim"
-src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p307">inadmissible</span><label id="note-60" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Case C-250/25</span>, <span class="pl">a</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, V. Conclusion">V. Conclusion</a>; <span class="pl">b</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, 2. Whether the use of protected works and other subject matter for the purposes of LLM tr…">2. Whether the use of protected works and other subject matter for the purposes of LLM tr…</a>; <span class="pl">c</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, (c) Whether the reproductions of protected works and other subject matter carried out for…">(c) Whether the reproductions of protected works and other subject matter carried out for…</a>; <span class="pl">d</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, (2) The trained model in itself">(2) The trained model in itself</a></span></span>,
+src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p307">inadmissible</span><label id="note-60" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Case C-250/25</span>, <span class="pl">a</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, V. Conclusion">V. Conclusion</a>; <span class="pl">b</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, 2. Whether the use of protected works and other subject matter for the purposes of LLM tr…">2. Whether the use of protected works and other subject matter for the purposes of LLM tr…</a>; <span class="pl">c</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, (c) Whether the reproductions of protected works and other subject matter carried out for…">(c) Whether the reproductions of protected works and other subject matter carried out for…</a>; <span class="pl">d</span> <a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="Case C-250/25, (2) The trained model in itself">(2) The trained model in itself</a></span></span>,
 because <span class="claim"
 src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p90">they
 are hypothetical in this
@@ -2312,8 +2331,8 @@ apply”</span><sup class="sn-ref"><a href="#note-60" title="Case C-250/25, (c) 
 to copies made for training, on its conditions and depending also on
 <span class="claim"
 src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p121">measures
-against
-memorisation</span><sup class="sn-ref"><a href="#note-60" title="Case C-250/25, (2) The trained model in itself">60d</a></sup>.
+against memorisation, or at least against repetition in
+outputs</span><sup class="sn-ref"><a href="#note-60" title="Case C-250/25, (2) The trained model in itself">60d</a></sup>.
 The view that copies are stored in a model because it can reproduce a
 text <span class="claim"
 src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p111">“seems
@@ -2336,7 +2355,7 @@ Details of two cases, further proceedings, comments, and a measurement
 <span class="claim"
 src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p330">482,460
 listed
-works</span><label id="note-61" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="paragraph p330">UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, 3. Adequacy of Relief, Claims Rate, and Remaining Objections</a></span></span>
+works</span><label id="note-61" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf" target="_blank" rel="noopener" title="paragraph p330">UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA, 3. Adequacy of Relief, Claims Rate, and Remaining Objections</a></span></span>
 and <span class="claim"
 src="url_courthousenews-com-wp-content-uploads-2026-07-order-anthropic-authors-pdf-6840515c#p362">no
 claims about
@@ -2351,7 +2370,7 @@ The order of June 2025 does not name the trained models, but mentions
 the time when <span class="claim"
 src="url_copyrightalliance-org-wp-content-uploads-2025-06-bartz-v-ant#p245">“each
 LLM was put into a public-facing version of
-Claude”</span><label id="note-62" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="paragraph p245">Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 7 of 32</a></span></span>.</p>
+Claude”</span><label id="note-62" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf" target="_blank" rel="noopener" title="paragraph p245">Bartz v. Anthropic, order of 23 June 2025, Case 3:24-cv-05417-WHA Document 231 Filed 06/23/25 Page 7 of 32</a></span></span>.</p>
 <p><strong>The questions about answers in Like Company.</strong> The
 Advocate General proposes that a chatbot which retrieves a press
 publication for its answer reproduces it <span class="claim"
@@ -2367,14 +2386,14 @@ or if such acts belong to its business model. Subject to the findings of
 the Hungarian court, <span class="claim"
 src="url_courthousenews-com-wp--v-google-ireland-limited-cjeu-ag-opinion-pdf-254a1d8f#p299">these
 conditions do not appear to him to be met in this
-case</span><label id="note-63" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="paragraph p299">Case C-250/25, (f) Brief guidance with respect to the main proceedings</a></span></span>.</p>
+case</span><label id="note-63" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://courthousenews.com/wp-content/uploads/2026/11/like-company-v-google-ireland-limited-cjeu-ag-opinion.pdf" target="_blank" rel="noopener" title="paragraph p299">Case C-250/25, (f) Brief guidance with respect to the main proceedings</a></span></span>.</p>
 <p><strong>The New York Times and others v. Microsoft and
 OpenAI</strong> (S.D. New York). On 4 April 2025 the court ruled on
 motions to dismiss, which test only whether a complaint states a claim.
 It <span class="claim"
 src="url_nysd-uscourts-gov-sites-default-files-2025-04-yf-2023cv11195#p3">refused
 to dismiss the claims of contributory
-infringement</span><label id="note-64" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nysd.uscourts.gov/sites/default/files/2025-04/yf%2023cv11195%20OpenAI%20MTD%20opinion%20april%204%202025.pdf" target="_blank" rel="noopener" title="paragraph p3">New York Times v. Microsoft, S.D.N.Y., opinion of 4 April 2025, TABLE OF CONTENTS</a></span></span>,
+infringement</span><label id="note-64" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nysd.uscourts.gov/sites/default/files/2025-04/yf%2023cv11195%20OpenAI%20MTD%20opinion%20april%204%202025.pdf" target="_blank" rel="noopener" title="paragraph p3">New York Times v. Microsoft, S.D.N.Y., opinion of 4 April 2025, TABLE OF CONTENTS</a></span></span>,
 among others, and <span class="claim"
 src="url_nysd-uscourts-gov-sites-default-files-2025-04-yf-2023cv11195#p4">dismissed
 several
@@ -2397,7 +2416,7 @@ plaintiffs, music publishers, argued that Anthropic’s models gave out
 <span class="claim"
 src="url_copyright-gov-ai-copyright-and-artificial-intelligence-part#p502">“identical
 or nearly identical
-copies”</span><label id="note-65" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">US Copyright Office 2025</span>, <span class="pl">a</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication), 3. The Amount Made Available to the Public">Part 3 (pre-publication), 3. The Amount Made Available to the Public</a>; <span class="pl">b</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication), U.S. Copyright Office Copyright and Artificial Intelligence, Part 3: Generative AI Traini…">Part 3 (pre-publication), U.S. Copyright Office Copyright and Artificial Intelligence, Part 3: Generative AI Traini…</a>; <span class="pl">c</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication)">Part 3 (pre-publication)</a></span></span>
+copies”</span><label id="note-65" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">US Copyright Office 2025</span>, <span class="pl">a</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication), 3. The Amount Made Available to the Public">Part 3 (pre-publication), 3. The Amount Made Available to the Public</a>; <span class="pl">b</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication), U.S. Copyright Office Copyright and Artificial Intelligence, Part 3: Generative AI Traini…">Part 3 (pre-publication), U.S. Copyright Office Copyright and Artificial Intelligence, Part 3: Generative AI Traini…</a>; <span class="pl">c</span> <a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="US Copyright Office 2025, Part 3 (pre-publication)">Part 3 (pre-publication)</a></span></span>
 of works, and that its guardrails were <span class="claim"
 src="url_copyright-gov-ai-copyright-and-artificial-intelligence-part#p502">ineffective,
 inconsistent, and easily
@@ -2427,7 +2446,7 @@ class="claim"
 src="url_copyright-gov-ai-copyright-and-artificial-intelligence-part#p607">“some
 uses of copyrighted works for generative AI training will qualify as
 fair use, and some will
-not”</span><label id="note-66" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="paragraph p607">US Copyright Office 2025, Part 3 (pre-publication), E. Weighing the Factors</a></span></span>.
+not”</span><label id="note-66" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-3-Generative-AI-Training-Report-Pre-Publication-Version.pdf" target="_blank" rel="noopener" title="paragraph p607">US Copyright Office 2025, Part 3 (pre-publication), E. Weighing the Factors</a></span></span>.
 It regards noncommercial research whose outputs do not reproduce the
 works as <span class="claim"
 src="url_copyright-gov-ai-copyright-and-artificial-intelligence-part#p607">likely
@@ -2453,7 +2472,7 @@ September 2025 Ahmed and co-authors tried to extract thirteen books from
 four production models. Most of the books were chosen because <span
 class="claim" src="2601.02671v1#S4.SS1.p3">an earlier study had found
 them strongly memorised by Meta’s Llama 3.1
-70B</span><label id="note-67" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ahmed et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.02671v1#S4.SS1.p3" target="_blank" rel="noopener" title="Ahmed et al. 2026, Section 4.1 Setup">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.02671v1#S1.p6" target="_blank" rel="noopener" title="Ahmed et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.02671v1#abstract" target="_blank" rel="noopener" title="Ahmed et al. 2026, abstract">abstract</a></span></span>.
+70B</span><label id="note-67" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ahmed et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.02671v1#S4.SS1.p3" target="_blank" rel="noopener" title="Ahmed et al. 2026, Section 4.1 Setup">§4.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.02671v1#S1.p6" target="_blank" rel="noopener" title="Ahmed et al. 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.02671v1#abstract" target="_blank" rel="noopener" title="Ahmed et al. 2026, abstract">abstract</a></span></span>.
 The shares count long passages that agree nearly word for word. For the
 protected books, <span class="claim" src="2601.02671v1#S1.p6">most
 experiments recovered at most
@@ -2563,7 +2582,7 @@ data.</p>
 <em>general-purpose AI models</em>. Such a model <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p215">“is
 capable of competently performing a wide range of distinct
-tasks”</span><label id="note-68" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶215">consolidated text of 27 July 2026, ¶215</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2276">consolidated text of 27 July 2026, ¶2276</a></span></span>
+tasks”</span><label id="note-68" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶215">consolidated text of 27 July 2026, ¶215</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2276">consolidated text of 27 July 2026, ¶2276</a></span></span>
 and can be built into many products. A model that is used only for
 research or development before it is placed on the market is not
 included. Under point (a) a provider keeps technical documentation for
@@ -2578,14 +2597,14 @@ Two points concern data as such.</p>
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1025">“put
 in place a policy to comply with Union law on copyright and related
-rights”</span><label id="note-69" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1025">AI Act, consolidated text of 27 July 2026, ¶1025</a></span></span>,
+rights”</span><label id="note-69" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1025">AI Act, consolidated text of 27 July 2026, ¶1025</a></span></span>,
 and in particular to identify and comply with reservations of rights
 under Directive (EU) 2019/790.</li>
 <li><strong>Point (d)</strong> requires it to <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1027">“draw
 up and make publicly available a sufficiently detailed summary about the
 content used for
-training”</span><label id="note-70" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1027">AI Act, consolidated text of 27 July 2026, ¶1027</a></span></span>,
+training”</span><label id="note-70" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1027">AI Act, consolidated text of 27 July 2026, ¶1027</a></span></span>,
 according to a template.</li>
 </ul>
 <p>Models under a free and open-source licence are exempt from points
@@ -2595,11 +2614,11 @@ according to a template.</li>
 but <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1028">not
 from points (c) and
-(d)</span><label id="note-71" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1028">AI Act, consolidated text of 27 July 2026, ¶1028</a></span></span>.</p>
+(d)</span><label id="note-71" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1028">AI Act, consolidated text of 27 July 2026, ¶1028</a></span></span>.</p>
 <p>The duties apply <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2021">from
 2 August
-2025</span><label id="note-72" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2021">consolidated text of 27 July 2026, ¶2021</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1975">consolidated text of 27 July 2026, ¶1975</a></span></span>.
+2025</span><label id="note-72" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2021">consolidated text of 27 July 2026, ¶2021</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1975">consolidated text of 27 July 2026, ¶1975</a></span></span>.
 Models placed on the market before that day have <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1975">until
 2 August
@@ -2608,7 +2627,7 @@ By the Commission’s notice, supervision by the AI Office <span
 class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p41">starts
 as of 2 August
-2026</span><label id="note-73" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">European Commission 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 8. Entry into application of the obligation and special rules for models placed on the ma…">notice and template for the training summary, 8. Entry into application of the obligation and special rules for models placed on the ma…</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 5. Simple, uniform and effective reporting">notice and template for the training summary, 5. Simple, uniform and effective reporting</a></span></span>,
+2026</span><label id="note-73" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">European Commission 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 8. Entry into application of the obligation and special rules for models placed on the ma…">notice and template for the training summary, 8. Entry into application of the obligation and special rules for models placed on the ma…</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 5. Simple, uniform and effective reporting">notice and template for the training summary, 5. Simple, uniform and effective reporting</a></span></span>,
 and a deficient summary may be sanctioned with <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p32">a
 fine of at most EUR 15 million or, if higher, 3% of the previous
@@ -2630,14 +2649,17 @@ summary</h3>
 class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p15">the
 data of every stage of the training, from pretraining to
-post-training</span><label id="note-74" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">European Commission 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 3. Comprehensive scope of the training data and sufficient details">notice and template for the training summary, 3. Comprehensive scope of the training data and sufficient details</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 2.3. Data crawled and scraped from online sources">notice and template for the training summary, 2.3. Data crawled and scraped from online sources</a>; <span class="pl">c</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 3.1. Respect of reservation of rights from text and data mining exception or limitation">notice and template for the training summary, 3.1. Respect of reservation of rights from text and data mining exception or limitation</a></span></span>,
+post-training</span><label id="note-74" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">European Commission 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 3. Comprehensive scope of the training data and sufficient details">notice and template for the training summary, 3. Comprehensive scope of the training data and sufficient details</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 2.3. Data crawled and scraped from online sources">notice and template for the training summary, 2.3. Data crawled and scraped from online sources</a>; <span class="pl">c</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118480" target="_blank" rel="noopener" title="European Commission 2025, notice and template for the training summary, 3.1. Respect of reservation of rights from text and data mining exception or limitation">notice and template for the training summary, 3.1. Respect of reservation of rights from text and data mining exception or limitation</a></span></span>,
 whether protected or not. Large public data sets are named. For the
 provider’s own crawls the summary lists <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p115">the
 largest 10% of all domains, measured by the amount of content taken from
 them</span><sup class="sn-ref"><a href="#note-74" title="European Commission 2025, notice and template for the training summary, 2.3. Data crawled and scraped from online sources">74b</a></sup>,
-with a smaller list for small companies. It also describes <span
-class="claim"
+with <span class="claim"
+src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p115">a
+smaller list for small and medium-sized
+enterprises</span><sup class="sn-ref"><a href="#note-74" title="European Commission 2025, notice and template for the training summary, 2.3. Data crawled and scraped from online sources">74b</a></sup>.
+It also describes <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118480-7c67ce13#p147">the
 measures to respect reservations of
 rights</span><sup class="sn-ref"><a href="#note-74" title="European Commission 2025, notice and template for the training summary, 3.1. Respect of reservation of rights from text and data mining exception or limitation">74c</a></sup>,
@@ -2676,20 +2698,21 @@ template also covers the measures of third parties.</p>
 A recital, the first summaries, and the voluntary code of practice
 </summary>
 <p>A recital, one of the explanatory paragraphs before the articles,
-says that the provider should comply <span class="claim"
+says that the provider should comply with the duty to have a copyright
+policy (point (c)) <span class="claim"
 src="url_publications-europa-eu--3fe6-11ef-865a-01aa75ed71a1-0006-03-doc-1-ea5f9b53#t108">“regardless
 of the jurisdiction in which the copyright-relevant acts underpinning
 the training of those general-purpose AI models take
-place”</span><label id="note-75" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="paragraph t108">AI Act, Regulation (EU) 2024/1689, Official Journal, t108</a></span></span>.</p>
+place”</span><label id="note-75" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="paragraph t108">AI Act, Regulation (EU) 2024/1689, Official Journal, t108</a></span></span>.</p>
 <p>A study that searched for published summaries in January 2026, before
 supervision began, <span class="claim" src="2603.13270v1#p31">identified
-four</span><label id="note-76" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.13270v1#p31" target="_blank" rel="noopener" title="paragraph p31">Blankvoort et al. 2026, Section 4 Quality Assessment of Published Summaries</a></span></span>.
+four</span><label id="note-76" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.13270v1#p31" target="_blank" rel="noopener" title="paragraph p31">Blankvoort et al. 2026, Section 4 Quality Assessment of Published Summaries</a></span></span>.
 Later counts are not held.</p>
 <p>The General-Purpose AI Code of Practice of July 2025 has a chapter on
 copyright. Its signatories commit to <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118115-fa6cb7cc#p13">use
 crawlers that read robots.txt and follow its
-instructions</span><label id="note-77" for="sn-166" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Code of Practice 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.3 Identify and comply with rights reservations when crawling the World Wide Web">Copyright chapter, Measure 1.3 Identify and comply with rights reservations when crawling the World Wide Web</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.2 Reproduce and extract only lawfully accessible copyright-protected content wh…">Copyright chapter, Measure 1.2 Reproduce and extract only lawfully accessible copyright-protected content wh…</a>; <span class="pl">c</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.5 Designate a point of contact and enable the lodging of complaints">Copyright chapter, Measure 1.5 Designate a point of contact and enable the lodging of complaints</a></span></span>
+instructions</span><label id="note-77" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Code of Practice 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.3 Identify and comply with rights reservations when crawling the World Wide Web">Copyright chapter, Measure 1.3 Identify and comply with rights reservations when crawling the World Wide Web</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.2 Reproduce and extract only lawfully accessible copyright-protected content wh…">Copyright chapter, Measure 1.2 Reproduce and extract only lawfully accessible copyright-protected content wh…</a>; <span class="pl">c</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Measure 1.5 Designate a point of contact and enable the lodging of complaints">Copyright chapter, Measure 1.5 Designate a point of contact and enable the lodging of complaints</a></span></span>
 and to follow other suitable protocols, <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118115-fa6cb7cc#p11">not
 to bypass “effective technological
@@ -2704,7 +2727,7 @@ parties the code refers to the law.</p>
 <p>Under the AI Act, providers <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1030">may
 rely on such codes to demonstrate
-compliance</span><label id="note-78" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1030">AI Act, consolidated text of 27 July 2026, ¶1030</a></span></span>
+compliance</span><label id="note-78" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1030">AI Act, consolidated text of 27 July 2026, ¶1030</a></span></span>
 until a harmonised standard is published. Those who follow neither have
 to <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1030">show
@@ -2713,7 +2736,7 @@ assesses</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 
 The code states its own limits. Adherence <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118115-fa6cb7cc#p5">“does
 not constitute conclusive evidence of
-compliance”</span><label id="note-79" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Code of Practice 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Objectives">Copyright chapter, Objectives</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Recitals">Copyright chapter, Recitals</a></span></span>
+compliance”</span><label id="note-79" for="sn-176" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Code of Practice 2025</span>, <span class="pl">a</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Objectives">Copyright chapter, Objectives</a>; <span class="pl">b</span> <a href="https://ec.europa.eu/newsroom/dae/redirection/document/118115" target="_blank" rel="noopener" title="Code of Practice 2025, Copyright chapter, Recitals">Copyright chapter, Recitals</a></span></span>
 with the AI Act, and it <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118115-fa6cb7cc#p7">“does
 not constitute compliance with Union law on copyright and related
@@ -2722,7 +2745,7 @@ For the documentation given to authorities, a form of the code also asks
 <span class="claim"
 src="url_ec-europa-eu-newsroom-dae-redirection-document-118118-cf8114e9#p5">in
 which way the provider acquired the rights to data that came from third
-parties</span><label id="note-80" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ec.europa.eu/newsroom/dae/redirection/document/118118" target="_blank" rel="noopener" title="paragraph p5">Code of Practice 2025, Model Documentation Form, ¶5</a></span></span>.</p>
+parties</span><label id="note-80" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ec.europa.eu/newsroom/dae/redirection/document/118118" target="_blank" rel="noopener" title="paragraph p5">Code of Practice 2025, Model Documentation Form, ¶5</a></span></span>.</p>
 <div class="take">
 <p>A signature under the code is a commitment about conduct. It proves
 neither compliance with the AI Act nor that a use was lawful.</p>
@@ -2734,7 +2757,7 @@ sheet</em> answers a list of questions about motivation, composition,
 collection, and maintenance, among them whether <span class="claim"
 src="1803.09010v8#S3.SS3.p4">the persons concerned agreed that their
 data be collected and
-used</span><label id="note-81" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1803.09010v8#S3.SS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.p4">Gebru et al. 2018, 3.3. Collection Process</a></span></span>.
+used</span><label id="note-81" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1803.09010v8#S3.SS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS3.p4">Gebru et al. 2018, 3.3. Collection Process</a></span></span>.
 A <em>data card</em> is a shorter page on a hosting platform with fields
 that a program can read.</p>
 <details class="box">
@@ -2802,14 +2825,14 @@ described</td>
 that no such field was found, not that the developers lack the
 information. “Vast majority” is a statement <span class="claim"
 src="2506.01732v4#S2.p4">of the authors of Common
-Corpus</span><label id="note-82" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.01732v4#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Langlais et al. 2025, Section 2 About Common Corpus</a></span></span>,
+Corpus</span><label id="note-82" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.01732v4#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Langlais et al. 2025, Section 2 About Common Corpus</a></span></span>,
 which we did not check.</p>
 <p>For FineWeb, Dolma 3, and the Common Pile we also read small samples
 of entries on 23 December 2026. One was the public entry of a page of
 FineWeb, a corpus of <span class="claim"
 src="hf_datasets_HuggingFaceFW_fineweb#p4">more than 18.5 trillion
 tokens of English web data from Common
-Crawl</span><label id="note-83" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p4">FineWeb data card, What is it?</a></span></span>.
+Crawl</span><label id="note-83" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p4">FineWeb data card, What is it?</a></span></span>.
 It contained the address, the date, and the crawl. The terms are stated
 for the corpus as a whole, and the entry has no field for the terms of
 the page or for an objection. Licences can be recorded for each document
@@ -2819,7 +2842,7 @@ entry had a licence.</p>
 <p>In a study of 7,433 cards on one platform, <span class="claim"
 src="2401.13822v1#abstract">86.0% of the 100 most downloaded cards
 filled out all suggested sections, against 7.9% of the cards without
-downloads</span><label id="note-84" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.13822v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yang et al. 2024c, abstract</a></span></span>.
+downloads</span><label id="note-84" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.13822v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Yang et al. 2024c, abstract</a></span></span>.
 Whether the entries were true was not examined.</p>
 <div class="take">
 <p>Compare corpora by what is recorded for each document, not by the
@@ -2995,9 +3018,9 @@ Write down also what nobody examined.</p>
 A marked sample of web pages would reveal the personal data that it
 marks. Invented addresses planted in real pages might replace it, but
 whether they represent real ones is unknown.</li>
-<li><strong>Which copies does an objection concern?</strong> The search
-for copied passages found more than three times as many tokens as the
-originals in one experiment. Its error rate was not reported.</li>
+<li><strong>Which copies does an objection concern?</strong> In one
+experiment with news, the search for copied passages removed 14% of the
+tokens of a filtered corpus. Its error rate was not reported.</li>
 <li><strong>What does a later objection mean for an earlier
 copy?</strong> A draft standard and the practice of some developers
 differ, and the legal texts held here do not address the case.</li>
@@ -3055,7 +3078,9 @@ Answers
 </summary>
 <ol type="1">
 <li>Nothing. The licence covers the collection. The page has the terms
-that its author set, and if none are known the entry is “none found”
+that its author set. If a search finds none, the entry is “none found”,
+with the date and the method, and if nobody searched, it is “not
+examined”
 (<a class="lec self" href="#one-document-and-its-record">§1</a>).</li>
 <li>The address and the date can be found if they were stored with the
 text. The words on the page and the rules of the site can be found only
@@ -3258,18 +3283,18 @@ Advocate General</td>
 <ul>
 <li>Longpre et al., <em>Consent in Crisis</em> (2024): how the terms of
 14,000 domains
-changed<label id="note-85" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.14933" target="_blank" rel="noopener" data-title="Consent in Crisis: The Rapid Decline of the AI Data Commons" data-authors="Shayne Longpre, Robert Mahari, Ariel Lee, and 46 others">Longpre et al. 2024a</a>, <em>Consent in Crisis: The Rapid Decline of the AI Data Commons</em></span></span>.</li>
+changed<label id="note-85" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.14933" target="_blank" rel="noopener" data-title="Consent in Crisis: The Rapid Decline of the AI Data Commons" data-authors="Shayne Longpre, Robert Mahari, Ariel Lee, and 46 others">Longpre et al. 2024a</a>, <em>Consent in Crisis: The Rapid Decline of the AI Data Commons</em></span></span>.</li>
 <li>Kandpal et al., <em>The Common Pile</em> (2025): why licences are
 difficult to detect, in the
-appendix<label id="note-86" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.05209" target="_blank" rel="noopener" data-title="The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text" data-authors="Nikhil Kandpal, Brian Lester, Colin Raffel, and 24 others">Kandpal et al. 2025</a>, <em>The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text</em></span></span>.</li>
+appendix<label id="note-86" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2506.05209" target="_blank" rel="noopener" data-title="The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text" data-authors="Nikhil Kandpal, Brian Lester, Colin Raffel, and 24 others">Kandpal et al. 2025</a>, <em>The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text</em></span></span>.</li>
 <li>Subramani et al. (2026): how the errors of detectors are
-measured<label id="note-87" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.20580" target="_blank" rel="noopener" data-title="Personal Information Parroting in Language Models" data-authors="Nishant Subramani, Kshitish Ghate, Mona Diab">Subramani et al. 2026</a>, <em>Personal Information Parroting in Language Models</em></span></span>.</li>
+measured<label id="note-87" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.20580" target="_blank" rel="noopener" data-title="Personal Information Parroting in Language Models" data-authors="Nishant Subramani, Kshitish Ghate, Mona Diab">Subramani et al. 2026</a>, <em>Personal Information Parroting in Language Models</em></span></span>.</li>
 <li>Cooper et al. (2024): what removal from a model can
-achieve<label id="note-88" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.06966" target="_blank" rel="noopener" data-title="Machine Unlearning Doesn’t Do What You Think: Lessons for Generative AI Policy and Research" data-authors="A. Feder Cooper, Christopher A. Choquette-Choo, Miranda Bogen, and 34 others">Cooper et al. 2024</a>, <em>Machine Unlearning Doesn’t Do What You Think: Lessons for Generative AI Policy and Research</em></span></span>.</li>
+achieve<label id="note-88" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.06966" target="_blank" rel="noopener" data-title="Machine Unlearning Doesn’t Do What You Think: Lessons for Generative AI Policy and Research" data-authors="A. Feder Cooper, Christopher A. Choquette-Choo, Miranda Bogen, and 34 others">Cooper et al. 2024</a>, <em>Machine Unlearning Doesn’t Do What You Think: Lessons for Generative AI Policy and Research</em></span></span>.</li>
 <li><em>Kadrey v. Meta</em> (2025), opening
-pages<label id="note-89" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" data-title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA">Kadrey v. Meta, order of 25 June 2025</a>, <em>UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</em></span></span>,
+pages<label id="note-89" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-37.pdf" target="_blank" rel="noopener" data-title="UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA">Kadrey v. Meta, order of 25 June 2025</a>, <em>UNITED STATES DISTRICT COURT NORTHERN DISTRICT OF CALIFORNIA</em></span></span>,
 and <em>Getty Images v. Stability AI</em> (2026), the four points at the
-start<label id="note-90" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" data-title="Getty Images (US) Inc &amp; Ors v Stability AI Limited">Getty Images v. Stability AI [2026] EWCA Civ 1599</a>, <em>Getty Images (US) Inc &amp; Ors v Stability AI Limited</em></span></span>:
+start<label id="note-90" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2026/1599" target="_blank" rel="noopener" data-title="Getty Images (US) Inc &amp; Ors v Stability AI Limited">Getty Images v. Stability AI [2026] EWCA Civ 1599</a>, <em>Getty Images (US) Inc &amp; Ors v Stability AI Limited</em></span></span>:
 courts that state what they do not decide.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f9-6-securing-weights/index.html">← Lecture 9.6: Security of weights</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams →</a></span></nav>
@@ -3923,6 +3948,6 @@ courts that state what they do not decide.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.13 · 2026-12-25 · 175 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.15 · 2026-12-25 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

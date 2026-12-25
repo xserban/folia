@@ -604,7 +604,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The training platform</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>.</p></details>
 <p><em>This lecture explains how a training platform assigns servers to
 jobs, shares them between teams, stores their data, and tests them
@@ -725,7 +725,7 @@ tabindex="0">Allocation rate</span></td>
 </tbody>
 </table>
 <p>Meta’s scheduler MAST, for example, reports an average allocation
-rate of 98%. It is defined as <span class="claim"
+rate of 98% for its GPU servers. It is defined as <span class="claim"
 src="url_usenix-org-system-files-osdi24-choudhury-pdf#p117">the hours
 assigned to jobs, divided by the hours
 available</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi24-choudhury.pdf" target="_blank" rel="noopener" title="paragraph p117">Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling</a></span></span>,
@@ -1401,8 +1401,8 @@ src="url_usenix-org-system-files-osdi24-choudhury-pdf#p132">150 seconds
 in the median and 449 seconds at the 99th percentile. For very large
 language models, the whole process can take 10 minutes or
 longer</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Choudhury et al. 2024 (MAST)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi24-choudhury.pdf" target="_blank" rel="noopener" title="Choudhury et al. 2024 (MAST), Section 5.5 Scheduling Latency">Section 5.5 Scheduling Latency</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi24-choudhury.pdf" target="_blank" rel="noopener" title="Choudhury et al. 2024 (MAST), Section 5.1 ML TrainingWorkload Statistics">Section 5.1 ML TrainingWorkload Statistics</a></span></span>.
-The median describes mostly small jobs, since half of the GPU jobs there
-use <span class="claim"
+The median says little about very large jobs, since half of the GPU jobs
+there use <span class="claim"
 src="url_usenix-org-system-files-osdi24-choudhury-pdf#p116">16 GPUs or
 fewer</span><sup class="sn-ref"><a href="#note-21" title="Choudhury et al. 2024 (MAST), Section 5.1 ML TrainingWorkload Statistics">21b</a></sup>.</p>
 <p>For a run of months, a single start of 10 minutes is irrelevant. It
@@ -1646,8 +1646,10 @@ for borrowed GPUs calculates <span class="claim"
 src="url_usenix-org-system-files-osdi26-li-suyi-pdf-cc23c90a#p113">the
 product of GPUs and time since the last
 checkpoint</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-li-suyi.pdf" target="_blank" rel="noopener" title="paragraph p113">Heterogeneity at Hyperscale: Characterization and Scheduling, Section 4.2 Addressing Resource Underutilization</a></span></span>
-and frees the server on which the sum is smallest. In the company’s own
-comparison, <span class="claim"
+for each borrowed job. On every server it adds the cheapest of them
+until enough GPUs would be free, and it stops the selected jobs where
+this sum is smallest. In the company’s own comparison, <span
+class="claim"
 src="url_usenix-org-system-files-osdi26-li-suyi-pdf-cc23c90a#p115">the
 completion time of the borrowed jobs fell by 24%, and the urgent ones
 were not
@@ -1791,8 +1793,9 @@ GPUs</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"
 among about 150 researchers, reported in 2026 what happened without this
 condition. In the end <span class="claim"
 src="url_allenai-org-blog-impactful-scheduling-811d5c31#p10">all jobs
-had the priority
-HIGH</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+that received GPUs had the priority HIGH, and jobs with a lower one
+received
+none</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
 Some users also occupied GPUs with <span class="claim"
 src="url_allenai-org-blog-impactful-scheduling-811d5c31#p10">jobs that
 did
@@ -1931,12 +1934,12 @@ jobs in time.</p>
 When the network cards of the servers are the limit
 </summary>
 <p>The time for a transfer has two possible limits, the store and the
-network cards of the servers that read from it.</p>
+network cards of the servers that use it.</p>
 <p>The slower of the two decides, as the authors of AITurbo, a storage
 system at Huawei, <span class="claim"
-src="url_usenix-org-system-files-fast26-hao-pdf#p47">state for the
-reading of
-data</span><label id="note-32" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hao et al. 2026 (AITurbo)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), trim = 0.25cm YY.Ycm XX.Xcm 0.25cm, cli 3.1 Design rational and challenges">trim = 0.25cm YY.Ycm XX.Xcm 0.25cm, cli 3.1 Design rational and challenges</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), Section 2.1 The hardware setup for AI jobs on the cloud">Section 2.1 The hardware setup for AI jobs on the cloud</a></span></span>.
+src="url_usenix-org-system-files-fast26-hao-pdf#p47">state for reading
+and
+writing</span><label id="note-32" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hao et al. 2026 (AITurbo)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), trim = 0.25cm YY.Ycm XX.Xcm 0.25cm, cli 3.1 Design rational and challenges">trim = 0.25cm YY.Ycm XX.Xcm 0.25cm, cli 3.1 Design rational and challenges</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), Section 2.1 The hardware setup for AI jobs on the cloud">Section 2.1 The hardware setup for AI jobs on the cloud</a></span></span>.
 They give <span class="claim"
 src="url_usenix-org-system-files-fast26-hao-pdf#p29">100 Gb per second
 for each
@@ -1964,8 +1967,8 @@ rate of their cards. Only the smaller of the two is worth improving.</p>
 <p>Three further points matter when a store is purchased or
 compared.</p>
 <p><strong>Price.</strong> A store is sometimes bought for its speed and
-not for its size. Meta reported in 2023, for recommendation models, that
-it had to <span class="claim"
+not for its size. Meta reported in 2023, for recommendation models with
+their data on hard disks, that it had to <span class="claim"
 src="url_usenix-org-system-files-atc23-zhao-pdf#p11">provide an order of
 magnitude more disk space than the data
 needed</span><label id="note-35" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/atc23-zhao.pdf" target="_blank" rel="noopener" title="paragraph p11">Zhao et al. 2023 (Tectonic-Shift), Section 1 Introduction</a></span></span>
@@ -1975,7 +1978,8 @@ class="claim"
 src="url_engineering-fb-com-wp-content-uploads-2024-08-sigcomm24-fina#p54">use
 another network than the training
 itself</span><label id="note-36" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf" target="_blank" rel="noopener" title="paragraph p54">Gangidi et al. 2024 (Meta RoCE), Section 3.2 The Network</a></span></span>.
-AITurbo does the opposite and <span class="claim"
+The servers of AITurbo have a separate network for storage too, but the
+system also <span class="claim"
 src="url_usenix-org-system-files-fast26-hao-pdf#p10">moves stored data
 over the network of the
 accelerators</span><label id="note-37" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hao et al. 2026 (AITurbo)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), abstract">abstract</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/fast26-hao.pdf" target="_blank" rel="noopener" title="Hao et al. 2026 (AITurbo), Section 5 Evaluation">Section 5 Evaluation</a></span></span>,
@@ -2037,9 +2041,9 @@ src="url_imbue-com-blog-70b-infrastructure#p25">typical of large
 clusters</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
 but names no others. The share for another type of server, supplier, or
 test can therefore be quite different.</p>
-<p>Improvement takes time. On Delta, a university system, the time
-between critical GPU errors rose <span class="claim"
-src="2503.11901v4#S4.SS1.p10">from 0.15 hours before the
+<p>Improvement takes time. On Delta, a university system, the average
+time between critical GPU errors in the whole system rose <span
+class="claim" src="2503.11901v4#S4.SS1.p10">from 0.15 hours before the
 operation</span><label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11901v4#S4.SS1.p10" target="_blank" rel="noopener" title="paragraph S4.SS1.p10">Cui et al. 2025a, 4.1. Error Statistics and Result Highlights</a></span></span>
 to 1.4 hours in operation, after tests, replacements, and corrections of
 the software together.</p>
@@ -2247,8 +2251,8 @@ h at level
 4</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_rik-kisnah-ai-posts-gpu-burn-in-at-scale-reference-guide#t9">no
-test failed or skipped, no reduced
-clock</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>;
+test failed or unexpectedly skipped, no reduced clock under
+load</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>;
 a GPU is slow if it is <span class="claim"
 src="url_github-com-stas00-ml--blob-master-skills-evaluate-cluster-skill-md-f5b27984#p69">more
 than 5% below the median of its server in three
@@ -2354,13 +2358,14 @@ job on a single server hardly notices the difference between these
 tests, whereas the large job depends on it.</p>
 </div>
 <p>What do the 23 servers cause? Assume that each of them stops the job
-once, after 100 hours of load on average, and is then replaced by a
-sound one. On the first day they cause about 5 additional interruptions
-beside the usual 8, and in the first week 18 beside the usual 54.<span
-class="calc">Interruptions by the remaining defective servers, 100 h
-until a defect shows | First day: 22.7 × (1 − e^(−24 ÷ 100)) = 4.9,
-beside 7.7 at the usual rate | First week: 22.7 × (1 − e^(−168 ÷ 100)) =
-18.5, beside 54</span> The usual rate is that of Llama 3 (see
+once, after 100 hours of load on average and with the same chance in
+every hour, and is then replaced by a sound one. On the first day they
+cause about 5 additional interruptions beside the usual 8, and in the
+first week 18 beside the usual 54.<span class="calc">Interruptions by
+the remaining defective servers, 100 h until a defect shows | First day:
+22.7 × (1 − e^(−24 ÷ 100)) = 4.9, beside 7.7 at the usual rate | First
+week: 22.7 × (1 − e^(−168 ÷ 100)) = 18.5, beside 54</span> The usual
+rate is that of Llama 3 (see
 <a class="lec" href="../f5-failure-at-scale/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.1">Lecture 5.1</a>
 <a class="lec" href="../f5-failure-at-scale/index.html#why-large-jobs-are-interrupted-so-often" title="Failures at scale, section 1">§1</a>).
 Its cluster may have contained defective servers as well. The usual
@@ -2384,10 +2389,10 @@ is Llama 3’s rate and may already contain some interruptions of the
 upper one. All shares are assumptions.</p>
 </div>
 <div class="take">
-<p>Estimate the remaining defective servers as servers × defective share
-× share that the tests miss, and state which of the shares are assumed.
-If defects show within days under load, expect more interruptions of a
-large job in the first week than later.</p>
+<p>Estimate the remaining defective servers as new servers tested ×
+defective share × share that the tests miss, and state which of the
+shares are assumed. If defects show within days under load, expect more
+interruptions of a large job in the first week than later.</p>
 </div>
 <h3 id="slow-servers">Slow servers</h3>
 <p>A server that crashes is found soon, because the job stops. A server
@@ -2430,11 +2435,13 @@ data-def="Running new hardware under heavy load for hours or days before it is g
 tabindex="0">burn-in</span>: new hardware runs under heavy load for
 hours or days, so that what fails early fails before a job depends on
 it. How long is sufficient? If a defect needs 100 hours of load on
-average to show, one day of burn-in finds 21% of such defects, three
-days 51%, and ten days 91%.<span class="calc">Share of the defects that
-show, if they need 100 h on average | 1 day: 21%; 3 days: 51%; 10 days:
-91%</span> For a defect that shows within minutes, an hour is enough.
-For one that needs months, no burn-in helps.</p>
+average to show, again with the same chance in every hour, one day of
+burn-in finds 21% of such defects, three days 51%, and ten days
+91%.<span class="calc">Share of the defects that show, if they need 100
+h on average | With the same chance in every hour: 1 − e^(−hours ÷ 100)
+| 1 day: 21%; 3 days: 51%; 10 days: 91%</span> For a defect that shows
+within minutes, an hour is enough. For one that needs months, no burn-in
+helps.</p>
 <p>To wait for defects is therefore an expensive method. A test finds
 more if it provokes the defects, with a higher load or with the pattern
 that triggers them, or if it measures an early sign, such as a growing
@@ -2461,8 +2468,8 @@ This is reasonable for a single server or a small group. It cannot be
 applied to a whole large cluster. At the usual rate, even a sound
 cluster of 2,048 servers runs for 24 hours without an interruption with
 a probability of 0.04%.<span class="calc">Chance of 24 hours without an
-interruption at Llama 3’s rate | Expected in 24 h: 7.7; chance of none:
-e^(−7.7) = 0.04%</span> Whoever demands this will almost never accept
+interruption at Llama 3’s rate | Expected in 24 h: 7.74; chance of none:
+e^(−7.74) = 0.04%</span> Whoever demands this will almost never accept
 the cluster. We therefore propose to compare the number of interruptions
 of the whole cluster with a planned rate. Kisnah’s guide makes no such
 distinction and requires for its long load test <span class="claim"
@@ -2661,9 +2668,9 @@ over 100 replaceable
 parts</span><label id="note-62" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cloud.google.com/blog/topics/ai-infrastructure/how-google-cloud-uses-ai-to-diagnose-and-repair-hardware-faster" target="_blank" rel="noopener" title="paragraph p8">Google Cloud 2026, HardwareDx, Why rules-based systems hit a wall</a></span></span>,
 and one faulty part can raise alarms in others.</p>
 <p>Google described in 2026 a system that learns from earlier repairs
-and from the wiring of the server which part is probably at fault. In
-the company’s own comparison with its former rules, on <span
-class="claim"
+and from the wiring of the server which part is probably at fault. The
+company compared it in live operation with its system of fixed rules. On
+<span class="claim"
 src="url_cloud-google-com-blog--ai-to-diagnose-and-repair-hardware-faster-0191db09#p17">2,567
 repairs of TPU servers and 225 of H100
 servers</span><label id="note-63" for="sn-105" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google Cloud 2026</span>, <span class="pl">a</span> <a href="https://cloud.google.com/blog/topics/ai-infrastructure/how-google-cloud-uses-ai-to-diagnose-and-repair-hardware-faster" target="_blank" rel="noopener" title="Google Cloud 2026, HardwareDx, Cutting repair time and speeding up cluster QA">HardwareDx, Cutting repair time and speeding up cluster QA</a>; <span class="pl">b</span> <a href="https://cloud.google.com/blog/topics/ai-infrastructure/how-google-cloud-uses-ai-to-diagnose-and-repair-hardware-faster" target="_blank" rel="noopener" title="Google Cloud 2026, HardwareDx, How Google Cloud uses AI to diagnose and repair data center hardware faster, ‘Yuanlin Wen’">HardwareDx, How Google Cloud uses AI to diagnose and repair data center hardware faster, ‘Yuanlin Wen’</a></span></span>,
@@ -2798,8 +2805,8 @@ programs together. The effect of each one is unknown.</li>
 <li><strong>Under which conditions?</strong> OpenAI could ignore racks
 in 2021 because its <span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p5">network
-was equally fast between all
-servers</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>
+offered the full bandwidth between all
+racks</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>
 and many jobs took whole servers. With racks of 72 connected GPUs, this
 simplification is no longer possible.</li>
 </ul>
@@ -2956,9 +2963,10 @@ the incomplete racks, if the servers of a rack usually fail together, or
 if the job gains much from groups of 72 GPUs
 (<a class="lec self" href="#why-a-large-job-is-hard-to-place">§2</a>).</li>
 <li>How long the relevant defects take to show under this load. At 100
-hours on average, 48 hours find 38% of them. In addition, whether the
-load contains the patterns that trigger the defects, whether speed is
-measured, and whether the clock was restarted after repairs
+hours on average, with the same chance in every hour, 48 hours find 38%
+of them. In addition, whether the load contains the patterns that
+trigger the defects, whether speed is measured, and whether the clock
+was restarted after repairs
 (<a class="lec self" href="#faulty-servers-after-the-tests">§7</a>).</li>
 </ol>
 </details>
@@ -3076,8 +3084,8 @@ together</td>
 <td style="text-align: left;">A learned diagnosis shortens the time in
 repair by 16 to 18%</td>
 <td style="text-align: left;">Google 2026</td>
-<td style="text-align: left;">the operator’s comparison with its own
-rules</td>
+<td style="text-align: left;">the operator’s own test in live operation
+against its system of rules; peer reviewed, according to its post</td>
 </tr>
 </tbody>
 </table>
@@ -3753,6 +3761,6 @@ practice<sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55<
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.6 · 2026-12-25 · 110 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-25 · 110 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

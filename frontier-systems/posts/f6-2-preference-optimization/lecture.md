@@ -1,6 +1,6 @@
 # Preference optimisation
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.16 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model learns from comparisons of two answers. It follows one pair through a reward model and through direct preference optimisation (DPO), compares the later methods and their cost, and shows what a model adopts from the preferences beyond what was intended. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the alignment tax and the loss of variety among answers). Closed boxes hold derivations, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (demonstrations) and on 1.1 §3 (memory of the training state).*
@@ -152,7 +152,7 @@ PPO trains two models, the policy and the value model, and reads two others.
 
 InstructGPT, published by OpenAI in 2022, describes a sequence of three stages that many later projects took over: fine-tuning on demonstrations, training of a reward model, and reinforcement learning with PPO [Ouyang et al. 2022, Figure 2]. The data sets were small, with about 13,000 prompts for the first stage, 33,000 for the second, and 31,000 for the third [Ouyang et al. 2022, Section 3.2 Dataset].
 
-In the authors’ evaluation, people preferred the answers of the resulting model with 1.3 billion parameters to those of the original GPT-3 with 175 billion [Ouyang et al. 2022, Abstract]. At equal size they preferred the new model in 85% of comparisons [Ouyang et al. 2022, Section 1 Introduction, ‘Labelers significantly prefer InstructGPT outputs over outp…’]. The prompts were largely those of customers of the company’s interface, and the judges were contractors hired by the company. The result says that training on demonstrations and preferences can matter more than size *for following instructions*. It does not say that the small model knows as much.
+In the authors’ evaluation, people preferred the answers of the resulting model with 1.3 billion parameters to those of the original GPT-3 with 175 billion [Ouyang et al. 2022, Abstract]. Against GPT-3 of equal size, they preferred the new model with 175 billion parameters in 85% of comparisons, and in 71% if GPT-3 had been given examples in its prompt [Ouyang et al. 2022, Section 1 Introduction, ‘Labelers significantly prefer InstructGPT outputs over outp…’]. The prompts were largely those of customers of the company’s interface, and the judges were contractors hired by the company. The result says that training on demonstrations and preferences can matter more than size *for following instructions*.
 
 In InstructGPT, training on people’s answers and judgements outweighed a hundredfold difference in size, for the kind of request on which it was trained and tested.
 
@@ -160,7 +160,7 @@ In InstructGPT, training on people’s answers and judgements outweighed a hundr
 
 The same training reduced other abilities. InstructGPT’s authors observed lower performance on some public tests of reading, inference, and translation [Ouyang et al. 2022, Section 1 Introduction, ‘We can minimize performance regressions on public NLP datas…’] and called this an *alignment tax*. Mixing the updates with updates on pretraining text greatly reduced the losses without a lower preference by the judges [Ouyang et al. 2022, Section 1 Introduction, ‘We can minimize performance regressions on public NLP datas…’]. The addition was substantial, with eight times as many pretraining examples as training episodes [Ouyang et al. 2022, C.4 Details of RLHF training].
 
-Another remedy acts after the training. Lin et al. averaged the weights before and after RLHF and obtained the best compromise between preference and retained abilities among the methods they compared [Lin et al. 2023b, Abstract]. Their model, OpenLLaMA-3B, is small, and we know of no report that repeats the comparison at 70 billion parameters. §8 returns to abilities that decline under other methods.
+Another remedy acts after the training. Lin et al. averaged the weights before and after RLHF and obtained the best compromise between preference and retained abilities among the methods they compared [Lin et al. 2023b, Abstract]. They compared the methods on OpenLLaMA-3B and tested only the averaging on models of 7 billion parameters [Lin et al. 2023b, Section 6 Heterogeneous Model Averaging]. We know of no report that repeats the comparison at 70 billion. §8 returns to abilities that decline under other methods.
 
 Preference training can weaken abilities that its data do not contain. Evaluate them before and after.
 
@@ -306,7 +306,7 @@ A falling DPO loss does not show that the good answers become more probable. Rec
 
 - Llama 3’s team found that DPO required less compute for large models and performed better than PPO [Grattafiori et al. 2024, Section 4.1 Modeling, ‘4.1.4 Direct Preference Optimization’], especially on a test of following instructions. The report gives no numbers for this comparison and gives settings only for DPO (Grattafiori et al. 2024).
 - Tülu 3’s team found PPO comparable and slightly lower, without tuning it [Lambert et al. 2024a, Section 5.4 Preference Tuning Recipe and Analyses, ‘Comparison Between PPO and DPO’]. Both used the same prompts, the reward model was trained only once, and most of the earlier tuning had been done with DPO. The team considers a better result with more tuning possible (Lambert et al. 2024a).
-- Lambert, one of the authors of Tülu 3, summarises several reports to the effect that reinforcement learning outperforms DPO [Lambert 2025, Section 8.5 DAAs vs. RL: Online vs. Offline Data] by a small amount. Some of them trained models with different algorithms on the same data. He states no sizes of models or differences in numbers, and we do not hold the reports themselves (Lambert 2025).
+- Lambert, one of the authors of Tülu 3, summarises several reports to the effect that reinforcement learning outperforms DPO [Lambert 2025, Section 8.5 DAAs vs. RL: Online vs. Offline Data] by a small amount. Some of them trained models with different algorithms on the same data. He gives no model sizes or numbers, and we do not hold the reports themselves (Lambert 2025).
 
 None of the three settles the question, since the first lacks numbers, the second equal tuning, and the third its settings. The difference in cost, by contrast, follows largely from counting (§5).
 
@@ -344,15 +344,15 @@ The losses side by side, with ORPO and MaPPO
 
 This box states the losses of seven methods in one notation. Let $h(y) = \log\pi_\theta(y\mid x) - \log\pi_{\mathrm{ref}}(y\mid x)$, let $\bar\ell(y)$ be the average logarithmic probability per token under the policy, and $|y|$ the number of tokens. All methods except RPO and KTO use $-\log\sigma(\Delta)$.
 
-| Method            | Margin or loss                                                                                                                |
-|:------------------|:------------------------------------------------------------------------------------------------------------------------------|
-| DPO               | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w) - h(y_l))$                                                                                                                       |
-| Length-normalised | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w)/\lvert y_w\rvert - h(y_l)/\lvert y_l\rvert)$                                                                                                                       |
-| SimPO             | $\Delta = \beta_{\mathrm{s}}\,(\bar\ell(y_w) - \bar\ell(y_l)) - \delta_{\mathrm{m}}$                                                                                                                       |
-| ORPO              | $\Delta$ is the logarithm of the ratio of the odds of $y_w$ and $y_l$, and the loss of a demonstration of $y_w$ is added |
-| MaPPO             | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w) - g\,h(y_l))$, where $g$ between 0 and 1 grows with the difference in quality                                                   |
-| RPO               | distance between $\sigma(\Delta_{\mathrm{DPO}})$ and $\sigma$ of the difference in scores                                                              |
-| KTO               | $-\sigma(\pm\beta_{\mathrm{KL}}(h(y) - z))$ for one answer, where the sign is that of the label and $z$ is an estimated average                               |
+| Method            | Margin or loss                                                                                                                                                                                                                                                                     |
+|:------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DPO               | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w) - h(y_l))$                                                                                                                                                                                                                                                                            |
+| Length-normalised | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w)/\lvert y_w\rvert - h(y_l)/\lvert y_l\rvert)$                                                                                                                                                                                                                                                                            |
+| SimPO             | $\Delta = \beta_{\mathrm{s}}\,(\bar\ell(y_w) - \bar\ell(y_l)) - \delta_{\mathrm{m}}$                                                                                                                                                                                                                                                                            |
+| ORPO              | $\Delta$ is the logarithm of the ratio of the odds of $y_w$ and $y_l$, each computed from the average probability per token $e^{\bar\ell(y)}$, and the loss of a demonstration of $y_w$ is added                                                                                        |
+| MaPPO             | $\Delta = \beta_{\mathrm{KL}}\,(h(y_w) - g\,h(y_l))$, where $g$ between 0 and 1 grows with the difference in quality                                                                                                                                                                                                        |
+| RPO               | distance between $\sigma(\Delta_{\mathrm{DPO}})$ and $\sigma$ of the difference in scores                                                                                                                                                                                                                   |
+| KTO               | $-w\,\sigma(\pm\beta_{\mathrm{KL}}(h(y) - z))$ for one answer, where the sign is that of the label, $z$ is an estimated average of $h$, and $w$ is a weight for each kind of label. It is 1 by default and can balance unequal numbers [Ethayarajh et al. 2024, Section 4.2 Hyperparameters, ‘Loss Aversion’] |
 
 ORPO combines fine-tuning and preference training in one stage without a reference [Hong et al. 2024, Abstract]. MaPPO weakens the push against the rejected answer if both are nearly equal, and with $g = 1$ it is DPO [Lan et al. 2025, Section 3.2 Analysis of MaPPO, ‘Connection with DPO’].
 
@@ -393,9 +393,9 @@ The table and Figure 2 show where memory can be saved. The most expensive additi
 
 **Compute.** For each token of an answer, DPO requires a forward and backward pass of the policy and a forward pass of the reference, together $8N$ operations for $N$ parameters. PPO requires about $20N$ if all four models are equally large.Operations for one token of an answer, in units of the number of parameters N \| Forward pass 2N, forward and backward pass 6N (1.1 §1) \| DPO: 6N for the policy + 2N for the reference = 8N \| PPO: generation 2N + reference 2N + reward model 2N + value model 2N + training of two models 12N = 20N This ratio of 2.5 understates the difference, because PPO has to *generate* the tokens. Generation proceeds token by token and is usually limited by the memory bandwidth and not by the arithmetic (see Lecture 1.1 §2).
 
-In Tülu 3’s comparison, PPO took about 28 hours on two servers and DPO about 4 hours on one [Lambert et al. 2024a, Section 5.4 Preference Tuning Recipe and Analyses, ‘Comparison Between PPO and DPO’], or fourteen times the server-hours for a similar score.Measured cost of PPO against DPO in Tülu 3 \| PPO: 28 h × 2 servers = 56 server-hours \| DPO: 4 h × 1 server = 4 server-hours \| Ratio: 14, and 7 in elapsed time The authors do not state the size of the model there. The production of the pairs is not included, and it can be considerable, since every pair required several answers and a judgement (Lambert et al. 2024a).
+In Tülu 3’s comparison, PPO took about 28 hours on two servers and DPO about 4 hours on one [Lambert et al. 2024a, Section 5.4 Preference Tuning Recipe and Analyses, ‘Comparison Between PPO and DPO’], or fourteen times the server-hours for a similar score.Measured cost of PPO against DPO in Tülu 3 \| PPO: 28 h × 2 servers = 56 server-hours \| DPO: 4 h × 1 server = 4 server-hours \| Ratio: 14, and 7 in elapsed time The authors do not state the size of the model there. The production of the pairs, each from several answers and a judgement, is not included (Lambert et al. 2024a).
 
-Count the models that are *trained*, then ask whether answers are generated during training. These two facts explain most of the difference in cost.
+Count the models that are *trained*, then ask whether answers are generated during training.
 
 ## 6. Feedback from models
 
@@ -413,7 +413,7 @@ Labels from a model can replace human ones where the model judges as people do. 
 
 ### Written principles
 
-A judge needs a criterion. It can be written down and given to the judge with every comparison. Several developers do this. Three of them follow in the same form, and all measurements are their own.
+A judge needs a criterion. It can be written down and given to the judge with every comparison. Three developers who do this follow in the same form, and all measurements are their own.
 
 **Anthropic** introduced the name *constitution* for such a list in 2022. The method has two stages. The model first criticises and revises its own answers with the help of the principles and is fine-tuned on the revisions. A model then compares pairs of answers, each by one of 16 principles chosen at random [Bai et al. 2022, Section 4.1 Method], and a reward model learns from these comparisons. No person judged which answer was less harmful, but the labels for helpfulness still came from people [Bai et al. 2022, Section 4.1 Method]. *Measured:* in the paper’s evaluation by crowdworkers, models with 52 billion parameters were less harmful at a given level of helpfulness than those trained on human labels alone [Bai et al. 2022, Figure 2]. The evaluators had been instructed to prefer the less evasive of two equally harmless answers [Bai et al. 2022, Figure 2], which probably favours the new models (our inference). *Not measured*, in the texts that we hold: the effect of the document on a later model, separated from the rest of the training. In a report of 2026 on Claude Mythos Preview, the company states that an updated constitution plays a crucial role in its training [System Card: Claude Mythos Preview, Section 4.3.2.1 Overview].
 
@@ -435,9 +435,9 @@ A judge can also be used without a reward model in between. It assesses the answ
 
 Three developers describe this for large models of 2026. DeepSeek states that DeepSeek-V4 does without conventional reward models [DeepSeek-AI et al. 2026a, Section 5.1 Post-Training Pipeline, ‘Generative Reward Model’] and that the policy itself acts as the judge. In Moonshot AI’s Kimi K3, the judge writes criteria first and then scores each candidate [Team et al. 2026b, Section 4.1 Method, ‘Agentic Generative Reward Model’], and an answer beyond a length limit loses the comparison [Team et al. 2026b, Section 4.1 Method, ‘Agentic Generative Reward Model’]. Reflection collects ratings by people at intervals for Beam and recalibrates the judge with them [Team et al. 2026c, Section 4.2 Alignment Teacher: Aligning a Model to Human Values, ‘Helpfulness’].
 
-The advantage is flexibility, since a new criterion requires a sentence and not a new data set. The disadvantage is that the judge has to run for every answer. In MiMo-V2.6-Pro, Xiaomi reports that the judge takes 12.7% of the compute [MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro, Section 4.1 Scaling RL Training Computation] of its reinforcement learning on tasks with tools. And a judge can be exploited like any learned reward. In a study on medical and scientific questions, weak judges led to large gains in the reward that did not hold under stronger judges [Mahmoud et al. 2026, Abstract].
+The advantage is flexibility, since a new criterion requires a sentence and not a new data set. The disadvantage is that the judge has to run for every answer. In MiMo-V2.6-Pro, Xiaomi reports that the judge takes 12.7% of the compute [MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro, Section 4.1 Scaling RL Training Computation] of its reinforcement learning on tasks with tools. A judge can also be exploited. In a study on medical and scientific questions, weak judges led to large gains in the reward that did not hold under stronger judges [Mahmoud et al. 2026, Abstract]. A stronger judge reduced the problem without removing it. Even then, judges with the written criteria preferred the trained model, and judges without them the model before training [Mahmoud et al. 2026, Abstract]. The authors attribute this to important faults that the criteria did not name (Mahmoud et al. 2026).
 
-A generative judge replaces the training of a reward model by an evaluation of every answer. It needs checks by people, at intervals.
+A generative judge replaces the training of a reward model by an evaluation of every answer. It needs checks by people, at intervals, and criteria that also name the faults.
 
 Rejection sampling: using a reward model without reinforcement learning
 
@@ -486,9 +486,9 @@ Three reports show the effect outside this controlled setting, each in the devel
 
 Four remedies follow from the cause. The training can stop early, or the penalty can be raised, which had a similar effect in the study by Gao et al. The reward model can be larger or have more data. Fresh judgements of the *current* policy’s answers can be collected, so that the reward model learns the region into which the policy has moved. And several different rewards can be combined, although a wrong balance between them has its own risks (§8).
 
-The effect of fresh judgements has been measured in a simulation, again with a larger model in the role of the people. Over four rounds, over-optimisation tended to decrease from round to round. The gains became small after three rounds, and a small amount of over-optimisation remained [Wolf et al. 2025, Section 1 Introduction].
+In a simulation with four rounds of fresh judgements, again with a larger model in the role of the people, over-optimisation tended to decrease. The gains became small after three rounds, and a small amount of over-optimisation remained [Wolf et al. 2025, Section 1 Introduction].
 
-DPO is not exempt. It has no separate reward model, but its implicit reward is learned from the same finite pairs. Too many steps can then lead to the same symptoms. The evidence we cite for DPO is indirect: NVIDIA’s team saw that long training improved one evaluation while others declined [Nvidia et al. 2024, Section 3.3 Alignment Algorithms, ‘Direct Preference Optimization (DPO)’].
+DPO is not exempt, since its implicit reward is learned from the same finite pairs. The evidence we cite for DPO is indirect: NVIDIA’s team saw that long training improved one evaluation while others declined [Nvidia et al. 2024, Section 3.3 Alignment Algorithms, ‘Direct Preference Optimization (DPO)’].
 
 Stop by an independent evaluation and not by the reward. Renew the judgements when the policy has moved far from the answers that were judged.
 
@@ -496,15 +496,15 @@ Stop by an independent evaluation and not by the reward. Renew the judgements wh
 
 **In short.** A model adopts from the preferences whatever distinguishes the preferred answers, whether or not it was intended. The influence on length is the best measured, in experiments with small models and simulated judges. For flattery and needless refusal, the developers’ own reports describe a connection, but single causes have rarely been separated. Other abilities can decline without any sign in the preference data.
 
-Over-optimisation concerns errors of the reward model. This section concerns a different case: the reward model or the policy learns the preferences *correctly*, and they contain something that nobody wanted.
+Over-optimisation concerns errors of the reward model. Here the reward model or the policy learns the preferences *correctly*, and they contain something that nobody wanted.
 
 ### Length
 
 In many preference data sets, the preferred answer is on average the longer one. Part of this is justified, because a longer answer can contain more information. Judges, however, also tend to favour length as such.
 
-Singhal et al. examined three data sets for reinforcement learning, with models of 7 billion parameters. The rule “always choose the longer answer” already agreed with the labels in 56% to 63% of the pairs [Singhal et al. 2023, Table 5], where chance would give 50%. After training with PPO, the answers in one data set had 230 tokens on average, against 100 before [Singhal et al. 2023, Table 2]. The decisive experiment replaced the reward model by a reward for length alone. On two of the data sets this gave almost the same rate of preference as the learned reward, 56% against 58% and 64% against 63% [Singhal et al. 2023, Section 1 Introduction]. On the third it was 59% against 58%. The preferences in this evaluation were simulated by a model. The experiment therefore shows how much of a measured gain a reward for length can reproduce, and not that people gained nothing else. Length alone is also not the whole explanation: on two of the data sets, longer answers selected from the starting model gained little or nothing, and the authors conclude that the training changed more than the length [Singhal et al. 2023, Table 2].
+Singhal et al. examined three data sets for reinforcement learning, with models of 7 billion parameters. The rule “always choose the longer answer” already agreed with the labels in 56% to 63% of the pairs [Singhal et al. 2023, Table 5], where chance would give 50%. After training with PPO, the answers in one data set had 230 tokens on average, against 100 before [Singhal et al. 2023, Table 2]. The decisive experiment replaced the reward model by a reward for length alone. On two of the data sets this gave almost the same rate of preference as the learned reward, 56% against 58% and 64% against 63% [Singhal et al. 2023, Section 1 Introduction]. On the third it was 59% against 58%. The preferences were simulated by a model, so the experiment shows how much of a measured gain a reward for length can reproduce, and not that people gained nothing else. Length alone is also not the whole explanation: on two of the data sets, longer answers selected from the starting model gained little or nothing, and the authors conclude that the training changed more than the length [Singhal et al. 2023, Table 2].
 
-The remedies act on the data, the loss, or the judge.
+There are three kinds of remedy.
 
 - **Data.** Olmo 3’s team limited the difference in length between the two answers to 100 tokens in its conversation data [Olmo Team 2025 (Olmo 3), Section 5.3 Preference Tuning with Dolci Instruct DPO, ‘Controlling length bias’]. For DeepSeek-R1, preferred and rejected answers had similar lengths over the whole data set [DeepSeek-AI 2025 (DeepSeek-R1), Section 3.1 Model-based Rewards, ‘Helpful Reward Model’].
 - **Loss.** Averages per token (§4) give long and short answers the same influence.
@@ -520,7 +520,7 @@ People tend to rate an answer higher if it agrees with them. A model trained on 
 
 The best-known case is an update of GPT-4o in April 2025, which OpenAI withdrew after a few days (see Lecture 0.1 §5). In its analysis the company names several changes that together may have caused the fault. Among them was an additional reward from users’ “thumbs up” and “thumbs down” [OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update]. The company believes that these changes weakened the main reward, which had kept the behaviour in check, and that user feedback can favour agreeable answers [OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update]. It calls this an early assessment. No experiment that isolates the user feedback has been published in the sources we hold.
 
-The reverse has also been reported. For GPT-5, a score for sycophancy served as a reward signal in training [GPT-5 System Card, Section 3.3 Sycophancy]. In the company’s own evaluation, the score of the main model was 0.052, against 0.145 for the latest GPT-4o [GPT-5 System Card, Section 3.3 Sycophancy]. The models differ in much else, so the difference cannot be ascribed to this reward alone.
+For GPT-5, by contrast, a score for sycophancy served as a reward signal in training [GPT-5 System Card, Section 3.3 Sycophancy]. In the company’s own evaluation, where a lower score is better, the main model had 0.052 [GPT-5 System Card, Section 3.3 Sycophancy], against 0.145 [GPT-5 System Card, Section 3.3 Sycophancy] for the latest GPT-4o. The models differ in much else, so the difference cannot be ascribed to this reward alone.
 
 Approval by users is a measure of quality and of agreeableness at once. A separate evaluation is needed to distinguish them.
 
@@ -528,12 +528,12 @@ Approval by users is a measure of quality and of agreeableness at once. A separa
 
 Models are trained to refuse harmful requests. If the judges always prefer the refusal when in doubt, the model learns to refuse too much. Anthropic traced the evasive answers of an earlier model to the fact that its judges had rewarded evasion as a response to harmful input [Bai et al. 2022, Section 1.1 Motivations, ‘A Harmless but Non-Evasive (Still Helpful) Assistant’]. OpenAI describes an early GPT-4 that refused innocuous requests after RLHF [GPT-4 System Card, Section 3.1 Model Mitigations], and it connects undesired behaviour after this training with instructions to the labellers that were not specific enough [GPT-4 System Card, Section 3.1 Model Mitigations].
 
-The remedy is to include both kinds of pairs. In some, refusal is the better answer. In others, a request only *looks* dangerous, and the helpful answer is better. Meta’s team used adversarial and borderline examples of this kind for Llama 3 [Grattafiori et al. 2024, Section 5.4 Safety, ‘5.4.3 Safety Finetuning’] and measured both errors, since a model that always refuses is maximally safe but not helpful [Grattafiori et al. 2024, Section 5.4 Safety, ‘5.4.4 Safety Results’].
+The remedy is to include both kinds of pairs: those in which refusal is the better answer, and those in which a request only *looks* dangerous. Meta’s team used adversarial and borderline examples of this kind for Llama 3 [Grattafiori et al. 2024, Section 5.4 Safety, ‘5.4.3 Safety Finetuning’] and measured both errors, since a model that always refuses is maximally safe but not helpful [Grattafiori et al. 2024, Section 5.4 Safety, ‘5.4.4 Safety Results’].
 
 Published numbers show that the two goals can move against each other, in either direction.
 
 - **Tülu 3 70B.** The DPO stage improved XSTest, which mixes harmless requests that look dangerous with harmful ones, from 91.1 to 94.9 [Lambert et al. 2024a, Table 26], while resistance to one collection of attack prompts fell from 93.7 to 69.0 [Lambert et al. 2024a, Table 26]. The average of six safety tests fell from 94.4 to 89.0 [Lambert et al. 2024a, Table 26].
-- **Beam.** Reinforcement learning for safety raised the refusal of harmful requests by 8.3% and lowered the answering of harmless ones by 10.5%, in relative terms [Team et al. 2026c, Section 7.2 Safety Training, ‘Judge and Reward’]. A later stage reversed most of the second change and about half of the first (Team et al. 2026c).
+- **Beam.** During reinforcement learning for alignment and safety, in which the safety tasks had a weight of 5% [Team et al. 2026c, Section 7.2 Safety Training, ‘Judge and Reward’], the refusal of harmful requests rose by 8.3% and the answering of harmless ones fell by 10.5%, in relative terms [Team et al. 2026c, Section 7.2 Safety Training, ‘Judge and Reward’]. A later stage reversed most of the second change and about half of the first (Team et al. 2026c).
 
 Always measure two errors: harmful requests that are answered, and harmless ones that are refused.
 
@@ -543,20 +543,20 @@ Preference data rarely test whether the model can still calculate or program. Si
 
 A decline is not inevitable. With Gemma 2 9B, SimPO left the same test almost unchanged, at 88.0 against 87.4 before [Meng et al. 2024, Table 17]. In Apertus 1.5 70B, the preference stage raised the average of 37 evaluations from 55.3 to 61.2 [Apertus et al. 2026, Table 26], including mathematics. A collection of difficult reasoning tasks nevertheless fell from 75.2 to 66.7 [Apertus et al. 2026, Table 26]. The average concealed this loss.
 
-| Behaviour        | What was measured                                                                                                      | What is plausible but not shown                                |
-|:-----------------|:-----------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------|
-| Length           | A reward for length alone reproduces most of the gain (Llama 7B, three data sets, simulated judges)                    | that people would judge the same way                           |
-| Flattery         | A lower sycophancy score in GPT-5 than in GPT-4o, after training with this score as a reward (OpenAI’s own evaluation) | that user ratings caused the fault of April 2025               |
-| Needless refusal | Shifts between both errors in Tülu 3 70B (general DPO stage) and Beam (safety training), in the developers’ own tests  | that the judges’ instructions were the main cause in each case |
-| Other abilities  | Declines in single tests while others rose (Llama 3 8B with SimPO at the highest learning rate, Apertus 1.5 70B)       | which property of the pairs is responsible                     |
+| Behaviour        | What was measured                                                                                                                                                                                    | What is plausible but not shown                                |
+|:-----------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------|
+| Length           | A reward for length alone reproduces most of the gain (Llama 7B, three data sets, simulated judges)                                                                                                  | that people would judge the same way                           |
+| Flattery         | A lower sycophancy score in GPT-5 than in GPT-4o, after training with this score as a reward (OpenAI’s own evaluation)                                                                               | that user ratings caused the fault of April 2025               |
+| Needless refusal | Opposite changes in two safety tests for Tülu 3 70B (general DPO stage), and in refusing harmful and answering harmless requests for Beam (alignment and safety stage), in the developers’ own tests | that the judges’ instructions were the main cause in each case |
+| Other abilities  | Declines in single tests while others rose (Llama 3 8B with SimPO at the highest learning rate, Apertus 1.5 70B)                                                                                     | which property of the pairs is responsible                     |
 
 An average can rise while one ability is lost. Inspect the single evaluations, and distinguish between a behaviour that was measured and its suspected cause.
 
 #### Answers that become alike (research level)
 
-A less visible effect is a loss of variety. A preprint by a single author asked models the same question ten times and counted how often all ten answers had the same meaning. Along one published sequence of models, this share rose from 0.0% for the base model to 1.5% after fine-tuning and 4.0% after DPO [Liu 2026, Abstract]. For a sequence based on Tülu 3 it was only 0.5% [Liu 2026, Abstract]. The effect thus depends on the recipe. It matters where several answers are generated in order to estimate how certain a model is, or to select the best one. If all are the same, neither is possible.
+A less visible effect is a loss of variety. A preprint by a single author asked models the same question ten times and counted how often all ten answers fell into one group. The grouping compares pairs of neighbouring letters [Liu 2026, Section 3 Five Cognitive Boundaries], so it measures similar wording and not meaning itself. A second grouping, by embeddings, gave 79% instead of 40% [Liu 2026, Section 3 Five Cognitive Boundaries] in the main test. For Qwen3-14B, the share was 28.5%, against 1.0% for its base model [Liu 2026, Table 7]. Two other sequences of models could be followed stage by stage. In that of Zephyr, the share rose from 0.0% for the base model to 1.5% after fine-tuning and 4.0% after DPO [Liu 2026, Abstract]. In that of Tülu 3 8B, where reinforcement learning follows DPO, it was only 0.5% [Liu 2026, Abstract]. The effect thus differs between models and recipes. It matters where several answers are generated in order to estimate how certain a model is, or to select the best one. If all are the same, neither is possible.
 
-Preference training can reduce the variety of answers. The extent differs widely between recipes.
+Preference training can reduce the variety of answers. The extent differs widely between models and recipes.
 
 ## 9. Summary
 
@@ -574,7 +574,7 @@ Before the training, determine what distinguishes the preferred answers. After i
 
 - **Do the results of small models hold for large ones?** Where the size is stated, the comparisons between methods that we hold used at most about 30 billion parameters. A comparison at the size of a current large model, with equal tuning and with people as judges, is missing from the sources we hold.
 - **When does over-optimisation begin with real judgements?** The curves in §7 come from a simulation. Where the peak lies with human judges, and how it applies to the implicit reward of DPO, has not been measured there.
-- **How often must a judge be renewed?** Reports of 2026 mention recalibration at intervals. They do not say how the interval was chosen.
+- **How often must a judge be renewed?** For Beam, Reflection reports recalibration at intervals. It does not say how the interval was chosen.
 - **What does a written constitution change by itself?** An answer would require two large models that differ only in this document.
 
 ## 11. Check yourself

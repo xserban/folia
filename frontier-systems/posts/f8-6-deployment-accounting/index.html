@@ -580,7 +580,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Cost and energy of a deployment</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.15. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a>.</p></details>
 <p><em>This lecture explains what a deployed model costs, in money and
 in energy, and which records the law requires. <strong>Its section on
@@ -604,13 +604,9 @@ team that chooses between them on this basis compares the cost of text.
 What it needs is the cost of finished work, and the two can point in
 opposite directions. A cheap model may write longer answers, need more
 attempts, or make errors that a person has to correct.</p>
-<p>This lecture shows how to account for a deployed model. It begins
-with one task that is calculated completely by hand, from the tokens of
-the prompt to the person who repairs a wrong answer. The same method is
-then applied to real prices, to measured results, and to systems that
-choose a model for each question. The last parts treat two other
-accounts of a deployment: the energy it consumes, and the records that
-the law requires.</p>
+<p>This lecture shows how to account for a deployed model: for the cost
+of solved tasks, for the energy that it consumes, and for the records
+that the law requires.</p>
 <div class="runex">
 <p><strong>Running example.</strong> The evaluation of
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>
@@ -668,8 +664,7 @@ tabindex="0">prompt cache</span> at a lower price (see
 <a class="lec" href="../f7-2-kv-cache/index.html#reuse-across-requests" title="The key-value cache, section 3">§3</a>).</p>
 <p>As in
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>,
-an <em>attempt</em> is one answer of the model to one question. An
-attempt has to be paid for whether it is right or wrong.</p>
+an <em>attempt</em> is one answer of the model to one question.</p>
 <p>An <em>outcome</em> is what the user wanted: a correct answer, a
 repaired program, or a closed enquiry. The FinOps Foundation, an
 association for the management of cloud costs, defines the cost per
@@ -700,9 +695,9 @@ costs about 21 cents. This value is as uncertain as the scores: by the
 it lies between 10 cents and never. “Never” means that B does not pay,
 whatever an error costs.</p>
 </div>
-<p>What does it cost to answer one question? We calculate this in three
-steps and add one part of the cost in each. The first counts tokens, the
-second right answers, and the third the work that errors cause.</p>
+<p>We calculate the cost of one question in three steps. The first
+counts tokens, the second right answers, and the third the work that
+errors cause.</p>
 <h3 id="from-tokens-to-an-attempt">From tokens to an attempt</h3>
 <p>The cost of an attempt is the number of input tokens times their
 price, plus the number of output tokens times theirs. The two are kept
@@ -717,11 +712,11 @@ one | Model B, at five times these prices: $0.0160</span> The prompt has
 7.5 times as many tokens as the answer, but only 1.5 times its cost. For
 all 200 questions the bill is $0.64 with A and $3.20 with B.</p>
 </div>
-<p>We gave both models answers of the same length to keep the example
-simple. In practice the length differs from model to model, and a cheap
-model with long answers can lose its advantage here already.
-<a class="lec self" href="#measured-costs-of-solved-tasks">§3</a> shows
-a measured case.</p>
+<p>In practice the length of the answers differs from model to model,
+and a cheap model can lose its advantage here already, as a measured
+case in
+<a class="lec self" href="#measured-costs-of-solved-tasks">§3</a>
+shows.</p>
 <div class="take">
 <p>An attempt costs input tokens times input price plus output tokens
 times output price. Compare models by this sum, measured on your own
@@ -736,8 +731,7 @@ right answers.</p>
 <p>This gives $0.0052 for each right answer of A, and $0.0235 for
 B.<span class="calc">Model cost for each right answer | Model A: $0.0032
 ÷ 0.62 = $0.0052 | Model B: $0.0160 ÷ 0.68 = $0.0235 | Ratio: 4.6</span>
-B is still 4.6 times as expensive. Its higher score has reduced the
-ratio only from 5 to 4.6.</p>
+Its higher score has reduced the ratio only from 5 to 4.6.</p>
 </div>
 <p>When only the model is counted, the cheaper attempt wins unless the
 other model has proportionally more right answers. To make up for a
@@ -837,15 +831,12 @@ error corrected by a person at $30 an hour.</caption>
 with a router, compared with Model B alone. Below the line at 100%, the
 option is cheaper than B. A is the cheapest at first, and each option is
 overtaken as an error becomes dearer. The figure takes the scores as
-exact. With their uncertainty, the point at which A and B are equal lies
-between 10 cents and never (B then does not pay, whatever an error
-costs), and the range of the router is uncertain as well
-(<a class="lec self" href="#routing-between-models">§4</a>).
-<em>Try:</em> move the cost of an error from 5 cents to $2.50, then
-choose the random router and check whether it is ever the cheapest.
-<em>Simplified:</em> every error is noticed and corrected at the same
-cost, both models write equally long answers, and the router itself
-costs nothing.</p>
+exact. How uncertain the ranges are is shown below and in
+<a class="lec self" href="#routing-between-models">§4</a>. <em>Try:</em>
+move the cost of an error from 5 cents to $2.50, then choose the random
+router and check whether it is ever the cheapest. <em>Simplified:</em>
+every error is noticed and corrected at the same cost, both models write
+equally long answers, and the router itself costs nothing.</p>
 </div>
 <p>The calculation has two conditions. First, the errors have to be
 noticed. If a person has to read <em>every</em> answer to find them,
@@ -860,7 +851,7 @@ treats safeguards.</p>
 <div class="take">
 <p>The dearer model pays when an error costs more than the additional
 price divided by the errors it avoids. In the example this is 21 cents,
-but the uncertain scores allow anything between 10 cents and never.</p>
+if the scores are exact.</p>
 </div>
 <h3 id="uncertain-scores">Uncertain scores</h3>
 <p>The value of 21 cents was calculated as if the two scores were exact.
@@ -918,11 +909,10 @@ $0.097</span></p>
 <p>In this example, a free and reliable check on Model A is worth more
 than the change to Model B with a single attempt. What B would achieve
 with the same check cannot be said, since the example contains no
-repeats of B. The condition is also strong. A check that accepts wrong
-answers produces errors that nobody notices, and a check that costs
-money has to be added for each attempt. A limit on the number of
-attempts is also necessary, because without it the unsolvable questions
-would be tried for ever.</p>
+repeats of B. A check that accepts wrong answers produces errors that
+nobody notices, and a check that costs money has to be added for each
+attempt. A limit on the number of attempts is also necessary, because
+without it the unsolvable questions would be tried for ever.</p>
 <div class="take">
 <p>Repeats help where a check can recognise a right answer. Hard
 questions take a large share of the attempts, so one divided by the
@@ -940,10 +930,10 @@ costs. On rented hardware, a request costs the time of the GPUs,
 including the hours in which they wait.</p>
 </div>
 <p>In the example the prices were given. In practice they have to be
-found, and three things make this harder than it appears. Prices change,
-the number of tokens in a long session is much larger than what the user
-typed, and a team may run the model on its own machines, where nobody
-sends a bill for tokens.</p>
+found, which is harder for three reasons. Prices change, the number of
+tokens in a long session is much larger than what the user typed, and a
+team may run the model on its own machines, where nobody sends a bill
+for tokens.</p>
 <h3 id="published-prices">Published prices</h3>
 <p>The table contains the prices that we hold for one model or more of
 each provider. For only a few of them did we read the provider’s own
@@ -1106,13 +1096,12 @@ and <span class="claim"
 src="url_github-com-deepseek-ai-open--deepseekv3r1-inference-system-overview-md-3d20f5e8#p19">a
 report by
 DeepSeek</span><label id="note-9" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener" title="paragraph p19">DeepSeek 2025, inference system overview, ¶19</a></span></span>.</p>
-<p>Three observations help in reading such lists. Output costs between
-about three and eight times as much as input in every row where we hold
-both. Input from the cache costs between a fiftieth and a quarter of
-other input. And the price is a property of an offer, which can change
-by the day, by the region, and by the contract. The list prices above
-contain <span class="claim" src="2610.19292v1#A1.p1">no taxes and no
-individual
+<p>Output costs between about three and eight times as much as input in
+every row where we hold both. Input from the cache costs between a
+fiftieth and a quarter of other input. And the price is a property of an
+offer, which can change by the day, by the region, and by the contract.
+The list prices above contain <span class="claim"
+src="2610.19292v1#A1.p1">no taxes and no individual
 discounts</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>
 where the study of August 2026 states them.</p>
 <details class="box">
@@ -1275,10 +1264,9 @@ of a solved task. In the third, one way of working cost about half as
 much again as another for each task, and twice as much for each solved
 task.</p>
 </div>
-<p>The example of
-<a class="lec self" href="#the-cost-of-one-task">§1</a> was constructed
-so that errors decide. Do real models change places as well, even if
-only the bill of the provider is counted? Three studies of 2026 allow an
+<p>Do real models change places as in
+<a class="lec self" href="#the-cost-of-one-task">§1</a>, even if only
+the bill of the provider is counted? Three studies of 2026 allow an
 answer. All of them concern programs or spreadsheets, where a test can
 decide whether a task is solved.</p>
 <h3 id="lower-price-higher-cost">Lower price, higher cost</h3>
@@ -1380,31 +1368,35 @@ $0.367 ÷ 0.158 = $2.32</span></caption>
 </tr>
 </tbody>
 </table>
-<p>The first two columns are from <span class="claim"
-src="2610.19292v1#A2.T4">the table of
+<p>The costs for each task and the shares passed are from <span
+class="claim" src="2610.19292v1#A2.T4">the table of
 results</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Parashar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.19292v1#A2.T4" target="_blank" rel="noopener" title="Parashar et al. 2026, Table 4">Table 4 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.19292v1#S4.SS3.p2" target="_blank" rel="noopener" title="Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair">§4.3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.19292v1#S3.p4" target="_blank" rel="noopener" title="Parashar et al. 2026, Section 3 Experimental Setup">§3, ¶4</a></span></span>
 of the study, in which each model works alone. The running text of the
 study disagrees with it. There, Haiku passes <span class="claim"
 src="2610.19292v1#S4.SS3.p2">16.4%</span><sup class="sn-ref"><a href="#note-18" title="Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair">18b</a></sup>
 and Luna <span class="claim" src="2610.19292v1#S4.SS3.p2">6.3 points
 more</span><sup class="sn-ref"><a href="#note-18" title="Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair">18b</a></sup>,
-or 22.7%, where the table has 27.4%. Two comparisons stand out. Haiku
-needed <span class="claim" src="2610.19292v1#S4.SS3.p2">about 41 calls
-and 1.6 million input tokens for a conversation, against about 25 calls
-and 0.9 million for the other
+or 22.7%, where the table has 27.4%. Haiku needed <span class="claim"
+src="2610.19292v1#S4.SS3.p2">about 41 calls and 1.6 million input tokens
+for a conversation, against about 25 calls and 0.9 million for the other
 models</span><sup class="sn-ref"><a href="#note-18" title="Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair">18b</a></sup>.
 At nearly the same price for a token, a passed task cost 3.3 times as
 much with Haiku as with Luna, or 2.7 times by the values of the running
 text.<span class="calc">Haiku against Luna | By the table: $2.32 ÷ $0.70
 = 3.3 | By the text: ($0.37 ÷ 0.164) ÷ ($0.19 ÷ 0.227) = 2.7</span> And
 Opus with <em>more</em> effort cost more and passed fewer tasks in this
-measurement. The study does not report whether this second difference is
-more than chance. For two separate samples of its <span class="claim"
+measurement. The study does not report whether this difference is more
+than chance. On two separate samples of its <span class="claim"
 src="2610.19292v1#S3.p4">221
 tasks</span><sup class="sn-ref"><a href="#note-18" title="Parashar et al. 2026, Section 3 Experimental Setup">18c</a></sup>,
-4.6 points would not be.<span class="calc">The two settings of Opus as
-separate samples | 36.7 − 32.1 = 4.6 points | 1.96 × √(0.367 × 0.633 ÷
-221 + 0.321 × 0.679 ÷ 221) = 8.8 points</span></p>
+4.6 points would not be. Both settings worked on the same tasks,
+however, which usually narrows the margin, and the study does not state
+how many tasks only one of them passed.<span class="calc">The two
+settings of Opus | 36.7 − 32.1 = 4.6 points | As separate samples: 1.96
+× √(0.367 × 0.633 ÷ 221 + 0.321 × 0.679 ÷ 221) = 8.8 points | On the
+same tasks, 81 and 71 passed, a difference of 10. If 26 were passed by
+one setting alone: 1.96 × √(26 − 10² ÷ 221) = 9.9 tasks. If 27 were:
+10.1</span></p>
 <p>The last column treats a failed task as free, so its order is
 conditional. By the rule of
 <a class="lec self" href="#the-cost-of-one-task">§1</a>, Sol would be
@@ -1532,9 +1524,9 @@ both + 4 only A + 12 only B = 133, or 66.5% | Price: (120 × $0.0032 + 80
 × $0.0160) ÷ 200 = $0.0083</span> It recovers three quarters of the
 difference between A and B, for a little over half the price of B.</p>
 </div>
-<p>Is that good? The first comparison is with chance. A router that
-sends 40% of the questions to B at random reaches 64.4% at the same
-price.<span class="calc">Sending 40% at random | 0.6 × 62% + 0.4 × 68% =
+<p>The first comparison is with chance. A router that sends 40% of the
+questions to B at random reaches 64.4% at the same price.<span
+class="calc">Sending 40% at random | 0.6 × 62% + 0.4 × 68% =
 64.4%</span> Ours is 2.1 points better, or four questions of 200. If 80
 questions are drawn at random, about one draw in 15 does as well or
 better.<span class="calc">Draws that match the router | The router gains
@@ -1614,11 +1606,11 @@ pays the cheap model every time and decides on its answer. It is better
 where answers are easy to check.</p>
 </div>
 <h3 id="published-results">Published results</h3>
-<p>Four studies show what has been achieved. They measured different
-things, so the table states for each the models, the test, and the two
-baselines from above. Three of the four groups evaluate a method of
-their own. Parashar and co-authors compare several simple rules, and the
-table contains the router that reads the history of the session.</p>
+<p>Four studies measured different things, so the table states for each
+the models, the test, and the two baselines from above. Three of the
+four groups evaluate a method of their own. Parashar and co-authors
+compare several simple rules, and the table contains the router that
+reads the history of the session.</p>
 <table style="width:100%;">
 <caption>Routers and cascades in published tests. Costs are in dollars
 for each task, or in the units of the paper. A saving is relative to the
@@ -1730,11 +1722,17 @@ src="acl_2026.emnlp-industry.82#t2">the main table of the
 study</span><label id="note-23" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="paragraph t2">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, Section 5.1 Multilingual Held-Out Evaluation</a></span></span>,
 and those of Parashar and co-authors from <span class="claim"
 src="2610.19292v1#A2.T3">the results on
-SheetCopilot</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.19292v1#A2.T3" target="_blank" rel="noopener" title="paragraph A2.T3">Parashar et al. 2026, Table 3</a></span></span>.
+SheetCopilot</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Parashar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.19292v1#A2.T3" target="_blank" rel="noopener" title="Parashar et al. 2026, Table 3">Table 3 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.19292v1#S4.SS1.p4" target="_blank" rel="noopener" title="Parashar et al. 2026, Section 4.1 RQ1: Decision rule and comparison with baselines">§4.1, ¶4</a></span></span>.
 Random choice sent about twice as many turns to the cheaper model as
 <span class="claim" src="2610.19292v1#A2.T3">the router
-did</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
-so it is not a comparison at equal shares.</p>
+did</span><sup class="sn-ref"><a href="#note-24" title="Parashar et al. 2026, Table 3">24a</a></sup>,
+so it is not a comparison at equal shares. It also ran in a separate
+program, on 111 of the tasks. It passed <span class="claim"
+src="2610.19292v1#S4.SS1.p4">fewer tasks than either model
+alone</span><sup class="sn-ref"><a href="#note-24" title="Parashar et al. 2026, Section 4.1 RQ1: Decision rule and comparison with baselines">24b</a></sup>
+in all three pairs. For independent questions, as in our example, chance
+lies between the two models on average, but here the model can change
+within a conversation.</p>
 <p>Three lessons can be drawn. First, <em>the training data matter</em>.
 The routers of Ong and co-authors, trained on comparisons made by chat
 users, were <span class="claim" src="2406.18665v4#S5.T3">worse than
@@ -1747,11 +1745,15 @@ to
 <p>Second, <em>the best single model is a strong competitor</em>. HyDRA
 <span class="claim" src="acl_2026.emnlp-industry.82#t2">saved
 54%</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>
-and lost 0.2 points against Sonnet. Its settings, however, had used
-results of the same test. In a repetition without them, and with another
-list of models, it <span class="claim"
-src="acl_2026.emnlp-industry.82#p165">saved
-29.6%</span><sup class="sn-ref"><a href="#note-16" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks">16b</a></sup>.
+and lost 0.2 points against Sonnet. Its profiles of the models, however,
+had used results of the same test. Without these, and with another list
+of models, it <span class="claim"
+src="acl_2026.emnlp-industry.82#p165">saved 29.6% and stayed within 0.7
+points of Sonnet in the study’s measure of
+quality</span><sup class="sn-ref"><a href="#note-16" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks">16b</a></sup>,
+although its threshold was <span class="claim"
+src="acl_2026.emnlp-industry.82#p169">still chosen on this
+test</span><sup class="sn-ref"><a href="#note-16" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks">16b</a></sup>.
 GPT-5.3 Codex alone <span class="claim"
 src="acl_2026.emnlp-industry.82#t2">saved
 57%</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>
@@ -1771,22 +1773,21 @@ Codex, in units of the cost of Sonnet for an issue | Additional price:
 chance. The authors <span class="claim"
 src="acl_2026.emnlp-industry.82#t11">report no significant difference to
 Sonnet for
-either</span><label id="note-25" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="paragraph t11">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified</a></span></span>.
+either</span><label id="note-25" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="paragraph t11">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified</a></span></span>.
 In two of the three pairs of Parashar and co-authors, <span
 class="claim" src="2610.19292v1#S4.SS3.p1">the cheap option alone was
 the better
-choice</span><label id="note-26" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.19292v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair</a></span></span>.
+choice</span><label id="note-26" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.19292v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Parashar et al. 2026, Section 4.3 RQ3: Dependence on the candidate pair</a></span></span>.
 In all three pairs, the router even cost slightly more than the dearer
 model alone, although these costs are exact only for the third pair.
 Chance is visible too: the same model, Sol, passed 27.7% of the tasks in
-one series and 25.9% in another. One finds all this out only after
-measuring all models on one’s own tasks, when a router may no longer be
-needed.</p>
+one series and 25.9% in another. Which option is best is learnt only by
+measuring all models on one’s own tasks.</p>
 <p>Third, <em>a saving in a test is not a saving in operation</em>. In a
 trial with nearly one million users of Visual Studio Code in each group,
 HyDRA replaced an earlier rule for choosing a model. The cost of a
 request <span class="claim" src="acl_2026.emnlp-industry.82#p46">fell by
-2.3%</span><label id="note-27" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="paragraph p46">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, Section 6.1 Production A/B Flight</a></span></span>,
+2.3%</span><label id="note-27" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="paragraph p46">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, Section 6.1 Production A/B Flight</a></span></span>,
 and <span class="claim" src="acl_2026.emnlp-industry.82#p46">the total
 cost stayed about the same, because users sent more
 requests</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
@@ -1805,12 +1806,12 @@ achieves.</p>
 </div>
 <h3 id="changing-the-model-within-a-conversation">Changing the model
 within a conversation</h3>
-<p>So far each question stood alone. In a long conversation, a change of
-the model has an additional cost, because the new model cannot use the
-cache of the old one. In the traffic of GitHub Copilot, the share of
-input read from the cache was <span class="claim"
-src="2608.00101v2#S4.SS4.p3">only 6% directly after a
-change</span><label id="note-28" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026l</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00101v2#S4.SS4.p3" target="_blank" rel="noopener" title="Liu et al. 2026l, Section 4.4 Model Switches">§4.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00101v2#abstract" target="_blank" rel="noopener" title="Liu et al. 2026l, abstract">abstract</a></span></span>,
+<p>In a long conversation, a change of the model has an additional cost,
+because the new model cannot use the cache of the old one. In the
+traffic of GitHub Copilot, the share of input read from the cache was
+<span class="claim" src="2608.00101v2#S4.SS4.p3">only 6% directly after
+a
+change</span><label id="note-28" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026l</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00101v2#S4.SS4.p3" target="_blank" rel="noopener" title="Liu et al. 2026l, Section 4.4 Model Switches">§4.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00101v2#abstract" target="_blank" rel="noopener" title="Liu et al. 2026l, abstract">abstract</a></span></span>,
 compared with <span class="claim" src="2608.00101v2#abstract">52% on
 average at the beginning of a new
 turn</span><sup class="sn-ref"><a href="#note-28" title="Liu et al. 2026l, abstract">28b</a></sup>.</p>
@@ -1822,7 +1823,7 @@ conversation without a cache, at $1.00 for a million tokens instead of
 $0.50. Each later call reads it at $0.10 instead of $0.50. The change
 has paid for itself after <span class="claim"
 src="2610.19292v1#S4.SS4.p3">1.25 later
-calls</span><label id="note-29" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.19292v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Parashar et al. 2026, Section 4.4 RQ4: Interaction with prompt caching</a></span></span>,
+calls</span><label id="note-29" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.19292v1#S4.SS4.p3" target="_blank" rel="noopener" title="paragraph S4.SS4.p3">Parashar et al. 2026, Section 4.4 RQ4: Interaction with prompt caching</a></span></span>,
 so after two. A change up from Haiku to Sol costs <span class="claim"
 src="2610.19292v1#S4.SS4.p3">about $4.90 for a million tokens, and never
 pays back on the
@@ -1855,16 +1856,20 @@ They cover different things and cannot be ranked. For the energy of a
 whole service, the mean is needed, which is almost nine times the median
 at OpenAI.</p>
 </div>
-<p>A deployment consumes electricity as well as money, and companies,
-cities, and regulators ask how much.
+<p>A deployment consumes electricity as well as money.
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#energy" title="Delivered performance, section 8">§8</a>
 derives the energy of a token as power divided by throughput. This
 section treats the next question: what do the published figures for one
-request include, and what may be concluded from them?</p>
+request include, and what may be concluded from them? A request is here
+<span class="claim"
+src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p45">one
+interaction of a user, with all calls of models that its answer
+needs</span><label id="note-30" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="paragraph p45">Inference Water and Energy Use, Section 3.1.3 ChatGPT and Codex</a></span></span>.
+OpenAI calls this a query.</p>
 <h3 id="where-the-boundary-lies">Where the boundary lies</h3>
-<p>A chip does not work alone. The energy of a request can be measured
-at three boundaries, each of which contains the one before.</p>
+<p>The energy of a request can be measured at three boundaries, each of
+which contains the one before.</p>
 <ol type="1">
 <li><strong>Chip.</strong> The accelerators while they work on
 requests.</li>
@@ -1880,12 +1885,12 @@ tabindex="0">power usage effectiveness</span>.</li>
 in May 2025 consumed <span class="claim" src="2508.15734v1#S3.T1">0.24
 watt-hours: 0.14 in the accelerators, 0.06 in the host, 0.02 in idle
 machines, and 0.02 as overhead of the
-building</span><label id="note-30" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elsworth et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.15734v1#S3.T1" target="_blank" rel="noopener" title="Elsworth et al. 2025, Table 1">Table 1 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.15734v1#S4.SS1.p2" target="_blank" rel="noopener" title="Elsworth et al. 2025, Section 4.1 Gemini Energy Consumption">§4.1, ¶2</a></span></span>.
+building</span><label id="note-31" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elsworth et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.15734v1#S3.T1" target="_blank" rel="noopener" title="Elsworth et al. 2025, Table 1">Table 1 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.15734v1#S4.SS1.p2" target="_blank" rel="noopener" title="Elsworth et al. 2025, Section 4.1 Gemini Energy Consumption">§4.1, ¶2</a></span></span>.
 For comparison, the authors also applied a narrower method, which counts
 only the accelerators and only the tenth of the data centres with the
 best efficiency. It gives <span class="claim"
 src="2508.15734v1#S4.SS1.p2">0.10
-watt-hours</span><sup class="sn-ref"><a href="#note-30" title="Elsworth et al. 2025, Section 4.1 Gemini Energy Consumption">30b</a></sup>
+watt-hours</span><sup class="sn-ref"><a href="#note-31" title="Elsworth et al. 2025, Section 4.1 Gemini Energy Consumption">31b</a></sup>
 for the same prompt. The whole is 1.7 times the part of the
 accelerators.<span class="calc">Google’s parts | 0.14 + 0.06 + 0.02 +
 0.02 = 0.24 Wh | 0.24 ÷ 0.14 = 1.7</span></p>
@@ -1907,11 +1912,11 @@ counted and in which data centres.</p>
 </div>
 <h3 id="figures-published-by-companies">Figures published by
 companies</h3>
-<p>For which companies do we hold figures about their own services? The
-table lists all of them in the same form.</p>
+<p>The table lists all companies for which we hold figures about their
+own services.</p>
 <table>
 <caption>Figures of companies about their own
-services<label id="note-31" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>, <em>Measuring the environmental impact of delivering AI at Google Scale</em></span></span><label id="note-32" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" data-title="Inference Water and Energy Use">Inference Water and Energy Use</a></span></span>.
+services<label id="note-32" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" data-title="Measuring the environmental impact of delivering AI at Google Scale" data-authors="Cooper Elsworth, Keguo Huang, David Patterson, and 9 others">Elsworth et al. 2025</a>, <em>Measuring the environmental impact of delivering AI at Google Scale</em></span></span><label id="note-33" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" data-title="Inference Water and Energy Use">Inference Water and Energy Use</a></span></span>.
 We hold none by Anthropic, DeepSeek, Meta, or xAI.</caption>
 <colgroup>
 <col style="width: 20%" />
@@ -1945,56 +1950,58 @@ water for an answer of 400 tokens, read second-hand</td>
 <td style="text-align: left;">life cycle, with the manufacture of the
 hardware</td>
 <td style="text-align: left;">answers of Le Chat, 2025</td>
-<td style="text-align: left;">energy</td>
+<td style="text-align: left;">energy for one request</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OpenAI</td>
 <td style="text-align: left;">median 0.33 Wh, mean 2.9 Wh</td>
 <td style="text-align: left;">building, with idle machines and machines
 under repair</td>
-<td style="text-align: left;">a sample of 0.1% of the requests in
-ChatGPT and Codex, without the API, July 2026</td>
+<td style="text-align: left;">a sample of 0.1% of the queries in ChatGPT
+and Codex, without the API, July 2026</td>
 <td style="text-align: left;">number of tokens</td>
 </tr>
 </tbody>
 </table>
 <p><span class="claim"
-src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p34">Those
-of
-Mistral</span><label id="note-33" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 2 Prior Work">Section 2 Prior Work</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4 Results">Section 4 Results</a>; <span class="pl">c</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.1.3 ChatGPT and Codex">Section 3.1.3 ChatGPT and Codex</a>; <span class="pl">d</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.1.1 Data Center Energy">Section 3.1.1 Data Center Energy</a></span></span>
-we read only in OpenAI’s report, which adds that they <span
-class="claim"
+src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p34">The
+figures of
+Mistral</span><label id="note-34" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 2 Prior Work">Section 2 Prior Work</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4 Results">Section 4 Results</a>; <span class="pl">c</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.1.1 Data Center Energy">Section 3.1.1 Data Center Energy</a></span></span>
+we read only in the reports of OpenAI and Google. OpenAI adds that they
+<span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p34">do
-not contain the
-energy</span><sup class="sn-ref"><a href="#note-33" title="Inference Water and Energy Use, Section 2 Prior Work">33a</a></sup>.
+not state the energy of a single
+request</span><sup class="sn-ref"><a href="#note-34" title="Inference Water and Energy Use, Section 2 Prior Work">34a</a></sup>.
 OpenAI states <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p89">0.33
 watt-hours for the median and 2.9 for the
-mean</span><sup class="sn-ref"><a href="#note-33" title="Inference Water and Energy Use, Section 4 Results">33b</a></sup>,
+mean</span><sup class="sn-ref"><a href="#note-34" title="Inference Water and Energy Use, Section 4 Results">34b</a></sup>,
 from <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p46">a
 sample of 0.1% of the
-requests</span><sup class="sn-ref"><a href="#note-33" title="Inference Water and Energy Use, Section 3.1.3 ChatGPT and Codex">33c</a></sup>.
+queries</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
 Its boundary includes <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p39">idle
 machines and machines under
-repair</span><sup class="sn-ref"><a href="#note-33" title="Inference Water and Energy Use, Section 3.1.1 Data Center Energy">33d</a></sup>.</p>
+repair</span><sup class="sn-ref"><a href="#note-34" title="Inference Water and Energy Use, Section 3.1.1 Data Center Energy">34c</a></sup>.</p>
 <p>All three are statements of a company about itself. OpenAI’s method
 was reviewed by an outside expert, who <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p86">had
 no access to the data or the
-code</span><label id="note-34" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.5 External Review">Section 3.5 External Review</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.4 Data Coverage and Limitations">Section 3.4 Data Coverage and Limitations</a></span></span>.
+code</span><label id="note-35" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.5 External Review">Section 3.5 External Review</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 3.4 Data Coverage and Limitations">Section 3.4 Data Coverage and Limitations</a></span></span>.
 The measurements covered <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p77">over
 27% of the company’s fleet for
-inference</span><sup class="sn-ref"><a href="#note-34" title="Inference Water and Energy Use, Section 3.4 Data Coverage and Limitations">34b</a></sup>.
-Google’s paper mentions no outside review.</p>
+inference</span><sup class="sn-ref"><a href="#note-35" title="Inference Water and Energy Use, Section 3.4 Data Coverage and Limitations">35b</a></sup>.
+Google’s paper mentions no outside review of its own figures, and calls
+<span class="claim" src="2508.15734v1#S2.SS1.p1">the study of Mistral
+peer-reviewed</span><label id="note-36" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Elsworth et al. 2025, Section 2.1 Estimated metrics</a></span></span>.</p>
 <p>May one conclude that a request to Gemini needs less energy than one
 to ChatGPT, because 0.24 is less than 0.33? No. OpenAI itself writes
 that the results <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p110">are
 not directly
-comparable</span><label id="note-35" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="paragraph p110">Inference Water and Energy Use, Section 5 Conclusions</a></span></span>,
+comparable</span><label id="note-37" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="paragraph p110">Inference Water and Energy Use, Section 5 Conclusions</a></span></span>,
 since its boundary is wider and its requests include more than text. In
 addition, 14 months lie between the two measurements, and neither
 company states how many tokens the median request has. A shorter answer
@@ -2009,15 +2016,14 @@ present.</p>
 0.33. The authors explain this by <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p89">users
 with longer and harder tasks, which need many more
-tokens</span><sup class="sn-ref"><a href="#note-33" title="Inference Water and Energy Use, Section 4 Results">33b</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-34" title="Inference Water and Energy Use, Section 4 Results">34b</a></sup>.
 One request in ten needs more than 2.7 watt-hours, and by our
 calculation this tenth consumes more than half of the energy.<span
 class="calc">Share of the tenth with the highest energy | Half of the
 requests need at most 0.33 Wh, the next 40% at most 2.7 Wh | Together at
 most 0.5 × 0.33 + 0.4 × 2.7 = 1.25 Wh of the mean of 2.9 Wh | The last
-tenth: at least 1 − 1.25 ÷ 2.9 = 57%</span> The median describes a
-typical request. The mean, multiplied by the number of requests, gives
-the sum.</p>
+tenth: at least 1 − 1.25 ÷ 2.9 = 57%</span> The mean, multiplied by the
+number of requests, gives the sum.</p>
 <p>As an example, 100 million requests consume 290 megawatt-hours. With
 the median the result would be 33, which is far too low.<span
 class="calc">Energy of 100 million queries | By the mean: 100 million ×
@@ -2034,8 +2040,8 @@ class="calc">Electricity for one query | 0.0029 kWh × $0.0834 =
 $0.00024</span> That is small compared with the prices of an attempt in
 <a class="lec self" href="#the-cost-of-one-task">§1</a> and
 <a class="lec self" href="#the-price-of-an-attempt">§2</a>. In our view,
-energy matters for a deployment as a limit of the supply and for its
-emissions more than as an item of the bill for a single request.</p>
+energy matters more as a limit of the supply and for its emissions than
+for the bill of a request.</p>
 <div class="take">
 <p>Use the median for a typical request and the mean for a sum. For
 skewed traffic, the two can differ by a factor of nine.</p>
@@ -2050,24 +2056,24 @@ data-def="Water consumed on site by a data centre, mostly evaporated in cooling,
 tabindex="0">water usage effectiveness</span> of the site, in litres for
 a kilowatt-hour. Emissions are the energy times the <span class="term"
 data-def="Greenhouse-gas emissions per unit of electricity, in grams of CO2-equivalent per kilowatt-hour; location-based factors use the local grid mix, market-based ones credit purchases of clean electricity (8.6)."
-tabindex="0">emission factor</span> of the electricity, in grams for a
-kilowatt-hour.</p>
+tabindex="0">emission factor</span> of the electricity, in grams of
+CO₂-equivalent for a kilowatt-hour.</p>
 <p>The emission factor depends on a decision in accounting. The
 <em>location-based</em> factor describes the electricity of the local
 grid. The <em>market-based</em> factor subtracts clean electricity that
 the company has bought by contract. For 2024, Google states <span
 class="claim" src="2508.15734v1#S3.SS3.p2">345 grams for the first and
 94 for the
-second</span><label id="note-36" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Elsworth et al. 2025, Section 3.3 Emissions &amp; Water Metrics Methodology</a></span></span>.
-The same 0.24 watt-hours then stand for 0.083 or 0.023 grams.<span
-class="calc">Emissions of the same electricity | Location-based: 0.00024
-kWh × 345 g = 0.083 g | Market-based: 0.00024 kWh × 94 g = 0.023
-g</span> Google publishes the market-based value for a prompt, 0.03
-grams with the manufacture of the hardware. OpenAI publishes a
-location-based one, <span class="claim"
+second</span><label id="note-38" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.15734v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Elsworth et al. 2025, Section 3.3 Emissions &amp; Water Metrics Methodology</a></span></span>.
+The same 0.24 watt-hours then stand for 0.083 or 0.023 grams of
+CO₂-equivalent.<span class="calc">Emissions of the same electricity |
+Location-based: 0.00024 kWh × 345 g = 0.083 g | Market-based: 0.00024
+kWh × 94 g = 0.023 g</span> Google publishes the market-based value for
+a prompt, 0.03 grams with the manufacture of the hardware. OpenAI
+publishes a location-based one, <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p95">0.15
 grams at the
-median</span><label id="note-37" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="paragraph p95">Inference Water and Energy Use, Section 4.1 Indirect Water Use</a></span></span>.</p>
+median</span><label id="note-39" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="paragraph p95">Inference Water and Energy Use, Section 4.1 Indirect Water Use</a></span></span>.</p>
 <div class="take">
 <p>Two figures for carbon are comparable only if both are location-based
 or both are market-based. The choice can change the result by more than
@@ -2076,7 +2082,7 @@ a factor of three.</p>
 </details>
 <details class="box">
 <summary>
-Tokens for each megawatt
+Tokens for each second and megawatt
 </summary>
 <p>Benchmarks of hardware report the energy in another form. InferenceX,
 a benchmark by the company SemiAnalysis, gives the tokens for each
@@ -2085,20 +2091,20 @@ user, its page showed <span class="claim"
 src="url_inferencex-semianalysis-com-compare-deepseek-r1-b200-vs-gb20#t1 url_inferencex-semianalysis-com-compare-deepseek-r1-b200-vs-gb20#p4">2,132,361
 for NVIDIA’s GB200 NVL72, a rack of 72 GPUs, and 649,556 for the B200 of
 the same
-generation</span><label id="note-38" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inferencex.semianalysis.com/compare/deepseek-r1-b200-vs-gb200" target="_blank" rel="noopener" title="paragraph t1">B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX, DeepSeek R1 — B200 vs GB200 NVL72</a>; <a href="https://inferencex.semianalysis.com/compare/deepseek-r1-b200-vs-gb200" target="_blank" rel="noopener" title="paragraph p4">B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX, DeepSeek R1 — B200 vs GB200 NVL72</a></span></span>
+generation</span><label id="note-40" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inferencex.semianalysis.com/compare/deepseek-r1-b200-vs-gb200" target="_blank" rel="noopener" title="paragraph t1">B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX, DeepSeek R1 — B200 vs GB200 NVL72</a>; <a href="https://inferencex.semianalysis.com/compare/deepseek-r1-b200-vs-gb200" target="_blank" rel="noopener" title="paragraph p4">B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX, DeepSeek R1 — B200 vs GB200 NVL72</a></span></span>
 in December 2026.</p>
-<p>A megawatt is a million joules a second. The reciprocal is therefore
-the energy for each token: 0.47 joules and 1.54 joules.<span
-class="calc">Energy for each token | GB200 NVL72: 1,000,000 ÷ 2,132,361
-= 0.47 J | B200: 1,000,000 ÷ 649,556 = 1.54 J</span> The page does not
-state whether the megawatt includes the server or the building, or
-whether tokens of the prompt are counted. The ratio of the two systems
-can be used, but the absolute values cannot be compared with those of
-Google or OpenAI.</p>
+<p>A megawatt is a million joules a second. A million divided by the
+figure is therefore the energy for each token in joules: 0.47 and
+1.54.<span class="calc">Energy for each token | GB200 NVL72: 1,000,000 ÷
+2,132,361 = 0.47 J | B200: 1,000,000 ÷ 649,556 = 1.54 J</span> The page
+does not state whether the megawatt includes the server or the building,
+or whether tokens of the prompt are counted. The ratio of the two
+systems can be used, but the absolute values cannot be compared with
+those of Google or OpenAI.</p>
 <div class="take">
-<p>Tokens for each megawatt is the reciprocal of joules for each token.
-Without its boundary, it serves only to compare systems within the same
-benchmark.</p>
+<p>A million divided by the tokens for each second and megawatt gives
+the joules for each token. Without its boundary, the figure serves only
+to compare systems within the same benchmark.</p>
 </div>
 </details>
 </section>
@@ -2107,20 +2113,20 @@ benchmark.</p>
 <div class="l1">
 <p><strong>In short.</strong> Laws now require records of models and
 their operation. In the European Union, providers of general-purpose
-models have to document training compute and energy, and those with the
-largest models have to report serious incidents. Three states of the
-United States have passed laws with periods of 15 days or 72 hours for
-incidents. Who has to do what depends on the role of a company. This
-section reports the texts as we hold them and is not legal advice.</p>
+models have to document the training compute and the energy consumption
+of the model, and those with the largest models have to report serious
+incidents. Three states of the United States have passed laws with
+periods of 15 days or 72 hours for incidents. Who has to do what depends
+on the role of a company. This section reports the texts as we hold them
+and is not legal advice.</p>
 </div>
 <p>The accounts of the earlier sections serve the team itself. Other
 records are required by law, and some of them contain the same numbers.
-This section states what the texts require and since when. Our sources
-are the consolidated text of the European AI Act of 27 July 2026, which
-is <span class="claim"
+Our sources are the consolidated text of the European AI Act of 27 July
+2026, which is <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2">a
 documentation tool without legal
-effect</span><label id="note-39" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p2">AI Act, consolidated text of 27 July 2026, ¶2</a></span></span>,
+effect</span><label id="note-41" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p2">AI Act, consolidated text of 27 July 2026, ¶2</a></span></span>,
 and a report by an authority of California. The law can have changed
 since. <strong>This section is not legal advice, and no lawyer has
 reviewed it.</strong></p>
@@ -2135,8 +2141,8 @@ tabindex="0">general-purpose model</span> is presumed to be especially
 capable, and to have a systemic risk, if its training <span
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1001">took
-more than 10²⁵
-operations</span><label id="note-40" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1001">AI Act, consolidated text of 27 July 2026, ¶1001</a></span></span>.</p>
+more than 10²⁵ floating point
+operations</span><label id="note-42" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1001">AI Act, consolidated text of 27 July 2026, ¶1001</a></span></span>.</p>
 <table>
 <caption>Duties to record and to report in the AI Act, selected from the
 consolidated text of 27 July 2026. The selection is ours and not
@@ -2158,8 +2164,8 @@ complete.</caption>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Provider of a general-purpose model</td>
-<td style="text-align: left;">technical documentation, with training
-compute and energy</td>
+<td style="text-align: left;">technical documentation, with the training
+compute and the energy consumption of the model</td>
 <td style="text-align: left;">53, Annex XI</td>
 <td style="text-align: left;">since 2 August 2025</td>
 </tr>
@@ -2195,14 +2201,15 @@ incidents</td>
 <tr class="even">
 <td style="text-align: left;">Provider of a high-risk system</td>
 <td style="text-align: left;">report of a serious incident within 15
-days, in some cases 2 or 10</td>
+days of becoming aware of it, in some cases 2 or 10</td>
 <td style="text-align: left;">73</td>
 <td style="text-align: left;">by the text since 2 August 2026, see
 below</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Deployer of a high-risk system</td>
-<td style="text-align: left;">logs kept for at least six months</td>
+<td style="text-align: left;">logs under their control kept for at least
+six months, unless other law provides otherwise</td>
 <td style="text-align: left;">26</td>
 <td style="text-align: left;">from December 2027 or August 2028</td>
 </tr>
@@ -2212,109 +2219,113 @@ below</td>
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1017">keep
 technical documentation of the model up to
-date</span><label id="note-41" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1017">consolidated text of 27 July 2026, ¶1017</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2277">consolidated text of 27 July 2026, ¶2277</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2278">consolidated text of 27 July 2026, ¶2278</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2279">consolidated text of 27 July 2026, ¶2279</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1019">consolidated text of 27 July 2026, ¶1019</a>; <span class="pl">f</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1027">consolidated text of 27 July 2026, ¶1027</a></span></span>
+date</span><label id="note-43" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1017">consolidated text of 27 July 2026, ¶1017</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2277">consolidated text of 27 July 2026, ¶2277</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2278">consolidated text of 27 July 2026, ¶2278</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2279">consolidated text of 27 July 2026, ¶2279</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1019">consolidated text of 27 July 2026, ¶1019</a>; <span class="pl">f</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1027">consolidated text of 27 July 2026, ¶1027</a></span></span>
 and give it to the authorities on request. It contains <span
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2277">the
 training
-compute</span><sup class="sn-ref"><a href="#note-41" title="AI Act, consolidated text of 27 July 2026, ¶2277">41b</a></sup>
+compute</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶2277">43b</a></sup>
 and the <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2278">known
 or estimated energy
-consumption</span><sup class="sn-ref"><a href="#note-41" title="AI Act, consolidated text of 27 July 2026, ¶2278">41c</a></sup>.
+consumption</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶2278">43c</a></sup>.
 If the energy is not known, <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2279">it
 may be based on the
-compute</span><sup class="sn-ref"><a href="#note-41" title="AI Act, consolidated text of 27 July 2026, ¶2279">41d</a></sup>.
+compute</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶2279">43d</a></sup>.
 A second set of documents goes <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1019">to
 companies that build on the
-model</span><sup class="sn-ref"><a href="#note-41" title="AI Act, consolidated text of 27 July 2026, ¶1019">41e</a></sup>,
+model</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶1019">43e</a></sup>,
 and <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1027">a
 summary of the training
-content</span><sup class="sn-ref"><a href="#note-41" title="AI Act, consolidated text of 27 July 2026, ¶1027">41f</a></sup>
+content</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶1027">43f</a></sup>
 is public.</p>
 <p><strong>Providers of models with systemic risk</strong> also have to
 <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1005">notify
 the Commission within two weeks after the threshold is met, or after it
 becomes known that it will be
-met</span><label id="note-42" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1005">consolidated text of 27 July 2026, ¶1005</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1059">consolidated text of 27 July 2026, ¶1059</a></span></span>,
+met</span><label id="note-44" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1005">consolidated text of 27 July 2026, ¶1005</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1059">consolidated text of 27 July 2026, ¶1059</a></span></span>,
 and to <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1059">record
 serious incidents and report them without undue
-delay</span><sup class="sn-ref"><a href="#note-42" title="AI Act, consolidated text of 27 July 2026, ¶1059">42b</a></sup>.</p>
+delay</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, ¶1059">44b</a></sup>.</p>
 <p><strong>High-risk systems</strong> are those that the Act classifies
 as such by Article 6 with its Annexes I and III, for example <span
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2090">for
-recruitment</span><label id="note-43" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2090">consolidated text of 27 July 2026, ¶2090</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1432">consolidated text of 27 July 2026, ¶1432</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1434">consolidated text of 27 July 2026, ¶1434</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1435">consolidated text of 27 July 2026, ¶1435</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶701">consolidated text of 27 July 2026, ¶701</a></span></span>.
-Their providers report a serious incident <span class="claim"
-src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1432">within
-15
-days</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶1432">43b</a></sup>,
+recruitment</span><label id="note-45" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2090">consolidated text of 27 July 2026, ¶2090</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1432">consolidated text of 27 July 2026, ¶1432</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1434">consolidated text of 27 July 2026, ¶1434</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1435">consolidated text of 27 July 2026, ¶1435</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶701">consolidated text of 27 July 2026, ¶701</a></span></span>.
+Their providers have to report a serious incident as soon as a causal
+link to the system, or its reasonable likelihood, is established, and
 <span class="claim"
-src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1434">within
-two
-days</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶1434">43c</a></sup>
-after a widespread infringement or a serious disruption of critical
-infrastructure, and <span class="claim"
-src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1435">within
-ten days after a
-death</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶1435">43d</a></sup>.
-Their deployers keep the automatic logs <span class="claim"
+src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1432">at
+the latest 15 days after they or, where applicable, the deployer become
+aware of
+it</span><sup class="sn-ref"><a href="#note-45" title="AI Act, consolidated text of 27 July 2026, ¶1432">45b</a></sup>.
+This outer limit falls to <span class="claim"
+src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1434">two
+days</span><sup class="sn-ref"><a href="#note-45" title="AI Act, consolidated text of 27 July 2026, ¶1434">45c</a></sup>
+for a widespread infringement or a serious and irreversible disruption
+of critical infrastructure, and to <span class="claim"
+src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1435">ten
+days for a death, where a suspected link
+suffices</span><sup class="sn-ref"><a href="#note-45" title="AI Act, consolidated text of 27 July 2026, ¶1435">45d</a></sup>.
+Their deployers have to keep the automatic logs that are under their
+control <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p701">for
-at least six
-months</span><sup class="sn-ref"><a href="#note-43" title="AI Act, consolidated text of 27 July 2026, ¶701">43e</a></sup>.</p>
+a period that suits the purpose of the system, and at least six months,
+unless Union or national law, in particular on personal data, provides
+otherwise</span><sup class="sn-ref"><a href="#note-45" title="AI Act, consolidated text of 27 July 2026, ¶701">45e</a></sup>.</p>
 <p>Four details change who is affected and when. Models with open
 weights, a free and open-source licence, and published information on
 architecture and use <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1028">are
 exempt from the first two duties, unless they have a systemic
-risk</span><label id="note-44" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1028">consolidated text of 27 July 2026, ¶1028</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1975">consolidated text of 27 July 2026, ¶1975</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, t2">consolidated text of 27 July 2026, t2</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2023">consolidated text of 27 July 2026, ¶2023</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2024">consolidated text of 27 July 2026, ¶2024</a>; <span class="pl">f</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1904">consolidated text of 27 July 2026, ¶1904</a></span></span>.
+risk</span><label id="note-46" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1028">consolidated text of 27 July 2026, ¶1028</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1975">consolidated text of 27 July 2026, ¶1975</a>; <span class="pl">c</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, t2">consolidated text of 27 July 2026, t2</a>; <span class="pl">d</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2023">consolidated text of 27 July 2026, ¶2023</a>; <span class="pl">e</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶2024">consolidated text of 27 July 2026, ¶2024</a>; <span class="pl">f</span> <a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="AI Act, consolidated text of 27 July 2026, ¶1904">consolidated text of 27 July 2026, ¶1904</a></span></span>.
 Models that were on the market before 2 August 2025 <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1975">have
 until 2 August
-2027</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, ¶1975">44b</a></sup>.
+2027</span><sup class="sn-ref"><a href="#note-46" title="AI Act, consolidated text of 27 July 2026, ¶1975">46b</a></sup>.
 The requirements for high-risk systems in Chapter III, Sections 1 to 3,
 apply later than first planned. The Act as published in 2024 gave <span
 class="claim"
 src="url_publications-europa-eu--3fe6-11ef-865a-01aa75ed71a1-0006-03-doc-1-ea5f9b53#p875">2
 August
-2026</span><label id="note-45" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="AI Act, Regulation (EU) 2024/1689, Official Journal, ¶875">Regulation (EU) 2024/1689, Official Journal, ¶875</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="AI Act, Regulation (EU) 2024/1689, Official Journal, t650">Regulation (EU) 2024/1689, Official Journal, t650</a></span></span>
+2026</span><label id="note-47" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI Act</span>, <span class="pl">a</span> <a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="AI Act, Regulation (EU) 2024/1689, Official Journal, ¶875">Regulation (EU) 2024/1689, Official Journal, ¶875</a>; <span class="pl">b</span> <a href="http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener" title="AI Act, Regulation (EU) 2024/1689, Official Journal, t650">Regulation (EU) 2024/1689, Official Journal, t650</a></span></span>
 as the general date and <span class="claim"
 src="url_publications-europa-eu--3fe6-11ef-865a-01aa75ed71a1-0006-03-doc-1-ea5f9b53#t650">2
 August
-2027</span><sup class="sn-ref"><a href="#note-45" title="AI Act, Regulation (EU) 2024/1689, Official Journal, t650">45b</a></sup>
+2027</span><sup class="sn-ref"><a href="#note-47" title="AI Act, Regulation (EU) 2024/1689, Official Journal, t650">47b</a></sup>
 for products of Annex I. The consolidated text names one amendment,
 <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#t2">Regulation
 (EU) 2026/1744 of 8 July
-2026</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, t2">44c</a></sup>,
+2026</span><sup class="sn-ref"><a href="#note-46" title="AI Act, consolidated text of 27 July 2026, t2">46c</a></sup>,
 and gives <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2023">2
 December 2027 for the uses listed in Annex
-III</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, ¶2023">44d</a></sup>
+III</span><sup class="sn-ref"><a href="#note-46" title="AI Act, consolidated text of 27 July 2026, ¶2023">46d</a></sup>
 and <span class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p2024">2
 August 2028 for products of Annex
-I</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, ¶2024">44e</a></sup>.
+I</span><sup class="sn-ref"><a href="#note-46" title="AI Act, consolidated text of 27 July 2026, ¶2024">46e</a></sup>.
 The duty to report incidents in Article 73 is not in these sections, and
 a study of incident reports states that it <span class="claim"
 src="2609.24515v1#Sx2.SSx5.p2">applies from 2 August
-2026</span><label id="note-46" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.24515v1#Sx2.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx2.SSx5.p2">Pustozerova et al. 2026, Related Laws and Standards</a></span></span>.
+2026</span><label id="note-48" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.24515v1#Sx2.SSx5.p2" target="_blank" rel="noopener" title="paragraph Sx2.SSx5.p2">Pustozerova et al. 2026, Related Laws and Standards</a></span></span>.
 What it demands before a system counts as high-risk is a question for a
 lawyer. And providers of general-purpose models can be fined <span
 class="claim"
 src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1904">up
 to 3% of their worldwide annual turnover or 15 million euros, whichever
 is
-higher</span><sup class="sn-ref"><a href="#note-44" title="AI Act, consolidated text of 27 July 2026, ¶1904">44f</a></sup>.
+higher</span><sup class="sn-ref"><a href="#note-46" title="AI Act, consolidated text of 27 July 2026, ¶1904">46f</a></sup>.
 According to the Commission, it <span class="claim"
 src="url_digital-strategy-ec-europa-eu-en-faqs-guidelines-obligations#p51">enforces
 these duties from 2 August
-2026</span><label id="note-47" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers" target="_blank" rel="noopener" title="paragraph p51">Guidelines on obligations for General-Purpose AI providers, What are the next steps on enforcement?</a></span></span>.</p>
+2026</span><label id="note-49" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers" target="_blank" rel="noopener" title="paragraph p51">Guidelines on obligations for General-Purpose AI providers, What are the next steps on enforcement?</a></span></span>.</p>
 <p>We hold neither the amending regulation itself nor another one of the
 same year, (EU) 2026/1755, which the consolidated text does not name. We
 do not know whether the latter affects these duties or dates.</p>
@@ -2323,17 +2334,18 @@ do not know whether the latter affects these duties or dates.</p>
 Periods in the Code of Practice
 </summary>
 <p>“Without undue delay” is not a number. The General-Purpose AI Code of
-Practice, which providers can sign voluntarily, sets periods. A provider
-<span class="claim"
-src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1030">can
-rely on it to show that it
-complies</span><label id="note-48" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1030">AI Act, consolidated text of 27 July 2026, ¶1030</a></span></span>.
+Practice, which providers can sign voluntarily, sets periods. Until a
+harmonised standard is published, a provider of a model with systemic
+risk <span class="claim"
+src="url_publications-europa-eu--8f1c-11f1-9262-01aa75ed71a1-0001-03-doc-1-9f844bca#p1062">can
+rely on such a code to show that it complies with this
+duty</span><label id="note-50" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://publications.europa.eu/resource/cellar/b1730fb2-8f1c-11f1-9262-01aa75ed71a1.0001.03/DOC_1" target="_blank" rel="noopener" title="paragraph p1062">AI Act, consolidated text of 27 July 2026, ¶1062</a></span></span>.
 For signatories, the first report on a serious incident is due after the
 following times.</p>
 <table>
 <caption>Periods for signatories, from the moment at which they learn
 that their model is
-involved<label id="note-49" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://code-of-practice.ai/" target="_blank" rel="noopener" data-title="EU AI Act: General-Purpose AI Code of Practice">EU AI Act: General-Purpose AI Code of Practice</a></span></span>.</caption>
+involved<label id="note-51" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://code-of-practice.ai/" target="_blank" rel="noopener" data-title="EU AI Act: General-Purpose AI Code of Practice">EU AI Act: General-Purpose AI Code of Practice</a></span></span>.</caption>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -2346,11 +2358,11 @@ involved<label id="note-49" for="sn-99" class="margin-toggle sidenote-number"></
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">serious disruption of critical
-infrastructure</td>
+<td style="text-align: left;">serious and irreversible disruption of
+critical infrastructure</td>
 <td style="text-align: right;"><span class="claim"
 src="url_code-of-practice-ai#p240">2
-days</span><label id="note-50" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="paragraph p240">EU AI Act: General-Purpose AI Code of Practice, Commitment 9 Serious incident reporting, ‘Measure 9.3 Reporting timelines’</a></span></span></td>
+days</span><label id="note-52" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="paragraph p240">EU AI Act: General-Purpose AI Code of Practice, Commitment 9 Serious incident reporting, ‘Measure 9.3 Reporting timelines’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">serious breach of cybersecurity, including
@@ -2370,13 +2382,13 @@ rights, property, or the environment</td>
 </table>
 <p>A report on an open case is updated <span class="claim"
 src="url_code-of-practice-ai#p241">at least every four
-weeks</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
+weeks</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>,
 and the final one is due <span class="claim"
 src="url_code-of-practice-ai#p242">60 days after its
-resolution</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
+resolution</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 The records of incidents are kept for <span class="claim"
 src="url_code-of-practice-ai#p244">at least five
-years</span><label id="note-51" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="paragraph p244">EU AI Act: General-Purpose AI Code of Practice, Commitment 9 Serious incident reporting, ‘Measure 9.4 Retention period’</a></span></span>.</p>
+years</span><label id="note-53" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://code-of-practice.ai/" target="_blank" rel="noopener" title="paragraph p244">EU AI Act: General-Purpose AI Code of Practice, Commitment 9 Serious incident reporting, ‘Measure 9.4 Retention period’</a></span></span>.</p>
 <div class="take">
 <p>The Act demands a report without undue delay. The Code translates
 this into 2 to 15 days, for those who have signed it.</p>
@@ -2395,14 +2407,14 @@ three laws below concern developers of very large models, trained with
 <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#t4">more
 than 10²⁶
-operations</span><label id="note-52" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Transparency in Frontier Artificial Intelligence Act (SB 53)</span>, <span class="pl">a</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), California Department of Technology">California Department of Technology</a>; <span class="pl">b</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53)">Transparency in Frontier Artificial Intelligence Act (SB 53)</a></span></span>.
+operations</span><label id="note-54" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Transparency in Frontier Artificial Intelligence Act (SB 53)</span>, <span class="pl">a</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), California Department of Technology">California Department of Technology</a>; <span class="pl">b</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53)">Transparency in Frontier Artificial Intelligence Act (SB 53)</a></span></span>.
 As the report describes them, the duties fall on the developers, and
 most of them only on those with a yearly revenue above 500 million
 dollars.</p>
 <table>
 <caption>Laws of three states on very large models, as described by an
 authority of California in a report of November
-2026<sup class="sn-ref"><a href="#note-52" title="Transparency in Frontier Artificial Intelligence Act (SB 53)">52b</a></sup>.
+2026<sup class="sn-ref"><a href="#note-54" title="Transparency in Frontier Artificial Intelligence Act (SB 53)">54b</a></sup>.
 The same report lists a law of South Korea without a fixed period for
 incidents.</caption>
 <colgroup>
@@ -2444,37 +2456,37 @@ Measures Act</td>
 <p>The law of California <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p6">took
 effect on 1 January
-2026</span><label id="note-53" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Transparency in Frontier Artificial Intelligence Act (SB 53)</span>, <span class="pl">a</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Executive Summary">Executive Summary</a>; <span class="pl">b</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Introduction">Introduction</a>; <span class="pl">c</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), New York RAISE Act">New York RAISE Act</a>; <span class="pl">d</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">Illinois AI Safety Measures Act</a></span></span>
+2026</span><label id="note-55" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Transparency in Frontier Artificial Intelligence Act (SB 53)</span>, <span class="pl">a</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Executive Summary">Executive Summary</a>; <span class="pl">b</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Introduction">Introduction</a>; <span class="pl">c</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), New York RAISE Act">New York RAISE Act</a>; <span class="pl">d</span> <a href="https://www.cdt.ca.gov/wp-content/uploads/2026/11/CDT-TFAIA-Annual-Report-2027.pdf" target="_blank" rel="noopener" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">Illinois AI Safety Measures Act</a></span></span>
 and gives <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p13">15
 days, or 24 hours if there is an imminent risk of death or serious
-injury</span><sup class="sn-ref"><a href="#note-53" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Introduction">53b</a></sup>.
+injury</span><sup class="sn-ref"><a href="#note-55" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Introduction">55b</a></sup>.
 The law of New York <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p32">takes
 effect on 1 January
-2027</span><sup class="sn-ref"><a href="#note-53" title="Transparency in Frontier Artificial Intelligence Act (SB 53), New York RAISE Act">53c</a></sup>
+2027</span><sup class="sn-ref"><a href="#note-55" title="Transparency in Frontier Artificial Intelligence Act (SB 53), New York RAISE Act">55c</a></sup>
 and <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p35">shortens
 the period to 72
-hours</span><sup class="sn-ref"><a href="#note-52" title="Transparency in Frontier Artificial Intelligence Act (SB 53), California Department of Technology">52a</a></sup>.
+hours</span><sup class="sn-ref"><a href="#note-54" title="Transparency in Frontier Artificial Intelligence Act (SB 53), California Department of Technology">54a</a></sup>.
 That of Illinois <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p36">starts
 on the same day, with parts from
-2028</span><sup class="sn-ref"><a href="#note-53" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">53d</a></sup>,
+2028</span><sup class="sn-ref"><a href="#note-55" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">55d</a></sup>,
 and also demands <span class="claim"
 src="url_cdt-ca-gov-wp-content-uploads-2026-11-cdt-tfaia-annual-report-2027-pdf-77e9c903#p36">a
 report within 72
-hours</span><sup class="sn-ref"><a href="#note-53" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">53d</a></sup>.</p>
+hours</span><sup class="sn-ref"><a href="#note-55" title="Transparency in Frontier Artificial Intelligence Act (SB 53), Illinois AI Safety Measures Act">55d</a></sup>.</p>
 <div class="take">
 <p>By this report, the period is 15 days or 72 hours, and 24 hours if
 persons are in imminent danger. Which of the laws applies to a company
 is a question for a lawyer.</p>
 </div>
 <h3 id="what-a-team-records">What a team records</h3>
-<p>Most readers will not train a model of 10²⁵ operations. They build a
-product on a model or operate one, and for them the internal and the
-legal records may overlap. If each attempt leaves one entry, the entry
-can answer most of the questions in this lecture.</p>
+<p>Most readers build a product on a model or operate one, and for them
+the internal and the legal records may overlap. If each attempt leaves
+one entry, the entry can answer most of the questions in this
+lecture.</p>
 <table>
 <caption>A proposal of ours for the smallest useful entry. No law that
 we read prescribes this list.</caption>
@@ -2556,8 +2568,7 @@ number of tokens belongs to the model, so a lower price does not
 guarantee a lower cost.</li>
 <li><strong>An error</strong> has a cost of its own. In the example, A
 is the better choice below 21 cents for an error and B above, although
-B’s tokens cost five times as much. With uncertain scores, this value
-lies between 10 cents and never.</li>
+B’s tokens cost five times as much.</li>
 <li><strong>Repeats</strong> help where a check recognises a right
 answer. Hard questions take a large share of the attempts.</li>
 <li><strong>Long sessions</strong> consist mostly of repeated input. The
@@ -2567,9 +2578,7 @@ waits, so its load and the speed that it really delivers decide whether
 it is cheaper than a provider.</li>
 <li><strong>A router</strong> has to beat random choice and each single
 model. In the example it is the best choice between 11 and 51 cents for
-an error, if its own cost is ignored. Even if the texts are ignored, the
-lower limit lies between 6 and 68 cents, and the upper one between 16
-cents and never.</li>
+an error, if its own cost is ignored. Both limits are uncertain.</li>
 <li><strong>Energy</strong> needs a boundary, and the sum needs the
 mean.</li>
 <li><strong>The law</strong> asks for records that depend on the role of
@@ -2661,7 +2670,7 @@ that we read prescribe no boundary, so two providers could document
 different things. One study reads the value as <span class="claim"
 src="2606.10660v4#S2.p5">mainly the energy of training and development,
 and adds that the Act does not settle
-this</span><label id="note-54" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10660v4#S2.p5" target="_blank" rel="noopener" title="paragraph S2.p5">Llopis-Garcia 2026, 2. Literature Review</a></span></span>.</li>
+this</span><label id="note-56" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10660v4#S2.p5" target="_blank" rel="noopener" title="paragraph S2.p5">Llopis-Garcia 2026, 2. Literature Review</a></span></span>.</li>
 </ul>
 </section>
 <section id="check-yourself" class="core">
@@ -2721,10 +2730,10 @@ Answers
 in spite of the lower price. It can need more attempts or more calls. It
 can make more errors, which people have to correct. In a long session, a
 missing discount for cached input can have the same effect.</p></li>
-<li><p>Random choice gives a mixture of the two models, in price and in
-errors. Its total cost always lies between the costs of A and B, or is
-equal to both where they are equal. One of the two is therefore always
-at least as cheap.</p></li>
+<li><p>For independent questions, random choice gives a mixture of the
+two models, in price and in errors. Its total cost always lies between
+the costs of A and B, or is equal to both where they are equal. One of
+the two is therefore always at least as cheap.</p></li>
 <li><p>The additional price is $0.016, and 0.06 errors are avoided. D
 pays from $0.016 ÷ 0.06, or about $0.27. At $0.10, C costs $0.004 + 0.25
 × $0.10 = $0.029 and D $0.020 + 0.19 × $0.10 = $0.039. C is cheaper.
@@ -2801,23 +2810,23 @@ with random choice and with single
 models<sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</li>
 <li>Chen, Zaharia, and Zou, <em>FrugalGPT</em> (2023): the cascade for
 language
-models<label id="note-55" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2305.05176" target="_blank" rel="noopener" data-title="FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023d</a>, <em>FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance</em></span></span>.</li>
+models<label id="note-57" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2305.05176" target="_blank" rel="noopener" data-title="FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance" data-authors="Lingjiao Chen, Matei Zaharia, James Zou">Chen et al. 2023d</a>, <em>FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance</em></span></span>.</li>
 <li>Ong et al., <em>RouteLLM</em> (2024): routers trained on
 preferences, and measures for
-them<label id="note-56" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener" data-title="RouteLLM: Learning to Route LLMs with Preference Data" data-authors="Isaac Ong, Amjad Almahairi, Vincent Wu, and 5 others">Ong et al. 2024</a>, <em>RouteLLM: Learning to Route LLMs with Preference Data</em></span></span>.</li>
+them<label id="note-58" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.18665" target="_blank" rel="noopener" data-title="RouteLLM: Learning to Route LLMs with Preference Data" data-authors="Isaac Ong, Amjad Almahairi, Vincent Wu, and 5 others">Ong et al. 2024</a>, <em>RouteLLM: Learning to Route LLMs with Preference Data</em></span></span>.</li>
 <li>Dekoninck et al., <em>A Unified Approach to Routing and Cascading
 for LLMs</em> (2024): when each design is
-optimal<label id="note-57" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.10347" target="_blank" rel="noopener" data-title="A Unified Approach to Routing and Cascading for LLMs" data-authors="Jasper Dekoninck, Maximilian Baader, Martin Vechev">Dekoninck et al. 2024b</a>, <em>A Unified Approach to Routing and Cascading for LLMs</em></span></span>.</li>
+optimal<label id="note-59" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.10347" target="_blank" rel="noopener" data-title="A Unified Approach to Routing and Cascading for LLMs" data-authors="Jasper Dekoninck, Maximilian Baader, Martin Vechev">Dekoninck et al. 2024b</a>, <em>A Unified Approach to Routing and Cascading for LLMs</em></span></span>.</li>
 <li>Elsworth et al., <em>Measuring the environmental impact of
 delivering AI at Google scale</em> (2025): boundaries for energy, water,
 and
-carbon<sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.</li>
+carbon<sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
 <li>Chun et al., <em>Inference Water and Energy Use</em> (OpenAI, 2026):
 median, mean, and 90th percentile for real
-traffic<sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
+traffic<sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</li>
 <li>FinOps Foundation, <em>AI FinOps Overview</em> (2026): how companies
 allocate and report the cost of
-AI<label id="note-58" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener" data-title="AI FinOps Overview: Managing AI Cost and Usage">AI FinOps Overview: Managing AI Cost and Usage</a></span></span>.</li>
+AI<label id="note-60" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.finops.org/wg/finops-for-ai-overview/" target="_blank" rel="noopener" data-title="AI FinOps Overview: Managing AI Cost and Usage">AI FinOps Overview: Managing AI Cost and Usage</a></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">← Lecture 8.5: Guardrails and monitors</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Chen et al. 2023d.</b> FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance. Lingjiao Chen, Matei Zaharia, James Zou. <a href="https://arxiv.org/abs/2305.05176" rel="noopener">arXiv:2305.05176</a></li><li><b>Dekoninck et al. 2024b.</b> A Unified Approach to Routing and Cascading for LLMs. Jasper Dekoninck, Maximilian Baader, Martin Vechev. <a href="https://arxiv.org/abs/2410.10347" rel="noopener">arXiv:2410.10347</a></li><li><b>Elsworth et al. 2025.</b> Measuring the environmental impact of delivering AI at Google Scale. Cooper Elsworth, Keguo Huang, David Patterson, and 9 others. <a href="https://arxiv.org/abs/2508.15734" rel="noopener">arXiv:2508.15734</a></li><li><b>Liu et al. 2026l.</b> Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale. Banruo Liu, Haoran Qiu, Íñigo Goiri, and 3 others. <a href="https://arxiv.org/abs/2608.00101" rel="noopener">arXiv:2608.00101</a></li><li><b>Llopis-Garcia 2026.</b> Accounting for Purchased Artificial Intelligence Inference in Corporate Greenhouse Gas Inventories: A Token-Based Method. Guillermo Llopis-Garcia. <a href="https://arxiv.org/abs/2606.10660" rel="noopener">arXiv:2606.10660</a></li><li><b>Ong et al. 2024.</b> RouteLLM: Learning to Route LLMs with Preference Data. Isaac Ong, Amjad Almahairi, Vincent Wu, and 5 others. <a href="https://arxiv.org/abs/2406.18665" rel="noopener">arXiv:2406.18665</a></li><li><b>Parashar et al. 2026.</b> Whose turn is it? Context-guided model routing for stateful agents. Anikesh Parashar, Avik Dutta, Vashu Chauhan, and 6 others. <a href="https://arxiv.org/abs/2610.19292" rel="noopener">arXiv:2610.19292</a></li><li><b>Pustozerova et al. 2026.</b> Beyond Predictable Paths: Redefining AI Security Incident Reporting for Agents. Anastasia Pustozerova, Eugene Bagdasarian, Luca Beurer-Kellner, and 22 others. <a href="https://arxiv.org/abs/2609.24515" rel="noopener">arXiv:2609.24515</a></li><li><b>Reischl and Feurer 2026.</b> Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode. Max Reischl, Alexander Feurer. <a href="https://arxiv.org/abs/2612.15434" rel="noopener">arXiv:2612.15434</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>AI FinOps Overview: Managing AI Cost and Usage.</b> <a href="https://www.finops.org/wg/finops-for-ai-overview/" rel="noopener">finops.org</a></li><li><b>Anthropic, vision (page).</b> Vision. <a href="https://platform.claude.com/docs/en/build-with-claude/vision" rel="noopener">platform.claude.com</a></li><li><b>B200 vs GB200 NVL72: DeepSeek R1 Benchmark | InferenceX.</b> <a href="https://inferencex.semianalysis.com/compare/deepseek-r1-b200-vs-gb200" rel="noopener">inferencex.semianalysis.com</a></li><li><b>EU AI Act: General-Purpose AI Code of Practice.</b> <a href="https://code-of-practice.ai/" rel="noopener">code-of-practice.ai</a></li><li><b>Guidelines on obligations for General-Purpose AI providers.</b> <a href="https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers" rel="noopener">digital-strategy.ec.europa.eu</a></li><li><b>Inference Water and Energy Use.</b> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" rel="noopener">cdn.openai.com</a></li><li><b>Introducing FOCUS 1.5: AI Model Billing, Requester Attributi.</b> Introducing FOCUS 1.5: AI Model Billing, Requester Attribution, and a Price Catalog Preview. <a href="https://www.finops.org/insights/introducing-focus-1-5/" rel="noopener">finops.org</a></li><li><b>Managing AI Token Costs from Direct Model Provider APIs.</b> <a href="https://www.finops.org/wg/token-economics-saas/" rel="noopener">finops.org</a></li><li><b>OpenAI, GPT-5.4 mini and nano.</b> Introducing GPT-5.4 mini and nano. <a href="https://openai.com/index/introducing-gpt-5-4-mini-and-nano/" rel="noopener">openai.com</a></li><li><b>System Card: Claude Opus 5.6 and Sonnet 5.6.</b> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" rel="noopener">anthropic.com</a></li><li><b>The plunging price of thought.</b> <a href="https://epoch.ai/publications/the-plunging-price-of-thought" rel="noopener">epoch.ai</a></li></ol></section></article></main>
@@ -3470,6 +3479,6 @@ AI<label id="note-58" for="sn-120" class="margin-toggle sidenote-number"></label
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.15 · 2026-12-25 · 106 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-25 · 110 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

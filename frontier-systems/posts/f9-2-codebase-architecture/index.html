@@ -610,8 +610,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Codebase architecture</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how the division of code decides in how
 many places a change to a model has to be made, and whether a forgotten
 place is noticed. Reading time about 45 minutes at the default depth,
@@ -917,11 +917,12 @@ codebase with the two repairs described next.</p>
 one new weight touches, and what happened when a change was forgotten.
 With separate lists, five parts change and three are silent. With one
 complete table, three change, and with the layout beside the model, two.
-In both, a forgotten attention can still be silent. Weights that exist
-but are not used are silent in all three. <em>Try:</em> let the program
-compare names at loading, and choose a part to forget.
-<em>Simplified:</em> one new weight, two layouts, very small programs of
-ours, and only forgotten changes, not wrong ones.</p>
+In the first two, a forgotten attention for one GPU is silent unless
+names are compared at loading. Weights that exist but are not used are
+silent in all three. <em>Try:</em> let the program compare names at
+loading, and choose a part to forget. <em>Simplified:</em> one new
+weight, two layouts, very small programs of ours, and only forgotten
+changes, not wrong ones.</p>
 </div>
 <div class="take">
 <p>Compare the copies of replicated weights from time to time. A
@@ -1018,8 +1019,7 @@ part and one entry in each of the three declarations, 4 more. The sum is
 </ul>
 <p>With one complete table in place of the three rules, the first form
 needs 6 × 3 + 4 = 22 places. Most of the saving here comes from the
-table, and the rest from writing the attention once. With four or more
-layouts, the second part would be the larger one.</p>
+table, and the rest from writing the attention once.</p>
 <p>The silent places matter more than the sum. Suppose that names are
 compared at loading. The two lists then remain silent in each change,
 which makes 12 places. If each is forgotten with a probability of 2%, an
@@ -1043,33 +1043,38 @@ constant.</p>
 </div>
 <h3 id="the-same-change-in-published-frameworks">The same change in
 published frameworks</h3>
-<p>Three open frameworks document how a normalisation inside the
-attention meets tensor parallelism.</p>
+<p>Three open frameworks document how the normalisation of values that
+are divided by heads meets tensor parallelism.</p>
 <ul>
 <li><strong>Megatron-LM</strong> (NVIDIA). A report of September 2026
-describes a normalisation weight that is <span class="claim"
+describes the weight of a normalisation in <span class="claim"
+src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#t1">a Gated
+DeltaNet</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 7452</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, Summary">Summary</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">11. GDN shared output-normalization weight misses the TP gradient sum</a>; <span class="pl">c</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">Comment (Connor-XY, 2026-12-11)</a></span></span>,
+a form of linear attention (see
+<a class="lec" href="../f3-2-attention-and-alternatives/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.2">Lecture 3.2</a>).
+It is <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p59">“one
 vector applied to all heads, while heads are
-split”</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 7452</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">11. GDN shared output-normalization weight misses the TP gradient sum</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">Comment (Connor-XY, 2026-12-11)</a></span></span>.
-The code summed such gradients only with a certain option or if the
+split”</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">1b</a></sup>.
+The code summed such gradients only under sequence parallelism or if the
 parameter name <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p59">contains
 <code>q_layernorm</code> or
-<code>k_layernorm</code></span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">1a</a></sup>.
-The new weight had another name. In the report’s own small test <span
-class="claim"
+<code>k_layernorm</code></span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">1b</a></sup>.
+This weight is called <code>out_norm</code>. In the report’s own small
+test <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p61">the two
 copies differed by 0.0039 after 20
-steps</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">1a</a></sup>.
+steps</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, 11. GDN shared output-normalization weight misses the TP gradient sum">1b</a></sup>.
 The main fix <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#t5">was
 merged on 7 November 2026, and one for a second path a week
-later</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>.</li>
+later</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>.</li>
 <li><strong>OLMo-core</strong> (Ai2). Version 2.2.0 of August 2025 <span
 class="claim"
 src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p27">added a
 normalisation of queries and keys for each
-head</span><label id="note-2" for="sn-5" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="OLMo-core, release notes, Added 🎉">release notes, Added 🎉</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="OLMo-core, release notes, Fixed ✅">release notes, Fixed ✅</a></span></span>,
+head</span><label id="note-2" for="sn-6" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="OLMo-core, release notes, Added 🎉">release notes, Added 🎉</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="OLMo-core, release notes, Fixed ✅">release notes, Fixed ✅</a></span></span>,
 and its list of repairs includes <span class="claim"
 src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p29">the
 division of the attention block when tensor parallelism and this
@@ -1081,7 +1086,7 @@ The notes do not say whether the fault was silent.</li>
 describes <span class="claim"
 src="url_github-com-pytorch--torchtitan-models-common-decoder-sharding-py-aafb1c4c#p29">a
 norm over activations that are divided by
-heads</span><label id="note-3" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/common/decoder_sharding.py" target="_blank" rel="noopener" title="paragraph p29">torchtitan, decoder_sharding.py, LICENSE file in the root directory of this source tree</a></span></span>
+heads</span><label id="note-3" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/common/decoder_sharding.py" target="_blank" rel="noopener" title="paragraph p29">torchtitan, decoder_sharding.py, LICENSE file in the root directory of this source tree</a></span></span>
 and states that <span class="claim"
 src="url_github-com-pytorch--torchtitan-models-common-decoder-sharding-py-aafb1c4c#p30">the
 weight is
@@ -1090,11 +1095,11 @@ In an earlier design a tensor could carry only a part of its layout, and
 the developers call this ambiguity <span class="claim"
 src="url_docs-pytorch-org-devlogs--08-17-config-based-sharding-full-dtensor-60363b89#p1">the
 source of correctness
-bugs</span><label id="note-4" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" title="paragraph p1">Config-Based Sharding and Full DTensor Adoption in TorchTita, Config-Based Sharding and Full DTensor Adoption in TorchTitan</a></span></span>.</li>
+bugs</span><label id="note-4" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" title="paragraph p1">Config-Based Sharding and Full DTensor Adoption in TorchTita, Config-Based Sharding and Full DTensor Adoption in TorchTitan</a></span></span>.</li>
 </ul>
 <p>The first case has the mechanism of our example: a rule that selects
-weights by their names, and a new weight whose name does not fit. The
-three cases do not show how often such faults occur in each project.</p>
+weights by their names, and a weight whose name does not fit. The three
+cases do not show how often such faults occur in each project.</p>
 <div class="take">
 <p>Look for rules that select weights by their names. Each new weight
 has to be known to all of them.</p>
@@ -1108,8 +1113,8 @@ in different places: inside the layers, beside them, in the options of
 the training step, or in annotations that a compiler reads. A
 declaration can be used only to check the communication or also to
 insert it, and projects have decided differently on this. Operations
-that cross the borders between modules do not fit well into any of the
-forms. No source measures which division makes long-term maintenance
+that cross the borders between modules need exceptions in several
+projects. No source measures which division makes long-term maintenance
 cheaper.</p>
 </div>
 <p>The two codebases of
@@ -1117,8 +1122,8 @@ cheaper.</p>
 constructed extremes. Published frameworks lie between them, and several
 are moving. The comparison below asks each of them the same three
 questions. Its answers come from the projects’ own texts, and the order
-is alphabetical. The table is a reference. Read its second column first.
-The two observations below it can be understood without the rest.</p>
+is alphabetical. The table is a reference. Read its second column
+first.</p>
 <h3 id="seven-codebases-compared">Seven codebases compared</h3>
 <table>
 <colgroup>
@@ -1143,21 +1148,22 @@ December 2026</td>
 configuration, a plan that comes with the model, or <span class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p17">derived
 from the structure of the
-modules</span><label id="note-5" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="paragraph p17">DeepSpeed, AutoTP tutorial, HuggingFace tpplan Support</a></span></span></td>
+modules</span><label id="note-5" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="paragraph p17">DeepSpeed, AutoTP tutorial, HuggingFace tpplan Support</a></span></span></td>
 <td style="text-align: left;">the whole model, which <span class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-getting-started-md-0e6b2b26#p2">an
 engine
-wraps</span><label id="note-6" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/getting-started.md" target="_blank" rel="noopener" title="paragraph p2">DeepSpeed, getting started, Writing DeepSpeed Models</a></span></span></td>
+wraps</span><label id="note-6" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/getting-started.md" target="_blank" rel="noopener" title="paragraph p2">DeepSpeed, getting started, Writing DeepSpeed Models</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p5">the
 training loop does not
-change</span><label id="note-7" for="sn-12" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSpeed</span>, <span class="pl">a</span> <a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="DeepSpeed, AutoTP tutorial, Basic Usage">AutoTP tutorial, Basic Usage</a>; <span class="pl">b</span> <a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="DeepSpeed, AutoTP tutorial, Limitations">AutoTP tutorial, Limitations</a></span></span>.
-A second model with another degree in the same program <span
+change</span><label id="note-7" for="sn-13" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSpeed</span>, <span class="pl">a</span> <a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="DeepSpeed, AutoTP tutorial, Basic Usage">AutoTP tutorial, Basic Usage</a>; <span class="pl">b</span> <a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="DeepSpeed, AutoTP tutorial, Limitations">AutoTP tutorial, Limitations</a></span></span>.
+A later model with another degree in the same program <span
 class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p76">is
 refused with an
 error</span><sup class="sn-ref"><a href="#note-7" title="DeepSpeed, AutoTP tutorial, Limitations">7b</a></sup>,
-unless it brings its own groups</td>
+and so is one without this parallelism, unless it brings its own
+groups</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MaxText (Google), architecture page and
@@ -1165,18 +1171,18 @@ design texts of December 2026</td>
 <td style="text-align: left;"><span class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p38">in
 annotations of the
-arrays</span><label id="note-8" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p38">MaxText documentation, architecture, Parallelism via JAX distributed arrays</a></span></span>,
+arrays</span><label id="note-8" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p38">MaxText documentation, architecture, Parallelism via JAX distributed arrays</a></span></span>,
 from which a compiler derives the communication</td>
 <td style="text-align: left;">shared modules, and in a new structure
 called m3 <span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-readme-md-47f0e242#p1">one
 directory for each family of
-models</span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p1">MaxText, m3 README, m3 — Modern MaxText Models</a></span></span></td>
+models</span><label id="note-9" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p1">MaxText, m3 README, m3 — Modern MaxText Models</a></span></span></td>
 <td style="text-align: left;">much sharing between models is <span
 class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-design-md-24e481a0#p4">a
 primary driver of the
-complexity</span><label id="note-10" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/DESIGN.md" target="_blank" rel="noopener" title="paragraph p4">MaxText, m3 design document, Background</a></span></span>.
+complexity</span><label id="note-10" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/DESIGN.md" target="_blank" rel="noopener" title="paragraph p4">MaxText, m3 design document, Background</a></span></span>.
 m3 is <span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-readme-md-47f0e242#p2">not
 yet the production
@@ -1188,17 +1194,17 @@ December 2026</td>
 <td style="text-align: left;">in the layers, which <span class="claim"
 src="url_docs-nvidia-com-megatron-core-developer-guide-nightly-develo#p9">take
 their groups from the
-caller</span><label id="note-11" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" title="paragraph p9">Megatron-Core, contributing guide, Process groups in megatron/core</a></span></span>
+caller</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" title="paragraph p9">Megatron-Core, contributing guide, Process groups in megatron/core</a></span></span>
 in new code</td>
 <td style="text-align: left;">modules, through <span class="claim"
 src="url_github-com-nvidia-megatron--main-megatron-core-transformer-spec-utils-py-19c42537#p3">a
 specification that names the
-class</span><label id="note-12" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/spec_utils.py" target="_blank" rel="noopener" title="paragraph p3">Megatron-Core, spec_utils.py, Copyright (c) 2023, NVIDIA CORPORATION. All rights reserved</a></span></span></td>
+class</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/spec_utils.py" target="_blank" rel="noopener" title="paragraph p3">Megatron-Core, spec_utils.py, Copyright (c) 2023, NVIDIA CORPORATION. All rights reserved</a></span></span></td>
 <td style="text-align: left;">the older global groups <span
 class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p2">can
 lead to incorrect results or a
-hang</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="paragraph p2">Megatron-LM, Deprecating parallel_state, Why it matters</a></span></span>
+hang</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="paragraph p2">Megatron-LM, Deprecating parallel_state, Why it matters</a></span></span>
 when two models have different layouts</td>
 </tr>
 <tr class="even">
@@ -1206,15 +1212,15 @@ when two models have different layouts</td>
 December 2026</td>
 <td style="text-align: left;"><span class="claim"
 src="github_nvidia-nemo_automodel#p15">in the choice of the
-mesh</span><label id="note-14" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p15">NeMo AutoModel README, Why PyTorch Distributed and SPMD</a></span></span></td>
+mesh</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p15">NeMo AutoModel README, Why PyTorch Distributed and SPMD</a></span></span></td>
 <td style="text-align: left;">the model, <span class="claim"
 src="github_nvidia-nemo_automodel#p54">taken from the Hugging Face
-library</span><label id="note-15" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p54">NeMo AutoModel README, VLM Parameter-Efficient Fine-Tuning (PEFT)</a></span></span></td>
+library</span><label id="note-15" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p54">NeMo AutoModel README, VLM Parameter-Efficient Fine-Tuning (PEFT)</a></span></span></td>
 <td style="text-align: left;">the same script runs on one GPU or on more
 than 1,000. A planned upgrade of the library includes work <span
 class="claim" src="github_nvidia-nemo_automodel#p24">to restore the
 parity of affected
-models</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p24">NeMo AutoModel README, Feature Roadmap</a></span></span></td>
+models</span><label id="note-16" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" title="paragraph p24">NeMo AutoModel README, Feature Roadmap</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OLMo-core (Ai2), release notes up to
@@ -1223,12 +1229,12 @@ October 2026</td>
 class="claim"
 src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p41">moved there
 from the configuration of the
-model</span><label id="note-17" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="paragraph p41">OLMo-core, release notes, Changed ⚠️</a></span></span>
+model</span><label id="note-17" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" title="paragraph p41">OLMo-core, release notes, Changed ⚠️</a></span></span>
 in version 2.0.0 of March 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="github_allenai_olmo-core#p16">most options of a script, on the
 command
-line</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core" target="_blank" rel="noopener" title="paragraph p16">allenai/OLMo-core, Official training scripts</a></span></span></td>
+line</span><label id="note-18" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core" target="_blank" rel="noopener" title="paragraph p16">allenai/OLMo-core, Official training scripts</a></span></span></td>
 <td style="text-align: left;">version 2.2.0 repaired <span class="claim"
 src="url_github-com-allenai-olmo-core-releases-ac75fbd4#p29">combinations
 of context parallelism with other kinds, and added a
@@ -1240,16 +1246,16 @@ test</span><sup class="sn-ref"><a href="#note-2" title="OLMo-core, release notes
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">in
 the configuration of each
-module</span><label id="note-19" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md" target="_blank" rel="noopener" title="paragraph p5">torchtitan, model guide, Adding the model</a></span></span></td>
+module</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md" target="_blank" rel="noopener" title="paragraph p5">torchtitan, model guide, Adding the model</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-experiments-readme-md-98ec37d9#p2">models,
 components, and configurations of the
-trainer</span><label id="note-20" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/experiments/README.md" target="_blank" rel="noopener" title="paragraph p2">torchtitan, experiments guide, Contributing Guidelines</a></span></span></td>
+trainer</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/experiments/README.md" target="_blank" rel="noopener" title="paragraph p2">torchtitan, experiments guide, Contributing Guidelines</a></span></span></td>
 <td style="text-align: left;">the earlier plan, applied to the finished
 model, was <span class="claim"
 src="url_docs-pytorch-org-devlogs--08-17-config-based-sharding-full-dtensor-60363b89#p9">imperative
 and
-scattered</span><label id="note-21" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" title="paragraph p9">Config-Based Sharding and Full DTensor Adoption in TorchTita, Why config-based sharding?</a></span></span></td>
+scattered</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" title="paragraph p9">Config-Based Sharding and Full DTensor Adoption in TorchTita, Why config-based sharding?</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">vLLM, design page of December 2026 (a
@@ -1257,11 +1263,11 @@ server)</td>
 <td style="text-align: left;">in the layers, which <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-arch-overview#p56">create only
 their own part of the
-weights</span><label id="note-22" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p56">vLLM documentation, architecture, Code</a></span></span></td>
+weights</span><label id="note-22" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p56">vLLM documentation, architecture, Code</a></span></span></td>
 <td style="text-align: left;">the model class, with <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-arch-overview#p51">the same
 constructor for all
-models</span><label id="note-23" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p51">vLLM documentation, architecture, Class Hierarchy</a></span></span></td>
+models</span><label id="note-23" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p51">vLLM documentation, architecture, Class Hierarchy</a></span></span></td>
 <td style="text-align: left;">one object holds all settings, so <span
 class="claim"
 src="url_docs-vllm-ai-en-latest-design-arch-overview#p50">a new option
@@ -1276,15 +1282,15 @@ for which a default object with empty fields is offered</td>
 </tbody>
 </table>
 <p>Sources:
-DeepSpeed<label id="note-24" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: docs/_tutorials/autotp-training.md">DeepSpeed, AutoTP tutorial</a>, <em>deepspeedai/DeepSpeed: docs/_tutorials/autotp-training.md</em></span></span><label id="note-25" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/getting-started.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: docs/_tutorials/getting-started.md">DeepSpeed, getting started</a>, <em>deepspeedai/DeepSpeed: docs/_tutorials/getting-started.md</em></span></span>,
-MaxText<label id="note-26" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" data-title="Architecture overview">MaxText documentation, architecture</a>, <em>Architecture overview</em></span></span><label id="note-27" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: src/maxtext/m3/README.md">MaxText, m3 README</a>, <em>AI-Hypercomputer/maxtext: src/maxtext/m3/README.md</em></span></span><label id="note-28" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/DESIGN.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: src/maxtext/m3/DESIGN.md">MaxText, m3 design document</a>, <em>AI-Hypercomputer/maxtext: src/maxtext/m3/DESIGN.md</em></span></span>,
-Megatron-Core<label id="note-29" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" data-title="Contributing to Megatron-LM">Megatron-Core, contributing guide</a>, <em>Contributing to Megatron-LM</em></span></span><label id="note-30" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: docs/developer/parallel-state-deprecation.md">Megatron-LM, Deprecating parallel_state</a>, <em>NVIDIA/Megatron-LM: docs/developer/parallel-state-deprecation.md</em></span></span>,
+DeepSpeed<label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: docs/_tutorials/autotp-training.md">DeepSpeed, AutoTP tutorial</a>, <em>deepspeedai/DeepSpeed: docs/_tutorials/autotp-training.md</em></span></span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/getting-started.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: docs/_tutorials/getting-started.md">DeepSpeed, getting started</a>, <em>deepspeedai/DeepSpeed: docs/_tutorials/getting-started.md</em></span></span>,
+MaxText<label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" data-title="Architecture overview">MaxText documentation, architecture</a>, <em>Architecture overview</em></span></span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: src/maxtext/m3/README.md">MaxText, m3 README</a>, <em>AI-Hypercomputer/maxtext: src/maxtext/m3/README.md</em></span></span><label id="note-28" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/DESIGN.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: src/maxtext/m3/DESIGN.md">MaxText, m3 design document</a>, <em>AI-Hypercomputer/maxtext: src/maxtext/m3/DESIGN.md</em></span></span>,
+Megatron-Core<label id="note-29" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" data-title="Contributing to Megatron-LM">Megatron-Core, contributing guide</a>, <em>Contributing to Megatron-LM</em></span></span><label id="note-30" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: docs/developer/parallel-state-deprecation.md">Megatron-LM, Deprecating parallel_state</a>, <em>NVIDIA/Megatron-LM: docs/developer/parallel-state-deprecation.md</em></span></span>,
 NeMo
-AutoModel<label id="note-31" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" data-title="NVIDIA-NeMo/Automodel">NeMo AutoModel README</a>, <em>NVIDIA-NeMo/Automodel</em></span></span>,
-OLMo-core<label id="note-32" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" data-title="allenai/OLMo-core releases">OLMo-core, release notes</a>, <em>allenai/OLMo-core releases</em></span></span><label id="note-33" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/OLMo-core" target="_blank" rel="noopener" data-title="allenai/OLMo-core">allenai/OLMo-core</a></span></span>,
-torchtitan<label id="note-34" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/models/README.md">torchtitan, model guide</a>, <em>pytorch/torchtitan: torchtitan/models/README.md</em></span></span><label id="note-35" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" data-title="Config-Based Sharding and Full DTensor Adoption in TorchTitan">Config-Based Sharding and Full DTensor Adoption in TorchTita</a></span></span>,
+AutoModel<label id="note-31" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA-NeMo/Automodel" target="_blank" rel="noopener" data-title="NVIDIA-NeMo/Automodel">NeMo AutoModel README</a>, <em>NVIDIA-NeMo/Automodel</em></span></span>,
+OLMo-core<label id="note-32" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/OLMo-core/releases" target="_blank" rel="noopener" data-title="allenai/OLMo-core releases">OLMo-core, release notes</a>, <em>allenai/OLMo-core releases</em></span></span><label id="note-33" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/OLMo-core" target="_blank" rel="noopener" data-title="allenai/OLMo-core">allenai/OLMo-core</a></span></span>,
+torchtitan<label id="note-34" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/models/README.md">torchtitan, model guide</a>, <em>pytorch/torchtitan: torchtitan/models/README.md</em></span></span><label id="note-35" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/devlogs/distributed/2026-08-17-config-based-sharding-full-dtensor/" target="_blank" rel="noopener" data-title="Config-Based Sharding and Full DTensor Adoption in TorchTitan">Config-Based Sharding and Full DTensor Adoption in TorchTita</a></span></span>,
 and
-vLLM<label id="note-36" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" data-title="Architecture Overview¶">vLLM documentation, architecture</a>, <em>Architecture Overview¶</em></span></span>.</p>
+vLLM<label id="note-36" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" data-title="Architecture Overview¶">vLLM documentation, architecture</a>, <em>Architecture Overview¶</em></span></span>.</p>
 <p>Two observations follow from the table. First, “inside” and “beside”
 are matters of degree. Megatron-Core writes the layout into its layers,
 but a model is assembled from them, so a new attention does not repeat
@@ -1292,7 +1298,7 @@ the communication of its matrices. Second, a statement about a framework
 needs a date. The torchtitan paper of 2024 describes <span class="claim"
 src="2410.06511v3#S2.p2">helpers that apply the parallelism to a model
 that does not know about
-it</span><label id="note-37" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Liang et al. 2024, Section 2 Elasticity through composability</a></span></span>,
+it</span><label id="note-37" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.06511v3#S2.p2" target="_blank" rel="noopener" title="paragraph S2.p2">Liang et al. 2024, Section 2 Elasticity through composability</a></span></span>,
 and since then the project has moved the layout into the configuration
 of each module.</p>
 <div class="take">
@@ -1312,7 +1318,7 @@ decided against implicit insertion. torchtitan’s developers found it
 <span class="claim"
 src="url_docs-pytorch-org-devlogs-distributed-2026-08-26-spmd-types-in-torchtitan-bb8d3e39#p6">“often
 a source of surprising sharding decisions and performance
-regressions”</span><label id="note-38" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">SPMD types in TorchTitan</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" title="SPMD types in TorchTitan, DTensor pains in FWD/BWD">DTensor pains in FWD/BWD</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" title="SPMD types in TorchTitan, spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD">spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD</a></span></span>,
+regressions”</span><label id="note-38" for="sn-49" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">SPMD types in TorchTitan</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" title="SPMD types in TorchTitan, DTensor pains in FWD/BWD">DTensor pains in FWD/BWD</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" title="SPMD types in TorchTitan, spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD">spmdtypes: erasure mode, explicit-only, coupled FWD-BWD, local+global SPMD</a></span></span>,
 so in their new library <span class="claim"
 src="url_docs-pytorch-org-devlogs-distributed-2026-08-26-spmd-types-in-torchtitan-bb8d3e39#p11">authors
 write the collective, and a type checker verifies the layouts before and
@@ -1322,7 +1328,7 @@ In the framework of Microsoft’s MAI models, annotations are <span
 class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p132">purely
 descriptive, so that no synchronisation is created by
-accident</span><label id="note-39" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p132">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.1 SystemOverview</a></span></span>.</p>
+accident</span><label id="note-39" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p132">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.1 SystemOverview</a></span></span>.</p>
 <p>The small program of
 <a class="lec self" href="#one-change-in-two-codebases">§1</a> lies in
 between. It inserts two sums, that of the outputs and that of the
@@ -1340,8 +1346,8 @@ modules</h3>
 kernels often ignore this border. Megatron-Core contains <span
 class="claim"
 src="url_github-com-nvidia-megatron--core-transformer-transformer-block-py-6317a446#p62">one
-fused operation of reduction, addition, layer norm, and
-gathering</span><label id="note-40" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/transformer_block.py" target="_blank" rel="noopener" title="paragraph p62">Megatron-Core, transformer_block.py, Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved</a></span></span>.
+fused operation of reduce-scatter, addition, layer norm, and
+all-gather</span><label id="note-40" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/transformer_block.py" target="_blank" rel="noopener" title="paragraph p62">Megatron-Core, transformer_block.py, Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved</a></span></span>.
 It is called from the last matrix of one block, for example the
 attention, but <span class="claim"
 src="url_github-com-nvidia-megatron--core-transformer-transformer-block-py-6317a446#p62">needs
@@ -1352,7 +1358,7 @@ so the surrounding code has to pass them from module to module.</p>
 the project had been <span class="claim"
 src="url_github-com-vllm-project-vllm-issues-42770-255b435c#p3">“overly
 reluctant to modify model code
-directly”</span><label id="note-41" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM issue 42770</span>, <span class="pl">a</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Motivation">model proposal, Motivation</a>; <span class="pl">b</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, 1-1. Compiler fusion → manual fusion">model proposal, 1-1. Compiler fusion → manual fusion</a></span></span>
+directly”</span><label id="note-41" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM issue 42770</span>, <span class="pl">a</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Motivation">model proposal, Motivation</a>; <span class="pl">b</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, 1-1. Compiler fusion → manual fusion">model proposal, 1-1. Compiler fusion → manual fusion</a></span></span>
 and had accumulated abstractions that made the code opaque. Fused
 operations <span class="claim"
 src="url_github-com-vllm-project-vllm-issues-42770-255b435c#p10">should
@@ -1363,7 +1369,7 @@ The discussion contains objections and was closed for inactivity (box in
 <p>torchtitan keeps the simple form and allows <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-override-md-de5dc1a1#p5">registered
 replacements of larger
-parts</span><label id="note-42" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">torchtitan</span>, <span class="pl">a</span> <a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/OVERRIDE.md" target="_blank" rel="noopener" title="torchtitan, override guide, Motivation">override guide, Motivation</a>; <span class="pl">b</span> <a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/OVERRIDE.md" target="_blank" rel="noopener" title="torchtitan, override guide, Core principles">override guide, Core principles</a></span></span>,
+parts</span><label id="note-42" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">torchtitan</span>, <span class="pl">a</span> <a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/OVERRIDE.md" target="_blank" rel="noopener" title="torchtitan, override guide, Motivation">override guide, Motivation</a>; <span class="pl">b</span> <a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/OVERRIDE.md" target="_blank" rel="noopener" title="torchtitan, override guide, Core principles">override guide, Core principles</a></span></span>,
 which take effect <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-override-md-de5dc1a1#p11">only
 if the run asks for
@@ -1378,27 +1384,33 @@ against the general form, and removable.</p>
 </div>
 <h3 id="evidence-on-the-effort-of-a-change">Evidence on the effort of a
 change</h3>
-<p>Which form makes changes cheaper in practice? We found one controlled
-comparison, and it measures coding agents. The authors of PithTrain, a
-compact framework, gave the same tasks to agents in three frameworks.
-For a new kind of attention, Claude Code needed <span class="claim"
-src="2605.31463v2#S5.T7">a median of 125 turns in Megatron-LM, 58 in
-torchtitan, and 47 in
-PithTrain</span><label id="note-43" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31463v2#S5.T7" target="_blank" rel="noopener" title="paragraph S5.T7">Lai et al. 2026a, Table 7</a></span></span>.
+<p>We found one controlled comparison of the effort, and it measures
+coding agents. The authors of PithTrain, a compact framework, gave the
+same tasks to agents in three frameworks. In one of four tasks that add
+a feature, the attention of the Differential Transformer, Claude Code
+needed <span class="claim" src="2605.31463v2#S5.T7">a median of 125
+turns in Megatron-LM, 58 in torchtitan, and 47 in
+PithTrain</span><label id="note-43" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31463v2#S5.T7" target="_blank" rel="noopener" title="paragraph S5.T7">Lai et al. 2026a, Table 7</a></span></span>.
 A turn is one step of the agent, such as reading a file or running a
 test.</p>
 <p>The result has narrow limits. The authors built one of the three
 frameworks and the benchmark, and each task was attempted three times.
-<span class="claim" src="2605.31463v2#A4.T20">The range of PithTrain, 35
-to 83 turns, overlaps with those of both
-others</span><label id="note-44" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lai et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.31463v2#A4.T20" target="_blank" rel="noopener" title="Lai et al. 2026a, Table 20">Table 20 (Appendix 4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.31463v2#A4.T15" target="_blank" rel="noopener" title="Lai et al. 2026a, Table 15">Table 15 (Appendix 4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.31463v2#S4.p3" target="_blank" rel="noopener" title="Lai et al. 2026a, Section 4 ATE-Bench: A Benchmark for Agent-Task Efficiency">§4, ¶3</a></span></span>,
+In this task, <span class="claim" src="2605.31463v2#A4.T20">the range of
+PithTrain, 35 to 83 turns, overlaps with those of both
+others</span><label id="note-44" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lai et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.31463v2#A4.T20" target="_blank" rel="noopener" title="Lai et al. 2026a, Table 20">Table 20 (Appendix 4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.31463v2#A4.T15" target="_blank" rel="noopener" title="Lai et al. 2026a, Table 15">Table 15 (Appendix 4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.31463v2#S4.p3" target="_blank" rel="noopener" title="Lai et al. 2026a, Section 4 ATE-Bench: A Benchmark for Agent-Task Efficiency">§4, ¶3</a></span></span>,
 and in minutes torchtitan took slightly longer than Megatron-LM. With
 Codex, the medians were <span class="claim"
 src="2605.31463v2#A4.T15">163, 119, and 112
 turns</span><sup class="sn-ref"><a href="#note-44" title="Lai et al. 2026a, Table 15">44b</a></sup>,
-so the order was the same and the differences were smaller. The study
-also <span class="claim" src="2605.31463v2#S4.p3">leaves out changes
-that several models share, for which the indirection of larger
+so the order was the same and the differences were smaller. The gap
+varies with the task: Claude Code needed <span class="claim"
+src="2605.31463v2#A4.T20">134, 91, and 57 turns for Mixture of Block
+Attention</span><sup class="sn-ref"><a href="#note-44" title="Lai et al. 2026a, Table 20">44a</a></sup>,
+but <span class="claim" src="2605.31463v2#A4.T20">145, 87, and 90 for
+the expert layer MoE++, fewest in
+torchtitan</span><sup class="sn-ref"><a href="#note-44" title="Lai et al. 2026a, Table 20">44a</a></sup>.
+The study also <span class="claim" src="2605.31463v2#S4.p3">leaves out
+changes that several models share, for which the indirection of larger
 frameworks may save
 effort</span><sup class="sn-ref"><a href="#note-44" title="Lai et al. 2026a, Section 4 ATE-Bench: A Benchmark for Agent-Task Efficiency">44c</a></sup>.
 It measures a first working version and not the upkeep that follows.</p>
@@ -1421,7 +1433,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    ...</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    tp_group<span class="op">=</span>tp_group,</span></code></pre></div>
 <p><em>Megatron-LM, file <code>mlp.py</code>, commit
-<code>01032b7f</code></em><label id="note-45" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/mlp.py" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: megatron/core/transformer/mlp.py">Megatron-Core, mlp.py</a>, <em>NVIDIA/Megatron-LM: megatron/core/transformer/mlp.py</em></span></span>.
+<code>01032b7f</code></em><label id="note-45" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/transformer/mlp.py" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: megatron/core/transformer/mlp.py">Megatron-Core, mlp.py</a>, <em>NVIDIA/Megatron-LM: megatron/core/transformer/mlp.py</em></span></span>.
 The class to build comes from a specification (<code>submodules</code>).
 <code>gather_output=False</code> says that the result stays divided over
 the group. The meaning of both arguments is known only to the class that
@@ -1437,7 +1449,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a hr
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        input_layout<span class="op">=</span>x_layout),</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>),</span></code></pre></div>
 <p><em>torchtitan, file <code>config_utils.py</code>, December
-2026</em><label id="note-46" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/common/config_utils.py" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/models/common/config_utils.py">torchtitan, config_utils.py</a>, <em>pytorch/torchtitan: torchtitan/models/common/config_utils.py</em></span></span>.
+2026</em><label id="note-46" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/common/config_utils.py" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/models/common/config_utils.py">torchtitan, config_utils.py</a>, <em>pytorch/torchtitan: torchtitan/models/common/config_utils.py</em></span></span>.
 No group appears. The runtime <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">finds
 the mesh from the axes named in the
@@ -1462,7 +1474,7 @@ model by a special tensor type and by rules for dividing it. A fault
 that a user-defined rule for dividing a model had caused occupied <span
 class="claim" src="2506.10426v1#S3.SS3.p8">five developers for about
 three and a half months and changed 14
-files</span><label id="note-47" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yu et al. 2025d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.10426v1#S3.SS3.p8" target="_blank" rel="noopener" title="Yu et al. 2025d, III-C RQ3: Challenges in Root Cause Identification and Bug Fixing">§3.3, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.10426v1#S3.SS3.p6" target="_blank" rel="noopener" title="Yu et al. 2025d, III-C RQ3: Challenges in Root Cause Identification and Bug Fixing">§3.3, ¶6</a></span></span>.
+files</span><label id="note-47" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yu et al. 2025d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.10426v1#S3.SS3.p8" target="_blank" rel="noopener" title="Yu et al. 2025d, III-C RQ3: Challenges in Root Cause Identification and Bug Fixing">§3.3, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.10426v1#S3.SS3.p6" target="_blank" rel="noopener" title="Yu et al. 2025d, III-C RQ3: Challenges in Root Cause Identification and Bug Fixing">§3.3, ¶6</a></span></span>.
 Support for operations that change such a tensor in place took <span
 class="claim" src="2506.10426v1#S3.SS3.p6">nearly five months and 37
 files</span><sup class="sn-ref"><a href="#note-47" title="Yu et al. 2025d, III-C RQ3: Challenges in Root Cause Identification and Bug Fixing">47b</a></sup>.</p>
@@ -1503,7 +1515,7 @@ derives serving code from training code, examined 13 changes that added
 deleted lines together, comprised <span class="claim"
 src="2612.18018v1#S3.SS2.p3">700 to 2,900 lines, and more than 13,000
 for two DeepSeek
-models</span><label id="note-48" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.18018v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Sun et al. 2026c, Section 3.2 The Long-Standing Mismatch Between Training and Inference</a></span></span>,
+models</span><label id="note-48" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.18018v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Sun et al. 2026c, Section 3.2 The Long-Standing Mismatch Between Training and Inference</a></span></span>,
 of which three quarters lay outside the kernels. The authors selected
 the examples, and they propose a way to avoid this work.</p>
 <div class="runex">
@@ -1583,7 +1595,7 @@ projects’ own.</p>
 in which the trainer and vLLM run <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-rl-readme-md-a00e0844#p2">(mostly)
 the same model. The attention modules differ but use the same
-kernels</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/rl/README.md" target="_blank" rel="noopener" title="paragraph p2">TitanRL README, TitanRL</a></span></span>.
+kernels</span><label id="note-49" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/rl/README.md" target="_blank" rel="noopener" title="paragraph p2">TitanRL README, TitanRL</a></span></span>.
 The layout is not shared: the server <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">builds
 its own configuration of the
@@ -1597,7 +1609,7 @@ learning</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 
 <li><strong>vLLM</strong> can load a model from the Hugging Face library
 <span class="claim"
 src="hf_blog_native-speed-vllm-transformers-backend#p6">without a
-port</span><label id="note-50" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/native-speed-vllm-transformers-backend/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, vLLM backend post, Upgrade the vllm pip package">vLLM backend post, Upgrade the vllm pip package</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/native-speed-vllm-transformers-backend/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, vLLM backend post, add –max-model-len 8192 if your node is memory constrained">vLLM backend post, add –max-model-len 8192 if your node is memory constrained</a></span></span>
+port</span><label id="note-50" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/native-speed-vllm-transformers-backend/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, vLLM backend post, Upgrade the vllm pip package">vLLM backend post, Upgrade the vllm pip package</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/native-speed-vllm-transformers-backend/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, vLLM backend post, add –max-model-len 8192 if your node is memory constrained">vLLM backend post, add –max-model-len 8192 if your node is memory constrained</a></span></span>
 and <span class="claim"
 src="hf_blog_native-speed-vllm-transformers-backend#p26">replaces some
 of its
@@ -1611,8 +1623,8 @@ src="hf_blog_native-speed-vllm-transformers-backend#p23">compatible
 architectures</span><sup class="sn-ref"><a href="#note-50" title="Hugging Face 2026, vLLM backend post, add –max-model-len 8192 if your node is memory constrained">50b</a></sup>.</li>
 <li><strong>InferGen</strong> derives the serving computation from the
 training code. It found such a derivation <span class="claim"
-src="2612.18018v1#S7.SS4.p2">for 149 of 183 families of
-models</span><label id="note-51" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.18018v1#S7.SS4.p2" target="_blank" rel="noopener" title="paragraph S7.SS4.p2">Sun et al. 2026c, Section 7.4 Implementation</a></span></span>.</li>
+src="2612.18018v1#S7.SS4.p2">for 149 of 183 causal families of
+models</span><label id="note-51" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.18018v1#S7.SS4.p2" target="_blank" rel="noopener" title="paragraph S7.SS4.p2">Sun et al. 2026c, Section 7.4 Implementation</a></span></span>.</li>
 </ul>
 <p>A shared definition does not guarantee equal numbers. The two
 programs can still use different kernels, number formats, or batches.
@@ -1639,7 +1651,7 @@ At AI21, the makers of the Jamba models, a rare fault was located in
 vLLM partly because <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p5">the same checkpoints
 worked in the Hugging Face
-library</span><label id="note-52" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p5">AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack</a></span></span>.</p>
+library</span><label id="note-52" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p5">AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack</a></span></span>.</p>
 <p>If the trainer and the server import one definition, an error in it
 is the same on both sides. The two agree, and both are wrong. The shared
 definition should therefore be compared with a third one, which only has
@@ -1666,7 +1678,7 @@ several projects move towards more copies.</p>
 say that <span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-readme-md-47f0e242#p6">some
 duplication is cheaper than a shared layer with 60
-parameters</span><label id="note-53" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p6">MaxText, m3 README, Architecture rules</a></span></span>.
+parameters</span><label id="note-53" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p6">MaxText, m3 README, Architecture rules</a></span></span>.
 torchtitan prefers <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">not
 to share modules among models, except for the most common and
@@ -1677,7 +1689,7 @@ ones</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">
 class="claim"
 src="url_github-com-vllm-project-vllm-issues-42770-255b435c#p22">to
 separate the model code by hardware
-vendor</span><label id="note-54" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM issue 42770</span>, <span class="pl">a</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, 2. Hardware separation and model isolation">model proposal, 2. Hardware separation and model isolation</a>; <span class="pl">b</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Comment (ProExpertProg, 2026-05-15)">model proposal, Comment (ProExpertProg, 2026-05-15)</a>; <span class="pl">c</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Comment (github-actions[bot], 2026-12-10)">model proposal, Comment (github-actions[bot], 2026-12-10)</a></span></span>,
+vendor</span><label id="note-54" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM issue 42770</span>, <span class="pl">a</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, 2. Hardware separation and model isolation">model proposal, 2. Hardware separation and model isolation</a>; <span class="pl">b</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Comment (ProExpertProg, 2026-05-15)">model proposal, Comment (ProExpertProg, 2026-05-15)</a>; <span class="pl">c</span> <a href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" title="vLLM issue 42770, model proposal, Comment (github-actions[bot], 2026-12-10)">model proposal, Comment (github-actions[bot], 2026-12-10)</a></span></span>,
 because <span class="claim"
 src="url_github-com-vllm-project-vllm-issues-42770-255b435c#p21">a
 change for one kind can easily break
@@ -1751,18 +1763,18 @@ recorded.</p>
 Megatron-LM <span class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-megatron-training-arguments-py-70d5f5b4#p21">ignores
 unknown names if the calling program asks for
-this</span><label id="note-55" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/training/arguments.py" target="_blank" rel="noopener" title="paragraph p21">Megatron-LM, arguments.py, Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved</a></span></span>
+this</span><label id="note-55" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/training/arguments.py" target="_blank" rel="noopener" title="paragraph p21">Megatron-LM, arguments.py, Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved</a></span></span>
 and refuses them otherwise. The configurations of MaxText’s new
 structure <span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-readme-md-47f0e242#p7">reject
 unknown
-fields</span><label id="note-56" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p7">MaxText, m3 README, Configuration</a></span></span>.</p>
+fields</span><label id="note-56" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p7">MaxText, m3 README, Configuration</a></span></span>.</p>
 <p>A name can also be known and still have no effect. If a model for
 torchtitan was configured without expert parallelism and is then run
 with it, the validation <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-validation-py-b4fdea54#p14">fails
 instead of silently ignoring the
-setting</span><label id="note-57" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/validation.py" target="_blank" rel="noopener" title="paragraph p14">torchtitan, validation.py, LICENSE file in the root directory of this source tree</a></span></span>.
+setting</span><label id="note-57" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/validation.py" target="_blank" rel="noopener" title="paragraph p14">torchtitan, validation.py, LICENSE file in the root directory of this source tree</a></span></span>.
 Without such a check the numbers can be right while memory and time are
 wasted, so the loss does not reveal it.</p>
 <div class="take">
@@ -1771,9 +1783,8 @@ difference” should first be checked for whether the change was
 active.</p>
 </div>
 <h3 id="more-combinations-than-tests">More combinations than tests</h3>
-<p>Could all settings be tested in advance? The layouts can be counted.
-With tensor, context, pipeline, and data parallelism, the four degrees
-multiply to the number of ranks (see
+<p>The layouts can be counted. With tensor, context, pipeline, and data
+parallelism, the four degrees multiply to the number of ranks (see
 <a class="lec" href="../f4-5-composing-parallelism/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.5">Lecture 4.5</a>
 <a class="lec" href="../f4-5-composing-parallelism/index.html#which-layouts-are-possible" title="Combining forms of parallelism, section 1">§1</a>).
 If all are powers of two,
@@ -1818,7 +1829,7 @@ combinations it supports, and refuse or warn about the others.
 torchtitan, for example, <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-readme-md-ea074140#p27">does
 not ship recipes for every combination, because their number is
-exponential</span><label id="note-58" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p27">torchtitan, configuration guide, What belongs in torchtitanrecipes</a></span></span>.
+exponential</span><label id="note-58" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p27">torchtitan, configuration guide, What belongs in torchtitanrecipes</a></span></span>.
 Tests should cover pairs of options, for which few runs suffice (see the
 box). And every large run should be preceded by a short one with exactly
 its own configuration (see
@@ -1884,13 +1895,13 @@ to the type of this value. In Colossal-AI, for example, the size of a
 communication buffer was <span class="claim"
 src="2506.10426v1#S3.SS4.p5">12T by default, which slowed the program
 considerably, and was later set to 12
-MB</span><label id="note-59" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Yu et al. 2025d, III-D RQ4: Common Fixing Strategy</a></span></span>.
+MB</span><label id="note-59" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Yu et al. 2025d, III-D RQ4: Common Fixing Strategy</a></span></span>.
 The value had the right type but an impossible size. A condition between
 two values needs the whole configuration, for instance that the number
 of ranks <span class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-megatron-training-arguments-py-70d5f5b4#p60">is
-divisible by the product of the
-degrees</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
+divisible by the product of all degrees except that of data
+parallelism</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 A condition between a setting and the model needs both, as in the
 example of expert parallelism.</p>
 <p>Most of these checks need no accelerator and can run on one CPU
@@ -1902,7 +1913,7 @@ cannot find everything. In a study of 133 bugs of training frameworks,
 <span class="claim"
 src="url_wingtecher-com-themes-wingtecherresearch-assets-papers-paper#p34">124
 appeared only with a valid
-configuration</span><label id="note-60" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" target="_blank" rel="noopener" title="paragraph p34">CaMFuzz paper, Section 3.2 Triggering Conditions of DTBs</a></span></span>.
+configuration</span><label id="note-60" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" target="_blank" rel="noopener" title="paragraph p34">CaMFuzz paper, Section 3.2 Triggering Conditions of DTBs</a></span></span>.
 These are faults of the framework, and tests have to find them.</p>
 <div class="take">
 <p>Check the complete configuration on one CPU before the job waits for
@@ -1937,7 +1948,7 @@ Six systems of configuration
 base class, <span class="claim"
 src="url_github-com-deepspeedai-deepspeed-blob-master-deepspeed-runtime-config-py-8bcc9d2b#p71">removed
 names are
-refused</span><label id="note-61" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config.py" target="_blank" rel="noopener" title="paragraph p71">DeepSpeed, config.py, default to adamw logic for adam/adamw optimizers unless user explicitly opts out</a></span></span>,
+refused</span><label id="note-61" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config.py" target="_blank" rel="noopener" title="paragraph p71">DeepSpeed, config.py, default to adamw logic for adam/adamw optimizers unless user explicitly opts out</a></span></span>,
 others at the top level are not read (our reading of the code)</td>
 </tr>
 <tr class="even">
@@ -1945,7 +1956,7 @@ others at the top level are not read (our reading of the code)</td>
 <td style="text-align: left;"><span class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p8">one
 base
-file</span><label id="note-62" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p8">MaxText documentation, architecture, base.yml: the central configuration hub</a></span></span>,
+file</span><label id="note-62" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p8">MaxText documentation, architecture, base.yml: the central configuration hub</a></span></span>,
 a file for the model, and overrides</td>
 <td style="text-align: left;">an override on the command line</td>
 <td style="text-align: left;">not stated on the page read</td>
@@ -1966,7 +1977,7 @@ request</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 5
 <td style="text-align: left;"><span class="claim"
 src="url_docs-nvidia-com-nemo-framework-user-guide-25-04-nemorun-guid#p14">typing
 errors are
-caught</span><label id="note-63" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nemo-framework/user-guide/25.04/nemorun/guides/cli.html" target="_blank" rel="noopener" title="paragraph p14">NVIDIA 2025, NeMo Run CLI guide, Example 2: Error Correction</a></span></span></td>
+caught</span><label id="note-63" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nemo-framework/user-guide/25.04/nemorun/guides/cli.html" target="_blank" rel="noopener" title="paragraph p14">NVIDIA 2025, NeMo Run CLI guide, Example 2: Error Correction</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OLMo-core</td>
@@ -1982,16 +1993,16 @@ options</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 1
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-readme-md-ea074140#p1">a
 Python
-function</span><label id="note-64" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p1">torchtitan, configuration guide, Configuration</a></span></span></td>
+function</span><label id="note-64" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p1">torchtitan, configuration guide, Configuration</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_pytorch_torchtitan#p20">writing another
-function</span><label id="note-65" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p20">torchtitan README, Quick start</a></span></span></td>
+function</span><label id="note-65" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p20">torchtitan README, Quick start</a></span></span></td>
 <td style="text-align: left;">refused, because the classes admit only
 declared fields (our reading of the code)</td>
 </tr>
 </tbody>
 </table>
-<p>Sources:<label id="note-66" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config.py" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: deepspeed/runtime/config.py">DeepSpeed, config.py</a>, <em>deepspeedai/DeepSpeed: deepspeed/runtime/config.py</em></span></span><label id="note-67" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config_utils.py" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: deepspeed/runtime/config_utils.py">DeepSpeed, config_utils.py</a>, <em>deepspeedai/DeepSpeed: deepspeed/runtime/config_utils.py</em></span></span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup><label id="note-68" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/training/arguments.py" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: megatron/training/arguments.py">Megatron-LM, arguments.py</a>, <em>NVIDIA/Megatron-LM: megatron/training/arguments.py</em></span></span><label id="note-69" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.nvidia.com/nemo-framework/user-guide/25.04/nemorun/guides/cli.html" target="_blank" rel="noopener" data-title="NeMo Run CLI Guide#">NVIDIA 2025, NeMo Run CLI guide</a>, <em>NeMo Run CLI Guide#</em></span></span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup><label id="note-70" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/config/README.md">torchtitan, configuration guide</a>, <em>pytorch/torchtitan: torchtitan/config/README.md</em></span></span><label id="note-71" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" data-title="pytorch/torchtitan">torchtitan README</a>, <em>pytorch/torchtitan</em></span></span>.</p>
+<p>Sources:<label id="note-66" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config.py" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: deepspeed/runtime/config.py">DeepSpeed, config.py</a>, <em>deepspeedai/DeepSpeed: deepspeed/runtime/config.py</em></span></span><label id="note-67" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/deepspeed/runtime/config_utils.py" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: deepspeed/runtime/config_utils.py">DeepSpeed, config_utils.py</a>, <em>deepspeedai/DeepSpeed: deepspeed/runtime/config_utils.py</em></span></span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup><label id="note-68" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/training/arguments.py" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: megatron/training/arguments.py">Megatron-LM, arguments.py</a>, <em>NVIDIA/Megatron-LM: megatron/training/arguments.py</em></span></span><label id="note-69" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.nvidia.com/nemo-framework/user-guide/25.04/nemorun/guides/cli.html" target="_blank" rel="noopener" data-title="NeMo Run CLI Guide#">NVIDIA 2025, NeMo Run CLI guide</a>, <em>NeMo Run CLI Guide#</em></span></span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup><label id="note-70" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/config/README.md">torchtitan, configuration guide</a>, <em>pytorch/torchtitan: torchtitan/config/README.md</em></span></span><label id="note-71" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" data-title="pytorch/torchtitan">torchtitan README</a>, <em>pytorch/torchtitan</em></span></span>.</p>
 <p>The systems differ most in the command line. MaxText lets <span
 class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p10">any
@@ -2001,7 +2012,7 @@ torchtitan <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-readme-md-ea074140#p6">deliberately
 offers no general option of this kind, so that a run can be reproduced
 from the name of its
-function</span><label id="note-72" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p6">torchtitan, configuration guide, torchtitanrecipes/myruns.py</a></span></span>.
+function</span><label id="note-72" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p6">torchtitan, configuration guide, torchtitanrecipes/myruns.py</a></span></span>.
 The first makes quick experiments easy, the second makes their record
 short.</p>
 <div class="take">
@@ -2085,9 +2096,9 @@ beginning and became active when a second layout entered the program.
 This also explains why tests miss it. A test with a single model passes,
 however many ranks it uses.</p>
 <p>If the encoder existed only on ranks 0 and 2, the same omission would
-have another effect. Rank 0 would wait for rank 1, which never makes the
-call. In our test both ranks waited until a time limit ended the
-program.
+have another effect. Rank 0 would wait for rank 1, and rank 2 for rank
+3, which never make the call. In our test, ranks 0 and 2 waited until a
+time limit ended the program.
 <a class="lec" href="../f1-5-testing-debugging/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.5">Lecture 1.5</a>
 <a class="lec" href="../f1-5-testing-debugging/index.html#hangs" title="Testing and debugging, section 6">§6</a>
 describes how the cause of a hang is found.</p>
@@ -2161,7 +2172,7 @@ this ends when a second layout enters the program.</p>
 class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p1">the
 groups of a single, global
-grid</span><label id="note-73" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM</span>, <span class="pl">a</span> <a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="Megatron-LM, Deprecating parallel_state, Deprecating parallelstate">Deprecating parallel_state, Deprecating parallelstate</a>; <span class="pl">b</span> <a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="Megatron-LM, Deprecating parallel_state, What this means for your change">Deprecating parallel_state, What this means for your change</a></span></span>
+grid</span><label id="note-73" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM</span>, <span class="pl">a</span> <a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="Megatron-LM, Deprecating parallel_state, Deprecating parallelstate">Deprecating parallel_state, Deprecating parallelstate</a>; <span class="pl">b</span> <a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="Megatron-LM, Deprecating parallel_state, What this means for your change">Deprecating parallel_state, What this means for your change</a></span></span>
 in one module and is moving away from it. Its guide explains that <span
 class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p2">an
@@ -2180,7 +2191,7 @@ published thirteen findings about Megatron-LM, collected with an AI
 system. The report adds that <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p2">not
 every one was verified by
-hand</span><label id="note-74" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 7452</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, Description (ezyang, 2026-09-17)">Description (ezyang, 2026-09-17)</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 6. Cross-attention Q/KV projections omit the explicit TP group">6. Cross-attention Q/KV projections omit the explicit TP group</a>; <span class="pl">c</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 4. MTP full recomputation uses the global TP group">4. MTP full recomputation uses the global TP group</a>; <span class="pl">d</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, AI report">AI report</a></span></span>,
+hand</span><label id="note-74" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 7452</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, Description (ezyang, 2026-09-17)">Description (ezyang, 2026-09-17)</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 6. Cross-attention Q/KV projections omit the explicit TP group">6. Cross-attention Q/KV projections omit the explicit TP group</a>; <span class="pl">c</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, 4. MTP full recomputation uses the global TP group">4. MTP full recomputation uses the global TP group</a>; <span class="pl">d</span> <a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="Megatron-LM issue 7452, AI report">AI report</a></span></span>,
 and that <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p2">most are
 expected to be
@@ -2205,8 +2216,11 @@ automatic tensor parallelism also has <span class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p76">groups
 that belong to the whole
 process</span><sup class="sn-ref"><a href="#note-7" title="DeepSpeed, AutoTP tutorial, Limitations">7b</a></sup>,
-but it refuses a second degree with an error, unless the caller supplies
-other groups.</p>
+but it refuses a second degree with an error. A later model without this
+parallelism <span class="claim"
+src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p76">is
+refused too, unless the caller supplies its
+groups</span><sup class="sn-ref"><a href="#note-7" title="DeepSpeed, AutoTP tutorial, Limitations">7b</a></sup>.</p>
 <div class="take">
 <p>A global default hides an assumption: one model and one layout for
 each program. Before adding a second model, search for every use of the
@@ -2245,7 +2259,7 @@ features</td>
 class="claim"
 src="url_github-com-deepspeedai--master-docs-tutorials-autotp-training-md-40eb6ed9#p30">fails
 if a divided output layer was requested and is not
-possible</span><label id="note-75" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="paragraph p30">DeepSpeed, AutoTP tutorial, Vocabulary-parallel LM Loss</a></span></span></td>
+possible</span><label id="note-75" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/docs/_tutorials/autotp-training.md" target="_blank" rel="noopener" title="paragraph p30">DeepSpeed, AutoTP tutorial, Vocabulary-parallel LM Loss</a></span></span></td>
 <td style="text-align: left;">a request that cannot be fulfilled</td>
 <td style="text-align: left;">cases that nobody thought of</td>
 </tr>
@@ -2265,7 +2279,7 @@ added</td>
 <td style="text-align: left;">torchtitan: optimisers <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-config-readme-md-ea074140#p16">receive
 no unrestricted set of
-arguments</span><label id="note-76" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p16">torchtitan, configuration guide, Configuring optimizers</a></span></span></td>
+arguments</span><label id="note-76" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md" target="_blank" rel="noopener" title="paragraph p16">torchtitan, configuration guide, Configuring optimizers</a></span></span></td>
 <td style="text-align: left;">misspelt and untested options</td>
 <td style="text-align: left;">costs an edit for each new option</td>
 </tr>
@@ -2275,13 +2289,13 @@ arguments</span><label id="note-76" for="sn-122" class="margin-toggle sidenote-n
 class="claim"
 src="url_docs-jax-dev-en-latest-migrate-pmap-html#p3">available until 15
 January
-2026</span><label id="note-77" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.jax.dev/en/latest/migrate_pmap.html" target="_blank" rel="noopener" title="paragraph p3">JAX, pmap migration guide, Help! Fix me now!</a></span></span></td>
+2026</span><label id="note-77" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.jax.dev/en/latest/migrate_pmap.html" target="_blank" rel="noopener" title="paragraph p3">JAX, pmap migration guide, Help! Fix me now!</a></span></span></td>
 <td style="text-align: left;">callers that would never change</td>
 <td style="text-align: left;">breaks code that nobody maintains</td>
 </tr>
 </tbody>
 </table>
-<p>Sources:<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup><label id="note-78" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/validation.py" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/config/validation.py">torchtitan, validation.py</a>, <em>pytorch/torchtitan: torchtitan/config/validation.py</em></span></span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup><label id="note-79" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.jax.dev/en/latest/migrate_pmap.html" target="_blank" rel="noopener" data-title="JAX documentation">JAX, pmap migration guide</a>, <em>JAX documentation</em></span></span>.</p>
+<p>Sources:<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup><label id="note-78" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/validation.py" target="_blank" rel="noopener" data-title="pytorch/torchtitan: torchtitan/config/validation.py">torchtitan, validation.py</a>, <em>pytorch/torchtitan: torchtitan/config/validation.py</em></span></span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup><label id="note-79" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.jax.dev/en/latest/migrate_pmap.html" target="_blank" rel="noopener" data-title="JAX documentation">JAX, pmap migration guide</a>, <em>JAX documentation</em></span></span>.</p>
 <p>Strictness also has a price. Each required argument changes all
 callers, and a check that is too narrow refuses valid experiments. We
 would accept this price where the mistake is silent and the run is
@@ -2304,17 +2318,17 @@ compares their methods.</p>
 Face Transformers, <span class="claim"
 src="url_microsoft-com-en-us-research-publication-an-empirical-study#p6">19.67%
 were misuse of an interface and 18.33% errors of
-configuration</span><label id="note-80" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/publication/an-empirical-study-of-issues-in-large-language-model-training-systems/" target="_blank" rel="noopener" title="paragraph p6">Gao et al. 2025 (LLM training systems, abstract), An Empirical Study of Issues in Large Language Model Training Systems</a></span></span>.
+configuration</span><label id="note-80" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/publication/an-empirical-study-of-issues-in-large-language-model-training-systems/" target="_blank" rel="noopener" title="paragraph p6">Gao et al. 2025 (LLM training systems, abstract), An Empirical Study of Issues in Large Language Model Training Systems</a></span></span>.
 We could read only the abstract.</li>
 <li>In 308 faults of DeepSpeed, Colossal-AI, and Megatron-LM, <span
 class="claim" src="2506.10426v1#S3.SS2.p16">misuse and configuration
 errors were among the four most frequent
-causes</span><label id="note-81" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS2.p16" target="_blank" rel="noopener" title="paragraph S3.SS2.p16">Yu et al. 2025d, III-B RQ2: Root Cause Analysis</a></span></span>.</li>
+causes</span><label id="note-81" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS2.p16" target="_blank" rel="noopener" title="paragraph S3.SS2.p16">Yu et al. 2025d, III-B RQ2: Root Cause Analysis</a></span></span>.</li>
 <li>In 849 reports from users of DeepSpeed, Megatron-LM, and
 Colossal-AI, wrong settings of systems and tools were the largest class
 in training and evaluation, <span class="claim"
 src="2512.20345v1#S3.SS2.SSS4.p2">with 25.5% of that
-stage</span><label id="note-82" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.20345v1#S3.SS2.SSS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS4.p2">Ma et al. 2025c, 3.2. Root Causes (RQ2), ‘3.2.4. Issues in Training &amp; Evaluation’</a></span></span>.</li>
+stage</span><label id="note-82" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.20345v1#S3.SS2.SSS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS4.p2">Ma et al. 2025c, 3.2. Root Causes (RQ2), ‘3.2.4. Issues in Training &amp; Evaluation’</a></span></span>.</li>
 </ul>
 <p>The shares cannot be compared directly, since the classes and the
 samples differ. All three contain only faults that somebody noticed and
@@ -2347,18 +2361,19 @@ a part of the code and knows its other users.</p>
 same file has different force in different projects. In torchtitan, an
 owner of every changed file has to approve. DeepSpeed’s file serves to
 notify the people listed, and their approval is not necessarily
-required<label id="note-83" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/.github/CODEOWNERS" target="_blank" rel="noopener" data-title="pytorch/torchtitan: .github/CODEOWNERS">torchtitan, CODEOWNERS</a>, <em>pytorch/torchtitan: .github/CODEOWNERS</em></span></span><label id="note-84" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/CODEOWNERS" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: CODEOWNERS">DeepSpeed, CODEOWNERS</a>, <em>deepspeedai/DeepSpeed: CODEOWNERS</em></span></span>.</p>
+required<label id="note-83" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/.github/CODEOWNERS" target="_blank" rel="noopener" data-title="pytorch/torchtitan: .github/CODEOWNERS">torchtitan, CODEOWNERS</a>, <em>pytorch/torchtitan: .github/CODEOWNERS</em></span></span><label id="note-84" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/CODEOWNERS" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: CODEOWNERS">DeepSpeed, CODEOWNERS</a>, <em>deepspeedai/DeepSpeed: CODEOWNERS</em></span></span>.</p>
 <p>Owners also protect a codebase in which old and new forms exist side
 by side. An author who copies the neighbouring file may copy the form
 that is being removed. torchtitan keeps a page about current directions,
 which has to be <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-claude-rules-direction-md-86e8f7f9#p1">updated
 in the same change that starts, finishes, or reverses a
-migration</span><label id="note-85" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/.claude/rules/direction.md" target="_blank" rel="noopener" title="paragraph p1">torchtitan, direction page, Direction: Where the Codebase Is Going</a></span></span>.
+migration</span><label id="note-85" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/.claude/rules/direction.md" target="_blank" rel="noopener" title="paragraph p1">torchtitan, direction page, Direction: Where the Codebase Is Going</a></span></span>.
 Megatron-Core asks its reviewers to <span class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p14">flag
-every new use of the global groups in the core
-library</span><label id="note-86" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="paragraph p14">Megatron-LM, Deprecating parallel_state, The caller supplies the owning model’s tensor-parallel group</a></span></span>.</p>
+new uses of the global groups in the core
+library</span><label id="note-86" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/NVIDIA/Megatron-LM/blob/main/docs/developer/parallel-state-deprecation.md" target="_blank" rel="noopener" title="paragraph p14">Megatron-LM, Deprecating parallel_state, The caller supplies the owning model’s tensor-parallel group</a></span></span>,
+with a few exceptions such as tests.</p>
 <p>New ideas need a place in which they cannot disturb the runs of
 others. In torchtitan, experiments may use the core but <span
 class="claim"
@@ -2390,35 +2405,35 @@ also shows how review works under load. It was published on 17 September
 2026. A comment of 11 December <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p480">describes
 the state of the main branch one day
-earlier</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>,
+earlier</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>,
 84 days after publication. Fixes had been merged for findings 8, 10, 11,
 and 13, and for a part of finding 3. For the other eight, <span
 class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p483">fixes
 had been proposed and none was
-merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>.
+merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>.
 Among them were the four calls with a wrong
-group<label id="note-87" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" data-title="Silent numerical-correctness bugs in Megatron Core parallelism composition (nvidia/megatron-lm #7452)">Megatron-LM issue 7452</a>, <em>Silent numerical-correctness bugs in Megatron Core parallelism composition (nvidia/megatron-lm #7452)</em></span></span>.</p>
+group<label id="note-87" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" data-title="Silent numerical-correctness bugs in Megatron Core parallelism composition (nvidia/megatron-lm #7452)">Megatron-LM issue 7452</a>, <em>Silent numerical-correctness bugs in Megatron Core parallelism composition (nvidia/megatron-lm #7452)</em></span></span>.</p>
 <p>For several findings, writing the code was not what delayed the
 repair. A fix for one part of finding 4 and one for finding 5 <span
 class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#t6">had two
 approvals and could be
-merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>.
+merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>.
 For three findings <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p484">two
 competing fixes existed, of which only one should be
-merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>.
+merged</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>.
 One of the three merged fixes for finding 3 <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p482">is
 switched off by
-default</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>,
+default</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>,
 so in the case that it repairs, an existing user keeps the old
 behaviour.</p>
 <p>Other proposed fixes <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#t6">conflicted
 with the main
-branch</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1b</a></sup>.
+branch</span><sup class="sn-ref"><a href="#note-1" title="Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)">1c</a></sup>.
 The numbers do not measure the care of this project. The report arrived
 as one long text that was <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p4">mostly
@@ -2446,7 +2461,7 @@ projects have begun to write rules for this. vLLM accepts code written
 with AI tools if <span class="claim"
 src="url_github-com-vllm-project-vllm-blob-main-docs-governance-process-md-c6e910ba#p37">the
 person who submits it has reviewed every changed line and tested the
-result</span><label id="note-88" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" title="paragraph p37">vLLM, governance process, AI Assisted Contributions</a></span></span>.</p>
+result</span><label id="note-88" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" title="paragraph p37">vLLM, governance process, AI Assisted Contributions</a></span></span>.</p>
 <p>Two related projects answer differently whether an automated approval
 is enough. torchtitan’s file of owners gives every path a human owner,
 because otherwise the approval of a review program would be sufficient
@@ -2456,7 +2471,7 @@ PyTorch permits it for a listed group of authors if one rule covers all
 changed files: the approval of an automated reviewer <span class="claim"
 src="url_github-com-pytorch-pytorch-blob-main-contributing-md-7a11952c#p106">then
 satisfies the rule
-alone</span><label id="note-89" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p106">PyTorch, contributing guide, GreenLight</a></span></span>.
+alone</span><label id="note-89" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p106">PyTorch, contributing guide, GreenLight</a></span></span>.
 No source reports the rate of errors of either practice.
 <a class="lec" href="../f9-9-research-agents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.9">Lecture 9.9</a>
 treats agents in the work of a laboratory in general.</p>
@@ -2478,10 +2493,10 @@ it. A common measure is to fix, or <em>pin</em>, the version of each
 dependency. torchtitan’s releases name <span class="claim"
 src="github_pytorch_torchtitan#p44">the version of PyTorch with which
 they were
-tested</span><label id="note-90" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p44">torchtitan README, or</a></span></span>,
+tested</span><label id="note-90" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p44">torchtitan README, or</a></span></span>,
 and recipes of verl, a library for reinforcement learning, name <span
 class="claim" src="github_verl-project_verl#p29">an exact version or
-commit</span><label id="note-91" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/verl-project/verl" target="_blank" rel="noopener" title="paragraph p29">verl README, Getting Started</a></span></span>.
+commit</span><label id="note-91" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/verl-project/verl" target="_blank" rel="noopener" title="paragraph p29">verl README, Getting Started</a></span></span>.
 Pinning protects a long run from changes that it does not need. It also
 keeps repairs away from it, so somebody has to follow the reports about
 the pinned version.</p>
@@ -2522,7 +2537,7 @@ teams for its areas</td>
 <td style="text-align: left;">after <span class="claim"
 src="url_docs-nvidia-com-megatron-core-developer-guide-nightly-develo#p12">two
 business
-days</span><label id="note-92" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" title="paragraph p12">Megatron-Core, contributing guide, Response Time for Issues and PRs</a></span></span>,
+days</span><label id="note-92" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/megatron-core/developer-guide/nightly/developer/contribute.html" target="_blank" rel="noopener" title="paragraph p12">Megatron-Core, contributing guide, Response Time for Issues and PRs</a></span></span>,
 a team on duty is asked</td>
 </tr>
 <tr class="odd">
@@ -2533,8 +2548,8 @@ automated reviewer for listed
 authors</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-pytorch-pytorch-blob-main-contributing-md-7a11952c#p100">failures
-that existed before can be
-ignored</span><label id="note-93" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p100">PyTorch, contributing guide, Keep PR stacks small</a></span></span>
+present when the merge starts can be
+ignored</span><label id="note-93" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p100">PyTorch, contributing guide, Keep PR stacks small</a></span></span>
 on request</td>
 </tr>
 <tr class="even">
@@ -2542,7 +2557,7 @@ on request</td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-sgl-project-sglang-blob-main-github-maintainer-md-79858d43#p6">one
 owner for each changed file that has
-owners</span><label id="note-94" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="paragraph p6">SGLang, maintenance model, ¶6</a></span></span></td>
+owners</span><label id="note-94" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="paragraph p6">SGLang, maintenance model, ¶6</a></span></span></td>
 <td style="text-align: left;">a person on duty <span class="claim"
 src="url_github-com-sgl-project-sglang-blob-main-github-maintainer-md-79858d43#p6">can
 merge without tests or
@@ -2558,7 +2573,7 @@ approvals</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-vllm-project-vllm-blob-main-docs-governance-process-md-c6e910ba#p33">at
 least one
-committer</span><label id="note-95" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" title="paragraph p33">vLLM, governance process, Merging Code</a></span></span>.
+committer</span><label id="note-95" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" title="paragraph p33">vLLM, governance process, Merging Code</a></span></span>.
 Owners should review their files</td>
 <td style="text-align: left;">lead maintainers <span class="claim"
 src="url_github-com-vllm-project-vllm-blob-main-docs-governance-process-md-c6e910ba#p34">can
@@ -2568,12 +2583,12 @@ failure</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 9
 </tbody>
 </table>
 <p>Sources, read on 23 December
-2026:<sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup><label id="note-96" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/.github/CODEOWNERS" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: .github/CODEOWNERS">Megatron-LM, CODEOWNERS</a>, <em>NVIDIA/Megatron-LM: .github/CODEOWNERS</em></span></span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup><label id="note-97" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-title="pytorch/pytorch: CONTRIBUTING.md">PyTorch, contributing guide</a>, <em>pytorch/pytorch: CONTRIBUTING.md</em></span></span><label id="note-98" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" data-title="sgl-project/sglang: .github/MAINTAINER.md">SGLang, maintenance model</a>, <em>sgl-project/sglang: .github/MAINTAINER.md</em></span></span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup><label id="note-99" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" data-title="vllm-project/vllm: docs/governance/process.md">vLLM, governance process</a>, <em>vllm-project/vllm: docs/governance/process.md</em></span></span>.</p>
+2026:<sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup><label id="note-96" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM/blob/main/.github/CODEOWNERS" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM: .github/CODEOWNERS">Megatron-LM, CODEOWNERS</a>, <em>NVIDIA/Megatron-LM: .github/CODEOWNERS</em></span></span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup><label id="note-97" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/pytorch/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-title="pytorch/pytorch: CONTRIBUTING.md">PyTorch, contributing guide</a>, <em>pytorch/pytorch: CONTRIBUTING.md</em></span></span><label id="note-98" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" data-title="sgl-project/sglang: .github/MAINTAINER.md">SGLang, maintenance model</a>, <em>sgl-project/sglang: .github/MAINTAINER.md</em></span></span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup><label id="note-99" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/vllm-project/vllm/blob/main/docs/governance/process.md" target="_blank" rel="noopener" data-title="vllm-project/vllm: docs/governance/process.md">vLLM, governance process</a>, <em>vllm-project/vllm: docs/governance/process.md</em></span></span>.</p>
 <p>SGLang explains why many people have the right to go around the
 rules: <span class="claim"
 src="url_github-com-sgl-project-sglang-blob-main-github-maintainer-md-79858d43#p32">its
 tests are unreliable and its file of owners is too
-coarse</span><label id="note-100" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">SGLang</span>, <span class="pl">a</span> <a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="SGLang, maintenance model, Other Notes">maintenance model, Other Notes</a>; <span class="pl">b</span> <a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="SGLang, maintenance model, CI Control Labels">maintenance model, CI Control Labels</a></span></span>.
+coarse</span><label id="note-100" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">SGLang</span>, <span class="pl">a</span> <a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="SGLang, maintenance model, Other Notes">maintenance model, Other Notes</a>; <span class="pl">b</span> <a href="https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md" target="_blank" rel="noopener" title="SGLang, maintenance model, CI Control Labels">maintenance model, CI Control Labels</a></span></span>.
 Whoever breaks the main branch in this way <span class="claim"
 src="url_github-com-sgl-project-sglang-blob-main-github-maintainer-md-79858d43#p47">loses
 the right for at least two
@@ -2592,16 +2607,20 @@ Anthropic described how it moved the service behind its Messages API
 from Python to Rust. The company’s model wrote <span class="claim"
 src="url_anthropic-com-research-migrating-api-to-rust-9b451909#p3">a
 first version of the central part in about a
-week</span><label id="note-101" for="sn-170" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, ¶3">migration to Rust, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, figures, Figure 16">migration to Rust, figures, Figure 16</a>; <span class="pl">c</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust">migration to Rust</a></span></span>.
-The comparison with the old service then lasted from April until public
-traffic moved <span class="claim"
-src="url_anthropic-com-research-migrating-api-to-rust-9b451909-figures#p31">in
-September</span><sup class="sn-ref"><a href="#note-101" title="Anthropic 2026, migration to Rust, figures, Figure 16">101b</a></sup><sup class="sn-ref"><a href="#note-101" title="Anthropic 2026, migration to Rust">101c</a></sup>.</p>
+week</span><label id="note-101" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, ¶3">migration to Rust, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Inner loop">migration to Rust, Inner loop</a>; <span class="pl">c</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Figure 16">migration to Rust, Figure 16</a></span></span>.
+The comparison with the old service <span class="claim"
+src="url_anthropic-com-research-migrating-api-to-rust-9b451909#p26">began
+in
+April</span><sup class="sn-ref"><a href="#note-101" title="Anthropic 2026, migration to Rust, Inner loop">101b</a></sup>,
+and <span class="claim"
+src="url_anthropic-com-research-migrating-api-to-rust-9b451909-figures#p31">public
+traffic moved to the new version in
+September</span><sup class="sn-ref"><a href="#note-101" title="Anthropic 2026, migration to Rust, Figure 16">101c</a></sup>.</p>
 <p>The existing tests were not a sufficient reference. They had to be
 changed together with the code, and an audit <span class="claim"
 src="url_anthropic-com-research-migrating-api-to-rust-9b451909#p12">found
 more than 100 weakened
-checks</span><label id="note-102" for="sn-173" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Tests">migration to Rust, Tests</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Detecting parity with production">migration to Rust, Detecting parity with production</a></span></span>.
+checks</span><label id="note-102" for="sn-177" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Tests">migration to Rust, Tests</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Detecting parity with production">migration to Rust, Detecting parity with production</a></span></span>.
 In April the new version passed <span class="claim"
 src="url_anthropic-com-research-migrating-api-to-rust-9b451909#p16">about
 98% of its tests, while about a quarter of the inputs from real traffic
@@ -2622,13 +2641,13 @@ An automated comparison could still be satisfied in the wrong way. An
 agent proposed <span class="claim"
 src="url_anthropic-com-research-migrating-api-to-rust-9b451909#p30">to
 copy a missing text into a
-file</span><label id="note-103" for="sn-177" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, Inner loop">migration to Rust, Inner loop</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="Anthropic 2026, migration to Rust, figures, Figure 6">migration to Rust, figures, Figure 6</a></span></span>
+file</span><sup class="sn-ref"><a href="#note-101" title="Anthropic 2026, migration to Rust, Inner loop">101b</a></sup>
 instead of calling the service that supplies it. The inputs to the model
 then matched, and an engineer rejected the change. By August, <span
 class="claim"
 src="url_anthropic-com-research-migrating-api-to-rust-9b451909-figures#p12">99.6%
 of the inputs
-matched</span><sup class="sn-ref"><a href="#note-103" title="Anthropic 2026, migration to Rust, figures, Figure 6">103b</a></sup>.
+matched</span><label id="note-103" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener" title="paragraph p12">Anthropic 2026, migration to Rust, Figure 6</a></span></span>.
 The sample of requests changed during this time. The account is the
 company’s own and concerns its own product and model. A training
 framework has no such traffic, but stored inputs and outputs of the old
@@ -2718,9 +2737,7 @@ for experiments</td>
 <p>A larger laboratory meets the same reasons in a different proportion.
 With hundreds of authors and many layouts, the common part is used daily
 by people who have never read it, and the checks at its borders replace
-the conversation between colleagues. Before choosing a published
-framework, it is useful to look up one past change of the planned kind
-in its history and to count the places it touched.</p>
+the conversation between colleagues.</p>
 <p>The opposite error exists as well. A general part that serves one
 user has to be understood by all readers and helps none of them.
 MaxText’s return to separate files for each family (box in
@@ -2753,8 +2770,8 @@ complete table removes these in either form
 (<a class="lec self" href="#one-change-in-two-codebases">§1</a>).</li>
 <li><strong>Frameworks.</strong> Published codebases state the layout in
 layers, beside them, in the options of training, or in annotations. They
-disagree on whether a program should insert communication, and all need
-exceptions for fused operations
+disagree on whether a program should insert communication, and several
+make exceptions for fused operations
 (<a class="lec self" href="#published-codebases">§2</a>).</li>
 <li><strong>Trainer and server.</strong> Share what has to change
 together, and keep an independent reference
@@ -2893,7 +2910,8 @@ together</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">A compact framework needed fewer turns of
-an agent (<a class="lec self" href="#published-codebases">§2</a>)</td>
+an agent in most tasks
+(<a class="lec self" href="#published-codebases">§2</a>)</td>
 <td style="text-align: left;">medians of three attempts, two agents</td>
 <td style="text-align: left;">made by the authors of one of the
 frameworks. No upkeep, no shared changes</td>
@@ -2954,13 +2972,13 @@ Megatron-LM’s guide to
 <code>parallel_state</code><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
 <li>For the move to declared layouts, in the developers’ words:
 torchtitan’s two development notes of August
-2026<sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup><label id="note-104" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" data-title="SPMD types in TorchTitan">SPMD types in TorchTitan</a></span></span>.</li>
+2026<sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup><label id="note-104" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" target="_blank" rel="noopener" data-title="SPMD types in TorchTitan">SPMD types in TorchTitan</a></span></span>.</li>
 <li>For the case against shared layers with many options: the design
 document of MaxText’s
 m3<sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.</li>
 <li>For both sides of the question of copies: vLLM’s proposal 42770 with
 its
-comments<label id="note-105" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" data-title="[RFC]: Changes in vLLM Model Development (vllm-project/vllm #42770)">vLLM issue 42770, model proposal</a>, <em>[RFC]: Changes in vLLM Model Development (vllm-project/vllm #42770)</em></span></span>.</li>
+comments<label id="note-105" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/vllm-project/vllm/issues/42770" target="_blank" rel="noopener" data-title="[RFC]: Changes in vLLM Model Development (vllm-project/vllm #42770)">vLLM issue 42770, model proposal</a>, <em>[RFC]: Changes in vLLM Model Development (vllm-project/vllm #42770)</em></span></span>.</li>
 <li>For the tests that belong to these designs:
 <a class="lec" href="../f1-5-testing-debugging/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.5">Lecture 1.5</a>.</li>
 </ul>
@@ -3615,6 +3633,6 @@ comments<label id="note-105" for="sn-183" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.10 · 2026-12-25 · 137 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-25 · 142 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

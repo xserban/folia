@@ -611,7 +611,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Organisation of teams</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains which work has to be done to build and run
 a model, how it can be divided among people, and what each division
@@ -1254,11 +1254,10 @@ days of 8 hours | Share of work: 22 ÷ 80 = 28%</span></p>
 know which of six data groups owns the source, and asks two of them in
 turn. The platform has a queue of requests. Two members of the lead each
 believe that the other one decides. If the matter waits 138 hours, as we
-assume here, 20 working days pass, or four weeks. This number is an
-assumption about waiting and no estimate for a real team of this
-size.<span class="calc">Duration with 400 members | Waiting (assumed):
-32 + 24 + 8 + 24 + 40 + 10 = 138 hours | 22 + 138 = 160 hours = 20 days
-of 8 hours | Share of work: 22 ÷ 160 = 14%</span></p>
+assume here, 20 working days pass, or four weeks.<span
+class="calc">Duration with 400 members | Waiting (assumed): 32 + 24 + 8
++ 24 + 40 + 10 = 138 hours | 22 + 138 = 160 hours = 20 days of 8 hours |
+Share of work: 22 ÷ 160 = 14%</span></p>
 </div>
 <div id="fig-path" class="figure" data-widget="path">
 <p><strong>Figure 2.</strong> The same 22 hours of work in four cases.
@@ -1531,16 +1530,16 @@ this role if it has a rule for disagreement.</li>
 <div class="runex">
 <p>In the example, the evaluation group prepares the decision about the
 contaminated results, and data and post-training are asked. Under the
-rules agreed in
+rules that the team of 400 agreed in
 <a class="lec self" href="#one-fault-across-several-groups">§3</a>, the
 head of pretraining decides within a day: the model is kept, its score
 in mathematics is replaced by the one without the 40 questions, and the
 next run uses the repaired data. Post-training would have preferred a
 new base model. The record says so, with the reason why this was not
-done: a new run at 7 billion parameters would have delayed the plan by a
-month. The head of pretraining has an interest in keeping the model. We
-consider this acceptable here, because the evaluation group supplies the
-new score and the objection is recorded.</p>
+done: a new run at 70 billion parameters would have delayed the plan by
+a month. The head of pretraining has an interest in keeping the model.
+We consider this acceptable here, because the evaluation group supplies
+the new score and the objection is recorded.</p>
 </div>
 <div class="take">
 <p>Name for each kind of decision one person who prepares it and one who
@@ -1576,10 +1575,10 @@ would mostly add waiting (our view).</p>
 <div class="runex">
 <p>The team of six cannot afford a group of its own for this. It keeps
 200 questions of the evaluation in a place that only one member can
-read, and that member does not train models. The team of 40 has an
-evaluation group of 5. The team of 400 also separates the tests for harm
-from the groups that developed the model, since a release depends on
-them.</p>
+read, and that member takes no part in the main runs. The team of 40 has
+an evaluation group of 5. The team of 400 also separates the tests for
+harm from the groups that developed the model, since a release depends
+on them.</p>
 </div>
 <div class="take">
 <p>Separate the producer from the reviewer where the result decides
@@ -1754,10 +1753,11 @@ decision</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 
 <tr class="even">
 <td style="text-align: left;">xAI, no version number, June 2026</td>
 <td style="text-align: left;"><span class="claim"
-src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p53">legal
+src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p53">Legal
 and compliance
-reviews</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>,
-groups not named</td>
+reviews</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>
+examine whether the framework is followed. For the assessment of the
+risks, no reviewer is named</td>
 <td style="text-align: left;">no office named</td>
 </tr>
 </tbody>
@@ -1965,7 +1965,11 @@ each</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">
 The limit of 25% follows from the aim to keep <span class="claim"
 src="url_sre-google-sre-book-being-on-call#p16">at least half of the
 time for
-engineering</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+engineering</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>
+and to leave <span class="claim"
+src="url_sre-google-sre-book-being-on-call#p16">up to another quarter
+for other operational
+work</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
 These values are the experience of one company with services, and the
 eight include no reserve for absences. How often the person on duty is
 called matters as much as the share (see
@@ -2021,7 +2025,7 @@ others, and each pair is counted once, so there are</p>
 Brooks as the number of <span class="claim"
 src="url_microsoft-com-en-us-research-wp-content-uploads-2016-02-tr-2#p21">theoretical
 paths of communication among the engineers who work on the same
-code</span><label id="note-35" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="paragraph p21">Nagappan et al. 2008 (Windows Vista), 4. ORGANIZATIONAL METRICS</a></span></span>.</p>
+code</span><label id="note-35" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="paragraph p21">Nagappan et al. 2008 (Windows Vista), 4. ORGANIZATIONAL METRICS</a></span></span>.</p>
 <div class="runex">
 <p>Six members form 15 pairs, 40 form 780, and 400 form 79,800. If every
 pair talked for only ten minutes a week, each member would spend 50
@@ -2152,7 +2156,7 @@ missing because we hold no report of it with such a passage.</caption>
 <td style="text-align: left;">three phases: preparation, training, and
 <span class="claim" src="2204.02311v5#A1.p1">the work after it, such as
 evaluation and writing the
-paper</span><label id="note-36" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#A1.p1" target="_blank" rel="noopener" title="paragraph A1.p1">Chowdhery et al. 2022, Appendix A Contributions</a></span></span></td>
+paper</span><label id="note-36" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2204.02311v5#A1.p1" target="_blank" rel="noopener" title="paragraph A1.p1">Chowdhery et al. 2022, Appendix A Contributions</a></span></span></td>
 <td style="text-align: left;">how one phase passed to the next</td>
 </tr>
 <tr class="even">
@@ -2160,7 +2164,7 @@ paper</span><label id="note-36" for="sn-72" class="margin-toggle sidenote-number
 <td style="text-align: left;">six areas from pretraining to deployment,
 and leads for single properties such as <span class="claim"
 src="2303.08774v6#Sx1.p3">the stability of the
-run</span><label id="note-37" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.08774v6#Sx1.p3" target="_blank" rel="noopener" title="paragraph Sx1.p3">OpenAI et al. 2023, Authorship, Credit Attribution, and Acknowledgements</a></span></span>
+run</span><label id="note-37" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.08774v6#Sx1.p3" target="_blank" rel="noopener" title="paragraph Sx1.p3">OpenAI et al. 2023, Authorship, Credit Attribution, and Acknowledgements</a></span></span>
 and <span class="claim" src="2303.08774v6#Sx1.p3">the correctness of the
 hardware</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
 <td style="text-align: left;">what each lead could decide</td>
@@ -2170,14 +2174,14 @@ hardware</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 
 <td style="text-align: left;">two tiers by time: <span class="claim"
 src="2407.21783v3#Sx1.p1">at least two thirds or at least one fifth of
 the runtime of the
-project</span><label id="note-38" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Grattafiori et al. 2024, Contributors and Acknowledgements</a></span></span></td>
+project</span><label id="note-38" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Grattafiori et al. 2024, Contributors and Acknowledgements</a></span></span></td>
 <td style="text-align: left;">areas of work</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">DeepSeek-V3, DeepSeek, 2024</td>
 <td style="text-align: left;">three functions: research and engineering,
 <span class="claim" src="2412.19437v2#A1.p2">data
-annotation</span><label id="note-39" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#A1.p2" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Appendix A Contributions and Acknowledgments">Appendix 1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#A1.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Appendix A Contributions and Acknowledgments">Appendix 1, ¶3</a></span></span>,
+annotation</span><label id="note-39" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">DeepSeek-AI et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.19437v2#A1.p2" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Appendix A Contributions and Acknowledgments">Appendix 1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.19437v2#A1.p3" target="_blank" rel="noopener" title="DeepSeek-AI et al. 2024b, Appendix A Contributions and Acknowledgments">Appendix 1, ¶3</a></span></span>,
 and <span class="claim" src="2412.19437v2#A1.p3">business and
 compliance</span><sup class="sn-ref"><a href="#note-39" title="DeepSeek-AI et al. 2024b, Appendix A Contributions and Acknowledgments">39b</a></sup></td>
 <td style="text-align: left;">any division by stage</td>
@@ -2186,7 +2190,7 @@ compliance</span><sup class="sn-ref"><a href="#note-39" title="DeepSeek-AI et al
 <td style="text-align: left;">Gemini 2.5, Google, 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="2507.06261v6#S7.p2">over 3,000 individuals, including operations
-staff</span><label id="note-40" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Comanici et al. 2025, Section 7 Contributors and Acknowledgments</a></span></span>,
+staff</span><label id="note-40" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Comanici et al. 2025, Section 7 Contributors and Acknowledgments</a></span></span>,
 <span class="claim" src="2507.06261v6#S7.p2">in random
 order</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
 <td style="text-align: left;">who worked in which field</td>
@@ -2195,7 +2199,7 @@ order</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40"
 <td style="text-align: left;">Olmo 3, Ai2, 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="2512.13961v2#Ax1.p1">the main role or roles of each
-author</span><label id="note-41" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax1.p1" target="_blank" rel="noopener" title="paragraph Ax1.p1">Olmo Team 2025 (Olmo 3), Author Contributions</a></span></span>
+author</span><label id="note-41" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax1.p1" target="_blank" rel="noopener" title="paragraph Ax1.p1">Olmo Team 2025 (Olmo 3), Author Contributions</a></span></span>
 in nine areas, with <span class="claim" src="2512.13961v2#Ax1.p1">fluid
 contributions across formal team
 boundaries</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup></td>
@@ -2224,7 +2228,7 @@ training had to turn names into staff. For all models but one, it
 assumed an interval of 90% for the time that each contributor gave:
 <span class="claim" src="2405.21015v2#S2.SS5.SSS1.p3">between 5% and 80%
 of full working time, with a median of
-20%</span><label id="note-42" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cottier et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.21015v2#S2.SS5.SSS1.p3" target="_blank" rel="noopener" title="Cottier et al. 2024, Section 2.5 Total amortized model development cost, ‘2.5.1 R&amp;amp;D staff costs’">§2.5.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.21015v2#S3.SS5.p2" target="_blank" rel="noopener" title="Cottier et al. 2024, Section 3.5 R&amp;amp;D staff are a significant fraction of costs over the whole model developmen…">§3.5, ¶2</a></span></span>.
+20%</span><label id="note-42" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cottier et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.21015v2#S2.SS5.SSS1.p3" target="_blank" rel="noopener" title="Cottier et al. 2024, Section 2.5 Total amortized model development cost, ‘2.5.1 R&amp;amp;D staff costs’">§2.5.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.21015v2#S3.SS5.p2" target="_blank" rel="noopener" title="Cottier et al. 2024, Section 3.5 R&amp;amp;D staff are a significant fraction of costs over the whole model developmen…">§3.5, ¶2</a></span></span>.
 For the <span class="claim" src="2405.21015v2#S3.SS5.p2">284
 contributors of
 GPT-4</span><sup class="sn-ref"><a href="#note-42" title="Cottier et al. 2024, Section 3.5 R&amp;amp;D staff are a significant fraction of costs over the whole model developmen…">42b</a></sup>
@@ -2244,7 +2248,7 @@ the project = 157.3 | 321 people × 1/5 of the project = 64.2 | 157.3 +
 SmolLM3, who work on models themselves, think that <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p51">two
 or three people are probably enough to pretrain a model like Llama 3
-today</span><label id="note-43" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p51">Hugging Face, Smol Training Playbook, [Superpower: Speed and Data](https://huggingfacetb-smol-training-playbook.hf.space/#super…</a></span></span>,
+today</span><label id="note-43" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p51">Hugging Face, Smol Training Playbook, [Superpower: Speed and Data](https://huggingfacetb-smol-training-playbook.hf.space/#super…</a></span></span>,
 given enough compute, and that <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p51">each
 further field needs a few
@@ -2267,27 +2271,26 @@ of a group.</p>
 class="claim"
 src="url_openai-com-careers-software-engineer-platform-systems-san-fr#p4">develops
 the core software for training
-models</span><label id="note-44" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/careers/software-engineer-platform-systems-san-francisco/" target="_blank" rel="noopener" title="paragraph p4">Software Engineer, Platform Systems, About the Team</a></span></span>,
+models</span><label id="note-44" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/careers/software-engineer-platform-systems-san-francisco/" target="_blank" rel="noopener" title="paragraph p4">Software Engineer, Platform Systems, About the Team</a></span></span>,
 and for one that designs the runtime of distributed training and <span
 class="claim"
 src="url_openai-com-careers-training-performance-engineer-san-francis#p5">works
-with model, research, and platform
-teams</span><label id="note-45" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/careers/training-performance-engineer-san-francisco/" target="_blank" rel="noopener" title="paragraph p5">Training Performance Engineer, Training Performance Engineer</a></span></span>.</li>
+with the teams for the model stack, research, and
+platforms</span><label id="note-45" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/careers/training-performance-engineer-san-francisco/" target="_blank" rel="noopener" title="paragraph p5">Training Performance Engineer, Training Performance Engineer</a></span></span>.</li>
 <li><strong>Anthropic</strong> advertised for a group <span
 class="claim"
 src="url_job-boards-greenhouse-io-anthropic-jobs-5438030008#p4">for
 distributed systems within the engineering of reinforcement
-learning</span><label id="note-46" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://job-boards.greenhouse.io/anthropic/jobs/5438030008" target="_blank" rel="noopener" title="paragraph p4">Research Engineer / Performance Engineer, RL Distributed Sys, About the role</a></span></span>,
+learning</span><label id="note-46" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://job-boards.greenhouse.io/anthropic/jobs/5438030008" target="_blank" rel="noopener" title="paragraph p4">Research Engineer / Performance Engineer, RL Distributed Sys, About the role</a></span></span>,
 and for one that evaluates models during post-training and is to be
 <span class="claim"
 src="url_boards-api-greenhouse-io-v1-boards-anthropic-jobs-5198255008-401f2c34#p14">“the
 clearest, most trusted view of model quality during
-training”</span><label id="note-47" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://boards-api.greenhouse.io/v1/boards/anthropic/jobs/5198255008" target="_blank" rel="noopener" title="paragraph p14">Anthropic, job advertisement, post-training evaluations, ¶14</a></span></span>.</li>
+training”</span><label id="note-47" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://boards-api.greenhouse.io/v1/boards/anthropic/jobs/5198255008" target="_blank" rel="noopener" title="paragraph p14">Anthropic, job advertisement, post-training evaluations, ¶14</a></span></span>.</li>
 </ul>
 <p>From these four texts it follows that both companies had groups for
 training systems. It does not follow how large the groups are, how many
-others exist, or who decides when they disagree. Two texts by each
-company are also no sample.</p>
+others exist, or who decides when they disagree.</p>
 <p>We use no interviews with founders or employees. We held none that
 describes a division of work closely enough to be checked against a
 second source.</p>
@@ -2301,12 +2304,13 @@ well this functions.</p>
 concern the relation between organisation and results.</p>
 <ul>
 <li><strong>Windows Vista, 2008.</strong> Measures of the organisation
-behind each program file, such as the number of engineers who had
-changed it, predicted which files would fail after the release, with
-<span class="claim"
+behind each <em>binary</em>, a part of the program compiled from many
+source files, predicted which binaries would fail after the release. One
+such measure is the number of engineers who had changed it. The
+prediction had <span class="claim"
 src="url_microsoft-com-en-us-research-wp-content-uploads-2016-02-tr-2#t4">a
 precision of 86.2% and a recall of
-84.0%</span><label id="note-48" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nagappan et al. 2008 (Windows Vista)</span>, <span class="pl">a</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), (v) Pre-release defects Model">(v) Pre-release defects Model</a>; <span class="pl">b</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista)">Nagappan et al. 2008 (Windows Vista)</a></span></span>.
+84.0%</span><label id="note-48" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nagappan et al. 2008 (Windows Vista)</span>, <span class="pl">a</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), (v) Pre-release defects Model">(v) Pre-release defects Model</a>; <span class="pl">b</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista)">Nagappan et al. 2008 (Windows Vista)</a></span></span>.
 This was better than five other groups of measures, among them the
 coverage by tests and the amount of change in the
 code<sup class="sn-ref"><a href="#note-48" title="Nagappan et al. 2008 (Windows Vista)">48b</a></sup>.</li>
@@ -2314,7 +2318,7 @@ code<sup class="sn-ref"><a href="#note-48" title="Nagappan et al. 2008 (Windows
 forms of organisation that the authors ranked as more mature went
 together with <span class="claim" src="2101.02361v1#S5.SS1.SSS2.p1">a
 shorter time from a change to its
-use</span><label id="note-49" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.02361v1#S5.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p1">López-Fernández et al. 2021, V-A Implications of patterns on software delivery performance (RQ2), ’V-A 2 Correlation b…</a></span></span>.
+use</span><label id="note-49" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2101.02361v1#S5.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.p1">López-Fernández et al. 2021, V-A Implications of patterns on software delivery performance (RQ2), ’V-A 2 Correlation b…</a></span></span>.
 The same held, less strongly, for <span class="claim"
 src="2101.02361v1#S5.SS1.SSS2.p1">the time to recover from a
 failure</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
@@ -2326,9 +2330,9 @@ interviews of <a class="lec self" href="#handoffs-between-groups">§4</a>
 describe recurring problems, and found <span class="claim"
 src="url_eecg-utoronto-ca-shuruiz-forcolab-paper-icse22seai-pdf#p42">no
 clear global pattern across
-organisations</span><label id="note-50" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.eecg.utoronto.ca/~shuruiz/forcolab/paper/ICSE22seai.pdf" target="_blank" rel="noopener" title="paragraph p42">Nahar et al. 2022 (ICSE), Section 4 DIVERSITY OF ORG. STRUCTURES</a></span></span>.</li>
+organisations</span><label id="note-50" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.eecg.utoronto.ca/~shuruiz/forcolab/paper/ICSE22seai.pdf" target="_blank" rel="noopener" title="paragraph p42">Nahar et al. 2022 (ICSE), Section 4 DIVERSITY OF ORG. STRUCTURES</a></span></span>.</li>
 </ul>
-<p>The first two results are associations. A file that many groups
+<p>The first two results are associations. A binary that many groups
 change may be the most difficult one, and it might fail as often if a
 single group maintained it. A company with short delivery times may have
 reached its form of organisation because it was already successful. None
@@ -2342,20 +2346,20 @@ The Vista study in more detail
 </summary>
 <p>The study covers <span class="claim"
 src="url_microsoft-com-en-us-research-wp-content-uploads-2016-02-tr-2#p42">3,404
-program files with more than 50 million lines of
-code</span><label id="note-51" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="paragraph p42">Nagappan et al. 2008 (Windows Vista), Section 5.1 Description</a></span></span>.
-For each file it calculated eight measures of the organisation behind
-it, among them the number of engineers who had touched the file, and the
-level in the hierarchy of the person whose staff had made more than
+binaries with more than 50 million lines of
+code</span><label id="note-51" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="paragraph p42">Nagappan et al. 2008 (Windows Vista), Section 5.1 Description</a></span></span>.
+For each binary it calculated eight measures of the organisation behind
+it, among them the number of engineers who had touched the binary, and
+the level in the hierarchy of the person whose staff had made more than
 three quarters of the changes.</p>
-<p>Precision is the share of the files predicted to fail that did fail.
-Recall is the share of the failing files that had been predicted. The
-best other group of measures by precision was the coverage by tests,
-with 83.8% and a recall of only 54.4%.</p>
+<p>Precision is the share of the binaries predicted to fail that did
+fail. Recall is the share of the failing binaries that had been
+predicted. The best other group of measures by precision was the
+coverage by tests, with 83.8% and a recall of only 54.4%.</p>
 <p>The authors name the limits themselves: <span class="claim"
 src="url_microsoft-com-en-us-research-wp-content-uploads-2016-02-tr-2#p81">all
 data come from one software
-system</span><label id="note-52" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nagappan et al. 2008 (Windows Vista)</span>, <span class="pl">a</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), 6. THREATS TO VALDITY">6. THREATS TO VALDITY</a>; <span class="pl">b</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), 7. CONCLUSION AND FUTURE WORK">7. CONCLUSION AND FUTURE WORK</a></span></span>,
+system</span><label id="note-52" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Nagappan et al. 2008 (Windows Vista)</span>, <span class="pl">a</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), 6. THREATS TO VALDITY">6. THREATS TO VALDITY</a>; <span class="pl">b</span> <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2008-11.pdf" target="_blank" rel="noopener" title="Nagappan et al. 2008 (Windows Vista), 7. CONCLUSION AND FUTURE WORK">7. CONCLUSION AND FUTURE WORK</a></span></span>,
 and <span class="claim"
 src="url_microsoft-com-en-us-research-wp-content-uploads-2016-02-tr-2#p83">the
 results cannot be assumed to hold beyond the environment of the
@@ -2431,8 +2435,8 @@ conflicts between areas</td>
 (<a class="lec self" href="#handoffs-between-groups">§4</a>)</td>
 <td style="text-align: left;">none, but records of runs</td>
 <td style="text-align: left;">the four items for each base model</td>
-<td style="text-align: left;">also a test by the receiver before
-acceptance</td>
+<td style="text-align: left;">also a stated time during which the
+producer stays available</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Requests between groups
@@ -2595,9 +2599,9 @@ pretraining, so pretraining needs 40 people.” What is wrong?</li>
 <li>A team of 12 wants to set up an independent group of three for
 evaluation. What speaks for it, what against it, and what would you
 propose?</li>
-<li>A study finds that files changed by many groups fail more often. A
-manager wants to merge the groups in order to halve the failures. What
-do you answer?</li>
+<li>A study finds that parts of a program changed by many groups fail
+more often. A manager wants to merge the groups in order to halve the
+failures. What do you answer?</li>
 </ol>
 <details>
 <summary>
@@ -2643,7 +2647,7 @@ replace each other easily. A possible answer is a criterion fixed in
 advance, a set of questions that only one member can read, and a
 separate review only before a release
 (<a class="lec self" href="#decisions-and-reviews">§5</a>).</li>
-<li>The study shows an association in one product. The files that many
+<li>The study shows an association in one product. The parts that many
 groups change may be difficult for other reasons, which a merger does
 not remove. The factor of one half does not come from the study
 (<a class="lec self" href="#what-is-known-about-real-organisations">§7</a>).</li>
@@ -2770,21 +2774,21 @@ failures</td>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>The study by Nahar et
-al.<label id="note-53" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.eecg.utoronto.ca/~shuruiz/forcolab/paper/ICSE22seai.pdf" target="_blank" rel="noopener" data-title="Collaboration Challenges in Building ML-Enabled Systems: Communication, Documentation, Engineering, and Process">Nahar et al. 2022 (ICSE)</a>, <em>Collaboration Challenges in Building ML-Enabled Systems: Communication, Documentation, Engineering, and Process</em></span></span>
+al.<label id="note-53" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.eecg.utoronto.ca/~shuruiz/forcolab/paper/ICSE22seai.pdf" target="_blank" rel="noopener" data-title="Collaboration Challenges in Building ML-Enabled Systems: Communication, Documentation, Engineering, and Process">Nahar et al. 2022 (ICSE)</a>, <em>Collaboration Challenges in Building ML-Enabled Systems: Communication, Documentation, Engineering, and Process</em></span></span>
 is the most detailed account of the borders between data, model, and
 product groups.</li>
 <li>The chapter on on-call duty in Google’s
-handbook<label id="note-54" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" data-title="Being On-Call">Google SRE book, being on call</a>, <em>Being On-Call</em></span></span>
+handbook<label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" data-title="Being On-Call">Google SRE book, being on call</a>, <em>Being On-Call</em></span></span>
 derives the size of a rota and discusses what duty at night does to
 people.</li>
 <li>Ai2’s article on GPU
-budgets<label id="note-55" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://allenai.org/blog/impactful-scheduling" target="_blank" rel="noopener" data-title="Impactful scheduling for GPU clusters">Ai2 2026, GPU scheduling</a>, <em>Impactful scheduling for GPU clusters</em></span></span>
+budgets<label id="note-55" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://allenai.org/blog/impactful-scheduling" target="_blank" rel="noopener" data-title="Impactful scheduling for GPU clusters">Ai2 2026, GPU scheduling</a>, <em>Impactful scheduling for GPU clusters</em></span></span>
 describes how a rule for sharing compute was exploited and
 replaced.</li>
 <li>The contribution sections of Olmo
-3<label id="note-56" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>
+3<label id="note-56" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>
 and
-GPT-4<label id="note-57" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2303.08774" target="_blank" rel="noopener" data-title="GPT-4 Technical Report" data-authors="OpenAI, Josh Achiam, Steven Adler, and 278 others">OpenAI et al. 2023</a>, <em>GPT-4 Technical Report</em></span></span>
+GPT-4<label id="note-57" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2303.08774" target="_blank" rel="noopener" data-title="GPT-4 Technical Report" data-authors="OpenAI, Josh Achiam, Steven Adler, and 278 others">OpenAI et al. 2023</a>, <em>GPT-4 Technical Report</em></span></span>
 are good exercises in reading a list for what it does and does not
 say.</li>
 </ul>
@@ -3439,6 +3443,6 @@ say.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.8 · 2026-12-25 · 92 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-25 · 93 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -578,7 +578,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Training-inference mismatch</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.19. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains why two programs with the same weights
 assign different probabilities to the same token, and why this matters
@@ -794,12 +794,13 @@ score is rounded to the nearest of them.</p>
 </tbody>
 </table>
 <p>The rounding lowers the first score and raises the other two, and
-“84” loses 1.4 percentage points.<span class="calc">Probabilities in
-both programs | Training program, relative to the highest score: e⁰ = 1,
-e^(11.47 − 12.28) = 0.445, e^(11.10 − 12.28) = 0.307, sum 1.752 | “84”:
-1 ÷ 1.752 = 57.1% | Generating program: 1, e^(11.50 − 12.25) = 0.472,
-e^(11.125 − 12.25) = 0.325, sum 1.797 | “84”: 1 ÷ 1.797 = 55.6% | Ratio
-before rounding: 0.5707 ÷ 0.5565 = 1.026</span></p>
+“84” loses 1.4 percentage points (calculated before rounding).<span
+class="calc">Probabilities in both programs | Training program, relative
+to the highest score: e⁰ = 1, e^(11.47 − 12.28) = 0.445, e^(11.10 −
+12.28) = 0.307, sum 1.752 | “84”: 1 ÷ 1.752 = 57.1% | Generating
+program: 1, e^(11.50 − 12.25) = 0.472, e^(11.125 − 12.25) = 0.325, sum
+1.797 | “84”: 1 ÷ 1.797 = 55.6% | Ratio before rounding: 0.5707 ÷ 0.5565
+= 1.026</span></p>
 </div>
 <p>Neither program contains an error in the usual sense. Both evaluate
 the same function and round at different places. Thinking Machines found
@@ -826,13 +827,13 @@ the token</h3>
 556 therefore contain “84”, 263 contain “74”, and 181 contain “94”. The
 training program assumes that the answers follow its own probabilities,
 and these would have given 571, 254, and 175. It thus sees the correct
-token about 14 times too seldom.</p>
+token about 14 times too seldom (before rounding).</p>
 <p>Importance weights correct such a count. Each token is multiplied by
 its ratio, so an answer with “84” counts 1.026 times and an answer with
 “74” 0.966 times. The weighted counts are 571, 254, and 175, exactly
 those that the training program expects.<span class="calc">Counts among
-1,000 answers | “84”: 556 × 1.026 = 571 | “74”: 263 × 0.966 = 254 |
-“94”: 181 × 0.971 = 175</span> Without the weights, the update is
+1,000 answers | “84”: 556.5 × 1.0256 = 571 | “74”: 262.9 × 0.9659 = 254
+| “94”: 180.7 × 0.9707 = 175</span> Without the weights, the update is
 computed for a mixture of answers that the model in the training program
 would not have written.</p>
 </div>
@@ -866,23 +867,26 @@ training program hides the difference but does not remove it.</p>
 is not compared with that of another program. In the example, about 14
 of 1,000 users would receive a different answer than with exact scores,
 and this is far less than the variation that sampling causes anyway.</p>
-<p>Measurements agree with this view. One group ran the same 1,319
-mathematics problems through a common serving program at three levels of
-load. The load changes the size of the batches and with it the rounding.
-<span class="claim" src="2611.10611v1#S8.SS4.SSS0.Px2.p1">The text of
-the answer changed for 790 problems, but the final result for only
+<p>One group ran the same 1,319 mathematics problems through a common
+serving program at three levels of load. The load changes the size of
+the batches and with it the rounding. <span class="claim"
+src="2611.10611v1#S8.SS4.SSS0.Px2.p1">The text of the answer changed for
+790 problems, but the final result for only
 33</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S8.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S8.SS4.SSS0.Px2.p1">Xin et al. 2026, Section 8.4 Accuracy, ‘Only Stock’s answers depend on the load’</a></span></span>
 with Qwen3-30B-A3B. In another study a model of 1.5 billion parameters
-was evaluated in three number formats, and <span class="claim"
-src="2510.26788v1#S3.SS5.p1">the accuracies were largely
-comparable</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S3.SS5.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.p1">Qi et al. 2025b (FP16), Section 3.5 Offline Analysis Results</a></span></span>.</p>
+was evaluated in <span class="claim" src="2510.26788v1#S3.T2">three
+number
+formats</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S3.T2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Table 2">Table 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS5.p1" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.5 Offline Analysis Results">§3.5, ¶1</a></span></span>,
+and <span class="claim" src="2510.26788v1#S3.SS5.p1">the accuracies were
+largely
+comparable</span><sup class="sn-ref"><a href="#note-5" title="Qi et al. 2025b (FP16), Section 3.5 Offline Analysis Results">5b</a></sup>.</p>
 <p>In reinforcement learning the comparison is with a much smaller
 quantity. A single update changes the model very little, because the
 learning rate is low, and thousands of updates follow one another. On
-Qwen3-30B-A3B, <span class="claim" src="2611.37869v1#S3.SS2.p3">the
-median difference between the two programs was 65 to 96% of the median
-change that one optimizer step
-caused</span><label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>.
+Qwen3-30B-A3B, <span class="claim" src="2611.37869v1#S3.SS2.p3">for
+tokens of equal uncertainty, the median difference between the two
+programs was 65 to 96% of the median change that one optimizer step
+caused</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>.
 In this model the numerical error is thus nearly as large as the change
 to be controlled.</p>
 <p>A second reason is feedback. A service does not change its model. In
@@ -923,14 +927,14 @@ always negative. The effect is tiny for one token, but it has the same
 sign for all of them and increases in proportion to the length. On
 Qwen3-30B-A3B it amounted to <span class="claim"
 src="2611.37869v1#S3.SS2.p4">7 to 10% of the mean deviation of a
-token</span><label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>
+token</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>
 during normal training.</p>
 <div class="runex">
 <p><strong>The large example.</strong> For Qwen3-30B-A3B, the mean
 difference between two common programs was measured as <span
 class="claim" src="2510.11370v3#S3.SS1.SSS0.Px1.p1">1.535 × 10⁻³, and
 for the smaller Qwen3-8B without experts as 6.4 ×
-10⁻⁴</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’</a></span></span>.
+10⁻⁴</span><label id="note-8" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’</a></span></span>.
 The quantity is a <span class="term"
 data-def="Kullback-Leibler divergence: a non-negative measure of how far one probability distribution is from a reference distribution; zero when they are equal."
 tabindex="0">KL divergence</span> for each token (see
@@ -939,9 +943,9 @@ averaged over the tokens that the generating program draws. It equals
 the average drop of the logarithm described above. The two distributions
 of our small example have a divergence of 4.1 × 10⁻⁴, so the assumed
 scores give a difference of realistic size.<span class="calc">KL
-divergence of the example | 0.5565 × ln(0.5565 ÷ 0.5707) + 0.2629 ×
-ln(0.2629 ÷ 0.2539) + 0.1807 × ln(0.1807 ÷ 0.1754) = 4.1 ×
-10⁻⁴</span></p>
+divergence of the example | 0.556477 × ln(0.556477 ÷ 0.570732) +
+0.262861 × ln(0.262861 ÷ 0.253895) + 0.180662 × ln(0.180662 ÷ 0.175374)
+= 4.1 × 10⁻⁴</span></p>
 <p>To see what this means for an answer, we use a model of our own. It
 assumes that the deviations of the tokens are independent and follow a
 normal distribution. The measured divergence then corresponds to a
@@ -950,14 +954,14 @@ one or two percent suggests that a few large deviations dominate it.
 Over 1,000 tokens the random part gives a factor of about 5.8 in either
 direction, and the systematic part lowers the ratio by a factor of 4.6.
 Together they place two thirds of the answers between 4.6 × 5.8 = 27
-times less probable and 5.8 ÷ 4.6 = 1.2 times more probable.<span
+times less probable and about 1.2 times more probable.<span
 class="calc">One answer of 1,000 tokens under the model | Standard
 deviation for one token: √(2 × 0.001535) = 0.055 | Random part: 0.0554 ×
-√1,000 = 1.75, a factor of e^1.75 = 5.8 | Systematic part: 0.001535 ×
-1,000 = 1.53, a factor of e^1.53 = 4.6 | About two thirds of the
-answers: from e^(−1.53 − 1.75) = 1/27 to e^(−1.53 + 1.75) = 1.2</span>
-An answer that is entirely typical for the generating program is thus
-several times less probable for the training program.</p>
+√1,000 = 1.752, a factor of e^1.752 = 5.8 | Systematic part: 0.001535 ×
+1,000 = 1.535, a factor of e^1.535 = 4.6 | About two thirds of the
+answers: from e^(−1.535 − 1.752) = 1/27 to e^(−1.535 + 1.752) =
+1.2</span> An answer that is entirely typical for the generating program
+is thus several times less probable for the training program.</p>
 </div>
 <p><a class="figref" href="#fig-walk">Figure 1</a> shows twelve such
 answers. At 1,000 tokens, 21% of all answers still have a ratio between
@@ -1108,7 +1112,7 @@ contains the lag. The lag was the larger part in one study
 <span class="claim"
 src="url_raw-githubusercontent-com-hijkzzz-reinforce-zero-head-reinforce-zero-pdf-d507f31e#p25">the
 numerical part grew to 1.2 ×
-10⁻³</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p25">REINFORCE Zero (Hu et al. 2026), 3. Kernel alignment unlocks unclipped importance sampling</a></span></span>
+10⁻³</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p25">REINFORCE Zero (Hu et al. 2026), 3. Kernel alignment unlocks unclipped importance sampling</a></span></span>
 in the authors’ own measure, about six times the lag part.</p>
 <div class="take">
 <p>A stated difference needs its measure, its model, and the information
@@ -1154,8 +1158,8 @@ counts changed choices and not their effect on the probabilities.</p>
 <tr class="odd">
 <td style="text-align: left;">Lag</td>
 <td style="text-align: left;">the weights</td>
-<td style="text-align: left;">0.020 to 0.058 mean absolute difference,
-Qwen3.6-35B-A3B, asynchronous</td>
+<td style="text-align: left;">0.020 to 0.058 for each token, measure not
+named, Qwen3.6-35B-A3B, asynchronous</td>
 <td style="text-align: left;">disappears when both programs hold the
 same version</td>
 </tr>
@@ -1212,7 +1216,7 @@ the lag with identical ones. <span class="claim"
 src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p11">The
 numerical part was 0.006 to 0.0095 for each token, about a tenth to a
 half of the part due to
-lag</span><label id="note-10" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p11">Miles 2026, true on-policy RL, Staleness: separating weight lag from kernel mismatch</a></span></span>.</p>
+lag</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p11">Miles 2026, true on-policy RL, Staleness: separating weight lag from kernel mismatch</a></span></span>.</p>
 <h3 id="kernels-batches-and-layouts">Kernels, batches, and layouts</h3>
 <p>A <span class="term"
 data-def="A program that runs on the accelerator (GPU or TPU) to carry out one operator or a fused group of operators."
@@ -1231,7 +1235,7 @@ example the size of the batch or the layout, and compared the result
 with the difference between two complete programs. <span class="claim"
 src="2611.37869v1#S3.SS4.p2">Every single change produced 95 to 99% of
 the full
-difference</span><label id="note-11" for="sn-14" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p2" target="_blank" rel="noopener" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">§3.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p4" target="_blank" rel="noopener" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">§3.4, ¶4</a></span></span>.
+difference</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p2" target="_blank" rel="noopener" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">§3.4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p4" target="_blank" rel="noopener" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">§3.4, ¶4</a></span></span>.
 <span class="claim" src="2611.37869v1#S3.SS4.p2">Two runs of one program
 with the same configuration also differed by 95 to
 97%</span><sup class="sn-ref"><a href="#note-11" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">11a</a></sup>.
@@ -1274,7 +1278,7 @@ src="url_verl-readthedocs-io-en-latest-low-precision-fp8-html#t2">The
 mean KL divergence in the last 20 steps was 0.00065 when both programs
 used BF16, 0.00131 with 8-bit numbers in both, and 0.00290 when the
 cache was stored in 8 bits as
-well</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">verl FP8 documentation</span>, <span class="pl">a</span> <a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="verl FP8 documentation, Experiments and Results, ‘Qwen3-30B-A3B MoE Model on H20, with FP8 KV Cache’">Experiments and Results, ‘Qwen3-30B-A3B MoE Model on H20, with FP8 KV Cache’</a>; <span class="pl">b</span> <a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’">Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’</a></span></span>.
+well</span><label id="note-12" for="sn-19" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">verl FP8 documentation</span>, <span class="pl">a</span> <a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="verl FP8 documentation, Experiments and Results, ‘Qwen3-30B-A3B MoE Model on H20, with FP8 KV Cache’">Experiments and Results, ‘Qwen3-30B-A3B MoE Model on H20, with FP8 KV Cache’</a>; <span class="pl">b</span> <a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’">Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’</a></span></span>.
 The <span class="term"
 data-def="The keys and values of previous tokens kept in memory during autoregressive decoding, so that each new token attends to them without recomputing them."
 tabindex="0">cache</span> matters because every later token reads from
@@ -1292,7 +1296,7 @@ them</span><sup class="sn-ref"><a href="#note-12" title="verl FP8 documentation,
 <p>A coarse format has more effect at some places than at others.
 MiniMax found <span class="claim" src="2506.13585v1#S3.SS2.p2">large
 values in the output layer to be the main source of its
-difference</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.13585v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">MiniMax 2025 (MiniMax-M1), Section 3.2 Efficient RL Scaling with Lightning Attention – Challenges and Recipes</a></span></span>.
+difference</span><label id="note-13" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.13585v1#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">MiniMax 2025 (MiniMax-M1), Section 3.2 Efficient RL Scaling with Lightning Attention – Challenges and Recipes</a></span></span>.
 Computing this layer in 32 bits <span class="claim"
 src="2506.13585v1#S3.SS2.p2">raised the correlation between the
 probabilities of the two programs from about 0.9 to
@@ -1300,7 +1304,7 @@ probabilities of the two programs from about 0.9 to
 This is the operation of our small example. Another study cites cases in
 which <span class="claim" src="2510.26788v1#S2.SS2.p1">the same measure
 was not
-sufficient</span><label id="note-14" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Qi et al. 2025b (FP16), Section 2.2 Engineering Attempts to Reduce the Mismatch</a></span></span>.</p>
+sufficient</span><label id="note-14" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Qi et al. 2025b (FP16), Section 2.2 Engineering Attempts to Reduce the Mismatch</a></span></span>.</p>
 <div class="take">
 <p>A coarser format increases the difference, and the output layer and
 the cache are sensitive places. The size of the difference alone does
@@ -1314,14 +1318,15 @@ layer, the router, selects a few experts for each token (see
 <a class="lec" href="../f3-3-experts-and-optimizers/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.3">Lecture 3.3</a>
 <a class="lec" href="../f3-3-experts-and-optimizers/index.html#sparse-expert-layers" title="Mixture of experts and optimisers, section 1">§1</a>).
 The selection is discrete. <span class="claim"
-src="2510.11370v3#S3.SS2.p1">If two experts have nearly equal scores, a
-rounding error is enough to exchange
-them</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis</a></span></span>,
+src="2510.11370v3#S3.SS2.p1">If two experts at the limit of the
+selection have nearly equal scores, a rounding error is enough to
+exchange
+them</span><label id="note-15" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis</a></span></span>,
 and the token is then processed with other weights.</p>
 <div class="runex">
 <p>In Qwen3-30B-A3B, <span class="claim"
 src="2510.11370v3#S3.SS2.p3">about 10% of the routers chose different
-experts</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ma et al. 2025a (R3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p3" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p4" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis">§3.2, ¶4</a></span></span>
+experts</span><label id="note-16" for="sn-26" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ma et al. 2025a (R3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p3" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p4" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis">§3.2, ¶4</a></span></span>
 in the two programs, and <span class="claim"
 src="2510.11370v3#S3.SS2.p4">94% of the tokens had a different choice in
 at least one
@@ -1339,7 +1344,7 @@ event for each router becomes common for each token. The same study
 considers the choice of experts <span class="claim"
 src="2510.11370v3#S3.SS2.p6">the main reason why the difference is
 larger than in models without
-experts</span><label id="note-17" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS2.p6">Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis</a></span></span>.
+experts</span><label id="note-17" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S3.SS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS2.p6">Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis</a></span></span>.
 The comparison involves two different models, so other properties may
 contribute. A replay of the choices within the same model supports the
 claim (<a class="lec self" href="#removing-the-difference">§6</a>).</p>
@@ -1375,8 +1380,8 @@ drawing | Scores divided by 0.7: 17.54, 16.39, 15.86 | Probability of
 “84”: 66.7% | Ratio: 0.571 ÷ 0.667 = 0.86</span> If only the two most
 probable candidates are allowed, the ratio is 0.82, and “94” can never
 be drawn.<span class="calc">Only the two most probable candidates |
-Probability of “84”: 0.571 ÷ (0.571 + 0.254) = 69.2% | Ratio: 0.571 ÷
-0.692 = 0.82, and the same for “74”</span> Both deviations are far
+Probability of “84”: 0.5707 ÷ (0.5707 + 0.2539) = 69.21% | Ratio: 0.5707
+÷ 0.6921 = 0.82, and the same for “74”</span> Both deviations are far
 larger than the 1.026 due to rounding.</p>
 </div>
 <p>A temperature can be corrected if the training program applies it as
@@ -1385,7 +1390,7 @@ does not occur in the answers. DeepSeek describes the excluded tokens as
 a <span class="claim" src="2512.02556v1#S3.SS1.SSS0.Px4.p1">difference
 between the sets of possible tokens, which violates the assumptions of
 importance
-sampling</span><label id="note-18" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px4.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Sampling Mask’</a></span></span>.
+sampling</span><label id="note-18" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px4.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Sampling Mask’</a></span></span>.
 It therefore records the permitted tokens while generating and <span
 class="claim" src="2512.02556v1#S3.SS1.SSS0.Px4.p1">applies the same
 restriction in
@@ -1459,10 +1464,9 @@ comparison with a reference that
 <a class="lec" href="../f1-5-testing-debugging/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.5">Lecture 1.5</a>
 describes. If small deviations are amplified as in the experiment above,
 only the first layer that differs is informative.</p>
-<p>The pattern over the tokens gives a further indication. Small
-deviations at nearly all tokens suggest formats or kernels, and rare
-large ones suggest the choice of experts. A deviation that begins at one
-position and persists suggests an error in the cache or in the
+<p>Small deviations at nearly all tokens suggest formats or kernels, and
+rare large ones suggest the choice of experts. A deviation that begins
+at one position and persists suggests an error in the cache or in the
 positions. A software fault can resemble numerical noise, so an
 unusually large difference should first be treated as a fault.</p>
 <div class="take">
@@ -1476,20 +1480,20 @@ Faults found by an exact comparison
 </summary>
 <p>Thinking Machines made its two programs agree bit by bit and reports
 the faults that thereby became
-visible<label id="note-19" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" data-title="Zero Train-Inference Mismatch on Tinker">Thinking Machines 2026, zero mismatch</a>, <em>Zero Train-Inference Mismatch on Tinker</em></span></span>.</p>
+visible<label id="note-19" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" data-title="Zero Train-Inference Mismatch on Tinker">Thinking Machines 2026, zero mismatch</a>, <em>Zero Train-Inference Mismatch on Tinker</em></span></span>.</p>
 <ul>
 <li><strong>Concurrent access to the cache.</strong> While one batch is
 computed, the next is prepared, and both use the same cache. Without
 proper synchronisation they disturb each other. <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p13">This
 may happen only once in millions of
-tokens</span><label id="note-20" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p13">Thinking Machines 2026, zero mismatch, Race conditions in the scheduler</a></span></span>.</li>
+tokens</span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p13">Thinking Machines 2026, zero mismatch, Race conditions in the scheduler</a></span></span>.</li>
 <li><strong>A window that is too wide by one.</strong> Some layers let a
 token attend only to a limited number of earlier tokens. The setting of
 a widely used kernel <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p16">counts
 the tokens before the present
-one</span><label id="note-21" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p16">Thinking Machines 2026, zero mismatch, FlashAttention sliding window API subtleties</a></span></span>,
+one</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p16">Thinking Machines 2026, zero mismatch, FlashAttention sliding window API subtleties</a></span></span>,
 whereas other programs include it. The company found this fault in
 several public libraries and <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p18">in
@@ -1501,7 +1505,7 @@ small example.</li>
 stored a few weights in BF16 instead of 32 bits. <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p20">An
 earlier test with a tolerance had not detected
-it</span><label id="note-22" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p20">Thinking Machines 2026, zero mismatch, Incorrect checkpoints</a></span></span>.</li>
+it</span><label id="note-22" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="paragraph p20">Thinking Machines 2026, zero mismatch, Incorrect checkpoints</a></span></span>.</li>
 </ul>
 <p>An exact comparison detects such faults because any deviation is an
 error. A comparison with a tolerance accepts every deviation below the
@@ -1539,7 +1543,7 @@ used with that of the generating program, both for the next answers and
 in the final service. One study calls this <span class="claim"
 src="2510.26788v1#S2.SS0.SSS0.Px2.p1">the parameters being optimal for
 one program but not for the
-other</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Qi et al. 2025b (FP16), Section 2 Background, ‘Deployment Gap’</a></span></span>,
+other</span><label id="note-23" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Qi et al. 2025b (FP16), Section 2 Background, ‘Deployment Gap’</a></span></span>,
 and notes that weights in the loss <span class="claim"
 src="2510.26788v1#S2.SS0.SSS0.Px2.p1">repair the first kind but not the
 second</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
@@ -1555,11 +1559,11 @@ grows before a collapse</h3>
 <p>Several groups report the same course. In one, <span class="claim"
 src="2510.26788v1#S4.SS2.SSS0.Px2.p1">algorithms that eventually
 collapsed showed a growing difference
-beforehand</span><label id="note-24" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p1">Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections, ‘Training Dynamics’</a></span></span>.
+beforehand</span><label id="note-24" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S4.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px2.p1">Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections, ‘Training Dynamics’</a></span></span>.
 In another, <span class="claim" src="2611.37869v1#S7.SS5.p3">the
 measured difference rose 12 to 28 steps before the size of the gradient
 and the reward
-changed</span><label id="note-25" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S7.SS5.p3" target="_blank" rel="noopener" title="paragraph S7.SS5.p3">Zhu et al. 2026b, Section 7.5 Impact on RL Training</a></span></span>.
+changed</span><label id="note-25" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S7.SS5.p3" target="_blank" rel="noopener" title="paragraph S7.SS5.p3">Zhu et al. 2026b, Section 7.5 Impact on RL Training</a></span></span>.
 The difference is therefore useful as a warning.</p>
 <p>As evidence of a cause it is weak, because three explanations fit the
 same curve.</p>
@@ -1578,12 +1582,12 @@ compared its two programs <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p174">on
 identical inputs at two checkpoints and found a larger difference at the
 later
-one</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p174">RL infrastructure at Microsoft AI, ¶174</a></span></span>.
+one</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p174">RL infrastructure at Microsoft AI, ¶174</a></span></span>.
 The programs and the inputs were the same, so the training of the
 weights alone had enlarged the difference. Another study <span
 class="claim" src="2602.01826v1#S3.SS1.p5">reduced the learning rate
 from 10⁻⁶ to
-10⁻⁷</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2026a (Beyond Precision)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p5" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler">§3.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.01826v1#abstract" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p6" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler">§3.1, ¶6</a></span></span>
+10⁻⁷</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhang et al. 2026a (Beyond Precision)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p5" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler">§3.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.01826v1#abstract" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p6" target="_blank" rel="noopener" title="Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler">§3.1, ¶6</a></span></span>
 and found that <span class="claim" src="2602.01826v1#abstract">the
 difference remained
 small</span><sup class="sn-ref"><a href="#note-27" title="Zhang et al. 2026a (Beyond Precision), abstract">27b</a></sup>.
@@ -1680,11 +1684,11 @@ data</td>
 the first, the runs used the same recipe, and <span class="claim"
 src="2611.37869v1#S3.SS2.p5">the training with identical programs
 improved for all 300
-steps</span><label id="note-28" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>.
+steps</span><label id="note-28" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Zhu et al. 2026b, Section 3.2 How TIM Harms RL</a></span></span>.
 In the second, <span class="claim"
 src="2611.10611v1#S8.SS6.SSS0.Px3.p1">the reward of the ordinary run
 fell from 0.733 to 0.436, while the other reached
-0.843</span><label id="note-29" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S8.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S8.SS6.SSS0.Px3.p1">Xin et al. 2026, Section 8.6 On-Policy RL Rollouts and Training, ‘BF16 GRPO stability’</a></span></span>.
+0.843</span><label id="note-29" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S8.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S8.SS6.SSS0.Px3.p1">Xin et al. 2026, Section 8.6 On-Policy RL Rollouts and Training, ‘BF16 GRPO stability’</a></span></span>.
 In the third there was no lag that could explain the failure, and <span
 class="claim"
 src="url_raw-githubusercontent-com-hijkzzz-reinforce-zero-head-reinforce-zero-pdf-d507f31e#p26">the
@@ -1700,18 +1704,18 @@ The two experiments with larger models are weaker evidence. The
 comparison run of vLLM was not tuned, and <span class="claim"
 src="url_vllm-ai-blog-2026-10-14-train-inference-consistency-38131e85#p7">might
 not collapse so easily with
-tuning</span><label id="note-30" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-10-14-train-inference-consistency" target="_blank" rel="noopener" title="paragraph p7">Finish RL Training Faster: Bitwise-Consistent, High-Performa, Finish RL Training Faster: Bitwise-Consistent, High-Performance, Agent-Driven</a></span></span>.
+tuning</span><label id="note-30" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-10-14-train-inference-consistency" target="_blank" rel="noopener" title="paragraph p7">Finish RL Training Faster: Bitwise-Consistent, High-Performa, Finish RL Training Faster: Bitwise-Consistent, High-Performance, Agent-Driven</a></span></span>.
 The two runs of Microsoft <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p194">started
 a month
-apart</span><label id="note-31" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p194">RL infrastructure at Microsoft AI, ¶194</a></span></span>,
+apart</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p194">RL infrastructure at Microsoft AI, ¶194</a></span></span>,
 so other parts of the system may have changed.</p>
 <p>The last two rows restrict the conclusion. Wang and colleagues
 removed the difference in asynchronous runs and state that <span
 class="claim"
 src="url_yichuan-w-github-io-blog-gdn-train-inference-mismatch-asyncr#p73">this
 brings no clear gain in
-accuracy</span><label id="note-32" for="sn-50" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang 2026</span>, <span class="pl">a</span> <a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="Wang 2026, GDN mismatch blog, Full setup">GDN mismatch blog, Full setup</a>; <span class="pl">b</span> <a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="Wang 2026, GDN mismatch blog, MoE: Qwen3.5-35B-A3B on the same MATH recipe">GDN mismatch blog, MoE: Qwen3.5-35B-A3B on the same MATH recipe</a></span></span>.
+accuracy</span><label id="note-32" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang 2026</span>, <span class="pl">a</span> <a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="Wang 2026, GDN mismatch blog, Full setup">GDN mismatch blog, Full setup</a>; <span class="pl">b</span> <a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="Wang 2026, GDN mismatch blog, MoE: Qwen3.5-35B-A3B on the same MATH recipe">GDN mismatch blog, MoE: Qwen3.5-35B-A3B on the same MATH recipe</a></span></span>.
 For a model with experts <span class="claim"
 src="url_yichuan-w-github-io-blog-gdn-train-inference-mismatch-asyncr#p89">there
 was no gain in
@@ -1721,11 +1725,10 @@ of them the reward also rose without the measure, and a run that is
 stable anyway cannot be rescued. Zhang and colleagues found that <span
 class="claim" src="2602.01826v1#S4.SS4.p2">the finer format did not
 prevent the collapse in their
-setting</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Zhang et al. 2026a (Beyond Precision), Section 4.4 Ablations on FP16 Precision</a></span></span>.
+setting</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Zhang et al. 2026a (Beyond Precision), Section 4.4 Ablations on FP16 Precision</a></span></span>.
 The finer format reduces the difference but does not remove it.</p>
-<p>An experiment can also change more than intended. Replacing BF16 by
-FP16 in both programs also makes the arithmetic of the training itself
-more precise.</p>
+<p>With FP16 in both programs, the training arithmetic also becomes more
+precise, so these tests change more than the difference.</p>
 <div class="take">
 <p>In some recipes, removing only the difference prevented a collapse,
 which supports a causal role there. In other recipes it changed little.
@@ -1825,8 +1828,7 @@ ratios near 1, and a cap of 2 does not affect them. The cap acts on the
 few tokens or answers with a large ratio, and it can only lower a
 weight, never raise one. What the training program considers much more
 probable than the generating program is therefore always counted too
-little. The error that remains is systematic, and collecting more
-answers does not reduce it.</p>
+little.</p>
 <p>A cap that introduces a bias can still be the better choice. The
 total error of an estimate contains both parts, and with small batches
 the scatter can dominate.</p>
@@ -1869,8 +1871,8 @@ most for example 2</td>
 answer, and the effect of the cap</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Capped answer weights with omission
-(<em>masked importance sampling</em>, MIS)</td>
+<td style="text-align: left;">Answer weights with omission (<em>masked
+importance sampling</em>, MIS)</td>
 <td style="text-align: left;">each answer counts by its product and is
 omitted above a limit</td>
 <td style="text-align: left;">the whole answer below the limit</td>
@@ -1890,15 +1892,15 @@ weighted, and a selection effect</td>
 <p>The first method is the most common among the systems that we read.
 Olmo 3 <span class="claim" src="2512.13961v2#S4.SS4.SSS1.p2">multiplies
 its loss by the capped
-ratio</span><label id="note-34" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.p2">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’4.4.1 OlmoRL Algorit…</a></span></span>,
+ratio</span><label id="note-34" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.p2">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’4.4.1 OlmoRL Algorit…</a></span></span>,
 and the recipes of verl for 8-bit answers <span class="claim"
 src="2601.18150v2#p63">use a cap of
-2</span><label id="note-35" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18150v2#p63" target="_blank" rel="noopener" title="paragraph p63">Qiu et al. 2026 (FP8-RL), Section 2.3.2 Experiments</a></span></span>.
+2</span><label id="note-35" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18150v2#p63" target="_blank" rel="noopener" title="paragraph p63">Qiu et al. 2026 (FP8-RL), Section 2.3.2 Experiments</a></span></span>.
 It is cheap if the generating program records its probabilities and the
 training program computes its own for equal weights. The latter may need
 <span class="claim" src="2510.26788v1#S2.SS1.SSS1.p5">an additional
-forward pass, about a quarter of the
-computation</span><label id="note-36" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p5">Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…</a></span></span>.</p>
+forward pass, about a quarter more computation in the
+training</span><label id="note-36" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p5">Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…</a></span></span>.</p>
 <p>A token weight is incomplete even without a cap. In the three-token
 answer, the second token receives the weight 0.9. The text before it,
 however, was also drawn with other probabilities, and so was the token
@@ -1909,7 +1911,7 @@ to 1, and it increases with the length of the answer.</p>
 if its advantage is negative and its mean deviation is large, on the
 grounds that <span class="claim" src="2512.02556v1#S3.SS1.SSS0.Px2.p3">a
 model learns most from its own mistakes, whereas foreign mistakes can be
-harmful</span><label id="note-37" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p3">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>.
+harmful</span><label id="note-37" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p3">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>.
 The authors observed <span class="claim"
 src="2512.02556v1#S3.SS1.SSS0.Px2.p3">better stability in some
 runs</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>
@@ -1922,13 +1924,14 @@ then not change. In the example of
 “84” is drawn too seldom, so the training program lowers its score.
 Subtracting the average of the group (see
 <a class="lec" href="../f6-3-rlvr/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.3">Lecture 6.3</a>)
-removes the push in this simple case, but not in general for long
-answers. Score centring calculates the average push at each position and
-subtracts it. In three short runs with a model of 0.6 billion
-parameters, it sufficed against rounding to 8 bits. Against lag it <span
-class="claim" src="2610.40945v1#S4.SS1.p1">ended at 12% accuracy, and at
-32% together with importance
-weights</span><label id="note-38" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40945v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Li et al. 2026l, Section 4.1 Source dependence of the corrections</a></span></span>.</p>
+removes the push if all rewards are equal. If they differ, capped token
+weights generally still bias the update for longer answers. Score
+centring calculates the average push at each position and subtracts it.
+In three short runs with a model of 0.6 billion parameters, it sufficed
+against rounding to 8 bits. Against lag it <span class="claim"
+src="2610.40945v1#S4.SS1.p1">ended at 12% accuracy, and at 32% together
+with importance
+weights</span><label id="note-38" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40945v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Li et al. 2026l, Section 4.1 Source dependence of the corrections</a></span></span>.</p>
 <div class="take">
 <p>A token weight corrects one draw and scatters little. An answer
 weight corrects the whole answer and scatters widely. A mask alone
@@ -2013,20 +2016,25 @@ is above a limit, otherwise 1</td>
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\omega_{i,t}</annotation></semantics></math>
 within a band, otherwise 0. The band is for example <span class="claim"
 src="2612.35428v2#S3.SS4.SSS1.Px1.p2">0.2 to
-5</span><label id="note-39" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px1.p2">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘IcePop with exact score centering’</a></span></span></td>
+5</span><label id="note-39" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px1.p2">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘IcePop with exact score centering’</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>The original texts on TIS and MIS were not available to us. The
 formulas follow a later paper, which gives <span class="claim"
 src="2510.26788v1#S2.SS1.SSS1.p3">the token
-weight</span><label id="note-40" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…">§2.1.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p4" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…">§2.1.1, ¶4</a></span></span>
+weight</span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…">§2.1.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S2.SS1.SSS1.p4" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…">§2.1.1, ¶4</a></span></span>
 and <span class="claim" src="2510.26788v1#S2.SS1.SSS1.p4">the single
 ratio for the whole
 answer</span><sup class="sn-ref"><a href="#note-40" title="Qi et al. 2025b (FP16), Section 2.1 Correcting Biased Gradient via Importance Sampling, ’2.1.1 Existing Implement…">40b</a></sup>.
-If the weights have changed since the answer was written, the methods
-use the ratio of the current training probability to the recorded one,
-which then includes the lag.</p>
+In these two formulas both probabilities belong to the weights that
+wrote the answer. A later change of the weights enters separately,
+through the clipped ratio of the loss. IcePop and other forms without
+this second ratio divide <span class="claim"
+src="2612.35428v2#S3.SS4.SSS1.Px1.p2">the current training probability
+by the recorded
+one</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
+so that the weight includes the lag.</p>
 <p>The exact answer weight is unbiased only for the plain policy
 gradient. If the loss also contains a clip, the clip introduces a bias
 of its own.</p>
@@ -2040,10 +2048,10 @@ answer, and in what happens above the limit, cap or omission.</p>
 Score centring: a constant reward should not push the model
 </summary>
 <p>If every answer receives the same reward
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
-the average push on the score of “84” is the reward times the difference
-between the probability with which “84” was drawn and its probability in
-the training program. This is −0.014
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and no average is subtracted, the average push on the score of “84” is
+the reward times the difference between the probability with which “84”
+was drawn and its probability in the training program. This is −0.014
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
 and not 0.<span class="calc">Push on the score of “84” for the same
 reward c | c × (0.5565 − 0.5707) = -0.014 c | With the ratios as
@@ -2054,27 +2062,31 @@ candidates in the generating program must be recorded, and not only that
 of the drawn token. Han and Hu show that <span class="claim"
 src="2610.22263v1#abstract">with capped weights a constant added to the
 reward changes the
-update</span><label id="note-41" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22263v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han and Hu 2026, abstract</a></span></span>,
+update</span><label id="note-41" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22263v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Han and Hu 2026, abstract</a></span></span>,
 and that <span class="claim" src="2610.22263v1#abstract">subtracting the
-group mean does not repair this for token
-weights</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
+group mean, which cancels the constant, generally still leaves a bias
+for capped token weights if the rewards
+differ</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
 INTELLECT-4 applied centring together with a mask. In its developers’
 test <span class="claim" src="2612.35428v2#S3.SS4.SSS1.Px1.p1">the
 difference grew without limit under the mask alone, and stayed bounded
 with
-centring</span><label id="note-42" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px1.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘IcePop with exact score centering’</a></span></span>.
+centring</span><label id="note-42" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px1.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘IcePop with exact score centering’</a></span></span>.
 The report does not state the size of the model in this test. A preprint
 with models of 0.6 and 1.7 billion parameters reports that <span
 class="claim" src="2610.40945v1#abstract">the numerical part stays
 roughly constant and that centring removes most of its
-bias</span><label id="note-43" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40945v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2026l, abstract</a></span></span>.
+bias</span><label id="note-43" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40945v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Li et al. 2026l, abstract</a></span></span>.
 Its runs lasted 40 steps, and longer runs show growth
 (<a class="lec self" href="#harm-to-training">§4</a>).</p>
 <p>Centring does not correct the choice of earlier tokens or the reward
 itself.</p>
 <div class="take">
 <p>With capped weights even an equal reward for all answers pushes the
-model in some direction. Score centring removes this push.</p>
+model in some direction if no average is subtracted. If the rewards
+differ, capped token weights generally leave a bias even after this
+subtraction. Score centring removes both, but not the error of the cap
+itself.</p>
 </div>
 </details>
 <h3 id="published-comparisons">Published comparisons</h3>
@@ -2082,10 +2094,10 @@ model in some direction. Score centring removes this push.</p>
 capped token weights.</p>
 <p>Qi and colleagues trained a model of 1.5 billion parameters on 1,460
 problems that it can learn, with both programs in
-BF16<label id="note-44" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26788" target="_blank" rel="noopener" data-title="Defeating the Training-Inference Mismatch via FP16" data-authors="Penghui Qi, Zichen Liu, Xiangxin Zhou, and 4 others">Qi et al. 2025b (FP16)</a>, <em>Defeating the Training-Inference Mismatch via FP16</em></span></span>.
+BF16<label id="note-44" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26788" target="_blank" rel="noopener" data-title="Defeating the Training-Inference Mismatch via FP16" data-authors="Penghui Qi, Zichen Liu, Xiangxin Zhou, and 4 others">Qi et al. 2025b (FP16)</a>, <em>Defeating the Training-Inference Mismatch via FP16</em></span></span>.
 <span class="claim" src="2510.26788v1#S4.SS2.p2">Without a correction
 the training collapsed
-early</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS2.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS2.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections">§4.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.26788v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 6 Discussions, ‘The Bias-Variance Tradeoff under BF16 Precision’">§6 (paragraph heading 2), ¶1</a></span></span>.
+early</span><label id="note-45" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS2.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS2.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections">§4.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.26788v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 6 Discussions, ‘The Bias-Variance Tradeoff under BF16 Precision’">§6 (paragraph heading 2), ¶1</a></span></span>.
 <span class="claim" src="2510.26788v1#S4.SS2.p2">Capped token weights
 delayed the collapse
 slightly</span><sup class="sn-ref"><a href="#note-45" title="Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections">45a</a></sup>.
@@ -2103,16 +2115,16 @@ weights</span><sup class="sn-ref"><a href="#note-45" title="Qi et al. 2025b (FP
 class="claim"
 src="2602.01826v1#S4.SS3.p1 2602.01826v1#S4.F11 2602.01826v1#S4.SS3.p2">Omission
 by token weights did not prevent the
-collapse</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Zhang et al. 2026a (Beyond Precision), Section 4.3 Ablation Experiments on Importance Sampling</a>; <a href="https://arxiv.org/html/2602.01826v1#S4.F11" target="_blank" rel="noopener" title="paragraph S4.F11">Zhang et al. 2026a (Beyond Precision), Figure 11</a>; <a href="https://arxiv.org/html/2602.01826v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Zhang et al. 2026a (Beyond Precision), Section 4.3 Ablation Experiments on Importance Sampling</a></span></span>,
+collapse</span><label id="note-46" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Zhang et al. 2026a (Beyond Precision), Section 4.3 Ablation Experiments on Importance Sampling</a>; <a href="https://arxiv.org/html/2602.01826v1#S4.F11" target="_blank" rel="noopener" title="paragraph S4.F11">Zhang et al. 2026a (Beyond Precision), Figure 11</a>; <a href="https://arxiv.org/html/2602.01826v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Zhang et al. 2026a (Beyond Precision), Section 4.3 Ablation Experiments on Importance Sampling</a></span></span>,
 whereas <span class="claim" src="2602.01826v1#S3.SS1.p3">capped token
 weights
-did</span><label id="note-47" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler</a></span></span>.
-They did not test omission by whole answers. Ma and colleagues obtained
-both outcomes with Qwen3-30B-A3B. Capped token weights delayed the
-collapse from step 60 to step 105 from one starting model, and <span
-class="claim" src="2510.11370v3#S5.T1">no collapse occurred within 180
-steps from
-another</span><label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Ma et al. 2025a (R3), Table 1</a></span></span>.</p>
+did</span><label id="note-47" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.01826v1#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler</a></span></span>.
+Their text does not mention a test of omission by whole answers. Ma and
+colleagues obtained both outcomes with Qwen3-30B-A3B. Capped token
+weights delayed the collapse from step 60 to step 105 from one starting
+model, and <span class="claim" src="2510.11370v3#S5.T1">no collapse
+occurred within 180 steps from
+another</span><label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Ma et al. 2025a (R3), Table 1</a></span></span>.</p>
 <p>Zhu and colleagues found with the same model that <span class="claim"
 src="2611.37869v1#S7.SS5.p3">capped token weights delayed the collapse
 by 20 steps
@@ -2120,7 +2132,7 @@ only</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">
 A combination of several corrections with replay, switched on at step
 200, avoided it, <span class="claim" src="2611.37869v1#S3.SS4.p6">at 35
 to 47% more time for each
-step</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p6" target="_blank" rel="noopener" title="paragraph S3.SS4.p6">Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short</a></span></span>.
+step</span><label id="note-49" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p6" target="_blank" rel="noopener" title="paragraph S3.SS4.p6">Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short</a></span></span>.
 In contrast, Thinking Machines trained a model of 8 billion parameters
 with at most 4,096 tokens for each answer. Identical programs trained
 smoothly there. For ordinary programs the authors report that <span
@@ -2128,7 +2140,7 @@ class="claim"
 src="url_thinkingmachines-ai-blog-defeating-nondeterminism-in-llm-inf#p87">the
 reward collapsed without weights, and that the training proceeded
 smoothly with importance
-weights</span><label id="note-50" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p87">He 2025, Thinking Machines blog, True on-policy RL</a></span></span>.</p>
+weights</span><label id="note-50" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener" title="paragraph p87">He 2025, Thinking Machines blog, True on-policy RL</a></span></span>.</p>
 <p>This last post does not state whether these weights were capped or
 applied to tokens. The settings of all these studies differ in model,
 data, length, and learning rate, and each result rests on few runs, so
@@ -2158,13 +2170,13 @@ complete removal.</p>
 and the training program uses the same ones. <span class="claim"
 src="2510.11370v3#S4.SS1.p2">The scores of the experts are computed
 again, and only the choice is taken from the
-record</span><label id="note-51" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Ma et al. 2025a (R3), Section 4.1 Implementation</a></span></span>.
+record</span><label id="note-51" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.11370v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Ma et al. 2025a (R3), Section 4.1 Implementation</a></span></span>.
 The method is called <em>rollout routing replay</em>, or
-R3<label id="note-52" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.11370" target="_blank" rel="noopener" data-title="Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers" data-authors="Wenhan Ma, Hailin Zhang, Liang Zhao, and 4 others">Ma et al. 2025a (R3)</a>, <em>Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers</em></span></span>.</p>
+R3<label id="note-52" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.11370" target="_blank" rel="noopener" data-title="Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers" data-authors="Wenhan Ma, Hailin Zhang, Liang Zhao, and 4 others">Ma et al. 2025a (R3)</a>, <em>Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers</em></span></span>.</p>
 <div class="runex">
 <p>On Qwen3-30B-A3B, replay reduced the mean difference <span
 class="claim" src="2510.11370v3#S4.SS3.p1">from 1.535 × 10⁻³ to 7.5 ×
-10⁻⁴</span><label id="note-53" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ma et al. 2025a (R3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.11370v3#S4.SS3.p1" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 4.3 Empirical Analysis of R3 on Training-Inference Discrepancies">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.11370v3#S5.SS2.p3" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 5.2 Experimental Results">§5.2, ¶3</a></span></span>.
+10⁻⁴</span><label id="note-53" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ma et al. 2025a (R3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.11370v3#S4.SS3.p1" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 4.3 Empirical Analysis of R3 on Training-Inference Discrepancies">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.11370v3#S5.SS2.p3" target="_blank" rel="noopener" title="Ma et al. 2025a (R3), Section 5.2 Experimental Results">§5.2, ¶3</a></span></span>.
 This is close to the value of 6.4 × 10⁻⁴ for the smaller model without
 experts. In the authors’ test with one update for each batch, <span
 class="claim" src="2510.11370v3#S5.SS2.p3">three runs without replay
@@ -2177,10 +2189,10 @@ capped token weights, remained stable.</p>
 40,910 = 1.0345</span> DeepSeek <span class="claim"
 src="2512.02556v1#S3.SS1.SSS0.Px3.p1">uses the method since its version
 V3-0324 and considers it crucial for
-stability</span><label id="note-54" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px3.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’</a></span></span>,
+stability</span><label id="note-54" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px3.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’</a></span></span>,
 and INTELLECT-4 reports that it <span class="claim"
 src="2612.35428v2#S3.SS4.SSS1.Px3.p1">reduced the difference by
-60%</span><label id="note-55" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’</a></span></span>.</p>
+60%</span><label id="note-55" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’</a></span></span>.</p>
 <p>Zhu and colleagues found it <span class="claim"
 src="2611.37869v1#S3.SS4.p6">slower than capped token
 weights</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
@@ -2205,27 +2217,37 @@ When replay itself does harm
 <p>Jin and colleagues point out that <span class="claim"
 src="2610.21682v2#S3.SS3.p3">an expert which the current model would
 choose, but which is not in the record, receives no gradient from this
-token</span><label id="note-56" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jin et al. 2026 (RDC)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.21682v2#S3.SS3.p3" target="_blank" rel="noopener" title="Jin et al. 2026 (RDC), Section 3.3 Routing Determines Gradient Support">§3.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.21682v2#abstract" target="_blank" rel="noopener" title="Jin et al. 2026 (RDC), abstract">abstract</a></span></span>.
+token</span><label id="note-56" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jin et al. 2026 (RDC)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.21682v2#S3.SS3.p3" target="_blank" rel="noopener" title="Jin et al. 2026 (RDC), Section 3.3 Routing Determines Gradient Support">§3.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.21682v2#abstract" target="_blank" rel="noopener" title="Jin et al. 2026 (RDC), abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.21682v2#S4.SS1.p2" target="_blank" rel="noopener" title="Jin et al. 2026 (RDC), Section 4.1 Experimental Setup">§4.1, ¶2</a></span></span>.
 In their view <span class="claim" src="2610.21682v2#abstract">replay
 therefore introduces a
 bias</span><sup class="sn-ref"><a href="#note-56" title="Jin et al. 2026 (RDC), abstract">56b</a></sup>.
-Their alternative, <em>router drift control</em>, measures how far the
-scores of the experts have moved for each answer and omits the answers
-with the largest movement. In asynchronous training of Qwen3-30B-A3B,
-with 8-bit answers and capped weights in all runs, it reached results
-<span class="claim" src="2610.21682v2#abstract">5.5 points better than
-capped weights alone and 4.5 points better than
+Their alternative, <em>router drift control</em>, compares for each
+answer how often the two programs used each expert, and omits the
+answers with the largest difference. In asynchronous training of
+Qwen3-30B-A3B with 8-bit answers, it was combined with capped weights.
+Its mean on AIME 2024 and 2025 was <span class="claim"
+src="2610.21682v2#abstract">5.5 points better than with capped weights
+alone and 4.5 points better than with
 replay</span><sup class="sn-ref"><a href="#note-56" title="Jin et al. 2026 (RDC), abstract">56b</a></sup>.
-These are the authors’ best values during each run.</p>
-<p>The report on openPangu-2.0 states that <span class="claim"
-src="url_huggingface-co-openpangu--main-openpangu-2-0-20tech-20report-pdf-e65ee18b#p114">a
-full replay under changed conditions distorted the output
-strongly</span><label id="note-57" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf" target="_blank" rel="noopener" title="paragraph p114">Huawei 2026 (openPangu-2.0), Section 4.4.1 Current Practices</a></span></span>,
+These are the authors’ best values during each run. The runs with replay
+<span class="claim" src="2610.21682v2#S4.SS1.p2">had no capped
+weights</span><sup class="sn-ref"><a href="#note-56" title="Jin et al. 2026 (RDC), Section 4.1 Experimental Setup">56c</a></sup>,
+so the second comparison contains the effect of both measures.</p>
+<p>The report on openPangu-2.0 describes harm from another cause. In
+deep layers and long answers, <span class="claim"
+src="url_huggingface-co-openpangu--main-openpangu-2-0-20tech-20report-pdf-e65ee18b#p114">the
+internal values of the two programs drifted
+apart</span><label id="note-57" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf" target="_blank" rel="noopener" title="paragraph p114">Huawei 2026 (openPangu-2.0), Section 4.4.1 Current Practices</a></span></span>.
+<span class="claim"
+src="url_huggingface-co-openpangu--main-openpangu-2-0-20tech-20report-pdf-e65ee18b#p114">A
+full replay then distorted the output
+strongly</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
 and its authors replay the choices of a token only if the recorded and
 the recomputed ones overlap sufficiently.</p>
 <div class="take">
-<p>The larger the lag, the less suitable is a record of old choices. The
-published comparisons cover one model and few runs.</p>
+<p>The larger the lag or the numerical drift, the less suitable is a
+record of the choices. The published comparisons cover one model and few
+runs.</p>
 </div>
 </details>
 <h3 id="the-same-number-format-in-both-programs">The same number format
@@ -2234,7 +2256,7 @@ in both programs</h3>
 in both programs. The older 16-bit format FP16 has <span class="claim"
 src="2510.26788v1#S3.SS4.p3">ten fraction bits in place of seven, and
 thus eight times the
-precision</span><label id="note-58" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS4.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.4 Why FP16 is the Key for RL Fine-Tuning">§3.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS5.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.5 Offline Analysis Results">§3.5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS2.p1" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.2 Stabilizing FP16 Training with Loss Scaling">§3.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2510.26788v1#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 6 Discussions, ‘Rethinking the Precision Tradeoff in RL Fine-Tuning’">§6 (paragraph heading 1), ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS4.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.4 Ablation on the Precision">§4.4, ¶2</a></span></span>
+precision</span><label id="note-58" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qi et al. 2025b (FP16)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS4.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.4 Why FP16 is the Key for RL Fine-Tuning">§3.4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS5.p3" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.5 Offline Analysis Results">§3.5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.26788v1#S3.SS2.p1" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 3.2 Stabilizing FP16 Training with Loss Scaling">§3.2, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2510.26788v1#S6.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 6 Discussions, ‘Rethinking the Precision Tradeoff in RL Fine-Tuning’">§6 (paragraph heading 1), ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2510.26788v1#S4.SS4.p2" target="_blank" rel="noopener" title="Qi et al. 2025b (FP16), Section 4.4 Ablation on the Precision">§4.4, ¶2</a></span></span>
 of BF16. In our example, FP16 numbers between 8 and 16 would be 1/128
 apart, and the ratio of “84” would be 0.999. On R1-Distill-Qwen-1.5B,
 <span class="claim" src="2510.26788v1#S3.SS5.p3">the difference became
@@ -2262,7 +2284,7 @@ rounded weights as the generating program, and keeps finer master
 weights for the update. With 8-bit answers and 16-bit training, a run on
 Qwen3-8B-Base with answers of up to 16,000 tokens <span class="claim"
 src="2601.14243v2#S3.SS3.p4">collapsed after 20
-steps</span><label id="note-59" for="sn-95" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xi et al. 2026 (Jet-RL)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.14243v2#S3.SS3.p4" target="_blank" rel="noopener" title="Xi et al. 2026 (Jet-RL), Section 3.3 BF16-Train-FP8-Rollout without Calibration is Unstable">§3.3, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.14243v2#S5.SS2.p2" target="_blank" rel="noopener" title="Xi et al. 2026 (Jet-RL), Section 5.2 Accuracy Evaluation">§5.2, ¶2</a></span></span>.
+steps</span><label id="note-59" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xi et al. 2026 (Jet-RL)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.14243v2#S3.SS3.p4" target="_blank" rel="noopener" title="Xi et al. 2026 (Jet-RL), Section 3.3 BF16-Train-FP8-Rollout without Calibration is Unstable">§3.3, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.14243v2#S5.SS2.p2" target="_blank" rel="noopener" title="Xi et al. 2026 (Jet-RL), Section 5.2 Accuracy Evaluation">§5.2, ¶2</a></span></span>.
 With 8 bits in both programs, <span class="claim"
 src="2601.14243v2#S5.SS2.p2">it
 converged</span><sup class="sn-ref"><a href="#note-59" title="Xi et al. 2026 (Jet-RL), Section 5.2 Accuracy Evaluation">59b</a></sup>,
@@ -2288,17 +2310,17 @@ src="url_verl-readthedocs-io-en-latest-low-precision-fp8-html#p18">about
 software</span><sup class="sn-ref"><a href="#note-12" title="verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’">12b</a></sup>,
 for a dense model of 8 billion parameters and <span class="claim"
 src="url_verl-readthedocs-io-en-latest-low-precision-fp8-html#p27">over
-35%</span><label id="note-60" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="paragraph p27">verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-30B-A3B-Base MoE Model’</a></span></span>
-for Qwen3-30B-A3B. Another library obtained <span class="claim"
-src="2601.18150v2#p67">44% if both the matrices and the cache are stored
-in 8
-bits</span><label id="note-61" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18150v2#p67" target="_blank" rel="noopener" title="paragraph p67">Qiu et al. 2026 (FP8-RL), Section 2.3.2 Experiments</a></span></span>.
+35%</span><label id="note-60" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="paragraph p27">verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-30B-A3B-Base MoE Model’</a></span></span>
+for Qwen3-30B-A3B. A separate report on the same library gives <span
+class="claim" src="2601.18150v2#p67">44% for a model of 8 billion
+parameters if both the matrices and the cache are stored in 8
+bits</span><label id="note-61" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.18150v2#p67" target="_blank" rel="noopener" title="paragraph p67">Qiu et al. 2026 (FP8-RL), Section 2.3.2 Experiments</a></span></span>.
 None of these numbers is the gain for a whole training step.</p>
 <p>Some parts are usually excluded from the rounding. In verl these are
 <span class="claim"
 src="url_verl-readthedocs-io-en-latest-low-precision-fp8-html#p9">the
 routers, the output layer, and the
-embeddings</span><label id="note-62" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="paragraph p9">verl FP8 documentation, Usage</a></span></span>,
+embeddings</span><label id="note-62" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" target="_blank" rel="noopener" title="paragraph p9">verl FP8 documentation, Usage</a></span></span>,
 because errors in them have a large effect on the result.</p>
 <div class="take">
 <p>Coarser formats accelerate the generation, and the routers and the
@@ -2344,14 +2366,14 @@ class="calc">Duration of a step | 1 ÷ 0.93 = 1.08 and 1 ÷ 0.90 =
 Qwen3.6-35B-A3B</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.37869v1#S1.p9">0.98 to 1.04
-times</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S1.p9" target="_blank" rel="noopener" title="paragraph S1.p9">Zhu et al. 2026b, Section 1 Introduction</a></span></span>
+times</span><label id="note-63" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S1.p9" target="_blank" rel="noopener" title="paragraph S1.p9">Zhu et al. 2026b, Section 1 Introduction</a></span></span>
 the time of a step</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Detent, dense models of 1.5B and 8B</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.10611v1#S1.p6">up to 1.18
-times</span><label id="note-64" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Xin et al. 2026, Section 1 Introduction</a></span></span>
+times</span><label id="note-64" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Xin et al. 2026, Section 1 Introduction</a></span></span>
 the time of a step</td>
 </tr>
 <tr class="odd">
@@ -2360,7 +2382,7 @@ H200 GPUs</td>
 <td style="text-align: left;"><span class="claim"
 src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p3">0.93
 and 0.90
-times</span><label id="note-65" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p3">Miles 2026, true on-policy RL, Intro</a></span></span>
+times</span><label id="note-65" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p3">Miles 2026, true on-policy RL, Intro</a></span></span>
 the tokens per second, or 1.08 and 1.11 times the time</td>
 </tr>
 <tr class="even">
@@ -2369,7 +2391,7 @@ GPUs</td>
 <td style="text-align: left;"><span class="claim"
 src="url_vllm-ai-blog-2026-10-14-train-inference-consistency-38131e85#p39">91%
 of the speed of
-generation</span><label id="note-66" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-10-14-train-inference-consistency" target="_blank" rel="noopener" title="paragraph p39">Finish RL Training Faster: Bitwise-Consistent, High-Performa, Section 3.2 Results and who pays</a></span></span>,
+generation</span><label id="note-66" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-10-14-train-inference-consistency" target="_blank" rel="noopener" title="paragraph p39">Finish RL Training Faster: Bitwise-Consistent, High-Performa, Section 3.2 Results and who pays</a></span></span>,
 training not measured</td>
 </tr>
 <tr class="odd">
@@ -2377,7 +2399,7 @@ training not measured</td>
 trillion parameters</td>
 <td style="text-align: left;"><span class="claim"
 src="url_minimax-io-blog-forge-v2-90b7884f#t1">95.6% of the
-efficiency</span><label id="note-67" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph t1">MiniMax 2026, Forge V2.0, Bitwise Rollout–Training Alignment with Minimal Overhead</a></span></span>
+efficiency</span><label id="note-67" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph t1">MiniMax 2026, Forge V2.0, Bitwise Rollout–Training Alignment with Minimal Overhead</a></span></span>
 of the whole job</td>
 </tr>
 <tr class="even">
@@ -2390,38 +2412,41 @@ times</span><sup class="sn-ref"><a href="#note-32" title="Wang 2026, GDN mismatc
 the training time, and <span class="claim"
 src="url_yichuan-w-github-io-blog-gdn-train-inference-mismatch-asyncr#p115">about
 5
-times</span><label id="note-68" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="paragraph p115">Wang 2026, GDN mismatch blog, 5. Conclusion: a debugging tool, not a production default</a></span></span>
+times</span><label id="note-68" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" title="paragraph p115">Wang 2026, GDN mismatch blog, 5. Conclusion: a debugging tool, not a production default</a></span></span>
 with an agent in a terminal</td>
 </tr>
 </tbody>
 </table>
-<p>Zhu and colleagues also timed VeXact, a competing system, and found
+<p>Zhu and colleagues also timed VeXact, a competing system that
+generated without tensor, context, or expert parallelism, and found
 <span class="claim" src="2611.37869v1#S7.SS4.p6">7.3 to 10.9
-times</span><label id="note-69" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S7.SS4.p6" target="_blank" rel="noopener" title="paragraph S7.SS4.p6">Zhu et al. 2026b, Section 7.4 Performance</a></span></span>
+times</span><label id="note-69" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S7.SS4.p6" target="_blank" rel="noopener" title="paragraph S7.SS4.p6">Zhu et al. 2026b, Section 7.4 Performance</a></span></span>
 the ordinary duration of a step.</p>
-<p>The differences have one main reason. Early solutions replaced fast
-kernels by slower ones whose result is independent of the batch. Later
-ones keep the fast kernels and fix only those properties that change the
-result. The support is also limited to certain models, layouts, and
-generations of accelerators.</p>
-<p>Identical programs do not remove lag. In asynchronous training the
-answers still come from older weights, and corrections in the loss
-remain useful for this part. Miles found that with identical programs
-but <span class="claim"
+<p>The differences have two main reasons. Early solutions replaced fast
+kernels by slower ones whose result is independent of the batch, and
+<span class="claim" src="2611.37869v1#S3.SS3.p2">some do not support all
+forms of
+parallelism</span><label id="note-70" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zhu et al. 2026b, Section 3.3 Why Bitwise Consistency Is Hard</a></span></span>.
+Later ones keep the fast kernels and fix only those properties that
+change the result. The support is also limited to certain models,
+layouts, and generations of accelerators.</p>
+<p>Identical programs do not remove lag, so corrections in the loss
+remain useful in asynchronous training. Miles found that with identical
+programs but <span class="claim"
 src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p12">without
 a cap, single weights still reached the thousands, and only the
 combination with replay remained
 smooth</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
 Ordinary programs with replay also lost accuracy without a cap. With a
 cap of 2, <span class="claim"
-src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p12">both
-kinds of programs remained
+src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p12">identical
+programs without replay and ordinary ones with it remained
 smooth</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
 REINFORCE Zero, with aligned kernels and a dense model of 1.5 billion
 parameters, remained stable <span class="claim"
 src="url_raw-githubusercontent-com-hijkzzz-reinforce-zero-head-reinforce-zero-pdf-d507f31e#p55">over
 20,000 asynchronous updates without a
-cap</span><label id="note-70" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p55">REINFORCE Zero (Hu et al. 2026), 6.2. Stable asynchronous learning over 20,000 updates</a></span></span>.
+cap</span><label id="note-71" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p55">REINFORCE Zero (Hu et al. 2026), 6.2. Stable asynchronous learning over 20,000 updates</a></span></span>.
 The Miles authors found that <span class="claim"
 src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p12">changes
 in the choice of experts made up most of these extreme
@@ -2437,7 +2462,7 @@ lies in the data or in the algorithm.</p>
 <div class="take">
 <p>Bit-identical programs remove the whole numerical part, but neither
 lag nor errors in the method. Their cost depends mainly on whether the
-fast kernels can be retained.</p>
+fast kernels and the parallel layout can be retained.</p>
 </div>
 <details class="box">
 <summary>
@@ -2448,36 +2473,41 @@ How identical bits are obtained
 program.</strong> The vLLM team lets <span class="claim"
 src="url_vllm-ai-blog-2026-10-14-train-inference-consistency-38131e85#p6">the
 forward pass of the training call the inference kernels
-directly</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>
-and adds only the backward pass.</li>
-<li><strong>The decisions within a kernel are fixed.</strong> Many fast
-kernels already give the same result for every batch, and <span
-class="claim" src="2611.10611v1#abstract">it suffices to fix the few
-values by which a kernel selects its
-method</span><label id="note-71" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xin et al. 2026, abstract</a></span></span>.</li>
+directly</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+It also <span class="claim"
+src="url_vllm-ai-blog-2026-10-14-train-inference-consistency-38131e85#p6">changed
+these kernels, so that batch, parallel layout, and reading or writing of
+a token do not affect the
+result</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
+<li><strong>The selection of the kernels is fixed.</strong> Many fast
+kernels already give the same result for every batch, but the program
+selects among them by the batch. <span class="claim"
+src="2611.10611v1#abstract">It suffices to fix the few values on which
+this selection
+depends</span><label id="note-72" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xin et al. 2026, abstract</a></span></span>.</li>
 <li><strong>The sums are made independent of the order.</strong>
 Unimatch <span class="claim" src="2611.37869v1#S1.p8">converts the
 numbers into integers before it adds them, because the order does not
 matter for
-integers</span><label id="note-72" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Zhu et al. 2026b, Section 1 Introduction</a></span></span>.</li>
+integers</span><label id="note-73" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Zhu et al. 2026b, Section 1 Introduction</a></span></span>.</li>
 <li><strong>Rules by position in the model.</strong> IsoExec makes every
 choice that affects a result depend on <span class="claim"
 src="2612.27534v1#S1.p8">the position of a number in the model, and not
 on the layout of the
-run</span><label id="note-73" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27534v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Jiang et al. 2026f, Section 1 Introduction</a></span></span>.</li>
+run</span><label id="note-74" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27534v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Jiang et al. 2026f, Section 1 Introduction</a></span></span>.</li>
 </ul>
 <p>Different generations of accelerators are a separate problem. IsoExec
 reproduced <span class="claim" src="2612.27534v1#S5.SS4.p2">the
 probabilities of 106,008 tokens exactly between H100 and B200
-GPUs</span><label id="note-74" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27534v1#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Jiang et al. 2026f, Section 5.4 Heterogeneous Rollout and Scoring</a></span></span>
+GPUs</span><label id="note-75" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27534v1#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Jiang et al. 2026f, Section 5.4 Heterogeneous Rollout and Scoring</a></span></span>
 in BF16. For 8-bit matrices the two generations <span class="claim"
 src="url_vllm-ai-blog-2026-12-18-zero-mismatch-gb200-h200-deepseek-v41-e3763aa6#p9">keep
 different numbers of digits within the
-hardware</span><label id="note-75" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM 2026</span>, <span class="pl">a</span> <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="vLLM 2026, zero mismatch across GPUs, Section 1.1 Why Two GPUs Disagree on the Same Matmul: The (G, F) Model">zero mismatch across GPUs, Section 1.1 Why Two GPUs Disagree on the Same Matmul: The (G, F) Model</a>; <span class="pl">b</span> <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)">zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)</a></span></span>.
+hardware</span><label id="note-76" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">vLLM 2026</span>, <span class="pl">a</span> <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="vLLM 2026, zero mismatch across GPUs, Section 1.1 Why Two GPUs Disagree on the Same Matmul: The (G, F) Model">zero mismatch across GPUs, Section 1.1 Why Two GPUs Disagree on the Same Matmul: The (G, F) Model</a>; <span class="pl">b</span> <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)">zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)</a></span></span>.
 A solution of the vLLM team therefore needed <span class="claim"
 src="url_vllm-ai-blog-2026-12-18-zero-mismatch-gb200-h200-deepseek-v41-e3763aa6#p18">51
 to 148% more time for each
-token</span><sup class="sn-ref"><a href="#note-75" title="vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)">75b</a></sup>.</p>
+token</span><sup class="sn-ref"><a href="#note-76" title="vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)">76b</a></sup>.</p>
 <p>A bit-identical forward pass does not prove that the gradients are
 right. The backward pass needs its own test.</p>
 <div class="take">
@@ -2521,7 +2551,7 @@ search for faults.</p>
 lag</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.37869v1#S3.SS4.p5">15 to 21% more time for a
-step</span><label id="note-76" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short</a></span></span>
+step</span><label id="note-77" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.37869v1#S3.SS4.p5" target="_blank" rel="noopener" title="paragraph S3.SS4.p5">Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short</a></span></span>
 in one study</td>
 <td style="text-align: left;">the rest of the answer, the effect of the
 cap, the second kind of harm</td>
@@ -2531,11 +2561,12 @@ cap, the second kind of harm</td>
 <td style="text-align: left;">whole answers, or the most harmful
 ones</td>
 <td style="text-align: left;">omitted answers, scatter</td>
-<td style="text-align: left;">small differences in all others</td>
+<td style="text-align: left;">the omitted answers, and with masks alone
+the difference in all others</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Score centring</td>
-<td style="text-align: left;">the push due to an equal reward</td>
+<td style="text-align: left;">the average push at each position</td>
 <td style="text-align: left;">recorded probabilities of many
 candidates</td>
 <td style="text-align: left;">earlier tokens and rewards, a large part
@@ -2572,8 +2603,8 @@ training time</td>
 </tbody>
 </table>
 <h3 id="an-order-of-steps">An order of steps</h3>
-<p>We recommend the following order. It follows from the mechanisms and
-was not tested as a whole.</p>
+<p>This order follows from the mechanisms and was not tested as a
+whole.</p>
 <ol type="1">
 <li><strong>Record.</strong> Store for each token its probability, the
 version of the weights, the settings of the drawing, and in models with
@@ -2605,7 +2636,7 @@ unstable</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 
 The production model Mistral Large 4 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p79">stayed
 below 5 × 10⁻³ in a different
-measure</span><label id="note-77" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
+measure</span><label id="note-78" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
 Both values include the lag of asynchronous training, so they are not
 values at equal weights. Neither can be transferred to another system
 without a test.</p>
@@ -2685,7 +2716,7 @@ merely frequent, is not known.</li>
 enter the same ratio but behave differently. Li et al. compared the
 corrections for both parts, with three runs for each setting, but only
 on models of up to 1.7 billion parameters over 40
-steps<label id="note-78" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.40945" target="_blank" rel="noopener" data-title="On the Origin and Evolution of Training-Inference Mismatch in LLM Reinforcement Learning" data-authors="Yu Li, Yufa Zhou, Tian Lan">Li et al. 2026l</a>, <em>On the Origin and Evolution of Training-Inference Mismatch in LLM Reinforcement Learning</em></span></span>.
+steps<label id="note-79" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.40945" target="_blank" rel="noopener" data-title="On the Origin and Evolution of Training-Inference Mismatch in LLM Reinforcement Learning" data-authors="Yu Li, Yufa Zhou, Tian Lan">Li et al. 2026l</a>, <em>On the Origin and Evolution of Training-Inference Mismatch in LLM Reinforcement Learning</em></span></span>.
 A test on larger models and long runs is missing.</li>
 <li><strong>How large is the second kind of harm?</strong> Models are
 trained with one arithmetic and used with another. The loss in quality
@@ -2929,7 +2960,7 @@ problems<sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44<
 <a class="lec self" href="#six-causes">§3</a> and
 <a class="lec self" href="#choosing-a-remedy">§7</a>: the most detailed
 measurement of the causes and of the systematic
-part<label id="note-79" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.37869" target="_blank" rel="noopener" data-title="Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch" data-authors="Honglin Zhu, Tong Xin, Jingsheng Yan, and 6 others">Zhu et al. 2026b</a>, <em>Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch</em></span></span>.</li>
+part<label id="note-80" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.37869" target="_blank" rel="noopener" data-title="Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch" data-authors="Honglin Zhu, Tong Xin, Jingsheng Yan, and 6 others">Zhu et al. 2026b</a>, <em>Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch</em></span></span>.</li>
 <li>Ma et al., on aligning the routers of training and inference (2025),
 <a class="lec self" href="#a-whole-answer">§2</a> and
 <a class="lec self" href="#six-causes">§3</a>: the choice of experts and
@@ -2937,10 +2968,10 @@ its
 replay<sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</li>
 <li>Wang et al., on mismatch in asynchronous reinforcement learning
 (2026): a careful report in which identical programs bring no clear
-gain<label id="note-80" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" data-title="Defending Against the Training–Inference Numeric Mismatch in RL (Especially Linear Attention) — and Whether It Helps Async RL">Wang 2026, GDN mismatch blog</a>, <em>Defending Against the Training–Inference Numeric Mismatch in RL (Especially Linear Attention) — and Whether It Helps Async RL</em></span></span>.</li>
+gain<label id="note-81" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" target="_blank" rel="noopener" data-title="Defending Against the Training–Inference Numeric Mismatch in RL (Especially Linear Attention) — and Whether It Helps Async RL">Wang 2026, GDN mismatch blog</a>, <em>Defending Against the Training–Inference Numeric Mismatch in RL (Especially Linear Attention) — and Whether It Helps Async RL</em></span></span>.</li>
 <li>Zhang et al., <em>Beyond Precision</em> (2026): the mismatch as a
 consequence of the
-optimisation<label id="note-81" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.01826" target="_blank" rel="noopener" data-title="Beyond Precision: Training-Inference Mismatch is an Optimization Problem and Simple LR Scheduling Fixes It" data-authors="Yaxiang Zhang, Yingru Li, Jiacai Liu, and 4 others">Zhang et al. 2026a (Beyond Precision)</a>, <em>Beyond Precision: Training-Inference Mismatch is an Optimization Problem and Simple LR Scheduling Fixes It</em></span></span>.</li>
+optimisation<label id="note-82" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.01826" target="_blank" rel="noopener" data-title="Beyond Precision: Training-Inference Mismatch is an Optimization Problem and Simple LR Scheduling Fixes It" data-authors="Yaxiang Zhang, Yingru Li, Jiacai Liu, and 4 others">Zhang et al. 2026a (Beyond Precision)</a>, <em>Beyond Precision: Training-Inference Mismatch is an Optimization Problem and Simple LR Scheduling Fixes It</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f6-5-distributed-rl/index.html">← Lecture 6.5: Distributed reinforcement learning</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>DeepSeek-AI 2025 (DeepSeek-V3.2).</b> DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others. <a href="https://arxiv.org/abs/2512.02556" rel="noopener">arXiv:2512.02556</a></li><li><b>Han and Hu 2026.</b> Baselines and Score Centering in Policy Gradient Estimation. Shuo Han, Ziqing Hu. <a href="https://arxiv.org/abs/2610.22263" rel="noopener">arXiv:2610.22263</a></li><li><b>Huawei 2026 (openPangu-2.0).</b> openPangu-2.0: Towards Reliable and Efficient Agentic Reasoning. <a href="https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf" rel="noopener">huggingface.co</a></li><li><b>Intellect et al. 2026.</b> INTELLECT-4: Technical Report. Prime Intellect, :, Konstantin Dunas, and 35 others. <a href="https://arxiv.org/abs/2612.35428" rel="noopener">arXiv:2612.35428</a></li><li><b>Jiang et al. 2026f.</b> IsoExec: Eliminating Training-Inference Mismatch in LLM Reinforcement Learning Systems. Alexander Jiang, Han-Ju Chen, Jia-Wei Jiang, and 8 others. <a href="https://arxiv.org/abs/2612.27534" rel="noopener">arXiv:2612.27534</a></li><li><b>Jin et al. 2026 (RDC).</b> Router Drift Control: Mitigating Off-Policy Degradation in Mixture-of-Experts Reinforcement Learning. Liangyao Jin, Zhixin Wang, Liming Liu, and 8 others. <a href="https://arxiv.org/abs/2610.21682" rel="noopener">arXiv:2610.21682</a></li><li><b>Li et al. 2026l.</b> On the Origin and Evolution of Training-Inference Mismatch in LLM Reinforcement Learning. Yu Li, Yufa Zhou, Tian Lan. <a href="https://arxiv.org/abs/2610.40945" rel="noopener">arXiv:2610.40945</a></li><li><b>Ma et al. 2025a (R3).</b> Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers. Wenhan Ma, Hailin Zhang, Liang Zhao, and 4 others. <a href="https://arxiv.org/abs/2510.11370" rel="noopener">arXiv:2510.11370</a></li><li><b>MiniMax 2025 (MiniMax-M1).</b> MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention. MiniMax, :, Aili Chen, and 125 others. <a href="https://arxiv.org/abs/2506.13585" rel="noopener">arXiv:2506.13585</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Qi et al. 2025b (FP16).</b> Defeating the Training-Inference Mismatch via FP16. Penghui Qi, Zichen Liu, Xiangxin Zhou, and 4 others. <a href="https://arxiv.org/abs/2510.26788" rel="noopener">arXiv:2510.26788</a></li><li><b>Qiu et al. 2026 (FP8-RL).</b> FP8-RL: A Practical and Stable Low-Precision Stack for LLM Reinforcement Learning. Zhaopeng Qiu, Shuang Yu, Jingqi Zhang, and 4 others. <a href="https://arxiv.org/abs/2601.18150" rel="noopener">arXiv:2601.18150</a></li><li><b>Xi et al. 2026 (Jet-RL).</b> Jet-RL: Enabling On-Policy FP8 Reinforcement Learning with Unified Training and Rollout Precision Flow. Haocheng Xi, Charlie Ruan, Peiyuan Liao, and 7 others. <a href="https://arxiv.org/abs/2601.14243" rel="noopener">arXiv:2601.14243</a></li><li><b>Xin et al. 2026.</b> Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed. Peixu Xin, Runchuan Feng, Jiazhen Guo, and 2 others. <a href="https://arxiv.org/abs/2611.10611" rel="noopener">arXiv:2611.10611</a></li><li><b>Zhang et al. 2026a (Beyond Precision).</b> Beyond Precision: Training-Inference Mismatch is an Optimization Problem and Simple LR Scheduling Fixes It. Yaxiang Zhang, Yingru Li, Jiacai Liu, and 4 others. <a href="https://arxiv.org/abs/2602.01826" rel="noopener">arXiv:2602.01826</a></li><li><b>Zheng et al. 2025 (GSPO).</b> Group Sequence Policy Optimization. Chujie Zheng, Shixuan Liu, Mingze Li, and 9 others. <a href="https://arxiv.org/abs/2507.18071" rel="noopener">arXiv:2507.18071</a></li><li><b>Zhu et al. 2026b.</b> Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch. Honglin Zhu, Tong Xin, Jingsheng Yan, and 6 others. <a href="https://arxiv.org/abs/2611.37869" rel="noopener">arXiv:2611.37869</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Finish RL Training Faster: Bitwise-Consistent, High-Performa.</b> Finish RL Training Faster: Bitwise-Consistent, High-Performance, Agent-Driven. <a href="https://vllm.ai/blog/2026-10-14-train-inference-consistency" rel="noopener">vllm.ai</a></li><li><b>He 2025, Thinking Machines blog.</b> Defeating Nondeterminism in LLM Inference. <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" rel="noopener">thinkingmachines.ai</a></li><li><b>Miles 2026, true on-policy RL.</b> True On-Policy RL: Bit-Exact Rollout and Training with SGLang and Miles. <a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" rel="noopener">lmsys.org</a></li><li><b>REINFORCE Zero (Hu et al. 2026).</b> REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling. <a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" rel="noopener">github.com</a></li><li><b>RL infrastructure at Microsoft AI.</b> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" rel="noopener">microsoft.ai</a></li><li><b>Thinking Machines 2026, zero mismatch.</b> Zero Train-Inference Mismatch on Tinker. <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" rel="noopener">thinkingmachines.ai</a></li><li><b>verl FP8 documentation.</b> FP8 RL in verl. <a href="https://verl.readthedocs.io/en/latest/low_precision/fp8.html" rel="noopener">verl.readthedocs.io</a></li><li><b>vLLM 2026, zero mismatch across GPUs.</b> Toward Zero-Mismatch RL on Any Mix of NVIDIA GPUs. <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" rel="noopener">vllm.ai</a></li><li><b>Wang 2026, GDN mismatch blog.</b> Defending Against the Training–Inference Numeric Mismatch in RL (Especially Linear Attention) — and Whether It Helps Async RL. <a href="https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/" rel="noopener">yichuan-w.github.io</a></li></ol></section></article></main>
@@ -3593,6 +3624,6 @@ optimisation<label id="note-81" for="sn-130" class="margin-toggle sidenote-numbe
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.17 · 2026-12-25 · 121 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.19 · 2026-12-25 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

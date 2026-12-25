@@ -583,7 +583,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Distributed reinforcement learning</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>Reinforcement learning joins two programs in one job, one that
 generates answers and one that trains on them. This lecture shows why
@@ -1167,7 +1167,8 @@ src="2405.11143v6#S1.p2">often over
 <td style="text-align: left;"><span class="claim"
 src="2602.04705v1#S4.SS1.p1">more than
 90%</span><label id="note-12" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.04705v1#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wang et al. 2026 (ERNIE 5.0), Section 4.1 Enhancing Rollout Efficiency with Unbiased Replay Buffer</a></span></span></td>
-<td style="text-align: left;">stated without the lengths</td>
+<td style="text-align: left;">stated without a measurement or the
+lengths</td>
 </tr>
 <tr class="even">
 <td
@@ -1232,23 +1233,26 @@ compared with OpenRLHF, which transfers the weights to a second copy on
 other GPUs.</p>
 <p><strong>The memory has to be cleared.</strong> The training state and
 the caches of the answers rarely fit into the memory at the same time.
-The state of the optimiser is therefore moved to the memory of the host,
-or the generating program is stopped and started again. In Kimi k1.5,
-the change <span class="claim" src="2501.12599v4#S2.SS6.SSS3.p5">from
-training to generation took less than a minute, and the way back about
-ten
-seconds</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS3.p5">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.3 Hybrid Deployment of Training and Inference’</a></span></span>.</p>
+Before the generation, the training state is therefore moved to the
+memory of the host. Before the training, the generating program has to
+release its memory. Kimi k1.5 <span class="claim"
+src="2501.12599v4#S2.SS6.SSS3.Px2.p2">stops this program and starts it
+again</span><label id="note-15" for="sn-19" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi k1.5)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS3.Px2.p2" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘Checkpoint Engine’">§2.6.3 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS3.p5" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.3 Hybrid Deployment of Training and Inference’">§2.6.3, ¶5</a></span></span>.
+There, the change <span class="claim"
+src="2501.12599v4#S2.SS6.SSS3.p5">from training to generation took less
+than a minute, and the way back about ten
+seconds</span><sup class="sn-ref"><a href="#note-15" title="Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.3 Hybrid Deployment of Training and Inference’">15b</a></sup>.</p>
 <p>Sharing does not exclude asynchrony. DeepSeek trained V4.1-Flash with
 asynchronous reinforcement learning <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p144">on
 shared
-accelerators</span><label id="note-16" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p144">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.2.1. Overall Workflow</a></span></span>.
+accelerators</span><label id="note-16" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p144">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.2.1. Overall Workflow</a></span></span>.
 MiniMax uses a mixed form for
 <a class="lec" href="../../../background/posts/m4-probability-uq/index.html" title="Background modules, M4">“Probability, inference and uncertainty”</a>.
 When the training begins, most nodes change to it, while <span
 class="claim" src="url_minimax-io-blog-forge-v2-90b7884f#p13">a small
 part continues to generate and completes the last
-answers</span><label id="note-17" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p13">MiniMax 2026, Forge V2.0, Eliminating the Rollout Long Tail with Semi-Async + Fast MegaEngine</a></span></span>.</p>
+answers</span><label id="note-17" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p13">MiniMax 2026, Forge V2.0, Eliminating the Rollout Long Tail with Semi-Async + Fast MegaEngine</a></span></span>.</p>
 <div class="take">
 <p>Shared accelerators have no pool of the wrong size. In exchange,
 every round contains two changes of role, which have to be short
@@ -1287,7 +1291,7 @@ places during generation, as in
 <p>The report on Tülu 3 405B allows the same calculation for a real job.
 <span class="claim" src="2411.15124v5#S8.SS1.p2">The model that
 generated occupied 16 GPUs, and the other 240
-trained</span><label id="note-18" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S8.SS1.p2" target="_blank" rel="noopener" title="paragraph S8.SS1.p2">Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B</a></span></span>.
+trained</span><label id="note-18" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S8.SS1.p2" target="_blank" rel="noopener" title="paragraph S8.SS1.p2">Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B</a></span></span>.
 In each round, <span class="claim"
 src="2411.15124v5#S8.SS1.p2">generation took about 550 s, the transfer
 of the weights 25 s, and training 1,500
@@ -1297,27 +1301,29 @@ s</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18<
 while the other works. The GPUs would be used for 69% of the time. With
 complete overlap, as the <span class="claim"
 src="2411.15124v5#S6.SS3.p5">asynchronous design of Tülu
-3</span><label id="note-19" for="sn-24" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lambert et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15124v5#S6.SS3.p5" target="_blank" rel="noopener" title="Lambert et al. 2024a, Section 6.3 RLVR Infrastructure">§6.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15124v5#S8.SS1.p4" target="_blank" rel="noopener" title="Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B">§8.1, ¶4</a></span></span>
+3</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lambert et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15124v5#S6.SS3.p5" target="_blank" rel="noopener" title="Lambert et al. 2024a, Section 6.3 RLVR Infrastructure">§6.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15124v5#S8.SS1.p4" target="_blank" rel="noopener" title="Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B">§8.1, ¶4</a></span></span>
 intends, a round would last about 1,525 s. The 16 generating GPUs would
 then wait for almost two thirds of the time, but they are few. Of all
-256 GPUs, 94% of the time would be used. The report indicates that the
-run did not reach this. It performed <span class="claim"
+256 GPUs, 94% of the time would be used. The report does not show
+whether the run reached this. It performed <span class="claim"
 src="2411.15124v5#S8.SS1.p4">75
 updates</span><sup class="sn-ref"><a href="#note-19" title="Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B">19b</a></sup>
 in <span class="claim" src="2411.15124v5#S6.SS3.p2">46
 hours</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
 or about 2,200 s for each if the 46 hours contain nothing else. This is
-roughly as long as a round in turns. The report mentions <span
+roughly as long as a round in turns. With complete overlap, the updates
+would take only 32 of the 46 hours. The report mentions <span
 class="claim" src="2411.15124v5#S8.SS1.p2">timeouts, problems of
 synchronisation, and
 restarts</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>,
-but it does not say how much time they took.<span class="calc">Time of
-an update in Tülu 3 405B | 46 h × 3,600 s ÷ 75 = 2,208 s</span><span
-class="calc">A round of Tülu 3 405B | Work: 16 × 550 + 240 × 1,500 =
-368,800 GPU-seconds | In turns: 550 + 25 + 1,500 = 2,075 s × 256 GPUs =
-531,200, of which 69% is used | Overlapped: 1,525 s × 256 = 390,400, of
-which 94% is used | The generating GPUs work 550 of 1,525 s,
-36%</span></p>
+but it does not say how much time they took. The rest may therefore be
+lost time or missing overlap.<span class="calc">Time of an update in
+Tülu 3 405B | 46 h × 3,600 s ÷ 75 = 2,208 s | With complete overlap: 75
+× 1,525 s ÷ 3,600 = 32 h</span><span class="calc">A round of Tülu 3 405B
+| Work: 16 × 550 + 240 × 1,500 = 368,800 GPU-seconds | In turns: 550 +
+25 + 1,500 = 2,075 s × 256 GPUs = 531,200, of which 69% is used |
+Overlapped: 1,525 s × 256 = 390,400, of which 94% is used | The
+generating GPUs work 550 of 1,525 s, 36%</span></p>
 <p>By the rule of proportion, generation would need only 6 of the 256
 GPUs. This is not possible, because one copy of the model with 405
 billion parameters occupies 810 GB and thus more than ten H100s.<span
@@ -1333,32 +1339,38 @@ token cost more to generate than to train on in the estimate of
 <a class="lec self" href="#one-round">§1</a>. The report does not
 explain it, but its numbers indicate the main cause (our inference).
 Each update used <span class="claim" src="2411.15124v5#S8.T35">1,856
-answers</span><label id="note-20" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S8.T35" target="_blank" rel="noopener" title="paragraph S8.T35">Lambert et al. 2024a, Table 34</a></span></span>
+answers</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lambert et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2411.15124v5#S8.T35" target="_blank" rel="noopener" title="Lambert et al. 2024a, Table 34">Table 35 (§8)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2411.15124v5#S6.SS3.p3" target="_blank" rel="noopener" title="Lambert et al. 2024a, Section 6.3 RLVR Infrastructure">§6.3, ¶3</a></span></span>
 of <span class="claim" src="2411.15124v5#S8.T35">at most 1,024
-tokens</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>
+tokens</span><sup class="sn-ref"><a href="#note-20" title="Lambert et al. 2024a, Table 34">20a</a></sup>
 to questions of <span class="claim" src="2411.15124v5#S8.T35">at most
-2,048</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
-Training therefore cost at least 63 GPU-milliseconds for each token,
-about 13 times the estimate of
-<a class="lec self" href="#one-round">§1</a> for a model of this size.
-It used less than 4% of the peak rate, not half of it. Generation cost
-at least 4.6 GPU-milliseconds for each token, which is within the range
-of the estimate. The training was thus unusually slow, and the
-generation was not unusually cheap. The report itself describes the
-training as the longest part of a round, and it used a small value model
-of 8B parameters to reduce the cost.<span class="calc">Cost of a token
-in Tülu 3 405B | Estimate of
-<a class="lec self" href="#one-round">§1</a> for 405 billion parameters:
-0.85 × 405 ÷ 70 = 4.9 GPU-ms for training, 1.71 × 405 ÷ 70 = 9.9 for
-generation in a batch of 32, and 0.71 × 405 ÷ 70 = 4.1 in a batch of 134
-| Training: 360,000 GPU-seconds ÷ (1,856 × 3,072 tokens) = 63 GPU-ms, or
-13 times 4.9 | Share of the peak rate: 6 × 405 billion ÷ (63 ms × 989
-TFLOP/s) = 3.9% | Generation: 8,800 GPU-seconds ÷ (1,856 × 1,024 tokens)
-= 4.6 GPU-ms</span></p>
+2,048</span><sup class="sn-ref"><a href="#note-20" title="Lambert et al. 2024a, Table 34">20a</a></sup>.
+Training therefore cost at least 63 GPU-milliseconds for each token. The
+estimate of <a class="lec self" href="#one-round">§1</a> gives 4.9 for a
+model of this size. The method also needs <span class="claim"
+src="2411.15124v5#S6.SS3.p3">a fixed reference
+model</span><sup class="sn-ref"><a href="#note-20" title="Lambert et al. 2024a, Section 6.3 RLVR Infrastructure">20b</a></sup>,
+which processes every token once more, and the old probabilities may
+require another forward pass. If both run on the training GPUs, the
+estimate rises to 8.2. The training took about eight times as long and
+used at most 7% of the peak rate, not half of it. Generation cost at
+least 4.6 GPU-milliseconds for each token, which is within the range of
+the estimate. The training was thus unusually slow, and the generation
+was not unusually cheap. The report itself describes the training as the
+longest part of a round, and it used a small value model of 8B
+parameters to reduce the cost.<span class="calc">Cost of a token in Tülu
+3 405B | Estimate of <a class="lec self" href="#one-round">§1</a> for
+405 billion parameters: 0.85 × 405 ÷ 70 = 4.9 GPU-ms for training, 1.71
+× 405 ÷ 70 = 9.9 for generation in a batch of 32, and 0.71 × 405 ÷ 70 =
+4.1 in a batch of 134 | With two more forward passes, 10 operations for
+each parameter and not 6: 4.9 × 10 ÷ 6 = 8.2 GPU-ms | Training: 360,000
+GPU-seconds ÷ (1,856 × 3,072 tokens) = 63 GPU-ms, or 8 times 8.2 | Share
+of the peak rate: 10 × 405 billion ÷ (63 ms × 989 TFLOP/s) = 6.5% |
+Generation: 8,800 GPU-seconds ÷ (1,856 × 1,024 tokens) = 4.6
+GPU-ms</span></p>
 <p>In a run of Olmo 3 with much longer answers, <span class="claim"
 src="2512.13961v2#S4.SS4.SSS3.Px1.p1">a step took 1,000 s, as long as
 the generation, while the training beside it took only 125
-s</span><label id="note-21" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’Fully asynchronous t…</a></span></span>,
+s</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’Fully asynchronous t…</a></span></span>,
 so the training GPUs waited for most of the time. The published runs of
 2026 whose division is known give the larger part of their accelerators
 to generation, between about 58 and 84% (box below). Since the answers
@@ -1395,25 +1407,27 @@ and the accelerators differ.</p>
 <td style="text-align: right;">38%</td>
 <td style="text-align: left;"><span class="claim"
 src="2509.19128v2#S5.SS0.SSS0.Px1.p1">48 of
-128</span><label id="note-22" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Piché et al. 2025, Section 5 Experiments, ‘Experimental setup’</a></span></span></td>
+128</span><label id="note-22" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Piché et al. 2025, Section 5 Experiments, ‘Experimental setup’</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">INTELLECT-4 (2026)</td>
 <td style="text-align: right;">58%</td>
 <td style="text-align: left;"><span class="claim"
 src="2612.35428v2#S2.SS1.SSS1.p4">264 and
-192</span><label id="note-23" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p4">Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘2.1.1 The Asynchronous RL Loop’</a></span></span></td>
+192</span><label id="note-23" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS1.p4" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p4">Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘2.1.1 The Asynchronous RL Loop’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Olmo 3 Think 32B
-(2025)<label id="note-24" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01158" target="_blank" rel="noopener" data-title="The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining" data-authors="Jacob Morrison, Noah A. Smith, Emma Strubell">Morrison et al. 2026</a>, <em>The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining</em></span></span></td>
+(2025)<label id="note-24" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01158" target="_blank" rel="noopener" data-title="The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining" data-authors="Jacob Morrison, Noah A. Smith, Emma Strubell">Morrison et al. 2026</a>, <em>The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining</em></span></span></td>
 <td style="text-align: right;">71%</td>
 <td style="text-align: left;"><span class="claim"
-src="2605.01158v1#A1.T4">68,500</span><label id="note-25" for="sn-35" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="Morrison et al. 2026, Table 4">Table 4 (Appendix 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S4.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 4.2 The cost of thinking, ‘The RLVR generator dominates’">§4.2 (paragraph heading 2), ¶2</a></span></span>
-of 95,900 GPU-hours. For Instruct 32B with shorter answers, both
-programs received <span class="claim"
-src="2605.01158v1#S4.SS2.SSS0.Px2.p2">equal
-GPU-hours</span><sup class="sn-ref"><a href="#note-25" title="Morrison et al. 2026, Section 4.2 The cost of thinking, ‘The RLVR generator dominates’">25b</a></sup></td>
+src="2605.01158v1#A1.T4">68,500</span><label id="note-25" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="Morrison et al. 2026, Table 4">Table 4 (Appendix 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S4.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 4.2 The cost of thinking, ‘The RLVR generator dominates’">§4.2 (paragraph heading 2), ¶2</a></span></span>
+of 95,900 GPU-hours. For Instruct 32B, both programs received <span
+class="claim" src="2605.01158v1#S4.SS2.SSS0.Px2.p2">equal
+GPU-hours</span><sup class="sn-ref"><a href="#note-25" title="Morrison et al. 2026, Section 4.2 The cost of thinking, ‘The RLVR generator dominates’">25b</a></sup>,
+but the generating one used <span class="claim"
+src="2605.01158v1#S4.SS2.SSS0.Px2.p2">4.7 times the
+energy</span><sup class="sn-ref"><a href="#note-25" title="Morrison et al. 2026, Section 4.2 The cost of thinking, ‘The RLVR generator dominates’">25b</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Mistral Large 4 (2026)</td>
@@ -1421,21 +1435,23 @@ GPU-hours</span><sup class="sn-ref"><a href="#note-25" title="Morrison et al. 2
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p65">1
 to
-2.5</span><label id="note-26" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p65">Mistral Large 4, Section 4.3.1 Async rollout infrastructure</a></span></span></td>
+2.5</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p65">Mistral Large 4, Section 4.3.1 Async rollout infrastructure</a></span></span>,
+training to generation</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">AReaL (2025)</td>
 <td style="text-align: right;">75%</td>
 <td style="text-align: left;"><span class="claim"
 src="2505.24298v5#S7.SS1.p3">three
-quarters</span><label id="note-27" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS1.p3" target="_blank" rel="noopener" title="paragraph S7.SS1.p3">Fu et al. 2025a, Section 7.1 Experiment Setup</a></span></span></td>
+quarters</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS1.p3" target="_blank" rel="noopener" title="paragraph S7.SS1.p3">Fu et al. 2025a, Section 7.1 Experiment Setup</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Beam (2026)</td>
 <td style="text-align: right;">80 to 84%</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S6.SS3.SSS1.Px1.p1">3.9 to 1 up to 5.4 to
-1</span><label id="note-28" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS3.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS1.Px1.p1">Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’</a></span></span></td>
+1</span><label id="note-28" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS3.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS1.Px1.p1">Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’</a></span></span>,
+generation to training</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MAI-Thinking-1 (2026)</td>
@@ -1443,17 +1459,17 @@ src="2611.26358v1#S6.SS3.SSS1.Px1.p1">3.9 to 1 up to 5.4 to
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p306">4,096
 of
-4,864</span><label id="note-29" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p306">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3.6.4 Router and Inference</a></span></span></td>
+4,864</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p306">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3.6.4 Router and Inference</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>The sources are the reports on these
-systems<label id="note-30" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15124" target="_blank" rel="noopener" data-title="Tulu 3: Pushing Frontiers in Open Language Model Post-Training" data-authors="Nathan Lambert, Jacob Morrison, Valentina Pyatkin, and 20 others">Lambert et al. 2024a</a>, <em>Tulu 3: Pushing Frontiers in Open Language Model Post-Training</em></span></span><label id="note-31" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.19128" target="_blank" rel="noopener" data-title="PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation" data-authors="Alexandre Piché, Ehsan Kamalloo, Rafael Pardinas, and 2 others">Piché et al. 2025</a>, <em>PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation</em></span></span><label id="note-32" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener" data-title="INTELLECT-4: Technical Report" data-authors="Prime Intellect, :, Konstantin Dunas, and 35 others">Intellect et al. 2026</a>, <em>INTELLECT-4: Technical Report</em></span></span><label id="note-33" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><label id="note-34" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025a</a>, <em>AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</em></span></span><label id="note-35" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span><label id="note-36" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" data-title="MAI-Thinking-1: Building a Hill-Climbing Machine">MAI-Thinking-1: Building a Hill-Climbing Machine</a></span></span>.</p>
+systems<label id="note-30" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.15124" target="_blank" rel="noopener" data-title="Tulu 3: Pushing Frontiers in Open Language Model Post-Training" data-authors="Nathan Lambert, Jacob Morrison, Valentina Pyatkin, and 20 others">Lambert et al. 2024a</a>, <em>Tulu 3: Pushing Frontiers in Open Language Model Post-Training</em></span></span><label id="note-31" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.19128" target="_blank" rel="noopener" data-title="PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation" data-authors="Alexandre Piché, Ehsan Kamalloo, Rafael Pardinas, and 2 others">Piché et al. 2025</a>, <em>PipelineRL: Faster On-policy Reinforcement Learning for Long Sequence Generation</em></span></span><label id="note-32" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener" data-title="INTELLECT-4: Technical Report" data-authors="Prime Intellect, :, Konstantin Dunas, and 35 others">Intellect et al. 2026</a>, <em>INTELLECT-4: Technical Report</em></span></span><label id="note-33" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><label id="note-34" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.24298" target="_blank" rel="noopener" data-title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning" data-authors="Wei Fu, Jiaxuan Gao, Xujie Shen, and 10 others">Fu et al. 2025a</a>, <em>AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</em></span></span><label id="note-35" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span><label id="note-36" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" data-title="MAI-Thinking-1: Building a Hill-Climbing Machine">MAI-Thinking-1: Building a Hill-Climbing Machine</a></span></span>.</p>
 <p>A share is not always meant to balance the pools. Microsoft gives the
 training program <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p143">more
 GPUs than it
-needs</span><label id="note-37" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p143">RL infrastructure at Microsoft AI, ¶143</a></span></span>,
+needs</span><label id="note-37" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p143">RL infrastructure at Microsoft AI, ¶143</a></span></span>,
 so that complete answers do not wait and increase their lag
 (<a class="lec self" href="#lag">§3</a>). It accepts that <span
 class="claim"
@@ -1517,7 +1533,7 @@ model of 72B parameters, the same questions, and a long tail of lengths
 up to 20,000 tokens. The base is their own system on shared
 accelerators. A better distribution of the long answers alone gave <span
 class="claim" src="2504.15930v1#S7.T3">1.08
-times</span><label id="note-38" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.T3" target="_blank" rel="noopener" title="paragraph S7.T3">Zhong et al. 2025, Table 3</a></span></span>
+times</span><label id="note-38" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.T3" target="_blank" rel="noopener" title="paragraph S7.T3">Zhong et al. 2025, Table 3</a></span></span>
 its throughput. With this distribution, separate pools whose work partly
 overlaps reached <span class="claim" src="2504.15930v1#S7.T3">1.23
 times</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>,
@@ -1532,7 +1548,7 @@ model generated and trained on the same GPUs in every case, and only the
 further models of the loop, such as the reward model, were placed
 elsewhere. They worked with <span class="claim"
 src="2409.19256v2#S8.SS1.p5">all answers forced to 1,024
-tokens</span><label id="note-39" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sheng et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.19256v2#S8.SS1.p5" target="_blank" rel="noopener" title="Sheng et al. 2024, 8.1. Experimental Setup">§8.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="Sheng et al. 2024, 8.3. Model Placement">§8.3, ¶2</a></span></span>,
+tokens</span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sheng et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.19256v2#S8.SS1.p5" target="_blank" rel="noopener" title="Sheng et al. 2024, 8.1. Experimental Setup">§8.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.19256v2#S8.SS3.p2" target="_blank" rel="noopener" title="Sheng et al. 2024, 8.3. Model Placement">§8.3, ¶2</a></span></span>,
 so without a long tail and without asynchrony. <span class="claim"
 src="2409.19256v2#S8.SS3.p2">Up to 64 GPUs, sharing was fastest. With 96
 to 128 GPUs and 34B models, a division into two sets of models was
@@ -1552,7 +1568,7 @@ in each round, and ReaL gives each its own set of accelerators and its
 own arrangement. A search over a cost model selects the plan. Its
 authors report <span class="claim" src="2406.14088v2#S8.SS1.p8">at most
 3.58 times the throughput of the compared
-systems</span><label id="note-40" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mei et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.14088v2#S8.SS1.p8" target="_blank" rel="noopener" title="Mei et al. 2024, Section 8.1 Comparison with Baselines">§8.1, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.14088v2#A1.p2" target="_blank" rel="noopener" title="Mei et al. 2024, Appendix A Experiment Details">Appendix 1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.14088v2#S7.p1" target="_blank" rel="noopener" title="Mei et al. 2024, Section 7 Discussions">§7, ¶1</a></span></span>,
+systems</span><label id="note-40" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mei et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.14088v2#S8.SS1.p8" target="_blank" rel="noopener" title="Mei et al. 2024, Section 8.1 Comparison with Baselines">§8.1, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.14088v2#A1.p2" target="_blank" rel="noopener" title="Mei et al. 2024, Appendix A Experiment Details">Appendix 1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.14088v2#S7.p1" target="_blank" rel="noopener" title="Mei et al. 2024, Section 7 Discussions">§7, ¶1</a></span></span>,
 for models of 7B to 70B on up to 128 H100s. All answers had <span
 class="claim" src="2406.14088v2#A1.p2">the maximum
 length</span><sup class="sn-ref"><a href="#note-40" title="Mei et al. 2024, Appendix A Experiment Details">40b</a></sup>.
@@ -1608,7 +1624,7 @@ is <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p137">approximately
 the lag of the generating program plus the waiting time divided by the
 time between two
-updates</span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p137">RL infrastructure at Microsoft AI, ¶137</a></span></span>.
+updates</span><label id="note-41" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p137">RL infrastructure at Microsoft AI, ¶137</a></span></span>.
 In the group of rollouts that the report shows, <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p143">the
 fastest one waited 7.6 hours for the
@@ -1620,7 +1636,7 @@ program</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 3
 Reflection also found for Beam that <span class="claim"
 src="2611.26358v1#S4.SS4.SSS2.Px2.p1">differences between rollouts of
 the same group were the largest part of the
-lag</span><label id="note-42" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS2.Px2.p1">Team et al. 2026c, Section 4.4 RL Infrastructure, ‘Understanding Policy Staleness’</a></span></span>.
+lag</span><label id="note-42" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS2.Px2.p1">Team et al. 2026c, Section 4.4 RL Infrastructure, ‘Understanding Policy Staleness’</a></span></span>.
 In both reports, the long tail thus returns in another form. It no
 longer keeps accelerators waiting, but it makes finished answers
 old.</p>
@@ -1645,7 +1661,7 @@ sooner.</p>
 <p><strong>Starting fewer answers.</strong> In AReaL, <span
 class="claim" src="2505.24298v5#S5.SS1.p1">a parameter sets the largest
 lag that is
-permitted</span><label id="note-43" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Fu et al. 2025a, Section 5.1 Staleness-Aware Training</a></span></span>.
+permitted</span><label id="note-43" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Fu et al. 2025a, Section 5.1 Staleness-Aware Training</a></span></span>.
 A new answer may start only if generation is at most this number of
 rounds ahead of
 training<sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</p>
@@ -1665,7 +1681,7 @@ version 2, 10 + 8 = 18 s for each round</span></p>
 <p><strong>Discarding old answers.</strong> INTELLECT-4 <span
 class="claim" src="2612.35428v2#S2.SS1.SSS1.p5">drops every rollout that
 was started more than 64 updates
-earlier</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p5">Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘2.1.1 The Asynchronous RL Loop’</a></span></span>.
+earlier</span><label id="note-44" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS1.p5" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p5">Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘2.1.1 The Asynchronous RL Loop’</a></span></span>.
 The accelerator time spent on it is lost. Moreover, long answers are
 discarded more often than short ones, so a narrow limit changes what the
 model learns from (our inference).</p>
@@ -1680,10 +1696,10 @@ faster</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17
 Alternatively, a round ends after a fixed number of tokens, and
 unfinished answers are <span class="claim"
 src="2501.12599v4#S2.SS6.SSS2.p1">stored and continued in the next
-round</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>.
+round</span><label id="note-45" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS6.SSS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS6.SSS2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’</a></span></span>.
 Kimi k1.5 introduced this for a schedule in turns, under the name
 <em>partial
-rollouts</em><label id="note-46" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>, <em>Kimi k1.5: Scaling Reinforcement Learning with LLMs</em></span></span>.
+rollouts</em><label id="note-46" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.12599" target="_blank" rel="noopener" data-title="Kimi k1.5: Scaling Reinforcement Learning with LLMs" data-authors="Kimi Team, Angang Du, Bofei Gao, and 93 others">Kimi Team 2025 (Kimi k1.5)</a>, <em>Kimi k1.5: Scaling Reinforcement Learning with LLMs</em></span></span>.
 In the simulation of <a class="figref" href="#fig-tail">Figure 2</a>, a
 limit of 8,192 tokens raises the used places from 20 to 54%, with a
 largest lag of 3.</p>
@@ -1723,7 +1739,7 @@ style="text-align: left;">MAI-Thinking-1<sup class="sn-ref"><a href="#note-36" t
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p204">discarded
 beyond 8 transfers, which are 40
-updates</span><label id="note-47" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p204">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3.1.5 Hyperparameters</a></span></span></td>
+updates</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p204">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3.1.5 Hyperparameters</a></span></span></td>
 </tr>
 <tr class="odd">
 <td
@@ -1731,16 +1747,16 @@ style="text-align: left;">Beam<sup class="sn-ref"><a href="#note-35" title="Same
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S4.SS4.SSS1.subsubsubsectionx2.p2">no fixed limit for
 a
-token</span><label id="note-48" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS4.SSS1.subsubsubsectionx2.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.subsubsubsectionx2.p2">Team et al. 2026c, Section 4.4 RL Infrastructure, ‘Control Service’</a></span></span>,
+token</span><label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS4.SSS1.subsubsubsectionx2.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS1.subsubsubsectionx2.p2">Team et al. 2026c, Section 4.4 RL Infrastructure, ‘Control Service’</a></span></span>,
 a deadline for each kind of task, five versions on average</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">DeepSeek-V4.1-Flash<label id="note-49" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span></td>
+style="text-align: left;">DeepSeek-V4.1-Flash<label id="note-49" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p149">limit
 on the share of old
-data</span><label id="note-50" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p149">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.2.2. Mitigating Length Bias and Off-Policy Effects</a></span></span>,
+data</span><label id="note-50" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p149">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.2.2. Mitigating Length Bias and Off-Policy Effects</a></span></span>,
 value not stated. In addition, <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p149">tokens
 that are too old do not count in the
@@ -1748,11 +1764,11 @@ loss</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">MiniMax-M4<label id="note-51" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.11484" target="_blank" rel="noopener" data-title="MiniMax-M4: Scaling Model Intelligence Under Compute Constraints" data-authors="MiniMax, :, Alan Shen, and 358 others">MiniMax et al. 2026</a>, <em>MiniMax-M4: Scaling Model Intelligence Under Compute Constraints</em></span></span></td>
+style="text-align: left;">MiniMax-M4<label id="note-51" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.11484" target="_blank" rel="noopener" data-title="MiniMax-M4: Scaling Model Intelligence Under Compute Constraints" data-authors="MiniMax, :, Alan Shen, and 358 others">MiniMax et al. 2026</a>, <em>MiniMax-M4: Scaling Model Intelligence Under Compute Constraints</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2612.11484v1#S6.SS4.SSS1.Px4.p1">new questions only within a window
 after the oldest unfinished
-group</span><label id="note-52" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.11484v1#S6.SS4.SSS1.Px4.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS1.Px4.p1">MiniMax et al. 2026, Section 6.4 Forge: Robust and High-Efficiency Post-Training Infrastructure, ’Fast-Lane Se…</a></span></span></td>
+group</span><label id="note-52" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.11484v1#S6.SS4.SSS1.Px4.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS1.Px4.p1">MiniMax et al. 2026, Section 6.4 Forge: Robust and High-Efficiency Post-Training Infrastructure, ’Fast-Lane Se…</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Mistral Large
@@ -1765,7 +1781,7 @@ load</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">
 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p79">six
 updates on
-average</span><label id="note-53" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
+average</span><label id="note-53" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
 The <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p65">longest
 rollout lasted about 37 hours and 136
@@ -1823,17 +1839,17 @@ and it is needed for every unfinished answer.</p>
 <p>AReaL computes the cache again, and PipelineRL keeps it. The authors
 of PipelineRL found <span class="claim"
 src="2509.19128v2#S5.SS1.p2">only slightly higher
-divergence</span><label id="note-54" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Piché et al. 2025, Section 5.1 Impact of in-flight weight updates on on-policyness</a></span></span>
+divergence</span><label id="note-54" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Piché et al. 2025, Section 5.1 Impact of in-flight weight updates on on-policyness</a></span></span>
 with the old cache, in a test with a 7B model and short sequences. The
 large systems of 2026 also differ. MiniMax-M4 <span class="claim"
 src="2612.11484v1#S6.SS4.SSS1.Px2.p1">computes it
-again</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.11484v1#S6.SS4.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS1.Px2.p1">MiniMax et al. 2026, Section 6.4 Forge: Robust and High-Efficiency Post-Training Infrastructure, ’Execution Ti…</a></span></span>
+again</span><label id="note-55" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.11484v1#S6.SS4.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.SSS1.Px2.p1">MiniMax et al. 2026, Section 6.4 Forge: Robust and High-Efficiency Post-Training Infrastructure, ’Execution Ti…</a></span></span>
 at the start of each round. Mistral Large 4 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p74">keeps
-it</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p74">Mistral Large 4, Section 4.4.1 RL algorithm</a></span></span>.
+it</span><label id="note-56" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p74">Mistral Large 4, Section 4.4.1 RL algorithm</a></span></span>.
 INTELLECT-4 keeps it but <span class="claim"
 src="2612.35428v2#S3.SS4.SSS1.Px3.p1">limits its age to 64
-updates</span><label id="note-57" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’</a></span></span>.
+updates</span><label id="note-57" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS1.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.Px3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’</a></span></span>.
 These reports do not measure the effect of the choice on learning.</p>
 <div class="take">
 <p>If the cache is kept, the version number alone no longer describes
@@ -1865,11 +1881,11 @@ a run without lag give a first answer.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">32B, one internal
-dataset<label id="note-58" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.15930" target="_blank" rel="noopener" data-title="StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation" data-authors="Yinmin Zhong, Zili Zhang, Xiaoniu Song, and 11 others">Zhong et al. 2025</a>, <em>StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation</em></span></span></td>
+dataset<label id="note-58" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.15930" target="_blank" rel="noopener" data-title="StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation" data-authors="Yinmin Zhong, Zili Zhang, Xiaoniu Song, and 11 others">Zhong et al. 2025</a>, <em>StreamRL: Scalable, Heterogeneous, and Elastic RL for LLMs with Disaggregated Stream Generation</em></span></span></td>
 <td style="text-align: left;">1</td>
 <td style="text-align: left;"><span class="claim"
 src="2504.15930v1#S7.SS4.p1">the curves of the reward closely
-match</span><label id="note-59" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS4.p1" target="_blank" rel="noopener" title="paragraph S7.SS4.p1">Zhong et al. 2025, 7.4. Algorithmic Behavior of Asynchronous RL</a></span></span></td>
+match</span><label id="note-59" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS4.p1" target="_blank" rel="noopener" title="paragraph S7.SS4.p1">Zhong et al. 2025, 7.4. Algorithmic Behavior of Asynchronous RL</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.5B, mathematics, with
@@ -1877,7 +1893,7 @@ correction<sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">3
 <td style="text-align: left;">limit of 8</td>
 <td style="text-align: left;"><span class="claim"
 src="2505.24298v5#S7.T2">41.0 instead of 42.0% on
-AIME24</span><label id="note-60" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.T2" target="_blank" rel="noopener" title="paragraph S7.T2">Fu et al. 2025a, Table 2</a></span></span></td>
+AIME24</span><label id="note-60" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.T2" target="_blank" rel="noopener" title="paragraph S7.T2">Fu et al. 2025a, Table 2</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">the same, with the usual clipped
@@ -1889,11 +1905,11 @@ src="2505.24298v5#S7.T2">23.3 instead of
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.5B, mathematics, exact
-correction<label id="note-61" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" data-title="REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling">REINFORCE Zero (Hu et al. 2026)</a>, <em>REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling</em></span></span></td>
+correction<label id="note-61" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" data-title="REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling">REINFORCE Zero (Hu et al. 2026)</a>, <em>REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling</em></span></span></td>
 <td style="text-align: left;">set to 8, <span class="claim"
 src="url_raw-githubusercontent-com-hijkzzz-reinforce-zero-head-reinforce-zero-pdf-d507f31e#p54">measured
 about
-10.5</span><label id="note-62" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p54">REINFORCE Zero (Hu et al. 2026), 6.1. Reasoning quality</a></span></span></td>
+10.5</span><label id="note-62" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/main/REINFORCE-Zero.pdf" target="_blank" rel="noopener" title="paragraph p54">REINFORCE Zero (Hu et al. 2026), 6.1. Reasoning quality</a></span></span></td>
 <td style="text-align: left;">mean of five tests <span class="claim"
 src="url_raw-githubusercontent-com-hijkzzz-reinforce-zero-head-reinforce-zero-pdf-d507f31e#p53">48.5
 instead of
@@ -1919,22 +1935,23 @@ at a lag of only 2. The authors of the best method carried out this
 comparison themselves. The kind of correction therefore matters as well.
 AReaL’s study used <span class="claim" src="2505.24298v5#Sx1.p1">one run
 for each
-setting</span><label id="note-63" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Fu et al. 2025a, NeurIPS Paper Checklist</a></span></span>,
+setting</span><label id="note-63" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#Sx1.p1" target="_blank" rel="noopener" title="paragraph Sx1.p1">Fu et al. 2025a, NeurIPS Paper Checklist</a></span></span>,
 and its results with the usual update do not fall steadily, since a
 limit of 8 gave 35.7%. The size of the damage is therefore
 uncertain.</p>
 <p>How much lag is tolerable also depends on the size of each update. In
 a study with models of 1B and 3B parameters and no correction beyond the
 usual clipped update, <span class="claim"
-src="2607.01083v3#abstract">the largest stable learning rate fell in
-proportion to the interval between two transfers of the
-weights</span><label id="note-64" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.01083v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Song et al. 2026, abstract</a></span></span>.
-In that setting, twice the interval requires half the learning rate. A
-team that adds accelerators, and thus changes the lag, may have to
-change the learning rate as well.</p>
+src="2607.01083v3#abstract">the largest stable learning rate was
+approximately inversely proportional to the interval between two
+transfers of the
+weights</span><label id="note-64" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.01083v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Song et al. 2026, abstract</a></span></span>.
+In that setting, twice the interval requires about half the learning
+rate. A team that adds accelerators, and thus changes the lag, may have
+to change the learning rate as well.</p>
 <p>The large runs of 2026 show that models with hundreds of billions of
 parameters can be trained with an average lag of <span class="claim"
-src="2611.26358v1#S4.SS1.SSS2.Px5.p2">five</span><label id="note-65" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS1.SSS2.Px5.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.Px5.p2">Team et al. 2026c, Section 4.1 Agentic Expert, ‘Training stability’</a></span></span>
+src="2611.26358v1#S4.SS1.SSS2.Px5.p2">five</span><label id="note-65" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS1.SSS2.Px5.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS2.Px5.p2">Team et al. 2026c, Section 4.1 Agentic Expert, ‘Training stability’</a></span></span>
 or six versions. They do not show what the lag cost, because no run
 without it was reported. A second difference between the two programs
 remains even at a lag of zero. They compute slightly different
@@ -1958,7 +1975,7 @@ wrote the token, and the <em>proximal policy</em>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">x</mi></mrow></msub><annotation encoding="application/x-tex">\pi_{\mathrm{prox}}</annotation></semantics></math>,
 <span class="claim" src="2505.24298v5#S5.SS2.p4">the weights before the
 present
-update</span><label id="note-66" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Fu et al. 2025a, Section 5.2 Decoupled PPO Objective</a></span></span>,
+update</span><label id="note-66" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Fu et al. 2025a, Section 5.2 Decoupled PPO Objective</a></span></span>,
 is the centre of the limit. For a token
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>t</mi></msub><annotation encoding="application/x-tex">o_t</annotation></semantics></math>
 with advantage
@@ -2017,7 +2034,7 @@ A transfer that is made less often costs less but adds to the lag, as
 <div class="runex">
 <p>For Tülu 3 70B, the report gives <span class="claim"
 src="2411.15124v5#S6.SS4.p1">400,000 answers in total and 640 for each
-update</span><label id="note-67" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S6.SS4.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.p1">Lambert et al. 2024a, Section 6.4 Final Experimental Results</a></span></span>.
+update</span><label id="note-67" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15124v5#S6.SS4.p1" target="_blank" rel="noopener" title="paragraph S6.SS4.p1">Lambert et al. 2024a, Section 6.4 Final Experimental Results</a></span></span>.
 If the 60 hours cover all of them, there are 625 updates of 346 s
 each.<span class="calc">Time of an update in Tülu 3 70B | 400,000 ÷ 640
 = 625 updates | 60 h × 3,600 s ÷ 625 = 346 s</span></p>
@@ -2119,7 +2136,7 @@ last path would hardly change. For this reason, Rocket sends the weights
 <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p139">in
 two stages, first to selected copies and from these to the
-others</span><label id="note-68" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p139">RL infrastructure at Microsoft AI, ¶139</a></span></span>.</p>
+others</span><label id="note-68" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p139">RL infrastructure at Microsoft AI, ¶139</a></span></span>.</p>
 <p>In the example, even 2.8 s are less than 1% of an update. A faster
 path is worth its effort only if the model is larger, the updates are
 shorter, or the generation stands still during the transfer.</p>
@@ -2158,11 +2175,11 @@ servers<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</
 </tr>
 <tr class="even">
 <td style="text-align: left;">GLM-5.2, collected on one
-GPU<label id="note-69" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" data-title="GLM-5.2 RL weight transfer in 4 seconds using NIXL and ModelExpress">Prime Intellect 2026, weight transfer</a>, <em>GLM-5.2 RL weight transfer in 4 seconds using NIXL and ModelExpress</em></span></span></td>
+GPU<label id="note-69" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" data-title="GLM-5.2 RL weight transfer in 4 seconds using NIXL and ModelExpress">Prime Intellect 2026, weight transfer</a>, <em>GLM-5.2 RL weight transfer in 4 seconds using NIXL and ModelExpress</em></span></span></td>
 <td style="text-align: right;">1,600 GB</td>
 <td style="text-align: right;"><span class="claim"
 src="url_primeintellect-ai-blog-nixl-modelexpress-weight-transfer-b88dfc92#p31">86
-s</span><label id="note-70" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" title="paragraph p31">Prime Intellect 2026, weight transfer, End-to-end results</a></span></span></td>
+s</span><label id="note-70" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" title="paragraph p31">Prime Intellect 2026, weight transfer, End-to-end results</a></span></span></td>
 <td style="text-align: right;">32 s</td>
 <td style="text-align: right;">1.0 s</td>
 </tr>
@@ -2171,7 +2188,7 @@ s</span><label id="note-70" for="sn-110" class="margin-toggle sidenote-number"><
 <td style="text-align: right;">1,600 GB</td>
 <td style="text-align: right;"><span class="claim"
 src="url_primeintellect-ai-blog-nixl-modelexpress-weight-transfer-b88dfc92#p37">3.9
-s</span><label id="note-71" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" title="paragraph p37">Prime Intellect 2026, weight transfer, Let’s sync every step</a></span></span></td>
+s</span><label id="note-71" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.primeintellect.ai/blog/nixl-modelexpress-weight-transfer" target="_blank" rel="noopener" title="paragraph p37">Prime Intellect 2026, weight transfer, Let’s sync every step</a></span></span></td>
 <td style="text-align: right;">not the path</td>
 <td style="text-align: right;">1.0 s</td>
 </tr>
@@ -2223,7 +2240,7 @@ table.</li>
 <p>Such differences rarely decide the length of a round. In INTELLECT-4,
 a transfer took <span class="claim"
 src="2612.35428v2#S2.SS1.SSS4.Px3.p1">about 43
-s</span><label id="note-72" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS4.Px3.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘Pausing without dropping sessions’">§2.1.4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS4.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.4 Reinforcement Learning">§3.4, ¶1</a></span></span>,
+s</span><label id="note-72" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS4.Px3.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘Pausing without dropping sessions’">§2.1.4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS4.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.4 Reinforcement Learning">§3.4, ¶1</a></span></span>,
 but with <span class="claim" src="2612.35428v2#S3.SS4.p1">1,130 updates
 in about 9.5
 days</span><sup class="sn-ref"><a href="#note-72" title="Intellect et al. 2026, Section 3.4 Reinforcement Learning">72b</a></sup>,
@@ -2245,8 +2262,8 @@ that changes a weight in the fifth digit is kept in the 32-bit copy of
 the training program but does not appear in the 16-bit one. In
 reinforcement learning with models of 0.5B to 7B parameters, <span
 class="claim" src="2602.03839v2#abstract">about 99% of the changes in
-one update were invisible in 16
-bits</span><label id="note-73" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.03839v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Miahi and Belilovsky 2026, abstract</a></span></span>.
+one update were invisible in
+BF16</span><label id="note-73" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.03839v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Miahi and Belilovsky 2026, abstract</a></span></span>.
 A training program can therefore send the changed values with their
 positions, and the receiver still obtains the exact weights.</p>
 <p>This is useful if the connection is slow. NVIDIA tested it between
@@ -2254,7 +2271,7 @@ two regions of a cloud, for a model of 120B parameters. The authors set
 the share of changed values to 3%. In their own measurements of real
 updates with models of 30B and 235B parameters, it was <span
 class="claim" src="2610.08430v2#S8.SS2.p1">about
-2%</span><label id="note-74" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.08430v2#S8.SS2.p1" target="_blank" rel="noopener" title="Jiang et al. 2026e, Section 8.2 Speedups of 7.0–99.5 × times over three systems">§8.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.08430v2#S8.T3" target="_blank" rel="noopener" title="Jiang et al. 2026e, Table 3">Table 3 (§8)</a></span></span>.
+2%</span><label id="note-74" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.08430v2#S8.SS2.p1" target="_blank" rel="noopener" title="Jiang et al. 2026e, Section 8.2 Speedups of 7.0–99.5 × times over three systems">§8.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.08430v2#S8.T3" target="_blank" rel="noopener" title="Jiang et al. 2026e, Table 3">Table 3 (§8)</a></span></span>.
 An update took <span class="claim" src="2610.08430v2#S8.T3">24.5 s for
 5.9
 GB</span><sup class="sn-ref"><a href="#note-74" title="Jiang et al. 2026e, Table 3">74b</a></sup>,
@@ -2276,19 +2293,19 @@ Other paths: storage, a relay, and slow connections
 <li><strong>Shared storage.</strong> The training program writes a file,
 and the generating program reads it. AReaL is described <span
 class="claim" src="2505.24298v5#S4.SS1.p4">in this
-way</span><label id="note-75" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Fu et al. 2025a, Section 4.1 System Overview</a></span></span>.
+way</span><label id="note-75" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Fu et al. 2025a, Section 4.1 System Overview</a></span></span>.
 The two programs need no common group of processes, but every version
 passes the storage system.</li>
 <li><strong>A relay.</strong> In the training of INTELLECT-3, a process
 on a CPU <span class="claim" src="2512.16144v1#S2.SS1.SSS1.p2">passed
 the weights
-on</span><label id="note-76" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p2">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ’2.1.…</a></span></span>
+on</span><label id="note-76" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S2.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p2">Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ’2.1.…</a></span></span>
 from the training to the generating program.</li>
 <li><strong>Between data centres.</strong> StreamRL sends one copy over
 the slow connection and distributes it on the other side. For a model of
 72B parameters and a link of 80 Gb/s, the authors report <span
 class="claim" src="2504.15930v1#S7.SS3.p1">less than 10
-s</span><label id="note-77" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS3.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.p1">Zhong et al. 2025, 7.3. Cross-Datacenter and Heterogeneity</a></span></span>.
+s</span><label id="note-77" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS3.p1" target="_blank" rel="noopener" title="paragraph S7.SS3.p1">Zhong et al. 2025, 7.3. Cross-Datacenter and Heterogeneity</a></span></span>.
 Weights in 16 bits would need at least 14.4 s. The paper does not
 explain the difference. Weights in 8 bits would need 7.2 s and agree
 with the statement, but no format is given, and the test between the
@@ -2348,7 +2365,7 @@ loses</h3>
 <p>MiniMax, which ran <span class="claim"
 src="url_minimax-io-blog-forge-v2-90b7884f#p34">dozens of such jobs
 every day on a cluster of 10,000
-accelerators</span><label id="note-78" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p34">MiniMax 2026, Forge V2.0, Fault Tolerance and Stability</a></span></span>,
+accelerators</span><label id="note-78" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p34">MiniMax 2026, Forge V2.0, Fault Tolerance and Stability</a></span></span>,
 gives two reasons why faults are harder to handle here than in
 pretraining. The two programs <span class="claim"
 src="url_minimax-io-blog-forge-v2-90b7884f#p34">need different
@@ -2359,7 +2376,7 @@ answers. After a restart, all places begin with new questions. According
 to Reflection, whose model Beam works on long tasks, <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p39">the
 first new batch can take more than an
-hour</span><label id="note-79" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p39">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable</a></span></span>.
+hour</span><label id="note-79" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p39">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable</a></span></span>.
 In addition, short answers finish first. The first batches therefore
 contain mostly short ones, <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p40">the
@@ -2376,7 +2393,7 @@ activity is suspicious. In reinforcement learning, a generating
 accelerator can be <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p18">idle
 because its answers wait for
-tools</span><label id="note-80" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p18">Chen et al. 2026 (RobustRL), Section 1 Introduction</a></span></span>.
+tools</span><label id="note-80" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p18">Chen et al. 2026 (RobustRL), Section 1 Introduction</a></span></span>.
 A monitor that compares accelerators would report a fault that does not
 exist. A monitor that reacts only when the whole job stands still has
 the opposite weakness. The generating program can hide a dead training
@@ -2409,8 +2426,14 @@ src="url_minimax-io-blog-forge-v2-90b7884f#p36">serves again after about
 detection</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.
 Its answers continue on other engines from the tokens already written.
 This helps after a crash of the program. If the accelerator itself is
-broken, another server has to take over, and it obtains the weights from
-a neighbour.</p>
+broken, another server has to take over. In MiniMax’s system it <span
+class="claim" src="url_minimax-io-blog-forge-v2-90b7884f#p36">loads the
+weights from a shared store in
+memory</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>,
+and in RobustRL <span class="claim"
+src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p72">from any
+engine that has the newest
+version</span><label id="note-81" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p72">Chen et al. 2026 (RobustRL), Section 5.2.1 UCX-basedWeight Update</a></span></span>.</p>
 <p><strong>The training program fails.</strong> It returns to its last
 checkpoint and is then older than the engines.</p>
 <div class="runex">
@@ -2425,11 +2448,11 @@ use.</p>
 answers permanently. The training program <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p46">receives
 the lost batches again and repeats the
-updates</span><label id="note-81" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p46">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…</a></span></span>.
+updates</span><label id="note-82" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p46">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…</a></span></span>.
 Meanwhile, <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p46">older
 versions are not
-published</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
+published</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>.
 In the example, it publishes again from version 106.</li>
 <li><em>Save after every update.</em> RobustRL and MiniMax write a
 checkpoint in the background in each round, so <span class="claim"
@@ -2442,7 +2465,7 @@ Here an update takes minutes, and the training stands still <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p33">for less
 than 5
-s</span><label id="note-82" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p33">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
+s</span><label id="note-83" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="paragraph p33">Chen et al. 2026 (RobustRL), Section 2.3 Opportunity and Challenge</a></span></span>
 in RobustRL.</li>
 </ol>
 <p><strong>Pause or continue?</strong> While the training program
@@ -2450,16 +2473,16 @@ recovers, the generating program can continue. Its answers then become
 older. At Microsoft, the recovery <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p231">takes
 about five
-minutes</span><label id="note-83" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p231">RL infrastructure at Microsoft AI, ¶231</a></span></span>,
+minutes</span><label id="note-84" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p231">RL infrastructure at Microsoft AI, ¶231</a></span></span>,
 and Rocket starts no new questions in this time. The answers already
 begun <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p231">continue,
 at the cost of possible
-lag</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>.
+lag</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup>.
 Reflection decided differently and <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p46">pauses
 the generation, but keeps the state of the
-answers</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
+answers</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>.
 A pause wastes the generating accelerators for some minutes. A
 continuation uses them, but the answers completed meanwhile have to wait
 in a queue, and several updates pass before the last of them are used.
@@ -2472,9 +2495,9 @@ This is a possibility that pretraining does not offer, because a
 generating engine can join or leave at any time.</p>
 <div class="take">
 <p>Restart only the program that has failed. A generating engine takes
-the newest weights from its neighbours. A training program repeats its
-lost updates and publishes nothing until it has passed the version in
-use.</p>
+the newest weights from its neighbours or from a store in memory. A
+training program repeats its lost updates and publishes nothing until it
+has passed the version in use.</p>
 </div>
 <details class="box">
 <summary>
@@ -2484,14 +2507,14 @@ How much a separate recovery saves
 training, the company counted <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p209">88
 recoveries of the training
-program</span><label id="note-84" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RL infrastructure at Microsoft AI</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶209">¶209</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶210">¶210</a>; <span class="pl">c</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶212">¶212</a></span></span>,
+program</span><label id="note-85" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RL infrastructure at Microsoft AI</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶209">¶209</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶210">¶210</a>; <span class="pl">c</span> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="RL infrastructure at Microsoft AI, ¶212">¶212</a></span></span>,
 or one in 28 hours. It estimates that each saved <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p210">2
-hours</span><sup class="sn-ref"><a href="#note-84" title="RL infrastructure at Microsoft AI, ¶210">84b</a></sup>
+hours</span><sup class="sn-ref"><a href="#note-85" title="RL infrastructure at Microsoft AI, ¶210">85b</a></sup>
 compared with a restart of the job, together <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p212">7%
 of the
-time</span><sup class="sn-ref"><a href="#note-84" title="RL infrastructure at Microsoft AI, ¶212">84c</a></sup>.<span
+time</span><sup class="sn-ref"><a href="#note-85" title="RL infrastructure at Microsoft AI, ¶212">85c</a></sup>.<span
 class="calc">Savings by the estimate | 2,490 h ÷ 88 = 28 h between two
 recoveries | 88 × 2 h = 176 h, ÷ 2,490 = 7.1%</span> This is an estimate
 of the developer and not a comparison of two runs.</p>
@@ -2500,17 +2523,17 @@ RobustRL trained a model of 8B parameters on H20 GPUs and <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p85">stopped
 the training program at a random moment in every tenth of the
-run</span><label id="note-85" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (RobustRL)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), Section 7.1 Setup">Section 7.1 Setup</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), abstract">abstract</a>; <span class="pl">c</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), Section 8 Discussion and Limitation">Section 8 Discussion and Limitation</a></span></span>.
+run</span><label id="note-86" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (RobustRL)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), Section 7.1 Setup">Section 7.1 Setup</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), abstract">abstract</a>; <span class="pl">c</span> <a href="https://www.usenix.org/system/files/osdi26-chen-zhenqian.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (RobustRL), Section 8 Discussion and Limitation">Section 8 Discussion and Limitation</a></span></span>.
 Compared with a system that restarts the whole job, the training took
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p10">8.4 to
 17.4% less
-time</span><sup class="sn-ref"><a href="#note-85" title="Chen et al. 2026 (RobustRL), abstract">85b</a></sup>.
+time</span><sup class="sn-ref"><a href="#note-86" title="Chen et al. 2026 (RobustRL), abstract">86b</a></sup>.
 The authors call this a stress test with more faults than in production.
 With few faults, they found <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-zhenqian-pdf#p121">no
 substantial
-gain</span><sup class="sn-ref"><a href="#note-85" title="Chen et al. 2026 (RobustRL), Section 8 Discussion and Limitation">85c</a></sup>.</p>
+gain</span><sup class="sn-ref"><a href="#note-86" title="Chen et al. 2026 (RobustRL), Section 8 Discussion and Limitation">86c</a></sup>.</p>
 <div class="take">
 <p>The saving grows with the number of faults and with the length of the
 answers. A small job with short answers can simply be restarted.</p>
@@ -2530,17 +2553,17 @@ job</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">7
 Microsoft runs such programs <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p236">on
 servers without GPUs, which have been more
-stable</span><label id="note-86" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p236">RL infrastructure at Microsoft AI, ¶236</a></span></span>.</li>
+stable</span><label id="note-87" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p236">RL infrastructure at Microsoft AI, ¶236</a></span></span>.</li>
 <li><strong>Too few engines.</strong> If too many generating engines
 have failed, Rocket <span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p231">restarts
 the job to obtain new
-servers</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>.</li>
+servers</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup>.</li>
 <li><strong>An interrupted agent.</strong> If the program that conducts
 a rollout fails, the rollout <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p43">starts
 again from its first
-prompt</span><label id="note-87" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p43">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover rollout actors and inference instan…</a></span></span>
+prompt</span><label id="note-88" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="paragraph p43">Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover rollout actors and inference instan…</a></span></span>
 at Reflection, although the job continues.</li>
 </ul>
 <div class="take">
@@ -2582,11 +2605,11 @@ are the developers’ own results.</p>
 <tr class="odd">
 <td style="text-align: left;">AReaL: <span class="claim"
 src="2505.24298v5#S7.SS2.p2">2.77 times shorter
-training</span><label id="note-88" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2025a, Section 7.2 End-to-End Comparison</a></span></span></td>
+training</span><label id="note-89" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.24298v5#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2025a, Section 7.2 End-to-End Comparison</a></span></span></td>
 <td style="text-align: left;">its own synchronous variant. Against veRL,
 whose hours were <span class="claim"
 src="2505.24298v5#S7.SS2.p2">estimated from its
-throughput</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>,
+throughput</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>,
 it is 2.3 times</td>
 <td style="text-align: left;">1.5B, 16 servers with 8 H800s</td>
 <td style="text-align: left;">number of updates, longest answer.
@@ -2595,7 +2618,7 @@ Accuracy similar</td>
 <tr class="even">
 <td style="text-align: left;">PipelineRL: <span class="claim"
 src="2509.19128v2#S5.SS0.SSS0.Px2.p1">about 2 times faster
-learning</span><label id="note-89" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px2.p1">Piché et al. 2025, Section 5 Experiments, ‘PipelineRL learns faster due to higher throughput’</a></span></span></td>
+learning</span><label id="note-90" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px2.p1">Piché et al. 2025, Section 5 Experiments, ‘PipelineRL learns faster due to higher throughput’</a></span></span></td>
 <td style="text-align: left;">synchronous training with 32 updates for
 each round, whose speed was <span class="claim"
 src="2509.19128v2#S5.SS0.SSS0.Px1.p1">partly
@@ -2606,7 +2629,7 @@ estimated</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note
 <tr class="odd">
 <td style="text-align: left;">StreamRL: <span class="claim"
 src="2504.15930v1#S7.SS1.p2">1.30 to 2.66 times the
-throughput</span><label id="note-90" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS1.p2" target="_blank" rel="noopener" title="paragraph S7.SS1.p2">Zhong et al. 2025, 7.1. End-to-end Experiments</a></span></span>,
+throughput</span><label id="note-91" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.15930v1#S7.SS1.p2" target="_blank" rel="noopener" title="paragraph S7.SS1.p2">Zhong et al. 2025, 7.1. End-to-end Experiments</a></span></span>,
 with a lag of 1</td>
 <td style="text-align: left;">veRL and its own system on shared
 accelerators, baseline of the range not stated. Against the latter <span
@@ -2620,7 +2643,7 @@ tokens</td>
 <tr class="even">
 <td style="text-align: left;">INTELLECT-3: <span class="claim"
 src="2512.16144v1#S3.SS3.p2">an update takes less than half the
-time</span><label id="note-91" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Prime Intellect 2025 (INTELLECT-3), Section 3.3 Reinforcement Learning</a></span></span></td>
+time</span><label id="note-92" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.16144v1#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Prime Intellect 2025 (INTELLECT-3), Section 3.3 Reinforcement Learning</a></span></span></td>
 <td style="text-align: left;">the same system without updates during
 generation</td>
 <td style="text-align: left;">a mixture of experts with more than 100B
@@ -2630,7 +2653,7 @@ parameters, 60 servers with 8 H200s</td>
 <tr class="odd">
 <td style="text-align: left;">HybridFlow: <span class="claim"
 src="2409.19256v2#abstract">1.53 to 20.57 times the
-throughput</span><label id="note-92" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sheng et al. 2024, abstract</a></span></span></td>
+throughput</span><label id="note-93" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Sheng et al. 2024, abstract</a></span></span></td>
 <td style="text-align: left;">three other systems of 2024</td>
 <td style="text-align: left;">7B to 70B, up to 128 A100s</td>
 <td style="text-align: left;">all answers 1,024 tokens long</td>
@@ -2645,7 +2668,7 @@ hours from its table | Own synchronous variant: 41.0 ÷ 14.8 = 2.77 |
 veRL: 33.6 ÷ 14.8 = 2.27</span> The highest value of HybridFlow was
 measured against a system whose generation <span class="claim"
 src="2409.19256v2#S8.SS2.p2">did not use a key-value
-cache</span><label id="note-93" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Sheng et al. 2024, 8.2. End-to-End performance</a></span></span>,
+cache</span><label id="note-94" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Sheng et al. 2024, 8.2. End-to-End performance</a></span></span>,
 a weakness that has nothing to do with placement. A comparison of a
 system with itself, as in the row of INTELLECT-3, isolates one change
 best.</p>
@@ -2654,7 +2677,7 @@ best.</p>
 determined by the long tail. If all answers are equally long, it almost
 disappears. The authors of PipelineRL <span class="claim"
 src="2509.19128v2#S7.SS0.SSS0.Px1.p1">expect only a limited gain in this
-case</span><label id="note-94" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS0.SSS0.Px1.p1">Piché et al. 2025, Section 7 Conclusion and Discussion, ‘Limitations’</a></span></span>.
+case</span><label id="note-95" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.19128v2#S7.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S7.SS0.SSS0.Px1.p1">Piché et al. 2025, Section 7 Conclusion and Discussion, ‘Limitations’</a></span></span>.
 A gain that was measured with one distribution of lengths does not apply
 to another.</p>
 <p><strong>Was speed or learning measured?</strong> Throughput counts
@@ -2697,13 +2720,17 @@ read, and libraries change quickly.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">HybridFlow,
-veRL<sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-95" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/verl-project/verl/releases/tag/v0.10.0" target="_blank" rel="noopener" data-title="Release v0.10.0 · verl-project/verl">Release v0.10.0 · verl-project/verl</a></span></span></td>
-<td style="text-align: left;">shared or divided</td>
+veRL<sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-96" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/verl-project/verl/releases/tag/v0.10.0" target="_blank" rel="noopener" data-title="Release v0.10.0 · verl-project/verl">Release v0.10.0 · verl-project/verl</a></span></span></td>
+<td style="text-align: left;">shared in the paper, now also divided</td>
 <td style="text-align: left;">in turns in the paper, <span class="claim"
 src="url_github-com-verl-project-verl-releases-tag-v0-10-0-34098978#p8">also
 asynchronous since
-then</span><label id="note-96" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/verl-project/verl/releases/tag/v0.10.0" target="_blank" rel="noopener" title="paragraph p8">Release v0.10.0 · verl-project/verl, Breaking Changes</a></span></span></td>
-<td style="text-align: left;">rearranged in place</td>
+then</span><label id="note-97" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/verl-project/verl/releases/tag/v0.10.0" target="_blank" rel="noopener" title="paragraph p8">Release v0.10.0 · verl-project/verl, Breaking Changes</a></span></span></td>
+<td style="text-align: left;">rearranged in place if shared, <span
+class="claim"
+src="url_github-com-verl-project-verl-releases-tag-v0-10-0-34098978#p5">written
+to the generating program if
+divided</span><label id="note-98" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/verl-project/verl/releases/tag/v0.10.0" target="_blank" rel="noopener" title="paragraph p5">Release v0.10.0 · verl-project/verl, Rollout &amp; Weight Synchronization</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Kimi
@@ -2724,7 +2751,8 @@ k1.5<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a><
 <td
 style="text-align: left;">StreamRL<sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
 <td style="text-align: left;">divided</td>
-<td style="text-align: left;">in turns, or lag of one</td>
+<td style="text-align: left;">partly overlapped without lag, or lag of
+one</td>
 <td style="text-align: left;">tree of senders</td>
 </tr>
 <tr class="odd">
@@ -2747,18 +2775,20 @@ update</td>
 INTELLECT-4<sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup></td>
 <td style="text-align: left;">divided</td>
 <td style="text-align: left;">asynchronous, old answers discarded</td>
-<td style="text-align: left;">sent by one training GPU</td>
+<td style="text-align: left;"><span class="claim"
+src="2612.35428v2#S2.SS1.SSS4.Px1.p1">sent by one training
+GPU</span><label id="note-99" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS1.SSS4.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS4.Px1.p1">Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘Layer-by-layer streaming’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Rocket,
-Microsoft<label id="note-97" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="RL infrastructure at Microsoft AI">RL infrastructure at Microsoft AI</a></span></span></td>
+Microsoft<label id="note-100" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="RL infrastructure at Microsoft AI">RL infrastructure at Microsoft AI</a></span></span></td>
 <td style="text-align: left;">divided</td>
 <td style="text-align: left;">asynchronous</td>
 <td style="text-align: left;">in two stages</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Forge,
-MiniMax<label id="note-98" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" data-title="Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4">MiniMax 2026, Forge V2.0</a>, <em>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</em></span></span></td>
+MiniMax<label id="note-101" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" data-title="Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4">MiniMax 2026, Forge V2.0</a>, <em>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</em></span></span></td>
 <td style="text-align: left;">shared, a small part generates during
 training</td>
 <td style="text-align: left;">long answers continued</td>
@@ -2981,10 +3011,10 @@ two programs, and placements
 compared<sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.</li>
 <li>Microsoft AI, <em>RL infrastructure at Microsoft AI</em> (2026): the
 lag of one group of rollouts, step by
-step<sup class="sn-ref"><a href="#note-97" title="Same paper as note 97">97</a></sup>.</li>
+step<sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>.</li>
 <li>MiniMax, <em>Forge V2.0</em> (2026): four mechanisms against faults,
 and an engine for the last
-answers<sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.</li>
+answers<sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.</li>
 <li>Prime Intellect, on the transfer of weights (2026): one transfer
 taken apart from 86 to 3.9
 s<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</li>
@@ -3640,6 +3670,6 @@ s<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></su
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 137 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.20 · 2026-12-25 · 144 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

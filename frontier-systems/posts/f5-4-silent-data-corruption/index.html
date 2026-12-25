@@ -586,7 +586,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Silent data corruption</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.15. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>.</p></details>
 <p><em>This lecture explains how a chip can calculate wrongly without
 any message, how such an error spreads through training, and how it is
@@ -731,8 +731,8 @@ on the defective GPU, and the wrong results are counted. This gives the
 share of executions that fail, which we call the <em>error
 frequency</em> of the defect.</li>
 </ul>
-<p>The three can differ greatly. A cluster may contain many defective
-devices and have few cases, if the defects rarely take effect.</p>
+<p>A cluster may contain many defective devices and have few cases, if
+the defects rarely take effect.</p>
 <div class="take">
 <p>Ask of every number whether it counts devices, cases, or wrong
 executions. Only cases per GPU-hour tell how often a job has to expect
@@ -942,8 +942,9 @@ cases</span><label id="note-10" for="sn-23" class="margin-toggle sidenote-number
 <p>The ByteDance study also compared the errors with the measured values
 of the GPUs. <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p63">The counts of
-memory errors showed no relation to them, and clock and temperature were
-normal</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
+memory errors showed no relation to them, and clock frequencies and
+thermal limits showed nothing
+unusual</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
 In this study, the health signals of 5.1 therefore gave no warning.</p>
 <div class="take">
 <p>A test of one kind of unit says little about another. In the one
@@ -1048,10 +1049,11 @@ with others.</p>
 sees.</p>
 <p><strong>A sudden increase of the loss.</strong> A number in a
 computer consists of a sign, an exponent, and digits. An error in the
-exponent changes the size by many orders of magnitude. In one AEGIS case
-the correct result was about −10²¹, and the GPU returned <span
-class="claim" src="url_usenix-org-system-files-osdi26-lei-pdf#p32">a
-value near zero, a large one with the wrong sign, or
+leading digits of the exponent changes the size by many orders of
+magnitude. In one AEGIS case the correct result was about −10²¹, and the
+GPU returned <span class="claim"
+src="url_usenix-org-system-files-osdi26-lei-pdf#p32">a value near zero,
+a large one with the wrong sign, or
 infinity</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.
 Infinity turns later results into values that are not numbers (NaN), and
 training stops making sense at once (see
@@ -1139,8 +1141,8 @@ perplexity did not differ from a run without
 faults</span><sup class="sn-ref"><a href="#note-13" title="Tyagi et al. 2026, RQ2: How resilient is LLM training to permanent faults?, ’1) Model training dynamics unde…">13b</a></sup>.
 Perplexity is another measure of the loss. Faults that took effect <span
 class="claim" src="2604.10390v2#S5.SSx2.SSS0.Px2.p1">in at most 1% of
-the steps left it
-unchanged</span><sup class="sn-ref"><a href="#note-13" title="Tyagi et al. 2026, RQ2: How resilient is LLM training to permanent faults?, ‘2) Impact on PPL’">13c</a></sup>.
+the steps made no statistically recognisable difference to
+it</span><sup class="sn-ref"><a href="#note-13" title="Tyagi et al. 2026, RQ2: How resilient is LLM training to permanent faults?, ‘2) Impact on PPL’">13c</a></sup>.
 In another group of runs, small errors <span class="claim"
 src="2604.10390v2#S5.SSx1.p5">added up to a slow deviation without loss
 spikes</span><sup class="sn-ref"><a href="#note-13" title="Tyagi et al. 2026, RQ1: How do permanent faults propagate through training, and what makes them different fr…">13d</a></sup>.
@@ -1289,8 +1291,8 @@ inputs of the suspicious calculation and repeat it later.</p>
 comparison of
 <a class="lec self" href="#checks-that-repeat-a-calculation">§5</a>
 slowed the training by <span class="claim"
-src="url_usenix-org-system-files-osdi26-lei-pdf#p102">1.6% on average
-with row sums and by 2.35% with row and column
+src="url_usenix-org-system-files-osdi26-lei-pdf#p102">less than 1.61% on
+average with row sums and 2.35% with row and column
 sums</span><label id="note-14" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="paragraph p102">Lei et al. 2026 (AEGIS), Section 7.4 Overhead</a></span></span>,
 measured in jobs with <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p99">up to 1,024
@@ -1385,8 +1387,7 @@ installed</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 
 The developers add that they <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p118">cannot rule out
 further undetected
-errors</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
-Other checks are needed for the rest.</p>
+errors</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.</p>
 <div class="take">
 <p>A checksum covers one kind of operation. State which part of the
 calculation your checks do not see.</p>
@@ -1452,9 +1453,8 @@ of about 6 to 16 covers only the uncertainty of the count, and not the
 difference between two clusters. The published numbers count different
 things and must not be combined.</p>
 </div>
-<p>The numbers come from a few companies, each with its own hardware,
-detector, and definition. The table therefore begins with what was
-counted.</p>
+<p>The value of every later check depends on how often errors occur, and
+only a few companies have published counts.</p>
 <h3 id="what-the-companies-counted">What the companies counted</h3>
 <table>
 <colgroup>
@@ -1481,20 +1481,24 @@ programs</td>
 src="2102.11245v1#abstract">hundreds of thousands of
 servers</span><label id="note-19" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2102.11245v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dixit et al. 2021, abstract</a></span></span>,
 <span class="claim" src="2102.11245v1#abstract">more than 18
-months</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+months</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>
+(2021), <span class="claim" src="2203.08989v1#S4.p1">about 3
+years</span><label id="note-20" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Dixit et al. 2022, 4. Why is this a hard problem ?</a></span></span>
+(2022)</td>
 <td style="text-align: left;"><span class="claim"
 src="2203.08989v1#S4.p1">about 1 in
-1,000</span><label id="note-20" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2203.08989v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Dixit et al. 2022, 4. Why is this a hard problem ?</a></span></span></td>
+1,000</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>
+(2022)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Google, 2025</td>
 <td style="text-align: left;">defective chips on <span class="claim"
 src="2508.01786v4#p24">eleven
-platforms</span><label id="note-21" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.01786v4#p24" target="_blank" rel="noopener" title="paragraph p24">Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a></span></span>,
+platforms</span><label id="note-21" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.01786v4#p24" target="_blank" rel="noopener" title="paragraph p24">Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a></span></span>,
 confirmed by long tests</td>
 <td style="text-align: left;">number not stated, <span class="claim"
 src="2508.01786v4#p22">older platforms for
-longer</span><label id="note-22" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.01786v4#p22" target="_blank" rel="noopener" title="paragraph p22">Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a></span></span></td>
+longer</span><label id="note-22" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.01786v4#p22" target="_blank" rel="noopener" title="paragraph p22">Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a></span></span></td>
 <td style="text-align: left;">0.3 to 1.9 in 1,000</td>
 </tr>
 <tr class="odd">
@@ -1525,11 +1529,11 @@ src="2407.21783v3#S3.T5">6 of
 <td style="text-align: left;">interruptions by <span class="claim"
 src="2602.00277v1#S2.SS2.p5">NaN and other wrong numbers, or by silent
 errors found in evaluations of the
-model</span><label id="note-23" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS2.p5" target="_blank" rel="noopener" title="paragraph S2.SS2.p5">Salpekar et al. 2026, Section 2.2 Hardware Reliability</a></span></span></td>
+model</span><label id="note-23" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS2.p5" target="_blank" rel="noopener" title="paragraph S2.SS2.p5">Salpekar et al. 2026, Section 2.2 Hardware Reliability</a></span></span></td>
 <td style="text-align: left;">about 32,000 GPUs, time not stated</td>
 <td style="text-align: left;"><span class="claim"
 src="2602.00277v1#S2.T1">37 of
-678</span><label id="note-24" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Salpekar et al. 2026, Table 1</a></span></span>,
+678</span><label id="note-24" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.T1" target="_blank" rel="noopener" title="paragraph S2.T1">Salpekar et al. 2026, Table 1</a></span></span>,
 on <span class="claim" src="2602.00277v1#S2.SS2.p5">seven
 servers</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
 </tr>
@@ -1540,14 +1544,14 @@ values, and confirmed ones</td>
 <td style="text-align: left;">TPUs, number and time not stated</td>
 <td style="text-align: left;"><span class="claim"
 src="2507.06261v6#S2.SS3.p2">0.25% of steps, 6% of them
-confirmed</span><label id="note-25" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Comanici et al. 2025, Section 2.3 Training Infrastructure</a></span></span></td>
+confirmed</span><label id="note-25" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Comanici et al. 2025, Section 2.3 Training Infrastructure</a></span></span></td>
 </tr>
 </tbody>
 </table>
-<p>Sources:<label id="note-26" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>, <em>Silent Data Corruptions at Scale</em></span></span>,<label id="note-27" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>, <em>Detecting silent data corruptions in the wild</em></span></span>,<label id="note-28" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.01786" target="_blank" rel="noopener" data-title="Silent Data Corruption by 10x Test Escapes Threatens Reliable Computing" data-authors="Subhasish Mitra, Subho Banerjee, Martin Dixon, and 5 others">Mitra et al. 2025</a>, <em>Silent Data Corruption by 10x Test Escapes Threatens Reliable Computing</em></span></span>,<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>,<label id="note-29" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,<label id="note-30" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.00277" target="_blank" rel="noopener" data-title="Training LLMs with Fault Tolerant HSDP on 100,000 GPUs" data-authors="Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others">Salpekar et al. 2026</a>, <em>Training LLMs with Fault Tolerant HSDP on 100,000 GPUs</em></span></span>,<label id="note-31" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2507.06261" target="_blank" rel="noopener" data-title="Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities" data-authors="Gheorghe Comanici, Eric Bieber, Mike Schaekermann, and 3432 others">Comanici et al. 2025</a>, <em>Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities</em></span></span>.</p>
+<p>Sources:<label id="note-26" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2102.11245" target="_blank" rel="noopener" data-title="Silent Data Corruptions at Scale" data-authors="Harish Dattatraya Dixit, Sneha Pendharkar, Matt Beadon, and 4 others">Dixit et al. 2021</a>, <em>Silent Data Corruptions at Scale</em></span></span>,<label id="note-27" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2203.08989" target="_blank" rel="noopener" data-title="Detecting silent data corruptions in the wild" data-authors="Harish Dattatraya Dixit, Laura Boyle, Gautham Vunnam, and 3 others">Dixit et al. 2022</a>, <em>Detecting silent data corruptions in the wild</em></span></span>,<label id="note-28" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.01786" target="_blank" rel="noopener" data-title="Silent Data Corruption by 10x Test Escapes Threatens Reliable Computing" data-authors="Subhasish Mitra, Subho Banerjee, Martin Dixon, and 5 others">Mitra et al. 2025</a>, <em>Silent Data Corruption by 10x Test Escapes Threatens Reliable Computing</em></span></span>,<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>,<label id="note-29" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,<label id="note-30" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.00277" target="_blank" rel="noopener" data-title="Training LLMs with Fault Tolerant HSDP on 100,000 GPUs" data-authors="Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others">Salpekar et al. 2026</a>, <em>Training LLMs with Fault Tolerant HSDP on 100,000 GPUs</em></span></span>,<label id="note-31" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2507.06261" target="_blank" rel="noopener" data-title="Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities" data-authors="Gheorghe Comanici, Eric Bieber, Mike Schaekermann, and 3432 others">Comanici et al. 2025</a>, <em>Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities</em></span></span>.</p>
 <p><strong>The first two rows count devices.</strong> Google’s shares
 range from <span class="claim"
-src="2508.01786v4#t1">318</span><label id="note-32" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#t1" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…">Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#p23" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…">¶23</a></span></span>
+src="2508.01786v4#t1">318</span><label id="note-32" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#t1" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…">Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#p23" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…">¶23</a></span></span>
 to <span class="claim" src="2508.01786v4#t1">1,857 in a
 million</span><sup class="sn-ref"><a href="#note-32" title="Mitra et al. 2025, Observation 2: Test escapes resulting in SDC-causing chips are estimated to be around 1,0…">32a</a></sup>.
 They are <span class="claim" src="2508.01786v4#p23">a lower
@@ -1635,8 +1639,7 @@ for 21.2 million GPU-hours, from the Poisson distribution: 0.4 to 5.3 by
 AEGIS’s three visible cases, 2.2 to 13.1 by Meta’s six</span> There are
 three possible reasons. The cluster of Llama 3 may have had more errors,
 Meta may have recognised a larger share of them, or the difference is
-due to chance, since counts of three and six are very small. The
-published numbers do not decide between them.</p>
+due to chance, since counts of three and six are very small.</p>
 <div class="take">
 <p>At ByteDance’s rate, a job on 16,384 GPUs has to expect a silent
 error about every five days. The count alone makes this estimate
@@ -1663,11 +1666,14 @@ time</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8<
 <p>Google also found most defects late. On one server platform, tests
 before use detected <span class="claim" src="2508.01786v4#t4">12% of the
 defective
-machines</span><label id="note-33" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#t4" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 5: Most test escapes are detected after deployment in data centers">Observation 5: Most test escapes are detected after deployment in data centers</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#p9" target="_blank" rel="noopener" title="Mitra et al. 2025, 1. Introduction">¶9</a></span></span>,
+machines</span><label id="note-33" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#t4" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 5: Most test escapes are detected after deployment in data centers">Observation 5: Most test escapes are detected after deployment in data centers</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#p9" target="_blank" rel="noopener" title="Mitra et al. 2025, 1. Introduction">¶9</a></span></span>,
 a count that is not limited to silent errors. It explains them
-differently, however, by defects that the tests in manufacturing missed
-or that appear early in use, and <span class="claim"
-src="2508.01786v4#p9">not by ageing at the end of a chip’s
+differently, however, by defects from manufacturing that the tests there
+missed. Some cause errors from the beginning, others only after they
+<span class="claim" src="2508.01786v4#p9">have become worse in
+use</span><sup class="sn-ref"><a href="#note-33" title="Mitra et al. 2025, 1. Introduction">33b</a></sup>,
+but <span class="claim" src="2508.01786v4#p9">not through ageing at the
+end of a chip’s
 life</span><sup class="sn-ref"><a href="#note-33" title="Mitra et al. 2025, 1. Introduction">33b</a></sup>.</p>
 <p>The number of GPUs behind the percentages of ByteDance is not clear.
 The study analyses 23 defective GPUs and mentions 40 detections in
@@ -1687,7 +1693,7 @@ calculates wrongly. Two sources allow an impression.</p>
 <p>Google inserted checks into thousands of training jobs on chips
 already known to be defective, and <span class="claim"
 src="2508.01786v4#p25">checked 1% of their running
-time</span><label id="note-34" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#p25" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently">¶25</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#t3" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently">Observation 3: SDC-causing chips produce errors frequently</a></span></span>.
+time</span><label id="note-34" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mitra et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.01786v4#p25" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently">¶25</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.01786v4#t3" target="_blank" rel="noopener" title="Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently">Observation 3: SDC-causing chips produce errors frequently</a></span></span>.
 The median was <span class="claim" src="2508.01786v4#t3">916,000 wrong
 outputs in a billion chip
 hours</span><sup class="sn-ref"><a href="#note-34" title="Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently">34b</a></sup>.
@@ -1698,7 +1704,7 @@ computing | 1,092 ÷ 24 = about 45 days</span></p>
 <p>Zyphra trained a model on AMD GPUs and observed sudden loss spikes
 <span class="claim" src="2511.17127v2#S5.SS6.p4">about once a week, all
 caused by one defective
-GPU</span><label id="note-35" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17127v2#S5.SS6.p4" target="_blank" rel="noopener" title="paragraph S5.SS6.p4">Anthony et al. 2025, V-F Fault Tolerance</a></span></span>.
+GPU</span><label id="note-35" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17127v2#S5.SS6.p4" target="_blank" rel="noopener" title="paragraph S5.SS6.p4">Anthony et al. 2025, V-F Fault Tolerance</a></span></span>.
 This GPU erred more often than Google’s median, and only the visible
 errors are counted here.</p>
 <p>Both numbers describe defective chips. They must not be multiplied by
@@ -1733,7 +1739,7 @@ limits.</p>
 <p>The first is the cost, <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p11">about
 100% more
-calculation</span><label id="note-36" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p11">Park et al. 2026 (SpareTrain), Section 2.2 SOFTWARE TECHNIQUES FOR DETECTING SDCS</a></span></span>.
+calculation</span><label id="note-36" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p11">Park et al. 2026 (SpareTrain), Section 2.2 SOFTWARE TECHNIQUES FOR DETECTING SDCS</a></span></span>.
 The authors of SpareTrain, a system described below, know of <span
 class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p12">no
@@ -1781,7 +1787,7 @@ products</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 
 The comparison also covers <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p64">operations for
 which no checksum exists, such as normalisation and activation
-functions</span><label id="note-37" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lei et al. 2026 (AEGIS)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="Lei et al. 2026 (AEGIS), Section 5.1.2 Self-equivalence-based Deterministic Detection">Section 5.1.2 Self-equivalence-based Deterministic Detection</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability">Section 7.3 Analysis of Detection Capability</a></span></span>.
+functions</span><label id="note-37" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lei et al. 2026 (AEGIS)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="Lei et al. 2026 (AEGIS), Section 5.1.2 Self-equivalence-based Deterministic Detection">Section 5.1.2 Self-equivalence-based Deterministic Detection</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-lei.pdf" target="_blank" rel="noopener" title="Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability">Section 7.3 Analysis of Detection Capability</a></span></span>.
 In a separate comparison on eight defective servers, however, <span
 class="claim" src="url_usenix-org-system-files-osdi26-lei-pdf#p98">no
 single method found all of
@@ -1789,7 +1795,7 @@ them</span><sup class="sn-ref"><a href="#note-37" title="Lei et al. 2026 (AEGIS
 Reflection used <span class="claim"
 src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p30">fingerprints
 of recomputed activations during the entire
-pretraining</span><label id="note-38" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="paragraph p30">Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring</a></span></span>
+pretraining</span><label id="note-38" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="paragraph p30">Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring</a></span></span>
 of its model Beam 2.0, without reporting their cost or the number of
 errors found.</p>
 <p>The comparison requires <em>deterministic</em> training, in which a
@@ -1829,7 +1835,7 @@ tabindex="0">pipeline bubble</span> of
 In two example configurations the GPUs were <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p87">idle
 for 68% and 77% of the
-time</span><label id="note-39" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p87">Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME</a></span></span>.
+time</span><label id="note-39" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p87">Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME</a></span></span>.
 With 68% idle time, the duplicates fit into it by a wide margin.<span
 class="calc">Do the duplicates fit into the idle time? | Of 100 seconds,
 68 are idle and 32 are spent computing | Half of the work again: 32 ×
@@ -1839,10 +1845,8 @@ enough.</p>
 <p>Its developers measured <span class="claim"
 src="url_proceedings-iclr-cc-paper-files-paper-2026-file-584c609e4d98#p2">3
 to 14% more time than without protection, on up to 32
-GPUs</span><label id="note-40" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p2">Park et al. 2026 (SpareTrain), abstract</a></span></span>.
-Whether this holds for thousands of GPUs has not been shown. As the
-repetition runs on the same GPU, errors that occur every time remain
-hidden here too.</p>
+GPUs</span><label id="note-40" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph p2">Park et al. 2026 (SpareTrain), abstract</a></span></span>.
+Whether this holds for thousands of GPUs has not been shown.</p>
 <div class="take">
 <p>Duplicates cost little time only if GPUs would otherwise wait. The
 better a job uses its GPUs, the less room remains for them.</p>
@@ -1856,7 +1860,7 @@ GPUs, and inside the chip.</p>
 <p><strong>One operation at intervals.</strong> Meituan repeated
 selected operations during the training of LongCat-Flash, <span
 class="claim" src="2509.01322v2#S5.p1">on the same chip and in idle
-periods</span><label id="note-41" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2025f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.01322v2#S5.p1" target="_blank" rel="noopener" title="Team et al. 2025f, Section 5 Training Infrastructures">§5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.01322v2#S5.SS1.p2" target="_blank" rel="noopener" title="Team et al. 2025f, Section 5.1 Numerical Precision Control and Fault Detection">§5.1, ¶2</a></span></span>.
+periods</span><label id="note-41" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2025f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.01322v2#S5.p1" target="_blank" rel="noopener" title="Team et al. 2025f, Section 5 Training Infrastructures">§5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.01322v2#S5.SS1.p2" target="_blank" rel="noopener" title="Team et al. 2025f, Section 5.1 Numerical Precision Control and Fault Detection">§5.1, ¶2</a></span></span>.
 The report names <span class="claim" src="2509.01322v2#S5.SS1.p2">the
 backward pass of attention as the most sensitive
 operation</span><sup class="sn-ref"><a href="#note-41" title="Team et al. 2025f, Section 5.1 Numerical Precision Control and Fault Detection">41b</a></sup>.
@@ -1866,7 +1870,7 @@ to time execute the same small part of the training with the same input.
 A GPU whose result differs from that of the majority is reported. With
 inserted errors on up to 16 GPUs, it <span class="claim"
 src="2608.11034v1#S10.T3">assigned all 344
-correctly</span><label id="note-42" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11034v1#S10.T3" target="_blank" rel="noopener" title="Wang 2026, Table 3">Table 3 (§10)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11034v1#S11.p1" target="_blank" rel="noopener" title="Wang 2026, 11. Discussion and Limitations">§11, ¶1</a></span></span>.
+correctly</span><label id="note-42" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11034v1#S10.T3" target="_blank" rel="noopener" title="Wang 2026, Table 3">Table 3 (§10)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11034v1#S11.p1" target="_blank" rel="noopener" title="Wang 2026, 11. Discussion and Limitations">§11, ¶1</a></span></span>.
 The authors point out that <span class="claim"
 src="2608.11034v1#S11.p1">the cost and the reliability at production
 scale have not been
@@ -1875,7 +1879,7 @@ measured</span><sup class="sn-ref"><a href="#note-42" title="Wang 2026, 11. Disc
 random sample of the operations of its vector unit in slots that would
 otherwise be empty. The repetition runs <span class="claim"
 src="2606.15870v1#p44">on other arithmetic units of the same
-chip</span><label id="note-43" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15870v1#p44" target="_blank" rel="noopener" title="paragraph p44">Jouppi et al. 2026, Improved Resilience Over Time</a></span></span>,
+chip</span><label id="note-43" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15870v1#p44" target="_blank" rel="noopener" title="paragraph p44">Jouppi et al. 2026, Improved Resilience Over Time</a></span></span>,
 so it can also reveal an error that always occurs (our conclusion).
 According to Google, this has <span class="claim"
 src="2606.15870v1#p44">no effect on the performance and has found
@@ -1911,7 +1915,7 @@ ByteDance’s tool SDCHunter removes this difference. It does not run
 permanently, but <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p129">starts after a
 conspicuous
-event</span><label id="note-44" for="sn-105" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2026 (SDCs in the Wild)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion">Section 8 Discussion</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 5.2 Phase 1: Lightweight Grouping">Section 5.2 Phase 1: Lightweight Grouping</a></span></span>,
+event</span><label id="note-44" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2026 (SDCs in the Wild)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion">Section 8 Discussion</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 5.2 Phase 1: Lightweight Grouping">Section 5.2 Phase 1: Lightweight Grouping</a></span></span>,
 for example a loss spike. It then goes back to a checkpoint and <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p19">divides the job
@@ -1979,8 +1983,13 @@ The single GPU is identified afterwards, outside the job, by comparing
 every layer, since such detailed comparisons would slow the job
 considerably. In ByteDance’s production, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p24">training resumes
-within an hour, and the GPU is found within another
-hour</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.</p>
+within an hour after the faulty stage has been isolated, and the GPU is
+found within another
+hour</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
+Isolating the stage <span class="claim"
+src="url_usenix-org-system-files-osdi26-zheng-pdf#p19">can take
+hours</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>,
+although the paper’s conclusion suggests less than one.</p>
 <div class="take">
 <p>The first point at which two repetitions differ shows where the error
 arose. Two copies reveal a difference, and a third shows which one is
@@ -2010,7 +2019,7 @@ study measured what this costs.</p>
 <tr class="odd">
 <td style="text-align: left;">each transfer between GPUs</td>
 <td style="text-align: right;"><span class="claim"
-src="url_usenix-org-system-files-osdi26-zheng-pdf#t4">4%</span><label id="note-45" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph t4">Zheng et al. 2026 (SDCs in the Wild), Section 5 Diagnosing SDC-defective GPUs at Scale</a></span></span></td>
+src="url_usenix-org-system-files-osdi26-zheng-pdf#t4">4%</span><label id="note-45" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph t4">Zheng et al. 2026 (SDCs in the Wild), Section 5 Diagnosing SDC-defective GPUs at Scale</a></span></span></td>
 <td style="text-align: right;">6%</td>
 </tr>
 <tr class="even">
@@ -2033,7 +2042,7 @@ exactly, so only the direction is certain: more comparisons see more and
 cost more. They also have a side effect. On two GPUs, <span
 class="claim" src="url_usenix-org-system-files-osdi26-zheng-pdf#p79">the
 errors became rarer when the detailed comparison was switched
-on</span><label id="note-46" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p79">Zheng et al. 2026 (SDCs in the Wild), Section 4.2 Data Corruption Observability</a></span></span>,
+on</span><label id="note-46" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p79">Zheng et al. 2026 (SDCs in the Wild), Section 4.2 Data Corruption Observability</a></span></span>,
 presumably because it changed the course of the execution.</p>
 <p>Hence the order: a few cheap comparisons in the running job, and
 detailed ones later on the few servers under suspicion.</p>
@@ -2091,7 +2100,7 @@ changing numbers in the calculation, and compared several methods.</p>
 <tr class="odd">
 <td style="text-align: left;">Watching the loss</td>
 <td style="text-align: right;"><span class="claim"
-src="url_usenix-org-system-files-osdi26-zheng-pdf#t6">16%</span><label id="note-47" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph t6">Zheng et al. 2026 (SDCs in the Wild), Section 6.3 SDCHUNTER Detection Ability</a></span></span></td>
+src="url_usenix-org-system-files-osdi26-zheng-pdf#t6">16%</span><label id="note-47" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph t6">Zheng et al. 2026 (SDCs in the Wild), Section 6.3 SDCHUNTER Detection Ability</a></span></span></td>
 <td style="text-align: right;">127</td>
 <td style="text-align: right;">0%</td>
 </tr>
@@ -2132,7 +2141,7 @@ repetition.</p>
 <p>The comparison was made by the authors of SDCHunter, on errors that
 they had chosen, with <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p108">128 and 512
-GPUs</span><label id="note-48" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2026 (SDCs in the Wild)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 6 Evaluation">Section 6 Evaluation</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead">Section 6.2 SDCHUNTER Overhead</a></span></span>.
+GPUs</span><label id="note-48" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zheng et al. 2026 (SDCs in the Wild)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 6 Evaluation">Section 6 Evaluation</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead">Section 6.2 SDCHUNTER Overhead</a></span></span>.
 The percentages do not carry over to other kinds of errors. On GPUs with
 real defects, the same authors report <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t5">25%</span><sup class="sn-ref"><a href="#note-48" title="Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead">48b</a></sup>
@@ -2140,7 +2149,12 @@ for watching the loss or the gradient, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t5">50%</span><sup class="sn-ref"><a href="#note-48" title="Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead">48b</a></sup>
 for the limits of the optimiser, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#t5">100%</span><sup class="sn-ref"><a href="#note-48" title="Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead">48b</a></sup>
-for their own system.</p>
+for their own system. The last value is no rate for all defects, because
+<span class="claim"
+src="url_usenix-org-system-files-osdi26-zheng-pdf#p120">only confirmed
+ones were
+counted</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+A defect that no method found would be missing from the count.</p>
 <div class="take">
 <p>In a test with inserted errors, the loss revealed about one in six,
 after more than 100 steps on average. An unremarkable loss is no
@@ -2161,7 +2175,7 @@ repetitions until the first wrong result | For 95% certainty: about 3 ×
 class="claim" src="url_usenix-org-system-files-osdi26-zheng-pdf#p47">the
 diagnosis of one such GPU would need about three times the compute of a
 complete
-training</span><label id="note-49" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p47">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining</a></span></span>,
+training</span><label id="note-49" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p47">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining</a></span></span>,
 for a model that is not specified.</p>
 <p>The authors therefore advise <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p127">keeping the
@@ -2183,7 +2197,7 @@ it also locates changes in the software.</p>
 main operations and <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p8">searches
 for the longest beginning in which two runs
-agree</span><label id="note-50" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026 (OpGuard)</span>, <span class="pl">a</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), abstract">abstract</a>; <span class="pl">b</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 3.1 Alignment Spectrum">Section 3.1 Alignment Spectrum</a>; <span class="pl">c</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection">Section 6.4 Silent Data Corruption (SDC) Detection</a></span></span>.
+agree</span><label id="note-50" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026 (OpGuard)</span>, <span class="pl">a</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), abstract">abstract</a>; <span class="pl">b</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 3.1 Alignment Spectrum">Section 3.1 Alignment Spectrum</a>; <span class="pl">c</span> <a href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" title="Zhou et al. 2026 (OpGuard), Section 6.4 Silent Data Corruption (SDC) Detection">Section 6.4 Silent Data Corruption (SDC) Detection</a></span></span>.
 The first difference is the place to look. It uses an exact comparison,
 because <span class="claim"
 src="url_web-eecs-umich-edu-ryanph-paper-opguard-osdi26-pdf#p40">a
@@ -2199,7 +2213,7 @@ explains the method for software.</p>
 <p>Meta uses a similar comparison outside the job. A tool <span
 class="claim" src="2602.00277v1#S2.SS2.SSS0.Px1.p1">trains
 deterministically on a single
-server</span><label id="note-51" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’">§2.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S2.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’">§2.2 (paragraph heading 1), ¶2</a></span></span>
+server</span><label id="note-51" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S2.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’">§2.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S2.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’">§2.2 (paragraph heading 1), ¶2</a></span></span>
 and <span class="claim" src="2602.00277v1#S2.SS2.SSS0.Px1.p2">compares
 the checkpoints of several
 runs</span><sup class="sn-ref"><a href="#note-51" title="Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’">51b</a></sup>.</p>
@@ -2298,7 +2312,10 @@ already been removed. The developers of AEGIS state this themselves and
 cite <span class="claim"
 src="url_usenix-org-system-files-osdi26-lei-pdf#p97">70% from another
 report</span><sup class="sn-ref"><a href="#note-37" title="Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability">37b</a></sup>
-for comparison.</p>
+for comparison. The first case is probably affected in part as well,
+since three quarters of its defects were found only after the test
+before use
+(<a class="lec self" href="#how-often-silent-errors-occur">§4</a>).</p>
 <div class="take">
 <p>The success of a test depends on which GPUs are tested. GPUs that
 have already passed a test contain mainly the defects that this test
@@ -2314,7 +2331,7 @@ for one family of defects.</p>
 <p>The first form tests a server when it is out of service for
 maintenance anyway. It found <span class="claim"
 src="2203.08989v1#S6.SS1.p1">93% of all known defects of this
-family</span><label id="note-52" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dixit et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS1.p1" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.1. Out-of-production testing (Fleetscanner)">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2203.08989v1#S5.SS2.p2" target="_blank" rel="noopener" title="Dixit et al. 2022, 5.2. In-production testing">§5.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS3.p1" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.3. Comparison">§6.3, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS2.p2" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.2. In-production testing (Ripple)">§6.2, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2203.08989v1#S4.p3" target="_blank" rel="noopener" title="Dixit et al. 2022, 4. Why is this a hard problem ?">§4, ¶3</a></span></span>,
+family</span><label id="note-52" for="sn-145" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dixit et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS1.p1" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.1. Out-of-production testing (Fleetscanner)">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2203.08989v1#S5.SS2.p2" target="_blank" rel="noopener" title="Dixit et al. 2022, 5.2. In-production testing">§5.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS3.p1" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.3. Comparison">§6.3, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2203.08989v1#S6.SS2.p2" target="_blank" rel="noopener" title="Dixit et al. 2022, 6.2. In-production testing (Ripple)">§6.2, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2203.08989v1#S4.p3" target="_blank" rel="noopener" title="Dixit et al. 2022, 4. Why is this a hard problem ?">§4, ¶3</a></span></span>,
 but it needs <span class="claim" src="2203.08989v1#S6.SS1.p1">five to
 six months to reach the entire
 fleet</span><sup class="sn-ref"><a href="#note-52" title="Dixit et al. 2022, 6.1. Out-of-production testing (Fleetscanner)">52a</a></sup>.
@@ -2424,9 +2441,9 @@ removed</h3>
 but not the cause. The defect remains, and the time until the next error
 can be seconds or days
 (<a class="lec self" href="#how-a-chip-calculates-wrongly-without-a-message">§1</a>).</p>
-<p>Zyphra’s experience shows both sides. After each loss spike, the run
-was <span class="claim" src="2511.17127v2#S5.SS6.p4">restarted
-automatically and continued on its earlier
+<p>After each loss spike at Zyphra, the run was <span class="claim"
+src="2511.17127v2#S5.SS6.p4">restarted automatically and continued on
+its earlier
 course</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
 The errors nevertheless returned about once a week until the defective
 GPU had been identified.</p>
@@ -2450,8 +2467,6 @@ the server after the first confirmed silent error, even if a later test
 finds nothing.</p>
 </div>
 <h3 id="what-may-a-check-cost">What may a check cost?</h3>
-<p>Permanent checks slow down every step in order to find a few errors.
-Two numbers show whether this is worthwhile.</p>
 <div class="runex">
 <p>At ByteDance’s rate, one case is expected every 119 hours in the
 running example. The checks of AEGIS cost 0.86% of the time in
@@ -2467,7 +2482,7 @@ hour more than one that is found.</p>
 costs time, about 13 minutes for the repeated work and the restart. It
 leaves out false alarms and the work of introducing the checks. If a job
 needs deterministic kernels only for the checks, their time has to be
-added. Even after optimisation it can be about 2% (see
+added. Even after optimisation it can be about 2% to 4% (see
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#correct-and-reproducible-results" title="Delivered performance, section 6">§6</a>),
 more than the checks themselves. The rate and the 0.86% belong together,
@@ -2522,15 +2537,14 @@ detected one by</th>
 size.<span class="calc">The same limit for other sizes | 1,024 GPUs: 16
 times longer between cases, 1.02 h × 16 = 16 h | 131,072 GPUs: 8 times
 shorter, 61 min ÷ 8 = 8 min | In GPU-hours, for every size: 35 million ÷
-18 × 0.86% = about 17,000</span> In GPU-hours the limit is the same in
-every row, about 17,000. A job on 131,072 GPUs uses this amount within 8
-minutes. The uncertainty of the count of 18 alone means that the last
-two columns could be between about two thirds and nearly twice the
-values shown, and another cluster may have a different rate altogether.
-We nevertheless conclude that permanent checks are very probably
-worthwhile in a job with more than 100,000 GPUs. Even at a quarter of
-the rate, the limit would be only half an hour. In one with 1,000 GPUs,
-a repetition of suspicious steps and tests between jobs may suffice.</p>
+18 × 0.86% = about 17,000</span> The uncertainty of the count of 18
+alone means that the last two columns could be between about two thirds
+and nearly twice the values shown, and another cluster may have a
+different rate altogether. We nevertheless conclude that permanent
+checks are very probably worthwhile in a job with more than 100,000
+GPUs. Even at a quarter of the rate, the limit would be only half an
+hour. In one with 1,000 GPUs, a repetition of suspicious steps and tests
+between jobs may suffice.</p>
 <div class="take">
 <p>Our rule: multiply the share of time that the checks cost by the time
 between two expected cases. The checks are worthwhile if an undetected
@@ -2581,8 +2595,8 @@ before the results are rounded
 (<a class="lec self" href="#a-checksum-that-finds-the-wrong-value">§3</a>).</li>
 <li><strong>Frequency.</strong> ByteDance counted 18 cases in 35 million
 GPU-hours. If this rate applied to the running example, about 11 cases
-would be expected in 54 days. The range of 6 to 16 covers only the
-uncertainty of the count, and not the difference between clusters
+would be expected in 54 days. The uncertainty of the count alone gives a
+range of 6 to 16
 (<a class="lec self" href="#how-often-silent-errors-occur">§4</a>).</li>
 <li><strong>Repetition.</strong> Training that recomputes activations
 already calculates the forward pass twice. If it is deterministic, a
@@ -2633,7 +2647,7 @@ with checks on a sample.</li>
 <li><strong>Can the chip take over the work?</strong> Developers of
 DeepSeek-V3 ask for <span class="claim"
 src="2505.09343v2#S6.SS1.SSS2.p1">checksums or redundant checks in the
-hardware</span><label id="note-53" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S6.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS2.p1">Zhao et al. 2025a, 6.1. Robustness Challenges, ‘6.1.2. Suggestions for Advanced Error Detection and Correct…’</a></span></span>.
+hardware</span><label id="note-53" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S6.SS1.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS2.p1">Zhao et al. 2025a, 6.1. Robustness Challenges, ‘6.1.2. Suggestions for Advanced Error Detection and Correct…’</a></span></span>.
 Google’s Ironwood contains one form of this
 (<a class="lec self" href="#checks-that-repeat-a-calculation">§5</a>),
 for which no numbers have been published.</li>
@@ -2731,11 +2745,17 @@ of eight defective servers. The defect is probably permanent
 <a class="lec self" href="#after-an-alarm">§8</a>).</li>
 <li>You need the expected time between two cases, about 15 hours at
 ByteDance’s rate, and the additional cost of an undetected error
-compared with a detected one. One per cent of 15 hours is 9 minutes. A
-single search of several hours costs far more than that. The permanent
-checks are therefore advisable, even if the rate were several times
-lower. Watching the loss should continue as well, but in the published
-test it found only 16% of the inserted errors
+compared with a detected one. One per cent of 15 hours is 9 minutes,
+which an undetected error must cost more on average. If only one in six
+is visible, as in AEGIS’s count, and the others cost nothing, each
+search must take over about 2.2 hours. Meta’s took several hours to
+several days, so the checks are advisable at this rate. At a quarter of
+it, the limit is about 5 hours, and the answer depends on your own
+searches.<span class="calc">Exercise 8 | Checks: 1% × 14.8 h = 9 min for
+each case | With 13 min for a detected error, and one visible case in 6:
+(9 + 13) min × 6 = 2.2 h | At a quarter of the rate: (36 + 13) min × 6 =
+about 5 h</span> Watching the loss should continue as well, but in the
+published test it found only 16% of the inserted errors
 (<a class="lec self" href="#finding-the-faulty-gpu">§6</a>,
 <a class="lec self" href="#after-an-alarm">§8</a>).</li>
 </ol>
@@ -2824,7 +2844,7 @@ error, GPU-hours not stated</td>
 <td
 style="text-align: left;">AEGIS<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup></td>
 <td style="text-align: left;">18 cases, 13 GPUs, 0.86% in production,
-1.6 to 2.35% with full checks</td>
+less than 1.61 or 2.35% with full checks</td>
 <td style="text-align: left;">35 million GPU-hours, cost measured on up
 to 1,024 GPUs</td>
 <td style="text-align: left;">GPU model not named, cases of one system,
@@ -2832,7 +2852,7 @@ including outlier warnings</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ByteDance study with
-SDCHunter<label id="note-54" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>, <em>SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)</em></span></span></td>
+SDCHunter<label id="note-54" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" data-title="SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)">Zheng et al. 2026 (SDCs in the Wild)</a>, <em>SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems)</em></span></span></td>
 <td style="text-align: left;">23 defective GPUs examined, 91% of
 inserted errors found</td>
 <td style="text-align: left;">production, and tests on 128 and 512
@@ -2842,7 +2862,7 @@ alarm</td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">OpGuard<label id="note-55" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>, <em>OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training</em></span></span></td>
+style="text-align: left;">OpGuard<label id="note-55" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://web.eecs.umich.edu/~ryanph/paper/opguard-osdi26.pdf" target="_blank" rel="noopener" data-title="OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training">Zhou et al. 2026 (OpGuard)</a>, <em>OpGuard: Bitwise Alignment for Precise and General Debugging of Production LLM Training</em></span></span></td>
 <td style="text-align: left;">21 servers that had passed the vendor’s
 tests</td>
 <td style="text-align: left;">production at ByteDance</td>
@@ -2850,7 +2870,7 @@ tests</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">SpareTrain<label id="note-56" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>, <em>SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY</em></span></span></td>
+style="text-align: left;">SpareTrain<label id="note-56" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://proceedings.iclr.cc/paper_files/paper/2026/file/584c609e4d9822eafa0304e8757ed8c2-Paper-Conference.pdf" target="_blank" rel="noopener" data-title="SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY">Park et al. 2026 (SpareTrain)</a>, <em>SPARETRAIN: FAULT-TOLERANT LLM TRAINING VIA LOW-COST DUAL MODULAR REDUNDANCY</em></span></span></td>
 <td style="text-align: left;">complete duplication for 3 to 14%</td>
 <td style="text-align: left;">up to 32 H200 GPUs</td>
 <td style="text-align: left;">not shown at larger scale</td>
@@ -2864,14 +2884,14 @@ style="text-align: left;">SpareTrain<label id="note-56" for="sn-160" class="marg
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Zyphra<label id="note-57" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17127" target="_blank" rel="noopener" data-title="Training Foundation Models on a Full-Stack AMD Platform: Compute, Networking, and System Design" data-authors="Quentin Anthony, Yury Tokpanov, Skyler Szot, and 18 others">Anthony et al. 2025</a>, <em>Training Foundation Models on a Full-Stack AMD Platform: Compute, Networking, and System Design</em></span></span></td>
+style="text-align: left;">Zyphra<label id="note-57" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17127" target="_blank" rel="noopener" data-title="Training Foundation Models on a Full-Stack AMD Platform: Compute, Networking, and System Design" data-authors="Quentin Anthony, Yury Tokpanov, Skyler Szot, and 18 others">Anthony et al. 2025</a>, <em>Training Foundation Models on a Full-Stack AMD Platform: Compute, Networking, and System Design</em></span></span></td>
 <td style="text-align: left;">one GPU, about one loss spike a week</td>
 <td style="text-align: left;">training on AMD GPUs</td>
 <td style="text-align: left;">a single case</td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">LLM-PRISM<label id="note-58" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.10390" target="_blank" rel="noopener" data-title="LLM-PRISM: Characterizing Silent Data Corruption from Permanent GPU Faults in LLM Training" data-authors="Abhishek Tyagi, Saurabh Hukerikar, Nirmal Saxena, and 4 others">Tyagi et al. 2026</a>, <em>LLM-PRISM: Characterizing Silent Data Corruption from Permanent GPU Faults in LLM Training</em></span></span></td>
+style="text-align: left;">LLM-PRISM<label id="note-58" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.10390" target="_blank" rel="noopener" data-title="LLM-PRISM: Characterizing Silent Data Corruption from Permanent GPU Faults in LLM Training" data-authors="Abhishek Tyagi, Saurabh Hukerikar, Nirmal Saxena, and 4 others">Tyagi et al. 2026</a>, <em>LLM-PRISM: Characterizing Silent Data Corruption from Permanent GPU Faults in LLM Training</em></span></span></td>
 <td style="text-align: left;">57 to 76% of runs with unchanged
 perplexity</td>
 <td style="text-align: left;">7,664 runs, small versions of GPT-2</td>
@@ -2879,7 +2899,7 @@ perplexity</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">SCOUT<label id="note-59" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.11034" target="_blank" rel="noopener" data-title="SCOUT: Symmetric Consensus Outlier Detection for Failure Localization in LLM Pre-Training" data-authors="Zhuang Wang">Wang 2026</a>, <em>SCOUT: Symmetric Consensus Outlier Detection for Failure Localization in LLM Pre-Training</em></span></span></td>
+style="text-align: left;">SCOUT<label id="note-59" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.11034" target="_blank" rel="noopener" data-title="SCOUT: Symmetric Consensus Outlier Detection for Failure Localization in LLM Pre-Training" data-authors="Zhuang Wang">Wang 2026</a>, <em>SCOUT: Symmetric Consensus Outlier Detection for Failure Localization in LLM Pre-Training</em></span></span></td>
 <td style="text-align: left;">344 of 344 inserted errors assigned</td>
 <td style="text-align: left;">up to 16 GPUs</td>
 <td style="text-align: left;">cost not measured</td>
@@ -2908,7 +2928,7 @@ short, and easy to read without knowledge of GPUs.</li>
 (2026)<sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>:
 how duplicates are placed in idle time.</li>
 <li>Tung and co-authors, a simulation of permanent faults in a GPU
-(2026)<label id="note-60" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.04213" target="_blank" rel="noopener" data-title="The Anatomy of Silent Data Corruption: GPU Error Pattern Study and Modeling Guidance" data-authors="Chung-Hsuan Tung, Yanxiang Huang, Nirmal Saxena, and 5 others">Tung et al. 2026</a>, <em>The Anatomy of Silent Data Corruption: GPU Error Pattern Study and Modeling Guidance</em></span></span>:
+(2026)<label id="note-60" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.04213" target="_blank" rel="noopener" data-title="The Anatomy of Silent Data Corruption: GPU Error Pattern Study and Modeling Guidance" data-authors="Chung-Hsuan Tung, Yanxiang Huang, Nirmal Saxena, and 5 others">Tung et al. 2026</a>, <em>The Anatomy of Silent Data Corruption: GPU Error Pattern Study and Modeling Guidance</em></span></span>:
 which wrong values arise.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f5-3-detection-recovery/index.html">← Lecture 5.3: Failure detection and recovery</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform →</a></span></nav>
@@ -3562,6 +3582,6 @@ which wrong values arise.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.15 · 2026-12-25 · 143 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-25 · 147 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

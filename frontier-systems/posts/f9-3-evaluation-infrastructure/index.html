@@ -606,7 +606,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Evaluation infrastructure and continuous integration</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how the evaluation of a checkpoint becomes
 a decision, and how often such a decision is wrong by chance alone.
@@ -648,8 +648,9 @@ how an evaluation becomes a decision, and how often this decision is
 wrong.</p>
 <div class="runex">
 <p><strong>Running example.</strong> The invented team of
-<a class="lec" href="../f9-1-research-infrastructure/index.html" title="Part 9: Infrastructure, governance, and teams">Part 9</a>trains
-models of one billion parameters on 64 GPUs (see
+<a class="lec" href="../f9-1-research-infrastructure/index.html" title="Part 9: Infrastructure, governance, and teams">Part 9</a>has
+64 GPUs and trains models of one billion parameters. Each run occupies 8
+of the GPUs for 12 hours (see
 <a class="lec" href="../f9-1-research-infrastructure/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.1">Lecture 9.1</a>
 <a class="lec" href="../f9-1-research-infrastructure/index.html#an-experiment-without-records" title="Research infrastructure, section 1">§1</a>).
 Its run M learned from web data and mathematics and answered 358 of
@@ -1283,8 +1284,8 @@ all twenty abilities now has to pass twenty times. If the evaluations
 err independently of each other, it does so with a probability of 0.60,
 so 40% of the good checkpoints are stopped.<span class="calc">Twenty
 evaluations of a good checkpoint | One evaluation passes with a
-probability of 1 − 0.026 = 0.974 | All twenty pass: 0.974²⁰ = 0.60 | At
-least one stops: 1 − 0.60 = 0.40</span></p>
+probability of 1 − 0.0256 = 0.9744 | All twenty pass: 0.9744²⁰ = 0.60 |
+At least one stops: 1 − 0.60 = 0.40</span></p>
 <p>Run F has 20 checkpoints. With 20 evaluations each, the service makes
 400 comparisons in 12 hours, and about 10 of them raise a false alarm in
 a run without any regression.<span class="calc">False alarms in one run
@@ -1388,14 +1389,14 @@ magnitude.</p>
 others nothing. The gate of the example, with one evaluation, raises 37
 true and 24 false alarms, so 60% of the alarms are true.<span
 class="calc">How many alarms are real | Of 1,000 checkpoints, 1,000 ×
-156 ÷ 3,589 = 43 have lost ability | Assumed loss of 3 points: 85% of 43
-= 37 raise an alarm | Good checkpoints: 2.6% of 957 = 24 raise an alarm
-| 37 ÷ (37 + 24) = 60%</span> With twenty independent evaluations, of
-which a regression affects one, only about 9% of the checkpoints with an
-alarm have a regression, and about 13% if the errors have a correlation
-of 0.3. The gate is not defective in either case. This share is the
-precision of the alarms, which tends to be low in a search for rare
-events (see
+156 ÷ 3,589 = 43.47 have lost ability | Assumed loss of 3 points: 85.46%
+of 43.47 = 37.1 raise an alarm | Good checkpoints: 2.56% of 956.53 =
+24.5 raise an alarm | 37.1 ÷ (37.1 + 24.5) = 60%</span> With twenty
+independent evaluations, of which a regression affects one, only about
+9% of the checkpoints with an alarm have a regression, and about 13% if
+the errors have a correlation of 0.3. The gate is not defective in
+either case. This share is the precision of the alarms, which tends to
+be low in a search for rare events (see
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.5">Lecture 8.5</a>
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html#one-classifier-and-rare-events" title="Guardrails and monitors, section 1">§1</a>).</p>
 <div class="take">
@@ -1616,9 +1617,9 @@ passes clearly. Without the 40 questions that M had read, the gain is
 1.9 points with a standard error of 1.18. The lower bound is then just
 below zero, and M does not pass. This does not show that M gained
 nothing, only that a gain is no longer shown.<span class="calc">Run M at
-a gate for improvement | All questions: 4.6 − 1.64 × 1.26 = 2.5 points,
-above zero | Without the 40 questions: 1.9 − 1.64 × 1.18 = −0.1 points,
-not above zero</span></p>
+a gate for improvement | All questions: 4.6 − 1.645 × 1.26 = 2.5 points,
+above zero | Without the 40 questions: 1.875 − 1.645 × 1.18 = −0.07
+points, not above zero</span></p>
 <p>The same score would have done harm a second time, as
 <a class="lec self" href="#one-checkpoint-through-the-service">§1</a>
 has shown. As a reference it demands of F that it remember the
@@ -1677,7 +1678,8 @@ conditions, 11 of them when outbound traffic was
 denied</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.39711v2#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">Yan et al. 2026b, Section 2.2 Motivation</a></span></span>.</li>
 <li><strong>The resources.</strong> Anthropic evaluated one of its
 models on an agentic benchmark with different limits on resources.
-Between strict limits and none, the score <span class="claim"
+Between the resources that the benchmark specifies, enforced strictly,
+and no limit, the score <span class="claim"
 src="url_anthropic-com-engineering-infrastructure-noise-527d6009#p11">rose
 by 6
 points</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Infrastructure noise in agentic coding evals</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, How we got here">How we got here</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, How this affects measurement">How this affects measurement</a></span></span>.
@@ -1745,12 +1747,13 @@ no loss was found in the abilities that were asked about.</p>
 <h2>6. Schedule and cost</h2>
 <div class="l1">
 <p><strong>In short.</strong> Evaluations can take place inside the
-training job or beside it. A small team pays mainly for the evaluations,
-and twenty of them on every checkpoint cost 12% of the run in our
-example. On ten thousand accelerators the proportion is reversed: under
-our assumptions, a delay of 9 hours costs 88,000 GPU-hours for each
-regression, and the evaluations that find it about 4,000. A large team
-therefore shortens the way to the result first.</p>
+training job or beside it. In a small team the two costs are of similar
+size: in our example, twenty evaluations of every checkpoint cost 12% of
+the run, or 13 GPU-hours for each regression found, and the delay costs
+9. On ten thousand accelerators the delay dominates: under our
+assumptions, almost 9 hours cost 88,000 GPU-hours for each regression,
+and the evaluations that find it about 4,000. A large team therefore
+shortens the way to the result first.</p>
 </div>
 <p>Every evaluation uses accelerators that could train, and every hour
 without a result is an hour of training that may be lost. The schedule
@@ -1779,16 +1782,28 @@ checkpoint only for the larger suites.</p>
 </div>
 <h3 id="the-small-team">The small team</h3>
 <div class="runex">
-<p>One evaluation occupies a GPU for 3 minutes. For the 20 checkpoints
-of a run this is 1 GPU-hour, about 1% of the 96 GPU-hours of training.
-Twenty evaluations need 34 minutes for each checkpoint, or 12% of the
-run.<span class="calc">Compute for the evaluations of one run | One
-evaluation: 1 minute to load + 2 to answer = 3 minutes on one GPU, × 20
-checkpoints = 1 GPU-hour of 96 | Twenty evaluations: 1 + 20 × 100
-seconds = 34 minutes per checkpoint, × 20 = 11 GPU-hours, or 12%</span>
-They also fill almost all of the 36 minutes until the next checkpoint.
-With a slightly longer suite, one GPU no longer keeps up, the queue
-grows, and each result is older than the one before.</p>
+<p>One evaluation occupies a GPU for almost 3 minutes. For the 20
+checkpoints of a run this is 0.9 GPU-hours, about 1% of the 96 GPU-hours
+of training (8 GPUs for 12 hours). Twenty evaluations need 34 minutes
+for each checkpoint, or 12% of the run.<span class="calc">Compute for
+the evaluations of one run | One evaluation: 1 minute to load + 100
+seconds to answer = 2.7 minutes on one GPU, × 20 checkpoints = 0.9
+GPU-hours of 96 | Twenty evaluations: 1 minute + 20 × 100 seconds = 34
+minutes per checkpoint, × 20 = 11 GPU-hours, or 12%</span> They also
+fill almost all of the 36 minutes until the next checkpoint. With a
+slightly longer suite, one GPU no longer keeps up, the queue grows, and
+each result is older than the one before.</p>
+<p>If one checkpoint in 23 has a regression, as at ByteDance
+(<a class="lec self" href="#many-evaluations">§3</a>), the twenty
+evaluations cost 13 GPU-hours until one is found. The delay until its
+alarm is confirmed, about 66 minutes, costs 9 on the 8 GPUs. With a
+single evaluation, the delay is the larger part.<span class="calc">The
+delay for the small team | Half an interval: 18 minutes. Cycle with
+twenty evaluations: 1 + 1 + 3 + 34 + 1 = 40. Repeat: 1 minute + 4 × 100
+seconds = 8 | 66 minutes × 8 GPUs = 8.8 GPU-hours | Evaluations until
+one regression is found: 23 × 34.3 minutes = 13 GPU-hours | With a
+single evaluation: 34 minutes of delay = 4.6 GPU-hours, against 23 × 2.7
+minutes = 1.0</span></p>
 </div>
 <p>The remedies are a second GPU, a shorter suite, or a larger interval.
 The team can also ask the large suite only at every fourth checkpoint
@@ -1831,18 +1846,22 @@ src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p72">fell from
 16,800 to 4,000
 GPU-hours</span><label id="note-15" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p72">Chen et al. 2026 (OSDI), Section 3.4 Evaluation</a></span></span>.
 The paper does not describe how the 5.5 million were estimated.</p>
-<p>The order of the queue matters as well. ByteDance gives priority to
-evaluations that are <span class="claim"
+<p>Not all evaluations are equally urgent. ByteDance names those that
+are <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p71">“triggered
 by training anomalies such as loss
-spikes”</span><label id="note-16" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p71">Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization</a></span></span>.
-We would place the repeat of an open alarm even before these, since a
-decision waits for it.</p>
+spikes”</span><label id="note-16" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p71">Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization</a></span></span>,
+and its storage <span class="claim"
+src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p71">gives
+urgent evaluations network bandwidth before background
+traffic</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>.
+In the queue, we would place the repeat of an open alarm even before
+these, since a decision waits for it.</p>
 <p>The proportion changes again when answers are long. For the stage
 after pretraining, the Olmo 3 report states that evaluation <span
 class="claim" src="2512.13961v2#S2.SS4.p3">takes a larger proportion of
 the compute, in part because of the long answers of reasoning
-models</span><label id="note-17" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>.</p>
+models</span><label id="note-17" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.p3">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span>.</p>
 <div class="take">
 <p>Estimate two numbers for each regression: the compute of all
 evaluations until one is found, and the training that passes until the
@@ -1891,7 +1910,7 @@ Evaluation early in a run
 beginning. Models trained with little compute <span class="claim"
 src="2512.13961v2#S3.SS3.p1">show the performance of chance on
 mathematics, code, and multiple-choice
-questions</span><label id="note-18" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS3.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation">§3.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS3.SSS2.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation, ‘3.3.2 Scaling analysis’">§3.3.2, ¶1</a></span></span>.
+questions</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS3.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation">§3.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS3.SSS2.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation, ‘3.3.2 Scaling analysis’">§3.3.2, ¶1</a></span></span>.
 A gate on such a score sees only noise. For small models, Ai2 therefore
 uses a second suite that <span class="claim"
 src="2512.13961v2#S3.SS3.SSS2.p1">measures how probable the model finds
@@ -1940,34 +1959,36 @@ is missing.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Ai2, report on Olmo 3, December
-2025<label id="note-19" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span></td>
-<td style="text-align: left;">the 32B model through <span class="claim"
-src="2512.13961v2#S3.SS4.SSS4.Px3.p1">averages of four checkpoints, at
-regular
-intervals</span><label id="note-20" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Evaluation during pretraining’</a></span></span></td>
+2025<label id="note-19" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span></td>
+<td style="text-align: left;">the 32B model by <span class="claim"
+src="2512.13961v2#S3.SS4.SSS4.Px3.p1">averaging the weights of four
+checkpoints that lie 1,000 steps apart, at regular
+intervals</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Evaluation during pretraining’</a></span></span></td>
 <td style="text-align: left;">for the Instruct model, the final
 checkpoint of reinforcement learning is chosen by <span class="claim"
 src="2512.13961v2#S5.SS4.SSS1.p1">average performance, analysis of
 length, and trying out the
-model</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Olmo Team 2025 (Olmo 3), Section 5.4 Reinforcement Learning with Dolci Instruct -RL, ‘5.4.1 Training’</a></span></span></td>
-<td style="text-align: left;">after 36 hours of fine-tuning, <span
-class="claim" src="2512.13961v2#S2.SS4.p3">about 12 hours of evaluation
-and
-merging</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup></td>
+model</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S5.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS1.p1">Olmo Team 2025 (Olmo 3), Section 5.4 Reinforcement Learning with Dolci Instruct -RL, ‘5.4.1 Training’</a></span></span></td>
+<td style="text-align: left;">after <span class="claim"
+src="2512.13961v2#S2.SS4.p3">four fine-tuning runs in parallel for 36
+hours</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>,
+<span class="claim" src="2512.13961v2#S2.SS4.p3">about 12 hours of
+evaluation, merging, and confirmation of
+checkpoints</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic, system card of Claude Mythos
 Preview, April
-2026<label id="note-22" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" data-title="System Card: Claude Mythos Preview">System Card: Claude Mythos Preview</a></span></span></td>
+2026<label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" data-title="System Card: Claude Mythos Preview">System Card: Claude Mythos Preview</a></span></span></td>
 <td style="text-align: left;">automated audits of behaviour, <span
 class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p249">regularly
 during
-training</span><label id="note-23" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p249">System Card: Claude Mythos Preview, Section 4.1.1 Introduction and highlight: rare, highly-capable reckless actions</a></span></span></td>
+training</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p249">System Card: Claude Mythos Preview, Section 4.1.1 Introduction and highlight: rare, highly-capable reckless actions</a></span></span></td>
 <td style="text-align: left;">new for this model: a <span class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p274">24-hour
 testing window that gated the use in internal agentic
-tools</span><label id="note-24" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p274">System Card: Claude Mythos Preview, Section 4.1.4.1 Setup</a></span></span></td>
+tools</span><label id="note-24" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p274">System Card: Claude Mythos Preview, Section 4.1.4.1 Setup</a></span></span></td>
 <td style="text-align: left;">for one problem seen in internal use of
 earlier versions, the audits <span class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p249">did
@@ -1976,7 +1997,7 @@ severity</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ByteDance, paper of
-2026<label id="note-25" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>, <em>Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)</em></span></span></td>
+2026<label id="note-25" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>, <em>Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)</em></span></span></td>
 <td style="text-align: left;">benchmarks beside pretraining, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p70">typically
@@ -1986,19 +2007,19 @@ steps</span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16"
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p56">the
 training control
-system</span><label id="note-26" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p56">Chen et al. 2026 (OSDI), Section 3.1 Companion EvaluationWorkflow</a></span></span></td>
+system</span><label id="note-26" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p56">Chen et al. 2026 (OSDI), Section 3.1 Companion EvaluationWorkflow</a></span></span></td>
 <td style="text-align: left;">156 critical regressions in 3,589
 evaluations (<a class="lec self" href="#many-evaluations">§3</a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Hugging Face, guide on SmolLM3, read in
 December
-2026<label id="note-27" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span></td>
+2026<label id="note-27" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span></td>
 <td style="text-align: left;">compared with an earlier model: <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1109">every
 saved
-checkpoint</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p1109">Hugging Face, Smol Training Playbook, [Building Resilient Training Systems](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span></td>
+checkpoint</span><label id="note-28" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p1109">Hugging Face, Smol Training Playbook, [Building Resilient Training Systems](https://huggingfacetb-smol-training-playbook.hf.spa…</a></span></span></td>
 <td style="text-align: left;">rule not described. The team <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p1109">watched
@@ -2007,16 +2028,16 @@ dashboard</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note
 <td style="text-align: left;">a fault found after about 1 trillion
 tokens, and <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p589">a
-restart</span><label id="note-29" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p589">Hugging Face, Smol Training Playbook, [Staying the Course](https://huggingfacetb-smol-training-playbook.hf.space/#staying-the-c…</a></span></span></td>
+restart</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p589">Hugging Face, Smol Training Playbook, [Staying the Course](https://huggingfacetb-smol-training-playbook.hf.space/#staying-the-c…</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OpenAI, redacted safety case for one run
 of reinforcement learning, read in December
-2026<label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" data-title="Internal Model 2: Reinforcement Learning Safety Case (redacted version)">OpenAI 2026, IM2 safety case (redacted)</a>, <em>Internal Model 2: Reinforcement Learning Safety Case (redacted version)</em></span></span></td>
+2026<label id="note-30" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" data-title="Internal Model 2: Reinforcement Learning Safety Case (redacted version)">OpenAI 2026, IM2 safety case (redacted)</a>, <em>Internal Model 2: Reinforcement Learning Safety Case (redacted version)</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_cdn-openai-com-pdf-b3c67671--im2-reinforcement-learning-safety-case-pdf-4cd053ce#p45">checkpoints
 throughout training, on targeted safety
-evaluations</span><label id="note-31" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" title="paragraph p45">OpenAI 2026, IM2 safety case (redacted), Evidence</a></span></span></td>
+evaluations</span><label id="note-31" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" title="paragraph p45">OpenAI 2026, IM2 safety case (redacted), Evidence</a></span></span></td>
 <td style="text-align: left;">at a pause threshold <span class="claim"
 src="url_cdn-openai-com-pdf-b3c67671--im2-reinforcement-learning-safety-case-pdf-4cd053ce#p46">the
 run stops
@@ -2033,12 +2054,12 @@ checkpoints</span><sup class="sn-ref"><a href="#note-31" title="Same paper as no
 </tr>
 <tr class="even">
 <td style="text-align: left;">Poolside, report on Laguna,
-2026<label id="note-32" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.27605" target="_blank" rel="noopener" data-title="Laguna M.1/XS.2 Technical Report" data-authors="Julien Abadji, Marah Abdin, Connor Adams, and 93 others">Abadji et al. 2026</a>, <em>Laguna M.1/XS.2 Technical Report</em></span></span></td>
+2026<label id="note-32" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.27605" target="_blank" rel="noopener" data-title="Laguna M.1/XS.2 Technical Report" data-authors="Julien Abadji, Marah Abdin, Connor Adams, and 93 others">Abadji et al. 2026</a>, <em>Laguna M.1/XS.2 Technical Report</em></span></span></td>
 <td style="text-align: left;">supervised fine-tuning, interval not
 found</td>
 <td style="text-align: left;"><span class="claim"
 src="2605.27605v1#S4.SS3.p1">early stopping based on evaluation
-scores</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Abadji et al. 2026, Section 4.3 Supervised Fine-tuning</a></span></span></td>
+scores</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.p1">Abadji et al. 2026, Section 4.3 Supervised Fine-tuning</a></span></span></td>
 <td style="text-align: left;">in agentic benchmarks, <span class="claim"
 src="2605.27605v1#S6.SS2.SSS1.Px2.p2">large swings in single
 trials</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup></td>
@@ -2073,7 +2094,7 @@ ByteDance’s paper counts the regressions that were found, and does not
 say how many were missed.</p>
 <p><strong>The common tools leave the gate to the user.</strong> A
 survey of <span class="claim" src="2605.24213v1#abstract">57 evaluation
-harnesses</span><label id="note-34" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24213v1#abstract" target="_blank" rel="noopener" title="Zhao et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24213v1#S1.p5" target="_blank" rel="noopener" title="Zhao et al. 2026c, 1. Introduction">§1, ¶5</a></span></span>
+harnesses</span><label id="note-34" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhao et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.24213v1#abstract" target="_blank" rel="noopener" title="Zhao et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.24213v1#S1.p5" target="_blank" rel="noopener" title="Zhao et al. 2026c, 1. Introduction">§1, ¶5</a></span></span>
 found that <span class="claim" src="2605.24213v1#S1.p5">22.8% quantify
 the uncertainty of scores, and 8.8% can alert to a fall between
 runs</span><sup class="sn-ref"><a href="#note-34" title="Zhao et al. 2026c, 1. Introduction">34b</a></sup>.
@@ -2088,7 +2109,7 @@ gate that compares each new version with the current one on the same
 examples, with <span class="claim"
 src="url_aclanthology-org-2026-finnlp-1-36-pdf#p16">a significance level
 of 5% for each comparison, fixed in
-advance</span><label id="note-35" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.finnlp-1.36.pdf" target="_blank" rel="noopener" title="paragraph p16">Cho et al. 2026 (FinNLP), Section 2.3 Regression-Aware PolicyMaintenance</a></span></span>,
+advance</span><label id="note-35" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.finnlp-1.36.pdf" target="_blank" rel="noopener" title="paragraph p16">Cho et al. 2026 (FinNLP), Section 2.3 Regression-Aware PolicyMaintenance</a></span></span>,
 and <span class="claim"
 src="url_aclanthology-org-2026-finnlp-1-36-pdf#p16">at most 2 points
 more false
@@ -2128,45 +2149,47 @@ for each project and three pages for Inspect.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Inspect (UK AI Security Institute and
-others)<label id="note-36" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener" data-title="Inspect">UK AISI, Inspect documentation</a>, <em>Inspect</em></span></span><label id="note-37" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://inspect.aisi.org.uk/eval-sets.html" target="_blank" rel="noopener" data-title="Inspect">Inspect documentation, eval sets</a>, <em>Inspect</em></span></span></td>
+others)<label id="note-36" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener" data-title="Inspect">UK AISI, Inspect documentation</a>, <em>Inspect</em></span></span><label id="note-37" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://inspect.aisi.org.uk/eval-sets.html" target="_blank" rel="noopener" data-title="Inspect">Inspect documentation, eval sets</a>, <em>Inspect</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_inspect-aisi-org-uk#p9">over 20 providers, and local
-engines</span><label id="note-38" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener" title="paragraph p9">UK AISI, Inspect documentation, Getting Started</a></span></span></td>
+engines</span><label id="note-38" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener" title="paragraph p9">UK AISI, Inspect documentation, Getting Started</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_inspect-aisi-org-uk-eval-sets-html#p3">finished samples are
 used
-again</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inspect.aisi.org.uk/eval-sets.html" target="_blank" rel="noopener" title="paragraph p3">Inspect documentation, eval sets, Overview</a></span></span></td>
+again</span><label id="note-39" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inspect.aisi.org.uk/eval-sets.html" target="_blank" rel="noopener" title="paragraph p3">Inspect documentation, eval sets, Overview</a></span></span></td>
 <td style="text-align: left;">log with a status and one record for each
 sample</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">LightEval (Hugging
-Face)<label id="note-40" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/huggingface/lighteval" target="_blank" rel="noopener" data-title="huggingface/lighteval">Hugging Face, LightEval README</a>, <em>huggingface/lighteval</em></span></span></td>
+Face)<label id="note-40" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/huggingface/lighteval" target="_blank" rel="noopener" data-title="huggingface/lighteval">Hugging Face, LightEval README</a>, <em>huggingface/lighteval</em></span></span></td>
 <td style="text-align: left;">several engines, <span class="claim"
 src="github_huggingface_lighteval#p23">Inspect
-preferred</span><label id="note-41" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/lighteval" target="_blank" rel="noopener" title="paragraph p23">Hugging Face, LightEval README, 🚀 Quickstart</a></span></span></td>
+preferred</span><label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/lighteval" target="_blank" rel="noopener" title="paragraph p23">Hugging Face, LightEval README, 🚀 Quickstart</a></span></span></td>
 <td style="text-align: left;">not found</td>
 <td style="text-align: left;">files, or a public hub</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">lm-evaluation-harness
-(EleutherAI)<label id="note-42" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" data-title="eleutherai/lm-evaluation-harness">EleutherAI, lm-evaluation-harness README</a>, <em>eleutherai/lm-evaluation-harness</em></span></span></td>
+(EleutherAI)<label id="note-42" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" data-title="eleutherai/lm-evaluation-harness">EleutherAI, lm-evaluation-harness README</a>, <em>eleutherai/lm-evaluation-harness</em></span></span></td>
 <td style="text-align: left;">several engines, and Megatron-LM
 checkpoints <span class="claim"
 src="github_eleutherai_lm-evaluation-harness#p92">without
-conversion</span><label id="note-43" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" title="paragraph p92">EleutherAI, lm-evaluation-harness README, Megatron-LM models</a></span></span></td>
+conversion</span><label id="note-43" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" title="paragraph p92">EleutherAI, lm-evaluation-harness README, Megatron-LM models</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_eleutherai_lm-evaluation-harness#p175">a cache, with the
 same number of
-GPUs</span><label id="note-44" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" title="paragraph p175">EleutherAI, lm-evaluation-harness README, Saving &amp; Caching Results</a></span></span></td>
+GPUs</span><label id="note-44" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/eleutherai/lm-evaluation-harness" target="_blank" rel="noopener" title="paragraph p175">EleutherAI, lm-evaluation-harness README, Saving &amp; Caching Results</a></span></span></td>
 <td style="text-align: left;">files and several trackers</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OLMES
-(Ai2)<label id="note-45" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/olmes" target="_blank" rel="noopener" data-title="allenai/olmes">Ai2, OLMES README</a>, <em>allenai/olmes</em></span></span></td>
+(Ai2)<label id="note-45" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/allenai/olmes" target="_blank" rel="noopener" data-title="allenai/olmes">Ai2, OLMES README</a>, <em>allenai/olmes</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_allenai_olmes#p44">transformers or
-vLLM</span><label id="note-46" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/olmes" target="_blank" rel="noopener" title="paragraph p44">Ai2, OLMES README, Model configuration</a></span></span></td>
+vLLM</span><label id="note-46" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/olmes" target="_blank" rel="noopener" title="paragraph p44">Ai2, OLMES README, Model configuration</a></span></span>,
+and <span class="claim" src="github_allenai_olmes#p44">models behind an
+API</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup></td>
 <td style="text-align: left;">not found</td>
 <td style="text-align: left;">files and several trackers</td>
 </tr>
@@ -2249,8 +2272,8 @@ unchanged</td>
 <td style="text-align: left;">Repeat</td>
 <td style="text-align: left;">4,000 other questions on the same
 checkpoint, threshold of 2 points</td>
-<td style="text-align: left;">84% of the losses of 3 points pass both
-steps</td>
+<td style="text-align: left;">84% of the losses of 3 points raise an
+alarm in both steps</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Confirmed alarm</td>
@@ -2385,8 +2408,9 @@ To promote, require that an important loss is excluded
 <li><strong>Blind spots.</strong> Contaminated questions, a changed
 grader, a missing result, and abilities that nobody asked about
 (<a class="lec self" href="#what-a-gate-cannot-see">§5</a>).</li>
-<li><strong>Cost.</strong> A small team pays for the evaluations, and a
-large one for the delay
+<li><strong>Cost.</strong> For the small team, twenty evaluations and
+the delay cost amounts of similar size. For the large run, the delay
+costs about twenty times as much as the evaluations
 (<a class="lec self" href="#schedule-and-cost">§6</a>).</li>
 <li><strong>Practice.</strong> Developers describe schedules and
 procedures, but none of the six accounts gives a threshold with its
@@ -2661,10 +2685,10 @@ fault: the guide on
 SmolLM3<sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.</li>
 <li>For the noise of benchmarks from checkpoint to checkpoint: Heineman
 and
-colleagues<label id="note-47" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.13144" target="_blank" rel="noopener" data-title="Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation" data-authors="David Heineman, Valentin Hofmann, Ian Magnusson, and 5 others">Heineman et al. 2025</a>, <em>Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation</em></span></span>.</li>
+colleagues<label id="note-47" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.13144" target="_blank" rel="noopener" data-title="Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation" data-authors="David Heineman, Valentin Hofmann, Ian Magnusson, and 5 others">Heineman et al. 2025</a>, <em>Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation</em></span></span>.</li>
 <li>For the influence of resource limits on agentic scores: Anthropic’s
 report on infrastructure
-noise<label id="note-48" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" data-title="Infrastructure noise in agentic coding evals">Infrastructure noise in agentic coding evals</a></span></span>.</li>
+noise<label id="note-48" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" data-title="Infrastructure noise in agentic coding evals">Infrastructure noise in agentic coding evals</a></span></span>.</li>
 <li>For the statistics of a comparison:
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>.
 For showing that a change does no harm:
@@ -3322,6 +3346,6 @@ For showing that a change does no harm:
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 61 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-25 · 64 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -589,7 +589,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Tokenisation and data loading</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.19. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows the documents of
 <a class="lec" href="../f2-crawl-to-documents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.1">Lectures 2.1</a>
@@ -713,8 +713,8 @@ batches</h3>
 <p>Text on disk is a sequence of bytes in <span class="term"
 data-def="The standard encoding of Unicode text as bytes: ASCII characters take one byte, most other scripts two to four. Byte-level tokenizers start from these 256 possible byte values."
 tabindex="0">UTF-8</span>, the standard encoding, which uses one byte
-for each unaccented Latin letter and two to four bytes for other
-characters. A <span class="term"
+for each unaccented Latin letter, digit, space, and common punctuation
+mark, and two to four bytes for other characters. A <span class="term"
 data-def="One unit of a language model’s input and output: an entry of its fixed vocabulary, usually a byte sequence such as a word, part of a word or a punctuation mark, identified by an integer id."
 tabindex="0">token</span> is one entry of a fixed <em>vocabulary</em> of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
@@ -875,12 +875,11 @@ tokens. A further saving requires tokens that cross word boundaries, and
 its value must then be measured on a trained model.</p>
 </div>
 <h3 id="one-tokeniser-for-all-stages">One tokeniser for all stages</h3>
-<p>The tokeniser belongs to the model as much as its weights do. Each
-row of the embedding matrix corresponds to one token, so a model trained
-with one vocabulary cannot read the identifiers of another. Every stage
-that follows pretraining, from mid-training to fine-tuning, evaluation,
-and serving, must therefore cut text exactly as pretraining did,
-including the rules applied before the merges.</p>
+<p>Each row of the embedding matrix corresponds to one token, so a model
+trained with one vocabulary cannot read the identifiers of another.
+Every stage that follows pretraining, from mid-training to fine-tuning,
+evaluation, and serving, must therefore cut text exactly as pretraining
+did, including the rules applied before the merges.</p>
 <p>A mismatch in these rules does not raise an error. It changes the
 identifiers silently. OLMo 2, the predecessor of Olmo 3, shows how this
 happens. Shortly after its first release, its team found that <span
@@ -936,7 +935,8 @@ src="2407.21783v3#S3.SS2.p2">128,000</span><label id="note-14" for="sn-22" class
 28,000 added for other languages</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">DeepSeek-V3, kept in V4</td>
+<td style="text-align: left;">DeepSeek-V3, kept in V4 with a few added
+special tokens</td>
 <td style="text-align: left;"><span class="claim"
 src="2412.19437v2#S4.SS1.p3">128,000</span><label id="note-15" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">DeepSeek-AI et al. 2024b, Section 4.1 Data Construction</a></span></span></td>
 <td style="text-align: left;">byte-level BPE, own</td>
@@ -995,18 +995,17 @@ token makes every document cheaper to train on, because the operations
 of training are counted per token. It does so with a larger vocabulary,
 which enlarges the input and output matrices of the model. In a model of
 32 billion parameters the output matrix adds less than 2% to the
-operations of each token, in a model of one billion about a fifth. The
-same tokeniser also needs very different numbers of tokens for the same
-content in different languages.</p>
+operations of each token, in a model with one billion other parameters
+about a fifth. The same tokeniser also needs very different numbers of
+tokens for the same content in different languages.</p>
 </div>
 <p><a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>
 counts about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>
 operations for each training token of a model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-parameters. A document therefore costs in proportion to its number of
-tokens, and the tokeniser, which fixes that number, is a factor in the
-cost of every run.</p>
+parameters. A document therefore costs in proportion to the number of
+tokens into which the tokeniser cuts it.</p>
 <h3 id="bytes-per-token">Bytes per token</h3>
 <p>The number of tokens of a text of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{byte}}</annotation></semantics></math>
@@ -1074,17 +1073,18 @@ of the model. The output layer adds about 1.6% to the operations of each
 token.<span class="calc">Share of the vocabulary in Olmo 3 32B | One
 matrix: 100,000 × 5,120 = 512 million parameters | Two matrices: 1.02
 billion, or 3.2% of 32 billion | Output layer: 6 × 512 million = 3.1
-billion operations for each token | Rest of the model: 6 × 32 billion =
-192 billion, so the output layer adds 1.6%</span></p>
+billion operations for each token | Rest of the model, 64 layers with
+31.2 billion parameters: 6 × 31.2 billion = 187 billion, so the output
+layer adds 1.6%</span></p>
 </div>
 <p>In a small model the share is much larger. The same vocabulary in a
-model of one billion parameters and a width of 2,048 adds about a fifth
-to the operations of each token.<span class="calc">The same vocabulary
-in a small model | Output layer: 100,000 × 2,048 = 205 million
-parameters | 205 million ÷ 1 billion = 20% more operations for each
-token</span> A larger vocabulary has a second cost that is not counted
-in operations. Its entries are rare, so many of them are seldom trained
-(box below).</p>
+model with one billion other parameters and a width of 2,048 adds about
+a fifth to the operations of each token.<span class="calc">The same
+vocabulary in a small model | Output layer: 100,000 × 2,048 = 205
+million parameters | 205 million ÷ 1 billion other parameters = 20% more
+operations for each token</span> A larger vocabulary has a second cost
+that is not counted in operations. Its entries are rare, so many of them
+are seldom trained (box below).</p>
 <details class="box">
 <summary>
 Rare tokens and very large vocabularies
@@ -1115,7 +1115,7 @@ parameters and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">6hV</annotation></semantics></math>
 operations for each token. The output layer adds less than 2% to the
 operations of a model of 32 billion parameters and about a fifth to
-those of a model of one billion.</p>
+those of a model with one billion other parameters.</p>
 </div>
 <h3 id="differences-between-languages">Differences between
 languages</h3>
@@ -1131,9 +1131,11 @@ cl100k, from which that of Olmo 3 is derived, needs <span class="claim"
 src="2305.15425v2#p7">about 1.6 times more tokens for Italian than
 English, 2.6 for Bulgarian, 3 for
 Arabic</span><sup class="sn-ref"><a href="#note-23" title="Petrov et al. 2023, Section 1 Introduction">23b</a></sup>.
-Byte-level schemes do not remove the difference, because UTF-8 itself is
-unequal: <span class="claim" src="2305.15425v2#p7">the same text takes
-more than four times as many bytes in Burmese or Tibetan as in
+Byte-level schemes do not remove the difference, because scripts need
+different numbers of characters for the same content, and UTF-8
+different numbers of bytes for a character: <span class="claim"
+src="2305.15425v2#p7">the same text takes more than four times as many
+bytes in Burmese or Tibetan as in
 Chinese</span><sup class="sn-ref"><a href="#note-23" title="Petrov et al. 2023, Section 1 Introduction">23b</a></sup>.</p>
 <p>The premium is paid three times: in the training operations for each
 document, in the amount of content that fits into a context of fixed
@@ -1161,11 +1163,9 @@ its ranking of trained models can differ from that of the tasks. A fair
 comparison therefore keeps the training operations equal and decides on
 tasks, with repeated runs.</p>
 </div>
-<p>A tokeniser is judged by the model trained with it, as a filter of
-<a class="lec" href="../f2-crawl-to-documents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.1">Lecture 2.1</a>
-is judged by a model trained on its output. The difficulty lies in the
-measurement: the usual measure of a language model, its loss, depends on
-the tokeniser itself.</p>
+<p>A tokeniser is judged by the model trained with it, but the usual
+measure of a language model, its loss, depends on the tokeniser
+itself.</p>
 <h3 id="loss-per-token-and-loss-per-byte">Loss per token and loss per
 byte</h3>
 <p>The training loss is the <span class="term"
@@ -1318,10 +1318,10 @@ without stating whether this loss is counted per token. SupraTok, which
 also merges across spaces, needs <span class="claim"
 src="2508.11857v3#S4.SS5.p1">15.0% fewer
 tokens</span><label id="note-33" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tănase and Pelican 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.11857v3#S4.SS5.p1" target="_blank" rel="noopener" title="Tănase and Pelican 2025, Section 4.5 Generation Latency Evaluation">§4.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.11857v3#S4.SS1.p3" target="_blank" rel="noopener" title="Tănase and Pelican 2025, Section 4.1 Experimental Methodology">§4.1, ¶3</a></span></span>
-than BPE. Its comparison of trained models fixes the number of training
-tokens, so that the more compressive tokeniser <span class="claim"
-src="2508.11857v3#S4.SS1.p3">reads more of the original text within the
-same
+than BPE at a vocabulary of 64,000 entries. Its comparison of trained
+models fixes the number of training tokens, so that the more compressive
+tokeniser <span class="claim" src="2508.11857v3#S4.SS1.p3">reads more of
+the original text within the same
 budget</span><sup class="sn-ref"><a href="#note-33" title="Tănase and Pelican 2025, Section 4.1 Experimental Methodology">33b</a></sup>.
 In both cases a part of the reported gain may be due to the measure or
 to additional data.</p>
@@ -1385,9 +1385,10 @@ about
 with fits that place it <span class="claim"
 src="2611.04215v1#A5.p4">anywhere from 10K to
 64K</span><sup class="sn-ref"><a href="#note-35" title="Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law">35b</a></sup>
-nearly as well, although the released procedure itself <span
-class="claim" src="2611.04215v1#A5.p4">always selected one below
-32K</span><sup class="sn-ref"><a href="#note-35" title="Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law">35b</a></sup>.
+nearly as well, although the released procedure, once given the actual
+token counts, <span class="claim" src="2611.04215v1#A5.p4">selected one
+below 32K in every
+check</span><sup class="sn-ref"><a href="#note-35" title="Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law">35b</a></sup>.
 The paper of Tao et al. itself was not among the texts read, so these
 statements are those of the re-analysis.</p>
 <div class="take">
@@ -1437,21 +1438,25 @@ H-Net learns the boundaries together with the rest of the network, and
 <span class="claim" src="2507.07955v2#S1.SS0.SSSx1.Px3.p2">above 1B
 parameters, a version that reads bytes equals a strong Transformer with
 BPE in perplexity and on
-tasks</span><label id="note-37" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.07955v2#S1.SS0.SSSx1.Px3.p2" target="_blank" rel="noopener" title="paragraph S1.SS0.SSSx1.Px3.p2">Hwang et al. 2025b, Section 1 Introduction, ‘Signal Propagation’</a></span></span>
-(perplexity is the exponential of the loss per token), with pieces of
-<span class="claim" src="2507.07955v2#S1.SS0.SSSx1.Px3.p2">4.5 to 5
-bytes</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.</p>
+tasks</span><label id="note-37" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hwang et al. 2025b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.07955v2#S1.SS0.SSSx1.Px3.p2" target="_blank" rel="noopener" title="Hwang et al. 2025b, Section 1 Introduction, ‘Signal Propagation’">§1 (paragraph heading 3), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.07955v2#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Hwang et al. 2025b, Section 3 Experiments, ‘Experimental Setup’">§3 (paragraph heading 2), ¶1</a></span></span>
+(perplexity is the exponential of the average loss, which the paper
+<span class="claim" src="2507.07955v2#S3.SS0.SSS0.Px2.p1">measures per
+byte, so that models with different inputs can be
+compared</span><sup class="sn-ref"><a href="#note-37" title="Hwang et al. 2025b, Section 3 Experiments, ‘Experimental Setup’">37b</a></sup>),
+with pieces of <span class="claim"
+src="2507.07955v2#S1.SS0.SSSx1.Px3.p2">4.5 to 5
+bytes</span><sup class="sn-ref"><a href="#note-37" title="Hwang et al. 2025b, Section 1 Introduction, ‘Signal Propagation’">37a</a></sup>.</p>
 <p>For the data path, the two designs differ. H-Net places the grouping
 inside the model, so its loader delivers bytes and nothing else changes.
 BLT places the small model that finds the boundaries in the input path:
 <span class="claim" src="2412.09871v1#S2.SS3.p3">the boundaries are
 found by a light preprocessing step while the data are
-loaded</span><label id="note-38" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pagnoni et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.09871v1#S2.SS3.p3" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 2.3 Entropy Patching: Using Next-Byte Entropies from a Small Byte LM">§2.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.09871v1#S4.SS2.p1" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 4.2 Entropy Model">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.09871v1#S9.p2" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 9 Limitations and Future Work">§9, ¶2</a></span></span>.
+loaded</span><label id="note-38" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pagnoni et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.09871v1#S2.SS3.p3" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 2.3 Entropy Patching: Using Next-Byte Entropies from a Small Byte LM">§2.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.09871v1#S4.SS2.p1" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 4.2 Entropy Model">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.09871v1#S9.p2" target="_blank" rel="noopener" title="Pagnoni et al. 2024, Section 9 Limitations and Future Work">§9, ¶2</a></span></span>.
 In the paper’s experiments this model is <span class="claim"
 src="2412.09871v1#S4.SS2.p1">a transformer with 100M
 parameters</span><sup class="sn-ref"><a href="#note-38" title="Pagnoni et al. 2024, Section 4.2 Entropy Model">38b</a></sup>,
-which the loader must run on every byte. The frontier models whose
-reports were read for this lecture all use a fixed vocabulary
+which the loader runs on every byte. The frontier models whose reports
+were read for this lecture all use a fixed vocabulary
 (<a class="lec self" href="#tokenisers">§1</a>). The authors of BLT note
 that <span class="claim" src="2412.09871v1#S9.p2">their implementations
 may still need more wall-clock time than tokenised
@@ -1485,15 +1490,13 @@ tokenisation, packing into sequences
 mixing of sources, and shuffling. Some of them are not one-to-one: <span
 class="claim" src="2610.03087v1#S2.p2">splitting a document during
 tokenisation is
-1-to-n</span><label id="note-39" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p2" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶3</a></span></span>,
+1-to-n</span><label id="note-39" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p2" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶3</a></span></span>,
 packing joins several documents into one sequence, and a filter removes
 samples entirely. Several also carry <em>state</em> from one sample to
 the next, since <span class="claim" src="2610.03087v1#S2.p3">a packer
 keeps half-filled sequences while it reads on, and a shuffle holds back
 a buffer of
-samples</span><sup class="sn-ref"><a href="#note-39" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">39b</a></sup>.
-Where these transformations run, and when, determines how the data are
-stored and how their order is fixed.</p>
+samples</span><sup class="sn-ref"><a href="#note-39" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">39b</a></sup>.</p>
 <h3 id="in-advance-or-during-training">In advance or during
 training</h3>
 <p>The simplest arrangement runs all transformations once, before
@@ -1503,7 +1506,7 @@ the company Reflection, prepared its pretraining data in this way, as
 src="2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p1">an unchangeable
 dataset of sequences of 16K tokens that already stand in the exact order
 of
-training</span><label id="note-40" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Offline Materialization’">Section 2.2 Data, ‘Offline Materialization’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Offline Materialization’">Section 2.2 Data, ‘Offline Materialization’</a></span></span>,
+training</span><label id="note-40" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Offline Materialization’">Section 2.2 Data, ‘Offline Materialization’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Offline Materialization’">Section 2.2 Data, ‘Offline Materialization’</a></span></span>,
 so that <span class="claim"
 src="2611.26358v1#S2.SS2.SSS5.subsubsubsectionx1.p1">the training loop
 itself no longer samples, mixes, shuffles, or
@@ -1522,17 +1525,17 @@ training, on the processors of the training servers. Its advocates point
 to the cost of preparation when the data change often: <span
 class="claim" src="2610.03087v1#S1.p8">to produce a new copy of a corpus
 of petabytes after every change costs far too much storage and
-computation</span><label id="note-41" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Böther et al. 2026, 1. Introduction</a></span></span>,
+computation</span><label id="note-41" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S1.p8" target="_blank" rel="noopener" title="paragraph S1.p8">Böther et al. 2026, 1. Introduction</a></span></span>,
 and a research run <span class="claim"
 src="url_pytorch-org-blog-bringing-elastically-deterministic-data-loa#p1">reads
 through that copy exactly
-once</span><label id="note-42" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/bringing-elastically-deterministic-data-loading-to-torchtitan-with-zephon/" target="_blank" rel="noopener" title="paragraph p1">DatologyAI 2026, PyTorch blog post on Zephon, Why Zephon?</a></span></span>.
+once</span><label id="note-42" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/bringing-elastically-deterministic-data-loading-to-torchtitan-with-zephon/" target="_blank" rel="noopener" title="paragraph p1">DatologyAI 2026, PyTorch blog post on Zephon, Why Zephon?</a></span></span>.
 For images and video the prepared copy is also much larger, because
 decoded pictures take far more space than compressed ones: in
 ByteDance’s production study, <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p113">decoded
 video takes more than 40× the
-space</span><label id="note-43" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p113">Chen et al. 2026 (OSDI), Section 5.3 Storage-Side Transformation Offload</a></span></span>.</p>
+space</span><label id="note-43" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p113">Chen et al. 2026 (OSDI), Section 5.3 Storage-Side Transformation Offload</a></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1585,13 +1588,13 @@ so it is stored in 4 bytes. The 5.5 trillion pretraining tokens of Olmo
 3 32B then take about 22 TB, and Beam’s 23.8 trillion, if stored in the
 same way, about 95 TB.<span class="calc">Size of prepared data | Olmo 3
 32B: 5.5 trillion tokens × 4 bytes = 22 TB | Beam: 23.8 trillion × 4
-bytes = 95 TB</span> Olmo 3 follows the first arrangement: its
+bytes = 95 TB</span> Olmo 3 follows the first arrangement in part: its
 pretraining script reads <span class="claim"
 src="url_github-com-allenai-olmo--official-olmo3-olmo-3-1025-32b-pretrain-py-3d34c43e#p7">token
 arrays prepared for its
-tokeniser</span><label id="note-44" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="paragraph p7">OLMo-core, Olmo 3 32B pretraining script, ¶7</a></span></span>
-and cuts them into sequences of fixed length (our reading of the
-script).</p>
+tokeniser</span><label id="note-44" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="paragraph p7">OLMo-core, Olmo 3 32B pretraining script, ¶7</a></span></span>
+and leaves the cutting into sequences of fixed length and the shuffle to
+the training job (our reading of the script).</p>
 </div>
 <div class="take">
 <p>Prepare text in advance when the tokeniser, mixture, and sequence
@@ -1610,14 +1613,14 @@ system allows <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p104">a new
 global order to be produced in advance by permuting the index alone,
 while the stored data are neither touched nor
-rewritten</span><label id="note-45" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p104">Chen et al. 2026 (OSDI), Section 5.1 Deterministic Dataloader</a></span></span>.</p>
+rewritten</span><label id="note-45" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p104">Chen et al. 2026 (OSDI), Section 5.1 Deterministic Dataloader</a></span></span>.</p>
 <p>A shuffle can be too weak, and two published runs show how this
 appears. The 32B run of Marin, an open project that trains language
 models, computed the position of each sample by a fixed stride through
 the data, because this is <span class="claim"
 src="url_marin-readthedocs-io-en-latest-reports-marin-32b-retro-e6b9666f#p65">cheap
 and
-stateless</span><label id="note-46" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Marin 32B Retrospective¶</span>, <span class="pl">a</span> <a href="https://marin.readthedocs.io/en/latest/reports/marin-32b-retro/" target="_blank" rel="noopener" title="Marin 32B Retrospective¶, Phase 4: Midtraining Runs, ‘Shuffling anomaly’">Phase 4: Midtraining Runs, ‘Shuffling anomaly’</a>; <span class="pl">b</span> <a href="https://marin.readthedocs.io/en/latest/reports/marin-32b-retro/" target="_blank" rel="noopener" title="Marin 32B Retrospective¶">Marin 32B Retrospective¶</a></span></span>.
+stateless</span><label id="note-46" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Marin 32B Retrospective¶</span>, <span class="pl">a</span> <a href="https://marin.readthedocs.io/en/latest/reports/marin-32b-retro/" target="_blank" rel="noopener" title="Marin 32B Retrospective¶, Phase 4: Midtraining Runs, ‘Shuffling anomaly’">Phase 4: Midtraining Runs, ‘Shuffling anomaly’</a>; <span class="pl">b</span> <a href="https://marin.readthedocs.io/en/latest/reports/marin-32b-retro/" target="_blank" rel="noopener" title="Marin 32B Retrospective¶">Marin 32B Retrospective¶</a></span></span>.
 <span class="claim"
 src="url_marin-readthedocs-io-en-latest-reports-marin-32b-retro-e6b9666f#p63">At
 about 190k steps the training loss shifted, whereas the validation loss
@@ -1634,7 +1637,7 @@ The Hugging Face team saw a noisier loss after it changed the loader of
 SmolLM3, because the new loader <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p566">took
 the sequences of each document one after the
-other</span><label id="note-47" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p566">Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘[Mystery #3—The Noisy Loss](https://huggingfacetb-smol-trai…’</a></span></span>,
+other</span><label id="note-47" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p566">Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘[Mystery #3—The Noisy Loss](https://huggingfacetb-smol-trai…’</a></span></span>,
 so that one long file could fill a whole batch. The team shuffled the
 prepared sequences in advance, <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p570">with
@@ -1673,7 +1676,7 @@ the same data should be spaced. In models of 59 million to 511 million
 parameters, reading each shard several times in a row <span
 class="claim" src="2610.05591v1#S6.SS2.SSS0.Px1.p1">costs up to 0.46
 bits per byte on held-out data, whereas the effect of shuffling is below
-0.01</span><label id="note-48" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.05591v1#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px1.p1">Chai and Xiong 2026, Order, allocation and source at fixed counts, ‘Order’</a></span></span>.
+0.01</span><label id="note-48" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.05591v1#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px1.p1">Chai and Xiong 2026, Order, allocation and source at fixed counts, ‘Order’</a></span></span>.
 Repetitions should therefore be spaced, whereas the order of whole
 shards within an epoch hardly mattered. The experiment did not test
 batches of related sequences, the fault described above.</p>
@@ -1687,7 +1690,7 @@ in several regions, a job at Meta used to begin with a copy of its data
 set to the chosen region, and the researcher waited, <span class="claim"
 src="url_engineering-fb-com-2026-07--metas-ai-storage-blueprint-at-scale-5c0823e3#p24">for
 hours if the set was
-large</span><label id="note-49" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://engineering.fb.com/2026/07/01/data-infrastructure/metas-ai-storage-blueprint-at-scale/" target="_blank" rel="noopener" title="paragraph p24">Meta 2026, AI storage blueprint, Maximizing Research Velocity</a></span></span>.
+large</span><label id="note-49" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://engineering.fb.com/2026/07/01/data-infrastructure/metas-ai-storage-blueprint-at-scale/" target="_blank" rel="noopener" title="paragraph p24">Meta 2026, AI storage blueprint, Maximizing Research Velocity</a></span></span>.
 Meta still regards such a copy as right for runs of weeks or months. For
 shorter jobs it fetches the data when needed, through a hierarchy of
 caches in which <span class="claim"
@@ -1727,9 +1730,8 @@ A further choice is whether a token may attend to an unrelated document
 in the same sequence.</p>
 </div>
 <p>A sequence of Olmo 3 holds 8,192 tokens, whereas most web documents
-are much shorter and a few are much longer. Every training run must
-therefore decide how documents of varying length fill sequences of one
-length. The decision affects three quantities: the computation spent on
+are much shorter and a few are much longer. How documents fill sequences
+of one length affects three quantities: the computation spent on
 padding, the share of documents that the model sees only in parts, and
 what each token can attend to.</p>
 <h3 id="three-ways-to-fill-a-sequence">Three ways to fill a
@@ -1777,7 +1779,7 @@ distribution. Real corpora have more very long documents.</p>
 src="2512.13961v2#S3.SS6.SSS4.Px2.p1">In pretraining and mid-training it
 joins the documents and cuts them into sequences of fixed length, the
 usual
-method</span><label id="note-50" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>.
+method</span><label id="note-50" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>.
 For the extension of its context it changes to best-fit packing, <span
 class="claim" src="2512.13961v2#S3.SS6.SSS4.Px2.p1">by which fewer
 documents are cut and the added padding is
@@ -1802,12 +1804,13 @@ measured the effect in the mid-training of Qwen3-Coder-Next, a model of
 80 billion parameters with 3 billion active, on 73 billion tokens,
 scoring the model by the patches, or changes to the code, that it wrote
 for real faults in
-software<label id="note-51" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.00729" target="_blank" rel="noopener" data-title="Qwen3-Coder-Next Technical Report" data-authors="Ruisheng Cao, Mouxiang Chen, Jiawei Chen, and 17 others">Cao et al. 2026 (Qwen3-Coder-Next)</a>, <em>Qwen3-Coder-Next Technical Report</em></span></span>.
+software<label id="note-51" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.00729" target="_blank" rel="noopener" data-title="Qwen3-Coder-Next Technical Report" data-authors="Ruisheng Cao, Mouxiang Chen, Jiawei Chen, and 17 others">Cao et al. 2026 (Qwen3-Coder-Next)</a>, <em>Qwen3-Coder-Next Technical Report</em></span></span>.
 With concatenate and split, <span class="claim"
 src="2603.00729v1#A1.T13">30.2% of documents were cut and 38.94% of
 patches left
-empty</span><label id="note-52" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cao et al. 2026 (Qwen3-Coder-Next)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.00729v1#A1.T13" target="_blank" rel="noopener" title="Cao et al. 2026 (Qwen3-Coder-Next), Table 13">Table 13 (Appendix 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.00729v1#A1.SS3.p1" target="_blank" rel="noopener" title="Cao et al. 2026 (Qwen3-Coder-Next), A.3 Detailed Implementation on Best-Fit-Packing">Appendix 1.3, ¶1</a></span></span>.
-Best-fit packing cut none and <span class="claim"
+empty</span><label id="note-52" for="sn-103" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cao et al. 2026 (Qwen3-Coder-Next)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.00729v1#A1.T13" target="_blank" rel="noopener" title="Cao et al. 2026 (Qwen3-Coder-Next), Table 13">Table 13 (Appendix 1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.00729v1#A1.SS3.p1" target="_blank" rel="noopener" title="Cao et al. 2026 (Qwen3-Coder-Next), A.3 Detailed Implementation on Best-Fit-Packing">Appendix 1.3, ¶1</a></span></span>.
+Best-fit packing cut none by the team’s count, which leaves open what
+became of documents longer than a sequence, and <span class="claim"
 src="2603.00729v1#A1.T13">left 36.26%
 empty</span><sup class="sn-ref"><a href="#note-52" title="Cao et al. 2026 (Qwen3-Coder-Next), Table 13">52a</a></sup>.
 Splitting the documents longer than a sequence before packing <span
@@ -1825,7 +1828,7 @@ reading), and each row is a single run.</p>
 <p>Beam and DeepSeek-V4.1 also use best-fit packing, the former for
 mid-training and the latter for its whole pretraining corpus, without a
 comparison in
-numbers<label id="note-53" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span><label id="note-54" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span>.</p>
+numbers<label id="note-53" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span><label id="note-54" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span>.</p>
 <details class="box">
 <summary>
 Long documents and periodic dips in the loss
@@ -1837,7 +1840,7 @@ fills several neighbouring sequences, and <span class="claim"
 src="2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p2">may dominate a
 number of successive batches, which shows in large runs as regular dips
 of the loss and peaks of the gradient
-norm</span><label id="note-55" for="sn-109" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Packing’">Section 2.2 Data, ‘Packing’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p3" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Packing’">Section 2.2 Data, ‘Packing’</a></span></span>.
+norm</span><label id="note-55" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p2" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Packing’">Section 2.2 Data, ‘Packing’</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p3" target="_blank" rel="noopener" title="Team et al. 2026c, Section 2.2 Data, ‘Packing’">Section 2.2 Data, ‘Packing’</a></span></span>.
 When data are read more than once, fixed cuts also show the model the
 same windows in every epoch. Beam’s team therefore cuts long documents
 <span class="claim"
@@ -1852,9 +1855,9 @@ efficiency</span><sup class="sn-ref"><a href="#note-55" title="Team et al. 2026
 without figures. JetBrains reports periodic dips in the loss of Mellum 2
 from a related cause: identical pieces of long documents, sorted by a
 hash, landed at the same offset in each of 16 shards, <span
-class="claim" src="2605.31268v1#S3.SS6.p3">so that the loss dropped
-sharply at 16 regular points in each
-phase</span><label id="note-56" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31268v1#S3.SS6.p3" target="_blank" rel="noopener" title="paragraph S3.SS6.p3">Kojic et al. 2026 (Mellum2), Section 3.6 Training Stability</a></span></span>,
+class="claim" src="2605.31268v1#S3.SS6.p3">so that the loss dipped
+slightly at 16 regular points in each
+phase</span><label id="note-56" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31268v1#S3.SS6.p3" target="_blank" rel="noopener" title="paragraph S3.SS6.p3">Kojic et al. 2026 (Mellum2), Section 3.6 Training Stability</a></span></span>,
 which the team judged harmless.</p>
 </details>
 <div class="take">
@@ -1875,16 +1878,16 @@ them.</p>
 <p>Recent reports differ in when they use the mask. DeepSeek-V4 states
 that <span class="claim" src="2606.19348v1#S4.SS1.p2">it masks attention
 between samples in pretraining, which DeepSeek-V3 did
-not</span><label id="note-57" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">DeepSeek-AI et al. 2026a, Section 4.1 Data Construction</a></span></span>,
+not</span><label id="note-57" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">DeepSeek-AI et al. 2026a, Section 4.1 Data Construction</a></span></span>,
 and Beam masks as well, <span class="claim"
 src="2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p1">restarts the
 positions with every document, and excludes each document’s first token
 from the
-loss</span><label id="note-58" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS5.subsubsubsectionx2.p1">Team et al. 2026c, Section 2.2 Data, ‘Packing’</a></span></span>.
+loss</span><label id="note-58" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS5.subsubsubsectionx2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS5.subsubsubsectionx2.p1">Team et al. 2026c, Section 2.2 Data, ‘Packing’</a></span></span>.
 Olmo 3 masks only in the extension of its context, where it <span
 class="claim" src="2512.13961v2#S3.SS6.SSS4.Px3.p1">confines attention
 to tokens of the same original
-document</span><label id="note-59" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>.
+document</span><label id="note-59" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>.
 The only statement about the size of the effect comes from Llama 3,
 whose team found that the mask <span class="claim"
 src="2407.21783v3#S3.SS2.p2">made little difference in ordinary
@@ -1907,7 +1910,7 @@ define. For Beam 2.0, Reflection placed <span class="claim"
 src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p26">the code
 files of one project next to each other in training, in an order that
 follows their
-dependencies</span><label id="note-60" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Reflection 2026</span>, <span class="pl">a</span> <a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="Reflection 2026, Beam 2.0 post, Improving coding and multilingual data">Beam 2.0 post, Improving coding and multilingual data</a>; <span class="pl">b</span> <a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="Reflection 2026, Beam 2.0 post">Beam 2.0 post</a></span></span>,
+dependencies</span><label id="note-60" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Reflection 2026</span>, <span class="pl">a</span> <a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="Reflection 2026, Beam 2.0 post, Improving coding and multilingual data">Beam 2.0 post, Improving coding and multilingual data</a>; <span class="pl">b</span> <a href="https://reflection.ai/blog/pretraining-beam2" target="_blank" rel="noopener" title="Reflection 2026, Beam 2.0 post">Beam 2.0 post</a></span></span>,
 so that a definition can be read before its use, provided that the mask
 permits attention across the files, on which the post is silent (our
 reading). The post reports better results on internal tests without
@@ -1940,16 +1943,14 @@ and
 <a class="lec" href="../f2-crawl-to-documents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.1">2.1</a>
 compare runs that differ in one setting and attribute the difference in
 their scores to that setting. The comparison presupposes that everything
-else was equal, the data and their order included. This section asks
-when a loader can guarantee that, in particular after a change in the
-number of accelerators.</p>
+else was equal, the data and their order included.</p>
 <h3 id="why-the-order-must-be-repeatable">Why the order must be
 repeatable</h3>
 <p>Three tasks depend on reproducing the sequence of batches.
 Experiments must be comparable, and <span class="claim"
 src="2610.03087v1#S1.p3">the training loss, by which ablations are
 usually judged, reacts when the order of the data
-changes</span><label id="note-61" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.03087v1#S3.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 3. Requirements overview">§3, ¶4</a></span></span>.
+changes</span><label id="note-61" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.03087v1#S3.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 3. Requirements overview">§3, ¶4</a></span></span>.
 Faults must be traced to their data: <span class="claim"
 src="2610.03087v1#S1.p3">after a spike in the loss, engineers have to be
 able to look at the samples that caused
@@ -1960,30 +1961,34 @@ reproduces the intended global batch
 size</span><sup class="sn-ref"><a href="#note-61" title="Böther et al. 2026, 1. Introduction">61b</a></sup>.
 Failures add a fourth: a job that resumes on fewer healthy machines
 changes its number of data-parallel ranks. Böther et al. call the
-required property <em>elastic determinism</em>, a sequence of global
-batches that <span class="claim" src="2610.03087v1#S3.p4">stays the same
-also when the number of data-parallel ranks changes, provided that the
-global batch size does
+required property <em>elastic determinism</em>, a term of the loader
+Mosaic Streaming: a sequence of global batches that <span class="claim"
+src="2610.03087v1#S3.p4">stays the same also when the number of
+data-parallel ranks changes, provided that the global batch size does
 not</span><sup class="sn-ref"><a href="#note-61" title="Böther et al. 2026, 3. Requirements overview">61c</a></sup>.</p>
 <p>How much the property matters was measured on a model small enough to
 train repeatedly. The authors trained <span class="claim"
 src="2610.03087v1#S8.SS3.p2">a model of 1B parameters on 20B
-tokens</span><label id="note-62" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS3.p2" target="_blank" rel="noopener" title="Böther et al. 2026, 8.3. Elastic determinism">§8.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS3.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 8.3. Elastic determinism">§8.3, ¶3</a></span></span>
+tokens</span><label id="note-62" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS3.p2" target="_blank" rel="noopener" title="Böther et al. 2026, 8.3. Elastic determinism">§8.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS3.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 8.3. Elastic determinism">§8.3, ¶3</a></span></span>
 on 8, 16, 32, and 64 GPUs, with two seeds, and evaluated each on two
 suites of tasks: Core v1, the average of the DCLM study (see
 <a class="lec" href="../f2-crawl-to-documents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.1">Lecture 2.1</a>),
 and the suite of the FineWeb study. The spread is the largest difference
-in score between the four sizes. It is compared with a reference level,
-the size of difference that such studies of data curation regard as
-small. For Core v1, <span class="claim"
-src="2610.03087v1#S8.SS3.p3">differences within 0.2 points count as
-comparable</span><sup class="sn-ref"><a href="#note-62" title="Böther et al. 2026, 8.3. Elastic determinism">62b</a></sup>.
+in score between the four sizes, averaged over the two seeds. It is
+compared with a reference level, the size of difference that such
+studies of data curation regard as small. For Core v1, <span
+class="claim" src="2610.03087v1#S8.SS3.p3">differences within 0.2 points
+count as
+comparable</span><sup class="sn-ref"><a href="#note-62" title="Böther et al. 2026, 8.3. Elastic determinism">62b</a></sup>,
+and for FineWeb the level is <span class="claim"
+src="2610.03087v1#S8.SS3.p3">about 0.15, the smallest gain of a selected
+filter</span><sup class="sn-ref"><a href="#note-62" title="Böther et al. 2026, 8.3. Elastic determinism">62b</a></sup>.
 <span class="claim" src="2610.03087v1#S8.SS3.p3">When elastic
 determinism is missing, the spread is 0.922 percentage points on Core v1
 and 0.555 on FineWeb, roughly four times the reference
 level</span><sup class="sn-ref"><a href="#note-62" title="Böther et al. 2026, 8.3. Elastic determinism">62b</a></sup>.
 With elastic determinism the spreads fell to 0.061 and 0.007 percentage
-points<label id="note-63" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.03087" target="_blank" rel="noopener" data-title="Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines" data-authors="Maximilian Böther, Josh Wills, Ties Robroek, and 14 others">Böther et al. 2026</a>, <em>Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines</em></span></span>.</p>
+points<label id="note-63" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.03087" target="_blank" rel="noopener" data-title="Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines" data-authors="Maximilian Böther, Josh Wills, Ties Robroek, and 14 others">Böther et al. 2026</a>, <em>Zephon: Elastic Determinism for Online, Stateful Foundation Model Data Loading Pipelines</em></span></span>.</p>
 <div class="take">
 <p>Require repeatable batches for every run that will be compared with
 another, because without them a difference may come from the number of
@@ -1994,7 +1999,7 @@ GPUs rather than from the change under test.</p>
 position in the data. <span class="claim" src="2610.03087v1#S1.p6">If
 each sample yields one output, the position is the number of a sample,
 and a restart only looks up the last one
-read</span><label id="note-64" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶4</a></span></span>,
+read</span><label id="note-64" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S1.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 1. Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S2.p4" target="_blank" rel="noopener" title="Böther et al. 2026, 2. Stateful n n -to- m m data loading pipelines">§2, ¶4</a></span></span>,
 whereas in a pipeline that packs or shuffles during training the
 position is spread over half-filled sequences and buffers. Böther et
 al. draw the line as follows: <span class="claim"
@@ -2013,7 +2018,7 @@ notice</span><sup class="sn-ref"><a href="#note-64" title="Böther et al. 2026,
 <div class="runex">
 <p>The pretraining of Olmo 3 32B reads prepared sequences of fixed
 length in an order drawn from a fixed seed, <span class="claim"
-src="url_github-com-allenai-olmo--official-olmo3-olmo-3-1025-32b-pretrain-py-3d34c43e#p8">seed=34521</span><label id="note-65" for="sn-130" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="OLMo-core, Olmo 3 32B pretraining script, ¶8">Olmo 3 32B pretraining script, ¶8</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="OLMo-core, Olmo 3 32B pretraining script, ¶9">Olmo 3 32B pretraining script, ¶9</a></span></span>
+src="url_github-com-allenai-olmo--official-olmo3-olmo-3-1025-32b-pretrain-py-3d34c43e#p8">seed=34521</span><label id="note-65" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="OLMo-core, Olmo 3 32B pretraining script, ¶8">Olmo 3 32B pretraining script, ¶8</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py" target="_blank" rel="noopener" title="OLMo-core, Olmo 3 32B pretraining script, ¶9">Olmo 3 32B pretraining script, ¶9</a></span></span>
 in its published script. Such a loader is indexable: the sequences of
 step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -2041,10 +2046,10 @@ the batches of Olmo 3 32B unchanged. The first is the configuration
 saved with the checkpoints. At step 1,000 it names <span class="claim"
 src="url_huggingface-co-buckets--stego32-highlr-filter3-step1000-config-json-37d51b0a#p2">64
 servers of eight
-GPUs</span><label id="note-66" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ai2</span>, <span class="pl">a</span> <a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step1000/config.json" target="_blank" rel="noopener" title="Ai2, Olmo 3 32B, configuration at step 1,000, ¶2">Olmo 3 32B, configuration at step 1,000, ¶2</a>; <span class="pl">b</span> <a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step1000/config.json" target="_blank" rel="noopener" title="Ai2, Olmo 3 32B, configuration at step 1,000, ¶5">Olmo 3 32B, configuration at step 1,000, ¶5</a></span></span>,
+GPUs</span><label id="note-66" for="sn-134" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ai2</span>, <span class="pl">a</span> <a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step1000/config.json" target="_blank" rel="noopener" title="Ai2, Olmo 3 32B, configuration at step 1,000, ¶2">Olmo 3 32B, configuration at step 1,000, ¶2</a>; <span class="pl">b</span> <a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step1000/config.json" target="_blank" rel="noopener" title="Ai2, Olmo 3 32B, configuration at step 1,000, ¶5">Olmo 3 32B, configuration at step 1,000, ¶5</a></span></span>,
 at step 656,000 <span class="claim"
 src="url_huggingface-co-buckets--highlr-filter3-step656000-config-json-442167c0#p2">128
-servers</span><label id="note-67" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step656000/config.json" target="_blank" rel="noopener" title="paragraph p2">Ai2, Olmo 3 32B, configuration at step 656,000, ¶2</a></span></span>,
+servers</span><label id="note-67" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/buckets/allenai/ai2-llm/resolve/checkpoints/stego32-highlr-filter3/step656000/config.json" target="_blank" rel="noopener" title="paragraph p2">Ai2, Olmo 3 32B, configuration at step 656,000, ¶2</a></span></span>,
 and both give <span class="claim"
 src="url_huggingface-co-buckets--stego32-highlr-filter3-step1000-config-json-37d51b0a#p5">a
 batch of 8,388,608 tokens and the same
@@ -2053,7 +2058,7 @@ The second is the code of the loader. It shuffles all sequences <span
 class="claim"
 src="url_github-com-allenai-olmo-core-blob-main-src-olmo-core-data-data-loader-py-d516737a#p78">from
 the seed and the
-epoch</span><label id="note-68" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/data/data_loader.py" target="_blank" rel="noopener" title="OLMo-core, data loader code, ¶78">data loader code, ¶78</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/data/data_loader.py" target="_blank" rel="noopener" title="OLMo-core, data loader code, ¶92">data loader code, ¶92</a></span></span>,
+epoch</span><label id="note-68" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo-core</span>, <span class="pl">a</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/data/data_loader.py" target="_blank" rel="noopener" title="OLMo-core, data loader code, ¶78">data loader code, ¶78</a>; <span class="pl">b</span> <a href="https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/data/data_loader.py" target="_blank" rel="noopener" title="OLMo-core, data loader code, ¶92">data loader code, ¶92</a></span></span>,
 divides this order into global batches, and only then <span
 class="claim"
 src="url_github-com-allenai-olmo-core-blob-main-src-olmo-core-data-data-loader-py-d516737a#p92">distributes
@@ -2075,7 +2080,7 @@ repetition independently of the hardware. <span class="claim"
 src="2610.03087v1#S4.SS2.p1">The user divides the global stream into a
 fixed number of lanes, each of which yields its own part of the data,
 repeatably and without
-overlap</span><label id="note-69" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S4.SS2.p1" target="_blank" rel="noopener" title="Böther et al. 2026, 4.2. Component overview">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 6.2. Elastic determinism">§6.2, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p7" target="_blank" rel="noopener" title="Böther et al. 2026, 6.2. Elastic determinism">§6.2, ¶7</a></span></span>.
+overlap</span><label id="note-69" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S4.SS2.p1" target="_blank" rel="noopener" title="Böther et al. 2026, 4.2. Component overview">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 6.2. Elastic determinism">§6.2, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p7" target="_blank" rel="noopener" title="Böther et al. 2026, 6.2. Elastic determinism">§6.2, ¶7</a></span></span>.
 Each lane has its own input and its own half-filled sequences, and each
 rank processes some of the lanes. If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{lane}}</annotation></semantics></math>
@@ -2109,7 +2114,7 @@ divides
 Only the data-parallel ranks count, since <span class="claim"
 src="github_datologyai_zephon#p25">tensor, pipeline, and context
 parallelism
-don’t</span><label id="note-70" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/datologyai/zephon" target="_blank" rel="noopener" title="paragraph p25">DatologyAI 2026, Zephon README, Checkpointing and Elastic Resume</a></span></span>.</p>
+don’t</span><label id="note-70" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/datologyai/zephon" target="_blank" rel="noopener" title="paragraph p25">DatologyAI 2026, Zephon README, Checkpointing and Elastic Resume</a></span></span>.</p>
 <div class="runex">
 <p>Suppose the run of Olmo 3 32B had used a loader with 1,024 lanes.
 Each lane would then contribute one sequence to each step. On 512 GPUs
@@ -2146,7 +2151,7 @@ output depends on everything it has seen, and <span class="claim"
 src="2610.03087v1#S7.SS3.p6">two packers that begin in different states
 may remain different for ever, although they receive the same input from
 then
-on</span><label id="note-71" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S7.SS3.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 7.3. Eviction">§7.3, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S7.SS3.p8" target="_blank" rel="noopener" title="Böther et al. 2026, 7.3. Eviction">§7.3, ¶8</a></span></span>.
+on</span><label id="note-71" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S7.SS3.p6" target="_blank" rel="noopener" title="Böther et al. 2026, 7.3. Eviction">§7.3, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S7.SS3.p8" target="_blank" rel="noopener" title="Böther et al. 2026, 7.3. Eviction">§7.3, ¶8</a></span></span>.
 Zephon therefore resets the state at fixed intervals by <span
 class="claim" src="2610.03087v1#S7.SS3.p8">placing a signal to flush
 after every
@@ -2162,7 +2167,7 @@ packer<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a
 <p>The guarantees reduce throughput. Against a pipeline that can neither
 order its output nor checkpoint, <span class="claim"
 src="2610.03087v1#S8.SS1.SSS1.p5">the guarantees thus cost
-16%/22%</span><label id="note-72" for="sn-144" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS1.SSS1.p5" target="_blank" rel="noopener" title="Böther et al. 2026, 8.1. Throughput, ‘8.1.1. Fetch-and-batch’">§8.1.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS2.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 8.2. Checkpointing analysis">§8.2, ¶3</a></span></span>
+16%/22%</span><label id="note-72" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Böther et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS1.SSS1.p5" target="_blank" rel="noopener" title="Böther et al. 2026, 8.1. Throughput, ‘8.1.1. Fetch-and-batch’">§8.1.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.03087v1#S8.SS2.p3" target="_blank" rel="noopener" title="Böther et al. 2026, 8.2. Checkpointing analysis">§8.2, ¶3</a></span></span>
 of throughput for text and for a vision-language model. The flushes add
 little padding: <span class="claim" src="2610.03087v1#S8.SS2.p3">even in
 the least favourable case, the share of wasted tokens rises by less than
@@ -2181,7 +2186,7 @@ cover</h3>
 <p>The guarantee ends at the batch. <span class="claim"
 src="2610.03087v1#S6.SS2.p8">Two runs with the same global batches can
 still differ in the exact bits of their losses and
-weights</span><label id="note-73" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p8" target="_blank" rel="noopener" title="paragraph S6.SS2.p8">Böther et al. 2026, 6.2. Elastic determinism</a></span></span>,
+weights</span><label id="note-73" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.03087v1#S6.SS2.p8" target="_blank" rel="noopener" title="paragraph S6.SS2.p8">Böther et al. 2026, 6.2. Elastic determinism</a></span></span>,
 because a different number of ranks adds the gradients in a different
 order, and floating-point addition depends on the order. Identical bits
 additionally require kernels whose results do not depend on the size of
@@ -2205,9 +2210,9 @@ at over ten thousand GPU-hours a day, and reduced the stalls by planning
 the order in advance and decoding on spare processors of the storage
 system.</p>
 </div>
-<p>The previous sections fix what the loader delivers. Whether it
-delivers in time is a question of throughput, which depends on the kind
-of data and on the number of servers that must finish together.</p>
+<p>Whether a loader delivers its batches in time is a question of
+throughput, which depends on the kind of data and on the number of
+servers that must finish together.</p>
 <h3 id="the-required-throughput-of-a-loader">The required throughput of
 a loader</h3>
 <p>The required throughput follows from the speed of training. A job
@@ -2238,13 +2243,13 @@ small part of a server’s processors.</p>
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p102">with text
 alone, reading and light tokenisation are done well before each step
 begins, so that the computation on the GPUs hides
-them</span><label id="note-74" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p102">Chen et al. 2026 (OSDI), Section 5 MM-L TransformationWall</a></span></span>.
+them</span><label id="note-74" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p102">Chen et al. 2026 (OSDI), Section 5 MM-L TransformationWall</a></span></span>.
 A loader for text fails less often by being too slow on average than by
 faults that appear only at full scale. The throughput of SmolLM3, for
 example, dropped soon after its launch, first because a shared store
 moved training data to a slower tier and then because the loader built
 one index for all steps, whose size grew with the planned length of the
-run<label id="note-75" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.
+run<label id="note-75" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.
 <a class="lec" href="../f1-5-testing-debugging/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.5">Lecture 1.5</a>
 <a class="lec" href="../f1-5-testing-debugging/index.html#finding-the-cause" title="Testing and debugging, section 5">§5</a>
 describes how these causes were identified.</p>
@@ -2261,7 +2266,7 @@ processor time than reading. In the ByteDance study, <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p110">94.4% of
 the loading time, 5.05 of 5.35 s, was spent on transforming the samples,
 whereas reading them took only 13.6 ms on
-average</span><label id="note-76" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.2 Transformation Stalls">Section 5.2 Transformation Stalls</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 1 Introduction">Section 1 Introduction</a></span></span>.
+average</span><label id="note-76" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.2 Transformation Stalls">Section 5.2 Transformation Stalls</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 1 Introduction">Section 1 Introduction</a></span></span>.
 The study concludes that <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p19">the
 processors of the training servers cannot supply data as fast as the
@@ -2284,15 +2289,18 @@ operations, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></msub><annotation encoding="application/x-tex">B_{\mathrm{IO}}</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">U</mi></mrow></msub><annotation encoding="application/x-tex">B_{\mathrm{GPU}}</annotation></semantics></math>
-are the rates of the file system and of the GPUs, <span class="claim"
+are the rates of the file system and of the GPUs, then, if each image is
+read only once, <span class="claim"
 src="2609.19969v1#S3.SS1.SSS1.Px3.p2">loading stays hidden behind
 computing as long
-as</span><label id="note-77" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S3.SS1.SSS1.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px3.p2">DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’</a></span></span>
+as</span><label id="note-77" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.19969v1#S3.SS1.SSS1.Px3.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.Px3.p2">DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’</a></span></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mi>/</mi><msub><mi>B</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></msub><mo>&lt;</mo><mi>C</mi><mi>/</mi><msub><mi>B</mi><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">U</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\rho / B_{\mathrm{IO}} &lt; C / B_{\mathrm{GPU}}</annotation></semantics></math>,
 a condition that <span class="claim"
 src="2609.19969v1#S3.SS1.SSS1.Px3.p2">depends neither on the length of
 the sequence nor on the size of the
-cluster</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.</p>
+cluster</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+Its independence of the cluster requires a file system whose speed grows
+with the number of GPUs (our reading).</p>
 <p>For an example, take the screenshot of
 <a class="lec" href="../f3-5-multimodal/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.5">Lecture 3.5</a>
 <a class="lec" href="../f3-5-multimodal/index.html#tokens-of-images-video-and-sound" title="Multimodal models, section 2">§2</a>,
@@ -2414,10 +2422,10 @@ The study reports the effect as P99 latency, the time within which 99 of
 100 loads finish: <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p120">this
 latency fell by
-85.7%</span><label id="note-78" for="sn-161" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.4 Evaluation">Section 5.4 Evaluation</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.5 Future Directions">Section 5.5 Future Directions</a></span></span>,
-the stall time caused by slow decoding fell by 63.2%, and model FLOP
-utilisation rose by 10.8% relative to its previous value. The method
-<span class="claim"
+85.7%</span><label id="note-78" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.4 Evaluation">Section 5.4 Evaluation</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 5.5 Future Directions">Section 5.5 Future Directions</a></span></span>,
+the stall time caused by slow transformation fell by 63.2%, and model
+FLOP utilisation rose by 10.8% relative to its previous value. The
+method <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p121">presupposes
 that the storage servers have computing capacity to
 spare</span><sup class="sn-ref"><a href="#note-78" title="Chen et al. 2026 (OSDI), Section 5.5 Future Directions">78b</a></sup>.
@@ -2438,18 +2446,18 @@ decoding, each with the authors’ own numbers. Kwai built <span
 class="claim" src="2606.10651v1#S5.SS1.SSS1.p1">an I/O service that runs
 apart from training, hands over its data asynchronously, and grows by
 the addition of
-servers</span><label id="note-79" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10651v1#S5.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.p1">Kwai Keye Team 2026, Section 5.1 Pre-Training Systems, ’5.1.1 ViT–LM Heterogeneous Parallelism and Load Balanc…</a></span></span>
+servers</span><label id="note-79" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.10651v1#S5.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.p1">Kwai Keye Team 2026, Section 5.1 Pre-Training Systems, ’5.1.1 ViT–LM Heterogeneous Parallelism and Load Balanc…</a></span></span>
 for video. DataHelix decides where to decode each sample before any
 pixel is read, and on one server with eight accelerators reached <span
 class="claim" src="2611.09411v1#S1.p12">2.72× the throughput of loaders
 run separately by each rank, and 1.82× that of a pool of Ray actors, all
 on the same CPU
-budget</span><label id="note-80" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.09411v1#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Li et al. 2026 (DataHelix), 1. Introduction</a></span></span>,
+budget</span><label id="note-80" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.09411v1#S1.p12" target="_blank" rel="noopener" title="paragraph S1.p12">Li et al. 2026 (DataHelix), 1. Introduction</a></span></span>,
 as geometric means over 11 workloads, of which the second ratio is the
 fairer comparison. Mistral’s team <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p10">prefetched
 images several batches ahead and cached their
-features</span><label id="note-81" for="sn-166" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mistral Large 4</span>, <span class="pl">a</span> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="Mistral Large 4, Section 2.2 Data">Section 2.2 Data</a>; <span class="pl">b</span> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="Mistral Large 4">Mistral Large 4</a></span></span>,
+features</span><label id="note-81" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mistral Large 4</span>, <span class="pl">a</span> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="Mistral Large 4, Section 2.2 Data">Section 2.2 Data</a>; <span class="pl">b</span> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="Mistral Large 4">Mistral Large 4</a></span></span>,
 which kept 99% of the utilisation of text-only training. The image
 encoder was frozen during pretraining, so the features of an image did
 not change, which is presumably what made the cache
@@ -2471,7 +2479,7 @@ which every checkpoint must contain
 MegaScale-Omni, with sequences of 512,000 tokens, <span class="claim"
 src="2605.08962v1#S7.SS4.SSS0.Px3.p2">the time needed to save the state
 of the loaders varied at random between 6 and 20
-minutes</span><label id="note-82" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.08962v1#S7.SS4.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S7.SS4.SSS0.Px3.p2">Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’</a></span></span>,
+minutes</span><label id="note-82" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.08962v1#S7.SS4.SSS0.Px3.p2" target="_blank" rel="noopener" title="paragraph S7.SS4.SSS0.Px3.p2">Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’</a></span></span>,
 and preparing the state in advance and writing it in the background
 <span class="claim" src="2605.08962v1#S7.SS4.SSS0.Px3.p2">reduced this
 to about 800
@@ -2508,8 +2516,8 @@ The vocabulary adds
 parameters and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">6hV</annotation></semantics></math>
 operations for each token. The latter add less than 2% in a model of 32
-billion parameters and about a fifth in a model of one billion. Measure
-bytes per token for every language
+billion parameters and about a fifth in a model with one billion other
+parameters. Measure bytes per token for every language
 (<a class="lec self" href="#what-a-vocabulary-costs">§2</a>).</li>
 <li><strong>Comparison.</strong> Do not compare loss per token between
 tokenisers. Report loss per byte with its untrained value
@@ -2538,9 +2546,9 @@ is safe across sizes. A loader that packs during training needs lanes,
 chosen as a common multiple of the expected numbers of ranks
 (<a class="lec self" href="#repeatable-batches">§7</a>).</li>
 <li><strong>Speed.</strong> For text the required throughput is small.
-For media, decoding dominates, and the slowest server sets the step.
-Find a bottleneck by measuring the wait for data, and shorten the tail
-of slow samples
+For media, transforming the samples dominates, and the slowest server
+sets the step. Find a bottleneck by measuring the wait for data, and
+shorten the tail of slow samples
 (<a class="lec self" href="#loading-at-scale">§8</a>).</li>
 </ul>
 </section>
@@ -2591,10 +2599,11 @@ prepared sequences in a fixed order?</li>
 </ol>
 <p><strong>Estimate</strong></p>
 <ol start="4" type="1">
-<li>A model of 7 billion parameters has a width of 4,096 and a
-vocabulary of 150,000 entries, with separate input and output matrices.
-How many parameters do the two matrices hold, and what share of the
-operations of each token does the output layer add?</li>
+<li>A model with 7 billion parameters, not counting the vocabulary, has
+a width of 4,096 and a vocabulary of 150,000 entries, with separate
+input and output matrices. How many parameters do the two matrices hold,
+and what share of the operations of each token does the output layer
+add?</li>
 <li>An untrained model has a vocabulary of 50,000 entries and a
 tokeniser with 3.9 bytes per token. Another has 200,000 entries and 4.6
 bytes per token. What loss per byte does each score, and what does the
@@ -2650,8 +2659,8 @@ were divided among ranks. A prepared sequence is fixed before training,
 and its position follows from the step number and the seed
 (<a class="lec self" href="#repeatable-batches">§7</a>).</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>150</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>4</mn><mo>,</mo><mn>096</mn><mo>=</mo><mn>1.23</mn></mrow><annotation encoding="application/x-tex">2 \times 150{,}000 \times 4{,}096 = 1.23</annotation></semantics></math>
-billion parameters, about 18% of 7 billion. The output matrix alone has
-0.61 billion parameters. Its operations are
+billion parameters, about 15% of the total of 8.23 billion. The output
+matrix alone has 0.61 billion parameters. Its operations are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>h</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">6hV</annotation></semantics></math>
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">6N</annotation></semantics></math>,
@@ -2776,7 +2785,7 @@ al.<sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup
 for Italian, 3 for Arabic</td>
 <td style="text-align: left;">translations of the same text</td>
 <td style="text-align: left;">Petrov et
-al.<label id="note-83" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener" data-title="Language Model Tokenizers Introduce Unfairness Between Languages" data-authors="Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi">Petrov et al. 2023</a>, <em>Language Model Tokenizers Introduce Unfairness Between Languages</em></span></span></td>
+al.<label id="note-83" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener" data-title="Language Model Tokenizers Introduce Unfairness Between Languages" data-authors="Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi">Petrov et al. 2023</a>, <em>Language Model Tokenizers Introduce Unfairness Between Languages</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Untrained gap of 0.88 bits per byte
@@ -2789,14 +2798,14 @@ Koyejo<sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a
 <td style="text-align: left;">BLT and H-Net match tokenised models</td>
 <td style="text-align: left;">up to 8B and above 1B parameters</td>
 <td
-style="text-align: left;"><label id="note-84" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener" data-title="Byte Latent Transformer: Patches Scale Better Than Tokens" data-authors="Artidoro Pagnoni, Ram Pasunuru, Pedro Rodriguez, and 11 others">Pagnoni et al. 2024</a>, <em>Byte Latent Transformer: Patches Scale Better Than Tokens</em></span></span><label id="note-85" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2507.07955" target="_blank" rel="noopener" data-title="Dynamic Chunking for End-to-End Hierarchical Sequence Modeling" data-authors="Sukjun Hwang, Brandon Wang, Albert Gu">Hwang et al. 2025b</a>, <em>Dynamic Chunking for End-to-End Hierarchical Sequence Modeling</em></span></span></td>
+style="text-align: left;"><label id="note-84" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.09871" target="_blank" rel="noopener" data-title="Byte Latent Transformer: Patches Scale Better Than Tokens" data-authors="Artidoro Pagnoni, Ram Pasunuru, Pedro Rodriguez, and 11 others">Pagnoni et al. 2024</a>, <em>Byte Latent Transformer: Patches Scale Better Than Tokens</em></span></span><label id="note-85" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2507.07955" target="_blank" rel="noopener" data-title="Dynamic Chunking for End-to-End Hierarchical Sequence Modeling" data-authors="Sukjun Hwang, Brandon Wang, Albert Gu">Hwang et al. 2025b</a>, <em>Dynamic Chunking for End-to-End Hierarchical Sequence Modeling</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Shards read several times in a row: up to
 +0.46 bits per byte</td>
 <td style="text-align: left;">59M to 511M parameters</td>
 <td style="text-align: left;">Chai and
-Xiong<label id="note-86" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.05591" target="_blank" rel="noopener" data-title="What Is a Repeated Token Worth? The Scaling Geometry of Multi-Epoch Pretraining" data-authors="Yekun Chai, Haoyi Xiong">Chai and Xiong 2026</a>, <em>What Is a Repeated Token Worth? The Scaling Geometry of Multi-Epoch Pretraining</em></span></span></td>
+Xiong<label id="note-86" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.05591" target="_blank" rel="noopener" data-title="What Is a Repeated Token Worth? The Scaling Geometry of Multi-Epoch Pretraining" data-authors="Yekun Chai, Haoyi Xiong">Chai and Xiong 2026</a>, <em>What Is a Repeated Token Worth? The Scaling Geometry of Multi-Epoch Pretraining</em></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cut documents: 38.94% against 36.26% and
@@ -2823,16 +2832,17 @@ checkpoint</td>
 al.<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Decoding is 94.4% of loading time; slowest
-server 42.72 s against 5.35 s</td>
+<td style="text-align: left;">Transforming the samples (decoding,
+resizing) is 94.4% of loading time; slowest server 42.72 s against 5.35
+s</td>
 <td style="text-align: left;">ByteDance multimodal pretraining, sampled
 step</td>
 <td style="text-align: left;">Chen et
-al.<label id="note-87" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>, <em>Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)</em></span></span></td>
+al.<label id="note-87" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" data-title="Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)">Chen et al. 2026 (OSDI)</a>, <em>Teaching The Old Dog New Tricks: Building Efficient Data Pipelines for Large-Scale LLM Pre-training (Operational Systems)</em></span></span></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Decoding on storage servers: P99 latency
-−85.7%, stalls −63.2%</td>
+<td style="text-align: left;">Transformation on storage servers: P99
+latency −85.7%, stalls −63.2%</td>
 <td style="text-align: left;">same fleet</td>
 <td style="text-align: left;">Chen et
 al.<sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup></td>
@@ -3512,6 +3522,6 @@ run<sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 157 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.19 · 2026-12-25 · 159 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

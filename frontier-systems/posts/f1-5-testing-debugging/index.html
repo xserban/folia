@@ -619,7 +619,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Testing and debugging machine-learning systems code</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a training program is tested for
 correctness, and how the cause of a failure is identified. Reading time
@@ -824,10 +824,10 @@ src="url_wingtecher-com-themes-wingtecherresearch-assets-papers-paper#p32">about
 message, and about 10% caused a
 hang</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" target="_blank" rel="noopener" title="paragraph p32">CaMFuzz paper, Section 3.1 Symptoms of DTBs</a></span></span>.
 Most reported faults are therefore visible.</p>
-<p>The three symptoms differ in their cost. A crash occurs at a known
-moment, and its message is a first clue. A hang gives no message, but it
-is noticed after a while, because no new steps are completed. Wrong
-numbers are hard to detect: <span class="claim"
+<p>A crash occurs at a known moment, and its message is a first clue. A
+hang gives no message, but it is noticed after a while, because no new
+steps are completed. Wrong numbers are hard to detect: <span
+class="claim"
 src="url_wingtecher-com-themes-wingtecherresearch-assets-papers-paper#p32">“training
 appears normal while the model is
 corrupted”</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.
@@ -1040,7 +1040,8 @@ engines<label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></l
 src="2506.09713v2#S3.SS3.p1">929
 faults</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09713v2#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Liu et al. 2025l, 3.3. Manual Labeling</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="2506.09713v2#S4.SS2.SSS3.p9">hangs 4%, silent errors
+src="2506.09713v2#S4.SS2.SSS3.p9">crashes 65%, unexpected output 13%,
+hangs 4%, silent errors
 1%</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09713v2#S4.SS2.SSS3.p9" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p9">Liu et al. 2025l, 4.2. Symptom Distribution, ‘4.2.3. Inference/Serving’</a></span></span></td>
 </tr>
 <tr class="odd">
@@ -1054,8 +1055,9 @@ training<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a>
 <p>The first six counted what users had reported, whereas the seventh
 searched for faults by comparison with a reference, and about half of
 what it found was silent. The two results are consistent if silent
-faults are seldom reported. None of these numbers indicates how often a
-running job fails.</p>
+faults are seldom reported. The definitions differ as well, since Liu et
+al. count wrong or unreadable output separately from silent errors. None
+of these numbers indicates how often a running job fails.</p>
 <div class="take">
 <p>Interpret these percentages as shares of what users reported. Silent
 faults are probably undercounted.</p>
@@ -1333,7 +1335,7 @@ or sharded, and the type checker tests whether the types are
 compatible.</p>
 <p>The rules are few. A partial value <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p10">may not
-enter an operation such as a division before it has been
+enter a nonlinear operation, such as a division, before it has been
 reduced</span><label id="note-34" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="paragraph p10">Megatron-LM issue 7452, AI report</a></span></span>.
 And <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p10">a
@@ -1418,9 +1420,9 @@ values</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26
 with each other, since a loss should be identical everywhere, and each
 can be compared with the single device. Both can miss it. With four
 equal logits the faulty code gives the correct value. With the logits 0,
-3, 3, and 0, both devices give 1.342. They agree, but the correct value
-is 1.142. We did not run Megatron-LM itself. By 10 December 2026 <span
-class="claim"
+3, 3, and 0 and the second token as target, both devices give 1.342.
+They agree, but the correct value is 1.142. We did not run Megatron-LM
+itself. By 10 December 2026 <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p483">no fix
 for this fault had been
 merged</span><label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/issues/7452" target="_blank" rel="noopener" title="paragraph p483">Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)</a></span></span>,
@@ -1500,8 +1502,7 @@ which has no communication and therefore none of the faults of
 </div>
 <p>The third kind is a <em>property</em> that every correct program
 satisfies, whatever the numbers are. Two devices that hold replicas of
-the same weights must hold equal values, for example. No second
-implementation is required for this.</p>
+the same weights must hold equal values, for example.</p>
 <p>All three fail in the same way if the reference is produced by the
 code under test. A mistake in a shared function then affects both sides,
 and the two sides agree. Plumbline therefore follows the rule that <span
@@ -1538,8 +1539,10 @@ part in 100,000, the test fails and names the part.</p>
 each holds only a shard of a sharded gradient. Before the comparison an
 all-gather assembles the shards, in the order in which the matrix was
 split. Where the gradient is replicated, both replicas are compared. A
-gradient that is still partial is reduced first
-(<a class="lec self" href="#faults-in-parallel-code">§2</a>).</p>
+gradient that is still partial by design is reduced first
+(<a class="lec self" href="#faults-in-parallel-code">§2</a>). If the
+program should already have reduced it, the test must not do so, because
+it would hide the fault.</p>
 </div>
 <p>Three things must be identical at the start, or the results differ
 without any fault: the weights, the data and their order, and all random
@@ -1788,8 +1791,8 @@ Its theory gives an approximate magnitude. In a network with residual
 connections, the relative error after layer
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math>
 of the forward pass is <span class="claim"
-src="2506.09280v2#Thmtheorem2.p1">in expectation at most
-about</span><sup class="sn-ref"><a href="#note-48" title="Jiang et al. 2025b, Section 5.1 Analysis of Expected Numerical Errors">48b</a></sup></p>
+src="2506.09280v2#Thmtheorem2.p1">in expectation at most of the order
+of</span><sup class="sn-ref"><a href="#note-48" title="Jiang et al. 2025b, Section 5.1 Analysis of Expected Numerical Errors">48b</a></sup></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mspace width="0.167em"></mspace><msqrt><mi>l</mi></msqrt><mspace width="0.278em"></mspace><msub><mi>ε</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \eta\,\sqrt{l}\;\varepsilon_{\mathrm{mch}},
 </annotation></semantics></math></p>
@@ -1805,10 +1808,10 @@ implementation<label id="note-49" for="sn-72" class="margin-toggle sidenote-numb
 The square root is expected when independent rounding errors accumulate
 like the steps of a random walk. With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\eta=1</annotation></semantics></math>
-and 64 layers this is 8 machine epsilons, about 6% in BF16 and one part
-in a million in FP32.<span class="calc">Size of the rounding error after
-64 layers | √64 = 8 | BF16: 8 × 2⁻⁷ = 6.25% | FP32: 8 × 2⁻²³ = 9.5 ×
-10⁻⁷</span></p>
+and no further constant, 64 layers give 8 machine epsilons, about 6% in
+BF16 and one part in a million in FP32.<span class="calc">Size of the
+rounding error after 64 layers | √64 = 8 | BF16: 8 × 2⁻⁷ = 6.25% | FP32:
+8 × 2⁻²³ = 9.5 × 10⁻⁷</span></p>
 <p><strong>Plumbline</strong> compares the gradients of groups of
 weights. It measures two differences that occur without any fault: <span
 class="claim" src="2611.13393v1#S3.SS2.SSS2.p3">between two runs of the
@@ -1862,8 +1865,9 @@ src="url_github-com-pytorch-torchtitan-blob-main-docs-debugging-md-537f8d73#p45"
 acceptable differences can accumulate along a series of
 comparisons</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>.</p>
 <p>The loading of the weights has to be tested too. In the Megatron-LM
-list, a model of four layers was saved from one device and loaded on
-two. <span class="claim"
+list, a model of four layers was saved from a run without a split by
+layers, and loaded into one that divided the layers between two devices.
+<span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-7452-d7ef6f88#p65">The
 second device received layers 1 and 2 again, in place of 3 and 4,
 without an
@@ -1964,7 +1968,13 @@ are the rounding errors of the perturbed run, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>′</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\delta&#39;_k</annotation></semantics></math>
 those of the split program. The factors
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>k</mi></msub><annotation encoding="application/x-tex">J_k</annotation></semantics></math>
-are the same in both. The two sums have about the same magnitude if the
+are the same in both. The perturbed run has one term more,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>0</mn></msub><mspace width="0.167em"></mspace><mi>Δ</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">J_0\,\Delta X</annotation></semantics></math>,
+the propagated perturbation itself. If the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>k</mi></msub><annotation encoding="application/x-tex">J_k</annotation></semantics></math>
+are of similar size, it is about as large as one term of the sums. It
+therefore matters most in the first layers, whereas the sums dominate
+after many. The two sums have about the same magnitude if the
 perturbation changes the roundings as much as another order of additions
 does. This is an assumption, and it does not follow from the smoothness
 of the layers. It is plausible, because a relative change of one machine
@@ -1981,8 +1991,9 @@ close to the scale. When the sums of our network were accumulated in
 BF16 in place of FP32, the largest ratio was only 1.0 to 2.5 over 40
 sets of weights.</p>
 <div class="take">
-<p>The method rests on the assumption that a small perturbation changes
-the roundings as much as another order of additions does.</p>
+<p>In a deep network the method rests on the assumption that a small
+perturbation changes the roundings as much as another order of additions
+does.</p>
 </div>
 </details>
 <details class="deep" id="proofs-of-equality"><summary>Proofs of equality <span class="lvl-tag">Research level</span></summary>
@@ -2245,8 +2256,13 @@ signed 32-bit integer: 2³¹ − 1 = 2,147,483,647 | Ratio 1.011</span></p>
 <p>With 126 sequences the count is still within the limit, and with 127
 it is not.<span class="calc">Just below and just above the limit | 126 ×
 8 × 2,119,936 = 2,136,895,488, below 2,147,483,647 | 127 × 8 × 2,119,936
-= 2,153,854,976, above it</span> Running both sizes requires one GPU and
-no model.</p>
+= 2,153,854,976, above it</span> The report also gives a second
+condition, by which <span class="claim"
+src="url_github-com-pytorch-pytorch-issues-207105-75a6e412#p17">only the
+start of the last sequence has to lie within the
+limit</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/issues/207105" target="_blank" rel="noopener" title="paragraph p17">PyTorch issue 207105, Root cause analysis</a></span></span>.
+Then 127 sequences still work and 128 fail. A test should therefore
+cover 126 to 128, which requires one GPU and no model.</p>
 <div class="take">
 <p>Calculate the limit, and test just below and just above it.</p>
 </div>
@@ -2258,23 +2274,23 @@ decreases.</p>
 largest group of silent problems, 11 of 32, lay in <span class="claim"
 src="2611.13393v1#S4.T3">the tokens or in the loss mask, which states
 which of them count for the
-loss</span><label id="note-83" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Wen et al. 2026a, Table 3</a></span></span>.
+loss</span><label id="note-84" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Wen et al. 2026a, Table 3</a></span></span>.
 For SmolLM3, <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p649">a
 bug in the data processing had deleted all system
-messages</span><label id="note-84" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face</span>, <span class="pl">a</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [First Things First: Evals Before Everything Else](https://huggingfacetb-smol-training-pl…">Smol Training Playbook, [First Things First: Evals Before Everything Else](https://huggingfacetb-smol-training-pl…</a>; <span class="pl">b</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…">Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…</a></span></span>,
+messages</span><label id="note-85" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face</span>, <span class="pl">a</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [First Things First: Evals Before Everything Else](https://huggingfacetb-smol-training-pl…">Smol Training Playbook, [First Things First: Evals Before Everything Else](https://huggingfacetb-smol-training-pl…</a>; <span class="pl">b</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…">Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…</a></span></span>,
 the instructions that precede a conversation. The evaluation results had
 looked fine. The team noticed the fault when it interacted with the
 model, because <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p705">the
 model ignored whatever the system message
-contained</span><sup class="sn-ref"><a href="#note-84" title="Hugging Face, Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…">84b</a></sup>.</p>
+contained</span><sup class="sn-ref"><a href="#note-85" title="Hugging Face, Smol Training Playbook, [Why (Almost) Every Post-Training Pipeline Starts with SFT](https://huggingfacetb-smol-tr…">85b</a></sup>.</p>
 <p>Two tests are cheap, and neither requires an accelerator. The first
 compares the prepared tokens with an independent version. Plumbline
 constructs it <span class="claim"
 src="2611.13393v1#S3.SS2.SSS1.Px2.p1">with the official chat template
 and tokeniser of the
-model</span><label id="note-85" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S3.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px2.p1">Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ’Data: chat template, tokenization and lo…</a></span></span>
+model</span><label id="note-86" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S3.SS2.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px2.p1">Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ’Data: chat template, tokenization and lo…</a></span></span>
 and compares every row. A chat template is the format in which a
 conversation is written as one sequence.</p>
 <p>The second is to inspect a few prepared examples. The tokens are
@@ -2292,14 +2308,14 @@ with the production settings, machine, and data. The team of SmolLM3
 <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p533">went
 through a checklist before the
-start</span><label id="note-86" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p533">Hugging Face, Smol Training Playbook, [Preflight Checklist: What to Verify Before Training Starts](https://huggingfacetb-smol-t…</a></span></span>.
+start</span><label id="note-87" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p533">Hugging Face, Smol Training Playbook, [Preflight Checklist: What to Verify Before Training Starts](https://huggingfacetb-smol-t…</a></span></span>.
 The following one combines theirs with the cases in this lecture.</p>
 <ol type="1">
 <li><strong>Load.</strong> Run every device under full load. For SmolLM3
 this <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p534">identified
 two GPUs that were throttling, that is, running at reduced
-speed</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 86">86</a></sup>.</li>
+speed</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</li>
 <li><strong>Configuration.</strong> Compare the settings and library
 versions in use with those intended.</li>
 <li><strong>A few steps.</strong> Compare throughput, memory footprint,
@@ -2379,7 +2395,7 @@ preceding one.</p>
 <tbody>
 <tr class="odd">
 <td
-style="text-align: left;">torchtitan<label id="note-87" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/tests/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: tests/README.md">torchtitan test README</a>, <em>pytorch/torchtitan: tests/README.md</em></span></span></td>
+style="text-align: left;">torchtitan<label id="note-88" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan/blob/main/tests/README.md" target="_blank" rel="noopener" data-title="pytorch/torchtitan: tests/README.md">torchtitan test README</a>, <em>pytorch/torchtitan: tests/README.md</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-tests-readme-md-ad1ef0a7#p6">one
 GPU with simulated groups, eight for tests with real
@@ -2391,28 +2407,28 @@ merging</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 7
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Megatron-LM<label id="note-88" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" data-title="nvidia/megatron-lm: skills/mcore-cicd/SKILL.md">Megatron-LM CI guide</a>, <em>nvidia/megatron-lm: skills/mcore-cicd/SKILL.md</em></span></span></td>
+style="text-align: left;">Megatron-LM<label id="note-89" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" data-title="nvidia/megatron-lm: skills/mcore-cicd/SKILL.md">Megatron-LM CI guide</a>, <em>nvidia/megatron-lm: skills/mcore-cicd/SKILL.md</em></span></span></td>
 <td style="text-align: left;">after a maintainer’s comment, <span
 class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-skills-mcore-cicd-skill-md-b1051a03#p3">the
 smallest
-set</span><label id="note-89" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" title="paragraph p3">Megatron-LM CI guide, Answer-First CI Facts</a></span></span>,
+set</span><label id="note-90" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" title="paragraph p3">Megatron-LM CI guide, Answer-First CI Facts</a></span></span>,
 or on request <span class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-skills-mcore-cicd-skill-md-b1051a03#p3">a
 larger one with four steps and no golden
-values</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup></td>
+values</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-skills-mcore-cicd-skill-md-b1051a03#p3">the
 larger set with golden values in the merge
-queue</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup></td>
+queue</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">MaxText<label id="note-90" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/.agents/review/testing.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: .agents/review/testing.md">MaxText test review rules</a>, <em>AI-Hypercomputer/maxtext: .agents/review/testing.md</em></span></span></td>
+style="text-align: left;">MaxText<label id="note-91" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/AI-Hypercomputer/maxtext/blob/main/.agents/review/testing.md" target="_blank" rel="noopener" data-title="AI-Hypercomputer/maxtext: .agents/review/testing.md">MaxText test review rules</a>, <em>AI-Hypercomputer/maxtext: .agents/review/testing.md</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-agents-review-testing-md-3c8ae65d#p2">thousands
 of tests on CPUs and hundreds on
-TPUs</span><label id="note-91" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/.agents/review/testing.md" target="_blank" rel="noopener" title="paragraph p2">MaxText test review rules, MaxText Review Focus Area: Test Quality and Runtime Efficiency</a></span></span></td>
+TPUs</span><label id="note-92" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/.agents/review/testing.md" target="_blank" rel="noopener" title="paragraph p2">MaxText test review rules, MaxText Review Focus Area: Test Quality and Runtime Efficiency</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-ai-hypercomputer-maxtext-blob-main-agents-review-testing-md-3c8ae65d#p3">full-size
 configurations only to check memory and
@@ -2420,33 +2436,33 @@ shapes</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">DeepSpeed<label id="note-92" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: CONTRIBUTING.md">DeepSpeed contributing guide</a>, <em>deepspeedai/DeepSpeed: CONTRIBUTING.md</em></span></span></td>
+style="text-align: left;">DeepSpeed<label id="note-93" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" data-title="deepspeedai/DeepSpeed: CONTRIBUTING.md">DeepSpeed contributing guide</a>, <em>deepspeedai/DeepSpeed: CONTRIBUTING.md</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-deepspeedai-deepspeed-blob-master-contributing-md-b9d65e26#p9">a
 preview of the GPU tests that would be selected by the changed
-files</span><label id="note-93" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p9">DeepSpeed contributing guide, ¶9</a></span></span></td>
+files</span><label id="note-94" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p9">DeepSpeed contributing guide, ¶9</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="url_github-com-deepspeedai-deepspeed-blob-master-contributing-md-b9d65e26#p9">some
-of these tests in the merge queue, if a label requests
-them</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93">93</a></sup>.
+src="url_github-com-deepspeedai-deepspeed-blob-master-contributing-md-b9d65e26#p9">for
+some workflows, these tests in the merge queue, if a label requests
+them</span><sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</a></sup>.
 If the selection is uncertain, <span class="claim"
 src="url_github-com-deepspeedai-deepspeed-blob-master-contributing-md-b9d65e26#p10">all
 of
-them</span><label id="note-94" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p10">DeepSpeed contributing guide, ¶10</a></span></span></td>
+them</span><label id="note-95" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener" title="paragraph p10">DeepSpeed contributing guide, ¶10</a></span></span></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">SGLang<label id="note-95" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" data-title="sgl-project/sglang: .agents/skills/ci-workflow-guide/SKILL.md">SGLang CI guide</a>, <em>sgl-project/sglang: .agents/skills/ci-workflow-guide/SKILL.md</em></span></span>
+style="text-align: left;">SGLang<label id="note-96" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" data-title="sgl-project/sglang: .agents/skills/ci-workflow-guide/SKILL.md">SGLang CI guide</a>, <em>sgl-project/sglang: .agents/skills/ci-workflow-guide/SKILL.md</em></span></span>
 (an inference engine)</td>
 <td style="text-align: left;">after approval, three groups in order,
 where <span class="claim"
 src="url_github-com-sgl-project--agents-skills-ci-workflow-guide-skill-md-463b365d#t3">a
 failure in the first skips the
-others</span><label id="note-96" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" title="paragraph t3">SGLang CI guide, Fail-Fast Layers</a></span></span></td>
+others</span><label id="note-97" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" title="paragraph t3">SGLang CI guide, Fail-Fast Layers</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-sgl-project--agents-skills-ci-workflow-guide-skill-md-463b365d#t1">twice
 a day on the main
-branch</span><label id="note-97" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" title="paragraph t1">SGLang CI guide, Tiers</a></span></span></td>
+branch</span><label id="note-98" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" target="_blank" rel="noopener" title="paragraph t1">SGLang CI guide, Tiers</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2467,23 +2483,23 @@ the changed function.</p>
 <p>ByteDance Seed and Peking University compared such rules on 100 real
 changes of an internal training codebase. The rule by files <span
 class="claim" src="2610.01967v2#S5.T1">required 67.6% of the full GPU
-cost</span><label id="note-98" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qiao et al. 2026 (FastCI)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.01967v2#S5.T1" target="_blank" rel="noopener" title="Qiao et al. 2026 (FastCI), Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.01967v2#A3.SS5.p1" target="_blank" rel="noopener" title="Qiao et al. 2026 (FastCI), C.5 Historical Bug Replay">Appendix 3.5, ¶1</a></span></span>.
+cost</span><label id="note-99" for="sn-141" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Qiao et al. 2026 (FastCI)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.01967v2#S5.T1" target="_blank" rel="noopener" title="Qiao et al. 2026 (FastCI), Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.01967v2#A3.SS5.p1" target="_blank" rel="noopener" title="Qiao et al. 2026 (FastCI), C.5 Historical Bug Replay">Appendix 3.5, ¶1</a></span></span>.
 Their method, FastCI, <span class="claim"
 src="2610.01967v2#S5.T1">required
-28.6%</span><sup class="sn-ref"><a href="#note-98" title="Qiao et al. 2026 (FastCI), Table 1">98a</a></sup>.
+28.6%</span><sup class="sn-ref"><a href="#note-99" title="Qiao et al. 2026 (FastCI), Table 1">99a</a></sup>.
 On 30 historical faults <span class="claim"
 src="2610.01967v2#A3.SS5.p1">both rules covered all
-30</span><sup class="sn-ref"><a href="#note-98" title="Qiao et al. 2026 (FastCI), C.5 Historical Bug Replay">98b</a></sup>.</p>
+30</span><sup class="sn-ref"><a href="#note-99" title="Qiao et al. 2026 (FastCI), C.5 Historical Bug Replay">99b</a></sup>.</p>
 <p>Of the tests that a change actually affected, FastCI selected <span
 class="claim"
-src="2610.01967v2#S5.T1">66%</span><sup class="sn-ref"><a href="#note-98" title="Qiao et al. 2026 (FastCI), Table 1">98a</a></sup>
+src="2610.01967v2#S5.T1">66%</span><sup class="sn-ref"><a href="#note-99" title="Qiao et al. 2026 (FastCI), Table 1">99a</a></sup>
 and the rule by files <span class="claim"
-src="2610.01967v2#S5.T1">76%</span><sup class="sn-ref"><a href="#note-98" title="Qiao et al. 2026 (FastCI), Table 1">98a</a></sup>,
+src="2610.01967v2#S5.T1">76%</span><sup class="sn-ref"><a href="#note-99" title="Qiao et al. 2026 (FastCI), Table 1">99a</a></sup>,
 because FastCI omits tests that appear redundant. Thirty faults cannot
 reveal a small difference between the rules. The authors also note that
 <span class="claim" src="2610.01967v2#A3.SS2.p2">two tests can execute
 the same lines with different inputs and
-conditions</span><label id="note-99" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01967v2#A3.SS2.p2" target="_blank" rel="noopener" title="paragraph A3.SS2.p2">Qiao et al. 2026 (FastCI), C.2 Test-Selection Replay and Coverage Reference</a></span></span>,
+conditions</span><label id="note-100" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01967v2#A3.SS2.p2" target="_blank" rel="noopener" title="paragraph A3.SS2.p2">Qiao et al. 2026 (FastCI), C.2 Test-Selection Replay and Coverage Reference</a></span></span>,
 so one of them may detect what the other misses.</p>
 <div class="take">
 <p>In one company’s study this cost less than half as much as selection
@@ -2504,30 +2520,30 @@ sends nothing. The program runs as if it were one of 256 processes.</p>
 src="url_github-com-pytorch-torchtitan-blob-main-docs-debugging-md-537f8d73#t1">the
 configuration, the arrangement of the devices, shapes, and the memory of
 one
-device</span><label id="note-100" for="sn-146" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">torchtitan debugging guide</span>, <span class="pl">a</span> <a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="torchtitan debugging guide, Fake Backend Debugging">Fake Backend Debugging</a>; <span class="pl">b</span> <a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="torchtitan debugging guide, Interpreting failures">Interpreting failures</a></span></span>.
+device</span><label id="note-101" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">torchtitan debugging guide</span>, <span class="pl">a</span> <a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="torchtitan debugging guide, Fake Backend Debugging">Fake Backend Debugging</a>; <span class="pl">b</span> <a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="torchtitan debugging guide, Interpreting failures">Interpreting failures</a></span></span>.
 The computed values are meaningless, because no value was received from
 another device. The guide of torchtitan states this explicitly: success
 <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-docs-debugging-md-537f8d73#p18">does
 not prove that the loss, the distribution, or the throughput is
-correct</span><sup class="sn-ref"><a href="#note-100" title="torchtitan debugging guide, Interpreting failures">100b</a></sup>.</p>
+correct</span><sup class="sn-ref"><a href="#note-101" title="torchtitan debugging guide, Interpreting failures">101b</a></sup>.</p>
 <p>Another tool does compute the values. PyTorch’s
 <code>LocalTensor</code> <span class="claim"
 src="url_docs-pytorch-org-docs-2-16-notes-local-tensor-tutorial-html-a1fcd818#p3">holds
 the shards of all devices in one
-process</span><label id="note-101" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch 2.16 LocalTensor tutorial</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/docs/2.16/notes/local_tensor_tutorial.html" target="_blank" rel="noopener" title="PyTorch 2.16 LocalTensor tutorial, [What is LocalTensor?](https://docs.pytorch.org/docs/2.16/notes/localtensortutorial.html#…">[What is LocalTensor?](https://docs.pytorch.org/docs/2.16/notes/localtensortutorial.html#…</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/docs/2.16/notes/local_tensor_tutorial.html" target="_blank" rel="noopener" title="PyTorch 2.16 LocalTensor tutorial, Key Benefits">Key Benefits</a></span></span>
+process</span><label id="note-102" for="sn-149" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch 2.16 LocalTensor tutorial</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/docs/2.16/notes/local_tensor_tutorial.html" target="_blank" rel="noopener" title="PyTorch 2.16 LocalTensor tutorial, [What is LocalTensor?](https://docs.pytorch.org/docs/2.16/notes/localtensortutorial.html#…">[What is LocalTensor?](https://docs.pytorch.org/docs/2.16/notes/localtensortutorial.html#…</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/docs/2.16/notes/local_tensor_tutorial.html" target="_blank" rel="noopener" title="PyTorch 2.16 LocalTensor tutorial, Key Benefits">Key Benefits</a></span></span>
 and performs the collectives on them. It can reveal wrong numbers
 without a second device, although it is <span class="claim"
-src="url_docs-pytorch-org-docs-2-16-notes-local-tensor-tutorial-html-a1fcd818#p6">slow</span><sup class="sn-ref"><a href="#note-101" title="PyTorch 2.16 LocalTensor tutorial, Key Benefits">101b</a></sup>.
+src="url_docs-pytorch-org-docs-2-16-notes-local-tensor-tutorial-html-a1fcd818#p6">slow</span><sup class="sn-ref"><a href="#note-102" title="PyTorch 2.16 LocalTensor tutorial, Key Benefits">102b</a></sup>.
 A hang cannot occur in it, since all devices advance together.</p>
 <p>A third approach lets a few devices run the original program, while
 <span class="claim" src="2605.15617v2#abstract">the others are replayed
 from a
-recording</span><label id="note-102" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jia et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.15617v2#abstract" target="_blank" rel="noopener" title="Jia et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.15617v2#S3.SS2.p3" target="_blank" rel="noopener" title="Jia et al. 2026, 3.2. Assumptions and Scope">§3.2, ¶3</a></span></span>.
+recording</span><label id="note-103" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jia et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.15617v2#abstract" target="_blank" rel="noopener" title="Jia et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.15617v2#S3.SS2.p3" target="_blank" rel="noopener" title="Jia et al. 2026, 3.2. Assumptions and Scope">§3.2, ¶3</a></span></span>.
 According to its authors this shows time and memory at full scale, but
 <span class="claim" src="2605.15617v2#S3.SS2.p3">not convergence or
 numerical
-errors</span><sup class="sn-ref"><a href="#note-102" title="Jia et al. 2026, 3.2. Assumptions and Scope">102b</a></sup>.</p>
+errors</span><sup class="sn-ref"><a href="#note-103" title="Jia et al. 2026, 3.2. Assumptions and Scope">103b</a></sup>.</p>
 <div class="take">
 <p>A simulated group validates shapes and settings, but not the
 numbers.</p>
@@ -2542,16 +2558,16 @@ matches, or a test fails only intermittently.</p>
 <p>When Megatron-LM upgraded its libraries, <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-5059-597496a4#p3">72 tests
 no longer agreed with their golden
-values</span><label id="note-103" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 5059</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/5059" target="_blank" rel="noopener" title="Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)">Description (ko3n1g, 2026-05-29)</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/5059" target="_blank" rel="noopener" title="Megatron-LM issue 5059, Then run a single functional test, e.g">Then run a single functional test, e.g</a></span></span>.
+values</span><label id="note-104" for="sn-153" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Megatron-LM issue 5059</span>, <span class="pl">a</span> <a href="https://github.com/nvidia/megatron-lm/issues/5059" target="_blank" rel="noopener" title="Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)">Description (ko3n1g, 2026-05-29)</a>; <span class="pl">b</span> <a href="https://github.com/nvidia/megatron-lm/issues/5059" target="_blank" rel="noopener" title="Megatron-LM issue 5059, Then run a single functional test, e.g">Then run a single functional test, e.g</a></span></span>.
 The <span class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-5059-597496a4#p5">difference
 lay in the fourth or fifth
-digit</span><sup class="sn-ref"><a href="#note-103" title="Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)">103a</a></sup>
+digit</span><sup class="sn-ref"><a href="#note-104" title="Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)">104a</a></sup>
 and was attributed to the new libraries. The proposed remedy was <span
 class="claim"
 src="url_github-com-nvidia-megatron-lm-issues-5059-597496a4#p15">to
 store the new
-values</span><sup class="sn-ref"><a href="#note-103" title="Megatron-LM issue 5059, Then run a single functional test, e.g">103b</a></sup>.
+values</span><sup class="sn-ref"><a href="#note-104" title="Megatron-LM issue 5059, Then run a single functional test, e.g">104b</a></sup>.
 This is correct if the explanation is correct. If a real regression had
 been introduced with the same update, it would now be the expected
 result. Each replacement should therefore record the old value, the new
@@ -2560,7 +2576,7 @@ value, and the reason.</p>
 repeat them. Megatron-LM <span class="claim"
 src="url_github-com-nvidia-megatron-lm-blob-main-skills-mcore-cicd-skill-md-b1051a03#p32">retries
 up to three
-times</span><label id="note-104" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" title="paragraph p32">Megatron-LM CI guide, Identifying Failure Root Cause</a></span></span>.
+times</span><label id="note-105" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" target="_blank" rel="noopener" title="paragraph p32">Megatron-LM CI guide, Identifying Failure Root Cause</a></span></span>.
 This can hide a real fault. If a race condition makes a test fail in 30%
 of the attempts, four attempts let it pass in 99% of all cases.<span
 class="calc">Four attempts at an unreliable test | All four fail: 0.3⁴ =
@@ -2627,7 +2643,7 @@ unknown, and it can recur. A systematic search avoids this.</p>
 <p>In the experience of the engineer Stas Bekman, <span class="claim"
 src="url_github-com-stas00-the-art-of-debugging-blob-master-skill-md-450d3e39#p3">most
 of the effort goes into locating the cause, and the fix is then usually
-easy</span><label id="note-105" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="paragraph p3">Bekman, The Art of Debugging, The debugging loop</a></span></span>.</p>
+easy</span><label id="note-106" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="paragraph p3">Bekman, The Art of Debugging, The debugging loop</a></span></span>.</p>
 <ol type="1">
 <li><strong>Reproduce the failure.</strong> Find conditions under which
 it occurs every time, or at least often. Otherwise one cannot determine
@@ -2635,7 +2651,7 @@ whether a fix was effective.</li>
 <li><strong>Reduce it.</strong> Use <span class="claim"
 src="url_github-com-stas00-the-art-of-debugging-blob-master-skill-md-450d3e39#p4">fewer
 layers, less data, one server, and one
-device</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>
+device</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>
 as long as the failure remains. Each attempt then takes seconds and not
 hours.</li>
 <li><strong>Locate the fault.</strong> Determine which version of the
@@ -2647,7 +2663,7 @@ the relevant one.<span class="calc">Bisection of 1,000 changes | 2¹⁰ =
 <li><strong>Change one thing.</strong> <span class="claim"
 src="url_github-com-stas00-the-art-of-debugging-blob-master-skill-md-450d3e39#p4">Change
 it, run again, and
-verify</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>.
+verify</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
 When the failure has disappeared, undo the change once, to confirm that
 it returns.</li>
 <li><strong>Add a test.</strong> The small program from step 2 becomes a
@@ -2664,12 +2680,12 @@ throughput</h3>
 <p>Within hours of the first launch of SmolLM3, <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p538">the
 training throughput
-collapsed</span><label id="note-106" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p538">Hugging Face, Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…</a></span></span>.
+collapsed</span><label id="note-107" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p538">Hugging Face, Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…</a></span></span>.
 No small run before had behaved like this, so the team <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p540">asked
 what had
-changed</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+changed</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>.
 It identified three differences: the state of the hardware, the size of
 the data, and the planned number of steps. Each hypothesis was then
 tested separately.</p>
@@ -2692,18 +2708,18 @@ tested separately.</p>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p549">copy
 the data to the local disks of each
-server</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup></td>
+server</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p553">the
 drops continued, and became
-sharper</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup></td>
+sharper</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a defective server</td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p554">run
 on single servers, one after
-another</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup></td>
+another</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup></td>
 <td style="text-align: left;">the same drops on each, so no server was
 at fault</td>
 </tr>
@@ -2712,7 +2728,7 @@ at fault</td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p555">plan
 32,000 steps in place of 3
-million</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup></td>
+million</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup></td>
 <td style="text-align: left;">the drops became smaller</td>
 </tr>
 <tr class="even">
@@ -2720,11 +2736,11 @@ million</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 
 <td style="text-align: left;"><span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p561">use
 the older training framework, with another data loader, on the same
-data</span><label id="note-107" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p561">Hugging Face, Smol Training Playbook, Long run (3.2M steps)</a></span></span></td>
+data</span><label id="note-108" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p561">Hugging Face, Smol Training Playbook, Long run (3.2M steps)</a></span></span></td>
 <td style="text-align: left;">no drops, and <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p562">none
 after this data loader had been integrated into the new
-framework</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup></td>
+framework</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2733,11 +2749,11 @@ class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p547">evicted
 parts of the data during the training, which then had to be fetched
 again from slower
-storage</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.
+storage</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>.
 The second cause lay in the data loader, which <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p559">built
 one large index for all planned
-steps</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>
+steps</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>
 and therefore required more memory the longer the planned run was. No
 small run had revealed it, because small runs have few steps.</p>
 <p>Two decisions made the search succeed. The failure could be
@@ -2776,10 +2792,10 @@ directly.</p>
 the TeleChat3 models to other hardware <span class="claim"
 src="2512.24157v1#S3.SS2.SSS1.p3">began with one device, a tiny model,
 and no
-parallelism</span><label id="note-108" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24157v1#S3.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p3">Liu et al. 2025m, Section 3.2 End-to-End Model Accuracy Alignment, ’3.2.1 Cross-Hardware Precision Alignmen…</a></span></span>.
+parallelism</span><label id="note-109" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.24157v1#S3.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.p3">Liu et al. 2025m, Section 3.2 End-to-End Model Accuracy Alignment, ’3.2.1 Cross-Hardware Precision Alignmen…</a></span></span>.
 It then <span class="claim" src="2512.24157v1#S3.SS2.SSS1.p3">added
 parallelism, devices, and size until the discrepancy
-reappeared</span><sup class="sn-ref"><a href="#note-108" title="Same paper as note 108">108</a></sup>.
+reappeared</span><sup class="sn-ref"><a href="#note-109" title="Same paper as note 109">109</a></sup>.
 The component added last is the first suspect.</p>
 <p>Some failures disappear as soon as anything is removed. They depend
 on scale, on timing, or on memory pressure, and the table in
@@ -2798,29 +2814,29 @@ contained the faulty code. The company AI21 encountered this case when
 it served its model with vLLM. About <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p2">one prompt in a
 thousand produced meaningless
-text</span><label id="note-109" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI21</span>, <span class="pl">a</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale">vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale</a>; <span class="pl">b</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, Reproducing the unreproducible">vLLM Mamba debugging post, Reproducing the unreproducible</a></span></span>.
+text</span><label id="note-110" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI21</span>, <span class="pl">a</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale">vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale</a>; <span class="pl">b</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, Reproducing the unreproducible">vLLM Mamba debugging post, Reproducing the unreproducible</a></span></span>.
 The first attempts to reproduce it <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p15">produced only
 correct
-answers</span><sup class="sn-ref"><a href="#note-109" title="AI21, vLLM Mamba debugging post, Reproducing the unreproducible">109b</a></sup>.</p>
+answers</span><sup class="sn-ref"><a href="#note-110" title="AI21, vLLM Mamba debugging post, Reproducing the unreproducible">110b</a></sup>.</p>
 <p>The test lacked memory pressure. The team did not add more requests.
 It <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p18">lowered the share
 of memory that the program may use from 0.9 to
-0.2</span><label id="note-110" for="sn-173" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI21</span>, <span class="pl">a</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, Implementing memory constraints">vLLM Mamba debugging post, Implementing memory constraints</a>; <span class="pl">b</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py</a></span></span>,
+0.2</span><label id="note-111" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI21</span>, <span class="pl">a</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, Implementing memory constraints">vLLM Mamba debugging post, Implementing memory constraints</a>; <span class="pl">b</span> <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py</a></span></span>,
 and the fault became reproducible. After the identifier of each request
 had been added to the log, one line stood out: <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p57">a request for which
 the program had scheduled only a single
-token</span><sup class="sn-ref"><a href="#note-110" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">110b</a></sup>.</p>
+token</span><sup class="sn-ref"><a href="#note-111" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">111b</a></sup>.</p>
 <p>The program interpreted <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p58">a single token as
 the sign that an answer was already being
-generated</span><sup class="sn-ref"><a href="#note-110" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">110b</a></sup>.
+generated</span><sup class="sn-ref"><a href="#note-111" title="AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py">111b</a></sup>.
 When memory was short, however, <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p61">a new prompt could
 also be allocated only one
-token</span><label id="note-111" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p61">AI21, vLLM Mamba debugging post, The root cause</a></span></span>.
+token</span><label id="note-112" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p61">AI21, vLLM Mamba debugging post, The root cause</a></span></span>.
 The model then continued from the state that an earlier request had left
 behind. The missing test is a new prompt whose first piece has length
 1.</p>
@@ -2837,25 +2853,25 @@ An eight-server failure reproduced on one server
 servers that ran out of memory in its first backward pass. In the log,
 <span class="claim" src="2611.13393v1#S4.SS3.SSS2.Px1.p2">each GPU of
 the last group had requested a single allocation of hundreds of
-gigabytes</span><label id="note-112" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.SS3.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px1.p2">Wen et al. 2026a, Section 4.3 Use Case 2: Root-Cause Tracing, ‘Case study: an out-of-memory error’</a></span></span>,
+gigabytes</span><label id="note-113" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.SS3.SSS2.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px1.p2">Wen et al. 2026a, Section 4.3 Use Case 2: Root-Cause Tracing, ‘Case study: an out-of-memory error’</a></span></span>,
 and the amount increased with the length of the rows.</p>
 <p><em>Reduce it.</em> If the length is decisive, eight servers are not
 required. A run on one server with long rows <span class="claim"
 src="2611.13393v1#S4.SS3.SSS2.Px1.p3">reproduced the error in about 3
-minutes</span><label id="note-113" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.SS3.SSS2.Px1.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px1.p3">Wen et al. 2026a, Section 4.3 Use Case 2: Root-Cause Tracing, ‘Case study: an out-of-memory error’</a></span></span>.</p>
+minutes</span><label id="note-114" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.SS3.SSS2.Px1.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px1.p3">Wen et al. 2026a, Section 4.3 Use Case 2: Root-Cause Tracing, ‘Case study: an out-of-memory error’</a></span></span>.</p>
 <p><em>Locate the fault.</em> Inspection of the code gave a formula for
 the size of the allocation. It <span class="claim"
 src="2611.13393v1#S4.SS3.SSS2.Px1.p3">matched all 16 requests in the
 logs
-exactly</span><sup class="sn-ref"><a href="#note-113" title="Same paper as note 113">113</a></sup>.</p>
+exactly</span><sup class="sn-ref"><a href="#note-114" title="Same paper as note 114">114</a></sup>.</p>
 <p>This alone proves little, because the length in the formula <span
 class="claim" src="2611.13393v1#S4.F6">had been chosen to
-fit</span><label id="note-114" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.F6" target="_blank" rel="noopener" title="paragraph S4.F6">Wen et al. 2026a, Figure 6</a></span></span>.
+fit</span><label id="note-115" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.13393v1#S4.F6" target="_blank" rel="noopener" title="paragraph S4.F6">Wen et al. 2026a, Figure 6</a></span></span>.
 A second result provides strong evidence. On the single server, every
 length determined in this way <span class="claim"
 src="2611.13393v1#S4.F6">was the length of a real row in the batch, and
 on the eight servers the largest one was the longest row in the
-data</span><sup class="sn-ref"><a href="#note-114" title="Same paper as note 114">114</a></sup>.
+data</span><sup class="sn-ref"><a href="#note-115" title="Same paper as note 115">115</a></sup>.
 A hypothesis such as “long rows require more memory” would have
 predicted only that the number increases.</p>
 <div class="take">
@@ -2874,14 +2890,14 @@ src="url_docs-pytorch-org-tutorials-intermediate-inductor-debug-cpu-h#p22">If
 the model runs with the backends <code>eager</code> or
 <code>aot_eager</code> and fails with <code>inductor</code>, the fault
 lies in
-Inductor</span><label id="note-115" for="sn-182" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch Inductor debugging tutorial</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/tutorials/intermediate/inductor_debug_cpu.html" target="_blank" rel="noopener" title="PyTorch Inductor debugging tutorial, Determine component of error">Determine component of error</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/tutorials/intermediate/inductor_debug_cpu.html" target="_blank" rel="noopener" title="PyTorch Inductor debugging tutorial, Accuracy debugging">Accuracy debugging</a></span></span>
+Inductor</span><label id="note-116" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch Inductor debugging tutorial</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/tutorials/intermediate/inductor_debug_cpu.html" target="_blank" rel="noopener" title="PyTorch Inductor debugging tutorial, Determine component of error">Determine component of error</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/tutorials/intermediate/inductor_debug_cpu.html" target="_blank" rel="noopener" title="PyTorch Inductor debugging tutorial, Accuracy debugging">Accuracy debugging</a></span></span>
 (see
 <a class="lec" href="../f1-3-software-stack/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.3">Lecture 1.3</a>
 <a class="lec" href="../f1-3-software-stack/index.html#operator-fusion" title="Software stack, section 3">§3</a>).
 The tool then <span class="claim"
 src="url_docs-pytorch-org-tutorials-intermediate-inductor-debug-cpu-h#p33">removes
 operators and inputs until the smallest failing program is
-left</span><sup class="sn-ref"><a href="#note-115" title="PyTorch Inductor debugging tutorial, Accuracy debugging">115b</a></sup>.
+left</span><sup class="sn-ref"><a href="#note-116" title="PyTorch Inductor debugging tutorial, Accuracy debugging">116b</a></sup>.
 One of its methods, <span class="term"
 data-def="Shrinking a failing input by repeatedly removing parts and keeping each removal after which the failure remains (1.5)."
 tabindex="0">delta debugging</span>, removes large pieces first and then
@@ -2923,11 +2939,11 @@ None of them can continue, and none can detect the cause by itself.</p>
 either, because it <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p11">does
 not check whether the calls of the devices
-match</span><label id="note-116" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p11">PyTorch blog, Flight Recorder, What is the NCCL watchdog timeout?</a></span></span>.
+match</span><label id="note-117" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p11">PyTorch blog, Flight Recorder, What is the NCCL watchdog timeout?</a></span></span>.
 The waiting GPUs repeatedly query whether the others have arrived, and
 so the monitoring shows <span class="claim"
 src="2303.06324v2#S2.SS2.p2">a utilisation of
-100%</span><label id="note-117" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.06324v2#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Pan et al. 2023, 2.2. Community Discussions</a></span></span>.
+100%</span><label id="note-118" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2303.06324v2#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Pan et al. 2023, 2.2. Community Discussions</a></span></span>.
 This number indicates that a GPU is occupied, and not that the job
 advances (see
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
@@ -2940,7 +2956,7 @@ when an operation has waited longer than a specified timeout, <span
 class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p12">by
 default 10
-minutes</span><sup class="sn-ref"><a href="#note-116" title="Same paper as note 116">116</a></sup>.</p>
+minutes</span><sup class="sn-ref"><a href="#note-117" title="Same paper as note 117">117</a></sup>.</p>
 <div class="take">
 <p>Measure progress by the time since the last completed step, because
 devices that only wait also show a utilisation of 100%.</p>
@@ -2950,19 +2966,19 @@ at the end of the data</h3>
 <p>Kim et al. continued the training of a model of 32 billion parameters
 on 16 GPUs in two servers. <span class="claim"
 src="2608.05944v1#S5.SS1.p1">For about five hours the run progressed
-normally</span><label id="note-118" for="sn-187" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS1.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.1 Observed symptom">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS2.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.05944v1#S7.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run">§7.3, ¶1</a></span></span>.
+normally</span><label id="note-119" for="sn-188" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS1.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.1 Observed symptom">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.05944v1#S5.SS2.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.05944v1#S7.SS3.p1" target="_blank" rel="noopener" title="Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run">§7.3, ¶1</a></span></span>.
 Then the job hung for <span class="claim"
 src="2608.05944v1#S5.SS1.p1">three
-hours</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 5.1 Observed symptom">118a</a></sup>,
+hours</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 5.1 Observed symptom">119a</a></sup>,
 until the watchdog terminated it. There had been <span class="claim"
 src="2608.05944v1#S5.SS1.p1">no error
-message</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 5.1 Observed symptom">118a</a></sup>,
+message</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 5.1 Observed symptom">119a</a></sup>,
 and <span class="claim" src="2608.05944v1#S5.SS2.p1">fifteen of the
 sixteen GPUs showed a utilisation of
-100%</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">118b</a></sup>.
+100%</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">119b</a></sup>.
 The timeout of the watchdog was <span class="claim"
 src="2608.05944v1#S7.SS3.p1">later increased from 10 to 30
-minutes</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run">118c</a></sup>.
+minutes</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run">119c</a></sup>.
 The report does not explain why it terminated the job only after three
 hours. The wait alone cost 48 GPU-hours.<span class="calc">Time lost
 while waiting | 16 GPUs × 3 hours = 48 GPU-hours</span></p>
@@ -2970,17 +2986,17 @@ while waiting | 16 GPUs × 3 hours = 48 GPU-hours</span></p>
 among the GPUs, but they had different lengths, so <span class="claim"
 src="2608.05944v1#S5.SS3.p1">one GPU received 53 blocks of text fewer
 than another, which had about
-30,900</span><label id="note-119" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Kim et al. 2026f, Section 5.3 Root cause: per-rank packed-block imbalance</a></span></span>.
+30,900</span><label id="note-120" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Kim et al. 2026f, Section 5.3 Root cause: per-rank packed-block imbalance</a></span></span>.
 The first exhausted its data and proceeded to save the model. <span
 class="claim" src="2608.05944v1#S5.SS2.p1">The other fifteen were still
-training</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">118b</a></sup>
+training</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">119b</a></sup>
 and waited for it.</p>
 <p>The difference was 0.17%, and no short trial with the full data could
 have revealed it.<span class="calc">Difference in the amount of data |
 30,888 − 30,835 = 53 blocks | 53 ÷ 30,888 = 0.17%</span> The fix is
 simple: <span class="claim" src="2608.05944v1#S5.SS5.p1">all GPUs stop
 at the smallest number of
-blocks</span><label id="note-120" for="sn-194" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-194" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S5.SS5.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.p1">Kim et al. 2026f, Section 5.5 evenfix — the runtime guard we deployed</a></span></span>.
+blocks</span><label id="note-121" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S5.SS5.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.p1">Kim et al. 2026f, Section 5.5 evenfix — the runtime guard we deployed</a></span></span>.
 The test requires very little data. Each device receives a small and
 unequal amount, and the job runs to the end.
 <a class="lec" href="../f6-0-sft-data/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.0">Lecture 6.0</a>
@@ -2996,7 +3012,7 @@ differs</h3>
 natural to examine that device first. However, it is <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p19">rarely
 the one at
-fault</span><label id="note-121" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p19">PyTorch blog, Flight Recorder, Why is the NCCL watchdog timeout hard to debug?</a></span></span>.
+fault</span><label id="note-122" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p19">PyTorch blog, Flight Recorder, Why is the NCCL watchdog timeout hard to debug?</a></span></span>.
 Its timeout expired first because it had waited longest. It had arrived
 early, so it was probably working correctly.</p>
 <p>The preceding collectives of each device provide more information.
@@ -3007,13 +3023,20 @@ collectives on every device, with their order and state. It <span
 class="claim"
 src="url_docs-pytorch-org-docs-2-16-torch-nccl-environment-variables-html-9ef52ee1#t1">records
 unless its size has been set to
-0</span><label id="note-122" for="sn-196" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/docs/2.16/torch_nccl_environment_variables.html" target="_blank" rel="noopener" title="paragraph t1">PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables</a></span></span>.
-After a timeout each device writes its records to a file. All files are
+0</span><label id="note-123" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/docs/2.16/torch_nccl_environment_variables.html" target="_blank" rel="noopener" title="paragraph t1">PyTorch 2.16 NCCL variables, PYTORCH NCCL Backend Environment Variables</a></span></span>.
+After a timeout each device can write its records to a file. This is
+<span class="claim"
+src="url_docs-pytorch-org-docs-2-16-torch-nccl-environment-variables-html-9ef52ee1#t1">enabled
+by
+default</span><sup class="sn-ref"><a href="#note-123" title="Same paper as note 123">123</a></sup>
+according to PyTorch’s reference page and <span class="claim"
+src="url_docs-pytorch-org-tutorials-unstable-flight-recorder-tutorial#p11">disabled</span><label id="note-124" for="sn-199" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch flight recorder tutorial</span>, <span class="pl">a</span> <a href="https://docs.pytorch.org/tutorials/unstable/flight_recorder_tutorial.html" target="_blank" rel="noopener" title="PyTorch flight recorder tutorial, Enabling Flight Recorder">Enabling Flight Recorder</a>; <span class="pl">b</span> <a href="https://docs.pytorch.org/tutorials/unstable/flight_recorder_tutorial.html" target="_blank" rel="noopener" title="PyTorch flight recorder tutorial, Analyzing Flight Recorder Dumps">Analyzing Flight Recorder Dumps</a></span></span>
+according to its tutorial, so it should be set explicitly. All files are
 copied into one folder, and the program <code>torchfrtrace</code> <span
 class="claim"
 src="url_docs-pytorch-org-tutorials-unstable-flight-recorder-tutorial#p25">reports
 the devices that are probably at
-fault</span><label id="note-123" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/tutorials/unstable/flight_recorder_tutorial.html" target="_blank" rel="noopener" title="paragraph p25">PyTorch flight recorder tutorial, Analyzing Flight Recorder Dumps</a></span></span>.
+fault</span><sup class="sn-ref"><a href="#note-124" title="PyTorch flight recorder tutorial, Analyzing Flight Recorder Dumps">124b</a></sup>.
 It aligns the records and searches for the first position at which they
 differ.</p>
 <div id="fig-hang" class="figure" data-widget="hang">
@@ -3033,7 +3056,7 @@ be true on one device and false on another, such as “has data left”.</p>
 nothing else is proved. The next step is <span class="claim"
 src="2502.05413v2#S5.SS1.SSS0.Px1.p3">a small program that runs only
 collectives on the same
-devices</span><label id="note-124" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p3">Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’</a></span></span>.
+devices</span><label id="note-125" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p3">Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’</a></span></span>.
 If it hangs too, the network or a chip is suspect, and repeated halving
 of the group identifies the defective one. If it passes, the fault may
 still be intermittent. Then repeat the job on other machines, and check
@@ -3041,7 +3064,7 @@ whether the same components were involved in earlier failures. A
 defective GPU also <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p53">causes
 failures in other, unrelated
-jobs</span><label id="note-125" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p53">PyTorch blog, Flight Recorder, Category 4: Network or hardware issue</a></span></span>.</p>
+jobs</span><label id="note-126" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p53">PyTorch blog, Flight Recorder, Category 4: Network or hardware issue</a></span></span>.</p>
 <div class="take">
 <p>Compare the records of all devices and identify the first difference,
 because the first device to report is rarely at fault. If the records
@@ -3052,7 +3075,7 @@ preparation</h3>
 <p>Engineers at Meta classified the causes of watchdog timeouts in their
 own training jobs into <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p28">four
-groups</span><label id="note-126" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p28">PyTorch blog, Flight Recorder, Deep dive: What causes NCCL collectives to time out?</a></span></span>.</p>
+groups</span><label id="note-127" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p28">PyTorch blog, Flight Recorder, Deep dive: What causes NCCL collectives to time out?</a></span></span>.</p>
 <ul>
 <li><strong>The part of the program that runs on the CPU.</strong> It is
 blocked or slow on one device, or takes another branch, for example
@@ -3067,20 +3090,20 @@ failed.</li>
 <p>The first group caused <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p32">more
 than 60% of the
-timeouts</span><label id="note-127" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p32">PyTorch blog, Flight Recorder, Category 1: CPU-side issues</a></span></span>,
+timeouts</span><label id="note-128" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p32">PyTorch blog, Flight Recorder, Category 1: CPU-side issues</a></span></span>,
 and the last <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p51">between
 20 and
-30%</span><sup class="sn-ref"><a href="#note-125" title="Same paper as note 125">125</a></sup>.
+30%</span><sup class="sn-ref"><a href="#note-126" title="Same paper as note 126">126</a></sup>.
 Three of the four frameworks in this count <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p28">serve
 recommendation systems and not language
-models</span><sup class="sn-ref"><a href="#note-126" title="Same paper as note 126">126</a></sup>,
+models</span><sup class="sn-ref"><a href="#note-127" title="Same paper as note 127">127</a></sup>,
 so the shares may be different elsewhere.</p>
 <p>Not every interruption is a hang. While a checkpoint is saved, the
 GPUs wait as well, in the job above for <span class="claim"
 src="2608.05944v1#S3.SS3.p1">about two
-minutes</span><label id="note-128" for="sn-204" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-204" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Kim et al. 2026f, Section 3.3 Two discriminations that resolve ambiguous states</a></span></span>.
+minutes</span><label id="note-129" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Kim et al. 2026f, Section 3.3 Two discriminations that resolve ambiguous states</a></span></span>.
 The threshold of an alarm has to exceed the longest normal pause.</p>
 <p>The search has to be prepared. Recording must be enabled, every
 device must be able to write its records, and the location of the files
@@ -3091,9 +3114,9 @@ deliberately once. Hangs in a production run are the subject of
 and
 <a class="lec" href="../f5-3-detection-recovery/index.html#localisation" title="Failure detection and recovery, section 3">§3</a>.</p>
 <div class="take">
-<p>Enable the recording before the run, because the records cannot be
-obtained afterwards. In one company’s report most causes lay in the part
-of the program that runs on the CPU.</p>
+<p>Verify before the run that the records are kept and written, because
+the records cannot be obtained afterwards. In one company’s report most
+causes lay in the part of the program that runs on the CPU.</p>
 </div>
 <details class="box">
 <summary>
@@ -3104,19 +3127,19 @@ A GPU that only waits consumes little power, although its utilisation is
 shown as 100%. In the job with 16 GPUs it was <span class="claim"
 src="2608.05944v1#S3.SS2.p1">about 190 W in the hang, against 940 to
 1,040 W during
-computation</span><label id="note-129" for="sn-205" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-205" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kim et al. 2026f, Section 3.2 The B300 power-draw bands</a></span></span>.</p>
+computation</span><label id="note-130" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kim et al. 2026f, Section 3.2 The B300 power-draw bands</a></span></span>.</p>
 <p>Low power alone is no proof. It was just as low in a normal pause for
 saving a checkpoint. In this job the pattern over the GPUs distinguished
 the two. <span class="claim" src="2608.05944v1#S3.SS3.p1">In the pause
 only the first GPU, which writes the file, showed a utilisation of
-0%</span><sup class="sn-ref"><a href="#note-128" title="Same paper as note 128">128</a></sup>.
+0%</span><sup class="sn-ref"><a href="#note-129" title="Same paper as note 129">129</a></sup>.
 <span class="claim" src="2608.05944v1#S5.SS2.p1">In the hang it was
 another one, the GPU that had exhausted its
-data</span><sup class="sn-ref"><a href="#note-118" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">118b</a></sup>.
+data</span><sup class="sn-ref"><a href="#note-119" title="Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder">119b</a></sup>.
 The authors report that they <span class="claim"
 src="2608.05944v1#S3.SS4.p1">identified the hang in this way within
 seconds, before they opened the
-records</span><label id="note-130" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Kim et al. 2026f, Section 3.4 The triage procedure</a></span></span>.
+records</span><label id="note-131" for="sn-211" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.05944v1#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Kim et al. 2026f, Section 3.4 The triage procedure</a></span></span>.
 If the first GPU itself is at fault, only the duration of the pause
 remains as an indication.</p>
 <div class="take">
@@ -3131,7 +3154,7 @@ What a difference in the records suggests
 <p>Each kind of difference between the records indicates where to search
 next, and a second source can provide further evidence. The table
 follows the account by Meta’s
-engineers<label id="note-131" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" data-title="Flight Recorder: A New Lens for Understanding NCCL Watchdog Timeouts">PyTorch blog, Flight Recorder</a>, <em>Flight Recorder: A New Lens for Understanding NCCL Watchdog Timeouts</em></span></span>.</p>
+engineers<label id="note-132" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" data-title="Flight Recorder: A New Lens for Understanding NCCL Watchdog Timeouts">PyTorch blog, Flight Recorder</a>, <em>Flight Recorder: A New Lens for Understanding NCCL Watchdog Timeouts</em></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -3151,37 +3174,37 @@ difference</th>
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">this
 device is blocked or slow in the part that runs on the CPU, or took
 another
-branch</span><label id="note-132" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p66">PyTorch blog, Flight Recorder, How to leverage FR dumps for post-timeout analysis?</a></span></span>,
+branch</span><label id="note-133" for="sn-213" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-213" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p66">PyTorch blog, Flight Recorder, How to leverage FR dumps for post-timeout analysis?</a></span></span>,
 or <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">its
 GPU
-hangs</span><sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup></td>
+hangs</span><sup class="sn-ref"><a href="#note-133" title="Same paper as note 133">133</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">the same collective, but in another
 state</td>
 <td style="text-align: left;">the same causes, or <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">the
-network</span><sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup></td>
+network</span><sup class="sn-ref"><a href="#note-133" title="Same paper as note 133">133</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">another collective</td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">the
 program took different
-branches</span><sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup></td>
+branches</span><sup class="sn-ref"><a href="#note-133" title="Same paper as note 133">133</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">another size or number format</td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">wrong
-arguments</span><sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup></td>
+arguments</span><sup class="sn-ref"><a href="#note-133" title="Same paper as note 133">133</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">no difference, all waiting</td>
 <td style="text-align: left;"><span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p66">the
-network</span><sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup></td>
+network</span><sup class="sn-ref"><a href="#note-133" title="Same paper as note 133">133</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -3190,10 +3213,10 @@ process is executing at the moment. FLARE, a diagnosis tool for training
 clusters, uses it in this way. If one process <span class="claim"
 src="2502.05413v2#S5.SS1.SSS0.Px1.p1">is stopped in a function that is
 not
-communication</span><label id="note-133" for="sn-216" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cui et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">§5.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">§5.1 (paragraph heading 1), ¶2</a></span></span>,
+communication</span><label id="note-134" for="sn-219" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cui et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">§5.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05413v2#S5.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">§5.1 (paragraph heading 1), ¶2</a></span></span>,
 it is the suspect. If <span class="claim"
 src="2502.05413v2#S5.SS1.SSS0.Px1.p2">all are stopped in the same
-communication</span><sup class="sn-ref"><a href="#note-133" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">133b</a></sup>,
+communication</span><sup class="sn-ref"><a href="#note-134" title="Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’">134b</a></sup>,
 the list does not show which device or cable is at fault, and the
 communication itself has to be examined.</p>
 <p>A debugger can itself cause a hang. A breakpoint stops a single
@@ -3201,7 +3224,7 @@ process, and all others then wait for it. In torchtitan, a breakpoint on
 a device whose output is not shown <span class="claim"
 src="url_github-com-pytorch-torchtitan-blob-main-docs-debugging-md-537f8d73#p20">hangs
 without ever showing a
-prompt</span><label id="note-134" for="sn-218" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="paragraph p20">torchtitan debugging guide, Distributed Breakpoints and LOGRANK</a></span></span>.</p>
+prompt</span><label id="note-135" for="sn-221" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" target="_blank" rel="noopener" title="paragraph p20">torchtitan debugging guide, Distributed Breakpoints and LOGRANK</a></span></span>.</p>
 <div class="take">
 <p>A difference gives a direction for the search, and not a
 diagnosis.</p>
@@ -3260,11 +3283,11 @@ layers, one device sends its result directly to another. In the flight
 recorder, single transfers inside a coalesced group <span class="claim"
 src="url_github-com-pytorch-pytorch-issues-137969-34c773eb#p14">keep the
 state “scheduled” by
-design</span><label id="note-135" for="sn-219" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-219" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/issues/137969" target="_blank" rel="noopener" title="paragraph p14">PyTorch issue 137969, Comment (wconstab, 2024-10-15)</a></span></span>,
+design</span><label id="note-136" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/pytorch/issues/137969" target="_blank" rel="noopener" title="paragraph p14">PyTorch issue 137969, Comment (wconstab, 2024-10-15)</a></span></span>,
 because <span class="claim"
 src="url_github-com-pytorch-pytorch-issues-137969-34c773eb#p14">the
 group runs as one
-kernel</span><sup class="sn-ref"><a href="#note-135" title="Same paper as note 135">135</a></sup>.
+kernel</span><sup class="sn-ref"><a href="#note-136" title="Same paper as note 136">136</a></sup>.
 Only the entry for the whole group shows the true state. A reader who
 does not know this sees unfinished transfers everywhere and searches in
 the wrong place.</p>
@@ -3276,20 +3299,20 @@ indefinitely, which is called a deadlock. The program is correct for
 every group on its own. Pan et al. show that <span class="claim"
 src="2303.06324v2#S2.SS3.p5">a different order on different devices is a
 necessary
-condition</span><label id="note-136" for="sn-221" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-221" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pan et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2303.06324v2#S2.SS3.p5" target="_blank" rel="noopener" title="Pan et al. 2023, 2.3. Analysis of GPU Collective Deadlocks">§2.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2303.06324v2#S2.T1" target="_blank" rel="noopener" title="Pan et al. 2023, Table 1">Table 1 (§2)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2303.06324v2#S2.SS4.SSS3.p5" target="_blank" rel="noopener" title="Pan et al. 2023, 2.4. Simulation Based Analysis, ‘2.4.3. Result Analysis’">§2.4.3, ¶5</a></span></span>.
+condition</span><label id="note-137" for="sn-224" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pan et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2303.06324v2#S2.SS3.p5" target="_blank" rel="noopener" title="Pan et al. 2023, 2.3. Analysis of GPU Collective Deadlocks">§2.3, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2303.06324v2#S2.T1" target="_blank" rel="noopener" title="Pan et al. 2023, Table 1">Table 1 (§2)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2303.06324v2#S2.SS4.SSS3.p5" target="_blank" rel="noopener" title="Pan et al. 2023, 2.4. Simulation Based Analysis, ‘2.4.3. Result Analysis’">§2.4.3, ¶5</a></span></span>.
 In their simulation with 3,072 GPUs and a probability of one in a
 billion for such a change of order, <span class="claim"
 src="2303.06324v2#S2.T1">0.47% of the rounds ended in a
-deadlock</span><sup class="sn-ref"><a href="#note-136" title="Pan et al. 2023, Table 1">136b</a></sup>.
+deadlock</span><sup class="sn-ref"><a href="#note-137" title="Pan et al. 2023, Table 1">137b</a></sup>.
 The share <span class="claim"
 src="2303.06324v2#S2.SS4.SSS3.p5">increases with the number of
-GPUs</span><sup class="sn-ref"><a href="#note-136" title="Pan et al. 2023, 2.4. Simulation Based Analysis, ‘2.4.3. Result Analysis’">136c</a></sup>.
+GPUs</span><sup class="sn-ref"><a href="#note-137" title="Pan et al. 2023, 2.4. Simulation Based Analysis, ‘2.4.3. Result Analysis’">137c</a></sup>.
 A layout can therefore pass every test on 8 GPUs and hang at full
 scale.</p>
 <p>Newer versions of NCCL <span class="claim"
 src="url_pytorch-org-blog-flight-recorder-a-new-lens-for-understandin#p45">can
 force the GPU to execute the operations in the order in which they were
-scheduled</span><label id="note-137" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p45">PyTorch blog, Flight Recorder, Cross-rank CPU execution divergence, ‘Edge case: Collective GPU execution reordering’</a></span></span>.</p>
+scheduled</span><label id="note-138" for="sn-227" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-227" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" target="_blank" rel="noopener" title="paragraph p45">PyTorch blog, Flight Recorder, Cross-rank CPU execution divergence, ‘Edge case: Collective GPU execution reordering’</a></span></span>.</p>
 <div class="take">
 <p>Code that is correct for each group can still deadlock if a device
 belongs to several.</p>
@@ -3312,7 +3335,7 @@ search.</p>
 parameters, <span class="claim"
 src="2611.21003v2#S3.SS3.SSS2.Px6.p1">“the loss jumped from about 0.9 to
 about
-18”</span><label id="note-138" for="sn-225" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S3.SS3.SSS2.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px6.p1">Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’</a></span></span>.
+18”</span><label id="note-139" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S3.SS3.SSS2.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px6.p1">Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’</a></span></span>.
 Such a sudden increase is called a <span class="term"
 data-def="A sudden rise of the training loss within a few steps, after which the run either recovers or diverges (3.1)."
 tabindex="0">loss spike</span>. The curve looks the same whether one
@@ -3321,9 +3344,6 @@ multiplied incorrectly. Experiments can narrow down the cause. Spikes
 that originate in the architecture of the model are treated in
 <a class="lec" href="../f3-decoder-block/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.1">Lecture 3.1</a>
 <a class="lec" href="../f3-decoder-block/index.html#signs-of-instability" title="The decoder block, section 5">§5</a>.</p>
-<p>Three methods follow: for a single run that has failed, for a bad run
-that can be compared with a good one, and for a failure in one number
-format only.</p>
 <h3 id="the-order-of-the-checks">The order of the checks</h3>
 <p>The idea is to repeat the same step and to change one condition each
 time. This requires a checkpoint from shortly before the spike, with the
@@ -3353,24 +3373,25 @@ has also recurred on other devices.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">1. on the same devices</td>
-<td style="text-align: left;">data, program, number format, or a chip
-that always fails</td>
+<td style="text-align: left;">data, state of the model or optimiser,
+program, number format, or a chip that always fails</td>
 <td style="text-align: left;">chance: timing, or a device that fails
 intermittently</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2. on other devices</td>
-<td style="text-align: left;">data, program, or number format</td>
+<td style="text-align: left;">data, state, program, or number
+format</td>
 <td style="text-align: left;">one of the first devices</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">3. with other data</td>
-<td style="text-align: left;">state of the model or optimiser</td>
+<td style="text-align: left;">state, program, or number format</td>
 <td style="text-align: left;">this batch</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">4. in 32 bits</td>
-<td style="text-align: left;">data or program</td>
+<td style="text-align: left;">data, state, or program</td>
 <td style="text-align: left;">number format</td>
 </tr>
 </tbody>
@@ -3379,15 +3400,15 @@ intermittently</td>
 examined the batches in which spikes had occurred and <span
 class="claim" src="2501.00656v3#S3.SS1.p1">found many documents with
 long repeated sequences of
-tokens</span><label id="note-139" for="sn-226" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p3" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p4" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶4</a></span></span>.
+tokens</span><label id="note-140" for="sn-229" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p3" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.00656v3#S3.SS1.p4" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">§3.1, ¶4</a></span></span>.
 The relation was not deterministic. The same sequence could cause a
 spike <span class="claim" src="2501.00656v3#S3.SS1.p3">in one order of
 the data, and none after the data had been
-reshuffled</span><sup class="sn-ref"><a href="#note-139" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">139b</a></sup>.
+reshuffled</span><sup class="sn-ref"><a href="#note-140" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">140b</a></sup>.
 On average, however, <span class="claim"
 src="2501.00656v3#S3.SS1.p4">spikes became less frequent when such
 sequences were
-removed</span><sup class="sn-ref"><a href="#note-139" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">139c</a></sup>.
+removed</span><sup class="sn-ref"><a href="#note-140" title="OLMo et al. 2024, Section 3.1 Repeated n-Grams">140c</a></sup>.
 In the table this corresponds to row 3, and it shows that a batch may be
 harmful only in combination with a certain state of the model.</p>
 <p>No answer is certain. The checkpoint may already have been corrupted
@@ -3398,7 +3419,7 @@ GPUs in a study at ByteDance, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zheng-pdf#p45">the share of
 repetitions with a wrong result ranged from 100% down to one in a
 hundred
-million</span><label id="note-140" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p45">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining</a></span></span>
+million</span><label id="note-141" for="sn-232" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" target="_blank" rel="noopener" title="paragraph p45">Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining</a></span></span>
 (see
 <a class="lec" href="../f5-4-silent-data-corruption/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.4">Lecture 5.4</a>).</p>
 <div class="take">
@@ -3424,25 +3445,25 @@ rollback alone is not
 sufficient</span><sup class="sn-ref"><a href="#note-10" title="Hugging Face, Smol Training Playbook, [Staying the Course](https://huggingfacetb-smol-training-playbook.hf.space/#staying-the-c…">10a</a></sup>.
 It suggests, for example, stricter gradient clipping, which limits the
 size of the
-gradients<label id="note-141" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.</p>
+gradients<label id="note-142" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.</p>
 <p>K2-Horizon shows that the most recent checkpoint is not always early
 enough. The spike occurred near step 199,555. Resumed from step 199,500,
 <span class="claim" src="2611.21003v2#S3.SS3.SSS2.Px6.p1">the loss
 spiked again at nearly the same step in five of the six attempts that
 reached
-it</span><sup class="sn-ref"><a href="#note-138" title="Same paper as note 138">138</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-139" title="Same paper as note 139">139</a></sup>.
 <span class="claim" src="2611.21003v2#S3.SS3.SSS2.Px6.p1">Resumed from
 step 196,000, the run passed this point without a
-spike</span><sup class="sn-ref"><a href="#note-138" title="Same paper as note 138">138</a></sup>.
+spike</span><sup class="sn-ref"><a href="#note-139" title="Same paper as note 139">139</a></sup>.
 Soon afterwards <span class="claim"
 src="2611.21003v2#S3.SS3.SSS2.Px6.p1">new spikes followed, and near step
 200,520 another deeper rollback was
-necessary</span><sup class="sn-ref"><a href="#note-138" title="Same paper as note 138">138</a></sup>.
+necessary</span><sup class="sn-ref"><a href="#note-139" title="Same paper as note 139">139</a></sup>.
 The report identifies no cause for these spikes. For late spikes in
 general it <span class="claim"
 src="2611.21003v2#S3.SS3.SSS2.Px3.p1">suspects the long phase at a
 constant learning
-rate</span><label id="note-142" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S3.SS3.SSS2.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px3.p1">Team et al. 2026g, Section 3.3 The Training Runs, ‘Spikes across the fleet’</a></span></span>.
+rate</span><label id="note-143" for="sn-240" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-240" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S3.SS3.SSS2.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS2.Px3.p1">Team et al. 2026g, Section 3.3 The Training Runs, ‘Spikes across the fleet’</a></span></span>.
 A run can therefore continue while the cause of its spike remains
 unknown. If the cause is a fault in the program, no rollback helps, and
 the fix has to come first.</p>
@@ -3464,7 +3485,7 @@ to locate this operator. It stores a hash, a short fingerprint, of every
 result, and <span class="claim"
 src="url_docs-pytorch-org-tutorials-recipes-debug-mode-tutorial-html#p21">the
 first hash that differs shows where the divergence
-originates</span><label id="note-143" for="sn-238" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-238" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/tutorials/recipes/debug_mode_tutorial.html" target="_blank" rel="noopener" title="paragraph p21">PyTorch DebugMode recipe, Log Triton kernels</a></span></span>.</p>
+originates</span><label id="note-144" for="sn-241" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-241" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/tutorials/recipes/debug_mode_tutorial.html" target="_blank" rel="noopener" title="paragraph p21">PyTorch DebugMode recipe, Log Triton kernels</a></span></span>.</p>
 <p>Two caveats apply. An operator that was not recorded may have caused
 the difference, so the cause lies at this operator or before it. And if
 the two runs add in a different order, the first difference is only
@@ -3488,18 +3509,18 @@ failure disappears, this component is the place to investigate.</p>
 model with 7 billion parameters <span class="claim"
 src="2409.12517v2#S1.p2">diverged, but only after training on 220
 billion
-tokens</span><label id="note-144" for="sn-239" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-239" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fishman et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.12517v2#S1.p2" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.12517v2#S4.SS4.p1" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">§4.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.12517v2#S2.p4" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 2 Background and Challenges of FP8 Training in LLMs">§2, ¶4</a></span></span>.
+tokens</span><label id="note-145" for="sn-242" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-242" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fishman et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2409.12517v2#S1.p2" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2409.12517v2#S4.SS4.p1" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">§4.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2409.12517v2#S2.p4" target="_blank" rel="noopener" title="Fishman et al. 2024, Section 2 Background and Challenges of FP8 Training in LLMs">§2, ¶4</a></span></span>.
 When <span class="claim" src="2409.12517v2#S4.SS4.p1">the last linear
 layer of the feed-forward blocks was kept in a higher precision, the
 training
-converged</span><sup class="sn-ref"><a href="#note-144" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">144b</a></sup>.
+converged</span><sup class="sn-ref"><a href="#note-145" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">145b</a></sup>.
 An analysis of the values in this layer revealed the reason: <span
 class="claim" src="2409.12517v2#S4.SS4.p1">the activation function
 before it can produce a few extremely large values, or
-outliers</span><sup class="sn-ref"><a href="#note-144" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">144b</a></sup>.
+outliers</span><sup class="sn-ref"><a href="#note-145" title="Fishman et al. 2024, Section 4.4 Smooth-SwiGlu">145b</a></sup>.
 The scale of the 8-bit numbers was <span class="claim"
 src="2409.12517v2#S2.p4">derived from earlier
-steps</span><sup class="sn-ref"><a href="#note-144" title="Fishman et al. 2024, Section 2 Background and Challenges of FP8 Training in LLMs">144c</a></sup>,
+steps</span><sup class="sn-ref"><a href="#note-145" title="Fishman et al. 2024, Section 2 Background and Challenges of FP8 Training in LLMs">145c</a></sup>,
 so a sudden outlier exceeded the range.</p>
 <p>The run with the changed component must be long enough for the
 failure to appear. A checkpoint from shortly before it reduces this
@@ -3521,10 +3542,10 @@ therefore holds it, and the device that reports it provides no
 information about the origin. The search has to examine the inputs of
 the collective, before the values were combined.</p>
 <p>PyTorch can perform this check. If the variable
-<code>TORCH_DIST_NAN_CHECK</code> is set, <span class="claim"
+<code>TORCH_DIST_NAN_CHECK</code> is set to 1, <span class="claim"
 src="url_docs-pytorch-org-docs-2-16-torch-nccl-environment-variables-html-9ef52ee1#t1">the
 inputs of every collective are checked for
-NaN</span><sup class="sn-ref"><a href="#note-122" title="Same paper as note 122">122</a></sup>.
+NaN</span><sup class="sn-ref"><a href="#note-123" title="Same paper as note 123">123</a></sup>.
 The check is disabled by default. It does not detect a NaN that arises
 in the collective itself, for example when one device sends plus
 infinity and another minus infinity. It is therefore better to test for
@@ -3534,12 +3555,12 @@ executes asynchronously, that is, behind the program, so that <span
 class="claim"
 src="url_github-com-stas00-the-art-of-debugging-blob-master-skill-md-450d3e39#p16">the
 reported line is usually the wrong
-one</span><label id="note-145" for="sn-244" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-244" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bekman</span>, <span class="pl">a</span> <a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="Bekman, The Art of Debugging, Cryptic CUDA errors">The Art of Debugging, Cryptic CUDA errors</a>; <span class="pl">b</span> <a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="Bekman, The Art of Debugging, Localization techniques">The Art of Debugging, Localization techniques</a></span></span>.
+one</span><label id="note-146" for="sn-247" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-247" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bekman</span>, <span class="pl">a</span> <a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="Bekman, The Art of Debugging, Cryptic CUDA errors">The Art of Debugging, Cryptic CUDA errors</a>; <span class="pl">b</span> <a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" title="Bekman, The Art of Debugging, Localization techniques">The Art of Debugging, Localization techniques</a></span></span>.
 Synchronous execution can be enforced. The report then becomes exact,
 but <span class="claim"
 src="url_github-com-stas00-the-art-of-debugging-blob-master-skill-md-450d3e39#p6">race
 conditions may appear or
-disappear</span><sup class="sn-ref"><a href="#note-145" title="Bekman, The Art of Debugging, Localization techniques">145b</a></sup>.</p>
+disappear</span><sup class="sn-ref"><a href="#note-146" title="Bekman, The Art of Debugging, Localization techniques">146b</a></sup>.</p>
 <div class="take">
 <p>Inspect the inputs of the collective, because it propagates the NaN
 to every device.</p>
@@ -3556,39 +3577,40 @@ and then collapsed. In the first experiment the attention kernel was a
 research implementation. It computed everything in BF16, <span
 class="claim" src="2608.02091v3#S2.SS1.p1">including its running sums,
 which vendor kernels keep in 32
-bits</span><label id="note-146" for="sn-246" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-246" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Xie et al. 2026b, Section 2.1 A streaming-softmax kernel computed in bf16</a></span></span>.
+bits</span><label id="note-147" for="sn-249" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-249" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Xie et al. 2026b, Section 2.1 A streaming-softmax kernel computed in bf16</a></span></span>.
 <span class="claim" src="2608.02091v3#S2.SS1.p1">All six runs collapsed
 between steps 700 and
-1,400</span><sup class="sn-ref"><a href="#note-146" title="Same paper as note 146">146</a></sup>.</p>
+1,400</span><sup class="sn-ref"><a href="#note-147" title="Same paper as note 147">147</a></sup>.</p>
 <p>The authors did not simply replace the kernel. In every step they
 computed the gradients twice, with the faulty kernel and with one that
 computes in 32 bits. Then they <span class="claim"
 src="2608.02091v3#S3.SS1.p1">replaced the gradient of one group of
 weights by the accurate one and left all others
-unchanged</span><label id="note-147" for="sn-248" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-248" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Xie et al. 2026b, Section 3.1 Restoring one gradient at a time</a></span></span>.
+unchanged</span><label id="note-148" for="sn-251" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Xie et al. 2026b, Section 3.1 Restoring one gradient at a time</a></span></span>.
 <span class="claim" src="2608.02091v3#S3.SS1.p1">Restoring only the
 gradient of the weights for queries and keys prevented the collapse in
 every model
-tested</span><sup class="sn-ref"><a href="#note-147" title="Same paper as note 147">147</a></sup>.
+tested</span><sup class="sn-ref"><a href="#note-148" title="Same paper as note 148">148</a></sup>.
 <span class="claim" src="2608.02091v3#S3.SS1.p1">Restoring that of the
 feed-forward weights prevented
-none</span><sup class="sn-ref"><a href="#note-147" title="Same paper as note 147">147</a></sup>.
+none</span><sup class="sn-ref"><a href="#note-148" title="Same paper as note 148">148</a></sup>.
 Nothing else in the step was changed, so the errors in these gradients
 caused the collapse.</p>
 <p>A second experiment in the same paper provides weaker evidence. With
 PyTorch’s own attention kernel in BF16, <span class="claim"
 src="2608.02091v3#S2.SS2.p1">all six runs
-collapsed</span><label id="note-148" for="sn-251" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-251" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xie et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.02091v3#S2.SS2.p1" target="_blank" rel="noopener" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.02091v3#S2.SS2.p2" target="_blank" rel="noopener" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">§2.2, ¶2</a></span></span>,
+collapsed</span><label id="note-149" for="sn-254" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Xie et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.02091v3#S2.SS2.p1" target="_blank" rel="noopener" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.02091v3#S2.SS2.p2" target="_blank" rel="noopener" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">§2.2, ¶2</a></span></span>,
 and with attention in 32 bits <span class="claim"
 src="2608.02091v3#S2.SS2.p2">none
-did</span><sup class="sn-ref"><a href="#note-148" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">148b</a></sup>.
+did</span><sup class="sn-ref"><a href="#note-149" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">149b</a></sup>.
 But <span class="claim" src="2608.02091v3#S2.SS2.p2">this changed the
 implementation together with the number
-format</span><sup class="sn-ref"><a href="#note-148" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">148b</a></sup>,
+format</span><sup class="sn-ref"><a href="#note-149" title="Xie et al. 2026b, Section 2.2 PyTorch’s fused bf16 attention">149b</a></sup>,
 so the two effects cannot be separated.</p>
 <p>The models were small, and they were trained <span class="claim"
-src="2608.02091v3#S2.p1">without weight decay and at a high learning
-rate</span><label id="note-149" for="sn-254" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-254" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Xie et al. 2026b, Section 2 Where the Errors Come From</a></span></span>.
+src="2608.02091v3#S2.p1">without weight decay and at a learning rate
+that stayed near its
+peak</span><label id="note-150" for="sn-257" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-257" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02091v3#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Xie et al. 2026b, Section 2 Where the Errors Come From</a></span></span>.
 Large models may behave differently.</p>
 <div class="take">
 <p>Change one quantity only, and leave the rest of the step
@@ -3603,19 +3625,19 @@ and should be bitwise identical.</p>
 <p>Printed losses are too coarse, because <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p8">two
 runs can print the same loss while the last bits of their gradients
-differ</span><label id="note-150" for="sn-255" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-255" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, How to verify determinism">deterministic pretraining, How to verify determinism</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, Localize divergence with granular tracing">deterministic pretraining, Localize divergence with granular tracing</a>; <span class="pl">c</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">deterministic pretraining, Compare traces offline</a></span></span>.
+differ</span><label id="note-151" for="sn-258" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-258" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, How to verify determinism">deterministic pretraining, How to verify determinism</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, Localize divergence with granular tracing">deterministic pretraining, Localize divergence with granular tracing</a>; <span class="pl">c</span> <a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">deterministic pretraining, Compare traces offline</a></span></span>.
 Each run therefore stores <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p9">a
 fingerprint of the exact loss and of a few other metrics at every
-step</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, How to verify determinism">150a</a></sup>.
+step</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, How to verify determinism">151a</a></sup>.
 Then the recording is narrowed, <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p13">from
 the step to the module, the operator, and the
-kernel</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Localize divergence with granular tracing">150b</a></sup>.
+kernel</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Localize divergence with granular tracing">151b</a></sup>.
 Each device writes its own file, <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p16">without
 additional communication, which could mask a race
-condition</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup>.</p>
+condition</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup>.</p>
 <p>The first difference on each device is then interpreted as
 follows.</p>
 <table>
@@ -3636,7 +3658,7 @@ follows.</p>
 <td style="text-align: left;">equal inputs, different outputs</td>
 <td style="text-align: left;"><span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#t1">possible
-origin</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup></td>
+origin</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup></td>
 <td style="text-align: left;">investigate this operator</td>
 </tr>
 <tr class="even">
@@ -3644,7 +3666,7 @@ origin</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, determi
 <td style="text-align: left;"><span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#t1">the
 difference originated
-elsewhere</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup></td>
+elsewhere</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup></td>
 <td style="text-align: left;">trace it back</td>
 </tr>
 <tr class="odd">
@@ -3652,7 +3674,7 @@ elsewhere</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, dete
 <td style="text-align: left;"><span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#t1">it
 was not
-recorded</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup></td>
+recorded</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup></td>
 <td style="text-align: left;">record more steps or devices</td>
 </tr>
 </tbody>
@@ -3660,15 +3682,15 @@ recorded</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deter
 <p>If many devices identify the same operator, <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p20">this
 operator itself is probably
-nondeterministic</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup>.
+nondeterministic</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup>.
 If only a few do, <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p20">their
 placement in the network or their input is
-suspect</span><sup class="sn-ref"><a href="#note-150" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">150c</a></sup>.
+suspect</span><sup class="sn-ref"><a href="#note-151" title="NVIDIA 2026, deterministic pretraining, Compare traces offline">151c</a></sup>.
 The method can miss <span class="claim"
 src="url_developer-nvidia-com-blog--pretraining-with-nvidia-megatron-core-09730c42#p24">custom
-kernels that do not pass through
-PyTorch</span><label id="note-151" for="sn-264" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-264" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="paragraph p24">NVIDIA 2026, deterministic pretraining, Rule out false alarms</a></span></span>.
+kernels that are not called through PyTorch’s
+dispatcher</span><label id="note-152" for="sn-267" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-267" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/" target="_blank" rel="noopener" title="paragraph p24">NVIDIA 2026, deterministic pretraining, Rule out false alarms</a></span></span>.
 The post proposes a procedure and does not report how many faults were
 found with it.</p>
 <div class="take">
@@ -3682,20 +3704,20 @@ the larger of the two. If two programs can be made bitwise identical, no
 tolerance is required, and any difference is a fault. Thinking Machines
 operates its programs for training and for inference in this way for
 most models. Two of the faults that it reports demonstrate the
-benefit<label id="note-152" for="sn-265" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-265" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" data-title="Zero Train-Inference Mismatch on Tinker">Thinking Machines 2026, zero mismatch</a>, <em>Zero Train-Inference Mismatch on Tinker</em></span></span>.</p>
+benefit<label id="note-153" for="sn-268" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-268" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" data-title="Zero Train-Inference Mismatch on Tinker">Thinking Machines 2026, zero mismatch</a>, <em>Zero Train-Inference Mismatch on Tinker</em></span></span>.</p>
 <p>In the first, <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p20">a
 few parameters had been stored in BF16 that should have been in 32
-bits</span><label id="note-153" for="sn-266" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-266" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Thinking Machines 2026</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="Thinking Machines 2026, zero mismatch, Incorrect checkpoints">zero mismatch, Incorrect checkpoints</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="Thinking Machines 2026, zero mismatch, Race conditions in the scheduler">zero mismatch, Race conditions in the scheduler</a></span></span>.
+bits</span><label id="note-154" for="sn-269" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Thinking Machines 2026</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="Thinking Machines 2026, zero mismatch, Incorrect checkpoints">zero mismatch, Incorrect checkpoints</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener" title="Thinking Machines 2026, zero mismatch, Race conditions in the scheduler">zero mismatch, Race conditions in the scheduler</a></span></span>.
 <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p20">The
 earlier test with a tolerance had not detected
-it</span><sup class="sn-ref"><a href="#note-153" title="Thinking Machines 2026, zero mismatch, Incorrect checkpoints">153a</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-154" title="Thinking Machines 2026, zero mismatch, Incorrect checkpoints">154a</a></sup>.
 In the second, race conditions corrupted the stored keys and values,
 although <span class="claim"
 src="url_thinkingmachines-ai-news-zero-train-inference-mismatch-a1cb6143#p13">such
 a race might occur only once in millions of
-tokens</span><sup class="sn-ref"><a href="#note-153" title="Thinking Machines 2026, zero mismatch, Race conditions in the scheduler">153b</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-154" title="Thinking Machines 2026, zero mismatch, Race conditions in the scheduler">154b</a></sup>.
 A test that runs continuously detects even such rare cases.</p>
 <p>An error common to both programs remains invisible, so the
 comparisons of
@@ -3755,7 +3777,7 @@ automatically?</strong> Tools can generate many configurations and run
 them. One such tool found 20 new faults, and <span class="claim"
 src="url_wingtecher-com-themes-wingtecherresearch-assets-papers-paper#p80">19
 of them were
-crashes</span><label id="note-154" for="sn-269" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-269" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" target="_blank" rel="noopener" title="paragraph p80">CaMFuzz paper, Section 6.1 Bugs in Real-World Distributed Training Systems</a></span></span>.
+crashes</span><label id="note-155" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" target="_blank" rel="noopener" title="paragraph p80">CaMFuzz paper, Section 6.1 Bugs in Real-World Distributed Training Systems</a></span></span>.
 What is missing is a reference that is valid for every program.</li>
 <li><strong>How large may differences be in formats of very low
 precision?</strong> The method of
@@ -4055,10 +4077,10 @@ Both are correct if one asks which quantity the fault depends on
 (<a class="lec self" href="#from-small-tests-to-the-full-run">§4</a>).
 On hangs, Yu et al. <span class="claim"
 src="2506.10426v1#S3.SS1.p1">found them only in
-training</span><label id="note-155" for="sn-271" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-271" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Yu et al. 2025d, III-A RQ1: Symptoms Analysis</a></span></span>,
+training</span><label id="note-156" for="sn-274" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-274" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.10426v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Yu et al. 2025d, III-A RQ1: Symptoms Analysis</a></span></span>,
 whereas Liu et al. count <span class="claim"
 src="2506.09713v2#S4.SS2.SSS3.p2">30 during
-serving</span><label id="note-156" for="sn-272" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-272" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09713v2#S4.SS2.SSS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p2">Liu et al. 2025l, 4.2. Symptom Distribution, ‘4.2.3. Inference/Serving’</a></span></span>.
+serving</span><label id="note-157" for="sn-275" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-275" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.09713v2#S4.SS2.SSS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p2">Liu et al. 2025l, 4.2. Symptom Distribution, ‘4.2.3. Inference/Serving’</a></span></span>.
 And the causes of hangs identified by Meta lie mostly in the program,
 whereas the reports from production in
 <a class="lec" href="../f5-3-detection-recovery/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.3">Lecture 5.3</a>
@@ -4074,15 +4096,15 @@ problem<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a><
 faults<sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</li>
 <li>Hugging Face, <em>The Smol Training Playbook</em> (2025): the start
 of SmolLM3, with its drop in throughput and the fault in the initial
-weights<sup class="sn-ref"><a href="#note-141" title="Same paper as note 141">141</a></sup>.</li>
+weights<sup class="sn-ref"><a href="#note-142" title="Same paper as note 142">142</a></sup>.</li>
 <li>PyTorch, <em>Flight Recorder: A New Lens for Understanding NCCL
 Watchdog Timeouts</em>: causes of hangs with examples in
-code<sup class="sn-ref"><a href="#note-131" title="Same paper as note 131">131</a></sup>.</li>
+code<sup class="sn-ref"><a href="#note-132" title="Same paper as note 132">132</a></sup>.</li>
 <li>AI21, <em>One token to corrupt them all</em>: a complete search,
 including the attempts that
-failed<label id="note-157" for="sn-277" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-277" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" data-title="One token to corrupt them all: a vLLM debugging tale">AI21, vLLM Mamba debugging post</a>, <em>One token to corrupt them all: a vLLM debugging tale</em></span></span>.</li>
+failed<label id="note-158" for="sn-280" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-280" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" data-title="One token to corrupt them all: a vLLM debugging tale">AI21, vLLM Mamba debugging post</a>, <em>One token to corrupt them all: a vLLM debugging tale</em></span></span>.</li>
 <li>Bekman, <em>The Art of Debugging</em>: methods and tools from
-practice<label id="note-158" for="sn-278" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-278" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" data-title="stas00/the-art-of-debugging: SKILL.md">Bekman, The Art of Debugging</a>, <em>stas00/the-art-of-debugging: SKILL.md</em></span></span>.</li>
+practice<label id="note-159" for="sn-281" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-281" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" target="_blank" rel="noopener" data-title="stas00/the-art-of-debugging: SKILL.md">Bekman, The Art of Debugging</a>, <em>stas00/the-art-of-debugging: SKILL.md</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f1-4-delivered-performance/index.html">← Lecture 1.4: Delivered performance</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Cui et al. 2025c.</b> Flare: Anomaly Diagnostics for Divergent LLM Training in GPU Clusters of Thousand-Plus Scale. Weihao Cui, Ji Zhang, Han Zhao, and 5 others. <a href="https://arxiv.org/abs/2502.05413" rel="noopener">arXiv:2502.05413</a></li><li><b>Fishman et al. 2024.</b> Scaling FP8 training to trillion-token LLMs. Maxim Fishman, Brian Chmiel, Ron Banner, Daniel Soudry. <a href="https://arxiv.org/abs/2409.12517" rel="noopener">arXiv:2409.12517</a></li><li><b>Gao et al. 2025 (LLM training systems, abstract).</b> An Empirical Study of Issues in Large Language Model Training Systems. <a href="https://www.microsoft.com/en-us/research/publication/an-empirical-study-of-issues-in-large-language-model-training-systems/" rel="noopener">microsoft.com</a></li><li><b>Gao et al. 2026b.</b> An Empirical Study of Issues in GPU Kernel Libraries for LLM Systems. Yanjie Gao, Jiayi Bi, Haoxiang Lin, Ling Feng. <a href="https://arxiv.org/abs/2611.09280" rel="noopener">arXiv:2611.09280</a></li><li><b>Jia et al. 2026.</b> A Few GPUs, A Whole Lotta Scale: Faithful LLM Training Emulation with PrismLLM. Boyi Jia, Shaoke Xi, ChonLam Lao, and 7 others. <a href="https://arxiv.org/abs/2605.15617" rel="noopener">arXiv:2605.15617</a></li><li><b>Jiang et al. 2025b.</b> TTrace: Lightweight Error Checking and Diagnosis for Distributed Training. Haitian Jiang, Shaowei Zhu, Zhen Zhang, and 5 others. <a href="https://arxiv.org/abs/2506.09280" rel="noopener">arXiv:2506.09280</a></li><li><b>Kim et al. 2026f.</b> Operating Multi-Node Full Fine-Tuning on NVIDIA B300: A Field Report on Telemetry-Based Triage, Negative Results, and Operational Hardening. Seon Ho Kim, Ui Jeong Jeon, Su Hyeon Kim, Min Tae Hwang. <a href="https://arxiv.org/abs/2608.05944" rel="noopener">arXiv:2608.05944</a></li><li><b>Kwai Keye Team 2026.</b> Kwai Keye-VL-2.0 Technical Report. Kwai Keye Team, Bin Wen, Changyi Liu, and 50 others. <a href="https://arxiv.org/abs/2606.10651" rel="noopener">arXiv:2606.10651</a></li><li><b>Liu et al. 2025l.</b> A First Look at Bugs in LLM Inference Engines. Mugeng Liu, Siqi Zhong, Weichen Bi, and 5 others. <a href="https://arxiv.org/abs/2506.09713" rel="noopener">arXiv:2506.09713</a></li><li><b>Liu et al. 2025m.</b> Training Report of TeleChat3-MoE. Xinzhang Liu, Chao Wang, Zhihao Yang, and 51 others. <a href="https://arxiv.org/abs/2512.24157" rel="noopener">arXiv:2512.24157</a></li><li><b>Ma et al. 2025c.</b> A Comprehensive Study of Bugs in Modern Distributed Deep Learning Systems. Xiaoxue Ma, Wanwei Zhan, Jiale Chen, and 3 others. <a href="https://arxiv.org/abs/2512.20345" rel="noopener">arXiv:2512.20345</a></li><li><b>OLMo et al. 2024.</b> 2 OLMo 2 Furious. Team OLMo, Pete Walsh, Luca Soldaini, and 40 others. <a href="https://arxiv.org/abs/2501.00656" rel="noopener">arXiv:2501.00656</a></li><li><b>Pan et al. 2023.</b> Comprehensive Deadlock Prevention for GPU Collective Communication. Lichen Pan, Juncheng Liu, Yongquan Fu, and 4 others. <a href="https://arxiv.org/abs/2303.06324" rel="noopener">arXiv:2303.06324</a></li><li><b>Qiao et al. 2026 (FastCI).</b> FastCI: Efficient GPU-Intensive CI for LLM Training Frameworks. Tianshuo Qiao, Naiqian Zheng, Xiaopeng Liu, and 4 others. <a href="https://arxiv.org/abs/2610.01967" rel="noopener">arXiv:2610.01967</a></li><li><b>Rhyner et al. 2026.</b> CertiSum: Bitwise-Identical MXFP4 Training Across Platforms and Parallelism Layouts. Steve Rhyner, Yubo Gao, Stefan de Lasa, and 2 others. <a href="https://arxiv.org/abs/2611.21584" rel="noopener">arXiv:2611.21584</a></li><li><b>Team et al. 2026g.</b> K2-Horizon: A Frontier Fleet of Open Source Language Models. K2 Team, Zhengzhong Liu, Haonan Li, and 92 others. <a href="https://arxiv.org/abs/2611.21003" rel="noopener">arXiv:2611.21003</a></li><li><b>Wen et al. 2026a.</b> Plumbline: When the Loss Lies, Validating LLM Training Correctly. Ruochen Wen, Hongyang Wang, Siwei Li, and 8 others. <a href="https://arxiv.org/abs/2611.13393" rel="noopener">arXiv:2611.13393</a></li><li><b>Wortsman et al. 2023.</b> Small-scale proxies for large-scale Transformer training instabilities. Mitchell Wortsman, Peter J. Liu, Lechao Xiao, and 13 others. <a href="https://arxiv.org/abs/2309.14322" rel="noopener">arXiv:2309.14322</a></li><li><b>Xie et al. 2026b.</b> One QK Channel, Many Sources: Tracing Low-Precision Attention Collapse. Shuxiao Xie, Shuyang Xie, Yuan Cao, and 3 others. <a href="https://arxiv.org/abs/2608.02091" rel="noopener">arXiv:2608.02091</a></li><li><b>Xin 2026b.</b> MoE Pretraining:Parallelism Layout Changes the Model, Not Quality. Esther Xin. <a href="https://arxiv.org/abs/2611.15271" rel="noopener">arXiv:2611.15271</a></li><li><b>Yu et al. 2025d.</b> Towards Understanding Bugs in Distributed Training and Inference Frameworks for Large Language Models. Xiao Yu, Haoxuan Chen, Feifei Niu, and 3 others. <a href="https://arxiv.org/abs/2506.10426" rel="noopener">arXiv:2506.10426</a></li><li><b>Zhan et al. 2026b.</b> Verify Implementation Equivalence of Large Models. Qi Zhan, Xing Hu, Xin Xia, Shanping Li. <a href="https://arxiv.org/abs/2603.21851" rel="noopener">arXiv:2603.21851</a></li><li><b>Zheng et al. 2026 (SDCs in the Wild).</b> SDCs in the Wild: Characterizing and Diagnosing SDC-defective GPUs in Production LLM Training (Operational Systems). <a href="https://www.usenix.org/system/files/osdi26-zheng.pdf" rel="noopener">usenix.org</a></li><li><b>Zulkifli et al. 2025.</b> Verifying Computational Graphs in Production-Grade Distributed Machine Learning Frameworks. Kahfi S. Zulkifli, Wenbo Qian, Shaowei Zhu, and 3 others. <a href="https://arxiv.org/abs/2509.10694" rel="noopener">arXiv:2509.10694</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>AI21, vLLM Mamba debugging post.</b> One token to corrupt them all: a vLLM debugging tale. <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" rel="noopener">ai21.com</a></li><li><b>Bekman, The Art of Debugging.</b> stas00/the-art-of-debugging: SKILL.md. <a href="https://github.com/stas00/the-art-of-debugging/blob/master/SKILL.md" rel="noopener">github.com</a></li><li><b>CaMFuzz paper.</b> CaMFuzz: Testing Distributed Training Frameworks via Abundant Configuration-Model Interactions. <a href="http://www.wingtecher.com/themes/WingTecherResearch/assets/papers/paper_from_27/CaMFuzz_eurosys_camera_ready.pdf" rel="noopener">wingtecher.com</a></li><li><b>DeepSpeed contributing guide.</b> deepspeedai/DeepSpeed: CONTRIBUTING.md. <a href="https://github.com/deepspeedai/DeepSpeed/blob/master/CONTRIBUTING.md" rel="noopener">github.com</a></li><li><b>Hugging Face, Smol Training Playbook.</b> The Smol Training Playbook: The Secrets to Building World-Class LLMs. <a href="https://huggingfacetb-smol-training-playbook.hf.space/" rel="noopener">huggingfacetb-smol-training-playbook.hf.space</a></li><li><b>MaxText test review rules.</b> AI-Hypercomputer/maxtext: .agents/review/testing.md. <a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/.agents/review/testing.md" rel="noopener">github.com</a></li><li><b>Megatron-LM CI guide.</b> nvidia/megatron-lm: skills/mcore-cicd/SKILL.md. <a href="https://github.com/nvidia/megatron-lm/blob/main/skills/mcore-cicd/SKILL.md" rel="noopener">github.com</a></li><li><b>Megatron-LM issue 5059.</b> 🐛 CI failure: 72 functional tests fail golden-value compare on 26.04 (golden refresh required) (nvidia/megatron-lm #5059). <a href="https://github.com/nvidia/megatron-lm/issues/5059" rel="noopener">github.com</a></li><li><b>Megatron-LM issue 7452.</b> Silent numerical-correctness bugs in Megatron Core parallelism composition (nvidia/megatron-lm #7452). <a href="https://github.com/nvidia/megatron-lm/issues/7452" rel="noopener">github.com</a></li><li><b>PyTorch 2.16 LocalTensor tutorial.</b> LocalTensor Tutorial: Single-Process SPMD Debugging. <a href="https://docs.pytorch.org/docs/2.16/notes/local_tensor_tutorial.html" rel="noopener">docs.pytorch.org</a></li><li><b>PyTorch 2.16 NCCL variables.</b> PYTORCH NCCL Backend Environment Variables. <a href="https://docs.pytorch.org/docs/2.16/torch_nccl_environment_variables.html" rel="noopener">docs.pytorch.org</a></li><li><b>PyTorch blog, Flight Recorder.</b> Flight Recorder: A New Lens for Understanding NCCL Watchdog Timeouts. <a href="https://pytorch.org/blog/flight-recorder-a-new-lens-for-understanding-nccl-watchdog-timeouts/" rel="noopener">pytorch.org</a></li><li><b>PyTorch DebugMode recipe.</b> DebugMode: Recording Dispatched Operations and Numerical Debugging. <a href="https://docs.pytorch.org/tutorials/recipes/debug_mode_tutorial.html" rel="noopener">docs.pytorch.org</a></li><li><b>PyTorch flight recorder tutorial.</b> Flight Recorder for Debugging Stuck Jobs. <a href="https://docs.pytorch.org/tutorials/unstable/flight_recorder_tutorial.html" rel="noopener">docs.pytorch.org</a></li><li><b>PyTorch Inductor debugging tutorial.</b> Inductor CPU backend debugging and profiling. <a href="https://docs.pytorch.org/tutorials/intermediate/inductor_debug_cpu.html" rel="noopener">docs.pytorch.org</a></li><li><b>PyTorch issue 137969.</b> Flight recorder cannot mark the state of the batch P2P OP entry as completed. (pytorch/pytorch #137969). <a href="https://github.com/pytorch/pytorch/issues/137969" rel="noopener">github.com</a></li><li><b>PyTorch issue 207105.</b> SDPBackend.MATH + nested tensor to_padded_tensor crashes with INT32 offset overflow in padding kernel when B*H*L*L &gt; INT_MAX (pytorch/pytorch #207105). <a href="https://github.com/pytorch/pytorch/issues/207105" rel="noopener">github.com</a></li><li><b>SGLang CI guide.</b> sgl-project/sglang: .agents/skills/ci-workflow-guide/SKILL.md. <a href="https://github.com/sgl-project/sglang/blob/main/.agents/skills/ci-workflow-guide/SKILL.md" rel="noopener">github.com</a></li><li><b>SPMD types in TorchTitan.</b> <a href="https://docs.pytorch.org/devlogs/distributed/2026-08-26-spmd-types-in-torchtitan/" rel="noopener">docs.pytorch.org</a></li><li><b>Thinking Machines 2026, zero mismatch.</b> Zero Train-Inference Mismatch on Tinker. <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" rel="noopener">thinkingmachines.ai</a></li><li><b>torchtitan debugging guide.</b> pytorch/torchtitan: docs/debugging.md. <a href="https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md" rel="noopener">github.com</a></li><li><b>torchtitan test README.</b> pytorch/torchtitan: tests/README.md. <a href="https://github.com/pytorch/torchtitan/blob/main/tests/README.md" rel="noopener">github.com</a></li><li><b>TrainVerify paper (SOSP 2025).</b> TrainVerify: Equivalence-Based Verification for Distributed LLM Training. <a href="https://orderlab.io/paper/trainverify-sosp25.pdf" rel="noopener">orderlab.io</a></li></ol></section></article></main>
@@ -4735,6 +4757,6 @@ practice<label id="note-158" for="sn-278" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 253 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-25 · 256 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

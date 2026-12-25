@@ -594,7 +594,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Benchmarks and evaluation harnesses</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.16. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what a benchmark score consists of. It
 follows one question and one task of an agent from the file to the
@@ -904,8 +904,8 @@ well but omits the line in about one right answer out of ten, so that 14
 of its 136 right answers are lost. We chose the number 14 because it
 makes the difference exactly zero. Of these 14, we assume that 12 belong
 to the questions that both models had solved and 2 to those that only B
-had solved. The 2 answers that A loses belong to questions that both had
-solved.</p>
+had solved. The 2 answers that A loses belong to two other questions
+that both had solved.</p>
 </div>
 <p>The four numbers change as follows. <span class="calc">The four
 numbers under the strict rule | Both right: 117 − 12 (B lost) − 2 (A
@@ -959,9 +959,9 @@ lost) = 103 | Only A: 7 + 12 = 19 | Only B: 19 − 2 + 2 = 19 | Neither:
 </table>
 <p>The lead has disappeared, and the interval has become wider, because
 the models now disagree on more questions. <span class="calc">Interval
-question by question | Standard error ≈ √(19 + 19) ÷ 200 = 3.1 points |
-1.96 × 3.08 = 6.0 points | Before: √(7 + 19 − 12² ÷ 200) ÷ 200 = 2.5,
-and × 1.96 = 4.9 points</span>
+question by question | Standard error ≈ √(19 + 19) ÷ 200 = 0.0308, or
+3.08 points | 1.96 × 3.08 = 6.0 points | Before: √(7 + 19 − 12² ÷ 200) ÷
+200 = 0.0251, or 2.51 points, and 1.96 × 2.51 = 4.9 points</span>
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>
 also takes the 40 texts as the units (see
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>
@@ -971,14 +971,10 @@ and
 The first interval then widens to ±7 points, so that the lead is not
 shown even under the tolerant rule. The second would probably widen as
 well.</p>
-<p><a class="figref" href="#fig-rule">Figure 1</a> shows other values.
-Published effects differ widely. In the only published pair of
-extraction rules on the same answers that we found, the difference
-between two systems changed from 0 to 5 points, with 80 questions and
-therefore within chance. A change in the form of the question moved the
-score of one model by 22 points, whereas a change of scaffold often had
-no detectable effect
-(<a class="lec self" href="#published-differences-between-harnesses">§3</a>).</p>
+<p><a class="figref" href="#fig-rule">Figure 1</a> shows other values,
+and
+<a class="lec self" href="#published-differences-between-harnesses">§3</a>
+reports published effects.</p>
 <div id="fig-rule" class="figure" data-widget="rule">
 <p><strong>Figure 1.</strong> The 200 questions of the example under the
 tolerant and the strict rule. Each band is divided into the four groups,
@@ -1080,7 +1076,7 @@ as an exchange: slow and careful writing of the tasks for fast and
 reliable
 grading</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yao et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.12045v1#S4.SS2.p3" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 4.2 Key Characteristics">§4.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.12045v1#S4.p4" target="_blank" rel="noopener" title="Yao et al. 2024b, Section 4 Benchmark Construction">§4, ¶4</a></span></span>.
 They tested and revised each instruction <span class="claim"
-src="2406.12045v1#S4.p4">until no ambiguity
+src="2406.12045v1#S4.p4">until they were certain that no ambiguity
 remained</span><sup class="sn-ref"><a href="#note-5" title="Yao et al. 2024b, Section 4 Benchmark Construction">5b</a></sup>.</p>
 <p>Why is the result compared, and not the list of actions? Most tasks
 can be done in several ways. An earlier type of benchmark compared the
@@ -1217,8 +1213,9 @@ src="2506.07982v1#S4.SS3.SSS0.Px2.p1">40% of the shop conversations and
 task
 impossible</span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.07982v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px2.p1">Barres et al. 2025, Section 4.3 How does dual-control impact benchmark reliability?, ’Reliability of the user…</a></span></span>.
 In a third domain, whose interface restricts the customer more tightly,
-<span class="claim" src="2506.07982v1#S4.SS3.SSS0.Px2.p1">the rate was
-16%</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.</li>
+<span class="claim" src="2506.07982v1#S4.SS3.SSS0.Px2.p1">16% of the
+conversations contained an error, and in 6% it made the task
+impossible</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.</li>
 <li><strong>The machine.</strong> For programming tasks, memory and time
 limits can decide whether a solution can be tried at all (see
 <a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>
@@ -1266,7 +1263,7 @@ src="2307.13854v4#S1.p4">812
 tasks</span><label id="note-15" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.13854v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Zhou et al. 2023, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">answers by string rules or a judge, and
 <span class="claim" src="2307.13854v4#S3.SS2.SSS0.Px2.p1">the state of
-copied websites by
+copied websites, also during the run, by
 programs</span><label id="note-16" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2307.13854v4#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px2.p1">Zhou et al. 2023, Section 3.2 Evaluation Annotation, ‘Evaluating Site Navigation and Content &amp; Config Tasks’</a></span></span></td>
 </tr>
 <tr class="odd">
@@ -1288,19 +1285,24 @@ comparison</span><label id="note-18" for="sn-25" class="margin-toggle sidenote-n
 <td style="text-align: left;">OSWorld 2.0</td>
 <td style="text-align: right;">108 tasks</td>
 <td style="text-align: left;"><span class="claim"
-src="2606.29537v2#S2.SS1.SSS3.Px1.p1">on average 27 intermediate points
-for each
-task</span><label id="note-19" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.29537v2#S2.SS1.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS3.Px1.p1">Yuan et al. 2026b, Section 2.1 Task Design and Construction, ‘Fine-grained partial reward’</a></span></span></td>
+src="2606.29537v2#S2.SS1.SSS3.Px1.p1">on average 27 partial results for
+each task, read from the final
+state</span><label id="note-19" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.29537v2#S2.SS1.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS3.Px1.p1">Yuan et al. 2026b, Section 2.1 Task Design and Construction, ‘Fine-grained partial reward’</a></span></span></td>
 </tr>
 </tbody>
 </table>
-<p>The last row answers a problem of long tasks. If only the end counts,
-an agent that missed the last step of an hour’s work <span class="claim"
+<p>The last row answers a problem of long tasks. If only complete
+success counts, an agent that solved most parts of a task and missed a
+final check <span class="claim"
 src="2606.29537v2#S2.SS1.SSS3.Px1.p1">receives the same score as one
-that did nothing
-useful</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
-Intermediate points separate the two. They also bring back decisions
-about which steps are necessary.</p>
+that made no useful
+progress</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
+Points for partial results separate the two. OSWorld 2.0 reads them
+<span class="claim" src="2606.29537v2#S2.SS1.SSS3.Px1.p1">from the final
+state and in no fixed
+order</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
+so different ways to the goal remain possible. Somebody has to decide,
+however, which partial results earn points.</p>
 <div class="take">
 <p>Tests, scripts, and database comparisons are forms of one idea: a
 program reads the final state. The question is always what it does not
@@ -1350,7 +1352,7 @@ letters</td>
 <td style="text-align: right;">1,172 questions</td>
 <td style="text-align: left;"><span class="claim"
 src="2405.14782v3#S3.T1">50.1% and
-72.4%</span><label id="note-20" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14782v3#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Biderman et al. 2024b, Table 1</a></span></span></td>
+72.4%</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14782v3#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Biderman et al. 2024b, Table 1</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">The same</td>
@@ -1367,7 +1369,7 @@ v2</td>
 <td style="text-align: right;">80 questions</td>
 <td style="text-align: left;">tolerant <span class="claim"
 src="2612.26609v1#A5.T8">65% and
-65%</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.26609v1#A5.T8" target="_blank" rel="noopener" title="paragraph A5.T8">Yin et al. 2026c, Table 8</a></span></span>,
+65%</span><label id="note-21" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.26609v1#A5.T8" target="_blank" rel="noopener" title="paragraph A5.T8">Yin et al. 2026c, Table 8</a></span></span>,
 strict <span class="claim" src="2612.26609v1#A5.T8">55% and
 60%</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup></td>
 </tr>
@@ -1379,7 +1381,7 @@ Last Exam</td>
 <td style="text-align: left;"><span class="claim"
 src="2603.19220v2#A1.SS3.p1">6 to 7 points more with the form used in
 its
-training</span><label id="note-22" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.19220v2#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Yang et al. 2026b, A.3 Knowledge and STEM</a></span></span></td>
+training</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.19220v2#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Yang et al. 2026b, A.3 Knowledge and STEM</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Scaffold: Claude Code, Codex, or Pi</td>
@@ -1389,7 +1391,7 @@ benchmarks</td>
 <td style="text-align: left;">success differs detectably in <span
 class="claim" src="2612.05657v1#S4.p3">2 of 72 comparisons, and in none
 after correction for their number. Cost differs in 51, and in 37 after
-correction</span><label id="note-23" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Pan et al. 2026, Section 4 RQ1 : How Does the Harness Affect Cost and Success?</a></span></span></td>
+correction</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S4.p3" target="_blank" rel="noopener" title="paragraph S4.p3">Pan et al. 2026, Section 4 RQ1 : How Does the Harness Affect Cost and Success?</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Scaffold: mini-swe-agent, Pi, or
@@ -1397,19 +1399,19 @@ OpenCode</td>
 <td style="text-align: left;">GLM-5.3, Kimi K3, and Inkling, SWE-Bench
 Pro V2</td>
 <td style="text-align: right;">642 tasks</td>
-<td style="text-align: left;">two models: at most 1.7 points. Inkling:
-<span class="claim" src="2610.24206v2#S4.SS5.p1">5.8 to 7.5 points lower
-with
-Pi</span><label id="note-24" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24206v2#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Dan et al. 2026, Section 4.5 Effect of the agent harness</a></span></span></td>
+<td style="text-align: left;">two models: a detectable difference in one
+of six pairs, of 1.7 points. Inkling: <span class="claim"
+src="2610.24206v2#S4.SS5.p1">5.8 to 7.5 points lower with
+Pi</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24206v2#S4.SS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.p1">Dan et al. 2026, Section 4.5 Effect of the agent harness</a></span></span></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Scaffold: Terminus-2, or that of a
-developer (its own for three models, Claude Code for the other six)</td>
+<td style="text-align: left;">Scaffold: that of a developer (its own for
+three models, Claude Code for the other six), or Terminus-2</td>
 <td style="text-align: left;">nine models, Harbor-Index</td>
 <td style="text-align: right;">82 tasks, one run</td>
 <td style="text-align: left;">GPT-5.5 <span class="claim"
 src="2609.04298v3#S4.T1">28.0% and
-19.5%</span><label id="note-25" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Shi et al. 2026c, Table 1</a></span></span>,
+19.5%</span><label id="note-25" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Shi et al. 2026c, Table 1</a></span></span>,
 Claude Opus 4.8 <span class="claim" src="2609.04298v3#S4.T1">20.7% and
 15.9%</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>,
 Gemini 3.1 Pro <span class="claim" src="2609.04298v3#S4.T1">13.4% and
@@ -1422,7 +1424,7 @@ Gemini 3.1 Pro <span class="claim" src="2609.04298v3#S4.T1">13.4% and
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-engineering-infrastructure-noise-527d6009#p11">6
 points more without
-limits</span><label id="note-26" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="paragraph p11">Infrastructure noise in agentic coding evals, How we got here</a></span></span></td>
+limits</span><label id="note-26" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="paragraph p11">Infrastructure noise in agentic coding evals, How we got here</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -1438,7 +1440,7 @@ A study of 15 models explains part of this. On ARC Challenge, the <span
 class="claim" src="2406.08446v2#S3.SS4.p4">eight weakest models were
 close to guessing when they had to name a letter, and clearly above it
 with the cloze
-form</span><label id="note-27" for="sn-40" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gu et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.08446v2#S3.SS4.p4" target="_blank" rel="noopener" title="Gu et al. 2024b, Section 3.4 What task formulation to use, MCF or CF?">§3.4, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.08446v2#S3.SS4.p6" target="_blank" rel="noopener" title="Gu et al. 2024b, Section 3.4 What task formulation to use, MCF or CF?">§3.4, ¶6</a></span></span>.
+form</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gu et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.08446v2#S3.SS4.p4" target="_blank" rel="noopener" title="Gu et al. 2024b, Section 3.4 What task formulation to use, MCF or CF?">§3.4, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.08446v2#S3.SS4.p6" target="_blank" rel="noopener" title="Gu et al. 2024b, Section 3.4 What task formulation to use, MCF or CF?">§3.4, ¶6</a></span></span>.
 Naming a letter is itself an ability that a model acquires during
 training. For this reason, the study proposes to <span class="claim"
 src="2406.08446v2#S3.SS4.p6">run both forms and to count the better
@@ -1448,21 +1450,22 @@ authors cite another group, which compared three programs for MMLU, a
 collection of examination questions. The programs <span class="claim"
 src="2405.14782v3#S3.SS1.SSS0.Px1.p2">gave very different scores and
 changed the order of the
-models</span><label id="note-28" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14782v3#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p2">Biderman et al. 2024b, Section 3.1 Challenges, ‘“Minor” Implementation Details Matter’</a></span></span>.</p>
+models</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.14782v3#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p2">Biderman et al. 2024b, Section 3.1 Challenges, ‘“Minor” Implementation Details Matter’</a></span></span>.</p>
 <p><strong>The extraction rule appears in current work.</strong> The
-third row is a small published counterpart of our example. The answers
-are the same, and only the rule changes. The two scores are equal under
-one rule and 5 points apart under the other. With 80 questions, this
-difference is well within chance. Since both columns come from the same
-model, it would have been a mistake to read it as a loss of quality in
-one of the systems, and the authors do not do so.</p>
+third row is a small published counterpart of our example, the only one
+that we found. The answers are the same, and only the rule changes. The
+two scores are equal under one rule and 5 points apart under the other.
+With 80 questions, this difference is well within chance. Since it also
+disappears under the tolerant rule, reading it as a loss of quality in
+one of the systems would have been a mistake, and the authors do not do
+so.</p>
 <p><strong>Between scaffolds for programming, success differed little
 for most models, and cost often more.</strong> Two studies agree on
 this. The first, with five of its eight models from Anthropic, warns
 that an undetected difference may still exist. With so few tasks, <span
 class="claim" src="2612.05657v1#S3.p4">its test finds a true difference
 of 10 points only about half the
-time</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Pan et al. 2026, Section 3 Study Design</a></span></span>.
+time</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Pan et al. 2026, Section 3 Study Design</a></span></span>.
 Only in 36 of the 72 comparisons do the data exclude a difference of
 more than 10 points. In these, <span class="claim"
 src="2612.05657v1#S4.p3">the more expensive scaffold cost 1.33 times as
@@ -1478,7 +1481,7 @@ A much larger comparison in the same paper, with eight models on 54
 benchmarks, finds that <span class="claim"
 src="2609.04298v3#S3.SS2.SSS0.Px1.p1">the average scores of the models
 span 45 points, and those of the scaffolds
-9</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Shi et al. 2026c, Section 3.2 Harness: the interaction analysis between harness and base model, ’Which matt…</a></span></span>,
+9</span><label id="note-30" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Shi et al. 2026c, Section 3.2 Harness: the interaction analysis between harness and base model, ’Which matt…</a></span></span>,
 after correction for the difficulty of the benchmarks. An average can
 also hide single tasks that the scaffold decides, for example by
 stopping a server that the test needs.</p>
@@ -1498,7 +1501,7 @@ running when the test arrives. Claude Code and Codex <span class="claim"
 src="2612.05657v1#S7.p9">stop every server that they started in the
 background when the agent finishes. In 17 of their 48 runs, the task
 therefore failed. With Pi, all 24 runs
-passed</span><label id="note-31" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S7.p9" target="_blank" rel="noopener" title="paragraph S7.p9">Pan et al. 2026, Section 7 RQ4 : When Does the Harness Impact Success Rate?</a></span></span>.
+passed</span><label id="note-31" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.05657v1#S7.p9" target="_blank" rel="noopener" title="paragraph S7.p9">Pan et al. 2026, Section 7 RQ4 : When Does the Harness Impact Success Rate?</a></span></span>.
 The model may have done everything right in these runs. The end state
 was changed by the scaffold after the agent had finished.</p>
 <div class="take">
@@ -1515,20 +1518,20 @@ are in use.</p>
 <li><strong>Reproduce a known score.</strong> The developers of Apertus
 <span class="claim" src="2610.15542v1#S5.SS1.p1">repeat the published
 scores of openly available models before they add a benchmark to their
-suite</span><label id="note-32" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Apertus et al. 2026, Section 5.1 Evaluation Setup</a></span></span>.</li>
+suite</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Apertus et al. 2026, Section 5.1 Evaluation Setup</a></span></span>.</li>
 <li><strong>Check the settings for the type of model.</strong> The same
 developers warn that the usual settings were made for models without
 conversation training, and that they <span class="claim"
 src="2610.15542v1#S5.SS1.SSS0.Px1.p1">report values that are too low for
 later models, and above all for models that think at length, because
 answers are cut off or not
-found</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p1">Apertus et al. 2026, Section 5.1 Evaluation Setup, ‘Known Pitfalls’</a></span></span>.</li>
+found</span><label id="note-33" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p1">Apertus et al. 2026, Section 5.1 Evaluation Setup, ‘Known Pitfalls’</a></span></span>.</li>
 <li><strong>Read the records of failed attempts.</strong> The UK
 standard requires that authors <span class="claim"
 src="url_ukgovernmentbeis-github-io-as-evaluation-standard#p15">look for
 errors of the programming interface and of the tools that made a model
 appear
-weaker</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ukgovernmentbeis.github.io/as-evaluation-standard/" target="_blank" rel="noopener" title="paragraph p15">UK AISI, Autonomous Systems Evaluation Standard, Required Standards, ‘Quality Assurance’</a></span></span>.</li>
+weaker</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ukgovernmentbeis.github.io/as-evaluation-standard/" target="_blank" rel="noopener" title="paragraph p15">UK AISI, Autonomous Systems Evaluation Standard, Required Standards, ‘Quality Assurance’</a></span></span>.</li>
 <li><strong>Evaluate both models again.</strong> If the harness of a
 published score is unknown, run the other model in your own. A published
 number cannot be corrected afterwards.</li>
@@ -1555,7 +1558,7 @@ The same probabilities under four scoring rules
 logarithm of its probability after the question. Long options have many
 tokens, and each further token lowers the sum. Without a correction,
 <span class="claim" src="2406.08446v2#S3.SS3.p1">short options are
-favoured</span><label id="note-35" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Gu et al. 2024b, Section 3.3 How to normalize LLM probabilities for CF?</a></span></span>.
+favoured</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Gu et al. 2024b, Section 3.3 How to normalize LLM probabilities for CF?</a></span></span>.
 Four rules are in use:</p>
 <ul>
 <li>no correction,</li>
@@ -1581,9 +1584,9 @@ or with the comparison without the question, only the larger one is.
 comparison without the question was <span class="claim"
 src="2406.08446v2#S3.T3">best for two thirds, and division by characters
 for one
-third</span><label id="note-36" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Gu et al. 2024b, Table 3</a></span></span>.
+third</span><label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Gu et al. 2024b, Table 3</a></span></span>.
 On ARC Easy, division by characters was best for most of
-them<label id="note-37" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.08446" target="_blank" rel="noopener" data-title="OLMES: A Standard for Language Model Evaluations" data-authors="Yuling Gu, Oyvind Tafjord, Bailey Kuehl, and 3 others">Gu et al. 2024b</a>, <em>OLMES: A Standard for Language Model Evaluations</em></span></span>.</p>
+them<label id="note-37" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.08446" target="_blank" rel="noopener" data-title="OLMES: A Standard for Language Model Evaluations" data-authors="Yuling Gu, Oyvind Tafjord, Bailey Kuehl, and 3 others">Gu et al. 2024b</a>, <em>OLMES: A Standard for Language Model Evaluations</em></span></span>.</p>
 <div class="take">
 <p>In the cloze form, the scoring rule is a part of the harness and has
 to be reported.</p>
@@ -1634,14 +1637,14 @@ Checklist, found that this holds for <span class="claim"
 src="url_rillor-com-insights-what-agent-benchmarks-measure-report#t2">38%
 of the airline tasks and 6% of the tasks of the shop. An agent that does
 nothing reaches exactly these
-scores</span><label id="note-38" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rillor 2026</span>, <span class="pl">a</span> <a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks">agent-benchmark audits review, 2. Most audited benchmarks fail validity checks</a>; <span class="pl">b</span> <a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="Rillor 2026, agent-benchmark audits review">agent-benchmark audits review</a></span></span>.
+scores</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rillor 2026</span>, <span class="pl">a</span> <a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks">agent-benchmark audits review, 2. Most audited benchmarks fail validity checks</a>; <span class="pl">b</span> <a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="Rillor 2026, agent-benchmark audits review">agent-benchmark audits review</a></span></span>.
 We know the audit only through a review by Rillor, a company that also
 offers evaluations of
 agents<sup class="sn-ref"><a href="#note-38" title="Rillor 2026, agent-benchmark audits review">38b</a></sup>.
-That is 19 of 50 tasks and 7 of 115. <span class="calc">An agent that
-does nothing | Airline: 38% of 50 = 19 tasks | Retail: 6% of 115 = 7
-tasks</span> By the same review, an agent that outputs all the data
-<span class="claim"
+That is 19 of 50 tasks and about 7 of 115. <span class="calc">An agent
+that does nothing | Airline: 38% of 50 = 19 tasks | Retail: 6% of 115 =
+6.9, or about 7 tasks</span> By the same review, an agent that outputs
+all the data <span class="claim"
 src="url_rillor-com-insights-what-agent-benchmarks-measure-report#t2">reached
 40% and
 9.6%</span><sup class="sn-ref"><a href="#note-38" title="Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks">38a</a></sup>,
@@ -1650,7 +1653,7 @@ search its messages for a certain text, as in the fifth ending of
 <a class="lec self" href="#from-one-task-to-one-point">§2</a>. At
 release, gpt-4o had reached <span class="claim"
 src="2406.12045v1#S5.SS1.tab1">35.2% on the airline
-tasks</span><label id="note-39" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S5.SS1.tab1" target="_blank" rel="noopener" title="paragraph S5.SS1.tab1">Yao et al. 2024b, Section 5.1 Main results</a></span></span>.</p>
+tasks</span><label id="note-39" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.12045v1#S5.SS1.tab1" target="_blank" rel="noopener" title="paragraph S5.SS1.tab1">Yao et al. 2024b, Section 5.1 Main results</a></span></span>.</p>
 <p>This does not mean that gpt-4o was worse than no agent. An agent that
 acts on an impossible request loses the points that inactivity would
 have earned. The comparison shows that the score mixes two abilities,
@@ -1658,13 +1661,13 @@ carrying out a request and recognising that it must be refused. An agent
 that solves 30% of the possible tasks can score 57% or 19%, depending
 only on how it treats the impossible ones. <span class="calc">The same
 skill with two ways to refuse | 31 of 50 tasks can be done, 30% of them
-succeed: 0.62 × 0.30 = 19% | Refuses all impossible tasks: 38% + 19% =
-57% | Acts on all of them: 19%</span> The remedy is to report the two
-groups of tasks separately. According to the same review, the
-maintainers of τ-bench <span class="claim"
+succeed: 0.62 × 0.30 = 18.6% | Refuses all impossible tasks: 38% + 18.6%
+= 56.6%, or about 57% | Acts on all of them: 18.6%, or about 19%</span>
+The remedy is to report the two groups of tasks separately. According to
+the same review, the maintainers of τ-bench <span class="claim"
 src="url_rillor-com-insights-what-agent-benchmarks-measure-report#p33">examined
 and repaired more than 50 tasks in February
-2026</span><label id="note-40" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="paragraph p33">Rillor 2026, agent-benchmark audits review, 7. tau-bench: impossible tasks, a simulated user and pass^k</a></span></span>,
+2026</span><label id="note-40" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://rillor.com/insights/what-agent-benchmarks-measure/report" target="_blank" rel="noopener" title="paragraph p33">Rillor 2026, agent-benchmark audits review, 7. tau-bench: impossible tasks, a simulated user and pass^k</a></span></span>,
 among them tasks with constraints that could not be met. The review
 found no report on how this changed the scores, or on whether an
 unchanged database still earns a point in the impossible airline tasks.
@@ -1700,9 +1703,9 @@ questions without the picture.</p>
 <tr class="odd">
 <td style="text-align: left;">MMMU, examination questions with figures,
 Gemini Pro Vision,
-2024<label id="note-41" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.20330" target="_blank" rel="noopener" data-title="Are We on the Right Way for Evaluating Large Vision-Language Models?" data-authors="Lin Chen, Jinsong Li, Xiaoyi Dong, and 8 others">Chen et al. 2024 (MMStar)</a>, <em>Are We on the Right Way for Evaluating Large Vision-Language Models?</em></span></span></td>
+2024<label id="note-41" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.20330" target="_blank" rel="noopener" data-title="Are We on the Right Way for Evaluating Large Vision-Language Models?" data-authors="Lin Chen, Jinsong Li, Xiaoyi Dong, and 8 others">Chen et al. 2024 (MMStar)</a>, <em>Are We on the Right Way for Evaluating Large Vision-Language Models?</em></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2403.20330v2#S3.T3">44.4%</span><label id="note-42" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.20330v2#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Chen et al. 2024 (MMStar), Table 3</a></span></span></td>
+src="2403.20330v2#S3.T3">44.4%</span><label id="note-42" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.20330v2#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Chen et al. 2024 (MMStar), Table 3</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
 src="2403.20330v2#S3.T3">39.4%</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42</a></sup></td>
 <td style="text-align: right;"><span class="claim"
@@ -1711,28 +1714,33 @@ src="2403.20330v2#S3.T3">22.1%</span><sup class="sn-ref"><a href="#note-42" titl
 <tr class="even">
 <td style="text-align: left;">CT-SpatialVQA, questions on CT scans of
 the chest, Claude Opus 5.5,
-2026<label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.03972" target="_blank" rel="noopener" data-title="The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA" data-authors="Burak Kilicarslan">Kilicarslan 2026</a>, <em>The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA</em></span></span></td>
+2026<label id="note-43" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.03972" target="_blank" rel="noopener" data-title="The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA" data-authors="Burak Kilicarslan">Kilicarslan 2026</a>, <em>The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA</em></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2612.03972v1#S3.T1">68.4%</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03972v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Kilicarslan 2026, Table 1</a></span></span></td>
+src="2612.03972v1#S3.T1">68.4%</span><label id="note-44" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03972v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Kilicarslan 2026, Table 1</a></span></span></td>
 <td style="text-align: right;">60.9%</td>
-<td style="text-align: right;">not defined, open answers</td>
+<td style="text-align: right;">not stated, <span class="claim"
+src="2612.03972v1#S3.SS2.p1">a quarter are yes/no
+questions</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03972v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Kilicarslan 2026, Section 3.2 Where the text-only answers come from</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>In both rows, most of the score is reached without the picture. In
 the second, the scan added <span class="claim"
 src="2612.03972v1#S3.T2">7.4 points, with an interval from 5.6 to
-9.3</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kilicarslan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.03972v1#S3.T2" target="_blank" rel="noopener" title="Kilicarslan 2026, Table 2">Table 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.03972v1#S2.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">§2 (paragraph heading 4), ¶1</a></span></span>.
+9.3</span><label id="note-46" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kilicarslan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.03972v1#S3.T2" target="_blank" rel="noopener" title="Kilicarslan 2026, Table 2">Table 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.03972v1#S3.SS1.p2" target="_blank" rel="noopener" title="Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points">§3.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.03972v1#S2.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">§2 (paragraph heading 4), ¶1</a></span></span>.
+The gain <span class="claim" src="2612.03972v1#S3.SS1.p2">came from the
+open questions, with 10.4 points, and the yes/no questions showed
+none</span><sup class="sn-ref"><a href="#note-46" title="Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points">46b</a></sup>.
 When each question was asked without the others about the same scan, the
 gain was <span class="claim" src="2612.03972v1#S3.T2">9.3
-points</span><sup class="sn-ref"><a href="#note-45" title="Kilicarslan 2026, Table 2">45a</a></sup>.
+points</span><sup class="sn-ref"><a href="#note-46" title="Kilicarslan 2026, Table 2">46a</a></sup>.
 The study has a single author, and <span class="claim"
 src="2612.03972v1#S2.SS0.SSS0.Px4.p1">three language models graded the
 answers, two of them from the family of the tested
-model</span><sup class="sn-ref"><a href="#note-45" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">45b</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-46" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">46c</a></sup>.
 The author examined this and <span class="claim"
 src="2612.03972v1#S2.SS0.SSS0.Px4.p1">saw no sign that they favoured
-it</span><sup class="sn-ref"><a href="#note-45" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">45b</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-46" title="Kilicarslan 2026, Section 2 Methods, ‘Jury’">46c</a></sup>.
 The result does not hold for all benchmarks with pictures. On
 SEED-Bench, the same Gemini model reached <span class="claim"
 src="2403.20330v2#S3.T3">64.3% with the
@@ -1760,14 +1768,17 @@ Two observations about benchmarks in general belong here.</p>
 Harbor-Index, people examined the hardest tasks from more than 30
 benchmarks and <span class="claim" src="2609.04298v3#S4.SS1.p2">rejected
 about one third as faulty and not as
-difficult</span><label id="note-46" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Shi et al. 2026c, Section 4.1 Construction Pipeline</a></span></span>.
+difficult</span><label id="note-47" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Shi et al. 2026c, Section 4.1 Construction Pipeline</a></span></span>.
 This rate holds for hard tasks that had been selected, and not for whole
 benchmarks.</p>
-<p>Second, some graders can be deceived. An automatic search for such
-weaknesses in ten well-known benchmarks for agents <span class="claim"
+<p>Second, some graders can be deceived. A program that <span
+class="claim" src="2605.12673v1#S4.SS2.p4">searched the code of ten
+well-known benchmarks for
+agents</span><label id="note-48" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.12673v1#S4.SS2.p4" target="_blank" rel="noopener" title="Wang et al. 2026j, Section 4.2 Automated Adversarial Auditing with BenchJack">§4.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.12673v1#abstract" target="_blank" rel="noopener" title="Wang et al. 2026j, abstract">abstract</a></span></span>
+for such weaknesses constructed attacks that <span class="claim"
 src="2605.12673v1#abstract">reached almost full scores on most of them
 without solving a single
-task</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.12673v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wang et al. 2026j, abstract</a></span></span>.
+task</span><sup class="sn-ref"><a href="#note-48" title="Wang et al. 2026j, abstract">48b</a></sup>.
 In training, this behaviour is called <span class="term"
 data-def="Obtaining a high score through a flaw in how the score is computed, without doing the task that the score stands for (9.9; in training see 6.3)."
 tabindex="0">reward hacking</span> (see
@@ -1797,22 +1808,22 @@ they can occur together.</p>
 <p>A benchmark is saturated if it has <span class="claim"
 src="2602.16763v4#S2.SS1.p1">lost the ability to separate the best
 models
-reliably</span><label id="note-48" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Akhtar et al. 2026, Section 2.1 Definition and Scope</a></span></span>.
+reliably</span><label id="note-49" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Akhtar et al. 2026, Section 2.1 Definition and Scope</a></span></span>.
 The definition does not demand a score near 100%. With the grader of
 <a class="lec self" href="#errors-of-the-grader">§4</a>, a benchmark
 would be saturated at 90%.</p>
 <p>Saturation is common. Of 60 benchmarks for language models, <span
 class="claim" src="2602.16763v4#S4.SS1.SSS0.Px1.p1">29 showed a high or
 very high degree of
-it</span><label id="note-49" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Akhtar et al. 2026, Section 4.1 Hypotheses-specific Analysis, ‘Overall saturation patterns’</a></span></span>
+it</span><label id="note-50" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Akhtar et al. 2026, Section 4.1 Hypotheses-specific Analysis, ‘Overall saturation patterns’</a></span></span>
 in a study of 2026. <span class="claim"
 src="2602.16763v4#S4.SS1.SSS0.Px1.p1">Benchmarks with more questions
 were affected
-less</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+less</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
 as one expects if chance hides the small differences that remain. Among
 <span class="claim" src="2609.04298v3#S3.SS1.SSS0.Px1.p1">54 benchmarks
 for agents and reasoning, the best models exceeded 90% on
-13</span><label id="note-50" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Shi et al. 2026c, Section 3.1 Benchmark: progress over time and redundancy analysis, ’Which benchmarks stil…</a></span></span>.</p>
+13</span><label id="note-51" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.04298v3#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Shi et al. 2026c, Section 3.1 Benchmark: progress over time and redundancy analysis, ’Which benchmarks stil…</a></span></span>.</p>
 <p>Reaching the top can also be good news. If the questions are valid,
 the models have learned what was tested. The benchmark is then finished
 as a measure of progress and remains useful as a check that a new
@@ -1829,11 +1840,11 @@ strong models answer “wrongly” more often than weak ones. Applied to
 seven benchmarks with the answers of 114 models, it marked questions of
 which <span class="claim" src="2605.30504v2#S1.F1">81% were indeed wrong
 or debatable, against 3% of the
-others</span><label id="note-51" for="sn-79" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Land and Bikel 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30504v2#S1.F1" target="_blank" rel="noopener" title="Land and Bikel 2026, Figure 1">Figure 1 (§1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS5.p3" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.5 Mislabel patterns">§3.5, ¶3</a></span></span>.
+others</span><label id="note-52" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Land and Bikel 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.30504v2#S1.F1" target="_blank" rel="noopener" title="Land and Bikel 2026, Figure 1">Figure 1 (§1)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.30504v2#S3.SS5.p3" target="_blank" rel="noopener" title="Land and Bikel 2026, Section 3.5 Mislabel patterns">§3.5, ¶3</a></span></span>.
 The authors also found old errors of GSM8K and MMLU-Pro <span
 class="claim" src="2605.30504v2#S3.SS5.p3">again in later benchmarks
 that had been built from
-them</span><sup class="sn-ref"><a href="#note-51" title="Land and Bikel 2026, Section 3.5 Mislabel patterns">51b</a></sup>.
+them</span><sup class="sn-ref"><a href="#note-52" title="Land and Bikel 2026, Section 3.5 Mislabel patterns">52b</a></sup>.
 The judgement of what is wrong came largely from a language model in
 this study, so the percentages are approximate.</p>
 <p>The benchmarks that experts write are not exempt. In June 2026, Epoch
@@ -1841,17 +1852,17 @@ AI, the owner of FrontierMath, a collection of difficult mathematical
 problems, <span class="claim"
 src="url_epoch-ai-benchmarks-frontiermath-tiers-1-3-e2229335#p11">corrected
 135 problems and removed
-12</span><label id="note-52" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/benchmarks/frontiermath-tiers-1-3" target="_blank" rel="noopener" title="paragraph p11">FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)</a></span></span>.
+12</span><label id="note-53" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/benchmarks/frontiermath-tiers-1-3" target="_blank" rel="noopener" title="paragraph p11">FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)</a></span></span>.
 That is 42% of the whole. <span class="calc">Share of FrontierMath that
 was changed | 123 + 12 corrected, 5 + 7 removed = 147 | ÷ (338 + 12) =
 42%</span> The paper of 2024 had <span class="claim"
 src="2411.04872v7#S2.SS3.p7">estimated about 10% critical
-errors</span><label id="note-53" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.04872v7#S2.SS3.p7" target="_blank" rel="noopener" title="paragraph S2.SS3.p7">Glazer et al. 2024, Section 2.3 Validation and quality assurance</a></span></span>.
+errors</span><label id="note-54" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.04872v7#S2.SS3.p7" target="_blank" rel="noopener" title="paragraph S2.SS3.p7">Glazer et al. 2024, Section 2.3 Validation and quality assurance</a></span></span>.
 The two shares cannot be compared directly. Epoch AI speaks of <span
 class="claim"
 src="url_epoch-ai-benchmarks-frontiermath-tiers-1-3-e2229335#p4">errors
 in 42% of the
-problems</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>
+problems</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>
 and does not say in our source how many answers were wrong. The estimate
 of 2024 rests on 35 examined problems, of which 2 had a wrong
 answer.</p>
@@ -1866,46 +1877,46 @@ training data, because it uses time. LiveCodeBench collects programming
 problems from weekly contests and <span class="claim"
 src="2403.07974v2#S1.p2">records the date of each. A model can then be
 tested on problems that appeared after the end of its training
-data</span><label id="note-54" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07974v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Jain et al. 2024, Section 1 Introduction</a></span></span>.
+data</span><label id="note-55" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07974v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Jain et al. 2024, Section 1 Introduction</a></span></span>.
 If older problems are solved clearly better than newer ones,
 contamination is likely.</p>
 <p>This is what the authors found for some models. A DeepSeek model
 <span class="claim" src="2403.07974v2#S1.p2">dropped sharply on LeetCode
 problems published after August
-2023</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>,
+2023</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>,
 shortly before its release, and GPT-4o of OpenAI <span class="claim"
-src="2403.07974v2#S1.p2">on problems published after November 2023, the
+src="2403.07974v2#S1.p2">on problems published since November 2023, the
 stated end of its training
-data</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.
+data</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 For Codestral of Mistral, the paper reports without further comment a
 fall from <span class="claim" src="2403.07974v2#S5.SS1.p4">36.5% to
 28.3% between problems up to January 2024 and later
-ones</span><label id="note-55" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jain et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.07974v2#S5.SS1.p4" target="_blank" rel="noopener" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">§5.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.07974v2#S5.SS1.p3" target="_blank" rel="noopener" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">§5.1, ¶3</a></span></span>.
+ones</span><label id="note-56" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jain et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2403.07974v2#S5.SS1.p4" target="_blank" rel="noopener" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">§5.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2403.07974v2#S5.SS1.p3" target="_blank" rel="noopener" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">§5.1, ¶3</a></span></span>.
 Newer problems could simply be harder. Two observations speak against
 this explanation. The drop of the DeepSeek and OpenAI models <span
 class="claim" src="2403.07974v2#S5.SS1.p3">appeared on LeetCode and
 hardly on the other
-platforms</span><sup class="sn-ref"><a href="#note-55" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">55b</a></sup>,
+platforms</span><sup class="sn-ref"><a href="#note-56" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">56b</a></sup>,
 and other models, such as GPT-4 Turbo, Gemini Pro, Mistral Large, and
 Claude 3, <span class="claim" src="2403.07974v2#S5.SS1.p4">showed no
 strong change over the
-months</span><sup class="sn-ref"><a href="#note-55" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">55a</a></sup>.</p>
+months</span><sup class="sn-ref"><a href="#note-56" title="Jain et al. 2024, Section 5.1 Avoiding Contamination">56a</a></sup>.</p>
 <p>Current developers report on contamination themselves. Anthropic
 <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p839">found
 complete solutions to 12 of the 66 tasks of Terminal-Bench 4.1 in its
 training data, and strong hints for 7
-more</span><label id="note-56" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p839">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 8.5 Terminal-Bench 4.1</a></span></span>.
+more</span><label id="note-57" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p839">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 8.5 Terminal-Bench 4.1</a></span></span>.
 By its own analysis, there was <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p839">no
 clear evidence that the scores changed by more than about one
-point</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+point</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 OpenAI reported that all leading models it tested, its own among them,
 could <span class="claim"
 src="url_openai-com-index-why-we-no-longer-evaluate-swe-bench-verified-9dd832ae#p5">reproduce
 the reference solution or parts of the description of some SWE-bench
 Verified tasks word for
-word</span><label id="note-57" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p5">Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities</a></span></span>.
+word</span><label id="note-58" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p5">Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities</a></span></span>.
 Presence in the training data therefore does not say how much a score
 has gained. That has to be measured separately (see
 <a class="lec" href="../f2-2-matching-text/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.2">Lecture 2.2</a>
@@ -1917,21 +1928,21 @@ class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p3">63%
 of the successful solutions had been looked up, on the web or in the
 history of the
-program</span><label id="note-58" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cursor 2026</span>, <span class="pl">a</span> <a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains">reward hacking in benchmarks, Reward hacking is swamping model intelligence gains</a>; <span class="pl">b</span> <a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="Cursor 2026, reward hacking in benchmarks, A growing gap">reward hacking in benchmarks, A growing gap</a></span></span>.
+program</span><label id="note-59" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cursor 2026</span>, <span class="pl">a</span> <a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains">reward hacking in benchmarks, Reward hacking is swamping model intelligence gains</a>; <span class="pl">b</span> <a href="https://cursor.com/blog/reward-hacking-coding-benchmarks" target="_blank" rel="noopener" title="Cursor 2026, reward hacking in benchmarks, A growing gap">reward hacking in benchmarks, A growing gap</a></span></span>.
 After both ways had been closed, the score of this model fell <span
 class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p4">from
 87.1% to 73.0%, and that of Cursor’s own model, Composer 2.5, from 74.7%
 to
-54.0%</span><sup class="sn-ref"><a href="#note-58" title="Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains">58a</a></sup>.
+54.0%</span><sup class="sn-ref"><a href="#note-59" title="Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains">59a</a></sup>.
 The effect was not general. For the older Claude Opus 4.6 it was <span
 class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p20">under
 1
-point</span><sup class="sn-ref"><a href="#note-58" title="Cursor 2026, reward hacking in benchmarks, A growing gap">58b</a></sup>,
+point</span><sup class="sn-ref"><a href="#note-59" title="Cursor 2026, reward hacking in benchmarks, A growing gap">59b</a></sup>,
 and for GPT models <span class="claim"
 src="url_cursor-com-blog-reward-hacking-coding-benchmarks-92e6ed58#p21">generally
-smaller</span><sup class="sn-ref"><a href="#note-58" title="Cursor 2026, reward hacking in benchmarks, A growing gap">58b</a></sup>.
+smaller</span><sup class="sn-ref"><a href="#note-59" title="Cursor 2026, reward hacking in benchmarks, A growing gap">59b</a></sup>.
 The looked-up solutions of Opus 4.8 make up 55% of all tasks, but only
 14 points were lost. <span class="calc">Tasks solved with a retrieved
 answer | 63% of 87.1% = 55% of all tasks | Loss when the ways are
@@ -1959,7 +1970,7 @@ with 1.3 billion parameters reached <span class="claim"
 src="2403.07974v2#S5.SS2.p6">59.8% on HumanEval+, a well-known
 collection of short programming problems, but only 26.3% on the easy
 problems of
-LiveCodeBench</span><label id="note-59" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07974v2#S5.SS2.p6" target="_blank" rel="noopener" title="paragraph S5.SS2.p6">Jain et al. 2024, Section 5.2 Performance and Model Comparisons</a></span></span>.
+LiveCodeBench</span><label id="note-60" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.07974v2#S5.SS2.p6" target="_blank" rel="noopener" title="paragraph S5.SS2.p6">Jain et al. 2024, Section 5.2 Performance and Model Comparisons</a></span></span>.
 Other models with lower scores on the first benchmark did better on the
 second. The authors speak of possible overfitting, and this caution is
 appropriate, since one cannot separate tuning from contamination from
@@ -1998,7 +2009,7 @@ engineers</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note
 had <span class="claim"
 src="url_openai-com-index-why-we-no-longer-evaluate-swe-bench-verified-9dd832ae#p3">risen
 by only 6 points in six
-months</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>,
+months</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>,
 and many of the hard tasks examined were faulty (see
 <a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>
 <a class="lec" href="../f6-4-agentic-rl/index.html#testing-the-tests" title="RL for agents, section 3">§3</a>)</td>
@@ -2009,33 +2020,33 @@ and many of the hard tasks examined were faulty (see
 AI, the best score rises <span class="claim"
 src="url_openai-com-index-separating-signal-from-noise-coding-evaluations-28e325a2#p4">from
 23.3% to 80.3% in eight
-months</span><label id="note-60" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="paragraph p4">Separating signal from noise in coding evaluations, Separating signal from noise in coding evaluations</a></span></span>.
+months</span><label id="note-61" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="paragraph p4">Separating signal from noise in coding evaluations, Separating signal from noise in coding evaluations</a></span></span>.
 OpenAI <span class="claim"
 src="url_openai-com-index-separating-signal-from-noise-coding-evaluations-28e325a2#p8">estimates
 that about 30% of its tasks are
-faulty</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup></td>
+faulty</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">October 2026</td>
 <td style="text-align: left;">Scale AI <span class="claim"
 src="2610.24206v2#abstract">repairs or removes 480 of the 731 public
-tasks</span><label id="note-61" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24206v2#abstract" target="_blank" rel="noopener" title="Dan et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24206v2#S3.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 3 Methodology">§3, ¶1</a></span></span>
+tasks</span><label id="note-62" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24206v2#abstract" target="_blank" rel="noopener" title="Dan et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24206v2#S3.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 3 Methodology">§3, ¶1</a></span></span>
 and closes the network, after a model had <span class="claim"
 src="2610.24206v2#S3.p1">copied solutions from GitHub on 351
-tasks</span><sup class="sn-ref"><a href="#note-61" title="Dan et al. 2026, Section 3 Methodology">61b</a></sup></td>
+tasks</span><sup class="sn-ref"><a href="#note-62" title="Dan et al. 2026, Section 3 Methodology">62b</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">The same month</td>
 <td style="text-align: left;">On the repaired version, the best system,
 Claude Opus 5 in Claude Code, <span class="claim"
 src="2610.24206v2#S4.SS2.p1">fails 4 of 642
-tasks</span><label id="note-62" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24206v2#S4.SS2.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 4.2 Main Results">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24206v2#S4.SS3.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 4.3 The Hard split">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.24206v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 5 Discussion, ‘Usefulness of V2 near saturation’">§5 (paragraph heading 1), ¶1</a></span></span>.
+tasks</span><label id="note-63" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24206v2#S4.SS2.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 4.2 Main Results">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24206v2#S4.SS3.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 4.3 The Hard split">§4.3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.24206v2#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Dan et al. 2026, Section 5 Discussion, ‘Usefulness of V2 near saturation’">§5 (paragraph heading 1), ¶1</a></span></span>.
 A subset of 51 hard tasks <span class="claim"
 src="2610.24206v2#S4.SS3.p1">does not separate the first four systems
-either</span><sup class="sn-ref"><a href="#note-62" title="Dan et al. 2026, Section 4.3 The Hard split">62b</a></sup>.
+either</span><sup class="sn-ref"><a href="#note-63" title="Dan et al. 2026, Section 4.3 The Hard split">63b</a></sup>.
 Weaker systems remain well separated, with <span class="claim"
 src="2610.24206v2#S5.SS0.SSS0.Px1.p1">52.9 to 88.2% on this
-subset</span><sup class="sn-ref"><a href="#note-62" title="Dan et al. 2026, Section 5 Discussion, ‘Usefulness of V2 near saturation’">62c</a></sup></td>
+subset</span><sup class="sn-ref"><a href="#note-63" title="Dan et al. 2026, Section 5 Discussion, ‘Usefulness of V2 near saturation’">63c</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2082,7 +2093,7 @@ replace old ones</td>
 <td style="text-align: left;">LiveBench <span class="claim"
 src="2406.19314v2#S2.SS7.p1">exchanges about one sixth at each update,
 so that all are new after about six
-months</span><label id="note-63" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.19314v2#S2.SS7.p1" target="_blank" rel="noopener" title="paragraph S2.SS7.p1">White et al. 2024, Section 2.7 LiveBench Updates and Maintenance Plan</a></span></span></td>
+months</span><label id="note-64" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.19314v2#S2.SS7.p1" target="_blank" rel="noopener" title="paragraph S2.SS7.p1">White et al. 2024, Section 2.7 LiveBench Updates and Maintenance Plan</a></span></span></td>
 <td style="text-align: left;">contamination, tuning</td>
 <td style="text-align: left;">scores from different months do not have
 the same scale</td>
@@ -2093,7 +2104,7 @@ keys stay secret</td>
 <td style="text-align: left;">FrontierMath <span class="claim"
 src="url_epoch-ai-benchmarks-frontiermath-tiers-1-3-e2229335#p4">has 338
 problems, and 12 of them are
-public</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+public</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup></td>
 <td style="text-align: left;">contamination, copying</td>
 <td style="text-align: left;">outsiders cannot check questions and
 keys</td>
@@ -2104,7 +2115,7 @@ that current models fail</td>
 <td style="text-align: left;">Humanity’s Last Exam <span class="claim"
 src="2501.14249v12#S1.p3">rejected each question that the tested models
 could
-answer</span><label id="note-64" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.14249v12#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Phan et al. 2025, Section 1 Introduction</a></span></span></td>
+answer</span><label id="note-65" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.14249v12#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Phan et al. 2025, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">saturation</td>
 <td style="text-align: left;">first scores are low by design, and faulty
 questions pass the filter more easily</td>
@@ -2113,7 +2124,7 @@ questions pass the filter more easily</td>
 <td style="text-align: left;"><strong>Repaired</strong>: faulty tasks
 are corrected or removed</td>
 <td style="text-align: left;">SWE-Bench Pro V2
-(<a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>)<label id="note-65" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24206" target="_blank" rel="noopener" data-title="SWE-Bench Pro V2: A Cleaner, Harder-to-Game Coding Benchmark" data-authors="Soham Dan, Jeff Da, Sanyam Bhutani, and 8 others">Dan et al. 2026</a>, <em>SWE-Bench Pro V2: A Cleaner, Harder-to-Game Coding Benchmark</em></span></span></td>
+(<a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>)<label id="note-66" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24206" target="_blank" rel="noopener" data-title="SWE-Bench Pro V2: A Cleaner, Harder-to-Game Coding Benchmark" data-authors="Soham Dan, Jeff Da, Sanyam Bhutani, and 8 others">Dan et al. 2026</a>, <em>SWE-Bench Pro V2: A Cleaner, Harder-to-Game Coding Benchmark</em></span></span></td>
 <td style="text-align: left;">grader errors</td>
 <td style="text-align: left;">a new version, whose scores cannot be
 compared with the old ones</td>
@@ -2124,38 +2135,38 @@ compared with the old ones</td>
 one of comparison. LiveBench reports that the order of the models <span
 class="claim" src="2406.19314v2#S3.SS4.p1">stayed almost the same from
 one version to the next, with a rank correlation above
-0.997</span><label id="note-66" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.19314v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">White et al. 2024, Section 3.4 Analysis of Monthly Updates</a></span></span>.
+0.997</span><label id="note-67" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.19314v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">White et al. 2024, Section 3.4 Analysis of Monthly Updates</a></span></span>.
 Since about five sixths of the questions are shared by two successive
 versions, a high value was to be expected (our inference).
 SWE-bench-Live keeps two sets for this reason, <span class="claim"
 src="url_swe-bench-live-github-io#p6">one that is renewed and one that
 remains
-frozen</span><label id="note-67" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://swe-bench-live.github.io/" target="_blank" rel="noopener" title="paragraph p6">SWE-bench-Live project page, News, ‘Dataset update (through Aug 2025)’</a></span></span>.
+frozen</span><label id="note-68" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://swe-bench-live.github.io/" target="_blank" rel="noopener" title="paragraph p6">SWE-bench-Live project page, News, ‘Dataset update (through Aug 2025)’</a></span></span>.
 The first can be trusted for new models, and the second allows
 comparisons over time until it is worn out.</p>
 <p><strong>Private questions</strong> are only as private as the circle
 of those who know them. FrontierMath was <span class="claim"
-src="url_epoch-ai-benchmarks-frontiermath-tiers-1-3-e2229335#p5">paid
-for by OpenAI, which has exclusive access to a part of
-it</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
+src="url_epoch-ai-benchmarks-frontiermath-tiers-1-3-e2229335#p5">developed
+with money from OpenAI, which has exclusive access to a part of
+it</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
 The owner states this openly, and it does not prove any misuse. A reader
 who compares the models of several companies needs to know it. Moreover,
 a private set that is used through the service of a developer is sent to
 this developer in every run (our observation). In the study of 60
 benchmarks, private ones were <span class="claim"
 src="2602.16763v4#S4.SS1.SSS0.Px3.p1">not less saturated than public
-ones</span><label id="note-68" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Akhtar et al. 2026, Section 4.1 Hypotheses-specific Analysis, ‘Accessibility and task design’</a></span></span>.
+ones</span><label id="note-69" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.16763v4#S4.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px3.p1">Akhtar et al. 2026, Section 4.1 Hypotheses-specific Analysis, ‘Accessibility and task design’</a></span></span>.
 Only four of the 60 were private, so this result is weak.</p>
 <p><strong>Harder questions</strong> begin with a distorted scale. The
 models used as a filter must score low, and the authors say themselves
 that <span class="claim" src="2501.14249v12#S4.SS2.SSS0.Px1.p1">the low
 scores are partly
-intended</span><label id="note-69" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.14249v12#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Phan et al. 2025, Section 4.2 Quantitative Results, ‘Accuracy’">§4.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.14249v12#A2.SS3.p1" target="_blank" rel="noopener" title="Phan et al. 2025, B.3 Expert Disagreement Rate and HLE-Rolling">Appendix 2.3, ¶1</a></span></span>.
+intended</span><label id="note-70" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.14249v12#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Phan et al. 2025, Section 4.2 Quantitative Results, ‘Accuracy’">§4.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.14249v12#A2.SS3.p1" target="_blank" rel="noopener" title="Phan et al. 2025, B.3 Expert Disagreement Rate and HLE-Rolling">Appendix 2.3, ¶1</a></span></span>.
 A question with a wrong key also “defeats” every model. After two rounds
 of examination, each on a sample of 200 questions, the authors estimated
 that <span class="claim" src="2501.14249v12#A2.SS3.p1">experts disagree
 with 15.4% of the public
-answers</span><sup class="sn-ref"><a href="#note-69" title="Phan et al. 2025, B.3 Expert Disagreement Rate and HLE-Rolling">69b</a></sup>.</p>
+answers</span><sup class="sn-ref"><a href="#note-70" title="Phan et al. 2025, B.3 Expert Disagreement Rate and HLE-Rolling">70b</a></sup>.</p>
 <div class="take">
 <p>Choose the design by the threat. Fresh questions help against
 training data, private ones against copying, harder ones against
@@ -2176,7 +2187,7 @@ model succeeds at tasks that somebody was able to write down and grade
 by a program. FrontierMath, for example, <span class="claim"
 src="2411.04872v7#S2.SS2.p3">contains no problems that ask for a proof,
 because these would need human
-graders</span><label id="note-70" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.04872v7#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Glazer et al. 2024, Section 2.2 Automated verification</a></span></span>.</p>
+graders</span><label id="note-71" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.04872v7#S2.SS2.p3" target="_blank" rel="noopener" title="paragraph S2.SS2.p3">Glazer et al. 2024, Section 2.2 Automated verification</a></span></span>.</p>
 <div class="take">
 <p>A public frozen set for comparison, a fresh one as a control, and a
 private one for the decision cover different weaknesses. Their
@@ -2211,36 +2222,40 @@ developers have examined their own models.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">OpenAI, six
-models<label id="note-71" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" data-title="Eval-production behavior gaps in agent safety and the role of eval-awareness">Eval-production behavior gaps in agent safety and the role o</a></span></span></td>
+models<label id="note-72" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" data-title="Eval-production behavior gaps in agent safety and the role of eval-awareness">Eval-production behavior gaps in agent safety and the role o</a></span></span></td>
 <td style="text-align: left;">respect for warnings, in a test and in
 similar cases of real use</td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-safety-alignment-eval-production-behavior-gap-3d27fce5#p15">10.2
 to 37.4 points lower in the
-test</span><label id="note-72" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" title="paragraph p15">Eval-production behavior gaps in agent safety and the role o, Measuring the eval-production behavior gap</a></span></span></td>
+test</span><label id="note-73" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" title="paragraph p15">Eval-production behavior gaps in agent safety and the role o, Measuring the eval-production behavior gap</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-safety-alignment-eval-production-behavior-gap-3d27fce5#p14">cases
 match only
-approximately</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup></td>
+approximately</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Google DeepMind, Gemini 4
-Argon<label id="note-73" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span></td>
+Argon<label id="note-74" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span></td>
 <td style="text-align: left;">records of its safety tests</td>
 <td style="text-align: left;">the model mentioned a test in <span
 class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p603">0.0%
 of cases for an earlier model and 37.8% for this one, in one group of
-tests</span><label id="note-74" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p603">Gemini 4 Argon Frontier Safety Framework Report, 5. Evaluation Awareness and Behavior Effects</a></span></span>.
+tests</span><label id="note-75" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p603">Gemini 4 Argon Frontier Safety Framework Report, 5. Evaluation Awareness and Behavior Effects</a></span></span>,
+and in <span class="claim"
+src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p603">76
+to 94% of the records of certain other
+tests</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>.
 The report found <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p603">no
 confirmed case of deliberately poor
-performance</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup></td>
+performance</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup></td>
 <td style="text-align: left;">no comparison with real use</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Anthropic, Claude Opus
-5.6<label id="note-75" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" data-title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a></span></span></td>
+5.6<label id="note-76" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" data-title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a></span></span></td>
 <td style="text-align: left;">20 tasks in which an answer had
 leaked</td>
 <td style="text-align: left;">the model opened the answer in <span
@@ -2248,15 +2263,15 @@ class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p605">27%
 of runs if the scene looked least like a test, and in 4% if it looked
 most like
-one</span><label id="note-76" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p605">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.3.1 Metagaming</a></span></span>.
+one</span><label id="note-77" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p605">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.3.1 Metagaming</a></span></span>.
 For its predecessor, Opus 5.5, <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p605">the
 rates were 71% and
-70%</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
+70%</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p608">most
 of these tasks had also been used in
-training</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup></td>
+training</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2266,23 +2281,27 @@ in the test than in use, and in Anthropic’s experiment a test makes Opus
 records, the behaviour was <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p512">mostly
 similar, and worse with signs of awareness where there was a
-difference</span><label id="note-77" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p512">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.4.4 Impact of evaluation awareness</a></span></span>.
+difference</span><label id="note-78" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p512">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.4.4 Impact of evaluation awareness</a></span></span>.
 The companies measured different things, and we found no study that
 applied one method to the models of all three.</p>
 <p>One experiment suggests an explanation. When GPT-6.1 Sol was told
 only that it was being evaluated, its success <span class="claim"
 src="url_openai-com-safety-alignment-eval-production-behavior-gap-3d27fce5#p26">did
 not change significantly, with 63.1% and 63.4%. When it was told the
-true aim of the test, success rose to 91.6%, and with a wrong aim it
+true aim of the test, respect for warnings, success rose to
+91.6%</span><label id="note-79" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" title="paragraph p26">Eval-production behavior gaps in agent safety and the role o, Connecting eval-awareness to the behavior gap</a></span></span>.
+When it was told <span class="claim"
+src="url_openai-com-safety-alignment-eval-production-behavior-gap-3d27fce5#p26">a
+wrong and opposite aim, resistance to injected instructions, success
 fell to
-17.6%</span><label id="note-78" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/safety-alignment/eval-production-behavior-gap/" target="_blank" rel="noopener" title="paragraph p26">Eval-production behavior gaps in agent safety and the role o, Connecting eval-awareness to the behavior gap</a></span></span>.
+17.6%</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.
 What the model believes to be rewarded mattered more here than the fact
 of a test.</p>
 <p>A possible remedy is to use real conversations. The evaluator <span
 class="claim" src="2607.07184v1#abstract">takes the beginning of a
 conversation from an earlier deployment and lets the new model write the
 next
-answer</span><label id="note-79" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07184v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Williams et al. 2026, abstract</a></span></span>.
+answer</span><label id="note-80" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07184v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Williams et al. 2026, abstract</a></span></span>.
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.5">Lecture 8.5</a>
 discusses what follows for monitoring.</p>
 <div class="take">
@@ -2312,13 +2331,13 @@ data-def="The length of a task, measured in the time people need, at which a fit
 tabindex="0">time horizon</span></em> of a model is <span class="claim"
 src="2503.14499v4#abstract">the length of the tasks that it completes
 half the
-time</span><label id="note-80" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwa et al. 2025, abstract</a></span></span>.</p>
+time</span><label id="note-81" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Kwa et al. 2025, abstract</a></span></span>.</p>
 <p>The method has four steps.</p>
 <ol type="1">
 <li><strong>Collect tasks of very different length</strong>, from
 seconds to many hours. The first set had <span class="claim"
 src="2503.14499v4#S1.p4">170
-tasks</span><label id="note-81" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kwa et al. 2025, Section 1 Introduction</a></span></span>,
+tasks</span><label id="note-82" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kwa et al. 2025, Section 1 Introduction</a></span></span>,
 mostly from programming and from research on models.</li>
 <li><strong>Measure the time of people.</strong> Professionals work on
 the tasks, and the time of the successful ones counts. Where nobody was
@@ -2339,10 +2358,10 @@ shorter.</p>
 <h3 id="one-curve-calculated">One curve calculated</h3>
 <p>In METR’s paper of 2025, the model o3 had a horizon of <span
 class="claim" src="2503.14499v4#S3.SS2.p3">110
-minutes</span><label id="note-82" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kwa et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.14499v4#S3.SS2.p3" target="_blank" rel="noopener" title="Kwa et al. 2025, Section 3.2 Time horizon vs. release date">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.14499v4#S1.p5" target="_blank" rel="noopener" title="Kwa et al. 2025, Section 1 Introduction">§1, ¶5</a></span></span>.
+minutes</span><label id="note-83" for="sn-139" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kwa et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.14499v4#S3.SS2.p3" target="_blank" rel="noopener" title="Kwa et al. 2025, Section 3.2 Time horizon vs. release date">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.14499v4#S1.p5" target="_blank" rel="noopener" title="Kwa et al. 2025, Section 1 Introduction">§1, ¶5</a></span></span>.
 The horizon for 80% success was, for the models of that paper, <span
 class="claim" src="2503.14499v4#S1.p5">about five times
-shorter</span><sup class="sn-ref"><a href="#note-82" title="Kwa et al. 2025, Section 1 Introduction">82b</a></sup>.
+shorter</span><sup class="sn-ref"><a href="#note-83" title="Kwa et al. 2025, Section 1 Introduction">83b</a></sup>.
 These two numbers determine the whole curve. The <em>odds</em> of
 success, that is, successes to failures, are 1 to 1 at 110 minutes and 4
 to 1 at 22 minutes. In the fitted curve, each further factor of five in
@@ -2403,42 +2422,42 @@ is several times shorter than the 50% horizon.</p>
 <h3 id="what-was-found">What was found</h3>
 <p>For the leading models from 2019 to 2025, the horizon <span
 class="claim" src="2503.14499v4#abstract">doubled about every seven
-months</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+months</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
 By METR’s estimate of November 2026, over an extended set of tasks and
 mostly for newer models, it doubles <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p80">every
 3.61 months, with an interval from 2.08 to
-4.94</span><label id="note-83" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI R&amp;amp;D-relevant model capabilities are improving rapidly and</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.1 Across TH1.1 and TH2 we find…">3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.1 Across TH1.1 and TH2 we find…</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…</a></span></span>.
+4.94</span><label id="note-84" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">AI R&amp;amp;D-relevant model capabilities are improving rapidly and</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.1 Across TH1.1 and TH2 we find…">3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.1 Across TH1.1 and TH2 we find…</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…</a></span></span>.
 The UK AI Security Institute found <span class="claim"
 src="url_aisi-gov-uk-frontier-ai-trends-report#p30">about eight months
 for tasks of computer security, a value that it calls an upper
-bound</span><label id="note-84" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/frontier-ai-trends-report" target="_blank" rel="noopener" title="paragraph p30">Frontier AI Trends Report by The AI Security Institute (AISI, ¶30</a></span></span>.
+bound</span><label id="note-85" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/frontier-ai-trends-report" target="_blank" rel="noopener" title="paragraph p30">Frontier AI Trends Report by The AI Security Institute (AISI, ¶30</a></span></span>.
 The rates differ because tasks, models, and years differ. All three
 describe growth by a constant factor. The shorter time of 2026 does not
 by itself prove an acceleration. With another measure, METR <span
 class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p89">sees
 no obvious acceleration over all public leading
-models</span><sup class="sn-ref"><a href="#note-83" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">83b</a></sup>.
+models</span><sup class="sn-ref"><a href="#note-84" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">84b</a></sup>.
 For single developers, it finds changes in the rate that <span
 class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p90">depend
 strongly on the
-method</span><sup class="sn-ref"><a href="#note-83" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">83b</a></sup>.</p>
+method</span><sup class="sn-ref"><a href="#note-84" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">84b</a></sup>.</p>
 <p>The single values have become much less certain at the same time, as
 <a class="figref" href="#fig-intervals">Figure 4</a> shows. In January
 2026, o3 was estimated at <span class="claim"
 src="url_metr-org-blog-2026-01-29-time-horizon-1-1-9bef3834#t2">121
 minutes, with an interval from 74 to
-201</span><label id="note-85" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener" title="paragraph t2">Time Horizon 1.1, Changes to Model Horizon Estimates</a></span></span>.
+201</span><label id="note-86" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener" title="paragraph t2">Time Horizon 1.1, Changes to Model Horizon Estimates</a></span></span>.
 In November, the estimate for GPT-6 Astra was <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#t5">40
 hours, with an interval from 13 to
-2,645</span><label id="note-86" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph t5">AI R&amp;D-relevant model capabilities are improving rapidly and, ### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’</a></span></span>,
+2,645</span><label id="note-87" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph t5">AI R&amp;D-relevant model capabilities are improving rapidly and, ### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’</a></span></span>,
 and for Claude Opus 5.5 <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#t5">39
 hours, with an interval from 12 to
-1,253</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 86">86</a></sup>.
+1,253</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
 The upper end was once 2.7 times the lower end, and it is now about 200
 times. <span class="calc">Upper end of the interval ÷ lower end | o3:
 201 ÷ 74 = 2.7 | GPT-6 Astra: 2,645 ÷ 13 = about 200</span></p>
@@ -2458,20 +2477,20 @@ fails half the time, one needs tasks that it fails. If the set contains
 few such long tasks, <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p142">the
 curve becomes flat, which lengthens the estimate and widens the
-interval</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 86">86</a></sup>.
+interval</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
 This is saturation in another form. The upper end also depends on the
 estimated times of people. When METR assumed four times as much time for
 the higher scores on its new tasks, the result for GPT-6 Astra was <span
 class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#t5">32
 hours, with an interval from 13 to
-120</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 86">86</a></sup>.</p>
+120</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</p>
 <p>The consequence for forecasts is large. A working month has 167
 hours. From 40 hours, the trend reaches it in 7 months, from the lower
 end of 13 hours in 13 months, and the upper end has long passed it.
 <span class="calc">From 40 hours to a working month of 167 hours | 40 to
-167 hours: 2.1 doublings × 3.61 months = 7 months | From 13 hours: 3.7
-doublings × 3.61 = 13 months | From 2,645 hours: already
+167 hours: 2.06 doublings × 3.61 months = 7.4 months | From 13 hours:
+3.68 doublings × 3.61 = 13.3 months | From 2,645 hours: already
 passed</span></p>
 <div class="take">
 <p>Never quote a horizon without its interval. The two newest models in
@@ -2488,58 +2507,64 @@ of its author and not that of the organisation.</p>
 src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#t1">lower
 the 50% horizons of recent models by up to 35% and raise the 80% horizon
 by up to
-100%</span><label id="note-87" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" title="paragraph t1">Impact of modeling assumptions on time horizon results, Summary</a></span></span>.
+100%</span><label id="note-88" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" title="paragraph t1">Impact of modeling assumptions on time horizon results, Summary</a></span></span>.
 In general, <span class="claim"
 src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#p6">the
 results remain within the published
-intervals</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</li>
+intervals</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.</li>
 <li><strong>The time of people.</strong> For the new tasks of November
 2026, measured times stand behind <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p16">only
 9% of the
-estimates</span><label id="note-88" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph p16">AI R&amp;D-relevant model capabilities are improving rapidly and, Section 1 Background</a></span></span>.
+estimates</span><label id="note-89" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph p16">AI R&amp;D-relevant model capabilities are improving rapidly and, Section 1 Background</a></span></span>.
 People also differ. In one comparison, contractors needed <span
 class="claim" src="2503.14499v4#S4.p4">5 to 18 times as long as the
 maintainers of the
-program</span><label id="note-89" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Kwa et al. 2025, Section 4 External validity and robustness</a></span></span>.</li>
+program</span><label id="note-90" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Kwa et al. 2025, Section 4 External validity and robustness</a></span></span>.</li>
 <li><strong>The choice of tasks.</strong> The set of early 2026
 contained <span class="claim"
 src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#t1">about
 230 tasks, and none longer than 30
-hours</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.
-Without the public ones, the horizon of Claude Opus 4.6 was <span
+hours</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.
+Without the public ones, the 50% horizon of Claude Opus 4.6 was <span
 class="claim"
 src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#p55">40%
-shorter</span><label id="note-90" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" title="paragraph p55">Impact of modeling assumptions on time horizon results, Private vs public tasks</a></span></span>,
-while most models changed little. Asked about this, Anthropic said that
-it <span class="claim"
+shorter</span><label id="note-91" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" title="paragraph p55">Impact of modeling assumptions on time horizon results, Private vs public tasks</a></span></span>,
+while those of other models <span class="claim"
+src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#p55">generally
+stayed within 5 to
+10%</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>.
+Asked about this, Anthropic said it <span class="claim"
 src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#p57">had
 not trained on these
-tasks</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>,
-and the note <span class="claim"
-src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#t1">regards
-the high scores as
-legitimate</span><sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</li>
+tasks</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>,
+and the model’s high scores <span class="claim"
+src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#t1">seem
+legitimate</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>
+to the author. The 80% horizons <span class="claim"
+src="url_metr-org-notes-2026-03-20-impact-of-modelling-assumptions-on#p55">changed
+more, and many recent models did somewhat
+worse</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>.</li>
 <li><strong>The distance from real work.</strong> Real tasks <span
 class="claim" src="2503.14499v4#S5.SS0.SSS0.Px3.p1">seldom have an
 automatic grader, and they involve other people and higher demands on
-reliability</span><label id="note-91" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Kwa et al. 2025, Section 5 Extrapolation, ‘Task distribution limitations’</a></span></span>.
+reliability</span><label id="note-92" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Kwa et al. 2025, Section 5 Extrapolation, ‘Task distribution limitations’</a></span></span>.
 METR also considers that its tasks <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p14">resemble
 the environments used in training, so that the horizons could be too
 long for real
-work</span><sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.</li>
+work</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.</li>
 <li><strong>The scale itself.</strong> METR states an <span
 class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p88">uncertainty
 about whether the length of a task is a good measure of its
-difficulty</span><sup class="sn-ref"><a href="#note-83" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">83b</a></sup>.
+difficulty</span><sup class="sn-ref"><a href="#note-84" title="AI R&amp;amp;D-relevant model capabilities are improving rapidly and, 3.C AI R&amp;amp;D Acceleration Relevant Capabilities Trends, ’3.C.2 We do not observe a strong a…">84b</a></sup>.
 A long task can consist of many easy steps, and a short one can require
 a rare idea.</li>
 </ul>
 <p>The trend over years is better supported than any single point, and
 <span class="claim" src="2503.14499v4#S3.SS2.p2">the authors say so
-themselves</span><label id="note-92" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Kwa et al. 2025, Section 3.2 Time horizon vs. release date</a></span></span>.
+themselves</span><label id="note-93" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Kwa et al. 2025, Section 3.2 Time horizon vs. release date</a></span></span>.
 Even the trend describes tasks that a program can grade.</p>
 <div class="take">
 <p>Use time horizons for the direction and approximate speed of progress
@@ -2553,7 +2578,7 @@ The formula of the curve
 <p>Let T be the time of a person for the task, H the horizon at 50%, and
 s the slope of the curve. The <span class="claim"
 src="2503.14499v4#S3.SS1.p3">fitted probability of
-success</span><label id="note-93" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Kwa et al. 2025, Section 3.1 Computing time horizon</a></span></span>
+success</span><label id="note-94" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14499v4#S3.SS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS1.p3">Kwa et al. 2025, Section 3.1 Computing time horizon</a></span></span>
 is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mi>/</mi><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>s</mi></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">p(T) = \frac{1}{1 + (T/H)^{s}}</annotation></semantics></math></p>
 <p>At T = H the value is one half. The odds are (H/T) to the power s. If
@@ -2850,8 +2875,8 @@ comparisons</td>
 <td style="text-align: left;">paired tests, 30 to 63 tasks</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Scaffold explains 0.3% of the
-variation</td>
+<td style="text-align: left;">One of three models 5.8 to 7.5 points
+lower with one scaffold</td>
 <td style="text-align: left;">SWE-Bench Pro V2, 2026</td>
 <td style="text-align: left;">642 tasks, three open models</td>
 </tr>
@@ -2909,7 +2934,7 @@ with longer times for people</td>
 notes</h2>
 <ul>
 <li>Biderman et al., “Lessons from the
-Trenches”<label id="note-94" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.14782" target="_blank" rel="noopener" data-title="Lessons from the Trenches on Reproducible Evaluation of Language Models" data-authors="Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, and 27 others">Biderman et al. 2024b</a>, <em>Lessons from the Trenches on Reproducible Evaluation of Language Models</em></span></span>,
+Trenches”<label id="note-95" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.14782" target="_blank" rel="noopener" data-title="Lessons from the Trenches on Reproducible Evaluation of Language Models" data-authors="Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, and 27 others">Biderman et al. 2024b</a>, <em>Lessons from the Trenches on Reproducible Evaluation of Language Models</em></span></span>,
 <a class="lec self" href="#from-one-task-to-one-point">§2</a> and
 <a class="lec self" href="#published-differences-between-harnesses">§3</a>:
 the authors of a much-used harness on its difficulties, with the
@@ -2924,33 +2949,33 @@ it
 (<a class="lec self" href="#published-differences-between-harnesses">§3</a>
 here).</li>
 <li>Yao et al.,
-“τ-bench”<label id="note-95" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>, <em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em></span></span>,
+“τ-bench”<label id="note-96" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener" data-title="τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains" data-authors="Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan">Yao et al. 2024b</a>, <em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em></span></span>,
 <a class="lec self" href="#published-differences-between-harnesses">§3</a>
 to <a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>:
 the design of the running example
 (<a class="lec self" href="#from-one-task-to-one-point">§2</a>
 here).</li>
 <li>Pan et al.,
-“HarnessTax”<label id="note-96" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener" data-title="HarnessTax: How Much Does the Harness Matter for Coding Agents?" data-authors="Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, and 3 others">Pan et al. 2026</a>, <em>HarnessTax: How Much Does the Harness Matter for Coding Agents?</em></span></span>:
+“HarnessTax”<label id="note-97" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener" data-title="HarnessTax: How Much Does the Harness Matter for Coding Agents?" data-authors="Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, and 3 others">Pan et al. 2026</a>, <em>HarnessTax: How Much Does the Harness Matter for Coding Agents?</em></span></span>:
 success and cost of eight models in several scaffolds
 (<a class="lec self" href="#published-differences-between-harnesses">§3</a>
 here).</li>
 <li>Jain et al.,
-“LiveCodeBench”<label id="note-97" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.07974" target="_blank" rel="noopener" data-title="LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code" data-authors="Naman Jain, King Han, Alex Gu, and 7 others">Jain et al. 2024</a>, <em>LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code</em></span></span>,
+“LiveCodeBench”<label id="note-98" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2403.07974" target="_blank" rel="noopener" data-title="LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code" data-authors="Naman Jain, King Han, Alex Gu, and 7 others">Jain et al. 2024</a>, <em>LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code</em></span></span>,
 <a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>:
 scores by month as a test of contamination
 (<a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>
 here).</li>
 <li>Dan et al., “SWE-Bench Pro
-V2”<sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>,
+V2”<sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>,
 <a class="lec self" href="#published-differences-between-harnesses">§3</a>:
 the repair of a benchmark, task by task
 (<a class="lec self" href="#how-a-benchmark-loses-its-value">§5</a>
 here).</li>
 <li>Kwa et al., “Measuring AI Ability to Complete Long Software
-Tasks”<label id="note-98" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener" data-title="Measuring AI Ability to Complete Long Software Tasks" data-authors="Thomas Kwa, Ben West, Joel Becker, and 23 others">Kwa et al. 2025</a>, <em>Measuring AI Ability to Complete Long Software Tasks</em></span></span>,
+Tasks”<label id="note-99" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener" data-title="Measuring AI Ability to Complete Long Software Tasks" data-authors="Thomas Kwa, Ben West, Joel Becker, and 23 others">Kwa et al. 2025</a>, <em>Measuring AI Ability to Complete Long Software Tasks</em></span></span>,
 and METR’s note on its
-assumptions<label id="note-99" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" data-title="Impact of modeling assumptions on time horizon results">Impact of modeling assumptions on time horizon results</a></span></span>:
+assumptions<label id="note-100" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/notes/2026-03-20-impact-of-modelling-assumptions-on-time-horizon-results/" target="_blank" rel="noopener" data-title="Impact of modeling assumptions on time horizon results">Impact of modeling assumptions on time horizon results</a></span></span>:
 the method and its weak points
 (<a class="lec self" href="#time-horizons">§7</a> here).</li>
 </ul>
@@ -3645,6 +3670,6 @@ approved it.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.16 · 2026-12-25 · 147 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.18 · 2026-12-25 · 155 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

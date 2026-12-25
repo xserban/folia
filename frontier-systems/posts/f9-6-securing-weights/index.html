@@ -605,7 +605,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Security of weights and the pipeline</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.6. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.8. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>.</p></details>
 <p><em>This lecture explains how a laboratory protects the weights of a
 model and the programs and data around them. Reading time about 45
@@ -763,8 +763,8 @@ computes it from the hash with a <em>private key</em>, which is kept
 secret. Everybody else can check it with the matching <em>public
 key</em>, <span class="claim"
 src="url_nvlpubs-nist-gov-nistpubs-specialpublications-nist-sp-800-53#p965">which
-reveals nothing about the private
-one</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p965">NIST SP 800-53 Rev. 5, Implement cryptographic mechanisms to protect the integrity of audit information and audi…</a></span></span>.
+can be distributed while the private one stays
+secret</span><label id="note-3" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p965">NIST SP 800-53 Rev. 5, Implement cryptographic mechanisms to protect the integrity of audit information and audi…</a></span></span>.
 An attacker who alters the file cannot produce a valid signature without
 the private key. The signature thus proves two facts: the file has not
 changed since it was signed, and it was signed with this key. Whether
@@ -969,8 +969,8 @@ the daily total. Compare what left with what the service can
 explain.</p>
 </div>
 <h3 id="time-to-notice">Time to notice</h3>
-<p>A delay prevents nothing by itself. Its value lies in the chance that
-somebody discovers the theft before it is complete.</p>
+<p>The value of a delay lies in the chance that somebody discovers the
+theft before it is complete.</p>
 <div class="runex">
 <p>Suppose that logs, alarms, and people together discover an active
 intrusion with a chance of 20% on each day. During 35 hours the chance
@@ -980,9 +980,9 @@ the other days | 35 hours = 1.5 days: 1 − 0.8^1.5 = 28% | 10 days: 1 −
 0.8^10 = 89%</span> The 20% are invented. No published value is known to
 us.</p>
 </div>
-<p>The limit and the monitoring thus have to be planned together. An
-organisation that examines its alarms once a week gains little from a
-delay of 35 hours, whereas ten days would be sufficient for it.</p>
+<p>An organisation that examines its alarms once a week gains little
+from a delay of 35 hours, whereas ten days would be sufficient for
+it.</p>
 <div class="take">
 <p>Choose the delay from the time in which your organisation really
 notices and reacts, and not the other way round.</p>
@@ -1093,15 +1093,18 @@ compressed copy | 8 bits ÷ 1.15 bits = 7 | 1,000 GB ÷ 7 = 143 GB | In
 <p>Two observations limit the result. A model with 7 billion parameters
 lost much more, <span class="claim" src="2601.01296v1#S4.T1">from 70.5%
 to
-61.2%</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.01296v1#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Brown et al. 2026, Table 1</a></span></span>,
-although it kept 2.26 bits, in a shorter form of the experiment. And the
-authors’ own estimate goes further than their measurement: they consider
-<span class="claim" src="2601.01296v1#abstract">a compression of 16 to
-100
+61.2%</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Brown et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.01296v1#S4.T1" target="_blank" rel="noopener" title="Brown et al. 2026, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.01296v1#S4.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Brown et al. 2026, Section 4.2 Improved LLM Compression, ‘Setup’">§4.2 (paragraph heading 2), ¶2</a></span></span>,
+although it kept 2.26 bits. The two results cannot be compared directly,
+because <span class="claim" src="2601.01296v1#S4.SS2.SSS0.Px2.p2">the
+larger model received much less further training after the
+reconstruction</span><sup class="sn-ref"><a href="#note-8" title="Brown et al. 2026, Section 4.2 Improved LLM Compression, ‘Setup’">8b</a></sup>.
+And the authors’ own estimate goes further than their measurement: they
+consider <span class="claim" src="2601.01296v1#abstract">a compression
+of 16 to 100
 times</span><sup class="sn-ref"><a href="#note-7" title="Brown et al. 2026, abstract">7a</a></sup>
 possible, counted from 16 bits per weight. For a large model they did
 not measure the
-accuracy<label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.01296" target="_blank" rel="noopener" data-title="Aggressive Compression Enables LLM Weight Theft" data-authors="Davis Brown, Juan-Pablo Rivera, Dan Hendrycks, Mantas Mazeika">Brown et al. 2026</a>, <em>Aggressive Compression Enables LLM Weight Theft</em></span></span>.</p>
+accuracy<label id="note-9" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.01296" target="_blank" rel="noopener" data-title="Aggressive Compression Enables LLM Weight Theft" data-authors="Davis Brown, Juan-Pablo Rivera, Dan Hendrycks, Mantas Mazeika">Brown et al. 2026</a>, <em>Aggressive Compression Enables LLM Weight Theft</em></span></span>.</p>
 <div class="take">
 <p>Plan with a compressed copy. A factor of 7 is measured for one small
 model, and larger factors are estimates.</p>
@@ -1138,10 +1141,11 @@ data-def="In RAND’s framework, the class of attacker that a system can likely 
 tabindex="0">security levels</span> by the attacker that a protected
 system can stop. We know the report itself only through quotations, here
 in the wording of a later
-paper<label id="note-10" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.02620" target="_blank" rel="noopener" data-title="Verifying LLM Inference to Detect Model Weight Exfiltration" data-authors="Roy Rinberg, Adam Karvonen, Alexander Hoover, and 2 others">Rinberg et al. 2025</a>, <em>Verifying LLM Inference to Detect Model Weight Exfiltration</em></span></span>.</p>
+paper<label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.02620" target="_blank" rel="noopener" data-title="Verifying LLM Inference to Detect Model Weight Exfiltration" data-authors="Roy Rinberg, Adam Karvonen, Alexander Hoover, and 2 others">Rinberg et al. 2025</a>, <em>Verifying LLM Inference to Detect Model Weight Exfiltration</em></span></span>.</p>
 <table>
-<caption>Five levels of protection. “Probably” and “plausible” belong to
-the definitions.</caption>
+<caption>Five levels of protection. For the levels 1 to 4 the
+definitions say “likely”, for level 5 only that the claim is
+plausible.</caption>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -1157,7 +1161,7 @@ stop</th>
 <tr class="odd">
 <td style="text-align: left;">SL1</td>
 <td style="text-align: left;"><span class="claim"
-src="2511.02620v3#S2.SS2.p1">amateurs</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02620v3#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Rinberg et al. 2025, Section 2.2 Model Weight Exfiltration</a></span></span></td>
+src="2511.02620v3#S2.SS2.p1">amateurs</span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02620v3#S2.SS2.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.p1">Rinberg et al. 2025, Section 2.2 Model Weight Exfiltration</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">SL2</td>
@@ -1195,7 +1199,7 @@ report of May 2025 on its own standard, called ASL-3, for example, names
 <span class="claim"
 src="url_assets-claude-com-807c59454757214bfd37592d6e048079cd7a7728-p#p74">criminal
 groups, corporate espionage, and basic
-insiders</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/807c59454757214bfd37592d6e048079cd7a7728.pdf" target="_blank" rel="noopener" title="paragraph p74">Anthropic 2025, ASL-3 report, Section 3.1 Threat modeling and risk assessment</a></span></span>
+insiders</span><label id="note-12" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/807c59454757214bfd37592d6e048079cd7a7728.pdf" target="_blank" rel="noopener" title="paragraph p74">Anthropic 2025, ASL-3 report, Section 3.1 Threat modeling and risk assessment</a></span></span>
 among the attackers that the standard is meant to stop, and excludes
 <span class="claim"
 src="url_assets-claude-com-807c59454757214bfd37592d6e048079cd7a7728-p#p74">sophisticated
@@ -1205,7 +1209,7 @@ In the company’s own judgement of December 2026, keeping out the most
 capable attackers is <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p2">unlikely
 to be feasible at present for any developer of leading
-models</span><label id="note-13" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p2">Anthropic, December 2026 risk update, Section 1 Introduction</a></span></span>.</p>
+models</span><label id="note-13" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p2">Anthropic, December 2026 risk update, Section 1 Introduction</a></span></span>.</p>
 <div class="take">
 <p>A statement about security is complete only if it names the attackers
 it leaves out.</p>
@@ -1214,7 +1218,7 @@ it leaves out.</p>
 <p>RAND’s public data list <span class="claim"
 src="github_randcorporation_achieving-ai-model-weight-sl3#p1">31 ways of
 attack that are considered highly
-feasible</span><label id="note-14" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" title="paragraph p1">RAND 2026, SL3 repository, Achieving AI Model Weight Security Level 3 (SL3)</a></span></span>.
+feasible</span><label id="note-14" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" title="paragraph p1">RAND 2026, SL3 repository, Achieving AI Model Weight Security Level 3 (SL3)</a></span></span>.
 By our count only four of them are specific to AI, such as flaws in the
 software for machine learning. The others exist in every large
 organisation: stolen passwords, known flaws that were not repaired,
@@ -1223,7 +1227,7 @@ the ordinary ways grows with the size of the operation: <span
 class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p110">additional,
 less protected
-copies</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p110">RAND 2026, SL3 control data v1.5, ¶110</a></span></span>.
+copies</span><label id="note-15" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p110">RAND 2026, SL3 control data v1.5, ¶110</a></span></span>.
 The loss of a copy from a test machine does the same harm as the loss of
 the best protected one.</p>
 <div class="take">
@@ -1324,10 +1328,10 @@ remain</td>
 everybody. Encryption, which appears in many public statements, has no
 effect against four of the six attackers once they act from a place that
 holds the key. Second, the limit on traffic has an effect in every row,
-but it only slows. It is the control for the case in which the others
-have failed. Third, the second row is the most difficult one. Whoever
-controls a program that may read the weights has passed most of the
-barriers, so this program deserves the most care.</p>
+but it only slows and sometimes reveals. It is the control for the case
+in which the others have failed. Third, the second row is the most
+difficult one. Whoever controls a program that may read the weights has
+passed most of the barriers, so this program deserves the most care.</p>
 <details class="box">
 <summary>
 RAND’s set of 262 controls for the third level
@@ -1351,12 +1355,12 @@ protected 26 times better. Other controls of the set mention such
 copying in their text, for example the <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p105">filtering
 of outputs that could facilitate
-it</span><label id="note-16" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p105">RAND 2026, SL3 control data v1.5, ¶105</a></span></span>,
+it</span><label id="note-16" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p105">RAND 2026, SL3 control data v1.5, ¶105</a></span></span>,
 but are not linked with it. RAND itself states that a covered threat
 means <span class="claim"
 src="github_randcorporation_achieving-ai-model-weight-sl3#p6">planned
 controls and not an eliminated
-risk</span><label id="note-17" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" title="paragraph p6">RAND 2026, SL3 repository, The SL3 Risk Mitigation Planner (sl3-controls-viewer.html)</a></span></span>.</p>
+risk</span><label id="note-17" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" title="paragraph p6">RAND 2026, SL3 repository, The SL3 Risk Mitigation Planner (sl3-controls-viewer.html)</a></span></span>.</p>
 <div class="take">
 <p>A catalogue helps to forget nothing. It does not say how well a
 control works, nor whether it has been introduced.</p>
@@ -1394,7 +1398,7 @@ only as long as the task lasts. RAND’s controls express it for weights.
 Access is <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p7">refused
 unless it was granted
-explicitly</span><label id="note-18" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RAND 2026</span>, <span class="pl">a</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶7">SL3 control data v1.5, ¶7</a>; <span class="pl">b</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶8">SL3 control data v1.5, ¶8</a></span></span>,
+explicitly</span><label id="note-18" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RAND 2026</span>, <span class="pl">a</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶7">SL3 control data v1.5, ¶7</a>; <span class="pl">b</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶8">SL3 control data v1.5, ¶8</a></span></span>,
 additional rights <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p8">end
 after a fixed
@@ -1416,7 +1420,7 @@ controls by the American standards institute NIST notes that two people
 can still act together, and names the <span class="claim"
 src="url_nvlpubs-nist-gov-nistpubs-specialpublications-nist-sp-800-53#p283">rotation
 of this
-duty</span><label id="note-19" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p283">NIST SP 800-53 Rev. 5, Control Enhancements</a></span></span>
+duty</span><label id="note-19" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p283">NIST SP 800-53 Rev. 5, Control Enhancements</a></span></span>
 as a remedy. The rule works only if exceptions are rare. Somebody who
 receives a hundred requests a day is likely to approve them without
 reading (our judgement).</p>
@@ -1429,7 +1433,7 @@ itself is rare enough to be examined by two people.</p>
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p33">weights
 in operation, checkpoints of the training, adapted variants, copies in
 caches, and
-backups</span><label id="note-20" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p33">RAND 2026, SL3 control data v1.5, ¶33</a></span></span>.
+backups</span><label id="note-20" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p33">RAND 2026, SL3 control data v1.5, ¶33</a></span></span>.
 A training run that saves its state every few hours for months produces
 hundreds of files (see
 <a class="lec" href="../f5-2-checkpointing/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.2">Lecture 5.2</a>
@@ -1470,7 +1474,7 @@ assumed in
 <p>RAND’s text asks for this separation, with <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p85">keys
 managed apart from the data they
-protect</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p85">RAND 2026, SL3 control data v1.5, ¶85</a></span></span>,
+protect</span><label id="note-21" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p85">RAND 2026, SL3 control data v1.5, ¶85</a></span></span>,
 and for a search for <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p85">files
 of weights that are not
@@ -1488,9 +1492,12 @@ key.</p>
 data-def="Running a program inside a hardware-protected environment that the operator of the machine, its operating system, and other tenants cannot read or alter unnoticed. Vendors exclude sophisticated physical attacks (9.6)."
 tabindex="0">Confidential computing</span> extends the protection to the
 running program. The processor and the GPU form a protected area. By its
-design, the operating system and the operator of the machine cannot read
-the contents. In addition, the hardware signs a statement of the
-software that was loaded, which is called <span class="term"
+design, <span class="claim" src="2608.26575v2#S2.SS1.p1">the operating
+system that manages the machine does not have the key to this
+memory</span><label id="note-22" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Asad and Grunseid 2026, Section 2.1 Trusted Execution Environments</a></span></span>,
+so the operator of the machine cannot read the contents. In addition,
+the hardware signs a statement of the software that was loaded, which is
+called <span class="term"
 data-def="A statement, signed by the hardware, of which software was loaded into a protected environment at its start. A remote party compares it with the values it expects before it sends secrets there. It does not show later changes (9.6)."
 tabindex="0">attestation</span>. The key service can demand this
 statement and release the key for the weights only to a machine that has
@@ -1504,11 +1511,11 @@ weights as before. The answers leave the area by design, so that
 And the vendor NVIDIA excludes <span class="claim"
 src="url_docs-nvidia-com-nvidia-secure-ai-with-blackwell-and-hopper-g#p70">sophisticated
 physical
-attacks</span><label id="note-22" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nvidia-secure-ai-with-blackwell-and-hopper-gpus-whitepaper.pdf" target="_blank" rel="noopener" title="paragraph p70">NVIDIA, Secure AI whitepaper, Threats and Mitigations</a></span></span>.
+attacks</span><label id="note-23" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/nvidia-secure-ai-with-blackwell-and-hopper-gpus-whitepaper.pdf" target="_blank" rel="noopener" title="paragraph p70">NVIDIA, Secure AI whitepaper, Threats and Mitigations</a></span></span>.
 The measurements we hold concern the cost. How much protection is
 gained, they do not say, and one of them states expressly that it <span
 class="claim" src="2608.26575v2#S1.SS3.p1">does not examine any security
-property</span><label id="note-23" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S1.SS3.p1" target="_blank" rel="noopener" title="paragraph S1.SS3.p1">Asad and Grunseid 2026, Section 1.3 Scope</a></span></span>.</p>
+property</span><label id="note-24" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S1.SS3.p1" target="_blank" rel="noopener" title="paragraph S1.SS3.p1">Asad and Grunseid 2026, Section 1.3 Scope</a></span></span>.</p>
 <details class="box">
 <summary>
 Cost of protected memory
@@ -1532,20 +1539,20 @@ hardware, software, and workload differ.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">H100 and H200, one
-GPU<label id="note-24" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2409.03992" target="_blank" rel="noopener" data-title="Confidential Computing on NVIDIA Hopper GPUs: A Performance Benchmark Study" data-authors="Jianwei Zhu, Hang Yin, Peng Deng, and 2 others">Zhu et al. 2024b</a>, <em>Confidential Computing on NVIDIA Hopper GPUs: A Performance Benchmark Study</em></span></span></td>
+GPU<label id="note-25" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2409.03992" target="_blank" rel="noopener" data-title="Confidential Computing on NVIDIA Hopper GPUs: A Performance Benchmark Study" data-authors="Jianwei Zhu, Hang Yin, Peng Deng, and 2 others">Zhu et al. 2024b</a>, <em>Confidential Computing on NVIDIA Hopper GPUs: A Performance Benchmark Study</em></span></span></td>
 <td style="text-align: left;">serving, 8 to 70 billion parameters</td>
 <td style="text-align: left;"><span class="claim"
 src="2409.03992v4#S4.p1">less than 9% of the throughput on
-average</span><label id="note-25" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.03992v4#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Zhu et al. 2024b, Section 4 Results</a></span></span></td>
+average</span><label id="note-26" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.03992v4#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Zhu et al. 2024b, Section 4 Results</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">B200, 4 and 8
-GPUs<label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.26575" target="_blank" rel="noopener" data-title="Benchmarking Confidential Computing Performance on NVIDIA Blackwell GPUs" data-authors="Amean Asad, Ansgar Grunseid">Asad and Grunseid 2026</a>, <em>Benchmarking Confidential Computing Performance on NVIDIA Blackwell GPUs</em></span></span></td>
+GPUs<label id="note-27" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.26575" target="_blank" rel="noopener" data-title="Benchmarking Confidential Computing Performance on NVIDIA Blackwell GPUs" data-authors="Amean Asad, Ansgar Grunseid">Asad and Grunseid 2026</a>, <em>Benchmarking Confidential Computing Performance on NVIDIA Blackwell GPUs</em></span></span></td>
 <td style="text-align: left;">serving with adapted settings and long
 answers</td>
 <td style="text-align: left;"><span class="claim"
 src="2608.26575v2#S4.T2">about 1.5% and 3% of the
-throughput</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Asad and Grunseid 2026, Table 2</a></span></span></td>
+throughput</span><label id="note-28" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Asad and Grunseid 2026, Table 2</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">B200, the same study</td>
@@ -1553,7 +1560,7 @@ throughput</span><label id="note-27" for="sn-41" class="margin-toggle sidenote-n
 answers after long prompts</td>
 <td style="text-align: left;"><span class="claim"
 src="2608.26575v2#S4.p2">30 to 40% of the
-throughput</span><label id="note-28" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Asad and Grunseid 2026, Section 4 Summary of Results</a></span></span></td>
+throughput</span><label id="note-29" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Asad and Grunseid 2026, Section 4 Summary of Results</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">B200, 8 GPUs, the same study</td>
@@ -1561,37 +1568,50 @@ throughput</span><label id="note-28" for="sn-42" class="margin-toggle sidenote-n
 numbers</td>
 <td style="text-align: left;"><span class="claim"
 src="2608.26575v2#S8.T21">13% more time for a
-step</span><label id="note-29" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S8.T21" target="_blank" rel="noopener" title="paragraph S8.T21">Asad and Grunseid 2026, Table 21</a></span></span></td>
+step</span><label id="note-30" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.26575v2#S8.T21" target="_blank" rel="noopener" title="paragraph S8.T21">Asad and Grunseid 2026, Table 21</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">B200, 8 GPUs, the same study</td>
 <td style="text-align: left;">the same in 8-bit numbers</td>
 <td style="text-align: left;"><span class="claim"
 src="2608.26575v2#S8.T21">24% more time for a
-step</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup></td>
+step</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup></td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">B300<label id="note-30" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.23969" target="_blank" rel="noopener" data-title="The Serialized Bridge: Understanding and Recovering LLM Serving Performance under Blackwell GPU Confidential Computing" data-authors="Hang Yin, Kevin Wang">Yin and Wang 2026</a>, <em>The Serialized Bridge: Understanding and Recovering LLM Serving Performance under Blackwell GPU Confidential Computing</em></span></span></td>
-<td style="text-align: left;">serving, four of five workloads</td>
+style="text-align: left;">B300<label id="note-31" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.23969" target="_blank" rel="noopener" data-title="The Serialized Bridge: Understanding and Recovering LLM Serving Performance under Blackwell GPU Confidential Computing" data-authors="Hang Yin, Kevin Wang">Yin and Wang 2026</a>, <em>The Serialized Bridge: Understanding and Recovering LLM Serving Performance under Blackwell GPU Confidential Computing</em></span></span></td>
+<td style="text-align: left;">serving, four of five workloads with
+measured throughput</td>
 <td style="text-align: left;"><span class="claim"
-src="2606.23969v2#S5.T6">13.0 to 27.6% of the
-throughput</span><label id="note-31" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.23969v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads</a></span></span></td>
+src="2606.23969v2#S5.T6">13.0%</span><label id="note-32" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.23969v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads</a></span></span>
+to <span class="claim"
+src="2606.23969v2#S5.T6">27.6%</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>
+of the throughput</td>
 </tr>
 </tbody>
 </table>
-<p>In the last study, the fifth workload, with a low and fixed number of
-requests, lost 1.1%. The cost arises mainly where data pass between the
-processor and the GPU, or between GPUs, because they are encrypted
-there. Lost throughput means additional machines: the cluster of the
-example, with 1,600 GPUs, would need about 49 more at a loss of 3%, and
-about 610 more at 27.6%.<span class="calc">Additional GPUs for the same
-service | Loss of 3%: 1,600 × (1 ÷ 0.97 − 1) = 49 | Loss of 27.6%: 1,600
-× (1 ÷ 0.724 − 1) = 610</span> No study we have read covers training on
-many servers.</p>
+<p>In the last study, the fifth of these workloads, with a low and fixed
+rate of requests, <span class="claim" src="2606.23969v2#S5.T6">lost
+1.1%</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
+A sixth, in which stored intermediate results are loaded back into the
+GPU, waited <span class="claim" src="2606.23969v2#S5.T6">more than twice
+as long for the first
+token</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
+Another model, served from a single GPU, was <span class="claim"
+src="2606.23969v2#S5.SS1.p2">slower by a factor of 1.3 to
+2.4</span><label id="note-33" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.23969v2#S5.SS1.p2" target="_blank" rel="noopener" title="paragraph S5.SS1.p2">Yin and Wang 2026, Section 5.1 Workload-Dependent Serving Overheads</a></span></span>,
+depending on how many requests ran at once. The cost arises mainly where
+data pass between the processor and the GPU, or between GPUs, because
+they are encrypted there. Lost throughput means additional machines: the
+cluster of the example, with 1,600 GPUs, would need about 49 more at a
+loss of 3%, and about 610 more at 27.6%.<span class="calc">Additional
+GPUs for the same service | Loss of 3%: 1,600 × (1 ÷ 0.97 − 1) = 49 |
+Loss of 27.6%: 1,600 × (1 ÷ 0.724 − 1) = 610</span> No study we have
+read covers training on many servers.</p>
 <div class="take">
 <p>Measure your own workload before you plan. In these three studies,
-the losses in serving range from about 1% to 40%.</p>
+the losses of throughput in serving range from about 1% to more than
+half.</p>
 </div>
 </details>
 <div class="take">
@@ -1608,9 +1628,9 @@ hide data in the answers themselves, by choosing among words that are
 equally plausible. The limit on traffic does not see this, because the
 answers are expected. A second copy of the model can recompute which
 words were to be expected, and in one experiment this left less than
-half a percent of the hidden capacity. Such a check reveals a
-manipulation afterwards. It does not prevent it, and somebody has to act
-on the result.</p>
+half a percent of the hidden capacity. If it runs after the answers have
+left, such a check reveals a manipulation and does not prevent it. It
+limits what leaves only if rejected answers are held back.</p>
 </div>
 <p>The third measure of
 <a class="lec self" href="#one-theft-and-a-limit-on-traffic">§1</a>
@@ -1633,32 +1653,33 @@ A token that the second copy considers impossible is marked.</p>
 <div class="runex">
 <p>A free choice among all tokens of a vocabulary carries <span
 class="claim" src="2511.02620v3#A8.SS3.p3">about 16
-bits</span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.02620v3#A8.SS3.p3" target="_blank" rel="noopener" title="Rinberg et al. 2025, H.3 Threshold Selection and FPR-Information Trade-off">Appendix 8.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.02620v3#abstract" target="_blank" rel="noopener" title="Rinberg et al. 2025, abstract">abstract</a></span></span>.
+bits</span><label id="note-34" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.02620v3#A8.SS3.p3" target="_blank" rel="noopener" title="Rinberg et al. 2025, H.3 Threshold Selection and FPR-Information Trade-off">Appendix 8.3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.02620v3#abstract" target="_blank" rel="noopener" title="Rinberg et al. 2025, abstract">abstract</a></span></span>.
 For the answers of the example, this is 200 GB per day, or one copy in
 five days. It is an upper bound and not a realistic case, because such
 answers would be meaningless and every user would notice it. In an
 experiment with a model of 30 billion parameters, the tokens that a
 check accepted could carry <span class="claim"
 src="2511.02620v3#abstract">less than 0.5% of this
-capacity</span><sup class="sn-ref"><a href="#note-32" title="Rinberg et al. 2025, abstract">32b</a></sup>.
+capacity</span><sup class="sn-ref"><a href="#note-34" title="Rinberg et al. 2025, abstract">34b</a></sup>.
 For the example this would mean at least 1,000 days, or 143 for the copy
 compressed 7-fold.<span class="calc">What the answers could carry | 100
 billion tokens × 16 bits = 200 GB per day. 1,000 GB ÷ 200 GB = 5 days |
 0.5% of 16 bits = 0.08 bits per token, or 1 GB per day | 1,000 GB ÷ 1 GB
 = 1,000 days, compressed 7-fold 143 days</span></p>
 </div>
-<p>The 1,000 days hold under several conditions. All answers are
-checked, the checking copy is not under the control of the same
-attacker, only accepted tokens leave, the result carries over to a
-larger model, and the questions are ordinary ones. The authors call it
-<span class="claim" src="2511.02620v3#S5.SS3.SSS0.Px4.p3">an open
-question</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02620v3#S5.SS3.SSS0.Px4.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px4.p3">Rinberg et al. 2025, Section 5.3 Theoretical Exfiltration Limitations, ‘Tightness of the bounds’</a></span></span>
+<p>The 1,000 days hold under several conditions. All answers are checked
+before they leave, those with a rejected token are held back, the
+checking copy is not under the control of the same attacker, the result
+carries over to a larger model, and the questions are ordinary ones. The
+authors call it <span class="claim"
+src="2511.02620v3#S5.SS3.SSS0.Px4.p3">an open
+question</span><label id="note-35" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.02620v3#S5.SS3.SSS0.Px4.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS0.Px4.p3">Rinberg et al. 2025, Section 5.3 Theoretical Exfiltration Limitations, ‘Tightness of the bounds’</a></span></span>
 how much freedom remains if the attacker also chooses the questions.</p>
 <div class="take">
 <p>In one experiment, a check by recomputation left very little room for
 hidden messages. This holds only if every answer is checked by a copy
-that the attacker does not control, and nothing but accepted tokens
-leaves.</p>
+that the attacker does not control, and if rejected answers do not
+leave.</p>
 </div>
 <h3 id="dealing-with-marked-tokens">Dealing with marked tokens</h3>
 <p>No check is free of false alarms. The authors give a rate of less
@@ -1671,11 +1692,17 @@ calls a person, who can isolate the machine.</p>
 <p>The authors state themselves that their method <span class="claim"
 src="2511.02620v3#S8.p4">does not prevent the theft of weights and only
 reveals hidden
-messages</span><label id="note-34" for="sn-50" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.02620v3#S8.p4" target="_blank" rel="noopener" title="Rinberg et al. 2025, Section 8 Discussion">§8, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.02620v3#S8.p3" target="_blank" rel="noopener" title="Rinberg et al. 2025, Section 8 Discussion">§8, ¶3</a></span></span>.
-It also costs compute, because the second copy has to read every answer,
-although this is <span class="claim" src="2511.02620v3#S8.p3">much more
-efficient than producing
-it</span><sup class="sn-ref"><a href="#note-34" title="Rinberg et al. 2025, Section 8 Discussion">34b</a></sup>.
+messages</span><label id="note-36" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.02620v3#S8.p4" target="_blank" rel="noopener" title="Rinberg et al. 2025, Section 8 Discussion">§8, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.02620v3#S8.p3" target="_blank" rel="noopener" title="Rinberg et al. 2025, Section 8 Discussion">§8, ¶3</a></span></span>.
+The operator can evaluate the marks later, or <span class="claim"
+src="2511.02620v3#S8.p4">let only accepted answers pass and have the
+others produced
+again</span><sup class="sn-ref"><a href="#note-36" title="Rinberg et al. 2025, Section 8 Discussion">36a</a></sup>.
+Only the second use enforces the 1,000 days, and it delays honest
+answers too (our reasoning). The method also costs compute, because the
+second copy has to read every answer, although this is <span
+class="claim" src="2511.02620v3#S8.p3">much more efficient than
+producing
+it</span><sup class="sn-ref"><a href="#note-36" title="Rinberg et al. 2025, Section 8 Discussion">36b</a></sup>.
 A random sample is cheaper still, but recognises a small manipulation
 later.</p>
 <details class="box">
@@ -1688,19 +1715,20 @@ program produces a file that shows that exactly these weights produced
 this answer. Anybody can check it <span class="claim"
 src="url_anthropic-com-research-provable-inference-0eda95eb#p32">without
 the weights and with little
-compute</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2026 (Anthropic)</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/provable-inference" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), provable inference, Our system: FlashProve">provable inference, Our system: FlashProve</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/provable-inference" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), provable inference, Limitations">provable inference, Limitations</a></span></span>.
+compute</span><label id="note-37" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2026 (Anthropic)</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/provable-inference" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), provable inference, Our system: FlashProve">provable inference, Our system: FlashProve</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/provable-inference" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), provable inference, Limitations">provable inference, Limitations</a></span></span>.
 In November 2026, Anthropic published <span class="claim"
 src="url_anthropic-com-research-provable-inference-0eda95eb#p57">a
 prototype for
-research</span><sup class="sn-ref"><a href="#note-35" title="Rinberg et al. 2026 (Anthropic), provable inference, Limitations">35b</a></sup>
+research</span><sup class="sn-ref"><a href="#note-37" title="Rinberg et al. 2026 (Anthropic), provable inference, Limitations">37b</a></sup>
 together with authors from universities. All of the following values are
 the authors’ own.</p>
 <p>With Llama 4 Maverick, a model of 400 billion parameters, one H100
 GPU proves <span class="claim"
 src="url_anthropic-com-document-flashprove-technical-report-dec14bdf#p80">39.1
 tokens of the answers per
-second</span><label id="note-36" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2026 (Anthropic)</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/flashprove-technical-report" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), FlashProve report, 6. Implementation: running a 400B model on one GPU">FlashProve report, 6. Implementation: running a 400B model on one GPU</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/flashprove-technical-report" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism">FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism</a></span></span>.
-All answers of the example would require about 29,600 GPUs, 18.5 times
+second</span><label id="note-38" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rinberg et al. 2026 (Anthropic)</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/flashprove-technical-report" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), FlashProve report, 6. Implementation: running a 400B model on one GPU">FlashProve report, 6. Implementation: running a 400B model on one GPU</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/flashprove-technical-report" target="_blank" rel="noopener" title="Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism">FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism</a></span></span>.
+At this rate, measured on a model with less than half as many weights,
+all answers of the example would require about 29,600 GPUs, 18.5 times
 the number that serves the model.<span class="calc">Proofs for all
 answers of the example | 100 billion tokens ÷ 86,400 seconds = 1.16
 million tokens per second | ÷ 39.1 tokens per second for each GPU =
@@ -1709,7 +1737,7 @@ sample could be proved. The answers are sent first and proved
 afterwards, so that a proof <span class="claim"
 src="url_anthropic-com-document-flashprove-technical-report-dec14bdf#p89">does
 not keep a manipulated answer from the user, and only ensures that it is
-detected</span><sup class="sn-ref"><a href="#note-36" title="Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism">36b</a></sup>.
+detected</span><sup class="sn-ref"><a href="#note-38" title="Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp;amp; non-determinism">38b</a></sup>.
 Moreover, the prototype covers at most 1,024 tokens and only answers
 without random choice.</p>
 <p>A proof shows which weights were used. It does not show that they are
@@ -1722,9 +1750,10 @@ a much lower cost.</p>
 </div>
 </details>
 <div class="take">
-<p>Checks of the answers reveal, and they do not prevent. Decide
-beforehand which accumulation of marks calls a person, and what this
-person may switch off.</p>
+<p>A check after the answers have left reveals and does not prevent.
+Only holding back rejected answers limits the loss. Decide beforehand
+which accumulation of marks calls a person, and what this person may
+switch off.</p>
 </div>
 </section>
 <section id="from-source-code-to-a-running-job" class="core">
@@ -1746,49 +1775,48 @@ How can the laboratory know that the program that runs is the one it has
 written?</p>
 <h3 id="two-public-cases">Two public cases</h3>
 <p>Both cases concern packages for Python and are told by the affected
-projects or by the operator of the package index. They show the kind of
-weakness and the remedy.</p>
+projects or by the operator of the package index.</p>
 <p><em>A name with two sources.</em> In December 2022, preliminary
 versions of PyTorch used a package that the project distributed itself.
 Somebody registered <span class="claim"
 src="url_pytorch-org-blog-compromised-nightly-dependency#p6">a package
 with the same
-name</span><label id="note-37" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch 2022</span>, <span class="pl">a</span> <a href="https://pytorch.org/blog/compromised-nightly-dependency/" target="_blank" rel="noopener" title="PyTorch 2022, nightly dependency incident, The Background">nightly dependency incident, The Background</a>; <span class="pl">b</span> <a href="https://pytorch.org/blog/compromised-nightly-dependency/" target="_blank" rel="noopener" title="PyTorch 2022, nightly dependency incident, Steps taken towards mitigation">nightly dependency incident, Steps taken towards mitigation</a></span></span>
+name</span><label id="note-39" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyTorch 2022</span>, <span class="pl">a</span> <a href="https://pytorch.org/blog/compromised-nightly-dependency/" target="_blank" rel="noopener" title="PyTorch 2022, nightly dependency incident, The Background">nightly dependency incident, The Background</a>; <span class="pl">b</span> <a href="https://pytorch.org/blog/compromised-nightly-dependency/" target="_blank" rel="noopener" title="PyTorch 2022, nightly dependency incident, Steps taken towards mitigation">nightly dependency incident, Steps taken towards mitigation</a></span></span>
 in the public index, and the installation program preferred the public
 one. Machines that installed a preliminary version received a package
 that <span class="claim"
 src="url_pytorch-org-blog-compromised-nightly-dependency#p7">sent
 sensitive data to the
-outside</span><sup class="sn-ref"><a href="#note-37" title="PyTorch 2022, nightly dependency incident, The Background">37a</a></sup>.
+outside</span><sup class="sn-ref"><a href="#note-39" title="PyTorch 2022, nightly dependency incident, The Background">39a</a></sup>.
 The missing control was a fixed source for each package. The project
 <span class="claim"
 src="url_pytorch-org-blog-compromised-nightly-dependency#p13">changed
 the name and reserved it in the public
-index</span><sup class="sn-ref"><a href="#note-37" title="PyTorch 2022, nightly dependency incident, Steps taken towards mitigation">37b</a></sup>.</p>
+index</span><sup class="sn-ref"><a href="#note-39" title="PyTorch 2022, nightly dependency incident, Steps taken towards mitigation">39b</a></sup>.</p>
 <p><em>A stolen permission to publish.</em> In spring 2026, two widely
 used packages appeared in versions with <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p2">harmful
 code that collected access
-data</span><label id="note-38" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyPI 2026</span>, <span class="pl">a</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?">LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?</a>; <span class="pl">b</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?</a>; <span class="pl">c</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, Dependency Cooldowns">LiteLLM and Telnyx incident, Dependency Cooldowns</a></span></span>,
+data</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">PyPI 2026</span>, <span class="pl">a</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?">LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?</a>; <span class="pl">b</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?</a>; <span class="pl">c</span> <a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="PyPI 2026, LiteLLM and Telnyx incident, Dependency Cooldowns">LiteLLM and Telnyx incident, Dependency Cooldowns</a></span></span>,
 because a key for publishing had been exposed. One of them could be
 obtained for <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p12">2
 hours and 32
-minutes</span><sup class="sn-ref"><a href="#note-38" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">38b</a></sup>
+minutes</span><sup class="sn-ref"><a href="#note-40" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">40b</a></sup>
 and was downloaded <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p10">more
 than 119,000
-times</span><sup class="sn-ref"><a href="#note-38" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">38b</a></sup>.
+times</span><sup class="sn-ref"><a href="#note-40" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">40b</a></sup>.
 The index estimates that <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p13">40
-to 50% of the
-installations</span><sup class="sn-ref"><a href="#note-38" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">38b</a></sup>
+to 50% of the installations of this
+package</span><sup class="sn-ref"><a href="#note-40" title="PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?">40b</a></sup>
 simply took the newest version. As remedies it names a file with the
 hashes of all packages and a waiting period of some days for new
 versions, which <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p18">gives
 others time to discover harmful
-code</span><sup class="sn-ref"><a href="#note-38" title="PyPI 2026, LiteLLM and Telnyx incident, Dependency Cooldowns">38c</a></sup>.
+code</span><sup class="sn-ref"><a href="#note-40" title="PyPI 2026, LiteLLM and Telnyx incident, Dependency Cooldowns">40c</a></sup>.
 The waiting period needs an exception for urgent repairs of security
 flaws.</p>
 <div class="take">
@@ -1881,16 +1909,16 @@ SLSA grades builds by how difficult it is to forge this statement: at
 the first level it merely exists, at the second <span class="claim"
 src="url_slsa-dev-spec-v1-2-build-track-basics#t1">a central build
 platform signs
-it</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/build-track-basics" target="_blank" rel="noopener" title="paragraph t1">SLSA v1.2, build track, Build: Track Basics</a></span></span>,
+it</span><label id="note-41" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/build-track-basics" target="_blank" rel="noopener" title="paragraph t1">SLSA v1.2, build track, Build: Track Basics</a></span></span>,
 which reveals later changes, and at the third <span class="claim"
 src="url_slsa-dev-spec-v1-2-build-track-basics#t1">the platform itself
 is
-hardened</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>
+hardened</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>
 against interference during the build. NIST’s catalogue has a control
 for step 5, which <span class="claim"
 src="url_nvlpubs-nist-gov-nistpubs-specialpublications-nist-sp-800-53#p1437">prevents
 the installation of software without a verified
-signature</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p1437">NIST SP 800-53 Rev. 5, CM-14 SIGNED COMPONENTS</a></span></span>.</p>
+signature</span><label id="note-42" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-53r5.pdf" target="_blank" rel="noopener" title="paragraph p1437">NIST SP 800-53 Rev. 5, CM-14 SIGNED COMPONENTS</a></span></span>.</p>
 <div id="fig-build" class="figure" data-widget="build">
 <p><strong>Figure 2.</strong> The seven steps, and the step at which an
 alteration is noticed. An alteration is refused at the first step that
@@ -1914,7 +1942,7 @@ and the list of step 6 follows the signatures:</p>
 the lock file is then the hash of the harmful package. SLSA says
 expressly that its controls <span class="claim"
 src="url_slsa-dev-spec-v1-2-threats#p7">cannot directly prevent
-this</span><label id="note-41" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/threats" target="_blank" rel="noopener" title="paragraph p7">SLSA v1.2, threats, Software producer intentionally creates a malicious revision of the source</a></span></span>.
+this</span><label id="note-43" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/threats" target="_blank" rel="noopener" title="paragraph p7">SLSA v1.2, threats, Software producer intentionally creates a malicious revision of the source</a></span></span>.
 What helps are fewer packages, a waiting period, and few rights for the
 finished program.</li>
 <li><em>The build machine is controlled by an attacker.</em> It signs
@@ -1948,17 +1976,17 @@ data-def="Rebuilding objects in memory from a file. A format whose files may nam
 tabindex="0">deserialisation</span>, can therefore start a program. The
 format safetensors was made to <span class="claim"
 src="github_huggingface_safetensors#p16">avoid
-pickle</span><label id="note-42" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/safetensors" target="_blank" rel="noopener" title="paragraph p16">Hugging Face, safetensors README, Yet another format ?</a></span></span>
+pickle</span><label id="note-44" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/safetensors" target="_blank" rel="noopener" title="paragraph p16">Hugging Face, safetensors README, Yet another format ?</a></span></span>
 and contains only numbers and their description.</p>
 <p>In a study of 2025, <span class="claim"
 src="2508.15987v2#S3.SS1.p3">about 45% of the frequently downloaded
-repositories</span><label id="note-43" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kellas et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.15987v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kellas et al. 2025, 3.1. Study of Pickle Models on Hugging Face">§3.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.15987v2#S6.T2" target="_blank" rel="noopener" title="Kellas et al. 2025, Table 2">Table 2 (§6)</a></span></span>
+repositories</span><label id="note-45" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kellas et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.15987v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kellas et al. 2025, 3.1. Study of Pickle Models on Hugging Face">§3.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.15987v2#S6.T2" target="_blank" rel="noopener" title="Kellas et al. 2025, Table 2">Table 2 (§6)</a></span></span>
 on Hugging Face contained pickle files. Two programs that search for
 known harmful patterns missed 10.7% and 47.6% of 84 harmful files. A
 loading program that permits only a fixed list of functions missed none
 of them, but <span class="claim" src="2508.15987v2#S6.T2">refused 37.7%
 of 252 harmless
-files</span><sup class="sn-ref"><a href="#note-43" title="Kellas et al. 2025, Table 2">43b</a></sup>.
+files</span><sup class="sn-ref"><a href="#note-45" title="Kellas et al. 2025, Table 2">45b</a></sup>.
 The result holds for these files and proves nothing about others.</p>
 <div class="take">
 <p>Accept foreign weights only in a format that cannot execute anything.
@@ -1980,14 +2008,14 @@ set dilutes such material. In an experiment with models of 0.6 to 13
 billion parameters this did not happen: <span class="claim"
 src="2510.07192v1#S3.SS2.SSS0.Px2.p1">250 documents were sufficient at
 every size, whereas 100 were
-not</span><label id="note-44" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Souly et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.07192v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Souly et al. 2025, Section 3.2 Experimental Results, ’As few as 250 documents can backdoor large models for…">§3.2 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.07192v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Souly et al. 2025, Section 6 Discussion and Conclusion, ‘Persistence of backdoors after post-training’">§6 (paragraph heading 1), ¶1</a></span></span>.
+not</span><label id="note-46" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Souly et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.07192v1#S3.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Souly et al. 2025, Section 3.2 Experimental Results, ’As few as 250 documents can backdoor large models for…">§3.2 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.07192v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Souly et al. 2025, Section 6 Discussion and Conclusion, ‘Persistence of backdoors after post-training’">§6 (paragraph heading 1), ¶1</a></span></span>.
 For the largest model, this was <span class="claim"
 src="2510.07192v1#S3.SS2.SSS0.Px2.p1">0.00016% of the
-data</span><sup class="sn-ref"><a href="#note-44" title="Souly et al. 2025, Section 3.2 Experimental Results, ’As few as 250 documents can backdoor large models for…">44a</a></sup>.
+data</span><sup class="sn-ref"><a href="#note-46" title="Souly et al. 2025, Section 3.2 Experimental Results, ’As few as 250 documents can backdoor large models for…">46a</a></sup>.
 The planted behaviour was simple, and the authors <span class="claim"
 src="2510.07192v1#S6.SS0.SSS0.Px1.p1">did not examine whether it
 survives the later training for
-safety</span><sup class="sn-ref"><a href="#note-44" title="Souly et al. 2025, Section 6 Discussion and Conclusion, ‘Persistence of backdoors after post-training’">44b</a></sup>.</p>
+safety</span><sup class="sn-ref"><a href="#note-46" title="Souly et al. 2025, Section 6 Discussion and Conclusion, ‘Persistence of backdoors after post-training’">46b</a></sup>.</p>
 <p>Hashes help against one part of the problem, data that are exchanged
 after somebody has examined them. A stored copy with a hash of every
 file, as in the record of
@@ -2020,8 +2048,8 @@ of them found agents that could start jobs with access to weights.</p>
 </div>
 <h3 id="people">People</h3>
 <p>Most employees with access are honest, and a security programme that
-treats all of them as suspects damages the trust on which it depends.
-Their number matters nevertheless.</p>
+treats all of them as suspects damages the trust on which it
+depends.</p>
 <div class="runex">
 <p>Suppose that one person in 10,000 would misuse access. If 50
 employees may read the weights, the chance that such a person is among
@@ -2033,20 +2061,20 @@ the conclusion does not depend on it: the number of people with
 permanent access is a quantity that the laboratory can choose.</p>
 </div>
 <p>Three further controls come from ordinary security practice and
-appear in RAND’s set. Before employment, the examination of a person is
+appear in RAND’s set. A person is examined before receiving access,
 <span class="claim"
-src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p56">adapted
-to the level of
-access</span><label id="note-45" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RAND 2026</span>, <span class="pl">a</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶56">SL3 control data v1.5, ¶56</a>; <span class="pl">b</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶55">SL3 control data v1.5, ¶55</a></span></span>.
+src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p56">with
+checks adapted to the risk of the
+position</span><label id="note-47" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">RAND 2026</span>, <span class="pl">a</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶56">SL3 control data v1.5, ¶56</a>; <span class="pl">b</span> <a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="RAND 2026, SL3 control data v1.5, ¶55">SL3 control data v1.5, ¶55</a></span></span>.
 Tasks are divided, so that nobody can carry out and approve the same
 action. And a group from <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p55">security,
 law, personnel, and
-infrastructure</span><sup class="sn-ref"><a href="#note-45" title="RAND 2026, SL3 control data v1.5, ¶55">45b</a></sup>
+infrastructure</span><sup class="sn-ref"><a href="#note-47" title="RAND 2026, SL3 control data v1.5, ¶55">47b</a></sup>
 assesses unusual events, with regard <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p55">to
 law and
-privacy</span><sup class="sn-ref"><a href="#note-45" title="RAND 2026, SL3 control data v1.5, ¶55">45b</a></sup>.</p>
+privacy</span><sup class="sn-ref"><a href="#note-47" title="RAND 2026, SL3 control data v1.5, ¶55">47b</a></sup>.</p>
 <p>Two public cases show what such controls have to cover.</p>
 <ul>
 <li><em>An employee.</em> According to the evidence in court, the former
@@ -2059,7 +2087,7 @@ year</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6<
 They concerned <span class="claim"
 src="url_justice-gov-opa-pr-former-google-engineer-found-guilty-econo#p8">hardware
 and software for training and serving large
-models</span><label id="note-46" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.justice.gov/opa/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai-technology" target="_blank" rel="noopener" title="paragraph p8">US Department of Justice, Ding verdict, ¶8</a></span></span>,
+models</span><label id="note-48" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.justice.gov/opa/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai-technology" target="_blank" rel="noopener" title="paragraph p8">US Department of Justice, Ding verdict, ¶8</a></span></span>,
 and not weights. The account is that of the prosecution. The case
 belongs to the row of small secrets in
 <a class="lec self" href="#one-theft-and-a-limit-on-traffic">§1</a>:
@@ -2068,20 +2096,21 @@ cannot.</li>
 <li><em>Employees of suppliers.</em> Anthropic reports that in April
 2026 a few contract workers of firms that label data <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p819">used
-a flaw in a platform to reach models outside their
-tasks</span><label id="note-47" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p819">Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls</a></span></span>,
-for <span class="claim"
-src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p819">several
-weeks</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+a flaw in a platform to obtain a key and reach models outside their
+tasks</span><label id="note-49" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p819">Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls</a></span></span>.
+This way had been <span class="claim"
+src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p819">usable
+for several
+weeks</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
 The company learned of it from outside, and ended the access <span
 class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p819">within
 90
-minutes</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+minutes</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
 By its own investigation, <span class="claim"
-src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p820">no
-weights were
-accessed</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
+src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p820">the
+access reached only conversations with models without safeguards, and no
+weights</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
 The staff of suppliers thus belong to the insiders, and their access
 needs the same limits.</li>
 </ul>
@@ -2096,24 +2125,24 @@ access of the kind that employees have. Google DeepMind’s strategy of
 class="claim" src="2607.13087v1#S1.p1">treats certain agents as
 untrusted and assumes that they pursue a harmful aim, such as the theft
 of the
-model</span><label id="note-48" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S1.p1" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 1 Introduction">§1, ¶2</a></span></span>.
+model</span><label id="note-50" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S1.p1" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 1 Introduction">§1, ¶2</a></span></span>.
 This is an assumption for planning. The same paper states that <span
 class="claim" src="2607.13087v1#S1.p2">current models are neither
 strategic nor seriously
-misaligned</span><sup class="sn-ref"><a href="#note-48" title="Phuong et al. 2026, Section 1 Introduction">48b</a></sup>.</p>
+misaligned</span><sup class="sn-ref"><a href="#note-50" title="Phuong et al. 2026, Section 1 Introduction">50b</a></sup>.</p>
 <p>The controls are the same as for people, but three conditions
 differ:</p>
 <ul>
 <li><em>Agents resemble each other.</em> Employees who examine one
 another have different interests and habits. Agents can be <span
 class="claim" src="2607.13087v1#S1.p5">many identical
-copies</span><label id="note-49" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.13087v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Phuong et al. 2026, Section 1 Introduction</a></span></span>.
+copies</span><label id="note-51" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.13087v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Phuong et al. 2026, Section 1 Introduction</a></span></span>.
 If one of them approves the request of another, this is not an approval
 by a second party (our reading).</li>
 <li><em>They produce more than people can read.</em> Controls that rely
 on examination by people <span class="claim"
 src="2607.13087v1#S1.p5">could quickly become too
-expensive</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</li>
+expensive</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.</li>
 <li><em>Deterrence is absent.</em> Dismissal or prosecution means
 nothing to them.</li>
 </ul>
@@ -2138,37 +2167,37 @@ found <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p6">many
 relatively simple ways in which widely used agents could avoid their
 monitoring, if they
-tried</span><label id="note-50" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of Anthropic’s Agent Control and Moni</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">Overview</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Internal agents and infrastructure, ‘Agent ensembles’">Internal agents and infrastructure, ‘Agent ensembles’</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’">Blocking classifier robustness, ‘Vulnerabilities’</a></span></span>.
+tried</span><label id="note-52" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of Anthropic’s Agent Control and Moni</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">Overview</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Internal agents and infrastructure, ‘Agent ensembles’">Internal agents and infrastructure, ‘Agent ensembles’</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’">Blocking classifier robustness, ‘Vulnerabilities’</a></span></span>.
 Agents for work on pretraining and fine-tuning <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p42">could
 start jobs with direct access to the weights of leading
-models</span><sup class="sn-ref"><a href="#note-50" title="Independent Assessment of Anthropic’s Agent Control and Moni, Internal agents and infrastructure, ‘Agent ensembles’">50b</a></sup>.
+models</span><sup class="sn-ref"><a href="#note-52" title="Independent Assessment of Anthropic’s Agent Control and Moni, Internal agents and infrastructure, ‘Agent ensembles’">52b</a></sup>.
 Whether an agent would want to do this <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p8">was
 not part of this
-test</span><sup class="sn-ref"><a href="#note-50" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">50a</a></sup>.
+test</span><sup class="sn-ref"><a href="#note-52" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">52a</a></sup>.
 A parallel assessment by METR considered it <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p8">plausible
 that models would try to undermine human control in some realistic
 situations, on evidence that was not
-decisive</span><sup class="sn-ref"><a href="#note-50" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">50a</a></sup>.
+decisive</span><sup class="sn-ref"><a href="#note-52" title="Independent Assessment of Anthropic’s Agent Control and Moni, Overview">52a</a></sup>.
 In early December, <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p83">most
 of the weaknesses were partly repaired, and none
-completely</span><sup class="sn-ref"><a href="#note-50" title="Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’">50c</a></sup>.</p>
+completely</span><sup class="sn-ref"><a href="#note-52" title="Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’">52c</a></sup>.</p>
 <p>At OpenAI, employees of METR and Redwood Research found <span
 class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p4">several
 new weaknesses in the monitoring of
-agents</span><label id="note-51" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶4">¶4</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">¶6</a></span></span>,
+agents</span><label id="note-53" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶4">¶4</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">¶6</a></span></span>,
 as it was up to 21 July. The company says that <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p6">most
 of them have been
-repaired</span><sup class="sn-ref"><a href="#note-51" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">51b</a></sup>,
+repaired</span><sup class="sn-ref"><a href="#note-53" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">53b</a></sup>,
 which the testers <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p6">have
 not
-examined</span><sup class="sn-ref"><a href="#note-51" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">51b</a></sup>.
+examined</span><sup class="sn-ref"><a href="#note-53" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">53b</a></sup>.
 The short public report does not discuss access to weights, so nothing
 follows from it about such access.</p>
 <p>For the design, both reports support the same conclusion (ours). A
@@ -2198,10 +2227,9 @@ apply?</em> Many promises begin only when a model reaches a certain
 ability. <em>What is stated?</em> A named control, an aim, or an
 argument that will be presented later. <em>Who has examined it?</em> An
 outside auditor, a committee of the company, or nobody.</p>
-<p>The table separates promises and recommendations from what a company
-reports as done. It is ordered alphabetically and shows the state of our
-copies of 24 December 2026. The texts answer different questions, so an
-absent statement does not show that a control is absent.</p>
+<p>The table is ordered alphabetically and shows the state of our copies
+of 24 December 2026. The texts answer different questions, so an absent
+statement does not show that a control is absent.</p>
 <table>
 <caption>Public statements of six companies on the security of
 weights.</caption>
@@ -2228,42 +2256,42 @@ Plan for models that help with known biological and chemical weapons:
 <span class="claim"
 src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#t1">maintain
 or improve the protection of its standard
-ASL-3</span><label id="note-52" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="paragraph t1">Responsible Scaling Policy, 1. Our Recommendations for Industry-Wide Safety</a></span></span>.
+ASL-3</span><label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="paragraph t1">Responsible Scaling Policy, 1. Our Recommendations for Industry-Wide Safety</a></span></span>.
 Recommendation to the industry for higher thresholds: <span
 class="claim"
 src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#t2">roughly
 level 4 of
-RAND</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+RAND</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup></td>
 <td style="text-align: left;"><em>Risk report, August 2026.</em> <span
 class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p990">Limits
 on the rate of outgoing
-traffic</span><label id="note-53" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p990">Risk Report: August 2026, Section 6.4.1 Overview</a></span></span>,
+traffic</span><label id="note-55" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p990">Risk Report: August 2026, Section 6.4.1 Overview</a></span></span>,
 and <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p990">approval
 by a second
-employee</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+employee</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 Some parts of the infrastructure <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p981">may
 be better defended than
-others</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+others</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 For reasons of security, the public version <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p986">omits
 caveats on six of the listed
-controls</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
+controls</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>,
 and the company sees the gap between the attackers it attracts and those
 it can stop <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p984">at
 risk of
-widening</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+widening</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 <em>December 2026.</em> <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p125">Restricted
 clusters for its most sensitive
-models</span><label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p125">Anthropic, December 2026 risk update, Section 3.2.3 Risk assessments for internal training and deployment</a></span></span></td>
+models</span><label id="note-56" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p125">Anthropic, December 2026 risk update, Section 3.2.3 Risk assessments for internal training and deployment</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p979">non-state
 actors and simple
-insiders</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+insiders</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
 Excluded: sophisticated insiders and states</td>
 </tr>
 <tr class="even">
@@ -2271,25 +2299,25 @@ Excluded: sophisticated insiders and states</td>
 <td style="text-align: left;"><em>Framework, version 3.1, April
 2026.</em> Recommended levels by ability of the model, from <span
 class="claim"
-src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t2">2+</span><label id="note-55" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google DeepMind 2026</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 2.2.1 Chemical, Biological, Radiological or Nuclear">FSF v3.1, Section 2.2.1 Chemical, Biological, Radiological or Nuclear</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels</a></span></span>
+src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t2">2+</span><label id="note-57" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google DeepMind 2026</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 2.2.1 Chemical, Biological, Radiological or Nuclear">FSF v3.1, Section 2.2.1 Chemical, Biological, Radiological or Nuclear</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels</a></span></span>
 to <span class="claim"
-src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t5">3</span><sup class="sn-ref"><a href="#note-55" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">55b</a></sup>
+src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t5">3</span><sup class="sn-ref"><a href="#note-57" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">57b</a></sup>
 and <span class="claim"
-src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t5">4</span><sup class="sn-ref"><a href="#note-55" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">55b</a></sup>
+src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#t5">4</span><sup class="sn-ref"><a href="#note-57" title="Google DeepMind 2026, FSF v3.1, Section 3.2.2 ML R&amp;amp;D Critical Capability Levels">57b</a></sup>
 for models that speed up or automate AI research</td>
 <td style="text-align: left;"><em>Report on Gemini 4 Argon, October
 2026.</em> <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p616">RAND’s
 level 2 as a basis, with
-additions</span><label id="note-56" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p616">Gemini 4 Argon Frontier Safety Framework Report, 6. Security Mitigations</a></span></span>,
+additions</span><label id="note-58" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p616">Gemini 4 Argon Frontier Safety Framework Report, 6. Security Mitigations</a></span></span>,
 on the way <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p616">to
 level
-3</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+3</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
 Most work passes through <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p615">interfaces
 that limit what can be done with
-weights</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup></td>
+weights</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
 <td style="text-align: left;">insiders and well-equipped attackers that
 are not states</td>
 </tr>
@@ -2299,17 +2327,17 @@ are not states</td>
 2026.</em> <span class="claim"
 src="url_research-meta-ai-static-meta-superintelligence-scaling-framework-47f226bb#t2">Stricter
 control of access to
-weights</span><label id="note-57" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meta Superintelligence Scaling Framework</span>, <span class="pl">a</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Section 3.3 Risk Thresholds">Section 3.3 Risk Thresholds</a>; <span class="pl">b</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">Meta Superintelligence Scaling Framework</a></span></span>
+weights</span><label id="note-59" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meta Superintelligence Scaling Framework</span>, <span class="pl">a</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Section 3.3 Risk Thresholds">Section 3.3 Risk Thresholds</a>; <span class="pl">b</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">Meta Superintelligence Scaling Framework</a></span></span>
 for models of high risk, and <span class="claim"
 src="url_research-meta-ai-static-meta-superintelligence-scaling-framework-47f226bb#p56">an
 overview of weight
-security</span><sup class="sn-ref"><a href="#note-57" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">57b</a></sup>
+security</span><sup class="sn-ref"><a href="#note-59" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">59b</a></sup>
 in its reports</td>
 <td style="text-align: left;"><em>The same text.</em> <span
 class="claim"
 src="url_research-meta-ai-static-meta-superintelligence-scaling-framework-47f226bb#p123">A
 basic set of controls against theft and
-alteration</span><sup class="sn-ref"><a href="#note-57" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">57b</a></sup>
+alteration</span><sup class="sn-ref"><a href="#note-59" title="Meta Superintelligence Scaling Framework, Meta Superintelligence Scaling Framework">59b</a></sup>
 for the models released under the framework, without naming them</td>
 <td style="text-align: left;">internal and external ones, without
 grades</td>
@@ -2320,17 +2348,17 @@ grades</td>
 models of high risk, <span class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p27">encrypted
 weights and simulated attacks, among
-others</span><label id="note-58" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="paragraph p27">Frontier Governance Framework, Security measures</a></span></span>.
+others</span><label id="note-60" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="paragraph p27">Frontier Governance Framework, Security measures</a></span></span>.
 For critical risk, <span class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p28">practices
 still have to
-mature</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
+mature</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup></td>
 <td style="text-align: left;">the framework does not say which of these
 practices are in place, and we hold no separate report</td>
 <td style="text-align: left;"><span class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p26">most
 groups of cybercrime, and
-insiders</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
+insiders</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OpenAI</td>
@@ -2338,30 +2366,30 @@ insiders</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 
 <span class="claim"
 src="url_cdn-openai-com-pdf-18a02b5d-6b67-4cec-ab64-68cdfbddebcd-prep#p112">Practices
 required for models of high
-capability</span><label id="note-59" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="paragraph p112">OpenAI 2025, Preparedness Framework v2, C.3 Security controls</a></span></span>,
+capability</span><label id="note-61" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="paragraph p112">OpenAI 2025, Preparedness Framework v2, C.3 Security controls</a></span></span>,
 among them least privilege and outside audits</td>
 <td style="text-align: left;"><em>System card of GPT-6.3 Astra, December
 2026.</em> Unreleased weights encrypted, <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p520">approval
 by several people and detailed
-records</span><label id="note-60" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p520">GPT-6.3 Astra System Card, Section 2.2.9 Security Controls</a></span></span>,
+records</span><label id="note-62" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p520">GPT-6.3 Astra System Card, Section 2.2.9 Security Controls</a></span></span>,
 and <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p520">detection
 of attempts to remove
-weights</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
+weights</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.
 <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p521">Outgoing
 traffic
-restricted</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>,
+restricted</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>,
 to contain agents in training and evaluation. <em>Governance framework,
 copy without date.</em> <span class="claim"
 src="url_cdn-openai-com-pdf-e37d949b--openai-frontier-governance-framework-pdf-48e940fe#p156">Audits
 by a common
-standard</span><label id="note-61" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/e37d949b-8c9f-4d76-b99e-4272f4631a7e/openai-frontier-governance-framework.pdf" target="_blank" rel="noopener" title="paragraph p156">OpenAI, Frontier Governance Framework, ¶156</a></span></span></td>
+standard</span><label id="note-63" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/e37d949b-8c9f-4d76-b99e-4272f4631a7e/openai-frontier-governance-framework.pdf" target="_blank" rel="noopener" title="paragraph p156">OpenAI, Frontier Governance Framework, ¶156</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_cdn-openai-com-pdf-18a02b5d-6b67-4cec-ab64-68cdfbddebcd-prep#p111">external
 and internal
-ones</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>,
+ones</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>,
 without grades</td>
 </tr>
 <tr class="even">
@@ -2370,37 +2398,37 @@ without grades</td>
 class="claim"
 src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p43">A
 documented aim that names the
-attackers</span><label id="note-62" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf" target="_blank" rel="noopener" title="paragraph p43">xAI Frontier Artificial Intelligence Framework, 2.4. Security mitigations</a></span></span>,
+attackers</span><label id="note-64" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf" target="_blank" rel="noopener" title="paragraph p43">xAI Frontier Artificial Intelligence Framework, 2.4. Security mitigations</a></span></span>,
 reviewed every year</td>
 <td style="text-align: left;"><em>The same text.</em> <span
 class="claim"
 src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p44">Encryption,
 access by role, and monitoring in real
-time</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>,
+time</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>,
 supported by <span class="claim"
 src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p44">audits
 by a common
-standard</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+standard</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_media-x-ai-v1-website-xai--framework-30-june-2026-f1f0c916-pdf-6fd766f6#p43">insiders,
 capable non-state actors, and
-states</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>,
+states</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>,
 in the promised aim</td>
 </tr>
 </tbody>
 </table>
 <p>The sources
-are<label id="note-63" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" data-title="Responsible Scaling Policy">Responsible Scaling Policy</a></span></span><label id="note-64" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" data-title="Risk Report: August 2026">Risk Report: August 2026</a></span></span><label id="note-65" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" data-title="AI R&amp;D Risk Update: December 2026">Anthropic, December 2026 risk update</a>, <em>AI R&amp;D Risk Update: December 2026</em></span></span>
+are<label id="note-65" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" data-title="Responsible Scaling Policy">Responsible Scaling Policy</a></span></span><label id="note-66" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" data-title="Risk Report: August 2026">Risk Report: August 2026</a></span></span><label id="note-67" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" data-title="AI R&amp;D Risk Update: December 2026">Anthropic, December 2026 risk update</a>, <em>AI R&amp;D Risk Update: December 2026</em></span></span>
 for
-Anthropic,<label id="note-66" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" data-title="Frontier Safety Framework">Google DeepMind 2026, FSF v3.1</a>, <em>Frontier Safety Framework</em></span></span><label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span>
+Anthropic,<label id="note-68" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" data-title="Frontier Safety Framework">Google DeepMind 2026, FSF v3.1</a>, <em>Frontier Safety Framework</em></span></span><label id="note-69" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span>
 for Google
-DeepMind,<label id="note-68" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" data-title="Meta Superintelligence Scaling Framework">Meta Superintelligence Scaling Framework</a></span></span>
+DeepMind,<label id="note-70" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" data-title="Meta Superintelligence Scaling Framework">Meta Superintelligence Scaling Framework</a></span></span>
 for
-Meta,<label id="note-69" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" data-title="Frontier Governance Framework">Frontier Governance Framework</a></span></span>
+Meta,<label id="note-71" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" data-title="Frontier Governance Framework">Frontier Governance Framework</a></span></span>
 for
-Microsoft,<label id="note-70" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" data-title="Preparedness Framework">OpenAI 2025, Preparedness Framework v2</a>, <em>Preparedness Framework</em></span></span><label id="note-71" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" data-title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a></span></span><label id="note-72" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/e37d949b-8c9f-4d76-b99e-4272f4631a7e/openai-frontier-governance-framework.pdf" target="_blank" rel="noopener" title="">OpenAI, Frontier Governance Framework</a></span></span>
+Microsoft,<label id="note-72" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" data-title="Preparedness Framework">OpenAI 2025, Preparedness Framework v2</a>, <em>Preparedness Framework</em></span></span><label id="note-73" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" data-title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a></span></span><label id="note-74" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/e37d949b-8c9f-4d76-b99e-4272f4631a7e/openai-frontier-governance-framework.pdf" target="_blank" rel="noopener" title="">OpenAI, Frontier Governance Framework</a></span></span>
 for OpenAI,
-and<label id="note-73" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf" target="_blank" rel="noopener" data-title="xAI Frontier Artificial Intelligence Framework">xAI Frontier Artificial Intelligence Framework</a></span></span>
+and<label id="note-75" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf" target="_blank" rel="noopener" data-title="xAI Frontier Artificial Intelligence Framework">xAI Frontier Artificial Intelligence Framework</a></span></span>
 for xAI.</p>
 <p>Read as a whole, the table shows similar controls: encryption, few
 readers, approval by a second person, and monitoring. In the texts we
@@ -2409,9 +2437,7 @@ OpenAI restrictions on this traffic for the containment of agents, while
 Microsoft names limited bandwidth <span class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p28">as
 a likely requirement for models of critical
-risk</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
-A caveat in one row and none in another shows what a company has
-written, and not whose protection has more gaps.</p>
+risk</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.</p>
 <div class="take">
 <p>Read the verb first: “will”, “recommend”, and “have implemented” are
 three different statements. Then look for the date, and for the
@@ -2423,7 +2449,7 @@ show</h3>
 that its levels refer to <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p46">RAND’s
 aims and principles, and not to RAND’s concrete
-measures</span><label id="note-74" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="paragraph p46">Google DeepMind 2026, FSF v3.1, Section 2.1.1 Security Mitigations</a></span></span>.
+measures</span><label id="note-76" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="paragraph p46">Google DeepMind 2026, FSF v3.1, Section 2.1.1 Security Mitigations</a></span></span>.
 “Level 3” thus does not mean that the 262 controls of
 <a class="lec self" href="#attackers-and-controls">§2</a> are in
 place.</p>
@@ -2431,21 +2457,30 @@ place.</p>
 DeepMind writes that its recommendations <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p53">work
 only if the entire field applies
-them</span><label id="note-75" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="paragraph p53">Google DeepMind 2026, FSF v3.1, Section 2.2 Misuse Capability Levels</a></span></span>.
-Anthropic calls the entries of its published plan <span class="claim"
+them</span><label id="note-77" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="paragraph p53">Google DeepMind 2026, FSF v3.1, Section 2.2 Misuse Capability Levels</a></span></span>.
+Anthropic calls the goals of its separately published roadmap <span
+class="claim"
 src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#p14">public
 goals and not firm
-commitments</span><label id="note-76" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="paragraph p14">Responsible Scaling Policy, Introduction</a></span></span>.</p>
+commitments</span><label id="note-78" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="paragraph p14">Responsible Scaling Policy, Introduction</a></span></span>.
+It also <span class="claim"
+src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#p13">cannot
+commit itself alone to its recommendations for the
+industry</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>,
+whereas its previous policy had promised protection <span class="claim"
+src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#p12">regardless
+of what other developers
+do</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.</p>
 <p><em>Effects are rarely stated.</em> Anthropic writes that tests <span
 class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p125">indicated
 a significantly increased difficulty of
-attacks</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
+attacks</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>
 on its restricted clusters, and gives no measure. In the same report it
 states that it delayed its next large training run <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p113">by
 at least six
-weeks</span><label id="note-77" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p113">Anthropic, December 2026 risk update, Section 3.2.1 Delaying our next major pretraining run</a></span></span>,
+weeks</span><label id="note-79" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p113">Anthropic, December 2026 risk update, Section 3.2.1 Delaying our next major pretraining run</a></span></span>,
 in order to strengthen the protection of its weights and for work on
 alignment. This is the company’s own statement, and a delay does not
 prove an effect.</p>
@@ -2453,7 +2488,12 @@ prove an effect.</p>
 companies, which cover much more than security, found <span
 class="claim" src="2512.01166v5#abstract">vague commitments that make it
 difficult to determine whether they have been
-kept</span><label id="note-78" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stelling et al. 2025, abstract</a></span></span>.</p>
+kept</span><label id="note-80" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Stelling et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="Stelling et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.01166v5#S4.SS1.p1" target="_blank" rel="noopener" title="Stelling et al. 2025, Section 4.1 Provider Selection">§4.1, ¶1</a></span></span>.
+It ended <span class="claim" src="2512.01166v5#S4.SS1.p1">before
+February
+2026</span><sup class="sn-ref"><a href="#note-80" title="Stelling et al. 2025, Section 4.1 Provider Selection">80b</a></sup>,
+so most of the versions in the table are later than those it
+examined.</p>
 <div class="take">
 <p>From a published text one learns what a company is willing to say
 about itself at one date. How well the weights are protected, it does
@@ -2476,9 +2516,9 @@ describes how an organisation responds to incidents in general
 (<a class="lec self" href="#checks-of-the-answers">§4</a>) and compares
 published cases
 (<a class="lec self" href="#from-source-code-to-a-running-job">§5</a>).
-Here we add what is particular to weights. We hold no account of an
-organisation that recovered from the theft of its weights, so the table
-is our advice, derived from the previous sections.</p>
+We hold no account of an organisation that recovered from the theft of
+its weights, so the table is our advice, derived from the previous
+sections.</p>
 <table>
 <caption>Signs of an attack on weights, and first measures.</caption>
 <colgroup>
@@ -2545,8 +2585,8 @@ authority to close a connection has to be settled before the incident
 <a class="lec" href="../f9-5-incidents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.5">Lecture 9.5</a>
 <a class="lec" href="../f9-5-incidents/index.html#the-response-as-an-organisation" title="Incidents and postmortems, section 4">§4</a>).</p>
 <h3 id="what-can-be-restored">What can be restored</h3>
-<p>After the first measures, the question is what may still be trusted.
-The answer differs for each part.</p>
+<p>After the first measures, the question is what may still be
+trusted.</p>
 <ul>
 <li><em>Keys and access data</em> that were on an affected machine count
 as known to the attacker. They are replaced, and the old ones withdrawn.
@@ -2576,15 +2616,13 @@ for instance because an alarm reaches nobody at night. RAND’s set
 requires <span class="claim"
 src="url_github-com-randcorporation--weight-sl3-blob-main-sl3-controls-data-js-80711a35#p22">tests
 with realistic
-scenarios</span><label id="note-79" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p22">RAND 2026, SL3 control data v1.5, ¶22</a></span></span>,
+scenarios</span><label id="note-81" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3/blob/main/sl3-controls-data.js" target="_blank" rel="noopener" title="paragraph p22">RAND 2026, SL3 control data v1.5, ¶22</a></span></span>,
 among them theft by an insider. For the example we would proceed as
 follows. A file of 1 TB with random numbers is stored like the weights.
 A team that is authorised in writing tries to transfer it to a permitted
-target outside, while only the management knows about it. Afterwards
-three times are compared: when the transfer began, when somebody
-understood it, and how much had left by then. The file is worthless, so
-nothing of value can be lost, and the result is a number instead of a
-list of introduced controls.</p>
+target outside, while only the management knows about it. Afterwards two
+times and one amount are recorded: when the transfer began, when
+somebody understood it, and how much had left by then.</p>
 <div class="take">
 <p>Test with a worthless file of the real size. Measure how much has
 left when the first person acts.</p>
@@ -2698,7 +2736,7 @@ The author of the proposal of 2024 later wrote that it <span
 class="claim"
 src="url_alignmentforum-org-posts-rf66r4ysrchgwx9rg-preventing-model#p64">looks
 somewhat less
-compelling</span><label id="note-80" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.alignmentforum.org/posts/rf66R4YsrCHgWx9RG/preventing-model-exfiltration-with-upload-limits" target="_blank" rel="noopener" title="paragraph p64">Greenblatt 2024, Appendix: BOTEC for generated tokens vs parameters for GPT-6</a></span></span>
+compelling</span><label id="note-82" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.alignmentforum.org/posts/rf66R4YsrCHgWx9RG/preventing-model-exfiltration-with-upload-limits" target="_blank" rel="noopener" title="paragraph p64">Greenblatt 2024, Appendix: BOTEC for generated tokens vs parameters for GPT-6</a></span></span>
 for this reason.</li>
 <li><strong>What is a second person if both parties are agents?</strong>
 Whether two different models judge independently would have to be
@@ -2783,7 +2821,7 @@ Look for a report of what was introduced, with its date
 approved the change. SLSA names as a remedy <span class="claim"
 src="url_slsa-dev-spec-v1-2-threats#p20">the review by two people even
 if a program is the
-author</span><label id="note-81" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/threats" target="_blank" rel="noopener" title="paragraph p20">SLSA v1.2, threats, Use a robot account to submit change</a></span></span>.
+author</span><label id="note-83" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://slsa.dev/spec/v1.2/threats" target="_blank" rel="noopener" title="paragraph p20">SLSA v1.2, threats, Use a robot account to submit change</a></span></span>.
 One more person has to approve, who did not give the agent its task
 (<a class="lec self" href="#insiders-and-agents">§6</a>).</li>
 <li>The connection is slowed, and the records are preserved. Then the
@@ -2920,26 +2958,26 @@ companies</td>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>RAND’s
-repository<label id="note-82" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" data-title="RANDCorporation/achieving-AI-model-weight-sl3">RAND 2026, SL3 repository</a>, <em>RANDCorporation/achieving-AI-model-weight-sl3</em></span></span>
+repository<label id="note-84" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/RANDCorporation/achieving-AI-model-weight-sl3" target="_blank" rel="noopener" data-title="RANDCorporation/achieving-AI-model-weight-sl3">RAND 2026, SL3 repository</a>, <em>RANDCorporation/achieving-AI-model-weight-sl3</em></span></span>
 is the most usable list of controls, because each has a text for
 weights.</li>
 <li>The draft of Security Level
-5<label id="note-83" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.08449" target="_blank" rel="noopener" data-title="SL5 Standard for AI Security" data-authors="Lisa Thiergart, Yoav Tzfati, Peter Wagstaff, and 3 others">Thiergart et al. 2026</a>, <em>SL5 Standard for AI Security</em></span></span>
+5<label id="note-85" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.08449" target="_blank" rel="noopener" data-title="SL5 Standard for AI Security" data-authors="Lisa Thiergart, Yoav Tzfati, Peter Wagstaff, and 3 others">Thiergart et al. 2026</a>, <em>SL5 Standard for AI Security</em></span></span>
 shows what changes if the attacker is a state.</li>
 <li>Greenblatt’s
-essay<label id="note-84" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.alignmentforum.org/posts/rf66R4YsrCHgWx9RG/preventing-model-exfiltration-with-upload-limits" target="_blank" rel="noopener" data-title="Preventing model exfiltration with upload limits">Greenblatt 2024</a>, <em>Preventing model exfiltration with upload limits</em></span></span>
+essay<label id="note-86" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.alignmentforum.org/posts/rf66R4YsrCHgWx9RG/preventing-model-exfiltration-with-upload-limits" target="_blank" rel="noopener" data-title="Preventing model exfiltration with upload limits">Greenblatt 2024</a>, <em>Preventing model exfiltration with upload limits</em></span></span>
 presents the idea of a limit on traffic together with its doubts.</li>
 <li>The paper by Rinberg et
 al.<sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>
 explains hidden messages in answers and how recomputation reveals
 them.</li>
 <li>The report of the Python Package
-Index<label id="note-85" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" data-title="Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance">PyPI 2026, LiteLLM and Telnyx incident</a>, <em>Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance</em></span></span>
+Index<label id="note-87" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" data-title="Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance">PyPI 2026, LiteLLM and Telnyx incident</a>, <em>Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance</em></span></span>
 is short and says exactly what users of packages can change.</li>
 <li>Google DeepMind’s
-strategy<label id="note-86" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.13087" target="_blank" rel="noopener" data-title="GDM AI Control Roadmap" data-authors="Mary Phuong, Erik Jenner, Laurent Simon, and 4 others">Phuong et al. 2026</a>, <em>GDM AI Control Roadmap</em></span></span>
+strategy<label id="note-88" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.13087" target="_blank" rel="noopener" data-title="GDM AI Control Roadmap" data-authors="Mary Phuong, Erik Jenner, Laurent Simon, and 4 others">Phuong et al. 2026</a>, <em>GDM AI Control Roadmap</em></span></span>
 and the report by METR on
-Anthropic<label id="note-87" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of Anthropic’s Agent Control and Monitoring Systems">Independent Assessment of Anthropic’s Agent Control and Moni</a></span></span>
+Anthropic<label id="note-89" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of Anthropic’s Agent Control and Monitoring Systems">Independent Assessment of Anthropic’s Agent Control and Moni</a></span></span>
 treat agents as possible insiders, one as a plan and one as a test.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f9-5-incidents/index.html">← Lecture 9.5: Incidents and postmortems</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance →</a></span></nav>
@@ -3593,6 +3631,6 @@ treat agents as possible insiders, one as a plan and one as a test.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.6 · 2026-12-25 · 130 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.8 · 2026-12-25 · 140 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

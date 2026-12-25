@@ -586,7 +586,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Leaderboards and LLM judges</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.15. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a>.</p></details>
 <p><em>This lecture explains how models are evaluated when no program
 can decide whether an answer is right. It follows a few votes between
@@ -914,16 +914,16 @@ never lost to the others.</p>
 <p>Votes are a sample, as questions are. How far would the ratings move
 with other votes?</p>
 <div class="runex">
-<p>After the fifty votes, A leads B by 22 points. The 95% interval of
-this difference extends 172 points to each side.<span
-class="calc">Interval of the difference between A and B | Weight of a
-pair: votes × predicted share × (1 − predicted share) | Direct votes: 10
-× 0.468 × 0.532 = 2.49 | By way of C: 30 × 0.756 × 0.244 = 5.53 and 10 ×
-0.732 × 0.268 = 1.96, together 1 ÷ (1 ÷ 5.53 + 1 ÷ 1.96) = 1.45 |
-Standard error: 173.7 ÷ √(2.49 + 1.45) = 87.5 points, where 173.7 = 400
-÷ ln 10 | 1.96 × 87.5 = about 172 points to each side</span> The example
-shows how a rating is calculated, and nothing about which model is
-better.</p>
+<p>After the fifty votes, A leads B by 22 points (196.5 against 174.4
+before rounding). The 95% interval of this difference extends 172 points
+to each side.<span class="calc">Interval of the difference between A and
+B | Weight of a pair: votes × predicted share × (1 − predicted share) |
+Direct votes: 10 × 0.468 × 0.532 = 2.49 | By way of C: 30 × 0.756 ×
+0.244 = 5.53 and 10 × 0.732 × 0.268 = 1.96, together 1 ÷ (1 ÷ 5.53 + 1 ÷
+1.96) = 1.45 | Standard error: 173.7 ÷ √(2.49 + 1.45) = 87.5 points,
+where 173.7 = 400 ÷ ln 10 | 1.96 × 87.5 = about 172 points to each
+side</span> The example shows how a rating is calculated, and nothing
+about which model is better.</p>
 </div>
 <p>For real leaderboards, a simple estimate is available. A model that
 has met opponents of equal strength in 3,000 votes has a standard error
@@ -935,7 +935,7 @@ rating with 3,000 votes | Share of wins near 50%: √(0.5 × 0.5 ÷ 3,000) =
 0.91 percentage points | Near 50%, one percentage point of wins
 corresponds to 6.95 rating points | 0.91 × 6.95 = 6.3 rating points |
 1.96 × 6.34 = 12.4 points to each side</span> The number of votes stands
-under a square root: with 1,000 votes the interval is ± 21 points, and
+under a square root: with 1,000 votes the interval is ± 22 points, and
 with 30,000 votes ± 4. The lead of one model over another contains the
 chance of both ratings. If each is uncertain by 12 points and the two
 ratings rest on different votes, the lead is uncertain by about 18 (12.4
@@ -1158,11 +1158,13 @@ places, for a large part of the models <span class="claim"
 src="2611.14769v1#S4.SS1.p3">additional votes amounting to less than 2%
 of the data set
 sufficed</span><label id="note-8" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">Fleisig et al. 2026, Section 4.1 Strategic Voting</a></span></span>.</li>
-<li><strong>Additional models.</strong> Copies of a model that loses to
-the favoured one but wins against its rivals <span class="claim"
-src="2611.14769v1#S4.SS2.p1">raised it by up to 15 places, and usually
-by 1 to
-7</span><label id="note-9" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Fleisig et al. 2026, Section 4.2 Strategic Nomination</a></span></span>.</li>
+<li><strong>Additional models.</strong> <span class="claim"
+src="2611.14769v1#S4.F2">Ten
+copies</span><label id="note-9" for="sn-16" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fleisig et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.14769v1#S4.F2" target="_blank" rel="noopener" title="Fleisig et al. 2026, Figure 2">Figure 2 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.14769v1#S4.SS2.p1" target="_blank" rel="noopener" title="Fleisig et al. 2026, Section 4.2 Strategic Nomination">§4.2, ¶1</a></span></span>
+of a model that loses to the favoured one but wins against its rivals
+<span class="claim" src="2611.14769v1#S4.SS2.p1">raised it by up to 15
+places, and usually by 1 to
+7</span><sup class="sn-ref"><a href="#note-9" title="Fleisig et al. 2026, Section 4.2 Strategic Nomination">9b</a></sup>.</li>
 <li><strong>Selected prompts.</strong> Many prompts in a language in
 which the favoured model is strong have a similar effect, and every
 single vote can be honest.</li>
@@ -1178,12 +1180,12 @@ tested</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">
 The necessary number of votes <span class="claim"
 src="2611.14769v1#S5.p2">grows roughly in proportion to the size of the
 data
-set</span><label id="note-10" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Fleisig et al. 2026, Section 5 Attack Feasibility</a></span></span>,
+set</span><label id="note-10" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Fleisig et al. 2026, Section 5 Attack Feasibility</a></span></span>,
 so a leaderboard with millions of votes is harder to move. Operators
 also take measures. Chatbot Arena uses, among others, <span
 class="claim" src="2504.20879v2#S8.SS2.p2">detection of malicious users,
 protection against bots, and limits on votes per
-address</span><label id="note-11" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Singh et al. 2025, Section 8.2 Human Voting-based Benchmarks</a></span></span>.</p>
+address</span><label id="note-11" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Singh et al. 2025, Section 8.2 Human Voting-based Benchmarks</a></span></span>.</p>
 <div class="take">
 <p>Small differences in rank are easy to produce, by chance or on
 purpose. Compare a lead with the interval of the difference, which is
@@ -1198,7 +1200,7 @@ which much of this section rests. The authors work at Cohere and at
 several universities and institutes. They state themselves that <span
 class="claim" src="2504.20879v2#S1.p7">some of them had submitted models
 to the leaderboard, and that this experience was the reason for the
-study</span><label id="note-12" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Singh et al. 2025, Section 1 Introduction</a></span></span>.</p>
+study</span><label id="note-12" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Singh et al. 2025, Section 1 Introduction</a></span></span>.</p>
 <p><strong>What was counted.</strong> Between January and March 2025,
 the authors repeatedly asked the anonymous models on the site for their
 origin. They report <span class="claim" src="2504.20879v2#S1.p6">an
@@ -1207,9 +1209,10 @@ privately</span><sup class="sn-ref"><a href="#note-5" title="Singh et al. 2025,
 without having to publish them. The table shows their counts in the same
 form for seven companies.</p>
 <table>
-<caption>Private versions on the general and the image leaderboard
-together, and the highest share of a day’s sampled votes in which one
-model of the provider took part, January to March 2025.</caption>
+<caption>Private versions on the general and the vision leaderboard
+(prompts with pictures) together, and the highest share of a day’s
+sampled votes in which one model of the provider took part, January to
+March 2025.</caption>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -1227,9 +1230,9 @@ day</th>
 <tr class="odd">
 <td style="text-align: left;">Meta</td>
 <td style="text-align: right;"><span class="claim"
-src="2504.20879v2#A5.T2">43</span><label id="note-13" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#A5.T2" target="_blank" rel="noopener" title="paragraph A5.T2">Singh et al. 2025, Table 2</a></span></span></td>
+src="2504.20879v2#A5.T2">43</span><label id="note-13" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#A5.T2" target="_blank" rel="noopener" title="paragraph A5.T2">Singh et al. 2025, Table 2</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2504.20879v2#A5.T5">18%</span><label id="note-14" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#A5.T5" target="_blank" rel="noopener" title="paragraph A5.T5">Singh et al. 2025, Table 5</a></span></span></td>
+src="2504.20879v2#A5.T5">18%</span><label id="note-14" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#A5.T5" target="_blank" rel="noopener" title="paragraph A5.T5">Singh et al. 2025, Table 5</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Google</td>
@@ -1276,8 +1279,8 @@ src="2504.20879v2#A5.T5">16%</span><sup class="sn-ref"><a href="#note-14" title=
 </table>
 <p><strong>How to read it.</strong> Of Meta’s 43 versions, <span
 class="claim" src="2504.20879v2#S3.SS1.p2">16 were found only on the
-image
-leaderboard</span><label id="note-15" for="sn-36" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singh et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20879v2#S3.SS1.p2" target="_blank" rel="noopener" title="Singh et al. 2025, Section 3.1 Preferred Providers Frequently Use Private Testing">§3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20879v2#A5.SS1.p3" target="_blank" rel="noopener" title="Singh et al. 2025, E.1 De-anonymizing Model Identities">Appendix 5.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20879v2#S7.p2" target="_blank" rel="noopener" title="Singh et al. 2025, Section 7 Limitations">§7, ¶2</a></span></span>.
+vision
+leaderboard</span><label id="note-15" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singh et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20879v2#S3.SS1.p2" target="_blank" rel="noopener" title="Singh et al. 2025, Section 3.1 Preferred Providers Frequently Use Private Testing">§3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20879v2#A5.SS1.p3" target="_blank" rel="noopener" title="Singh et al. 2025, E.1 De-anonymizing Model Identities">Appendix 5.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20879v2#S7.p2" target="_blank" rel="noopener" title="Singh et al. 2025, Section 7 Limitations">§7, ¶2</a></span></span>.
 The versions of Cohere were submitted <span class="claim"
 src="2504.20879v2#S3.SS1.p2">for the study
 itself</span><sup class="sn-ref"><a href="#note-15" title="Singh et al. 2025, Section 3.1 Preferred Providers Frequently Use Private Testing">15a</a></sup>,
@@ -1304,7 +1307,7 @@ announcement that the published score of Llama 4 Maverick belonged to
 <span class="claim"
 src="url_ai-meta-com-blog-llama-4-multimodal-intelligence#p3">an
 “experimental chat
-version”</span><label id="note-16" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/" target="_blank" rel="noopener" title="paragraph p3">Meta 2025, Llama 4 announcement, ¶3</a></span></span>.
+version”</span><label id="note-16" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/" target="_blank" rel="noopener" title="paragraph p3">Meta 2025, Llama 4 announcement, ¶3</a></span></span>.
 The question is what a reader of the leaderboard is told.</p>
 <p><strong>The operator’s position.</strong> A policy that the operator
 published in December 2024 <span class="claim"
@@ -1313,20 +1316,26 @@ models</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12
 according to the audit. LMArena answered the audit publicly. Later
 authors point to this answer and call <span class="claim"
 src="2611.14769v1#S2.SS1.p3">the extent of the concerns
-debated</span><label id="note-17" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Fleisig et al. 2026, Section 2.1 Preference-based evaluation and its vulnerabilities</a></span></span>.
+debated</span><label id="note-17" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.14769v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Fleisig et al. 2026, Section 2.1 Preference-based evaluation and its vulnerabilities</a></span></span>.
 We do not hold the text of the answer (lmarena.ai/blog/our-response) and
 therefore cannot report its arguments. It should be read before a
 judgement is formed. The authors of the audit asked for <span
-class="claim" src="2504.20879v2#S9.p3">scores that cannot be withdrawn,
-a published limit on private versions, and public information on
-sampling</span><label id="note-18" for="sn-44" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singh et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20879v2#S9.p3" target="_blank" rel="noopener" title="Singh et al. 2025, Section 9 Conclusion">§9, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20879v2#S1.p8" target="_blank" rel="noopener" title="Singh et al. 2025, Section 1 Introduction">§1, ¶8</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20879v2#S9.p1" target="_blank" rel="noopener" title="Singh et al. 2025, Section 9 Conclusion">§9, ¶1</a></span></span>.
+class="claim" src="2504.20879v2#S9.p3">scores that cannot be withdrawn
+and a published limit on private
+versions</span><label id="note-18" for="sn-45" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singh et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.20879v2#S9.p3" target="_blank" rel="noopener" title="Singh et al. 2025, Section 9 Conclusion">§9, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.20879v2#S6.p9" target="_blank" rel="noopener" title="Singh et al. 2025, Section 6 Recommendations and Guidelines for Improving Leaderboards">§6, ¶9</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2504.20879v2#S1.p8" target="_blank" rel="noopener" title="Singh et al. 2025, Section 1 Introduction">§1, ¶8</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2504.20879v2#S9.p1" target="_blank" rel="noopener" title="Singh et al. 2025, Section 9 Conclusion">§9, ¶1</a></span></span>,
+<span class="claim" src="2504.20879v2#S9.p3">clear criteria for removing
+models, and fairer sampling that makes the ranks more
+certain</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 9 Conclusion">18a</a></sup>.
+They also wanted <span class="claim" src="2504.20879v2#S6.p9">the tested
+models and the sampling rates to be made
+public</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 6 Recommendations and Guidelines for Improving Leaderboards">18b</a></sup>.
 In their view, some of the problems <span class="claim"
 src="2504.20879v2#S1.p8">may have arisen gradually, through successive
 decisions and
-concessions</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 1 Introduction">18b</a></sup>.
+concessions</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 1 Introduction">18c</a></sup>.
 They also acknowledged <span class="claim" src="2504.20879v2#S9.p1">the
 large amount of work done by a small group of
-organisers</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 9 Conclusion">18c</a></sup>.</p>
+organisers</span><sup class="sn-ref"><a href="#note-18" title="Singh et al. 2025, Section 9 Conclusion">18d</a></sup>.</p>
 <div class="take">
 <p>In a dispute about an evaluation, note who measured, during which
 period, what could not be observed, and what the other side has
@@ -1340,23 +1349,29 @@ A leaderboard without votes: agents assigned at random
 much time. Agent Arena, a platform opened in June 2026, works
 differently: <span class="claim" src="2612.27331v1#abstract">each user
 with a real task receives one agent at
-random</span><label id="note-19" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27331v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2026h, abstract</a></span></span>.
+random</span><label id="note-19" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27331v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2026h, abstract</a></span></span>.
 The ranking uses signals such as completion and satisfaction. Since
 chance decides who receives which agent, the users of the agents do not
-differ systematically, and no opponents are
-needed<label id="note-20" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.27331" target="_blank" rel="noopener" data-title="Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation" data-authors="Arena Team, Anastasios N. Angelopoulos, Kai-Wei Chang, and 15 others">Team et al. 2026h</a>, <em>Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation</em></span></span>.</p>
+differ systematically within the same period, and no opponents are
+needed<label id="note-20" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.27331" target="_blank" rel="noopener" data-title="Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation" data-authors="Arena Team, Anastasios N. Angelopoulos, Kai-Wei Chang, and 15 others">Team et al. 2026h</a>, <em>Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation</em></span></span>.</p>
 <p>Other questions remain. The agents are <span class="claim"
-src="2612.27331v1#S2.p3">not assigned equally
-often</span><label id="note-21" for="sn-49" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.27331v1#S2.p3" target="_blank" rel="noopener" title="Team et al. 2026h, 2. Platform">§2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.27331v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Team et al. 2026h, 3.3. Capability signals, ‘User satisfaction’">§3.3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.27331v1#S6.p2" target="_blank" rel="noopener" title="Team et al. 2026h, 6. Discussion and Limitations">§6, ¶2</a></span></span>,
-which the analysis has to correct. Some signals, such as <span
-class="claim" src="2612.27331v1#S3.SS3.SSS0.Px2.p1">praise and
-complaints in the users’ messages, are read by a language
-model</span><sup class="sn-ref"><a href="#note-21" title="Team et al. 2026h, 3.3. Capability signals, ‘User satisfaction’">21b</a></sup>,
+src="2612.27331v1#S2.p3">not assigned equally often, and their shares
+change over
+time</span><label id="note-21" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.27331v1#S2.p3" target="_blank" rel="noopener" title="Team et al. 2026h, 2. Platform">§2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.27331v1#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Team et al. 2026h, 3.2. Estimating the effect of agent components, ‘Per-signal scores’">§3.2 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.27331v1#S3.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Team et al. 2026h, 3.3. Capability signals, ‘User satisfaction’">§3.3 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2612.27331v1#S6.p2" target="_blank" rel="noopener" title="Team et al. 2026h, 6. Discussion and Limitations">§6, ¶2</a></span></span>.
+Since the platform and the behaviour of its users change as well, the
+analysis <span class="claim"
+src="2612.27331v1#S3.SS2.SSS0.Px1.p1">estimates a separate effect for
+each
+day</span><sup class="sn-ref"><a href="#note-21" title="Team et al. 2026h, 3.2. Estimating the effect of agent components, ‘Per-signal scores’">21b</a></sup>.
+Some signals, such as <span class="claim"
+src="2612.27331v1#S3.SS3.SSS0.Px2.p1">praise and complaints in the
+users’ messages, are read by a language
+model</span><sup class="sn-ref"><a href="#note-21" title="Team et al. 2026h, 3.3. Capability signals, ‘User satisfaction’">21c</a></sup>,
 so <a class="lec self" href="#what-a-judges-score-is-worth">§3</a> and
 <a class="lec self" href="#systematic-errors-of-judges">§4</a> apply to
 them. The authors state that their results <span class="claim"
 src="2612.27331v1#S6.p2">hold only for the users of this
-platform</span><sup class="sn-ref"><a href="#note-21" title="Team et al. 2026h, 6. Discussion and Limitations">21c</a></sup>.</p>
+platform</span><sup class="sn-ref"><a href="#note-21" title="Team et al. 2026h, 6. Discussion and Limitations">21d</a></sup>.</p>
 <div class="take">
 <p>Random assignment replaces the comparison of two answers. The signals
 that are counted still have to be checked.</p>
@@ -1430,7 +1445,7 @@ errors were wrong answers that it accepted, the score would be 18 points
 too high. In general, Dorner et al. show that a judge with an agreement
 of 90% <span class="claim" src="2410.13341v4#S2.SS2.p2">can shift a
 score by up to 10 points in either
-direction</span><label id="note-22" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Dorner et al. 2024, Section 2.2 High agreement rate is insufficient for evaluation</a></span></span>,
+direction</span><label id="note-22" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Dorner et al. 2024, Section 2.2 High agreement rate is insufficient for evaluation</a></span></span>,
 provided that the true score lies between 10% and 90%.</p>
 <p>The rows of the table show where the judge is weak. Of the 124 right
 answers it rejects 8%. Of the 76 wrong answers it accepts 34%. It
@@ -1463,7 +1478,7 @@ judged the same 2,238 pairs. Rao and Callison-Burch calculated the table
 again in 2026. The judge <span class="claim"
 src="2606.00093v2#S4.SS4.p1">agreed with people on 88.0% of the pairs.
 The rule “GPT-4 always wins” agreed on
-87.6%</span><label id="note-23" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Rao and Callison-Burch 2026, Section 4.4 Identities and Distinctions in a Published Evaluation</a></span></span>.
+87.6%</span><label id="note-23" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Rao and Callison-Burch 2026, Section 4.4 Identities and Distinctions in a Published Evaluation</a></span></span>.
 By agreement alone, the judge is no better than this rule. Kappa
 separates them: 0.40 for the judge and 0 for the rule.<span
 class="calc">Cohen’s kappa for GPT-4 as judge of its own answers |
@@ -1572,11 +1587,11 @@ present each pair in both orders. An unbiased judge names the same
 model PaLM 2 compared summaries. The smallest one named the same
 <em>position</em> <span class="claim" src="2309.00267v3#A2.T4">in 56% of
 the pairs, and the largest in
-18%</span><label id="note-24" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.00267v3#A2.T4" target="_blank" rel="noopener" title="paragraph A2.T4">Lee et al. 2023, Table 4</a></span></span>.
+18%</span><label id="note-24" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.00267v3#A2.T4" target="_blank" rel="noopener" title="paragraph A2.T4">Lee et al. 2023, Table 4</a></span></span>.
 The direction varies as well. One survey reports that <span
 class="claim" src="2411.15594v6#S4.SS2.SSS2.p2">GPT-4 tended to prefer
 the first position and ChatGPT the
-second</span><label id="note-25" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15594v6#S4.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p2">Gu et al. 2024c, 4.2. Bias, ‘4.2.2. Judgment-Specific Biases’</a></span></span>.
+second</span><label id="note-25" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.15594v6#S4.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p2">Gu et al. 2024c, 4.2. Bias, ‘4.2.2. Judgment-Specific Biases’</a></span></span>.
 The remedy is to use both orders and to count contradictory verdicts as
 ties. Not every contradiction is caused by the position, because a judge
 can also give different verdicts to identical input (see
@@ -1587,7 +1602,7 @@ answers were lengthened by repetition without new content. According to
 a later guide, <span class="claim"
 src="url_casrai-org-guides-llm-as-a-judge#p13">Claude-v1 and GPT-3.5
 were misled in 91.3% of the cases and GPT-4 in
-8.7%</span><label id="note-26" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://casrai.org/guides/llm-as-a-judge" target="_blank" rel="noopener" title="paragraph p13">LLM-as-a-Judge: Biases, Validation, Reporting, Verbosity bias</a></span></span>.
+8.7%</span><label id="note-26" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://casrai.org/guides/llm-as-a-judge" target="_blank" rel="noopener" title="paragraph p13">LLM-as-a-Judge: Biases, Validation, Reporting, Verbosity bias</a></span></span>.
 We do not hold the original study, and the guide does not state the
 number of answers. Both percentages would result from 21 and 2 of 23
 answers, so the sample may have been very small (our inference). These
@@ -1603,7 +1618,7 @@ had <em>failed</em> a requirement, and measured how often a judge
 nevertheless passed them. The table divides this rate for the judge’s
 own answers by the rate for those of unrelated models. A value of 1
 means equal
-treatment<label id="note-27" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.06996" target="_blank" rel="noopener" data-title="Self-Preference Bias in Rubric-Based Evaluation of Large Language Models" data-authors="José Pombal, Ricardo Rei, André F. T. Martins">Pombal et al. 2026</a>, <em>Self-Preference Bias in Rubric-Based Evaluation of Large Language Models</em></span></span>.</p>
+treatment<label id="note-27" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.06996" target="_blank" rel="noopener" data-title="Self-Preference Bias in Rubric-Based Evaluation of Large Language Models" data-authors="José Pombal, Ricardo Rei, André F. T. Martins">Pombal et al. 2026</a>, <em>Self-Preference Bias in Rubric-Based Evaluation of Large Language Models</em></span></span>.</p>
 <table>
 <caption>How much more often a judge passes a failed requirement in its
 own answers than in those of unrelated models, with 95% intervals, for
@@ -1631,7 +1646,7 @@ served as the reference.</caption>
 <td style="text-align: right;">20 (17 to 25)</td>
 <td style="text-align: right;"><span class="claim"
 src="2604.06996v3#S3.T1">1.5 (1.4 to
-1.6)</span><label id="note-28" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.06996v3#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Pombal et al. 2026, Table 1</a></span></span></td>
+1.6)</span><label id="note-28" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.06996v3#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Pombal et al. 2026, Table 1</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Claude Sonnet 4.5</td>
@@ -1675,7 +1690,7 @@ judge in that test, with 97% correct verdicts, so it rarely passed
 failed answers of others (our reading). <span class="claim"
 src="2604.06996v3#S3.T2">Among answers of similar difficulty, its ratio
 was between 7 and 15, and zero for the
-easiest</span><label id="note-29" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pombal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.06996v3#S3.T2" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 2">Table 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.06996v3#A7.T12" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 12">Table 12 (Appendix 7)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.06996v3#A10.T23" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 23">Table 23 (Appendix 10)</a></span></span>.
+easiest</span><label id="note-29" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pombal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.06996v3#S3.T2" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 2">Table 2 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.06996v3#A7.T12" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 12">Table 12 (Appendix 7)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2604.06996v3#A10.T23" target="_blank" rel="noopener" title="Pombal et al. 2026, Table 23">Table 23 (Appendix 10)</a></span></span>.
 The value for Claude Sonnet 4.5 in the first column <span class="claim"
 src="2604.06996v3#A7.T12">rose to about 1.6 when its reasoning effort
 was set to low, medium, or
@@ -1689,7 +1704,7 @@ vote, the value for GPT-5 rises from 1.5 to
 and those of the other four judges change by at most 0.02.</p>
 <p>In points, the effect on the medical score was <span class="claim"
 src="2604.06996v3#S4.SS0.SSS0.Px1.p1">about 4 for
-GPT-5</span><label id="note-30" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pombal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.06996v3#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pombal et al. 2026, Section 4 Self-preference bias with subjective rubrics, ’Self-preference bias can signifi…">§4 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.06996v3#S6.p1" target="_blank" rel="noopener" title="Pombal et al. 2026, Section 6 Conclusion">§6, ¶1</a></span></span>
+GPT-5</span><label id="note-30" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pombal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.06996v3#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pombal et al. 2026, Section 4 Self-preference bias with subjective rubrics, ’Self-preference bias can signifi…">§4 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.06996v3#S6.p1" target="_blank" rel="noopener" title="Pombal et al. 2026, Section 6 Conclusion">§6, ¶1</a></span></span>
 and <span class="claim" src="2604.06996v3#S4.SS0.SSS0.Px1.p1">nearly 11
 for the smallest Gemma
 model</span><sup class="sn-ref"><a href="#note-30" title="Pombal et al. 2026, Section 4 Self-preference bias with subjective rubrics, ’Self-preference bias can signifi…">30a</a></sup>,
@@ -1709,20 +1724,24 @@ cannot answer</h3>
 JudgeBench tests this ability. Its 350 pairs consist of <span
 class="claim" src="2410.12784v2#S1.p6">one correct and one incorrect
 answer by the same
-model</span><label id="note-31" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.12784v2#S1.p6" target="_blank" rel="noopener" title="Tan et al. 2024, Section 1 Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.12784v2#S4.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4 Evaluation">§4, ¶2</a></span></span>
+model</span><label id="note-31" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.12784v2#S1.p6" target="_blank" rel="noopener" title="Tan et al. 2024, Section 1 Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.12784v2#S4.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4 Evaluation">§4, ¶2</a></span></span>
 to a difficult question, so that differences in style give little help.
 All answers were written by GPT-4o, and only questions were kept that it
 had answered both correctly and incorrectly in repeated attempts. The
-judge sees each pair in both orders and <span class="claim"
-src="2410.12784v2#S4.p2">has to choose the correct answer
-consistently</span><sup class="sn-ref"><a href="#note-31" title="Tan et al. 2024, Section 4 Evaluation">31b</a></sup>.</p>
+judge sees each pair in both orders. Its verdict <span class="claim"
+src="2410.12784v2#S4.p2">counts as right if it names the correct answer
+twice, or once with a tie in the other
+order</span><sup class="sn-ref"><a href="#note-31" title="Tan et al. 2024, Section 4 Evaluation">31b</a></sup>,
+and <span class="claim" src="2410.12784v2#S4.p2">contradictory verdicts
+count as
+wrong</span><sup class="sn-ref"><a href="#note-31" title="Tan et al. 2024, Section 4 Evaluation">31b</a></sup>.</p>
 <p>The authors also let the same models answer the questions. The two
 abilities were close to each other: <span class="claim"
 src="2410.12784v2#S4.T4">GPT-4o answered 55% of the questions correctly
 and judged 57% of the pairs correctly. For Claude 3.5 Sonnet both values
 were about 64%, for Llama 3.1 405B 58% and 57%, and for Gemini 1.5 Pro
 40% and
-47%</span><label id="note-32" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.12784v2#S4.T4" target="_blank" rel="noopener" title="Tan et al. 2024, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ’Is verifying a problem’s solution easier than solving the…">§4.4 (paragraph heading 1), ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px2.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ‘Investigating bias of the pipeline’">§4.4 (paragraph heading 2), ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ‘Investigating bias of the pipeline’">§4.4 (paragraph heading 2), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.2 Analysis and takeaways of evaluation results on JudgeBench, ’LLM-based judges…">§4.2 (paragraph heading 1), ¶3</a></span></span>.
+47%</span><label id="note-32" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.12784v2#S4.T4" target="_blank" rel="noopener" title="Tan et al. 2024, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ’Is verifying a problem’s solution easier than solving the…">§4.4 (paragraph heading 1), ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px2.p2" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ‘Investigating bias of the pipeline’">§4.4 (paragraph heading 2), ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.4 Ablation Studies, ‘Investigating bias of the pipeline’">§4.4 (paragraph heading 2), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.2 Analysis and takeaways of evaluation results on JudgeBench, ’LLM-based judges…">§4.2 (paragraph heading 1), ¶3</a></span></span>.
 These are averages. <span class="claim"
 src="2410.12784v2#S4.SS4.SSS0.Px1.p2">In programming, all four models
 answered better than they judged, and in mathematics they judged
@@ -1752,7 +1771,7 @@ models and a person rated the designs. The judges <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p75">agreed
 with the person when a weaker model had made the task, and gave too high
 ratings when its maker was as strong as the judge or
-stronger</span><label id="note-33" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph p75">AI R&amp;D-relevant model capabilities are improving rapidly and, 3.B AI R&amp;D Acceleration Relevant Capabilities Limitations, ’AI judges are overgenerous wh…</a></span></span>.
+stronger</span><label id="note-33" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" title="paragraph p75">AI R&amp;D-relevant model capabilities are improving rapidly and, 3.B AI R&amp;D Acceleration Relevant Capabilities Limitations, ’AI judges are overgenerous wh…</a></span></span>.
 Claude Opus 5.5, the judge that agreed best with the person, rated the
 tasks of GPT-6 Astra <span class="claim"
 src="url_metr-org-blog-2026-11-20-q4-2026-capability-update-aeda77b7#p75">about
@@ -1788,16 +1807,19 @@ solution or a test wherever one exists.</p>
 What guessing achieves in a test of judges
 </summary>
 <p>A judge that guesses one of two answers is right in 50% of the pairs.
-JudgeBench requires the right choice in both orders. A judge that
-guesses independently each time, and never declares a tie, achieves only
-0.5 × 0.5 = 25%. A judge that always names the first position achieves
-0%.</p>
-<p>The authors compare all judges with 50% and conclude that <span
-class="claim" src="2410.12784v2#S4.SS2.SSS0.Px1.p1">GPT-4o with a plain
-prompt, at 51%, was no better than
-guessing</span><label id="note-34" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.12784v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS0.Px1.p1">Tan et al. 2024, Section 4.2 Analysis and takeaways of evaluation results on JudgeBench, ’LLM-based judges…</a></span></span>.
-Under the rule with two orders, 51% is above this kind of guessing (our
-calculation). It remains a poor result.</p>
+JudgeBench asks in both orders and counts a contradiction as wrong. A
+judge that guesses independently each time, and never declares a tie,
+therefore achieves only 0.5 × 0.5 = 25%. One that guesses once for each
+pair and keeps its choice achieves 50%, and one that always names the
+first position 0%.</p>
+<p>The authors compare all judges with 50% and conclude that GPT-4o with
+a plain prompt, at <span class="claim"
+src="2410.12784v2#S4.T1">51%</span><label id="note-34" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.12784v2#S4.T1" target="_blank" rel="noopener" title="Tan et al. 2024, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.12784v2#S4.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Tan et al. 2024, Section 4.2 Analysis and takeaways of evaluation results on JudgeBench, ’LLM-based judges…">§4.2 (paragraph heading 1), ¶1</a></span></span>,
+<span class="claim" src="2410.12784v2#S4.SS2.SSS0.Px1.p1">was no better
+than
+guessing</span><sup class="sn-ref"><a href="#note-34" title="Tan et al. 2024, Section 4.2 Analysis and takeaways of evaluation results on JudgeBench, ’LLM-based judges…">34b</a></sup>.
+It is, however, above the 25% of a judge that guesses anew in each order
+(our calculation). It remains a poor result.</p>
 <div class="take">
 <p>Before you interpret a judge’s accuracy, calculate what guessing
 achieves under the same rules.</p>
@@ -1811,22 +1833,30 @@ Reward models as judges
 <a class="lec" href="../f6-2-preference-optimization/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.2">Lecture 6.2</a>
 <a class="lec" href="../f6-2-preference-optimization/index.html#a-reward-model-and-learning-from-its-scores" title="Preference optimisation, section 2">§2</a>)
 is also a judge. It gives each answer a number, and no order of the
-answers can influence it. RewardBench 2 tests such models with <span
-class="claim" src="2506.01937v2#S3.SS0.SSS0.Px3.p1">one correct answer
-among four, so that guessing achieves
-25%</span><label id="note-35" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.01937v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Malik et al. 2025, Section 3 Building the Benchmark and Measuring Performance, ‘Scoring RewardBench 2’</a></span></span>.</p>
+answers can influence it. In five of its six parts, RewardBench 2 tests
+such models with <span class="claim"
+src="2506.01937v2#S3.SS0.SSS0.Px3.p1">one correct answer among four, so
+that guessing achieves
+25%</span><label id="note-35" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Malik et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.01937v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 3 Building the Benchmark and Measuring Performance, ‘Scoring RewardBench 2’">§3 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.01937v2#S1.F1" target="_blank" rel="noopener" title="Malik et al. 2025, Figure 1">Figure 1 (§1)</a></span></span>.
+The sixth contains <span class="claim"
+src="2506.01937v2#S1.F1">questions with several right
+answers</span><sup class="sn-ref"><a href="#note-35" title="Malik et al. 2025, Figure 1">35b</a></sup>.</p>
 <p>Does a good result predict usefulness? For the selection of the best
 among several answers it does, with <span class="claim"
 src="2506.01937v2#S5.SS1.SSS0.Px2.p1">a correlation of
-0.87</span><label id="note-36" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Malik et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.1 Inference-time scaling with Best-of-N Sampling, ‘Results’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">§5.2 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">§5.2 (paragraph heading 2), ¶2</a></span></span>.
-For reinforcement learning it does so only in part: all <span
-class="claim" src="2506.01937v2#S5.SS2.SSS0.Px2.p1">reward models with
+0.87</span><label id="note-36" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Malik et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.1 Inference-time scaling with Best-of-N Sampling, ‘Results’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2506.01937v2#S5.F4.sf1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">Section 5.2 Preference Finetuning with RLHF, ‘Results’</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">§5.2 (paragraph heading 2), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2506.01937v2#S5.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">§5.2 (paragraph heading 2), ¶2</a></span></span>.
+For reinforcement learning it does so only in part. Among reward models
+that <span class="claim" src="2506.01937v2#S5.F4.sf1">matched the policy
+in their base model and in the prompts of their
+training</span><sup class="sn-ref"><a href="#note-36" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">36b</a></sup>,
+all those <span class="claim" src="2506.01937v2#S5.SS2.SSS0.Px2.p1">with
 scores between 49.8 and 68.5 led to similarly good
-policies</span><sup class="sn-ref"><a href="#note-36" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">36b</a></sup>.
-Reward models that had been built from another base model than the
-policy <span class="claim" src="2506.01937v2#S5.SS2.SSS0.Px2.p2">often
-did not help at all, even with high
-scores</span><sup class="sn-ref"><a href="#note-36" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">36c</a></sup>.
+policies</span><sup class="sn-ref"><a href="#note-36" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">36c</a></sup>.
+A mismatch in either respect made the result clearly worse. Reward
+models that had been built from another base model <span class="claim"
+src="2506.01937v2#S5.SS2.SSS0.Px2.p2">often did not help at all, even
+with high
+scores</span><sup class="sn-ref"><a href="#note-36" title="Malik et al. 2025, Section 5.2 Preference Finetuning with RLHF, ‘Results’">36d</a></sup>.
 During training, the policy moves away from the answers on which the
 reward model was tested (see
 <a class="lec" href="../f6-2-preference-optimization/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.2">Lecture 6.2</a>
@@ -1857,7 +1887,7 @@ tabindex="0">prediction-powered inference</span>. It was described in
 2023 for any measurement in which <span class="claim"
 src="2301.09633v4#abstract">a small experimental data set is
 supplemented with the predictions of a
-model</span><label id="note-37" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.09633v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Angelopoulos et al. 2023, abstract</a></span></span>.</p>
+model</span><label id="note-37" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.09633v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Angelopoulos et al. 2023, abstract</a></span></span>.</p>
 <h3 id="the-correction-step-by-step">The correction step by step</h3>
 <div class="runex">
 <p>The judge now grades 10,000 further answers of Model A to questions
@@ -1962,7 +1992,7 @@ vary together: 114 ÷ 200 − 0.62 × 0.70 = 0.136 | Variation of the judge:
 <p>With the best weight, the estimate is <span class="claim"
 src="2410.13341v4#S3.SS2.p3">never less precise than the grades of
 people
-alone</span><label id="note-38" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Dorner et al. 2024, Section 3.2 Background on Prediction Powered Inference</a></span></span>.
+alone</span><label id="note-38" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S3.SS2.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.p3">Dorner et al. 2024, Section 3.2 Background on Prediction Powered Inference</a></span></span>.
 In practice, the weight is itself estimated from the 200 grades. With
 few grades this estimate is poor. In our simulation, the intervals with
 200 grades contained the true score in 94% to 95% of cases. With 100
@@ -2021,7 +2051,7 @@ where
 is the correlation between the two grades. Formulas of this kind are
 given by <span class="claim" src="2301.09633v4#S1.SS3.p2">Angelopoulos
 et
-al.</span><label id="note-39" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.09633v4#S1.SS3.p2" target="_blank" rel="noopener" title="paragraph S1.SS3.p2">Angelopoulos et al. 2023, Section 1.3 Warmup: Mean estimation</a></span></span>
+al.</span><label id="note-39" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2301.09633v4#S1.SS3.p2" target="_blank" rel="noopener" title="paragraph S1.SS3.p2">Angelopoulos et al. 2023, Section 1.3 Warmup: Mean estimation</a></span></span>
 and <span class="claim" src="2410.13341v4#S3.SS2.p3">Dorner et
 al.</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup>.
 The simple correction has a smaller variance than people alone exactly
@@ -2063,23 +2093,26 @@ cases, but not more often than the model under test answers correctly.
 For grades of right or wrong, it follows that <span class="claim"
 src="2410.13341v4#abstract">no method of correction can save more than
 half of the grades by
-people</span><label id="note-40" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dorner et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.13341v4#abstract" target="_blank" rel="noopener" title="Dorner et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.13341v4#S3.SS4.p1" target="_blank" rel="noopener" title="Dorner et al. 2024, Section 3.4 PPI is near-optimal for non-adaptive binary evaluation">§3.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.13341v4#S5.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="Dorner et al. 2024, Section 5 Related work, ‘Debiasing methods’">§5 (paragraph heading 3), ¶2</a></span></span>.
+people</span><label id="note-40" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dorner et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.13341v4#abstract" target="_blank" rel="noopener" title="Dorner et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.13341v4#S3.SS4.p1" target="_blank" rel="noopener" title="Dorner et al. 2024, Section 3.4 PPI is near-optimal for non-adaptive binary evaluation">§3.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.13341v4#S5.SS0.SSS0.Px3.p2" target="_blank" rel="noopener" title="Dorner et al. 2024, Section 5 Related work, ‘Debiasing methods’">§5 (paragraph heading 3), ¶2</a></span></span>.
 This holds for any agreement in this range, also for a high one, for
 simple random samples, and for methods <span class="claim"
 src="2410.13341v4#S3.SS4.p1">that do not model how the grades depend on
 the
 question</span><sup class="sn-ref"><a href="#note-40" title="Dorner et al. 2024, Section 3.4 PPI is near-optimal for non-adaptive binary evaluation">40b</a></sup>.
-In earlier studies that the authors cite, the gain <span class="claim"
+In earlier studies that the authors cite, the gain in the effective
+number of grades <span class="claim"
 src="2410.13341v4#S5.SS0.SSS0.Px3.p2">rarely exceeded 50% and was always
 below
-100%</span><sup class="sn-ref"><a href="#note-40" title="Dorner et al. 2024, Section 5 Related work, ‘Debiasing methods’">40c</a></sup>.</p>
+100%</span><sup class="sn-ref"><a href="#note-40" title="Dorner et al. 2024, Section 5 Related work, ‘Debiasing methods’">40c</a></sup>.
+A gain of 50% saves a third of the grades, and one of 100% would save
+half.</p>
 <p>Our own example lies outside this theorem, because the judge agrees
 in 82% of the cases and the model answers only 62% correctly. A larger
 gain would be permitted, but this judge is not good enough for it.</p>
 <p>Larger gains are possible where <span class="claim"
 src="2410.13341v4#S6.p2">grading is considerably easier than answering,
 or where enough data exist to train a special
-judge</span><label id="note-41" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Dorner et al. 2024, Section 6 Discussion</a></span></span>.
+judge</span><label id="note-41" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Dorner et al. 2024, Section 6 Discussion</a></span></span>.
 A strong judge that grades a weak model, or one that has a solution to
 compare with, can save most of the work. In
 <a class="figref" href="#fig-ppi">Figure 3</a>, a judge that errs in 5%
@@ -2226,7 +2259,7 @@ the verdict is read from the output, where the threshold for “met” lies,
 how abstentions are counted, and how results are averaged <span
 class="claim" src="2606.00093v2#abstract">together move the reported
 agreement from 55% to
-90%</span><label id="note-42" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rao and Callison-Burch 2026, abstract</a></span></span>,
+90%</span><label id="note-42" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.00093v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Rao and Callison-Burch 2026, abstract</a></span></span>,
 with the same published outputs of the judge. For a leaderboard: the
 interval, the number of votes, the period, and the number of versions
 that were tested.</p>
@@ -2341,10 +2374,10 @@ weak models and Y strong ones. The votes by pair are needed, or the
 ratings that were calculated from them
 (<a class="lec self" href="#from-votes-to-a-rating">§1</a>).</li>
 <li>About 1,050 votes.<span class="calc">Votes behind an interval of ±
-21 points | Standard error: 21 ÷ 1.96 = 10.7 points | 3,000 votes give
-6.3 points, so the number is 3,000 × (6.3 ÷ 10.7)² = about 1,050</span>
-This holds for independent votes against opponents with known and
-similar ratings
+21 points | Standard error: 21 ÷ 1.96 = 10.71 points | 3,000 votes give
+6.34 points, so the number is 3,000 × (6.34 ÷ 10.71)² = about
+1,050</span> This holds for independent votes against opponents with
+known and similar ratings
 (<a class="lec self" href="#from-votes-to-a-rating">§1</a>).</li>
 <li>The agreement is 90%. The judge gives 155 of 200, or 77.5%, and
 people 82.5%, so the bias is −5 points: this judge is too strict. Kappa
@@ -2413,7 +2446,7 @@ et al., some of whose authors work at a company with models on the
 leaderboard. They inferred the origin of anonymous models <span
 class="claim" src="2504.20879v2#S7.p4">from the models’ own statements
 and call the method
-approximate</span><label id="note-43" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S7.p4" target="_blank" rel="noopener" title="paragraph S7.p4">Singh et al. 2025, Section 7 Limitations</a></span></span>.
+approximate</span><label id="note-43" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20879v2#S7.p4" target="_blank" rel="noopener" title="paragraph S7.p4">Singh et al. 2025, Section 7 Limitations</a></span></span>.
 We do not hold the answer of the operator, and we do not know whether
 the described practices still exist.</li>
 <li><strong>Manipulation without a real leaderboard.</strong> The
@@ -2433,7 +2466,7 @@ applies to grades of right or wrong and to judges that are no better
 than the model under test. For finer grades, the authors proved a
 similar limit for one method and measured gains <span class="claim"
 src="2410.13341v4#S4.SS0.SSS0.Px1.p2">below a factor of two for strong
-models</span><label id="note-44" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S4.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p2">Dorner et al. 2024, Section 4 Going beyond binary evaluation, ‘Experiments on MMLU’</a></span></span>.</li>
+models</span><label id="note-44" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.13341v4#S4.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p2">Dorner et al. 2024, Section 4 Going beyond binary evaluation, ‘Experiments on MMLU’</a></span></span>.</li>
 </ul>
 <p><strong>Status.</strong> New version of the text in a new form,
 written by an AI system. Another instance of the same model checked it
@@ -2443,27 +2476,27 @@ approved it.</p>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>Singh et al., “The Leaderboard
-Illusion”<label id="note-45" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>, <em>The Leaderboard Illusion</em></span></span>:
+Illusion”<label id="note-45" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.20879" target="_blank" rel="noopener" data-title="The Leaderboard Illusion" data-authors="Shivalika Singh, Yiyang Nan, Alex Wang, and 10 others">Singh et al. 2025</a>, <em>The Leaderboard Illusion</em></span></span>:
 the audit of Chatbot Arena, with the test of two identical models and
 the calculation of selection.</li>
 <li>Fleisig et al., “Leaderboard
-Hacking”<label id="note-46" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.14769" target="_blank" rel="noopener" data-title="Leaderboard Hacking: Preference-Based Model Evaluations are Vulnerable to Manipulation" data-authors="Eve Fleisig, Joachim Baumann, Dylan Hadfield-Menell, Dirk Hovy">Fleisig et al. 2026</a>, <em>Leaderboard Hacking: Preference-Based Model Evaluations are Vulnerable to Manipulation</em></span></span>:
+Hacking”<label id="note-46" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.14769" target="_blank" rel="noopener" data-title="Leaderboard Hacking: Preference-Based Model Evaluations are Vulnerable to Manipulation" data-authors="Eve Fleisig, Joachim Baumann, Dylan Hadfield-Menell, Dirk Hovy">Fleisig et al. 2026</a>, <em>Leaderboard Hacking: Preference-Based Model Evaluations are Vulnerable to Manipulation</em></span></span>:
 why ratings from votes can be manipulated, and possible defences.</li>
 <li>Rao and Callison-Burch, “Agreement Measurement for Rubric-based LLM
-Judges”<label id="note-47" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.00093" target="_blank" rel="noopener" data-title="Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why" data-authors="Delip Rao, Chris Callison-Burch">Rao and Callison-Burch 2026</a>, <em>Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why</em></span></span>:
+Judges”<label id="note-47" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.00093" target="_blank" rel="noopener" data-title="Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why" data-authors="Delip Rao, Chris Callison-Burch">Rao and Callison-Burch 2026</a>, <em>Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why</em></span></span>:
 how to report the agreement of a judge.</li>
 <li>Pombal et al., “Self-Preference Bias in Rubric-Based Evaluation of
 Large Language
 Models”<sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>:
 a careful test of the preference for own answers.</li>
 <li>Tan et al.,
-“JudgeBench”<label id="note-48" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.12784" target="_blank" rel="noopener" data-title="JudgeBench: A Benchmark for Evaluating LLM-based Judges" data-authors="Sijun Tan, Siyuan Zhuang, Kyle Montgomery, and 5 others">Tan et al. 2024</a>, <em>JudgeBench: A Benchmark for Evaluating LLM-based Judges</em></span></span>:
+“JudgeBench”<label id="note-48" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.12784" target="_blank" rel="noopener" data-title="JudgeBench: A Benchmark for Evaluating LLM-based Judges" data-authors="Sijun Tan, Siyuan Zhuang, Kyle Montgomery, and 5 others">Tan et al. 2024</a>, <em>JudgeBench: A Benchmark for Evaluating LLM-based Judges</em></span></span>:
 pairs with a known answer, and the results of many judges.</li>
 <li>Angelopoulos et al., “Prediction-Powered
-Inference”<label id="note-49" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2301.09633" target="_blank" rel="noopener" data-title="Prediction-Powered Inference" data-authors="Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, and 2 others">Angelopoulos et al. 2023</a>, <em>Prediction-Powered Inference</em></span></span>:
+Inference”<label id="note-49" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2301.09633" target="_blank" rel="noopener" data-title="Prediction-Powered Inference" data-authors="Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, and 2 others">Angelopoulos et al. 2023</a>, <em>Prediction-Powered Inference</em></span></span>:
 the correction and its interval for many kinds of measurement.</li>
 <li>Dorner et al., “Limits to Scalable Evaluation at the
-Frontier”<label id="note-50" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.13341" target="_blank" rel="noopener" data-title="Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data" data-authors="Florian E. Dorner, Vivian Y. Nastl, Moritz Hardt">Dorner et al. 2024</a>, <em>Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data</em></span></span>:
+Frontier”<label id="note-50" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.13341" target="_blank" rel="noopener" data-title="Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data" data-authors="Florian E. Dorner, Vivian Y. Nastl, Moritz Hardt">Dorner et al. 2024</a>, <em>Limits to scalable evaluation at the frontier: LLM as Judge won’t beat twice the data</em></span></span>:
 how much a judge can save.</li>
 </ul>
 
@@ -3118,6 +3151,6 @@ how much a judge can save.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.14 · 2026-12-25 · 95 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.15 · 2026-12-25 · 103 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

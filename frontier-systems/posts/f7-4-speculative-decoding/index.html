@@ -581,7 +581,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Speculative, parallel, and diffusion decoding</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a>.</p></details>
 <p><em>This lecture explains how a language model can write several
 tokens in one pass: by verifying the proposals of a small drafter, or by
@@ -816,11 +816,12 @@ state the general form: a pass yields <span class="claim"
 src="2211.17192v2#S2.SS1.p1">at least one new token, and at most one
 more than was
 proposed</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Leviathan et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2211.17192v2#S2.SS1.p1" target="_blank" rel="noopener" title="Leviathan et al. 2022, Section 2.1 Overview">§2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2211.17192v2#S5.p3" target="_blank" rel="noopener" title="Leviathan et al. 2022, Section 5 Related work">§5, ¶3</a></span></span>.
-Chen et al. of DeepMind published <span class="claim"
+Chen et al. of DeepMind described the method shortly afterwards as
+speculative
+sampling<label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener" data-title="Accelerating Large Language Model Decoding with Speculative Sampling" data-authors="Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, and 3 others">Chen et al. 2023b</a>, <em>Accelerating Large Language Model Decoding with Speculative Sampling</em></span></span>.
+Leviathan et al. call this <span class="claim"
 src="2211.17192v2#S5.p3">an independent
-implementation</span><sup class="sn-ref"><a href="#note-1" title="Leviathan et al. 2022, Section 5 Related work">1b</a></sup>
-shortly
-afterwards<label id="note-2" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener" data-title="Accelerating Large Language Model Decoding with Speculative Sampling" data-authors="Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, and 3 others">Chen et al. 2023b</a>, <em>Accelerating Large Language Model Decoding with Speculative Sampling</em></span></span>.</p>
+implementation</span><sup class="sn-ref"><a href="#note-1" title="Leviathan et al. 2022, Section 5 Related work">1b</a></sup>.</p>
 <div class="take">
 <p>Proposals are examined from left to right. The first rejection ends
 the round, but it yields a corrected token. No round yields fewer tokens
@@ -1104,10 +1105,12 @@ drafter with one layer would need about 0.3 ms for each token.<span
 class="calc">Bytes of one draft step | One of 80 layers: 140 ÷ 80 = 1.75
 GB | Output layer for a vocabulary of 128,000 tokens (assumed): 8,192 ×
 128,000 × 2 bytes = 2.1 GB | 3.85 GB ÷ 13.4 TB/s = 0.3 ms</span> The
-start of each pass, the sampling, and the exchange between the GPUs come
-in addition, and they hardly become shorter with a smaller model. With 2
-ms instead of 1 ms, the speed-up falls to 1.9. In a real engine, the
-step of the large model also takes longer than calculated. The ratio can
+start of each pass and the sampling come in addition, and they hardly
+become shorter with a smaller model. The exchange between the GPUs is
+added as well, although a drafter with fewer layers needs fewer
+exchanges (<a class="lec self" href="#drafters">§4</a>). With 2 ms
+instead of 1 ms, the speed-up falls to 1.9. In a real engine, the step
+of the large model also takes longer than calculated. The ratio can
 therefore deviate in both directions.</p>
 <p><a class="figref" href="#fig-accept">Figure 2</a> shows the effect of
 the length of the draft. The number of tokens rises steadily, but the
@@ -1188,8 +1191,9 @@ cases, <span class="claim" src="2211.17192v2#A1.T4">for instance 2.4
 calculated and 3.1 measured with the smallest
 drafter</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
 The authors name two reasons for the larger deviations, <span
-class="claim" src="2211.17192v2#A1.SS3.p1">differences between the
-implementations and the assumption of equal and independent
+class="claim" src="2211.17192v2#A1.SS3.p1">that their program and the
+baseline were not optimised equally, and the assumption of equal and
+independent
 acceptance</span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.17192v2#A1.SS3.p1" target="_blank" rel="noopener" title="paragraph A1.SS3.p1">Leviathan et al. 2022, A.3 Theoretical Predictions vs. Empirical Runtimes</a></span></span>.</p>
 <p>Chen et al. measured a model of the size of our example, Chinchilla
 with 70 billion parameters on 16 TPU v4s, for one request at a time and
@@ -1638,13 +1642,13 @@ cache of its own, which grows with the batch. MagicDec therefore lets
 the large model draft for itself, but <span class="claim"
 src="2408.11049v5#S3.SS3.p3">with only a part of its
 cache</span><label id="note-19" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.11049v5#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Sadhukhan et al. 2024, Section 3.3 Compressed KV Cache Enables More Efficient Speculation</a></span></span>,
-for instance the most recent 512 tokens.</p>
-<p>For one user this is useless, because a draft step then reads all
-weights and costs as much as a normal step. For a large batch with long
-contexts, the reading of the caches dominates, and a draft step that
-reads only a small part of them is comparatively cheap. The gain thus
-grows with the batch, in contrast to that of a small drafter with short
-contexts.</p>
+for instance 512 tokens.</p>
+<p>For one user this helps little as long as the cache is much smaller
+than the weights, because a draft step reads all weights and costs
+almost as much as a normal step. For a large batch with long contexts,
+the reading of the caches dominates, and a draft step that reads only a
+small part of them is comparatively cheap. The gain thus grows with the
+batch, in contrast to that of a small drafter with short contexts.</p>
 <p>On eight H100s, with 41 requests of 100,000 tokens and Llama 3.1 with
 8 billion parameters, the authors measured <span class="claim"
 src="2408.11049v5#S5.T2.fig1">2.51</span><label id="note-20" for="sn-35" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sadhukhan et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2408.11049v5#S5.T2.fig1" target="_blank" rel="noopener" title="Sadhukhan et al. 2024, Section 5.2 Comparing Different KV Compression Methods">Section 5.2 Comparing Different KV Compression Methods</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2408.11049v5#S5.T1.fig1" target="_blank" rel="noopener" title="Sadhukhan et al. 2024, Section 5.1 End-to-End Speedup">Section 5.1 End-to-End Speedup</a></span></span>
@@ -1748,8 +1752,11 @@ than a normal step.<span class="calc">Overhead implied by the report |
 One drafted token accepted at 85 to 90%: 1.85 to 1.90 tokens for each
 round | ÷ 1.8 = 1.03 to 1.06 normal steps for each round</span> The same
 team adds that the method <span class="claim"
-src="2505.09343v2#S2.SS3.SSS3.p2">slightly reduces the
-throughput</span><label id="note-27" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.SS3.SSS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS3.p2">Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.3. Multi-Token Prediction’</a></span></span>.</p>
+src="2505.09343v2#S2.SS3.SSS3.p2">shortens the time for an answer
+considerably but slightly reduces the
+throughput</span><label id="note-27" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.09343v2#S2.SS3.SSS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS3.p2">Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.3. Multi-Token Prediction’</a></span></span>.
+We therefore read the factor of 1.8 as the speed for one user and not as
+the throughput of the service.</p>
 <div class="take">
 <p>A single layer that reads the state of the large model can propose
 well at a low cost. It fits only the model for which it was trained.</p>
@@ -1775,8 +1782,9 @@ position to the one before it. In the authors’ comparison, with Qwen3-8B
 on mathematical tasks from GSM8K, a round yielded <span class="claim"
 src="2607.05147v1#S4.T1">5.33 tokens with DFlash and 6.17 with
 DSpark</span><sup class="sn-ref"><a href="#note-29" title="Cheng et al. 2026c, Table 1">29b</a></sup>.
-On chat it was 3.11 and
-3.72<label id="note-30" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener" data-title="DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation" data-authors="Xin Cheng, Xingkai Yu, Chenze Shao, and 30 others">Cheng et al. 2026c</a>, <em>DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</em></span></span>.</p>
+On three chat benchmarks it was 2.81 to 3.11 with DFlash and 3.21 to
+3.72 with
+DSpark<label id="note-30" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.05147" target="_blank" rel="noopener" data-title="DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation" data-authors="Xin Cheng, Xingkai Yu, Chenze Shao, and 30 others">Cheng et al. 2026c</a>, <em>DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</em></span></span>.</p>
 <div class="take">
 <p>A block drafter removes the waiting between proposals. Its later
 proposals are accepted less often unless they are adjusted to the
@@ -1793,11 +1801,13 @@ choice.</p>
 <p>First, much of the published difference between methods came from the
 conditions. On a chat benchmark, the distance between the best and the
 worst of four drafters fell <span class="claim"
-src="2610.24993v3#S4.p2">from 1.36 in the published results to 0.23
-after equal
+src="2610.24993v3#S4.p2">from 1.36 in the published results to 0.85 when
+the published drafters were measured under the same conditions, and to
+0.23 after equal
 training</span><label id="note-32" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.24993v3#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Long et al. 2026, Section 4 Alignment Narrows the Observed Gaps</a></span></span>,
 in multiples of the speed without a drafter. On mathematical tasks it
-fell from 4.60 to 1.53, so a considerable difference remained there.</p>
+fell from 4.60 to 2.84 and then to 1.53, so a considerable difference
+remained there.</p>
 <p>Second, more accepted tokens did not always mean more speed. With 16
 verified tokens for each round, on the half of the tasks that is harder
 to predict, EAGLE-3 obtained <span class="claim"
@@ -1823,27 +1833,33 @@ others, whose weights have to be read in addition. For one request, a
 verification can therefore cost clearly more than a normal step.</p>
 <p>How much more depends on the experts. Cohere measured ten public
 models with three proposals. For Mixtral 8x7B, with few and large
-experts, a normal step for one request took <span class="claim"
-src="2610.38981v1#A3.T10">0.49 of the time of a
-verification</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ranjan et al. 2026 (Cohere)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38981v1#A3.T10" target="_blank" rel="noopener" title="Ranjan et al. 2026 (Cohere), Table 10">Table 10 (Appendix 3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38981v1#S4.p1" target="_blank" rel="noopener" title="Ranjan et al. 2026 (Cohere), Section 4 Speedup Curve Regimes">§4, ¶1</a></span></span>,
-and for Qwen3-30B, with many small ones, <span class="claim"
+experts and the drafter EAGLE, a normal step for one request took <span
+class="claim" src="2610.38981v1#A3.T10">0.49 of the time of a
+verification</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ranjan et al. 2026 (Cohere)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38981v1#A3.T10" target="_blank" rel="noopener" title="Ranjan et al. 2026 (Cohere), Table 10">Table 10 (Appendix 3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38981v1#A2.p1" target="_blank" rel="noopener" title="Ranjan et al. 2026 (Cohere), Appendix B Experimental Setup">Appendix 2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.38981v1#S4.p1" target="_blank" rel="noopener" title="Ranjan et al. 2026 (Cohere), Section 4 Speedup Curve Regimes">§4, ¶1</a></span></span>,
+and for Qwen3-30B, with many small ones and EAGLE-3, <span class="claim"
 src="2610.38981v1#A3.T10">0.82</span><sup class="sn-ref"><a href="#note-34" title="Ranjan et al. 2026 (Cohere), Table 10">34a</a></sup>,
-both with one byte for each weight on one H100. Models of the first kind
-gained most at a medium batch, those of the second <span class="claim"
+both with one byte for each weight on one H100. The study derives these
+ratios <span class="claim" src="2610.38981v1#A2.p1">from the speed-up
+and the accepted
+tokens</span><sup class="sn-ref"><a href="#note-34" title="Ranjan et al. 2026 (Cohere), Appendix B Experimental Setup">34b</a></sup>,
+so by our reading they also contain the time for the drafting, and they
+change with the drafter. Models of the first kind gained most at a
+medium batch, those of the second <span class="claim"
 src="2610.38981v1#S4.p1">often with a single
-request</span><sup class="sn-ref"><a href="#note-34" title="Ranjan et al. 2026 (Cohere), Section 4 Speedup Curve Regimes">34b</a></sup>.</p>
+request</span><sup class="sn-ref"><a href="#note-34" title="Ranjan et al. 2026 (Cohere), Section 4 Speedup Curve Regimes">34c</a></sup>.</p>
 <p>In a large batch, most experts are read anyway. In another study with
 Qwen3-30B-A3B on one H100, three proposals extended the step <span
 class="claim" src="2610.38968v2#S6.SS2.p3">by 61% for one request, but
 only by 31% for
-128</span><label id="note-35" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38968v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Malvankar et al. 2026, Section 6.2 Q1: measured tables against fixed lengths</a></span></span>,
+128</span><label id="note-35" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38968v2#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Malvankar et al. 2026, Section 6.2 Q1: measured tables against fixed lengths</a></span></span>,
 and three was the best fixed length <span class="claim"
 src="2610.38968v2#S6.SS2.p3">from 2 to 96
 requests</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.
 DeepSeek reports the opposite for its much larger models, without
 figures: fixed drafts of three or five tokens <span class="claim"
 src="2607.05147v1#S5.SS4.p1">lowered the throughput at high
-load</span><label id="note-36" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05147v1#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic</a></span></span>.</p>
+load</span><label id="note-36" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05147v1#S5.SS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.p1">Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic</a></span></span>,
+so its service kept to a single proposal before DSpark.</p>
 <div class="take">
 <p>The limit of 295 tokens does not transfer to a mixture of experts.
 Measure the time of a verification for each batch.</p>
@@ -1858,13 +1874,13 @@ follow from the picture and not from the text before them. With
 Qwen3.5-4B and block drafters, the acceptance was <span class="claim"
 src="2611.18482v1#S4.SS1.p2">46% for the quarter of the tokens that
 depended least on the picture and 22% for the quarter that depended
-most</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18482v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Feng et al. 2026 (MMFlash), Section 4.1 Motivation</a></span></span>.</p>
+most</span><label id="note-37" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.18482v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Feng et al. 2026 (MMFlash), Section 4.1 Motivation</a></span></span>.</p>
 <p><strong>Reinforcement learning.</strong> Here the large model changes
 at every step, and a fixed drafter fits it less and less. MiniMax
 observed a decrease of the accepted length <span class="claim"
 src="url_minimax-io-blog-forge-v2-90b7884f#p32">from 4.42 to 4.23 over
 one training
-run</span><label id="note-38" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p32">MiniMax 2026, Forge V2.0, DSpark Co-Training and Rollout Anchor Replay</a></span></span>.
+run</span><label id="note-38" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p32">MiniMax 2026, Forge V2.0, DSpark Co-Training and Rollout Anchor Replay</a></span></span>.
 The answers remain correct, since the rule of
 <a class="lec self" href="#one-round-of-drafting-and-verification">§1</a>
 does not depend on the drafter.</p>
@@ -1874,7 +1890,7 @@ can simply be deleted from a cache. A recurrent state (see
 <a class="lec" href="../f3-2-attention-and-alternatives/index.html#a-memory-of-fixed-size" title="Attention and alternatives, section 4">§4</a>)
 <span class="claim" src="2607.24653v2#S5.SS4.SSS2.Px1.p1">“has already
 advanced beyond the last accepted token and cannot be” rolled back
-easily</span><label id="note-39" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS2.Px1.p1">Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘KDA’</a></span></span>,
+easily</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS4.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS2.Px1.p1">Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘KDA’</a></span></span>,
 so the engine for Kimi K3 rebuilds it for the accepted tokens.</p>
 <div class="take">
 <p>Test a drafter on the kind of requests that it will serve, and again
@@ -1905,19 +1921,19 @@ for instance “at nine from”, “at nine in”, and “at ten”. The large m
 verifies all of them in one pass. An <span class="term"
 data-def="A matrix that sets which earlier positions each token may attend to. In a packed sequence a block-diagonal (document) mask stops tokens from attending across document boundaries."
 tabindex="0">attention mask</span> ensures that <span class="claim"
-src="2406.16858v2#S4.SS2.p2">each token sees only the tokens on its own
-branch</span><label id="note-40" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.16858v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Li et al. 2024d, Section 4.2 Reranking Phase</a></span></span>.
+src="2406.16858v2#S4.SS2.p2">each token sees only the tokens before it
+on its own
+branch</span><label id="note-40" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.16858v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Li et al. 2024d, Section 4.2 Reranking Phase</a></span></span>.
 The longest accepted branch is kept, and the rule of
 <a class="lec self" href="#one-round-of-drafting-and-verification">§1</a>
 can be extended so that the distribution remains exact.</p>
 <p>EAGLE-2 builds the tree from the confidence of the drafter and
 verifies <span class="claim" src="2406.16858v2#A1.p5">48 proposals for
 models with 70 billion
-parameters</span><label id="note-41" for="sn-65" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2024d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.16858v2#A1.p5" target="_blank" rel="noopener" title="Li et al. 2024d, Appendix A Implementation Details">Appendix 1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.16858v2#S5.SS1.p2" target="_blank" rel="noopener" title="Li et al. 2024d, Section 5.1 Effectiveness">§5.1, ¶2</a></span></span>.
-A round then yields <span class="claim"
-src="2406.16858v2#S5.SS1.p2">about 4 to 5.5
-tokens</span><sup class="sn-ref"><a href="#note-41" title="Li et al. 2024d, Section 5.1 Effectiveness">41b</a></sup>,
-in the authors’ tests.</p>
+parameters</span><label id="note-41" for="sn-66" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2024d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.16858v2#A1.p5" target="_blank" rel="noopener" title="Li et al. 2024d, Appendix A Implementation Details">Appendix 1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.16858v2#S5.SS1.p2" target="_blank" rel="noopener" title="Li et al. 2024d, Section 5.1 Effectiveness">§5.1, ¶2</a></span></span>.
+Over all models and tasks in the authors’ tests, a round yielded <span
+class="claim" src="2406.16858v2#S5.SS1.p2">about 4 to 5.5
+tokens</span><sup class="sn-ref"><a href="#note-41" title="Li et al. 2024d, Section 5.1 Effectiveness">41b</a></sup>.</p>
 <div class="runex">
 <p>In our example, a pass with 49 tokens for each request stays below
 the limit of 295 tokens for at most six requests. With 32 requests, it
@@ -1930,7 +1946,7 @@ class="calc">A tree of 48 tokens in a batch of 32 | Tokens in the pass:
 <p>A measurement by the authors of Scylla shows the same course for a
 dense model with 72 billion parameters on <span class="claim"
 src="2505.07858v1#S4.p1">four
-H800s</span><label id="note-42" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.07858v1#S4.p1" target="_blank" rel="noopener" title="Yan et al. 2025, Section 4 Experiments">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.07858v1#S4.T5" target="_blank" rel="noopener" title="Yan et al. 2025, Table 5">Table 5 (§4)</a></span></span>.
+H800s</span><label id="note-42" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.07858v1#S4.p1" target="_blank" rel="noopener" title="Yan et al. 2025, Section 4 Experiments">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.07858v1#S4.T5" target="_blank" rel="noopener" title="Yan et al. 2025, Table 5">Table 5 (§4)</a></span></span>.
 With the tree of EAGLE-2, their engine was 3.3 times as fast as without
 a drafter for one request, but only <span class="claim"
 src="2505.07858v1#S4.T5">0.56 times as fast for
@@ -1957,7 +1973,7 @@ gives 2.4 for four proposals and the same number of short contexts.</p>
 difference between their own theory and practice to <span class="claim"
 src="2505.07858v1#S4.SS4.p2">communication and incomplete use of the GPU
 by its
-programs</span><label id="note-43" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07858v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Yan et al. 2025, Section 4.4 Scylla Built on Scaling Laws</a></span></span>.
+programs</span><label id="note-43" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.07858v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Yan et al. 2025, Section 4.4 Scylla Built on Scaling Laws</a></span></span>.
 We consider three further reasons likely, none of which the paper tests.
 The arithmetic may be exhausted earlier than at peak rates, which the
 growth of the normal step suggests. The drafting may take longer than
@@ -1973,11 +1989,11 @@ load</h3>
 <p>The study of Long et
 al. (<a class="lec self" href="#drafters">§4</a>) shows the effect of
 the length with several drafters in one engine. For Qwen3-8B with random
-sampling and 64 concurrent requests, block drafters kept <span
-class="claim" src="2610.24993v3#S6.SS2.SSS0.Px1.p1">a speed-up of 1.43
-to 1.50 with 8 verified tokens for each round, but only 0.98 to 1.10
-with
-16</span><label id="note-44" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Long et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24993v3#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Long et al. 2026, Section 6.2 Serving conditions and execution costs, ’Concurrency: the preferred budget an…">§6.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24993v3#A11.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Long et al. 2026, Appendix K Speedup Under Concurrency, ‘The preferred budget depends on load’">Appendix 11 (paragraph heading 2), ¶1</a></span></span>,
+sampling and 64 concurrent requests, all drafters except EAGLE-3 kept
+<span class="claim" src="2610.24993v3#S6.SS2.SSS0.Px1.p1">a speed-up of
+1.43 to 1.50 with 8 verified tokens for each round, but only 0.98 to
+1.10 with
+16</span><label id="note-44" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Long et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.24993v3#S6.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="Long et al. 2026, Section 6.2 Serving conditions and execution costs, ’Concurrency: the preferred budget an…">§6.2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.24993v3#A11.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Long et al. 2026, Appendix K Speedup Under Concurrency, ‘The preferred budget depends on load’">Appendix 11 (paragraph heading 2), ¶1</a></span></span>,
 if the drafter always proposed its most probable token. With greedy
 decoding by the large model as well, the speed-ups were higher, <span
 class="claim" src="2610.24993v3#A11.SS0.SSS0.Px2.p1">1.67 to 1.78 with 8
@@ -1999,7 +2015,7 @@ verification, the scheduler <span class="claim"
 src="2607.05147v1#S3.SS2.SSS2.p3">sorts the proposals of all requests by
 the probability that they will be used and chooses the number that gives
 the highest expected
-throughput</span><label id="note-45" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cheng et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05147v1#S3.SS2.SSS2.p3" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 3.2 Confidence-Scheduled Verification, ‘3.2.2 Hardware-Aware Prefix Scheduler’">§3.2.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05147v1#S5.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic, ‘Throughput Dynamics under Load’">§5.4 (paragraph heading 2), ¶1</a></span></span>.
+throughput</span><label id="note-45" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cheng et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05147v1#S3.SS2.SSS2.p3" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 3.2 Confidence-Scheduled Verification, ‘3.2.2 Hardware-Aware Prefix Scheduler’">§3.2.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05147v1#S5.SS4.SSS0.Px2.p1" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic, ‘Throughput Dynamics under Load’">§5.4 (paragraph heading 2), ¶1</a></span></span>.
 With few requests it verifies long drafts, and with many <span
 class="claim" src="2607.05147v1#S5.SS4.SSS0.Px2.p1">only the most
 reliable
@@ -2007,29 +2023,40 @@ proposals</span><sup class="sn-ref"><a href="#note-45" title="Cheng et al. 2026
 <p>One condition must be observed. The decision to verify a proposal
 must not depend on <span class="claim" src="2607.05147v1#A1.p1">which
 token was drawn at this position or
-later</span><label id="note-46" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05147v1#A1.p1" target="_blank" rel="noopener" title="paragraph A1.p1">Cheng et al. 2026c, Appendix A Counterexample: Selection Bias Without Early-Stopping</a></span></span>.
+later</span><label id="note-46" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cheng et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05147v1#A1.p1" target="_blank" rel="noopener" title="Cheng et al. 2026c, Appendix A Counterexample: Selection Bias Without Early-Stopping">Appendix 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05147v1#S3.SS2.SSS2.p7" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 3.2 Confidence-Scheduled Verification, ‘3.2.2 Hardware-Aware Prefix Scheduler’">§3.2.2, ¶7</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.05147v1#S5.SS2.p3" target="_blank" rel="noopener" title="Cheng et al. 2026c, Section 5.2 Hardware-Aware Prefix Scheduler in Practice">§5.2, ¶3</a></span></span>.
 Otherwise, certain words would be verified more often than others, and
-the distribution would no longer be exact.</p>
+the distribution would no longer be exact. The basic algorithm of DSpark
+therefore adds proposals in their order and <span class="claim"
+src="2607.05147v1#S3.SS2.SSS2.p7">stops as soon as the expected
+throughput no longer
+rises</span><sup class="sn-ref"><a href="#note-46" title="Cheng et al. 2026c, Section 3.2 Confidence-Scheduled Verification, ‘3.2.2 Hardware-Aware Prefix Scheduler’">46b</a></sup>.
+The version in the service compares all numbers of proposals, but it
+determines this number <span class="claim"
+src="2607.05147v1#S5.SS2.p3">only from predictions made two steps
+earlier</span><sup class="sn-ref"><a href="#note-46" title="Cheng et al. 2026c, Section 5.2 Hardware-Aware Prefix Scheduler in Practice">46c</a></sup>.</p>
 <p>How much does the choice of the length contribute? By DeepSeek’s own
 estimate from benchmark data for its model V4.1-Flash, compared with
 always verifying five proposals, it changes the throughput <span
 class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#t2">by
 −1.5% with 16 requests for each GPU process, and +11% with
-96</span><label id="note-47" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph t2">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Speculative decoding</a></span></span>.
+96</span><label id="note-47" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph t2">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Speculative decoding</a></span></span>.
 At the usual load of the service, about 60 requests, the estimate is
 <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p136">4
 to
 7%</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
 In this case the gain grows with the load.</p>
-<p>A prediction can also be wrong. In one test on a single model, <span
-class="claim" src="2610.38968v2#S6.SS3.SSS0.Px3.p1">adaptive
-verification in the engine vLLM was up to 26% slower than the best fixed
-length</span><label id="note-48" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38968v2#S6.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px3.p1">Malvankar et al. 2026, Section 6.3 Q2: against prior adaptive control, ‘vLLM’s adaptive verification’</a></span></span>.
+<p>A prediction can also be wrong. In one test on a single model with
+the drafter EAGLE-3, <span class="claim"
+src="2610.38968v2#S6.SS3.SSS0.Px3.p1">adaptive verification in the
+engine vLLM was up to 26% slower than the best fixed
+length</span><label id="note-48" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38968v2#S6.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.SSS0.Px3.p1">Malvankar et al. 2026, Section 6.3 Q2: against prior adaptive control, ‘vLLM’s adaptive verification’</a></span></span>.
 The authors, who propose another method, call this result <span
-class="claim"
-src="2610.38968v2#S6.SS3.SSS0.Px3.p1">preliminary</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.</p>
+class="claim" src="2610.38968v2#S6.SS3.SSS0.Px3.p1">preliminary, because
+vLLM’s method was designed for large mixtures of experts and for
+drafters that estimate their own
+confidence</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.</p>
 <div class="take">
 <p>Choose the length of the draft by the load. If your engine cannot
 adapt it, measure two or three fixed lengths at the load that you
@@ -2061,7 +2088,7 @@ complete.</p>
 <p>A common form works <span class="claim"
 src="2503.09573v3#abstract">autoregressively from block to block and by
 diffusion within a
-block</span><label id="note-49" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09573v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Arriola et al. 2025, abstract</a></span></span>.
+block</span><label id="note-49" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09573v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Arriola et al. 2025, abstract</a></span></span>.
 Finished blocks do not change any more, so their keys and values can be
 kept in a cache, as in a normal model.</p>
 <p>This changes three things for serving:</p>
@@ -2077,7 +2104,7 @@ pass are drawn independently of each other. The authors of Fast-dLLM
 name this as <span class="claim"
 src="url_iclr-cc-virtual-2026-poster-10011631#p1">the main reason why
 quality decreases when many tokens are accepted at
-once</span><label id="note-50" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iclr.cc/virtual/2026/poster/10011631" target="_blank" rel="noopener" title="paragraph p1">Wu et al., Fast-dLLM (ICLR 2026 poster page), abstract</a></span></span>.
+once</span><label id="note-50" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iclr.cc/virtual/2026/poster/10011631" target="_blank" rel="noopener" title="paragraph p1">Wu et al., Fast-dLLM (ICLR 2026 poster page), abstract</a></span></span>.
 No verification by a large model restores the distribution. There is no
 large model whose distribution would be the reference.</li>
 </ul>
@@ -2090,37 +2117,41 @@ that of any other new model.</p>
 <p>Google published DiffusionGemma in 2026, an experimental model that
 was <span class="claim" src="2608.00146v1#abstract">obtained from Gemma
 4 by further
-training</span><label id="note-51" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00146v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2026f, abstract</a></span></span>.
+training</span><label id="note-51" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00146v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2026f, abstract</a></span></span>.
 Because the original model writes from left to right, the report permits
 a rare comparison, by the developer itself, of both kinds on the same
 H100 with one byte for each weight.</p>
-<p>For a single request, a pass over a block of 256 tokens took <span
-class="claim" src="2608.00146v1#S6.SS0.SSS0.Px4.p1">13.56 ms and yielded
-about 20 tokens on
-average</span><label id="note-52" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00146v1#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px4.p1">Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’</a></span></span>.
-This gives <span class="claim"
+<p>For a single request with 4,096 tokens of input, a pass over a block
+of 256 tokens took <span class="claim"
+src="2608.00146v1#S6.SS0.SSS0.Px4.p1">13.56 ms. On average over seven
+benchmarks, a pass yielded about 20
+tokens</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00146v1#S6.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’">§6 (paragraph heading 4), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00146v1#S7.T3" target="_blank" rel="noopener" title="Team et al. 2026f, Table 3">Table 3 (§7)</a></span></span>.
+From these two values the report calculates <span class="claim"
 src="2608.00146v1#S6.SS0.SSS0.Px4.p1">1,456 tokens a second, against 204
 for Gemma 4 alone and 303 for Gemma 4 with speculative
-decoding</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.<span
+decoding</span><sup class="sn-ref"><a href="#note-52" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’">52a</a></sup>.<span
 class="calc">Tokens a second of DiffusionGemma | 19.74 tokens ÷ 13.56 ms
 = 1,456 a second | ÷ 204 = 7.1, and ÷ 303 = 4.8 | One pass against one
-step of the original model: 13.56 ms ÷ (1 ÷ 204 s) = 2.8</span></p>
+step of the original model: 13.56 ms ÷ (1 ÷ 204 s) = 2.8</span> The
+value with speculative decoding was measured <span class="claim"
+src="2608.00146v1#S7.T3">on another set of
+tasks</span><sup class="sn-ref"><a href="#note-52" title="Team et al. 2026f, Table 3">52b</a></sup>.</p>
 <p>The speed has two limits. The first is quality. Google states <span
 class="claim" src="2608.00146v1#S10.p2">lower results than the original
-model</span><label id="note-53" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00146v1#S10.p2" target="_blank" rel="noopener" title="Team et al. 2026f, Section 10 Limitations &amp;amp; Known Issues">§10, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00146v1#S7.T3" target="_blank" rel="noopener" title="Team et al. 2026f, Table 3">Table 3 (§7)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.00146v1#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Multi-user throughput’">§6 (paragraph heading 5), ¶1</a></span></span>.
+model</span><label id="note-53" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026f</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.00146v1#S10.p2" target="_blank" rel="noopener" title="Team et al. 2026f, Section 10 Limitations &amp;amp; Known Issues">§10, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.00146v1#S6.SS0.SSS0.Px5.p1" target="_blank" rel="noopener" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Multi-user throughput’">§6 (paragraph heading 5), ¶1</a></span></span>.
 On the difficult mathematical tasks of AIME 2026, the score is <span
 class="claim" src="2608.00146v1#S7.T3">69.1 and that of Gemma 4 is
-88.3</span><sup class="sn-ref"><a href="#note-53" title="Team et al. 2026f, Table 3">53b</a></sup>,
+88.3</span><sup class="sn-ref"><a href="#note-52" title="Team et al. 2026f, Table 3">52b</a></sup>,
 while on simpler ones, from GSM8K, the two are almost equal, with <span
 class="claim" src="2608.00146v1#S7.T3">96.3 and
-96.7</span><sup class="sn-ref"><a href="#note-53" title="Team et al. 2026f, Table 3">53b</a></sup>.
+96.7</span><sup class="sn-ref"><a href="#note-52" title="Team et al. 2026f, Table 3">52b</a></sup>.
 DiffusionGemma can also write from left to right. It then reaches 84.2
 on AIME 2026, which suggests that a part of the loss is due to the way
 of writing and another part to the further training (our reading). The
 second limit is the batch. From <span class="claim"
 src="2608.00146v1#S6.SS0.SSS0.Px5.p1">about 32 concurrent requests on,
 Gemma 4 with speculative decoding had the higher
-throughput</span><sup class="sn-ref"><a href="#note-53" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Multi-user throughput’">53c</a></sup>.
+throughput</span><sup class="sn-ref"><a href="#note-53" title="Team et al. 2026f, Section 6 Inference Optimizations, ‘Multi-user throughput’">53b</a></sup>.
 The report adds that the diffusion model was not yet optimised for
 larger batches.
 <a class="lec self" href="#verification-in-a-batch">§3</a> suggests a
@@ -2131,10 +2162,11 @@ parameters, report another result. On mathematical tasks from GSM8K, it
 had a higher throughput than the original model <span class="claim"
 src="2509.26328v1#S4.SS2.p4">in all batches they tested, up to 1.5 times
 on an A100 with 64 requests and up to 1.8 times on an
-H100</span><label id="note-54" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS2.p4" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">§4.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS2.p3" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">§4.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS1.p1" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.1 Experimental Setup">§4.1, ¶1</a></span></span>,
-with <span class="claim" src="2509.26328v1#S4.SS2.p3">a marginal
-decrease of the
-score</span><sup class="sn-ref"><a href="#note-54" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">54b</a></sup>.
+H100</span><label id="note-54" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wu et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS2.p4" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">§4.2, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS2.p3" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">§4.2, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.26328v1#S4.SS1.p1" target="_blank" rel="noopener" title="Wu et al. 2025a, Section 4.1 Experimental Setup">§4.1, ¶1</a></span></span>,
+at a setting that causes <span class="claim"
+src="2509.26328v1#S4.SS2.p3">a marginal decrease of the score compared
+with the same diffusion model without parallel
+acceptance</span><sup class="sn-ref"><a href="#note-54" title="Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed">54b</a></sup>.
 Its blocks are shorter, <span class="claim"
 src="2509.26328v1#S4.SS1.p1">32 tokens that are processed in parts of
 8</span><sup class="sn-ref"><a href="#note-54" title="Wu et al. 2025a, Section 4.1 Experimental Setup">54c</a></sup>,
@@ -2176,14 +2208,14 @@ One model with three ways of writing
 <p>The Nemotron-Labs-Diffusion models of NVIDIA, with 3, 8, and 14
 billion parameters, can write from left to right, by diffusion, or by
 drafting with diffusion and verifying the draft from left to
-right<label id="note-55" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.05722" target="_blank" rel="noopener" data-title="Nemotron-Labs-Diffusion: A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Speculation Decoding" data-authors="Yonggan Fu, Lexington Whalen, Abhinav Garg, and 23 others">Fu et al. 2026 (Nemotron-Labs-Diffusion)</a>, <em>Nemotron-Labs-Diffusion: A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Speculation Decoding</em></span></span>.
+right<label id="note-55" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.05722" target="_blank" rel="noopener" data-title="Nemotron-Labs-Diffusion: A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Speculation Decoding" data-authors="Yonggan Fu, Lexington Whalen, Abhinav Garg, and 23 others">Fu et al. 2026 (Nemotron-Labs-Diffusion)</a>, <em>Nemotron-Labs-Diffusion: A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Speculation Decoding</em></span></span>.
 The authors recommend writing from left to right <span class="claim"
 src="2607.05722v1#S3.SS1.p1">for many concurrent
-requests</span><label id="note-56" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05722v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 3.1 Mode 1: AR Decoding</a></span></span>.</p>
+requests</span><label id="note-56" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05722v1#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 3.1 Mode 1: AR Decoding</a></span></span>.</p>
 <p>For one request on a GB200, the combined way was <span class="claim"
 src="2607.05722v1#S6.SS5.p4">up to 3.3 times as fast as writing from
 left to right, and 2.4 times as fast as a system with the drafter
-EAGLE-3</span><label id="note-57" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fu et al. 2026 (Nemotron-Labs-Diffusion)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05722v1#S6.SS5.p4" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency">§6.5, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05722v1#S6.SS5.p3" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency">§6.5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.05722v1#S4.SS2.p3" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 4.2 SOL Evaluation on SPEED-Bench">§4.2, ¶3</a></span></span>.
+EAGLE-3</span><label id="note-57" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fu et al. 2026 (Nemotron-Labs-Diffusion)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.05722v1#S6.SS5.p4" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency">§6.5, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.05722v1#S6.SS5.p3" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency">§6.5, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2607.05722v1#S4.SS2.p3" target="_blank" rel="noopener" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 4.2 SOL Evaluation on SPEED-Bench">§4.2, ¶3</a></span></span>.
 The second comparison used <span class="claim"
 src="2607.05722v1#S6.SS5.p3">another large model,
 Qwen3-8B</span><sup class="sn-ref"><a href="#note-57" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency">57b</a></sup>,
@@ -2192,9 +2224,10 @@ and verifies, each round needs <span class="claim"
 src="2607.05722v1#S4.SS2.p3">two of its
 passes</span><sup class="sn-ref"><a href="#note-57" title="Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 4.2 SOL Evaluation on SPEED-Bench">57c</a></sup>.</p>
 <div class="take">
-<p>A model can draft for itself by diffusion. The number of tokens from
-a round must then be divided by two before it is compared with that of a
-small drafter.</p>
+<p>A model can draft for itself by diffusion, but each round then takes
+two passes of the full model, whereas a small drafter adds only its
+shorter drafting time. Compare such methods by tokens a second and not
+by tokens from a round.</p>
 </div>
 </details>
 </section>
@@ -2240,7 +2273,7 @@ trained the drafter for its own model.</p>
 summaries</td>
 <td style="text-align: left;">the program T5X</td>
 <td style="text-align: left;"><span class="claim"
-src="2211.17192v2#S4.T2">1.4</span><label id="note-58" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.17192v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Leviathan et al. 2022, Table 2</a></span></span>
+src="2211.17192v2#S4.T2">1.4</span><label id="note-58" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.17192v2#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Leviathan et al. 2022, Table 2</a></span></span>
 to <span class="claim"
 src="2211.17192v2#S4.T2">3.4</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
 </tr>
@@ -2252,7 +2285,7 @@ stated beside the result</td>
 <td style="text-align: left;">no drafter</td>
 <td style="text-align: left;"><span class="claim"
 src="2503.01840v3#S4.SS1.p1">3.0 to
-6.5</span><label id="note-59" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01840v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Li et al. 2025c, Section 4.1 Effectiveness</a></span></span></td>
+6.5</span><label id="note-59" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.01840v3#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Li et al. 2025c, Section 4.1 Effectiveness</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">EAGLE-3, three tokens, measured by the
@@ -2261,7 +2294,7 @@ SGLang team</td>
 <td style="text-align: left;">2 to 64 requests, chat</td>
 <td style="text-align: left;">SGLang without a drafter</td>
 <td style="text-align: left;"><span class="claim"
-src="2503.01840v3#S4.T3">1.81 to
+src="2503.01840v3#S4.T3">1.82 to
 1.32</span><sup class="sn-ref"><a href="#note-18" title="Li et al. 2025c, Table 3">18a</a></sup></td>
 </tr>
 <tr class="even">
@@ -2282,7 +2315,8 @@ src="2505.07858v1#S4.T5">4.2 to
 src="2505.09343v2#S2.SS3.SSS3.p2">without the
 module</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
-src="2412.19437v2#S5.SS4.SSS3.p1">1.8</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup></td>
+src="2412.19437v2#S5.SS4.SSS3.p1">1.8</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
+for each user (our reading)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">DSpark</td>
@@ -2292,7 +2326,7 @@ here</td>
 <td style="text-align: left;">the module with one proposal</td>
 <td style="text-align: left;"><span class="claim"
 src="2607.05147v1#S5.SS4.SSS0.Px1.p2">1.6 to 1.85 for each
-user</span><label id="note-60" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05147v1#S5.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS0.Px1.p2">Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic, ‘The Serving Pareto Frontier’</a></span></span></td>
+user</span><label id="note-60" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05147v1#S5.SS4.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.SSS0.Px1.p2">Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic, ‘The Serving Pareto Frontier’</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">DFlash 2</td>
@@ -2302,7 +2336,7 @@ code, and chat</td>
 <td style="text-align: left;">no drafter</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S4.SS6.SSS5.p1">1.89 to
-2.75</span><label id="note-61" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS6.SSS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS6.SSS5.p1">Team et al. 2026c, Section 4.6 Speculative Decoding, ‘4.6.5 Results’</a></span></span></td>
+2.75</span><label id="note-61" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.SS6.SSS5.p1" target="_blank" rel="noopener" title="paragraph S4.SS6.SSS5.p1">Team et al. 2026c, Section 4.6 Speculative Decoding, ‘4.6.5 Results’</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2360,8 +2394,8 @@ the prompts of the example in the same passes, the estimated gain at 32
 requests falls from 2.6 to 1.1, or to 2.0 if each pass takes 25 ms
 longer.</li>
 <li><strong>Drafters.</strong> Acceptance, drafting time, and memory
-have to be considered together. Under equal training, methods differ
-less than their publications suggest.</li>
+have to be considered together. Under equal conditions and after equal
+training, methods differ less than their publications suggest.</li>
 <li><strong>Length of the draft.</strong> Verify many proposals for few
 users and few for many. Newer engines decide this at each step. In the
 measured case closest to our example, an adapted tree gained 1.22 with
@@ -2529,16 +2563,16 @@ tokens takes hardly longer, with measurements on a model of 70 billion
 parameters<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</li>
 <li>Sadhukhan et al., <em>MagicDec</em> (2024), section 3 and the
 appendix: the effect of batch and context, with measured
-times<label id="note-62" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.11049" target="_blank" rel="noopener" data-title="MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding" data-authors="Ranajoy Sadhukhan, Jian Chen, Zhuoming Chen, and 7 others">Sadhukhan et al. 2024</a>, <em>MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding</em></span></span>.</li>
+times<label id="note-62" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.11049" target="_blank" rel="noopener" data-title="MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding" data-authors="Ranajoy Sadhukhan, Jian Chen, Zhuoming Chen, and 7 others">Sadhukhan et al. 2024</a>, <em>MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding</em></span></span>.</li>
 <li>Cheng et al., <em>DSpark</em> (2026), sections 3 and 5: a block
 drafter and a scheduler in a large
 service<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
 <li>Long et al., <em>When Does Better Acceptance Pay?</em> (2026),
 sections 4 and 6: six drafters under equal
-training<label id="note-63" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24993" target="_blank" rel="noopener" data-title="When Does Better Acceptance Pay? A Controlled Study of Speculative Decoding" data-authors="Yongchao Long, Chunrui Zheng, Yuxuan Zhou, and 10 others">Long et al. 2026</a>, <em>When Does Better Acceptance Pay? A Controlled Study of Speculative Decoding</em></span></span>.</li>
+training<label id="note-63" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.24993" target="_blank" rel="noopener" data-title="When Does Better Acceptance Pay? A Controlled Study of Speculative Decoding" data-authors="Yongchao Long, Chunrui Zheng, Yuxuan Zhou, and 10 others">Long et al. 2026</a>, <em>When Does Better Acceptance Pay? A Controlled Study of Speculative Decoding</em></span></span>.</li>
 <li>The report on <em>DiffusionGemma</em> (2026), sections 3, 6, and 10:
 how a diffusion model is served, and its
-limits<label id="note-64" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00146" target="_blank" rel="noopener" data-title="DiffusionGemma Technical Report" data-authors="DiffusionGemma Team, Adrien Ali Taïga, James Assiene, and 41 others">Team et al. 2026f</a>, <em>DiffusionGemma Technical Report</em></span></span>.</li>
+limits<label id="note-64" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00146" target="_blank" rel="noopener" data-title="DiffusionGemma Technical Report" data-authors="DiffusionGemma Team, Adrien Ali Taïga, James Assiene, and 41 others">Team et al. 2026f</a>, <em>DiffusionGemma Technical Report</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f7-3-disaggregated-serving/index.html">← Lecture 7.3: Disaggregated serving</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Arriola et al. 2025.</b> Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models. Marianne Arriola, Aaron Gokaslan, Justin T. Chiu, and 5 others. <a href="https://arxiv.org/abs/2503.09573" rel="noopener">arXiv:2503.09573</a></li><li><b>Cai et al. 2024a.</b> Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads. Tianle Cai, Yuhong Li, Zhengyang Geng, and 4 others. <a href="https://arxiv.org/abs/2401.10774" rel="noopener">arXiv:2401.10774</a></li><li><b>Chen et al. 2023b.</b> Accelerating Large Language Model Decoding with Speculative Sampling. Charlie Chen, Sebastian Borgeaud, Geoffrey Irving, and 3 others. <a href="https://arxiv.org/abs/2302.01318" rel="noopener">arXiv:2302.01318</a></li><li><b>Cheng et al. 2026c.</b> DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation. Xin Cheng, Xingkai Yu, Chenze Shao, and 30 others. <a href="https://arxiv.org/abs/2607.05147" rel="noopener">arXiv:2607.05147</a></li><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>Feng et al. 2026 (MMFlash).</b> MMFlash: Faster Speculative Decoding for Vision-Language Models. Sicheng Feng, Zigeng Chen, Song Wang, and 2 others. <a href="https://arxiv.org/abs/2611.18482" rel="noopener">arXiv:2611.18482</a></li><li><b>Fu et al. 2026 (Nemotron-Labs-Diffusion).</b> Nemotron-Labs-Diffusion: A Tri-Mode Language Model Unifying Autoregressive, Diffusion, and Self-Speculation Decoding. Yonggan Fu, Lexington Whalen, Abhinav Garg, and 23 others. <a href="https://arxiv.org/abs/2607.05722" rel="noopener">arXiv:2607.05722</a></li><li><b>Leviathan et al. 2022.</b> Fast Inference from Transformers via Speculative Decoding. Yaniv Leviathan, Matan Kalman, Yossi Matias. <a href="https://arxiv.org/abs/2211.17192" rel="noopener">arXiv:2211.17192</a></li><li><b>Li et al. 2024b.</b> EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty. Yuhui Li, Fangyun Wei, Chao Zhang, Hongyang Zhang. <a href="https://arxiv.org/abs/2401.15077" rel="noopener">arXiv:2401.15077</a></li><li><b>Li et al. 2024d.</b> EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees. Yuhui Li, Fangyun Wei, Chao Zhang, Hongyang Zhang. <a href="https://arxiv.org/abs/2406.16858" rel="noopener">arXiv:2406.16858</a></li><li><b>Li et al. 2025c.</b> EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test. Yuhui Li, Fangyun Wei, Chao Zhang, Hongyang Zhang. <a href="https://arxiv.org/abs/2503.01840" rel="noopener">arXiv:2503.01840</a></li><li><b>Long et al. 2026.</b> When Does Better Acceptance Pay? A Controlled Study of Speculative Decoding. Yongchao Long, Chunrui Zheng, Yuxuan Zhou, and 10 others. <a href="https://arxiv.org/abs/2610.24993" rel="noopener">arXiv:2610.24993</a></li><li><b>Malvankar et al. 2026.</b> TableTune: Measured, Self-Correcting Draft-Length Tables for Dynamic Speculative Decoding. Abhishek Malvankar, Paul Castro, Nick Mitchell. <a href="https://arxiv.org/abs/2610.38968" rel="noopener">arXiv:2610.38968</a></li><li><b>Ranjan et al. 2026 (Cohere).</b> Why Speculative Decoding Works Better Than Predicted on Sparse MoE Models. Ekagra Ranjan, Komal K. Teru, Bharat Venkitesh, Acyr Locatelli. <a href="https://arxiv.org/abs/2610.38981" rel="noopener">arXiv:2610.38981</a></li><li><b>Sadhukhan et al. 2024.</b> MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding. Ranajoy Sadhukhan, Jian Chen, Zhuoming Chen, and 7 others. <a href="https://arxiv.org/abs/2408.11049" rel="noopener">arXiv:2408.11049</a></li><li><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>Team et al. 2026f.</b> DiffusionGemma Technical Report. DiffusionGemma Team, Adrien Ali Taïga, James Assiene, and 41 others. <a href="https://arxiv.org/abs/2608.00146" rel="noopener">arXiv:2608.00146</a></li><li><b>Wu et al. 2025a.</b> Fast-dLLM v2: Efficient Block-Diffusion LLM. Chengyue Wu, Hao Zhang, Shuchen Xue, and 7 others. <a href="https://arxiv.org/abs/2509.26328" rel="noopener">arXiv:2509.26328</a></li><li><b>Yan et al. 2024.</b> Decoding Speculative Decoding. Minghao Yan, Saurabh Agarwal, Shivaram Venkataraman. <a href="https://arxiv.org/abs/2402.01528" rel="noopener">arXiv:2402.01528</a></li><li><b>Yan et al. 2025.</b> Scaling Laws for Speculative Decoding. Siyuan Yan, Mo Zhu, Guo-qing Jiang, and 8 others. <a href="https://arxiv.org/abs/2505.07858" rel="noopener">arXiv:2505.07858</a></li><li><b>Zhao et al. 2025a.</b> Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures. Chenggang Zhao, Chengqi Deng, Chong Ruan, and 12 others. <a href="https://arxiv.org/abs/2505.09343" rel="noopener">arXiv:2505.09343</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>deepseek-ai/DeepInfer: doc/inference_deployment_qa.md.</b> <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" rel="noopener">github.com</a></li><li><b>MiniMax 2026, Forge V2.0.</b> Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4. <a href="https://www.minimax.io/blog/forge-v2" rel="noopener">minimax.io</a></li><li><b>Wu et al., Fast-dLLM (ICLR 2026 poster page).</b> Fast-dLLM: Training-free Acceleration of Diffusion LLM by Enabling KV Cache and Parallel Decoding. <a href="https://iclr.cc/virtual/2026/poster/10011631" rel="noopener">iclr.cc</a></li></ol></section></article></main>
@@ -3191,6 +3225,6 @@ limits<label id="note-64" for="sn-111" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 101 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.20 · 2026-12-25 · 105 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

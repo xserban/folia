@@ -1,6 +1,6 @@
 # Quantisation for inference
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-5-inference-quantization/ · Version 0.15 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-5-inference-quantization/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Xiao et al. 2022, Section 3 Review of Quantization Difficulty], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what is gained and lost when a finished model is served with 8 or 4 bits for each number, and how the loss can be reduced and measured. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.2, which introduces the number formats, and on 7.1, which estimates the time of a step. Lecture 7.2 treats the cache in fewer bits, and 3.4 training in few bits.*
@@ -47,7 +47,7 @@ W4A16 saves bytes but no arithmetic. W8A8 and W4A4 can save both, if the chip su
 
 ## 1. What fewer bits gain
 
-**In short.** By our calculation, 4-bit weights make a decode step 3.8 times as fast for a single user. The gain decreases with every further request, and it ends early if the same steps also compute prompts. Eight-bit weights and activations keep a gain of 1.6 in large batches, because they halve the arithmetic too. Real steps take longer than calculated. If each one took 25 ms more, the two factors would be 1.15 and 1.4. The order of the formats would remain, but not the size of the gain. A second use of 4-bit weights is a smaller replica: the example model fits on one H100 instead of two.
+**In short.** By our calculation, 4-bit weights make a decode step 3.8 times as fast for a single user. The gain decreases with every further request, and it ends early if the same steps also compute prompts. Eight-bit weights and activations halve the arithmetic too. In a full batch they keep a gain of 1.6 if the steps also compute prompts, and of 1.15 if not. Real steps take longer than calculated. If each one took 25 ms more, the factors of 3.8 and 1.6 would be 1.15 and 1.4. The order of the formats would remain, but not the size of the gain. A second use of 4-bit weights is a smaller replica: the example model fits on one H100 instead of two.
 
 A step reads all weights, multiplies them by the activations, and reads the caches. Fewer bits act on the first part, sometimes on the second, and not on the third, unless the cache is quantised as well. The gain therefore depends on which part determines the step.
 
@@ -57,7 +57,7 @@ We estimate a step as in Lecture 7.1. The layers take the larger of two times, f
 
 **One user.** Eight H100s read the weights in at least 5.22 ms in 16 bits, 2.61 ms in 8 bits, and 1.35 ms in 4 bits. In 4 bits, the weights have 36.1 GB and not 35, because one scale is stored for every 128 of them.Weights of the example model \| 16 bits: 70 billion × 2 bytes = 140 GB \| 8 bits: 70 GB \| 4 bits with a 16-bit scale for every 128 weights: 4 + 16 ÷ 128 = 4.125 bits, so 70 billion × 4.125 ÷ 8 = 36.1 GB The arithmetic for one token is negligible, and the cache adds 0.05 ms. The calculated step with 4-bit weights is 3.8 times as fast.One user on eight H100s \| Weights in 16 bits: 140 GB ÷ 26.8 TB/s = 5.22 ms, in 8 bits 2.61 ms, in 4 bits 1.35 ms \| Cache of one request: 1.34 GB ÷ 26.8 TB/s = 0.05 ms \| Steps: 5.27 ms, 2.66 ms, and 1.40 ms
 
-**A full batch.** With 372 requests in decode, the memory is full in 16 bits. The arithmetic now takes 6.58 ms, longer than reading the weights. Weights with 4 bits do not change this, because they are multiplied in 16 bits. FP8 halves it. The caches add 18.6 ms in each case. The step takes 25.2 ms in 16 bits, 21.9 ms in 8 bits, and again 25.2 ms with 4-bit weights.A batch of 372 on eight H100s \| Computing in 16 bits: 372 × 140 GFLOP ÷ 7,912 TFLOP/s = 6.58 ms, in 8 bits 3.29 ms \| Weights: 5.22, 2.61, and 1.35 ms, all shorter than the computing \| Caches: 372 × 0.050 ms = 18.63 ms \| Steps: 25.2 ms, 21.9 ms, and 25.2 ms
+**A full batch.** With 372 requests in decode, the memory is full in 16 bits. The arithmetic now takes 6.58 ms, longer than reading the weights. Weights with 4 bits do not change this, because they are multiplied in 16 bits. FP8 halves it. The caches add 18.6 ms in each case. The step takes 25.2 ms in 16 bits, 21.9 ms in 8 bits, and again 25.2 ms with 4-bit weights.A batch of 372 on eight H100s \| Computing in 16 bits: 372 × 140 GFLOP ÷ 7,912 TFLOP/s = 6.58 ms, in 8 bits 3.29 ms \| Weights: 5.22, 2.61, and 1.35 ms, all shorter than the computing \| Caches: 372 × 1.342 GB ÷ 26.8 TB/s = 18.63 ms \| Steps: 25.2 ms, 21.9 ms, and 25.2 ms
 
 The table gives lower bounds for decode alone.
 
@@ -134,7 +134,7 @@ The step is the largest value of the group divided by 7 in four bits, or by 127 
 
 ### Four activations, one of them large
 
-For the activations, the largest value is 8, so the step is 1.14. The other three, 0.5, −0.4, and 0.3, are all smaller than half a step and become zero. The model continues to calculate as if they did not exist. In 8 bits the step is 0.063, and the value 0.5 becomes 0.504.Four activations in four bits \| Step: 8 ÷ 7 = 1.14, half a step: 0.57 \| 8 → 7 steps. 0.5, −0.4, and 0.3 are below half a step → 0 \| In 8 bits: step 8 ÷ 127 = 0.063, so 0.5 → 8 steps = 0.504
+For the activations, the largest value is 8, so the step is 1.14. The other three, 0.5, −0.4, and 0.3, are all smaller than half a step and become zero. In 8 bits the step is 0.063, and the value 0.5 becomes 0.504.Four activations in four bits \| Step: 8 ÷ 7 = 1.14, half a step: 0.57 \| 8 → 7 steps. 0.5, −0.4, and 0.3 are below half a step → 0 \| In 8 bits: step 8 ÷ 127 = 0.063, so 0.5 → 8 steps = 0.504
 
 Nothing is unusual about the three small values. They are lost only because a large one is in the same group. This is the central difficulty of quantisation in few bits, because language models do contain such *outliers*. The authors of SmoothQuant found activations about 100 times as large as most others [Xiao et al. 2022, Section 3 Review of Quantization Difficulty] in the models that they examined, and always in the same few channels [Xiao et al. 2022, Section 3 Review of Quantization Difficulty]. A *channel* is one position of the row, the same for all tokens. The weights, in contrast, were rather evenly distributed [Xiao et al. 2022, Section 3 Review of Quantization Difficulty]. Lecture 3.1 §2 describes a pattern of attention that often accompanies them.
 
@@ -273,7 +273,7 @@ It needs only additions, subtractions, and one division, and is called the Hadam
 
 **The rounded result.** The largest activation is now 4.3, and the others are almost as large. The step is 0.61, and no value becomes zero. With the rotated weights in four bits as well, the output is 1.77. Without the rotation it was 0.80.The rotated row in four bits \| Activations: step 4.3 ÷ 7 = 0.614, rounded to 7, 6, 7, 7 steps, or 4.30, 3.69, 4.30, 4.30 \| Weights: step 0.72 ÷ 7 = 0.103, rounded to 5, −7, 2, 3 steps, or 0.51, −0.72, 0.21, 0.31 \| Product: 2.21 − 2.65 + 0.88 + 1.33 = 1.77 \| Activations turned back: 8.29, 0.31, −0.31, 0.31
 
-We chose the weights of this example. With the same activations and random weights, the typical error of the output is 0.33 without treatment, 0.08 after scaling, and 0.25 after the rotation, which is better than no treatment in only about 60% of the cases.The same activations with other weights, our simulation \| 20,000 sets of four random weights between −0.7 and 0.7, activations and weights in four bits \| Root mean square error of the output: 0.33 as it is, 0.08 scaled by 4, 0.25 rotated \| Share of the sets in which the rotation has the smaller error: 59% That 1.77 is so close to 1.73 is thus partly chance. The next subsection explains why four values are too few.
+We chose the weights of this example. With the same activations and random weights, the typical error of the output is 0.33 without treatment, 0.08 after scaling, and 0.25 after the rotation, which is better than no treatment in only about 60% of the cases.The same activations with other weights, our simulation \| 20,000 sets of four random weights between −0.7 and 0.7, activations and weights in four bits \| Root mean square error of the output: 0.33 as it is, 0.08 scaled by 4, 0.25 rotated \| Share of the sets in which the rotation has the smaller error: 59% That 1.77 is so close to 1.73 is thus partly chance.
 
 If the rounded activations are rotated back, they are 8.29, 0.31, −0.31, and 0.31. The small values have returned, though not precisely, and the large one has now received a small error. The rotation has distributed the rounding error over all channels. Figure 2 compares the three cases.
 
@@ -306,7 +306,7 @@ The share of an outlier in each rotated value falls with the square root of thei
 
 ### Rotations in a transformer
 
-Rotating the activations at every layer would cost time. Nearly all of these rotations can be avoided, because the layers communicate through the residual stream (see Lecture 3.1 §1). Every matrix that writes into the stream is rotated in advance, and every matrix that reads from it is rotated to match. The stream is then always in its rotated form, and no additional operation is needed while the model runs. The normalisation between the layers does not interfere, because a rotation does not change the length of a vector [Ashkboos et al. 2024, Section 3.4 Computational Invariance]. QuaRot does this with a random Hadamard matrix of the full width of the model [Ashkboos et al. 2024, Section 4 Method, ‘Stage 1a: Weight Modification’].
+Rotating the activations at every layer would cost time. Nearly all of these rotations can be avoided, because the layers communicate through the residual stream (see Lecture 3.1 §1). Every matrix that writes into the stream is rotated in advance, and every matrix that reads from it is rotated to match. The stream is then always in its rotated form, and no additional operation is needed while the model runs. The normalisation between the layers does not interfere once its learned factors for the channels are included in the next matrix, because a rotation does not change the length of a vector [Ashkboos et al. 2024, Section 3.4 Computational Invariance]. QuaRot does this with a random Hadamard matrix of the full width of the model [Ashkboos et al. 2024, Section 4 Method, ‘Stage 1a: Weight Modification’].
 
 Some places inside a layer have no matrix that could absorb the rotation, for example the input of the last matrix of the feed-forward network. There the rotation is computed at run time. The authors of a competing method measured on a consumer GPU, the RTX 3090, that the three rotations of QuaRot in each layer cost 0.26 [Sun et al. 2024e, Section 4.3 Inference Latency, ‘Overhead of Each Online Transformation’] of the speed-up over 16 bits. The factor is thus lower by 0.26 than with 4-bit integers without any rotation [Sun et al. 2024e, C.8 Additional Analysis of Inference Latency, ‘End-to-end Speedup’].
 
@@ -345,7 +345,7 @@ Rotations and learned transforms kept some models usable with 4-bit weights and 
 
 **In short.** A smaller number saves time only if a kernel can use it. Weights with 4 bits have to be converted inside the multiplication. Activations with 4 bits speed up the arithmetic only on chips that multiply such numbers, for example NVIDIA’s Blackwell and Rubin or AMD’s MI355X. Measured gains depend on the batch as expected and are mostly smaller than the ratio of the bytes or of the peak rates.
 
-The calculations of §1 assume that converting numbers costs nothing and that every chip reaches its peak. Measurements show what programs obtain.
+The calculations of §1 assume that converting numbers costs nothing and that every chip reaches its peak, so measured gains are mostly smaller.
 
 ### What a chip can multiply
 
@@ -407,7 +407,7 @@ Quantise first where most of the bytes are. Leave small and sensitive parts in m
 
 A quantised model belongs to its kernel
 
-The kernel also determines in which format the scales are stored, and the method has to use the same one. The authors of an automatic search for recipes describe a mismatch between two common programs. The W4A8 kernel of vLLM rounds each scale to FP8, whereas the program that prepared the weights had chosen them for scales in 16 bits [Li et al. 2026e, Section 5.1 Composable Library]. When the weights were chosen for the scales of the kernel, the accuracy rose by 5.3 points for one model and fell for the three others [Li et al. 2026e, Section 3.1 The Best Recipe Differs per Model and Precision].
+The kernel also determines in which format the scales are stored, and according to the authors of an automatic search for recipes, the program that prepares the weights has to use exactly this format [Li et al. 2026e, Section 2.1 Quantized LLM Serving]. They describe a mismatch between two common programs. The W4A8 kernel of vLLM rounds each scale to FP8, whereas the program that prepared the weights had chosen them for scales in 16 bits [Li et al. 2026e, Section 5.1 Composable Library]. When the weights were chosen for the scales of the kernel, the accuracy rose by 5.3 points for one model and fell for the three others [Li et al. 2026e, Section 3.1 The Best Recipe Differs per Model and Precision]. Even agreement does not guarantee a better model.
 
 Evaluate the model with the engine and kernel that will serve it. A test with another program examines another model.
 
@@ -491,7 +491,7 @@ A difference smaller than the noise is no result, neither a loss nor a proof of 
 
 Training with rounded numbers
 
-If post-training methods are not sufficient, the model can continue its training with rounded numbers. For R1-Distill-Qwen-14B in W4A4, the authors of ReQAT report on AIME 43.96% after simple post-training quantisation, 58.03% after ordinary QAT, and 65.94% after their method, compared with 56.83% for the original [Lee et al. 2026c, Table 1]. The original also improves by such training, to as much as 65.46% in 16 bits [Lee et al. 2026c, Table 1]. A fair comparison is therefore between two models with the same additional training. By this measure, ordinary QAT lost about 7 points, and the authors’ method none (Lee et al. 2026c).
+If post-training methods are not sufficient, the model can continue its training with rounded numbers. For R1-Distill-Qwen-14B in W4A4, the authors of ReQAT report on AIME 43.96% after simple post-training quantisation, compared with 56.83% for the original [Lee et al. 2026c, Table 1]. Training with 350 million tokens raised this to 58.03% with ordinary QAT [Lee et al. 2026c, Table 1] and to 65.94% with their method [Lee et al. 2026c, Table 1]. The original also improves with the same amount of training, to 64.79% in 16 bits [Lee et al. 2026c, Table 1]. A fair comparison is therefore between two models with the same additional training. By this measure, ordinary QAT lost about 7 points, and the authors’ method none. With less training, their method was behind as well, by 4 points at 140 million tokens and by 1 at 280 million (Lee et al. 2026c).
 
 Compare a model after QAT with a 16-bit model that received the same training. Otherwise the gain from training hides the loss from rounding.
 
@@ -509,13 +509,13 @@ Treat a recipe from another model as a first candidate and not as a result. Keep
 
 The table summarises this lecture. It is our reading of the evidence and no rule, and most of the evidence comes from developers.
 
-| Situation                                        | First candidate                              | Reason                                                                                                | What to test in particular          |
-|:-------------------------------------------------|:---------------------------------------------|:------------------------------------------------------------------------------------------------------|:------------------------------------|
-| H100 or H200, many requests, long prompts        | W8A8 in FP8                                  | halves bytes and arithmetic, 1.6 times as fast in a full batch by calculation, or 1.4 with 25 ms more | rare corrupted answers              |
-| Any GPU, few requests, or the model does not fit | W4A16, groups of 128                         | smallest replica, fast reading                                                                        | hard tasks, own languages           |
-| Blackwell or later, mixture of experts           | W4A4 for the experts, more bits elsewhere    | largest measured gain                                                                                 | long answers, languages, repetition |
-| Blackwell or later, dense model                  | FP8, or W4A4 with a learned transform or QAT | with simple rounding, the 70B model of §6 lost most hard tasks, and the 14B model about an eighth     | everything in §6                    |
-| A100 or A10                                      | W4A16, or W8A8 with integers                 | no FP8 arithmetic                                                                                     | as above                            |
+| Situation                                        | First candidate                              | Reason                                                                                                                                   | What to test in particular          |
+|:-------------------------------------------------|:---------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------|
+| H100 or H200, many requests, long prompts        | W8A8 in FP8                                  | halves bytes and arithmetic, 1.6 times as fast in a full batch by calculation, or 1.4 with 25 ms more                                    | rare corrupted answers              |
+| Any GPU, few requests, or the model does not fit | W4A16, groups of 128                         | smallest replica, fast reading                                                                                                           | hard tasks, own languages           |
+| Blackwell or later, mixture of experts           | W4A4 for the experts, more bits elsewhere    | largest measured gain                                                                                                                    | long answers, languages, repetition |
+| Blackwell or later, dense model                  | FP8, or W4A4 with a learned transform or QAT | with simple rounding, the 70B model of §6 lost most hard tasks, and the 14B model about an eighth in NVFP4 and nearly a quarter in MXFP4 | everything in §6                    |
+| A100 or A10                                      | W4A16, or W8A8 with integers                 | no FP8 arithmetic                                                                                                                        | as above                            |
 
 **The example model.** For a team with eight requests at a time, W4A16 on a single H100 halves the number of GPUs, and by calculation the step is even shorter, with and without the 25 ms. For a service that fills eight H100s and computes long prompts, W4A16 gains nothing in our calculation, and FP8 up to a factor of 1.6, or 1.4 with 25 ms more for each step. Both statements concern speed only. Whether the answers are good enough is decided by the tests of §6.
 
@@ -539,7 +539,7 @@ Decide in the order chip, load, task. Begin with the format that changes least a
 
 - **Which activations need more bits?** Developers leave attention, routers, and some layers in 8 or 16 bits after trying variants. NVIDIA estimates the sensitivity of each part from gradients (NVIDIA et al. 2026c). No theory that we know predicts it for a new model.
 - **Is the loss uneven across languages?** The one report in our sources with a clear multilingual loss does not divide it by language. Such a table would be easy to publish.
-- **Can dense models be served in W4A4 without further training?** The large favourable cases are mixtures of experts with 4 bits in the experts only. For dense models, our sources contain only a few tests. Without further training, Qwen3-14B in NVFP4 lost 1.6 points on MMLU and 0.5 on GSM8K [Kadvani et al. 2026, Table 2], but the model of the same size in §6, whose cache also had 4 bits, lost about 7 on hard mathematics.
+- **Can dense models be served in W4A4 without further training?** The large favourable cases are mixtures of experts with 4 bits in the experts only. For dense models, our sources contain only a few tests. Without further training, Qwen3-14B in NVFP4 lost 1.6 points on MMLU and 0.5 on GSM8K [Kadvani et al. 2026, Table 2], but the model of the same size in §6 lost about 7 on hard mathematics with a cache in 4 bits as well, and 13 in MXFP4.
 - **Will models be trained for few bits from the beginning?** Some developers already include rounding in the whole post-training. If this becomes usual, much of §3 and §4 will be needed only for older models.
 
 ## 10. Check yourself
@@ -554,7 +554,7 @@ Use the values of the example: 140 GB of weights in 16 bits, 70 GB in 8, 36.1 GB
 **Estimate**
 
 3.  Eight H100s serve 16 requests in decode, without prompts. Calculate the step in 16 bits, FP8, and W4A16. How many times as fast are the two smaller formats, first as calculated and then with 25 ms more for each step?
-4.  A row of activations is 6, 0.4, −0.4, and 0.2, and its weights are 0.20, 0.50, −0.50, and 0.10. Round only the activations to four bits, first as they are and then after the rotation of §4. Compare the two outputs with the exact one. Which channel does the rotation not help?
+4.  A row of activations is 6, 0.4, −0.4, and 0.2, and its weights are 0.20, 0.50, −0.50, and 0.10. Round only the activations to four bits, first as they are and then after the rotation of §4. Compare the two outputs with the exact one. Which channels does the rotation not help?
 
 **Diagnose**
 
@@ -570,8 +570,8 @@ Answers
 
 1.  All values of a group share one step, and the largest value determines it. With 8 as the largest value, the step in four bits is 1.14, and values below 0.57 become zero (§2).
 2.  In large batches and with prompts, arithmetic and the caches determine the step. W4A16 multiplies in 16 bits and therefore saves neither. FP8 is multiplied twice as fast, so the arithmetic is halved as well (§1).
-3.  The caches take 16 × 1.34 GB ÷ 26.8 TB/s = 0.80 ms. The weights take 5.22, 2.61, and 1.35 ms. The arithmetic is smaller in each case. The steps are 6.03, 3.41, and 2.15 ms, so FP8 is 1.8 times as fast and W4A16 2.8 times. With 25 ms more they are 31.0, 28.4, and 27.2 ms, and the factors only 1.09 and 1.14. The order is the same.
-4.  The exact output is 1.62. As they are, the step is 0.86, and the activations become 6, 0, 0, and 0, with an output of 1.20. Rotated, they are 3.1, 2.5, 3.3, and 3.1, with a step of 0.47, and after rounding and turning back 6.13, 0.47, −0.47, and 0.47. The output is 1.74, so the error falls from 0.42 to 0.12. The last channel does not benefit: 0.2 becomes 0.47 and not 0, an error of 0.27 and not 0.20.
+3.  The caches take 16 × 1.34 GB ÷ 26.8 TB/s = 0.80 ms. The weights take 5.22, 2.61, and 1.35 ms. The arithmetic is smaller in each case. The steps are 6.02, 3.41, and 2.15 ms, so FP8 is 1.8 times as fast and W4A16 2.8 times. With 25 ms more they are 31.0, 28.4, and 27.2 ms, and the factors only 1.09 and 1.14. The order is the same.
+4.  The exact output is 1.62. As they are, the step is 0.86, and the activations become 6, 0, 0, and 0, with an output of 1.20. Rotated, they are 3.1, 2.5, 3.3, and 3.1, with a step of 0.47, and after rounding and turning back 6.13, 0.47, −0.47, and 0.47. The output is 1.74, so the error falls from 0.42 to 0.12. Two channels do not benefit. The first had no error and now has one of 0.13. In the last, 0.2 becomes 0.47 and not 0, an error of 0.27 and not 0.20.
 5.  The batch in service is larger, or the steps also compute prompts, so that arithmetic determines them. The engine may also use a kernel that does not hide the conversion, or an additional time in each step, equal for all formats by our assumption, may be large (§1, §5).
 6.  Results for this language alone, with hard tasks and long answers, on the model file and engine in service, compared with the 16-bit model. The average over languages can hide the loss (§6).
 7.  Which score is meant, mean or median, and of which benchmarks. The single results with standard errors, by language and length of the answer. The reference, the format of each part including the cache, the engine and kernel, and the calibration set (§6).

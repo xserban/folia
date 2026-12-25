@@ -1,6 +1,6 @@
 # Supervised fine-tuning: data and loss
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.9 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 7], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model that continues text is trained to answer. It follows one short conversation from its messages to its loss, shows how the choice of examples changes a model, and describes how a data set is built and what the training job requires. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds loss on the prompt, the price of selecting examples, variety for later reinforcement learning, the capacity of an adapter, and reasoning across turns). Closed boxes hold tables, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture opens Part 6. It builds on 1.1 (operations and memory), 2.2 §7 (overlap with evaluations), and 2.4 §6 (packing).*
@@ -139,11 +139,11 @@ Paris.<end>
 
 It has 12 tokens, three of them line ends, and 3 count. If each conversation occupies its own sequence, the rest is filled with *padding*, and only 44% of the positions are used. If both are packed into one sequence, 88% are used.Two examples in sequences of 32 tokens \| One example in each sequence: (16 + 12) ÷ 64 = 44% of the positions used \| Both in one sequence: 28 ÷ 32 = 88% Lecture 2.4 §6 describes the methods of packing. For conversations, two conditions are added.
 
-**The conversations must not see each other.** Without a boundary, the model could use the first conversation when it answers the second. In service there is no unrelated conversation before a question, so the model would be trained in a situation that does not occur. An attention mask therefore restricts each token to its own conversation, and the positions are counted again from 0 at each beginning. This also saves work. The number of comparisons between tokens falls from 784 to 400.Comparisons with and without a mask between the examples \| Without: 28² = 784 \| With: 16² + 12² = 400, or 51%
+**The conversations must not see each other.** Without a boundary, the model could use the first conversation when it answers the second. In service there is no unrelated conversation before a question, so the model would be trained in a situation that does not occur. An attention mask therefore restricts each token to its own conversation, and the positions are counted again from 0 at each beginning. This also saves work. If each token is compared with itself and the earlier ones, the number of comparisons falls from 406 to 214.Comparisons with and without a mask between the examples \| A sequence of n tokens: n × (n + 1) ÷ 2 \| Without: 28 × 29 ÷ 2 = 406 \| With: 16 × 17 ÷ 2 + 12 × 13 ÷ 2 = 214, or 53%
 
 **No loss across the boundary.** At the end token of the first conversation, the next token is the header of the second, which must not count as a target. Here the ordinary mask prevents this, because the header of a user is context.
 
-These two masks have different purposes, and they are often confused. The attention mask determines what a token can *see*, and the loss mask determines what the model is *trained on*.
+These two masks are often confused. The attention mask determines what a token can *see*, and the loss mask determines what the model is *trained on*.
 
 Pack short conversations to avoid padding, and keep them apart: with an attention mask, with positions that restart, and with no loss across the boundary.
 
@@ -155,7 +155,7 @@ In §1 template and mask were written by hand. In a training program they are pr
 
 ### Wrong masks
 
-Users of a public library have reported masks that were dropped when packing was switched on [TRL issue 3728, Description (GitMonkey0, 2025-07-12)] or discarded without a message when two options were combined [TRL issue 3781, Summary]. The code of a second library checks for masks that are placed on the wrong tokens [open-instruct source, dataset_transformation.py (read 2026-12-23), TODO: allow passing in sftmessage key, so we can train on "chosen" of pref dataset]. The table orders such faults by what they do to the small example. The third column is our own reasoning from the mask. Only the first row has been observed in one of the reports, where the user found that the model continuously wrote the marker of a new message [TRL issue 3728, Description (GitMonkey0, 2025-07-12)].
+Users of a public library have reported masks that were dropped when packing was switched on [TRL issue 3728, Description (GitMonkey0, 2025-07-12)] or discarded without a message when two options were combined [TRL issue 3781, Summary]. The code of a second library checks for masks that are placed on the wrong tokens [open-instruct source, dataset_transformation.py (read 2026-12-23), TODO: allow passing in sftmessage key, so we can train on "chosen" of pref dataset]. The table orders such faults by what they do to the small example. The third column is our own reasoning from the mask. Effects have been reported for only two rows. With the last, the program of one user continued with a loss of zero, and with the first, the model continuously wrote the marker of a new message [TRL issue 3728, Description (GitMonkey0, 2025-07-12)].
 
 | Fault                     | Tokens that count               | What the model is trained to do                          |
 |:--------------------------|:--------------------------------|:---------------------------------------------------------|
@@ -164,7 +164,7 @@ Users of a public library have reported masks that were dropped when packing was
 | The header is included    | header, answer, end token       | write a header that the serving program already supplies |
 | The answer is cut off     | none, if the cut lies before it | nothing, although the example costs time                 |
 
-In general, none of these faults can be recognised in the loss curve, for the reason given in §1. Only a step without any counted token is conspicuous, because its loss is zero or undefined. The value of the loss would differ from that of a correct run. For a new data set, however, the correct value is not known.
+In general, none of these faults can be recognised in the loss curve, for the reason given in §1. Only a step without any counted token is conspicuous, because its loss is zero or undefined. For a new data set, the correct value of the loss is not known.
 
 **A check that finds them.** Take some examples from each source of the data, *after* all steps of preparation, exactly as the model receives them. Print only the tokens that count, as text. In a correct example one reads the answers of the assistant, each with its end token, and nothing else. The check takes minutes. For the running example, the training that it protects takes 3,200 GPU-hours.
 
@@ -174,7 +174,7 @@ Four reports in more detail
 
 The reports were read on 23 December 2026. They show that a fault existed and how it can be reproduced. None measures its effect on a large model.
 
-- **Lost by packing (TRL, issue 3728).** The mask was no longer present after packing. A second user reproduced the fault, and the issue is closed as completed [TRL issue 3728, ¶1].
+- **Lost by packing (TRL, issue 3728).** The mask was no longer present after packing. A second participant accepted the report after a command to reproduce it was given, and the issue is closed as completed [TRL issue 3728, ¶1].
 - **Lost by a faster way of computing the loss (TRL, issue 3781).** The loss was then computed over the entire sequence, contrary to the configuration of the user [TRL issue 3781, Summary].
 - **Emptied by a length limit (TRL, issue 3927).** If all tokens of the assistant lie beyond the limit, only labels of −100 remain [TRL issue 3927, Reproduction]. The library stopped with an error, whereas the reporter’s own loader continued with updates of exactly zero loss [TRL issue 3927, Reproduction].
 - **Derived incorrectly (open-instruct).** If a template does not mark the text of the assistant, a program has to infer it by counting tokens. The code of this library compares the result with the message and raises an error if the two do not match [open-instruct source, dataset_transformation.py (read 2026-12-23), TODO: allow passing in sftmessage key, so we can train on "chosen" of pref dataset]. The check skips turns whose content the template rewrites [open-instruct source, dataset_transformation.py (read 2026-12-23), TODO: allow passing in sftmessage key, so we can train on "chosen" of pref dataset].
@@ -201,7 +201,7 @@ Smaller differences have been measured. The team of Tülu 3 compared templates t
 
 The end token is one such marker. In service, the program stops when the model produces it. If the program uses another version of the template and waits for a different end token, it does not stop there, and the model continues, for example with a new question. This looks like a wrong mask (our reasoning).
 
-In a large project, the data, the evaluation, and the serving program are often maintained by different teams. Each needs the same version of the template. Two habits help. The conversations are stored as messages and converted into tokens as late as possible, because messages remain usable when the format changes. In addition, the template has a version, which is recorded with every set of tokens and with every model.
+In a large project, the data, the evaluation, and the serving program are often maintained by different teams. Each needs the same version of the template. Conversations should be stored as messages and converted into tokens as late as possible, because messages remain usable when the format changes. The template should have a version, which is recorded with every set of tokens and with every model.
 
 The template belongs to the model like its weights. Store conversations as messages, and use one recorded version of the template everywhere.
 
@@ -209,7 +209,7 @@ New markers, several formats, and text that looks like a marker
 
 **New markers can disturb training.** Poolside added new special tokens in the mid-training of its Laguna models. With random initial values this succeeded in the smaller model [Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.1 Special Tokens’]. In the larger one it caused spikes in the gradient, experts that no longer received tokens, and broader instabilities [Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.1 Special Tokens’]. The remedy was to initialise each new token with the mean of the tokens that formerly spelled it [Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.1 Special Tokens’], and to train only the input and output matrices in the first 100 steps [Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.1 Special Tokens’].
 
-**Several formats on purpose.** Alibaba trained Qwen3-Coder-Next on several formats of tool calls, and reports that its result on a coding benchmark improved with their variety, at the same amount of data [Cao et al. 2026 (Qwen3-Coder-Next), Section 4.2 Expert Models, ‘Data and Tool Calling’]. This is the vendor’s own evaluation, published without the values.
+**Several formats on purpose.** Alibaba trained Qwen3-Coder-Next on several formats of tool calls, and reports that its result on a coding benchmark improved with their variety, at the same amount of data [Cao et al. 2026 (Qwen3-Coder-Next), Section 4.2 Expert Models, ‘Data and Tool Calling’]. This is the vendor’s own evaluation. Its values stand in a figure that our copy of the report does not contain.
 
 **Content that looks like a marker.** A message can contain the written form of a special token, for example in a text about chat templates. Many programs then convert it into the real token. The code of open-instruct names two cases: an end token inside an answer, and a start marker inside a user’s message, which opens a false turn [open-instruct source, dataset_transformation.py (read 2026-12-23), SFT tokenizers that take maxseqlength / overlengthstrategy]. Content should be encoded so that it can never become a marker. In service, the same weakness can be used for an attack.
 
@@ -302,7 +302,7 @@ Treat a published result about SFT data as a hypothesis for your model. Test it 
 
 **In short.** A data set is produced in five steps: collect requests, obtain answers, remove bad examples, choose the proportions, and remove what overlaps with evaluations. A strong model writes most of the answers today, and the best teacher is the one whose student becomes best. Filters should be compared with a random selection. The steps are repeated for each new model, so their results are stored.
 
-Large numbers of examples are produced in a few steps. These are ordinary data processing, but they are carried out again and again: with each version of the model, each new evaluation, and each change of the format.
+Large numbers of examples are produced in a few steps of ordinary data processing, which are carried out again and again: with each version of the model, each new evaluation, and each change of the format.
 
 ### Five steps, and when they are repeated
 
@@ -328,7 +328,7 @@ It is natural to choose the best available model as the teacher. One direct comp
 
 Learning from the answers of a teacher can also reach a limit. Olmo 3’s developers found that additional training on the answers of one other model reduced the performance of their fine-tuned model, which they interpret as approaching saturation of learning by imitation [Olmo Team 2025 (Olmo 3), Section 4.3 Preference Tuning with Delta Learning].
 
-The writing of the answers can cost more than the training on them. For all stages of Olmo 3’s post-training, synthetic data took about 4.9 million GPU-hours [Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’] on an older type of accelerator. The hours cannot be compared directly [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] with the H100-hours of the training, but all SFT runs of the project together took about 0.3 million of those.
+The writing of the answers can be a large expense of its own. For all stages of Olmo 3’s post-training, synthetic data took about 4.9 million GPU-hours [Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’] on AMD’s MI250X, of which each chip counts as two GPUs. The hours cannot be compared directly [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] with the H100-hours of the training. Of those, all post-training runs of the project took about 1.8 million, and the SFT runs among them about 0.3 million [Morrison et al. 2026, Table 5].All post-training runs of Olmo 3, in H100-hours \| SFT 299,635, preference optimisation 67,269, reinforcement learning 503,049 + 909,581 \| Together 1,779,534, or about 1.8 million
 
 Choose a teacher by the student that it produces, on a small run. Plan the generation of answers as a job of its own.
 
@@ -344,7 +344,7 @@ Images added at this stage
 
 Some language models receive their first images during SFT. A new part, the *projector*, then translates the output of an image encoder into the inputs of the language model (see Lecture 3.5). It starts from random values.
 
-NVIDIA’s Nemotron 3 Nano Omni was trained in steps. First the projector was trained alone on about 15.5 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.1 Stage 0: Vision projector warmup’], while the other parts were kept fixed. Then the language model and the encoder were trained together with it [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’] on 214.8 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’]. For the larger Nemotron 3.5 Super, the team gives a reason for training in stages: learning vision and text at the same time is difficult [NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning]. The reports compare no other order.
+NVIDIA’s Nemotron 3 Nano Omni was trained in steps. First the projector was trained alone on about 15.5 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.1 Stage 0: Vision projector warmup’], while the other parts were kept fixed. Then the language model and the encoder were trained together with it [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’] on 214.8 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’]. The larger Nemotron 3.5 Super also began with the projector. Its joint fine-tuning was then divided into two steps with different mixtures, because learning vision and text at the same time is difficult [NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning]. The reports compare no other order.
 
 Training the new part alone first is the practice of one vendor. It has not been compared with other orders in these reports.
 
@@ -354,7 +354,7 @@ Filters differ mainly in their price. *Rules* examine the text, for example for 
 
 Rules are inexpensive and remove faults that would otherwise be imitated. Olmo 3 removed examples with, among others, non-commercial or unclear licences, incomplete reasoning, mentions of other developers, and excessive repetition [Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘Step 2: filtering’]. Each rule affected between 0 and 1% of most sets [Olmo Team 2025 (Olmo 3), A.7 Post-Training Additional Data Details, ‘A.7.1 Filtering for Dolci Think -SFT’]. In a set of two million examples even 0.1% is 2,000 conversations. Whether so few teach a habit has not been measured in these reports.
 
-Whether the removal of *wrong* answers helps is less clear. OpenThoughts compared several filters by training Qwen2.5-7B-Instruct, a model that had already been fine-tuned. From 63,200 examples, each filter supplied 31,600. Training on all examples without any filter was about as good as every filter [Guha et al. 2025, Section 4.5 Answer Filtering], and the authors omitted this step. Against a *random* half, the best filter was better by 2.5 points in programming and by 1 point in science, and in mathematics no filter was better. A correct result is thus not the only useful property of an example, since a long attempt with a wrong end can still show useful steps (our interpretation). The experiment does not show whether the same holds for millions of examples or for a larger model.
+Whether the removal of *wrong* answers helps is less clear. OpenThoughts compared several filters by training Qwen2.5-7B-Instruct, a model that had already been fine-tuned. From 63,200 examples, each filter supplied 31,600. Training on all examples without any filter was about as good as every filter [Guha et al. 2025, Section 4.5 Answer Filtering], and the authors omitted this step. On the average of all evaluations, the best filter exceeded a *random* half by 2.5 points for data on programming and by 1 point for data on science. For data on mathematics none did. A correct result is thus not the only useful property of an example, since a long attempt with a wrong end can still show useful steps (our interpretation).
 
 One rule follows from the cost alone, whatever a single comparison shows. A filter that halves the data also halves the training time, but so does a random choice. A filter is worth its cost only if its selection trains a better model than a random selection of the same size.
 
@@ -370,9 +370,11 @@ Average scores of the 7B model in the experiments of OpenThoughts, by kind of da
 | Code        | 42.2 [Guha et al. 2025, Table 44] | 39.8 [Guha et al. 2025, Table 44] | 42.3, a small classifier [Guha et al. 2025, Table 44] | 40.7 [Guha et al. 2025, Table 44] |
 | Science     | 38.3 [Guha et al. 2025, Table 46] | 36.5 [Guha et al. 2025, Table 46] | 37.5, longest answers [Guha et al. 2025, Table 46]    | 35.6 [Guha et al. 2025, Table 46] |
 
-The standard errors are 0.3 to 0.5. By our reading they describe repeated evaluations and not repeated training. The best of several filters also looks better than it is, because it was selected after the results were known (the winner’s curse).
+Each score is an average over evaluations of code, mathematics, and science. On the science evaluations alone, the best filter for science data scored 48.8 [Guha et al. 2025, Table 46], the same as the random half [Guha et al. 2025, Table 46], and all data 51.9 [Guha et al. 2025, Table 46].
 
-Llama 3 used scores in another way. Two judges, a reward model and a language model, disagreed often, and their combination found the good examples best [Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.3 Data Processing and Quality Control’] on an internal test.
+The standard errors of the averages are 0.3 to 0.5. By our reading they describe repeated evaluations and not repeated training. The best of several filters also looks better than it is, because it was selected after the results were known (the winner’s curse).
+
+Llama 3 used scores in another way. Two judges, a reward model and a language model, disagreed often. Examples accepted by either of them were kept, since the combination had the highest recall [Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.3 Data Processing and Quality Control’] on an internal test. Recall is the share of the good examples that are found. The passage does not say how many bad ones were accepted as well.
 
 In this experiment no filter was better than all data by more than the error of the evaluation.
 
@@ -408,7 +410,7 @@ Compare data sets by tokens and by the abilities they cover, and not by the numb
 
 Scoring every candidate has a price that can be estimated. A forward pass requires 2N operations for each token and training 6N (see Lecture 1.1 §1). A method that needs two forward passes with the full model therefore costs two thirds of an epoch over the whole pool.Price of scoring \| Two forward passes: 2 × 2N = 4N operations for each token \| Training: 6N for each token and epoch \| 4 ÷ 6 = two thirds of an epoch It saves operations against training on everything only if the discarded share, times the number of epochs, exceeds two thirds. Against a random selection it never saves any.
 
-Methods with gradients cost more. LESS selects examples whose gradients resemble those of a target task, and 5% of the data often sufficed for it to exceed the full set [Xia et al. 2024, Abstract], for models of 7 and 13 billion parameters and one target at a time. Its features took 48 hours on one A100 [Xia et al. 2024, Table 4] for about 270,000 examples [Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’]. At this rate, the pool of Tülu 3 would need about 4,100 GPU-hours, more than its final training run took.Scoring a large pool with gradients \| 48 h × 23,327,961 ÷ 270,000 = about 4,100 A100-hours The authors report that a smaller model can select for a larger one [Xia et al. 2024, Abstract], which reduces this cost.
+Methods with gradients cost more. LESS selects examples whose gradients resemble those of a target task, and 5% of the data often sufficed for it to exceed the full set [Xia et al. 2024, Abstract], for models of 7 and 13 billion parameters and one target at a time. Its features took 48 hours on one A100 [Xia et al. 2024, Table 4] for about 270,000 examples [Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’]. At this rate, the pool of Tülu 3 would need about 4,100 A100-hours for examples of similar length, and more with a larger model.Scoring a large pool with gradients \| 48 h × 23,327,961 ÷ 270,000 = about 4,100 A100-hours The authors report that a smaller model can select for a larger one [Xia et al. 2024, Abstract], which reduces this cost.
 
 #### Variety for later reinforcement learning (research level)
 
@@ -514,7 +516,7 @@ Take the learning rate and the form of the loss from the same recipe.
 
 Packing gives each accelerator the same number of tokens. It does not give each the same work. The work in the weight matrices is proportional to the number of tokens, whereas the work of attention grows with the square of the length of each *conversation*, because tokens see only their own one. Two conversations of 2,000 tokens require twice the attention work of four with 1,000.
 
-How much this matters depends on the length. In training, attention adds 6 operations for each layer, each number of the width, and each token of the example (see Lecture 1.1 §1). For the 70B model, it equals the work in the matrices when a single example has about 106,800 tokens. The work of a sequence filled with one example, relative to its work in the matrices, is then as follows.
+How much this matters depends on the length. In training, attention adds for each token 6 operations for each layer, each number of the width, and each token of its example (see Lecture 1.1 §1). For the 70B model, it equals the work in the matrices when a single example has about 106,800 tokens. The work of a sequence filled with one example, relative to its work in the matrices, is then as follows.
 
 | Length of the sequence | One long example | Conversations of 1,024 tokens |
 |-----------------------:|-----------------:|------------------------------:|

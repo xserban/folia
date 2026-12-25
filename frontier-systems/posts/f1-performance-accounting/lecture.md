@@ -1,6 +1,6 @@
 # Performance accounting
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.26 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.28 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture shows how to estimate on paper the duration of a training or inference step, its memory footprint, and the volume of data exchanged between accelerators. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (at present the same text as Mechanism, because the derivations stand in closed boxes). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 is a useful introduction, but not required.*
@@ -55,7 +55,7 @@ Determine whether computation or data transfer is the bottleneck before optimisi
 
 All sections use the same model. It has 70 billion parameters and 80 layers, similar in shape to Llama 3 70B. In each layer a token is represented by a vector of 8,192 numbers, and this number is called the *width*. Each parameter is stored in BF16, a format of 16 bits or 2 bytes, so the weights occupy 140 GB.
 
-The machine is NVIDIA’s H100, a GPU used in many published training runs. It multiplies matrices at a peak rate of 989 TFLOP/s [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], and its memory has a capacity and bandwidth of 80 GiB and 3.35 TB/s [Shah et al. 2024, Table 1]. We calculate with 80 GB, which is slightly less. These are the rates of the data sheet. Eight of these GPUs form one server. The weights alone exceed the memory of one GPU.
+The machine is NVIDIA’s H100 in the SXM5 version, a GPU used in many published training runs. It multiplies matrices at a peak rate of 989 TFLOP/s [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], and its memory has a capacity and bandwidth of 80 GiB and 3.35 TB/s [Shah et al. 2024, Table 1]. We calculate with 80 GB, which is slightly less. These are the rates of the data sheet. Eight of these GPUs form one server.
 
 The example has 70 billion parameters in 80 layers of width 8,192, on accelerators with 989 TFLOP/s, 3.35 TB/s, and 80 GB.
 
@@ -159,7 +159,7 @@ $$
 
 operations. The rule can be compared with a published budget. Llama 3 405B has 405 billion parameters and was trained on 15.6 trillion tokens [Grattafiori et al. 2024, Section 1 Introduction]. The rule gives about 3.8 × 10²⁵ operations, and the report also states 3.8 × 10²⁵ [Grattafiori et al. 2024, Section 3.2 Model Architecture].The budget of Llama 3 405B \| 6 × 405 billion × 15.6 trillion = 3.79 × 10²⁵ operations
 
-**A mixture of experts.** Many recent models do not use all their parameters for each token. In a mixture of experts, some layers consist of many parallel subnetworks, the experts, and each token is routed to only a few of them. DeepSeek-V3 has 671 billion parameters, of which only 37 billion are active for a token [Zhao et al. 2025a, 2.2. Cost-Effectiveness of MoE Models, ‘2.2.1. Reducing Computational Requirements for Tr…]. The operations follow the active parameters: 6 × 37 billion is 222 billion for each token. DeepSeek itself reports approximately 250 billion [Zhao et al. 2025a, 2.2. Cost-Effectiveness of MoE Models, ‘2.2.1. Reducing Computational Requirements for Tr…], or 13% more than our estimate.Operations of DeepSeek-V3 for each token \| Active parameters: 6 × 37 billion = 222 billion \| All parameters: 6 × 671 billion = 4,026 billion \| 250 ÷ 222 = 1.13 It does not list which operations it counted. The memory, however, has to hold all 671 billion (§3).
+**A mixture of experts.** Many recent models do not use all their parameters for each token. In a mixture of experts, some layers consist of many parallel subnetworks, the experts, and each token is routed to only a few of them. DeepSeek-V3 has 671 billion parameters, of which only 37 billion are active for a token [Zhao et al. 2025a, 2.2. Cost-Effectiveness of MoE Models, ‘2.2.1. Reducing Computational Requirements for Tr…]. The operations follow the active parameters: 6 × 37 billion is 222 billion for each token. DeepSeek itself reports approximately 250 billion [Zhao et al. 2025a, 2.2. Cost-Effectiveness of MoE Models, ‘2.2.1. Reducing Computational Requirements for Tr…], or 13% more than our estimate.Operations of DeepSeek-V3 for each token \| Active parameters: 6 × 37 billion = 222 billion \| All parameters: 6 × 671 billion = 4,026 billion \| 250 ÷ 222 = 1.13 The memory has to hold all 671 billion (§3).
 
 Multiply 6 by the active parameters and by the tokens. For Llama 3 405B this reproduces the published budget.
 
@@ -222,15 +222,15 @@ In the second phase, called decode, each new token depends on the one before it,
 
 The limit for one user is therefore 48 tokens per second, whatever the peak rate of the chips.One token on two H100s \| Fetching: 140 GB ÷ (2 × 3.35 TB/s) = 20.9 ms \| Computation: 140 billion ÷ (2 × 989 TFLOP/s) = 0.07 ms \| 1 ÷ 20.9 ms = 48 tokens per second A published calculation obtains the same 20.9 ms for a model of this size [Reddi 2026, Section 6.1 Empirical Anchors].
 
-Prefill behaves differently. The 2,048 tokens of the prompt take at least 145 ms on the same two chips, which is only 0.07 ms for each token.A prompt of 2,048 tokens on two H100s \| 2,048 × 140 billion ÷ (2 × 989 TFLOP/s) = 145 ms \| 145 ms ÷ 2,048 = 0.07 ms for each token \| 20.9 ÷ 0.07 = about 300 This is why a long prompt can be processed in a fraction of a second, whereas an answer of the same length takes much longer to generate.
+Prefill behaves differently. The 2,048 tokens of the prompt take at least 145 ms on the same two chips, which is only 0.07 ms for each token.A prompt of 2,048 tokens on two H100s \| 2,048 × 140 billion ÷ (2 × 989 TFLOP/s) = 145 ms \| 145 ms ÷ 2,048 = 0.07 ms for each token \| 20.9 ÷ 0.07 = about 300
 
-A chip with twice the peak rate would change nothing for this user. A memory with twice the bandwidth, or weights stored in half as many bytes, would halve the time.
+In decode, a chip with twice the peak rate would change nothing for this user. A memory with twice the bandwidth, or weights stored in half as many bytes, would halve the time.
 
 In decode for one user, every token requires a read of all weights, so memory bandwidth determines the time.
 
 ### Larger batches
 
-If several users are served in one batch, one read of the weights produces a token for each of them. This does not remove the limit, because each user has a separate KV cache, which the model reads in full for every new token. At large batch sizes and long sequences, reading the caches takes most of the time [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’].
+If several users are served in one batch, one read of the weights produces a token for each of them. This does not remove the limit, because each user has a separate KV cache, which the model reads in full for every new token. At large batch sizes and long sequences, reading the caches takes most of the time spent on fetching [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’].
 
 **The running example.** For each token, every one of the 80 layers stores two vectors of 1,024 numbers of 2 bytes. This makes about 328 KB for a token, and 1.34 GB for a user with 4,096 tokens. Beside the weights, our two H100s have 20 GB left, which is enough for 14 such users if nothing else requires memory. One decode step then reads about 159 GB instead of 140 and takes at least 23.7 ms instead of 20.9. The throughput of the two chips rises to at most about 590 tokens per second, from 48.Fourteen users on two H100s \| KV cache of one user: 4,096 × 327,680 bytes = 1.34 GB \| Free memory: 160 − 140 = 20 GB, enough for 14 users \| Bytes in one step: 140 + 14 × 1.34 = 158.8 GB \| 158.8 GB ÷ 6.7 TB/s = 23.7 ms \| 14 ÷ 23.7 ms = 591 tokens per second
 
@@ -254,7 +254,7 @@ At 4,096 tokens in our example, no batch size makes the whole decode step comput
 
 ## 3. Memory
 
-**In short.** Training stores much more than the weights. With the common optimiser Adam and 16-bit weights, it requires about 16 bytes for each parameter, or 20 if gradients are also kept in 32 bits. For 70 billion parameters this is 1.12 TB, the memory of fourteen accelerators with 80 GB. Activations are added to this, and they grow with the batch size and the sequence length. Inference requires only the weights and a KV cache for each user.
+**In short.** Training stores much more than the weights. With the common optimiser Adam and 16-bit weights, it requires about 16 bytes for each parameter, or 20 if a second copy of the gradients is kept in 32 bits. For 70 billion parameters this is 1.12 TB, the memory of fourteen accelerators with 80 GB. Activations are added to this, and they grow with the batch size and the sequence length. Inference requires only the weights and a KV cache for each user.
 
 The limits on time in §2 hold only if everything fits into the memory. A job that exceeds the capacity by one gigabyte usually stops with an error. The memory footprint is found by adding up all parts, and in training the weights are one of the smaller terms.
 
@@ -273,11 +273,11 @@ The table lists what is stored for each parameter with Adam, a widely used optim
 | Second moment                  | the running average of their squares              |      4 (optimiser state) |
 | Sum                            |                                                   |                       16 |
 
-A published count arrives at the same 16 bytes [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters]. Many programs also keep the gradients in 32 bits, which adds 4 bytes. The Ultra-Scale Playbook, a practical guide to large training runs, uses these 20 bytes as its baseline [Hugging Face, Ultra-Scale Playbook, t8]. The configuration of a program states which of the two it uses. The three rows marked *optimiser state* make up 12 of the 16 bytes.
+A published count arrives at the same 16 bytes [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters]. Many programs sum the gradients in an additional 32-bit copy, which adds 4 bytes. The Ultra-Scale Playbook, a practical guide to large training runs, uses these 20 bytes as its baseline [Hugging Face, Ultra-Scale Playbook, t8]. The configuration of a program states which of the two it uses. The three rows marked *optimiser state* make up 12 of the 16 bytes.
 
 **The running example.** At 16 bytes the training state of our model occupies 1.12 TB, and at 20 bytes 1.4 TB. The first number is exactly the memory of fourteen H100s.Training state of the running example \| 16 bytes × 70 billion = 1.12 TB \| 20 bytes × 70 billion = 1.4 TB \| 1.12 TB ÷ 80 GB = 14 accelerators
 
-Training requires about 16 bytes for each parameter, or 20 with 32-bit gradients.
+Training requires about 16 bytes for each parameter, or 20 with an additional 32-bit copy of the gradients.
 
 Why 32-bit copies are kept
 
@@ -341,7 +341,7 @@ The second stage divides the gradients too, which are then communicated after ea
 
 **Figure 3.** Memory on each of 512 accelerators, in 64 groups of eight that each divide the model among their members. If every group keeps its whole training state, an accelerator requires 151 GB. Dividing the optimiser state among the groups reduces this to 48 GB, which fits. *Try:* choose 20 bytes, or 16,384 tokens, and see which ways still fit. *Simplified:* our calculation for an assumed shape of the model, one sequence at a time, without communication buffers or the memory of the software.
 
-A plan should include a margin for the program itself and for communication buffers, which are not in our sum. Lectures 4.1 and 4.2 treat the two ways of division in detail.
+A plan should include a margin for the program itself and for communication buffers, which are not in our sum.
 
 Add up all parts for one layout before deciding that it fits, and check what the layout has to communicate.
 
@@ -375,7 +375,7 @@ Here $\alpha$ is the fixed delay, called latency, and $\beta$ is the transfer ti
 
 **An example.** Let the latency be 5 µs and the bandwidth 100 GB/s, two round numbers that we assume. A message of 1 KB takes 5 µs, nearly all of which is latency. A message of 1 MB takes 15 µs. A message of 1 GB takes 10 ms, and the latency is negligible.Three messages \| 1 KB: 5 µs + 1 KB ÷ 100 GB/s = 5.01 µs \| 1 MB: 5 µs + 10 µs = 15 µs \| 1 GB: 5 µs + 10 ms = 10 ms \| 1,000 messages of 1 KB: 1,000 × 5.01 µs = 5 ms A thousand messages of 1 KB, sent one after another, take 5 ms, against 15 µs for one message of 1 MB.
 
-**Waiting for the slowest accelerator.** The estimate starts when all participants are ready [Devraj et al. 2026, 2.3. The Synchronization Delay]. In a real step the accelerators finish their computations at slightly different times, and those that finish early have to wait. A study of fine-tuning on servers with eight GPUs measured that an accelerator can spend nearly 40% of its communication time waiting [Devraj et al. 2026, 1. Introduction] for the slowest one, the straggler, and in some cases much more. Our estimates exclude this time.
+**Waiting for the slowest accelerator.** The estimate starts when all participants are ready [Devraj et al. 2026, 2.3. The Synchronization Delay]. In a real step the accelerators finish their computations at slightly different times, and those that finish early have to wait. A study of fine-tuning on servers with eight GPUs considered the exchanges inside the layers. An accelerator can spend nearly 40% of their time waiting [Devraj et al. 2026, 1. Introduction] for the slowest one, the straggler, and in some cases more than 80% [Devraj et al. 2026, 3.3. Severity of the Synchronization Delay]. The straggler differs from one exchange to the next [Devraj et al. 2026, 1. Introduction].
 
 Each message costs a fixed latency and a transfer time for each byte, and communication begins only when the slowest participant is ready.
 
@@ -448,7 +448,7 @@ A step becomes shorter if more accelerators share the same batch, because each h
 
 With twice as many groups, each group in our example has half as many sequences. The computation and the exchange inside the layers are halved. The exchange of the gradients is not, because every accelerator still holds 17.5 GB of them. Relative to the computation it has doubled.
 
-**A measured case.** ByteDance evaluated its training system MegaScale on a model with 175 billion parameters, with an increasing number of GPUs and a constant batch size [Jiang et al. 2024, Section 6.1 Training Performance]. From 3,072 to 12,288 GPUs the time for one step decreased from 23.66 s [Jiang et al. 2024, Table 2] to 6.34 s [Jiang et al. 2024, Table 2]. Four times the GPUs gave a speed-up of 3.73.Speed-up of MegaScale \| 12,288 ÷ 3,072 = 4 times the accelerators \| 23.66 s ÷ 6.34 s = 3.73 times as fast The share of the peak rate that was used for the model decreased from 59.1% to 55.2% [Jiang et al. 2024, Section 6.1 Training Performance]. The authors’ explanation is that with a fixed batch size and more GPUs there is less computation for the same communication [Jiang et al. 2024, Section 6.1 Training Performance].
+**A measured case.** ByteDance evaluated its training system MegaScale on a model with 175 billion parameters, with an increasing number of GPUs and a constant batch size [Jiang et al. 2024, Section 6.1 Training Performance]. From 3,072 to 12,288 GPUs the time for one step decreased from 23.66 s [Jiang et al. 2024, Table 2] to 6.34 s [Jiang et al. 2024, Table 2]. Four times the GPUs gave a speed-up of 3.73.Speed-up of MegaScale \| 12,288 ÷ 3,072 = 4 times the accelerators \| 23.66 s ÷ 6.34 s = 3.73 times as fast The share of the peak rate that was used for the model decreased from 59.1% to 55.2% [Jiang et al. 2024, Section 6.1 Training Performance]. The authors’ explanation is that with a fixed batch size, computation shrinks relative to communication as GPUs are added [Jiang et al. 2024, Section 6.1 Training Performance].
 
 If the batch grows with the number of accelerators, each keeps its full share of the computation, and the efficiency decreases less (weak scaling). But the batch size cannot grow without limit, because it affects the convergence of the training [Jiang et al. 2024, Section 6.1 Training Performance].
 
@@ -472,7 +472,7 @@ Estimate the part that cannot be divided, because it limits the speed-up.
 
 **In short.** A whole step is estimated in a fixed order: check the memory footprint, calculate the time for each part, and add up the parts that cannot overlap. For our example on 512 accelerators this gives 15.5 to 17.5 s. At the bandwidth measured for buffers of this size, computation accounts for less than half of it. At the bandwidth measured for very large buffers it accounts for about two thirds. Waiting, data loading, and restarts are additional. The number of accelerators follows from the memory and from the deadline, and the larger of the two counts.
 
-A plan requires operations, bytes, memory, and messages together, because a layout that saves memory can increase the step time, and one with a short compute time can spend most of the step communicating. The procedure below applies to any dense model whose shape is known.
+A plan requires operations, bytes, memory, and messages together, because a layout that saves memory can increase the step time, and one with a short compute time can spend most of the step communicating.
 
 ### The job and its layout
 
@@ -527,7 +527,7 @@ The table states the rules in a form that applies to other models. Here $p$ is t
 | Gradients, sent            | 2 (groups − 1) ÷ groups × 2 bytes × parameters ÷ $p$ ÷ bandwidth between servers                         |  0.69 s |
 | Gradients, hidden          | 4 × parameters × $s$ ÷ ($p$ × peak rate)                                                            |  0.15 s |
 
-If computation can hide the whole gradient exchange, the gradients add nothing.
+Computation can hide at most half of the gradient exchange, its first trip around the ring. The second trip carries the updated weights and starts only after the optimiser.
 
 **The further exchanges.** Sequence parallelism increases the bytes inside the layers by a quarter (§4), which takes 2.0 s. A program can overlap these exchanges with the computation of the error that is propagated to the preceding layer [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’]. If all of them are hidden in this way, the step remains at 15.5 s. If none are, it takes 17.5 s.The two further exchanges of sequence parallelism \| A quarter of 8.02 s = 2.0 s \| 15.5 + 2.0 = 17.5 s The estimate is therefore a range, which Figure 5 shows.
 
@@ -537,11 +537,11 @@ Add up the computation, the exchange inside the layers, and the exposed part of 
 
 ### Reading the result
 
-The largest part indicates where an optimisation can have the greatest effect. Here it is the exchange inside the layers. Computation accounts for 45% of the 15.5 s, and the exchange of the gradients contributes little.
+The largest part indicates where an optimisation can have the greatest effect. Here it is the exchange inside the layers.
 
 This conclusion depends on the bandwidth of the links. With the 370 GB/s measured for very large buffers, the exchange takes 3.3 s, the step 10.8 s, and computation accounts for about two thirds, so one would optimise the computation first. The bandwidth that the links reach with buffers of 67 MB is therefore the first quantity to measure on a real machine.
 
-At the 450 GB/s of the data sheet the step takes 10.2 s. This is the lower bound for a program that waits for every sum inside a layer. Some programs overlap a part of these exchanges with computation, and they can be faster (see Lecture 1.3 §5). Overlap can, however, slow the computation. In one test on B200 GPUs, matrix products became about 33% slower while an exchange ran beside them with an older method, and 6% with a newer one [He et al. 2026d, I Introduction].
+At the 450 GB/s of the data sheet the step takes 10.2 s. This is the lower bound for a program that waits for every sum inside a layer. Programs that overlap part of these exchanges with computation can be faster (see Lecture 1.3 §5). But overlap can slow computation. In a test on B200 GPUs, affected matrix products became, as a median, about 33% slower while an exchange ran beside them with an older method, and 6% with a newer one [He et al. 2026d, I Introduction].
 
 The largest part shows where to optimise, and the measured bandwidth of the links decides which part it is.
 
@@ -555,7 +555,7 @@ Our sum excludes the following parts of a real step.
 - **Data loading.** The next batch has to be ready in time. For text the required bandwidth is small, typically below 1 MB/s [Reddi 2026, Section 4.2 Data (Movement & Pipelines)] for one server. Images, sound, and video require far more (see Lecture 2.4 §8).
 - **Waiting and restarts.** Accelerators wait for the slowest one, and a run stops when a component fails.
 
-**A measured step.** One report divides a real step into parts, for a demonstration on 768 of Huawei’s Ascend processors, with a mixture of experts of 505 billion parameters. It does not state which steps were divided. It reports 65.1% computation, 31.4% exposed communication, and 3.5% idle time [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…]. For a whole step on NVIDIA chips we found no such division. Lecture 1.4 §5 works with these numbers.
+**A measured step.** One report divides a real step into parts, for a demonstration on 384 of Huawei’s Ascend 910C cards [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…] with two dies each, and with a mixture of experts of 505 billion parameters. It reports 65.1% computation, 31.4% exposed communication, and 3.5% idle time [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…]. For a whole step on NVIDIA chips we found no such division. Lecture 1.4 §5 works with these numbers.
 
 Expect a longer real step, because the parts left out, such as waiting and work below the peak, all add time.
 
@@ -573,7 +573,7 @@ $$
 
 **Estimate the step again.** The share of the peak itself depends on the layout. With 3,072 accelerators there are 384 groups. If the batch size remains 64 × 32 sequences, or 8.4 million tokens, only five or six sequences remain for each group, and the groups with six determine the step time. Computation and the exchange inside the layers become about five times shorter, whereas the gradients take as long as before. The step takes 3.4 to 3.7 s, and the whole run 70 to 77 days.The step on 3,072 accelerators \| 2,048 sequences ÷ 384 groups = 5.3, so 128 groups have six and 256 have five \| Computation: 6.96 × 6/32 = 1.30 s \| Exchange inside the layers: 8.02 × 6/32 = 1.50 s \| Gradients: 2 × 383/384 × 17.5 GB ÷ 50 GB/s − 0.145 s = 0.55 s \| Sum: 3.36 s, and 3.74 s if the further exchanges are not hidden \| 15 trillion ÷ 8.39 million tokens = 1.79 million steps, or 70 to 77 days This exceeds the 60 days, before any waiting or restart. Lecture 5.6 §2 adds the time for these.
 
-**A published calculation** for Llama 3 70B on Google’s TPU v5p, in *How to Scale Your Model*, leads to the same conclusion. Under simple assumptions 117 chips would be enough for the memory [How to Scale Your Model, Ch. 6, ¶19]. With these the training would take nearly ten years [How to Scale Your Model, Ch. 6, ¶20], and with 8,960 chips about 44 days [How to Scale Your Model, Ch. 6, ¶16], also at an assumed 40%.
+**A published calculation** for Llama 3 70B on Google’s TPU v5p, in *How to Scale Your Model*, leads to the same conclusion. Even if the activations of a whole batch of about 4 million tokens [How to Scale Your Model, Ch. 6, ¶17] are in memory at once, which our estimate avoids, 117 chips would be enough [How to Scale Your Model, Ch. 6, ¶19]. With these the training would take nearly ten years [How to Scale Your Model, Ch. 6, ¶20], and with 8,960 chips about 44 days [How to Scale Your Model, Ch. 6, ¶16], also at an assumed 40%.
 
 Memory determines the smallest feasible number. For a large training run, the deadline requires far more.
 
@@ -583,7 +583,7 @@ Four assumptions in the estimate could change the result by a few tenths of a se
 
 - **The bandwidth of 150 GB/s** was measured in one test of an all-reduce with 58 MB. Our program would send 67 MB, and it would perform the two halves of each all-reduce at different moments. In one published test this was slower than a single all-reduce [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer].
 - **The further exchanges** are probably hidden in part. Computing the error for the preceding layer takes long enough to hide them in the feed-forward part of a layer, but probably not in attention.
-- **The exchange of the gradients** may be hidden less than we assume. With the optimiser state divided, the second trip of the ring carries the updated weights, and it can start only after the optimiser. On the other hand, the last backward pass also waits for its own exchanges, and these waiting times could hide about 0.1 s more.
+- **The exchange of the gradients** may be hidden more than we assume. The last backward pass also waits for its own exchanges, and these waiting times could hide about 0.1 s more. The limit is the first trip of the ring, which takes 0.34 s, because the second one can start only after the optimiser.
 - **Gradients in 32 bits** would double the bytes of the gradient exchange.
 
 State the assumptions beside the result, so that a measurement can correct them.
@@ -600,9 +600,9 @@ Divide the bytes read for each token by the time allowed, and check separately t
 
 ## 6. Estimates and measurements
 
-**In short.** Utilisation (MFU) is the rate of useful operations divided by the peak rate. The training runs listed here report 18% to 59%. A lower utilisation on a newer chip can still correspond to a higher throughput. If a step is slower than expected, change one factor and observe whether the time follows. Optimising any part that is not the bottleneck has no effect. Analytical estimates are suitable for ruling out plans and for identifying the limit. If small differences decide, or if requests queue, a calibrated simulator or a test on the machine is required.
+**In short.** Utilisation (MFU) is the rate of useful operations divided by the peak rate. The training runs listed here report 18% to 59%. A lower utilisation on a newer chip can still correspond to a higher throughput. If a step is slower than expected, change one factor and observe whether the time follows. Where computation and data transfer overlap, only the slower one is worth optimising. Where parts add up, the largest offers the most. Analytical estimates are suitable for ruling out plans and for identifying the limit. If small differences decide, or if requests queue, a calibrated simulator or a test on the machine is required.
 
-A measured time will differ from the estimate. The difference can be normal, or it can indicate a fault. Identifying the cause requires a common metric, values from real runs, and a method to test one suspected limit after another.
+A measured time will differ from the estimate. The difference can be normal, or it can indicate a fault.
 
 ### Utilisation
 
@@ -626,50 +626,50 @@ MFU is the rate of useful operations divided by the peak rate. Always state whic
 
 Our plan in §5 assumed 40%. The table shows six real runs, all reported by the developers themselves. The peak is that of one chip with 16-bit numbers, in TFLOP/s.
 
-| Run                          | Kind of model      | Accelerators                              |                                               Peak | MFU                                                                                                                               |
-|:-----------------------------|:-------------------|:------------------------------------------|---------------------------------------------------:|:----------------------------------------------------------------------------------------------------------------------------------|
-| Beam, 2026                   | mixture of experts | 6,144 [Team et al. 2026c, Table 24] GB300 | 2,250 [Team et al. 2026c, Section 6.5 Performance] | 21% in steady operation, 18% over all steps [Team et al. 2026c, Section 6.5 Performance]                                          |
-| MAI-Base-2 (Microsoft), 2026 | mixture of experts | about 16,000 GB200                        |                                              2,500 | 21% [Frontier Pre-training at Microsoft AI, ¶10]                                                                                  |
-| Mistral Large 4, 2026        | mixture of experts | 3,840 GB200                               |                   2,500 (not named, the same chip) | 36% [Mistral Large 4, Section 2.3 Training]                                                                                       |
-| Llama 3 405B, 2024           | dense              | 8,192 and 16,384 H100                     |                     989 (not named, the same chip) | 43% and 41% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’] |
-| PaLM 540B, 2022              | dense              | 6,144 TPU v4                              |                                                275 | 46.2% [Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact]                                                  |
-| MegaScale 175B, 2024, a test | dense              | 3,072 to 12,288 GPUs, probably A100       |                                         not stated | 59.1% to 55.2%                                                                                                                    |
+| Run                          | Kind of model      | Accelerators                              |                                                            Peak | MFU                                                                                                                                                                                                            |
+|:-----------------------------|:-------------------|:------------------------------------------|----------------------------------------------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Beam, 2026                   | mixture of experts | 6,144 [Team et al. 2026c, Table 24] GB300 | 2,250 (B300 Max-Q) [Team et al. 2026c, Section 6.5 Performance] | 21% in steady operation, 18% over all steps [Team et al. 2026c, Section 6.5 Performance]                                                                                                                       |
+| MAI-Base-2 (Microsoft), 2026 | mixture of experts | about 16,000 GB200                        |                                                           2,500 | 21% [Frontier Pre-training at Microsoft AI, ¶10]                                                                                                                                                               |
+| Mistral Large 4, 2026        | mixture of experts | 3,840 GB200                               |                                2,500 (not named, the same chip) | 36% [Mistral Large 4, Section 2.3 Training]                                                                                                                                                                    |
+| Llama 3 405B, 2024           | dense              | 8,192 and 16,384 H100                     |                                  989 (not named, the same chip) | 43% and 41% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], and 38% with sequences of 131,072 tokens [Grattafiori et al. 2024, Table 4] |
+| PaLM 540B, 2022              | dense              | 6,144 TPU v4                              |                                                             275 | 46.2% [Chowdhery et al. 2022, Appendix B Compute Usage and Environmental Impact]                                                                                                                               |
+| MegaScale 175B, 2024, a test | dense              | 3,072 to 12,288 GPUs, probably A100       |                                                      not stated | 59.1% to 55.2%                                                                                                                                                                                                 |
 
-The sources are the reports on these models (Team et al. 2026c) (Frontier Pre-training at Microsoft AI) (Mistral Large 4) (Grattafiori et al. 2024) (Chowdhery et al. 2022) (Jiang et al. 2024). Mistral and PaLM count attention, whereas Beam does not. For PaLM and Beam the difference is about half a point.
+The sources are the reports on these models (Team et al. 2026c) (Frontier Pre-training at Microsoft AI) (Mistral Large 4) (Grattafiori et al. 2024) (Chowdhery et al. 2022) (Jiang et al. 2024). Mistral and PaLM count attention, whereas Beam does not.
 
-**Does a lower utilisation mean less work?** The three newest runs have the lowest utilisation, but their chips have a much higher peak rate. The product of the two is the useful throughput of one chip. For Mistral Large 4 this is 900 TFLOP/s, more than twice the 400 of Llama 3. For MAI-Base-2 it is 525, and for Beam about 470 in steady operation, not much above Llama 3.Useful throughput of one chip, in TFLOP/s \| Mistral Large 4: 36% × 2,500 = 900 \| MAI-Base-2: 21% × 2,500 = 525 \| Beam: 21% × 2,250 = 472, and 18% × 2,250 = 405 over all steps \| Llama 3 405B: 400 (reported) A newer chip can therefore deliver a much higher throughput at a lower utilisation, but it does not always do so.
+**Does a lower utilisation mean less work?** The three newest runs have the lowest utilisation, but their chips have a much higher peak rate. The product of the two is the useful throughput of one chip. For Mistral Large 4 this is 900 TFLOP/s, more than twice the 400 of Llama 3. For MAI-Base-2 it is 525, and for Beam about 470 in steady operation, not much above Llama 3.Useful throughput of one chip, in TFLOP/s \| Mistral Large 4: 36% × 2,500 = 900 \| MAI-Base-2: 21% × 2,500 = 525 \| Beam: 21% × 2,250 = 472, and 18% × 2,250 = 405 over all steps \| Llama 3 405B: 400 (reported) A newer chip can therefore deliver a much higher throughput at a lower utilisation, but it does not always do so. The number format matters too. Mistral [Mistral Large 4, Section 2.3 Training] and Microsoft [Frontier Pre-training at Microsoft AI, t2] trained partly in 8 bits, for which the peak of their chips is twice as high, whereas Beam used mainly 16 bits [Team et al. 2026c, Section 6.4 Efficient Model Execution, ‘6.4.5 Numerical Precision and Stability’].
 
-The three are also mixtures of experts, which have to exchange tokens in many layers. This communication may lower the utilisation, but the reports do not separate the causes.
+The three are also mixtures of experts, whose exchange of tokens may lower the utilisation, but the reports do not separate the causes.
 
 For a plan, use the MFU of a run with a similar model, chip, and number of accelerators. The runs listed here report 18% to 59%.
 
 ### Finding what limits a slow step
 
-If a step is slower than planned, the bottleneck has to be identified first, because improving a part that is not the bottleneck brings no measurable gain [Reddi 2026, Section 4.6 Analysis (Cross-Cutting Diagnostics)].
+If a step is slower than planned, the bottleneck has to be identified first. Where computation and data transfer overlap, improving the one that is not the bottleneck brings no measurable gain [Reddi 2026, Section 4.6 Analysis (Cross-Cutting Diagnostics)]. Where parts follow one another, as in the sum of §5, improving any of them helps, but at most by its share of the step.
 
 Assume one limit, change only the factor that belongs to it, and observe whether the time follows. The tests in the table are our own and follow from the formulas of this lecture.
 
-| Suspected limit        | What to change                                                                                  | If the suspicion is right                                               |
-|:-----------------------|:------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------|
-| Computation            | lower the clock frequency of the chip and leave the memory as it is                             | the time increases in the same proportion                               |
-| Memory bandwidth       | generate text for twice as many users with short contexts                                       | the time for one step hardly changes                                    |
-| Kernel launches        | use narrower layers, but the same number of them, so that the number of launches stays the same | the time hardly changes, although there is less to compute and to fetch |
-| An exchange            | omit it for a few steps, only to measure the time                                               | the step becomes shorter by the exposed part                            |
-| Bandwidth of the links | double the size of each message                                                                 | the time of the exchange doubles                                        |
-| Latency of messages    | double the size of each message                                                                 | the time of the exchange hardly changes                                 |
-| Data loading           | reuse a batch that is already in memory                                                         | the step becomes shorter                                                |
+| Suspected limit        | What to change                                                                                  | If the suspicion is right                                                                                 |
+|:-----------------------|:------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|
+| Computation            | lower the clock frequency of the chip and leave the memory as it is                             | the compute time increases by the same factor, and the step by nearly as much if computation dominates it |
+| Memory bandwidth       | generate text for twice as many users with short contexts                                       | the time for one step hardly changes                                                                      |
+| Kernel launches        | use narrower layers, but the same number of them, so that the number of launches stays the same | the time hardly changes, although there is less to compute and to fetch                                   |
+| An exchange            | omit it for a few steps, only to measure the time                                               | the step becomes shorter by the exposed part                                                              |
+| Bandwidth of the links | double the size of each message                                                                 | the time of the exchange doubles                                                                          |
+| Latency of messages    | double the size of each message                                                                 | the time of the exchange hardly changes                                                                   |
+| Data loading           | reuse a batch that is already in memory                                                         | the step becomes shorter                                                                                  |
 
 **An example with invented measurements.** The step of §5 is estimated at 15.5 to 17.5 s, but the measured time is 22 s. Without the exchange inside the layers it takes 12 s. The exchange therefore costs 10 s, which agrees with the estimate of 8 to 10 s. The other 12 s do not agree, because computation and the gradients should take 7.5 s. The next tests are those for computation and for kernel launches.
 
 Lecture 1.4 §4 shows tools that measure each part of a step directly.
 
-Change one factor and observe whether the time follows. Optimising any other part does not help.
+Change one factor and observe whether the time follows. Then optimise the part with the largest share of the step.
 
 ### When a simulator is needed
 
-For large matrix products the analytical estimate is accurate. In a study on A100 GPUs the average error was 6.1% [Karfakis et al. 2025, 5.4. Component-level validation, ‘5.4.1. Operator-model ablation’]. For a service with many users it is not, because requests arrive at random, wait in a queue, and share steps with others. One study found that a simple estimate systematically underestimates the latency [Guhathakurta et al. 2026, 4.4. Ablations] of such a service. The 590 tokens per second in §2 are therefore an upper bound and not a forecast.
+For large matrix products the analytical estimate is accurate. In a study on A100 GPUs the average error was 6.1% [Karfakis et al. 2025, 5.4. Component-level validation, ‘5.4.1. Operator-model ablation’]. For a service with many users it is not, for two reasons. Requests arrive at random, wait in a queue, and share steps with others. The steps themselves also take longer: one study found that an estimate with fixed utilisation systematically underestimates the latency, because it omits overheads that depend on the load [Guhathakurta et al. 2026, 4.4. Ablations]. The 590 tokens per second in §2 are therefore an upper bound and not a forecast.
 
-A *simulator* is a program that models the steps one after another, with queues, messages, and measured times for the single operators. It is *calibrated* if these times were measured on the machine in question. An analytical estimate is sufficient to identify the limit and to rule out a layout. A calibrated simulator is worth the effort if requests queue, or if the decision depends on a difference smaller than the range of the estimate. Before a large purchase or a long run, a test on the machine is better still.
+A *simulator* is a program that models the steps one after another, with queues, messages, and measured times for the single operators. It is *calibrated* if these times were measured on the machine in question. A calibrated simulator is worth the effort if requests queue, or if the decision depends on a difference smaller than the range of the estimate. Before a large purchase or a long run, a test on the machine is better still.
 
 Use a calibrated simulator when small differences decide, or when requests queue.
 
@@ -752,7 +752,7 @@ Answers
 4.  *Memory:* (4 + 12 ÷ 16) × 32 billion ÷ 8 = 19 GB of training state, and 34 × 4,096 × 5,120 × 64 ÷ 8 = 5.7 GB of activations. It fits. *Computation:* 6 × 32 billion × 65,536 tokens ÷ (8 × 989 TFLOP/s) = 1.6 s. *Exchange inside the layers:* 4 × 64 × 16 = 4,096 exchanges. The buffer is 4,096 × 5,120 × 2 bytes = 42 MB, and each member sends 1.75 times as much. At 150 GB/s this takes 0.49 ms, or 2.0 s in all. The bandwidth was measured for 58 MB, and for this smaller buffer it may be slightly lower. *Gradients:* 8 GB for each accelerator, 2 × 15/16 × 8 GB ÷ 50 GB/s = 0.30 s. The last backward pass hides 0.07 s, and 0.23 s remain. *Together* 3.8 s, or up to 4.3 s if the further exchanges, a quarter of 2.0 s, are not hidden. The exchange inside the layers is the largest part (§3, §5).
 5.  Memory bandwidth limited it, because all weights are read for each token. More memory bandwidth, or weights stored in fewer bytes, would have helped (§2).
 6.  The exchange of the gradients does not shrink when each group has fewer sequences, and more accelerators have to wait for the slowest one. A test: run a step without the exchange of the gradients and compare the times. If the step becomes much shorter, the exchange was the reason (§4, §6).
-7.  The time of the exchange inside the layers, because it does not shrink with the computation. Forward, one layer and one sequence take 0.9 ms on eight accelerators, and 0.45 ms on sixteen. The sum first runs inside each server, which takes 0.78 ms as before. Each accelerator then holds one eighth of the partial sums of its server, 8.4 MB, and has to combine it with that of the other server. At 50 GB/s this takes another 0.17 ms. With two exchanges the layer takes 2.36 ms instead of 2.47 ms.Splitting over two servers \| One server: 0.9 + 2 × 0.78 = 2.46 to 2.47 ms \| Between the servers: 67.1 MB ÷ 8 = 8.4 MB, and in a ring of two each member sends 2 × 1/2 × 8.4 MB = 8.4 MB \| 8.4 MB ÷ 50 GB/s = 0.17 ms \| Two servers: 0.45 + 2 × (0.78 + 0.17) = 2.36 ms Twice as many accelerators would thus save only about 5% of the time. Alternatives are to divide the training state among the groups, to recompute activations, or to split only inside one server (§3, §4).
+7.  The time of the exchange inside the layers, because it does not shrink with the computation. Forward, one layer and one sequence take 0.9 ms on eight accelerators, and 0.45 ms on sixteen. The sum now has three stages. A reduce-scatter inside each server leaves every accelerator with one eighth of the sum of its server, 8.4 MB. It combines this with the same eighth from the other server, which takes 0.17 ms at 50 GB/s. An all-gather inside each server then distributes the result. The first and the last stage together take 0.78 ms, as before. With two exchanges the layer takes 2.35 ms instead of 2.47 ms.Splitting over two servers \| One server: 0.906 + 2 × 0.783 = 2.47 ms \| Between the servers: 67.1 MB ÷ 8 = 8.4 MB, and in a ring of two each member sends 2 × 1/2 × 8.4 MB = 8.4 MB \| 8.4 MB ÷ 50 GB/s = 0.17 ms \| Two servers: 0.453 + 2 × (0.783 + 0.168) = 2.35 ms Twice as many accelerators would thus save only about 5% of the time. Alternatives are to divide the training state among the groups, to recompute activations, or to split only inside one server (§3, §4).
 8.  Only if the time is acceptable as well. Divide the operations of the whole run by the deadline, the peak rate, and a share of the peak that a similar run has reached. For large runs this number is usually the larger one (§5).
 
 ## 10. Limits of the evidence

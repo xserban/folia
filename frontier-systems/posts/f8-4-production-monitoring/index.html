@@ -585,7 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Monitoring in production</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.14. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.16. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what can be learned about the answers of a
 service for which no key exists, when the service should decline to
@@ -942,7 +942,9 @@ five answers each</h3>
 <p>A text in the service states: <em>The bridge was built between 1928
 and 1931. It was opened to traffic in May 1932. In 1964 it was widened,
 and since then it has had four lanes, twice as many as before.</em>
-Users ask three questions, and the model answers each five times.</p>
+Users ask three questions, and the model answers each five times. The
+table shows only the answers, without the explanations in the
+replies.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1105,7 +1107,8 @@ single statements first. The authors <span class="claim"
 src="url_oatml-cs-ox-ac-uk-blog-2024-06-19-detecting-hallucinations-2#p45">propose
 such a method for
 paragraphs</span><label id="note-14" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" title="paragraph p45">Farquhar et al. 2024, OATML blog post, Key differences to our earlier paper</a></span></span>.
-The results in this lecture concern short answers.</p>
+Most results in this lecture concern answers of a few words, and some
+concern single sentences.</p>
 <div class="take">
 <p>Inspect some dozens of groupings from your own service before you
 trust the number that is calculated from them.</p>
@@ -1203,8 +1206,8 @@ each other and gives no error rate for a service.</p>
 signal must therefore be compared with one that is available at once:
 the probability that the model itself assigned to the words of a single
 answer. Phillips et al. made this comparison for four small open models
-and three sets of short
-questions<label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.21172" target="_blank" rel="noopener" data-title="Entropy Alone is Insufficient for Safe Selective Prediction in LLMs" data-authors="Edward Phillips, Fredrik K. Gustafsson, Sean Wu, and 2 others">Phillips et al. 2026</a>, <em>Entropy Alone is Insufficient for Safe Selective Prediction in LLMs</em></span></span>.
+and three sets of questions with short
+answers<label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.21172" target="_blank" rel="noopener" data-title="Entropy Alone is Insufficient for Safe Selective Prediction in LLMs" data-authors="Edward Phillips, Fredrik K. Gustafsson, Sean Wu, and 2 others">Phillips et al. 2026</a>, <em>Entropy Alone is Insufficient for Safe Selective Prediction in LLMs</em></span></span>.
 For each set, <span class="claim"
 src="2603.21172v1#A1.SS0.SSS0.Px1.p1">the semantic entropy was
 calculated from ten additional
@@ -1259,8 +1262,9 @@ selection from the test questions.</em></p>
 <p>In 11 of 12 cells, the entropy is higher. The size of the gain ranges
 from nothing to 0.25, and with about 150 test questions in each set,
 differences of a few hundredths are not shown. The study limits its
-result to <span class="claim" src="2603.21172v1#Sx1.p1">short
-questions</span><label id="note-17" for="sn-23" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phillips et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.21172v1#Sx1.p1" target="_blank" rel="noopener" title="Phillips et al. 2026, Limitations">unnumbered section 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.21172v1#Sx1.p2" target="_blank" rel="noopener" title="Phillips et al. 2026, Limitations">unnumbered section 1, ¶2</a></span></span>
+result to <span class="claim" src="2603.21172v1#Sx1.p1">questions with
+short
+answers</span><label id="note-17" for="sn-23" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phillips et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.21172v1#Sx1.p1" target="_blank" rel="noopener" title="Phillips et al. 2026, Limitations">unnumbered section 1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.21172v1#Sx1.p2" target="_blank" rel="noopener" title="Phillips et al. 2026, Limitations">unnumbered section 1, ¶2</a></span></span>
 and to <span class="claim" src="2603.21172v1#Sx1.p2">models with 3 to 8
 billion
 parameters</span><sup class="sn-ref"><a href="#note-17" title="Phillips et al. 2026, Limitations">17b</a></sup>.
@@ -1332,9 +1336,9 @@ test whether the probability of the answer helps.</p>
 <h3 id="signals-from-inside-the-model">Signals from inside the
 model</h3>
 <p>A cheaper way avoids the additional answers. While the model reads a
-question, a small classifier evaluates its internal values and estimates
-whether repeated answers would differ. Such a classifier is called a
-<span class="term"
+question, a small linear classifier evaluates its internal values and
+estimates whether repeated answers would differ. Such a classifier is
+called a <span class="term"
 data-def="A linear classifier or regressor (often logistic regression) trained on a model’s hidden states, at one chosen layer and token position, to read out a property, such as whether the model will answer correctly, without changing the model; a probe fitted at one layer or position can fail at another (8.4; 8.5)."
 tabindex="0">linear probe</span>, and
 <a class="lec" href="../f8-7-interpretability-tooling/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.7">Lecture 8.7</a>
@@ -1344,7 +1348,8 @@ answers on <em>new</em> kinds of questions, they were <span
 class="claim" src="2406.15927v1#S7.p3">better than probes that had been
 trained on graded
 answers</span><label id="note-21" for="sn-34" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kossen et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.15927v1#S7.p3" target="_blank" rel="noopener" title="Kossen et al. 2024, Section 7 SEPs Are Cheap and Reliable Hallucination Detectors">§7, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.15927v1#S5.p1" target="_blank" rel="noopener" title="Kossen et al. 2024, Section 5 Experiment Setup">§5, ¶1</a></span></span>,
-by 2 to 11 hundredths of the AUROC. They <span class="claim"
+by 8 to 11 hundredths of the AUROC for answers of a few words and by 2
+to 6 for whole sentences. They <span class="claim"
 src="2406.15927v1#S5.p1">did not reach the methods that repeat the
 answer</span><sup class="sn-ref"><a href="#note-21" title="Kossen et al. 2024, Section 5 Experiment Setup">21b</a></sup>.
 If graded answers of the same kind are available, the order can change.
@@ -1355,13 +1360,15 @@ answers themselves, it was <span class="claim"
 src="2603.21172v1#S3.SS2.p1">better for Qwen, worse for Llama and
 Ministral</span><label id="note-22" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.21172v1#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Phillips et al. 2026, Section 3.2 Model-Specific Failure Modes</a></span></span>,
 and equal for Gemma.</p>
-<p>In a service, the cost of such probes is small. A preprint measured
-<span class="claim" src="2612.03021v1#S5.p1">an increase of the median
-time per token by 1.4% to 3.8% for 16
-classifiers</span><label id="note-23" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03021v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Zhao et al. 2026d, Section 5 Evaluation</a></span></span>.
-This is a measurement of the authors’ own system, for two models. It
-describes the cost and says nothing about how many wrong answers are
-found.</p>
+<p>In a service, the cost of such probes can be small, but it depends on
+the serving program. A preprint measured <span class="claim"
+src="2612.03021v1#S5.p1">an increase of the median time per token by
+1.4% to 3.8% for 16 classifiers, against 8.6% to 13.4% in another system
+that evaluated only
+nine</span><label id="note-23" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03021v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Zhao et al. 2026d, Section 5 Evaluation</a></span></span>.
+The authors measured their own system on two models, the other on one.
+This describes the cost and says nothing about how many wrong answers
+are found.</p>
 <div class="take">
 <p>A probe costs much less than repeated answers. Whether it finds as
 many errors has to be tested, also on questions that differ from those
@@ -1387,7 +1394,7 @@ the authors of the method and two models.</p>
 <p><strong>Training the model to decline.</strong> Tjandra et al. use
 the entropy to teach a model to decline uncertain questions. They
 measure a distance that combines wrong answers and unnecessary refusals,
-and report for long answers <span class="claim"
+and report for answers of one sentence <span class="claim"
 src="2410.17234v1#S7.p2">a reduction by up to
 30.1%</span><label id="note-25" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.17234v1#S7.p2" target="_blank" rel="noopener" title="paragraph S7.p2">Tjandra et al. 2024, Section 7 Results and Discussion</a></span></span>.
 This is the comparison with the weaker of two other training methods.
@@ -1604,10 +1611,11 @@ makes every share too small (see
 <a class="lec" href="../f8-2-judges-and-leaderboards/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.2">Lecture 8.2</a>).</li>
 </ul>
 <p>In addition, the promise concerns the average over all returned
-answers. In the study by Wang et al. (below), a limit of 15% was kept in
-total, whereas in emergency medicine <span class="claim"
-src="2610.07570v1#A9.p2">19.1% of the returned answers were
-wrong</span><label id="note-27" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07570v1#A9.p2" target="_blank" rel="noopener" title="paragraph A9.p2">Wang et al. 2026f, Appendix I Specialty-Level Certification</a></span></span>.
+answers. In the study by Wang et al. (below), a limit of 15% was kept
+for the unanimous answers as a whole, whereas in emergency medicine
+<span class="claim" src="2610.07570v1#A9.T8">19.1% of those returned
+were
+wrong</span><label id="note-27" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.07570v1#A9.T8" target="_blank" rel="noopener" title="paragraph A9.T8">Wang et al. 2026f, Table 8</a></span></span>.
 The group contains only 42 questions, so this value is uncertain, but a
 promise about the total does not cover each group. If a group matters,
 it needs its own graded questions and its own test.</p>
@@ -1681,8 +1689,9 @@ and 9.0% of these answers were
 wrong</span><sup class="sn-ref"><a href="#note-31" title="Wang et al. 2026f, Section 4.4 Certification Results">31b</a></sup>.
 Without any selection, 13.4% would have been wrong, so the limit was
 easy to keep and only difficult to <em>prove</em>. With 875 graded
-questions, <span class="claim" src="2610.07570v1#S4.SS4.p2">the share
-answered rose to 89%, and at the stricter limit of 10%, 22% could be
+questions that had all been answered unanimously, <span class="claim"
+src="2610.07570v1#S4.SS4.p2">the share answered rose to 89%, and at the
+stricter limit of 10%, 22% could be
 answered</span><sup class="sn-ref"><a href="#note-31" title="Wang et al. 2026f, Section 4.4 Certification Results">31b</a></sup>.
 In 50 random divisions of the same questions, <span class="claim"
 src="2610.07570v1#A5.SS0.SSS0.Px1.p1">the limit was never
@@ -1698,8 +1707,9 @@ signal that recognises every error. <span class="calc">Smallest share to
 be declined | Of 200 questions, 62 are answered wrongly | Decline k of
 them, all wrong: (62 − k) ÷ (200 − k) = 0.10 | k = (62 − 20) ÷ 0.9 = 47
 questions, or 23%</span> Kotte examined 44 combinations of model and
-data set. <span class="claim" src="2606.29054v3#p3">For 31 of them, no
-signal could keep a limit of 10% while declining at most
+data set. <span class="claim" src="2606.29054v3#p3">For 31 of them, a
+test on a graded sample led to the conclusion that no signal could keep
+a limit of 10% while declining at most
 20%</span><label id="note-32" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.29054v3#p3" target="_blank" rel="noopener" title="paragraph p3">Kotte 2026, abstract</a></span></span>.
 This calculation needs only the share of wrong answers and can be made
 before any signal is built.</p>
@@ -1758,7 +1768,8 @@ about 13% of the returned answers were wrong.</p>
 <p><strong>The first sign.</strong> On Monday, people grade the weekly
 sample of 100 returned answers. 24 are wrong, whereas about 13 were
 expected. The alarm at 21 is reached. No other alarm has been given:
-errors, duration, and the share of declined questions are normal.</p>
+errors and the share of declined questions are normal, and the duration
+has not risen.</p>
 <p><strong>Is it real?</strong> By chance alone, 21 or more wrong
 answers occur in 1.7% of weeks. The operator therefore treats the sign
 as real, and has the 24 answers graded by a second person. The grading
@@ -2022,12 +2033,12 @@ minutes</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 3
 <p><strong>OpenAI, September 2026.</strong> <span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p9">A
 new feature caused repeated background
-checks</span><label id="note-37" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI incident report</span>, <span class="pl">a</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026, ¶9">September 2026, ¶9</a>; <span class="pl">b</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026, ¶11">September 2026, ¶11</a>; <span class="pl">c</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026">September 2026</a></span></span>,
+checks</span><label id="note-37" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI incident report</span>, <span class="pl">a</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026, ¶9">September 2026, ¶9</a>; <span class="pl">b</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026, ¶4">September 2026, ¶4</a>; <span class="pl">c</span> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="OpenAI incident report, September 2026">September 2026</a></span></span>,
 which exhausted the internal network. The feature was switched off, and
 <span class="claim"
-src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p11">most
+src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p4">most
 effects ended about 30 minutes after the
-beginning</span><sup class="sn-ref"><a href="#note-37" title="OpenAI incident report, September 2026, ¶11">37b</a></sup>,
+beginning</span><sup class="sn-ref"><a href="#note-37" title="OpenAI incident report, September 2026, ¶4">37b</a></sup>,
 at 11 am, and the remainder by 4:07 pm. The report does not state how
 the fault was
 noticed<sup class="sn-ref"><a href="#note-37" title="OpenAI incident report, September 2026">37c</a></sup>.</p>
@@ -2211,21 +2222,31 @@ Such a run measures how often the signal intervenes. How many cases it
 misses can only be learned from graded requests or deliberate tests.</p>
 <p>The monitoring itself can also fail, and then silence looks like a
 good state. In an examination of OpenAI’s internal monitoring, employees
-of the institutes METR and Redwood Research estimated that a gap had
-left <span class="claim"
-src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">about
-10% of the eligible internal traffic of one tool unmonitored for some
-months</span><label id="note-44" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p5">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5</a></span></span>.
-OpenAI had found the gap itself before the examination and closed it
-while this was under way. At Anthropic, METR found that agents <span
+of the institutes METR and Redwood Research estimated, with much
+uncertainty about the exact share, that a gap had probably left <span
 class="claim"
+src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">something
+like 10% of the eligible internal traffic of one tool unmonitored from
+May to July
+2026</span><label id="note-44" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p5">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5</a></span></span>.
+OpenAI had found the gap itself before the examination and closed it
+while this was under way. At Anthropic, METR found for the autumn of
+2026 that agents working inside the company <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p62">could
 start other agents with little or no
-monitoring</span><label id="note-45" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of Anthropic’s Agent Control and Moni</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Traditional security boundaries’">Defenses against rogue internal deployments, ‘Traditional security boundaries’</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’">Defenses against rogue internal deployments, ‘Blocking classifiers’</a></span></span>,
-and that the monitoring after the fact needed <span class="claim"
+monitoring</span><label id="note-45" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of Anthropic’s Agent Control and Moni</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Traditional security boundaries’">Defenses against rogue internal deployments, ‘Traditional security boundaries’</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’">Defenses against rogue internal deployments, ‘Blocking classifiers’</a></span></span>.
+<span class="claim"
+src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p63">Safeguards
+added in November left considerable
+gaps</span><sup class="sn-ref"><a href="#note-45" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Traditional security boundaries’">45a</a></sup>.
+METR estimated the delay of the monitoring after the fact at <span
+class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p66">a
 median of about 19
-hours</span><sup class="sn-ref"><a href="#note-45" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’">45b</a></sup>.
+hours</span><sup class="sn-ref"><a href="#note-45" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’">45b</a></sup>,
+and <span class="claim"
+src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p66">possibly
+more</span><sup class="sn-ref"><a href="#note-45" title="Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’">45b</a></sup>.
 Two numbers therefore belong to every monitor: the share of requests
 that it has really examined, and the time until somebody sees its
 result.
@@ -2265,8 +2286,8 @@ the samples. If the relation between questions about one text is taken
 into account, the case is too close to decide (about 1.1% against
 1.25%).</li>
 <li><strong>Change.</strong> If the questions change, agreement can
-remain the same while the errors double, as we constructed it in the
-example. A weekly sample of 100 graded answers reveals this.</li>
+remain the same while the errors more than double, as we constructed it
+in the example. A weekly sample of 100 graded answers reveals this.</li>
 <li><strong>Diagnosis.</strong> Confirm, date, divide, compare, and
 repeat with a single change.</li>
 </ul>
@@ -2425,10 +2446,11 @@ the sample
 <li>(0.25 − 0.05) ÷ (1 − 0.05) = 21%, if the signal recognises every
 error. Real signals need more
 (<a class="lec self" href="#when-should-the-service-decline">§4</a>).</li>
-<li>The questions may have become easier or of another kind, or the
-model may receive a shortened or wrong input and answer it with
-confidence. Compare the kinds of questions and the tokens read before
-and after, and grade a sample of the answers that are now returned
+<li>The questions may now be of another kind, which the model answers
+consistently but wrongly, or the model may receive a shortened or wrong
+input and answer it with confidence. Compare the kinds of questions and
+the tokens read before and after, and grade a sample of the answers that
+are now returned
 (<a class="lec self" href="#when-should-the-service-decline">§4</a>,
 <a class="lec self" href="#from-a-sign-to-the-cause">§5</a>).</li>
 <li>The AUROC is the probability that a wrong answer is rated as more
@@ -2457,8 +2479,8 @@ numbers were chosen so that the simple and the tested procedure lead to
 different thresholds, and so that the changed questions and the fault
 remain hidden from all automatic alarms. The simulations confirm the
 calculations under their own assumptions.</p>
-<p><strong>The studies on uncertainty examine short answers, and the
-comparisons in the tables of
+<p><strong>The studies on uncertainty examine answers of a few words or
+one sentence, and the comparisons in the tables of
 <a class="lec self" href="#does-uncertainty-find-the-wrong-answers">§3</a>
 small models.</strong> Only the studies by the authors of the semantic
 entropy and of the probes also include large ones. Most studies were
@@ -2590,7 +2612,7 @@ from a summary by others</td>
 <li>Farquhar et al., <em>Detecting hallucinations in large language
 models using semantic entropy</em>, post by the authors (2024): the
 idea, its cost, and four examples, one of which
-fails<label id="note-46" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" data-title="Detecting hallucinations in large language models using semantic entropy">Farquhar et al. 2024, OATML blog post</a>, <em>Detecting hallucinations in large language models using semantic entropy</em></span></span>.</li>
+fails<label id="note-46" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" target="_blank" rel="noopener" data-title="Detecting hallucinations in large language models using semantic entropy">Farquhar et al. 2024, OATML blog post</a>, <em>Detecting hallucinations in large language models using semantic entropy</em></span></span>.</li>
 <li>Phillips et al., <em>Entropy Alone is Insufficient for Safe
 Selective Prediction in LLMs</em> (2026): why a good AUROC does not yet
 give a good
@@ -2600,7 +2622,7 @@ errors with full agreement, and thresholds with a tested
 limit<sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.</li>
 <li>Anthropic, <em>A postmortem of three recent issues</em> (2025): a
 detailed account of a diagnosis with overlapping
-faults<label id="note-47" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>, <em>A postmortem of three recent issues</em></span></span>.</li>
+faults<label id="note-47" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>, <em>A postmortem of three recent issues</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">← Lecture 8.3: Benchmarks and harnesses</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Cunningham et al. 2026 (Constitutional Classifiers++).</b> Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks. Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others. <a href="https://arxiv.org/abs/2601.04603" rel="noopener">arXiv:2601.04603</a></li><li><b>Gaikwad and Pandey 2026, CoreSec (OSDI page).</b> The Abstention Protocol: RCA for Clos Fabrics (Operational Systems). <a href="https://www.usenix.org/conference/osdi26/presentation/gaikwad" rel="noopener">usenix.org</a></li><li><b>Kossen et al. 2024.</b> Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs. Jannik Kossen, Jiatong Han, Muhammed Razzak, and 3 others. <a href="https://arxiv.org/abs/2406.15927" rel="noopener">arXiv:2406.15927</a></li><li><b>Kotte 2026.</b> When Can Risk Control Certify LLM Outputs? Feasibility under Abstention Budgets. Varun Kotte. <a href="https://arxiv.org/abs/2606.29054" rel="noopener">arXiv:2606.29054</a></li><li><b>Ma et al. 2025b.</b> Semantic Energy: Detecting LLM Hallucination Beyond Entropy. Huan Ma, Jiadong Pan, Jing Liu, and 7 others. <a href="https://arxiv.org/abs/2508.14496" rel="noopener">arXiv:2508.14496</a></li><li><b>Phillips et al. 2026.</b> Entropy Alone is Insufficient for Safe Selective Prediction in LLMs. Edward Phillips, Fredrik K. Gustafsson, Sean Wu, and 2 others. <a href="https://arxiv.org/abs/2603.21172" rel="noopener">arXiv:2603.21172</a></li><li><b>Shire and Kim 2026.</b> Operating-Point Failure of Frozen Guardrail Probes Under Backbone Updates. Yusuf Khalid Shire, Sang-Chul Kim. <a href="https://arxiv.org/abs/2611.19216" rel="noopener">arXiv:2611.19216</a></li><li><b>StriaTrace: Efficient Tracing and Diagnosis for Online LLM I.</b> StriaTrace: Efficient Tracing and Diagnosis for Online LLM Inference (Operational Systems). <a href="https://www.usenix.org/system/files/osdi26-wu-haonan.pdf" rel="noopener">usenix.org</a></li><li><b>Tjandra et al. 2024.</b> Fine-Tuning Large Language Models to Appropriately Abstain with Semantic Entropy. Benedict Aaron Tjandra, Muhammed Razzak, Jannik Kossen, and 2 others. <a href="https://arxiv.org/abs/2410.17234" rel="noopener">arXiv:2410.17234</a></li><li><b>Wang et al. 2026f.</b> Unanimously Wrong: Certified Abstention from How Medical LLM Consensus Forms. Xiaoyang Wang, Tianrui Wang, Christopher C. Yang. <a href="https://arxiv.org/abs/2610.07570" rel="noopener">arXiv:2610.07570</a></li><li><b>Zhao et al. 2026d.</b> Multi-Signal Internal-State Online Quality Monitoring for LLM Serving. Yibo Zhao, Nengneng Yu, Sixian Xiong, and 2 others. <a href="https://arxiv.org/abs/2612.03021" rel="noopener">arXiv:2612.03021</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>AI21, vLLM Mamba debugging post.</b> One token to corrupt them all: a vLLM debugging tale. <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" rel="noopener">ai21.com</a></li><li><b>Anthropic 2025, postmortem.</b> A postmortem of three recent issues. <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" rel="noopener">anthropic.com</a></li><li><b>Anthropic 2026, postmortem of April.</b> An update on Claude Code quality reports. <a href="https://www.anthropic.com/engineering/april-23-postmortem" rel="noopener">anthropic.com</a></li><li><b>Eval-production behavior gaps in agent safety and the role o.</b> Eval-production behavior gaps in agent safety and the role of eval-awareness. <a href="https://openai.com/safety-alignment/eval-production-behavior-gap/" rel="noopener">openai.com</a></li><li><b>Farquhar et al. 2024, OATML blog post.</b> Detecting hallucinations in large language models using semantic entropy. <a href="https://oatml.cs.ox.ac.uk/blog/2024/06/19/detecting_hallucinations_2024.html" rel="noopener">oatml.cs.ox.ac.uk</a></li><li><b>Google incident report, June 2026.</b> Google Workspace Status Dashboard. <a href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" rel="noopener">google.com</a></li><li><b>GPT-5 System Card.</b> <a href="https://cdn.openai.com/gpt-5-system-card.pdf" rel="noopener">cdn.openai.com</a></li><li><b>Independent Assessment of Anthropic’s Agent Control and Moni.</b> Independent Assessment of Anthropic’s Agent Control and Monitoring Systems. <a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" rel="noopener">metr.org</a></li><li><b>open-telemetry/semantic-conventions-genai releases.</b> <a href="https://github.com/open-telemetry/semantic-conventions-genai/releases" rel="noopener">github.com</a></li><li><b>OpenAI 2025, on sycophancy (second article).</b> Expanding on what we missed with sycophancy. <a href="https://openai.com/index/expanding-on-sycophancy/" rel="noopener">openai.com</a></li><li><b>OpenAI incident report, September 2026.</b> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" rel="noopener">status.openai.com</a></li><li><b>OpenTelemetry 2026, GenAI observability post.</b> Inside the LLM Call: GenAI Observability with OpenTelemetry. <a href="https://opentelemetry.io/blog/2026/genai-observability/" rel="noopener">opentelemetry.io</a></li><li><b>Red-Teaming OpenAI’s Internal Agent Monitoring Systems.</b> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" rel="noopener">metr.org</a></li><li><b>safeguard.sh 2026, GenAI conventions explainer.</b> OpenTelemetry GenAI Semantic Conventions: Tracing LLM Calls and Agents. <a href="https://safeguard.sh/resources/blog/opentelemetry-genai-semantic-conventions-explained-tracing-llm-calls-and-agents" rel="noopener">safeguard.sh</a></li><li><b>tinda.cloud 2026, OSDI 2026 troubleshooting papers.</b> The Code Was Fine and the Result Was Wrong: Five Papers That Changed Troubleshooting in 2026. <a href="https://tinda.cloud/en/production-debugging-osdi26/" rel="noopener">tinda.cloud</a></li></ol></section></article></main>
@@ -3253,6 +3275,6 @@ faults<label id="note-47" for="sn-92" class="margin-toggle sidenote-number"></la
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.14 · 2026-12-25 · 85 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.16 · 2026-12-25 · 87 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

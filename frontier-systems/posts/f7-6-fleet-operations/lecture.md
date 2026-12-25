@@ -1,6 +1,6 @@
 # Operating a serving fleet
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-6-fleet-operations/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-6-fleet-operations/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026l, Section 2.4 Temporal Patterns], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how many copies of a model a service needs, how requests are distributed among them, and how the service survives failures, overload, and faulty releases. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain systems and formulas, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.3 §6, which introduces the engine and the control plane, and on 7.1 to 7.3, which treat the engine, its caches, and separate machines for prefill and decode. Lecture 9.4 continues with the release of a model, and 9.5 with the response to incidents.*
@@ -33,7 +33,7 @@ Many open control planes run on Kubernetes, a system that starts programs on the
 
 ### What one replica can do
 
-The weights occupy 140 GB of the 640 GB in one server. The rest holds the caches of 372 requests with 4,096 tokens each. By the model of Lecture 7.1 §2, such a replica would complete almost ten requests a second at the peak rates of the hardware.One replica at peak rates \| Requests that fit: (640 − 140) GB ÷ 1.342 GB = 372 \| Step of the full replica: 6.6 ms for the layers + 18.6 ms for the caches = 25.2 ms \| Time of the replica for one request: 68 ms for the prompt + 511 × 25.2 ms ÷ 372 = 103 ms \| 1 ÷ 0.103 s = 9.7 requests a second In two published tests with few requests, measured steps took about five times as long as calculated ones (see Lecture 7.1 §2), and for full batches the difference is uncertain. A full replica may also violate the latency objective. We therefore assume that a load test of our service has given **2 requests a second** as the highest rate at which the objectives are met. This assumption lies well below the calculated rate, but it does not follow from it.
+The weights occupy 140 GB of the 640 GB in one server. The rest holds the caches of 372 requests, each counted with its average length of 4,096 tokens. By the model of Lecture 7.1 §2, such a replica would complete almost ten requests a second at the peak rates of the hardware.One replica at peak rates \| Requests that fit: (640 − 140) GB ÷ 1.342 GB = 372 \| Step of the full replica: 6.6 ms for the layers + 18.6 ms for the caches = 25.2 ms \| Time of the replica for one request: 68 ms for the prompt + 511 × 25.2 ms ÷ 372 = 103 ms \| 1 ÷ 0.103 s = 9.7 requests a second In two published tests with few requests, measured steps took about five times as long as calculated ones (see Lecture 7.1 §2), and for full batches the difference is uncertain. A full replica may also violate the latency objective. We therefore assume that a load test of our service has given **2 requests a second** as the highest rate at which the objectives are met. This assumption lies well below the calculated rate, but it does not follow from it.
 
 This number, the *capacity* of a replica, is the basis of every calculation in §1. It has to be measured with the lengths of one’s own requests, with arrivals that do not wait for earlier answers, and against the latency objectives of the service (see Lecture 7.1 §3). It changes with the model, the engine, and the traffic.
 
@@ -84,15 +84,15 @@ Planned replacements may be more frequent than failures. In a pilot at IBM and R
 
 **Growth during a start.** A new replica does not help at the moment at which it is requested. The time until it is ready consists of the time in which the autoscaler reacts and the time of the start (§3). During this time the reserve has to absorb the growth of demand.
 
-We assume one minute for the reaction and five for the start. The 26 replicas can answer 52 requests a second, 12 more than usual at this time of day. This is the reserve for fluctuations and for an absent replica, used a second time. Only if neither occurs does it cover a rise of up to 2 requests a second in each minute.Growth that the reserve covers \| 26 × 2 = 52 requests a second, 12 more than the 40 of the busiest hours \| 12 ÷ 6 minutes = 2 requests a second more in each minute If demand jumps to 60 at once, 2,880 requests are waiting when the new replicas are ready, and the wait has reached about 55 s.A sudden rise to 60 requests a second \| 60 − 52 = 8 a second too many \| 8 × 360 s = 2,880 requests in the queue when the new replicas are ready \| 2,880 ÷ 52 = 55 s for a request at the end of the queue, if no replica were added No autoscaler can prevent this unless replicas start faster or some are kept ready.
+We assume one minute for the reaction and five for the start. The 26 replicas can answer 52 requests a second, 12 more than usual at this time of day. This is the reserve for fluctuations and for an absent replica, used a second time. Only if neither occurs does it cover a rise of up to 2 requests a second in each minute.Growth that the reserve covers \| 26 × 2 = 52 requests a second, 12 more than the 40 of the busiest hours \| 12 ÷ 6 minutes = 2 requests a second more in each minute If demand jumps to 60 at once, 2,880 requests are waiting when the new replicas are ready, and the next one to be answered has waited 48 s.A sudden rise to 60 requests a second \| 60 − 52 = 8 a second too many \| 8 × 360 s = 2,880 requests in the queue when the new replicas are ready \| Answered by then: 52 × 360 = 18,720, the requests of the first 18,720 ÷ 60 = 312 s \| The next one has waited 360 − 312 = 48 s No autoscaler can prevent this unless replicas start faster or some are kept ready.
 
-| Step                  | Example                                  |                             Replicas |
-|:----------------------|:-----------------------------------------|-------------------------------------:|
-| Work of the day       | 22 a second on average                   |                                   11 |
-| Busiest hours         | 40 a second                              |                                   20 |
-| Fluctuation           | plan with 80% of the capacity            |                                   25 |
-| Absence of one        | failure or update                        |                                   26 |
-| Growth during a start | 2 a second in each minute, for 6 minutes | covered by the 26, if none is absent |
+| Step                  | Example                                  |                                                           Replicas |
+|:----------------------|:-----------------------------------------|-------------------------------------------------------------------:|
+| Work of the day       | 22 a second on average                   |                                                                 11 |
+| Busiest hours         | 40 a second                              |                                                                 20 |
+| Fluctuation           | plan with 80% of the capacity            |                                                                 25 |
+| Absence of one        | failure or update                        |                                                                 26 |
+| Growth during a start | 2 a second in each minute, for 6 minutes | covered by the 26, if none is absent and demand does not fluctuate |
 
 From the average to the size of the fleet. All values are those of the example.
 
@@ -157,7 +157,7 @@ Three ways of combining load and cache are in use.
 
 **A threshold or a weight.** The router prefers the replica with the cache until its load exceeds that of the others by a set amount, or it adds both values with weights. These numbers have to be tuned. At Alibaba, 454 clusters used 44 different settings [Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild]. On 32 replicas, weights tuned for 32 carried 43% more load than weights tuned for 4 [Wang et al. 2026o, Introduction]. A rule tested on a small cluster can therefore fail on a large one.
 
-**A product.** The rule LMETRIC, by authors from Shanghai Jiao Tong University and Alibaba, multiplies the prompt tokens that a replica would have to compute by the number of its running requests, and chooses the smallest result. A weight would change all products by the same factor, so there is nothing to tune [Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction]. On one day in May 2026, Alibaba sent a third of the traffic of one cluster to this rule [Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation]. Compared with the previous one, the mean time to the first token was 39% lower, and the mean time per output token 51% lower [Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation]. This is one day of one model, measured by the operator. The authors also name a case in which the product fails, extreme concentration on a few stored beginnings [Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction]. Their router detects it and then considers only the load.
+**A product.** The rule LMETRIC, by authors from Shanghai Jiao Tong University and Alibaba, multiplies the prompt tokens that a replica would have to compute, including those already waiting there, by the number of its requests, and chooses the smallest result. A weight would change all products by the same factor, so there is nothing to tune [Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction]. On one day in May 2026, Alibaba sent a third of the traffic of one cluster to this rule [Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation]. Compared with the previous one, the mean time to the first token was 39% lower, and the mean time per output token 51% lower [Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation]. This is one day of one model, measured by the operator. The authors also name a case in which the product fails, extreme concentration on a few stored beginnings [Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction]. Their router detects it and then considers only the load.
 
 **A cache for all.** If every replica can read every stored cache, the router needs to consider only the load. DeepSeek keeps the caches on a storage cluster, so that any engine can use any beginning, and no request is tied to a replica [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Data-parallel load balancing]. The difficulty moves to the storage and its network (see Lecture 7.2 §4). An intermediate form is used in the pilot at IBM and Red Hat: if the replica with the cache is busy, another one receives the request and copies the blocks from it, in a median of 25 ms [Day 2 with llm-d: Measurements from Production, The stack starts from five measured features and adds six\[\](https://llm-d.ai/blog/running…].
 
@@ -179,7 +179,7 @@ The three combine the same two signals. Their thresholds and weights are the par
 
 **In short.** A new replica has to load the weights and prepare its engine before it can answer. The weights of the example can be transferred in less than a second or in half a minute, depending on where they are stored. The preparation of the engine can take longer than either. Removing a replica also takes minutes, because its running answers have to be completed. Models that occupy several servers can start only when all their parts have a place.
 
-The size of the reserve in §1 depended on six minutes that we assumed. If a replica were ready after one minute, the same reserve would cover a rise six times as steep. It is therefore worth knowing what happens during a start, and which part of it can be shortened.
+The size of the reserve in §1 depended on six minutes that we assumed. If a replica were ready after one minute, the same reserve would cover a rise six times as steep.
 
 ### The parts of a start
 
@@ -221,9 +221,9 @@ Three measures correspond to the parts:
 
 Restoring a complete engine from a saved state
 
-NVIDIA’s Dynamo can save the process of an engine that has finished its preparation, including the state of the GPU, and restore it on another server. The practitioner’s small model then answered its first request after 13.3 s and not after 106.1 s [Shivank, Dynamo Snapshot measurement, TL;DR]. The saved state was already on a disk in the server.
+NVIDIA’s Dynamo can save the process of an engine that has finished its preparation, including the state of the GPU, and restore it on another server. The practitioner’s small model then answered its first request after 13.3 s and not after 106.1 s [Shivank, Dynamo Snapshot measurement, TL;DR]. The saved state was already on a disk in the server, and repeated attempts probably read it from the memory of the host [Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply], so a first one on another server would take longer.
 
-The method had three limits in 2026. The state contains the weights, so its size matters again. For larger models, restoring could take longer than an ordinary start [NVIDIA, Dynamo Snapshot post, Optimization \#2: Speeding up CRIU]. NVIDIA reported improvements that reduce one such case from 119 s to 15 s [NVIDIA, Dynamo Snapshot post, Results], but they were not yet part of the product [NVIDIA, Dynamo Snapshot post, Optimization \#2: Speeding up CRIU]. Finally, connections of the fast network cannot be saved [Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply], which excludes replicas that depend on them.
+The method had three limits in 2026. First, the state contains the weights, so its size matters again. For larger models, restoring could take longer than an ordinary start [NVIDIA, Dynamo Snapshot post, Optimization \#2: Speeding up CRIU]. NVIDIA reported improvements that reduce one such case from 119 s to 15 s [NVIDIA, Dynamo Snapshot post, Results], but they were not yet part of the product [NVIDIA, Dynamo Snapshot post, Optimization \#2: Speeding up CRIU]. Second, replicas with several GPUs, as in our example, were supported only as an experiment [Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply]. Third, connections of the fast network cannot be saved [Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply], which excludes replicas that depend on them.
 
 A saved engine avoids the preparation. Check how large the saved state is and whether your replica uses connections that cannot be restored.
 
@@ -239,7 +239,7 @@ Let a replica finish its answers before it is removed, and set a limit after whi
 
 Moving a running request without a pause
 
-A cache of several gigabytes cannot be copied between two steps. Llumnix, a research system of 2024, uses the fact that a cache only grows at its end [Sun et al. 2024d, Section 4.2 Live Migration of LLM Requests]. It copies the finished part while the answer continues, then the part that was written during this copy, and so on, until only the last step remains. In a test with models of 7 and 30 billion parameters, the pause was about 20 to 30 ms for any length [Sun et al. 2024d, Section 6.2 Migration Efficiency]. Such a system can also move requests away from a crowded replica. The method does not apply directly to models with a recurrent state (see Lecture 3.2 §4), since this state is overwritten at every step. This is our inference.
+A cache of several gigabytes cannot be copied between two steps. Llumnix, a research system of 2024, uses the fact that a cache only grows at its end [Sun et al. 2024d, Section 4.2 Live Migration of LLM Requests]. It copies the finished part while the answer continues, then the part that was written during this copy, and so on, until only the last step remains. In a test with models of 7 and 30 billion parameters, the pause was about 20 to 30 ms and hardly depended on the length [Sun et al. 2024d, Section 6.2 Migration Efficiency], for lengths of up to 8,000 tokens. Such a system can also move requests away from a crowded replica. The method does not apply directly to models with a recurrent state (see Lecture 3.2 §4), since this state is overwritten at every step. This is our inference.
 
 A cache that only grows can be copied while it is used, so that the user hardly notices the change of the replica.
 
@@ -277,7 +277,7 @@ Adapters let many customers share one copy of the model. Each adds a thousandth 
 
 If one tenant suddenly sends a hundred times as many requests, a common queue passes the delay on to everyone. Two measures are common practice and limit this. The queue is divided by tenant and serves them in turn, so that a tenant waits mainly behind its own requests. And requests receive a priority: a person who waits for an answer comes before a nightly evaluation of documents.
 
-In the pilot at IBM and Red Hat, requests wait separately for each tenant within each priority, and those without urgency are held back as the capacity fills [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills\[\](https://llm-d.ai/blog/running-llm-d-…]. When one tenant with batch work went from 9 to 950 requests a minute for five hours, the 90th percentile of the time to the first token for interactive requests rose from 3.7 to 4.7 s [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills\[\](https://llm-d.ai/blog/running-llm-d-…].
+In the pilot at IBM and Red Hat, requests wait separately for each tenant within each priority, and those without urgency are held back as the capacity fills [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills\[\](https://llm-d.ai/blog/running-llm-d-…]. When one tenant with batch work went from 9 to 950 requests a minute for five hours, the 90th percentile of the time to the first token for interactive requests rose from 3.7 s to a median of 4.7 s [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills\[\](https://llm-d.ai/blog/running-llm-d-…].
 
 Queue by tenant and by priority. A burst of one customer then delays mainly this customer.
 
@@ -310,7 +310,7 @@ Make the tenant part of the key of everything that is stored, reject requests be
 
 **In short.** When a replica fails, its running requests lose their caches, but they can continue elsewhere if the written tokens were kept outside the engine. A small lack of capacity can be more dangerous than the loss itself. Users give up and send their requests again, the engine keeps computing answers that nobody awaits, and the overload can continue after its cause has been repaired. The protection is a limited queue that refuses some requests early.
 
-Every replica will fail at some time, and at some time more requests will arrive than planned.
+Every replica fails at some time, and demand sometimes exceeds the plan.
 
 ### What a failure loses
 
@@ -332,8 +332,8 @@ Faster return of a failed replica
 Four systems shorten the time in which a replica is absent. All results are the authors’ own, and they measure different events, so they do not rank the systems.
 
 - **The program fails and the GPU does not.** In a preview of NVIDIA’s Dynamo, a second engine waits beside the first one and uses the same weights in memory. After an injected failure, the replica answered again after 7.3 s and not after 283 s [NVIDIA 2026, shadow engine recovery, Results]. Failures of the hardware are not covered.
-- **One GPU of a replica fails.** RaidServe continues on the other seven and fetches the lost part of the cache from a copy in the host. Restoring the state took 120 ms, against 22 s for computing it again [RaidServe, MLSys, Section 4.3.2 Memory and Compute Balancing].
-- **One GPU of a wide expert group fails.** The prototype EEP continues without it after 6 to 11 s [Sun et al. 2026d, 6.3. Failure Recovery Performance, ‘Recovery is fast and bounded’], where a restart took 348 s. For a planned change of size, the developers of vLLM report 0.82 s of interruption [Achieving near-zero-downtime scaling in Elastic Expert Paral, Achieving near-zero-downtime scaling in Elastic Expert Parallelism].
+- **One GPU of a replica fails.** RaidServe continues on the other seven and fetches the lost part of the cache from a copy in the host. In addition, the seven reload only those weights that they do not yet hold. Restoring the state took 120 ms with both measures and 530 ms with the copy alone, against 22 s if the cache is computed again and the weights are reloaded [RaidServe, MLSys, Section 4.3.2 Memory and Compute Balancing].
+- **GPUs of a wide expert group fail.** The prototype EEP continues without them after 6 to 11 s [Sun et al. 2026d, 6.3. Failure Recovery Performance, ‘Recovery is fast and bounded’], in tests with one to sixteen failed GPUs, where a restart took 348 s. When the repaired ones return, the service pauses again, for 4 to 15 s [Sun et al. 2026d, Figure 11]. For a planned change of size, the developers of vLLM report 0.82 s of interruption when 16 GPUs became 20, and 1.96 s on the way back [Achieving near-zero-downtime scaling in Elastic Expert Paral, Achieving near-zero-downtime scaling in Elastic Expert Parallelism].
 - **The cloud takes a server back.** Spare capacity is cheaper and is withdrawn after a notice, for example of 30 seconds [Miao et al. 2023b, 1. Introduction]. SpotServe uses this time to rearrange the model on the remaining servers. In a test, costs fell by up to 54%, and the 99th percentile of latency rose by up to 90% [Miao et al. 2023b, 6.2. Comparison on Stable Workload, ‘Monetary cost comparison’].
 
 The absence can be reduced from minutes to seconds if weights, a prepared engine, or a copy of the cache survive the failure.
@@ -353,20 +353,20 @@ We make two assumptions. A user, or the program that acts for the user, gives up
 | before                 |                50 |                            0 |              all |
 | minute 0               |                50 |          grows by 2 a second |              all |
 | minute 12              |                50 |        1,440, a wait of 30 s |     just in time |
-| 12.5                   |               100 |                        1,500 |          falling |
+| 12.5                   |               100 |                        1,500 |    the last ones |
 | 13                     |               150 |                        3,060 |             none |
 | 20, replacements ready |               150 | 45,900, a wait of 15 minutes |             none |
 | 40                     |               150 |                      163,500 |             none |
 
 For twelve minutes the queue grows, and nobody complains.When clients give up \| 48 requests a second × 30 s = 1,440 in the queue \| 1,440 ÷ 2 a second = 720 s, or 12 minutes Then the wait reaches 30 s, and the first requests are sent again. Each user now causes two arrivals, and later three. The queue grows fifty times as fast as before.The queue after 20 minutes \| After 12.5 minutes: 750 s × 2 = 1,500 \| Half a minute with 100 arrivals a second: + 30 × 52 = 1,560, together 3,060 \| Seven minutes with 150: + 420 × 102 = 42,840, together 45,900 \| 45,900 ÷ 52 = 883 s, or 15 minutes The replacements arrive at minute 20 and change nothing: 150 requests a second arrive, and 52 can be answered.
 
-From minute 13 on, every replica works at its full capacity, and all of its work is useless, because each answer is completed for somebody who has already left. After minute 20, the cause has been repaired, the capacity is again larger than the original demand, and the service remains down. Such a state, which outlasts its cause, is called *metastable*. In this calculation the queue begins to shrink only when fewer than 17 users a second arrive.Demand at which the collapse ends \| Each request arrives three times \| 52 ÷ 3 = 17 requests a second
+From minute 12.5 on, every replica works at its full capacity, and all of its work is useless, because each answer is completed for somebody who has already left. After minute 20, the cause has been repaired, the capacity is again larger than the original demand, and the service remains down. Such a state, which outlasts its cause, is called *metastable*. In this calculation the queue begins to shrink only when fewer than 17 users a second arrive.Demand at which the collapse ends \| Each request arrives three times \| 52 ÷ 3 = 17 requests a second
 
 The queue itself is responsible. It delays every request until it is worthless. If the service accepts only as many requests as it can begin within 5 s and refuses the others immediately, it refuses 4% of the requests for 20 minutes and answers all others in time (Figure 2).With a limited queue \| Queue of at most 5 s × 48 = 240 requests \| Refused: 50 − 48 = 2 a second, or 4%
 
 This result depends on the assumptions. No collapse occurs if the replacements are ready within 12 minutes, if users wait for 60 s, or if the service deletes requests that have been given up. On an ordinary day with 40 requests a second, 24 replicas are sufficient. If nobody repeats, the service recovers 7.5 minutes after the repair. If users give up after 10 s, however, the collapse begins after about four minutes. The limited queue keeps its advantage if refused users return.
 
-**Figure 2.** Requests answered in time while two of 26 replicas are absent, with and without a limit on the queue. If they are absent for 20 minutes and users send again twice, the service without a limit stops answering in time after about 13 minutes and does not recover. *Try:* let the replacements arrive after 12 minutes and then after 13, or let nobody send again. *Simplified:* arrivals are even, all requests are equal, refused requests do not return, and the service computes every request that it has accepted. All numbers are assumed.
+**Figure 2.** Requests answered in time while two of 26 replicas are absent, with and without a limit on the queue. If they are absent for 20 minutes and users send again twice, the service without a limit stops answering in time after 12 to 13 minutes and does not recover. *Try:* let the replacements arrive after 12 minutes and then after 13, or let nobody send again. *Simplified:* arrivals are even, all requests are equal, refused requests do not return, and the service computes every request that it has accepted. All numbers are assumed.
 
 If the wait exceeds the patience of the users before the repair, repeated requests can turn a lack of 4% into a complete outage. The queue and the repetitions then keep each other alive.
 
@@ -425,12 +425,12 @@ Equal results would be useful in three situations. An answer that continues on a
 
 The property that a result does not depend on the other requests of the batch is called batch invariance. The published methods differ in what else may change:
 
-| May change without effect             | Method                           | Published cost                                                                                                        | Limit                                                                                                             |
-|:--------------------------------------|:---------------------------------|:----------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------|
-| The batch                             | Detent (Xin et al. 2026)         | 4 to 17% longer time per output token [Xin et al. 2026, Abstract]                                                     | one deployment, model, and set of fixed choices [Xin et al. 2026, Section 10 Conclusion, ‘Limits and next steps’] |
-| The batch, only for requests that ask | LLM-42 (Gond et al. 2026)        | 1 to 8% of the throughput [Gond et al. 2026, Section 5.1 Offline Inference], if 5 to 50% of the requests ask          | no reuse of caches between requests [Gond et al. 2026, Discussion]                                                |
-| The number of GPUs (1, 2, 4, 8)       | TBIK (Zhang et al. 2025b)        | 22 to 63%, two parts together [Zhang et al. 2025b, Section 5.4 Performance Evaluation]                                | tested without reuse of caches                                                                                    |
-| The hardware                          | DetLLM (Barry 2026, DetLLM post) | prefill at 0.13 of the usual speed [Barry 2026, DetLLM post, Citation\[#\](https://nathan.rs/posts/detllm/#citation)] | one small model, integer arithmetic, one author                                                                   |
+| May change without effect             | Method                           | Published cost                                                                                                                                        | Limit                                                                                                             |
+|:--------------------------------------|:---------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------|
+| The batch                             | Detent (Xin et al. 2026)         | 4 to 17% longer time per output token [Xin et al. 2026, Abstract]                                                                                     | one deployment, model, and set of fixed choices [Xin et al. 2026, Section 10 Conclusion, ‘Limits and next steps’] |
+| The batch, only for requests that ask | LLM-42 (Gond et al. 2026)        | 1 to 8% of the throughput [Gond et al. 2026, Section 5.1 Offline Inference], if 5 to 50% of the requests ask                                          | no reuse of caches between requests [Gond et al. 2026, Discussion]                                                |
+| The number of GPUs (1, 2, 4, 8)       | TBIK (Zhang et al. 2025b)        | 22 to 63% longer for a whole request, batch invariance included [Zhang et al. 2025b, Section 5.4 Performance Evaluation]                              | tested without reuse of caches                                                                                    |
+| The hardware                          | DetLLM (Barry 2026, DetLLM post) | prefill at about 0.13 of the 16-bit speed, neither fully optimised [Barry 2026, DetLLM post, Citation\[#\](https://nathan.rs/posts/detllm/#citation)] | one small model, integer arithmetic, one author                                                                   |
 
 Scope of methods for equal results, all measured by their authors, with different models and hardware. The costs are not comparable with each other.
 
@@ -473,7 +473,7 @@ A new version of the engine, a kernel, a setting, or a routing rule can be check
 
 1.  **Equal words.** Both versions answer the same prompts in a deterministic mode (§6), and every difference is examined. This needs no statistics, but it also reports intended numerical changes.
 2.  **Equal probabilities.** A reference computes the probabilities for the same tokens, and large differences raise an alarm. This is the comparison that Lecture 6.6 §7 recommends for training. It found one of the faults above.
-3.  **Checks of single answers.** A program looks for signs of a broken answer, such as characters of another script, endless repetition, or an improbable token with high confidence. Anthropic added such a test to its release process [Anthropic 2025, postmortem, 2. Output corruption].
+3.  **Checks of single answers.** A program looks for signs of a broken answer, such as characters of another script, endless repetition, or nonsense to which the engine assigns a high probability. Anthropic added such a test to its release process [Anthropic 2025, postmortem, 2. Output corruption].
 4.  **Comparison of scores.** Both versions work on the same evaluation, and the mean scores are compared (see Lecture 8.1). This finds any fault that lowers the mean sufficiently.
 
 The first two are done before the release, and the other two can also examine real requests.
@@ -514,7 +514,7 @@ $$
 n \;=\; \left(\frac{2.80\; s}{f\, d}\right)^{2}.
 $$
 
-The number 2.80 is the sum of the two quantiles of the normal distribution, 1.96 and 0.84. The formula is that of Lecture 8.1 for paired comparisons (Miller 2024). We used $p = 0.2$, $d = 0.5$, and $s = 1/3$. The share $f$ enters the first formula once and the second one squared, which causes the different slopes in the figure. If both versions are deterministic, correct answers do not differ at all, $s$ is zero, and the comparison becomes the first check of the list.
+The number 2.80 is the sum of the two quantiles of the normal distribution, 1.96 and 0.84. The formula is that of Lecture 8.1 for paired comparisons (Miller 2024). We used $p = 0.2$, $d = 0.5$, and $s = 1/3$. The share $f$ enters the first formula once and the second one squared, which causes the different slopes in the figure. If both versions are deterministic and the new one is meant to calculate exactly like the old one, correct answers do not differ at all, $s$ is zero, and the comparison becomes the first check of the list.
 
 Requests for a check of single answers grow as one over the share of the fault, and for a mean score as one over its square.
 
@@ -605,21 +605,21 @@ Answers
 
 Evidence for the main statements
 
-| Statement                                            | Source                                        | Kind of source                                | Year         |
-|:-----------------------------------------------------|:----------------------------------------------|:----------------------------------------------|:-------------|
-| Demand over the day, and lengths of agents’ requests | Liu et al., GitHub Copilot                    | preprint, the operator’s own traces           | 2026         |
-| Average and peak, fewer nodes at night               | DeepSeek                                      | the operator’s own report                     | 2025         |
-| Rules for scaling and removal                        | DeepSeek                                      | documentation of the developer and operator   | 2026         |
-| Settings of routers, burst at 4.9 times the size     | Wang et al., Alibaba                          | preprint, partly the operator                 | 2026         |
-| Product as a routing rule                            | Zhang et al., LMETRIC                         | conference paper, partly the operator         | 2026         |
-| Priorities, removal, gradual release                 | llm-d project                                 | report of the developers and operators        | 2026         |
-| Bandwidths and loading times                         | Fu et al., ServerlessLLM                      | conference paper of the developers            | 2024         |
-| Parts of a start                                     | a practitioner’s post                         | one small model on one GPU                    | 2026         |
-| Adapters in mixed batches                            | Chen et al., Punica, and Sheng et al., S-LoRA | conference papers of the developers           | 2023         |
-| Separation of requests                               | SGLang project                                | report of the developers with the operator    | 2026         |
-| Collapse through lost caches                         | Chung et al.                                  | preprint, simulation and one test on a server | 2026         |
-| Equal answers                                        | four methods and a test with vLLM in §6       | preprints of the developers, and two posts    | 2025, 2026   |
-| Outages and silent faults                            | OpenAI, Google, Anthropic, AI21               | the operators’ and developers’ own accounts   | 2024 to 2026 |
+| Statement                                            | Source                                        | Kind of source                                                        | Year         |
+|:-----------------------------------------------------|:----------------------------------------------|:----------------------------------------------------------------------|:-------------|
+| Demand over the day, and lengths of agents’ requests | Liu et al., GitHub Copilot                    | preprint, the operator’s own traces                                   | 2026         |
+| Average and peak, fewer nodes at night               | DeepSeek                                      | the operator’s own report                                             | 2025         |
+| Rules for scaling and removal                        | DeepSeek                                      | documentation of the developer and operator                           | 2026         |
+| Settings of routers, burst at 4.9 times the size     | Wang et al., Alibaba                          | preprint, partly the operator                                         | 2026         |
+| Product as a routing rule                            | Zhang et al., LMETRIC                         | conference paper, partly the operator                                 | 2026         |
+| Priorities, removal, gradual release                 | llm-d project                                 | report of the developers and operators                                | 2026         |
+| Bandwidths and loading times                         | Fu et al., ServerlessLLM                      | conference paper of the developers                                    | 2024         |
+| Parts of a start                                     | a practitioner’s post                         | one small model on one GPU                                            | 2026         |
+| Adapters in mixed batches                            | Chen et al., Punica, and Sheng et al., S-LoRA | conference papers of the developers                                   | 2023         |
+| Separation of requests                               | SGLang project                                | report of the developers, published in coordination with the operator | 2026         |
+| Collapse through lost caches                         | Chung et al.                                  | preprint, simulation and one test on a server                         | 2026         |
+| Equal answers                                        | four methods and a test with vLLM in §6       | preprints of the developers, and two posts                            | 2025, 2026   |
+| Outages and silent faults                            | OpenAI, Google, Anthropic, AI21               | the operators’ and developers’ own accounts                           | 2024 to 2026 |
 
 ## Further reading
 

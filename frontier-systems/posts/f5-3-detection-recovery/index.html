@@ -596,7 +596,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Failure detection and recovery</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.19. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows one failure of a large training job from its
 occurrence to the first new step of training. It gives a time for each
@@ -947,8 +947,8 @@ is not included.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Alibaba, 256 GPUs, 2023, manual
-recovery</td>
+<td style="text-align: left;">Alibaba, 256 GPUs, 2023, manual recovery
+after a transient fault</td>
 <td style="text-align: left;">from the start of a hang to the end of the
 start-up, one possible course</td>
 <td style="text-align: left;"><span class="claim"
@@ -959,7 +959,7 @@ src="2401.00134v1#S1.p3">hang up to 30 min, new submission 9, start-up
 <tr class="even">
 <td style="text-align: left;">A cloud provider, 8,192 GPUs, 2026</td>
 <td style="text-align: left;">from the stop of the old job to the end of
-the start-up, without the detection</td>
+the start-up, without detection and localisation</td>
 <td style="text-align: left;">stop and replacement 2.0 min, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-lao-pdf-efc28bb5#p36">start-up
@@ -997,12 +997,13 @@ src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p30">6.3 min
 </tr>
 <tr class="even">
 <td style="text-align: left;">Meta, about 100,000 GPUs, 2026</td>
-<td style="text-align: left;">from the replacement to the end of the
-first step, detection not mentioned</td>
+<td style="text-align: left;">from the stop of the job to the end of the
+first step, detection and localisation not mentioned</td>
 <td style="text-align: left;">single tests: connections more than 3 min,
 <span class="claim" src="2602.00277v1#S3.SS0.SSS0.Px1.p1">new servers up
 to
-5</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘Finding a replacement GPU (Allocation)’</a></span></span></td>
+5</span><label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S3.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px1.p1">Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘Finding a replacement GPU (Allocation)’</a></span></span>,
+less with spare servers</td>
 <td style="text-align: right;"><span class="claim"
 src="2602.00277v1#S1.p3">up to 10
 min</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Salpekar et al. 2026, Section 1 Introduction</a></span></span></td>
@@ -1021,15 +1022,12 @@ and new servers: 0.52 + 1.5 = 2.0 minutes | Loading 1.56 + connections
 1.09 + warm-up 1.80 = 4.45 minutes | Together 6.47 minutes</span> They
 cannot be ranked. An average, a median, and an upper value answer
 different questions, and a time without the detection omits the stage
-that can be the longest. ByteDance’s row comes closest to the running
-example in size. Its 10 minutes for two stages lie between the 15
-minutes assumed for the slow restart and the 2 minutes of the fast
-one.</p>
+that can be the longest.</p>
 <p>The table nevertheless shows that the longest stage is not the same
 everywhere. At Alibaba in 2023 it was the timeout. In the job on 8,192
-GPUs it was the start-up, but the detection was not measured there. In a
-further case it was the localisation. For a job on 2,400 GPUs, Alibaba
-reported that failures consumed <span class="claim"
+GPUs it was the start-up, but detection and localisation were not
+measured there. In a further case it was the localisation. For a job on
+2,400 GPUs, Alibaba reported that failures consumed <span class="claim"
 src="2406.04594v2#S4.SS2.SSS1.p1">31% of the
 time</span><label id="note-17" for="sn-19" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Dong et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p1" target="_blank" rel="noopener" title="Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’">§4.2.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.04594v2#S4.T3" target="_blank" rel="noopener" title="Dong et al. 2024a, Table in IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’">Table 3 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.04594v2#S4.SS2.SSS1.p2" target="_blank" rel="noopener" title="Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’">§4.2.1, ¶2</a></span></span>,
 and <span class="claim" src="2406.04594v2#S4.T3">the diagnosis and
@@ -1073,11 +1071,12 @@ checkpoint, <span class="claim"
 src="2602.00277v1#S3.SS0.SSS0.Px3.p1">did not grow
 significantly</span><sup class="sn-ref"><a href="#note-19" title="Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘Other loading overhead’">19b</a></sup>.</p>
 <p>ByteDance reports an increase for the submission of a job as a whole.
-On its test cluster this took <span class="claim"
+After changes of the program this took <span class="claim"
 src="2509.16293v4#S8.T7">454 seconds with 128 servers and 768 seconds
 with
-1,024</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, Table 7">3c</a></sup>.
-The assumed 8 minutes of the example correspond to the smaller job.</p>
+1,024</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, Table 7">3c</a></sup>,
+with 16 GPUs in each. The assumed 8 minutes of the example correspond to
+the smaller job.</p>
 <p>Meta concludes that, <span class="claim"
 src="2602.00277v1#S3.SS0.SSS0.Px5.p1">despite much effort, the recovery
 time can hardly be kept constant when the scale
@@ -1139,26 +1138,29 @@ report, and the results differ.</p>
 <p>The first way uses the medians. If the speed increases evenly to 90%
 in 34 minutes, and then more slowly to 95% and 100%, the lost work
 corresponds to about 20 minutes at full speed. The second way uses the
-utilisation. One seventh of the time that Beam spent on retained steps,
+utilisation. One seventh of the time that Beam spent on steps, including
+<span class="claim"
+src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p30">the 12% that
+were later
+discarded</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
 divided by its <span class="claim"
 src="2611.26358v1#S6.SS6.SSS0.Px2.p1">103
 recoveries</span><sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>,
-is 34 minutes for each.<span class="calc">Speed lost after a restart in
+is 39 minutes for each.<span class="calc">Speed lost after a restart in
 Beam, two estimates | From the medians: an even rise to 90% after 34
 minutes and 95% after 50, and on to 100%: 34 × 0.55 + 16 × 0.075 + 16 ×
-0.025 = 20 minutes at full speed | From the utilisation: 21.9 days ×
-1,440 × 77% × (1 − 18 ÷ 21) ÷ 103 = 34 minutes</span> Since both
-utilisations are rounded, the second value can lie between 23 and 44
-minutes.</p>
-<p>The estimates need not agree. A median hides the longest cases, and
-the report notes that <span class="claim"
-src="2611.26358v1#S6.SS5.p2">its values for the utilisation were taken
-over different
-periods</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
+0.025 = 20 minutes at full speed | Time spent on steps: 77% retained +
+12% discarded = 89% | From the utilisation: 21.9 days × 1,440 × 89% × (1
+− 18 ÷ 21) ÷ 103 = 39 minutes</span> Since both utilisations are
+rounded, the second value can lie between 27 and 51 minutes.</p>
+<p>The estimates need not agree. A median hides the longest cases,
+whereas the 18% are <span class="claim" src="2611.26358v1#S6.T25">an
+average over all executed
+steps</span><label id="note-24" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.T25" target="_blank" rel="noopener" title="paragraph S6.T25">Team et al. 2026c, Table 25</a></span></span>.
 Both estimates exceed the median restart of 9.7 minutes.</p>
 <div class="take">
 <p>In Beam, the slow phase after a restart cost the equivalent of about
-20 to 34 minutes at full speed, at least twice as much as the median
+20 to 40 minutes at full speed, at least twice as much as the median
 restart.</p>
 </div>
 </details>
@@ -1200,18 +1202,17 @@ minutes at Meta, in place of about 20
 seconds</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
 If a collective waits during such a pause, a limit below its duration
 ends a job in which nothing has failed. The limit must therefore exceed
-the longest normal pause, which PyTorch cannot know in advance. Why its
-default is exactly 10 minutes is not explained in the sources that we
-read. In a job whose pauses are known, a shorter value is possible.</p>
+the longest normal pause, which PyTorch cannot know in advance. In a job
+whose pauses are known, a shorter value is possible.</p>
 <p>A second timeout has to be distinguished from this one. NCCL also
 limits the time of a single transfer, and its default expires very
 quickly. ByteDance describes network cards whose connection was
 interrupted and returned <span class="claim"
 src="2402.15627v1#S6.SS3.p4">after several
-seconds</span><label id="note-24" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed</a></span></span>.
+seconds</span><label id="note-25" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Jiang et al. 2024, Section 6.3 Problems Discovered and Fixed</a></span></span>.
 NCCL reported a failure before this, so the team recommends <span
 class="claim" src="2402.15627v1#S6.SS3.p4">a larger
-value</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.
+value</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>.
 This is a reason to extend a limit of seconds, but not to keep one of 10
 minutes. For Beam 2.0, Reflection names <span class="claim"
 src="url_reflection-ai-blog-pretraining-beam2-023efcc6#p30">shorter
@@ -1234,14 +1235,16 @@ direct signal is therefore the time since the last completed step.</p>
 <p>Alibaba uses this signal in its system Unicron. In a job on 256 GPUs,
 normal steps typically exceeded the average by <span class="claim"
 src="2401.00134v1#S4.SS1.p6">no more than about
-10%</span><label id="note-25" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">He et al. 2023, Section 4.1 Error Detection</a></span></span>,
+10%</span><label id="note-26" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">He et al. 2023, Section 4.1 Error Detection</a></span></span>,
 and an alarm after <span class="claim"
 src="2401.00134v1#S4.SS1.p6">three times the average step
-time</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>
+time</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
 proved a practical compromise between speed and accuracy. Meta chose the
-same factor for a job with steps of about 20 seconds, and <span
-class="claim" src="2602.00277v1#S4.SS1.SSS0.Px1.p1">set the limit to 60
-seconds</span><label id="note-26" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Salpekar et al. 2026, Section 4.1 Overview, ‘Failure detection’</a></span></span>.</p>
+same factor for the timeout of the method in
+<a class="lec self" href="#recovery-without-a-full-restart">§5</a>. With
+steps of about 20 seconds, it <span class="claim"
+src="2602.00277v1#S4.SS1.SSS0.Px1.p1">set the limit to 60
+seconds</span><label id="note-27" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Salpekar et al. 2026, Section 4.1 Overview, ‘Failure detection’</a></span></span>.</p>
 <div class="runex">
 <p>In the running example, a step takes about 6.2 seconds: it processes
 16.8 million tokens, or 1,024 for each GPU, at 165 tokens a second (see
@@ -1290,7 +1293,7 @@ s</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, 2.2. Obse
 <td style="text-align: left;">every stop</td>
 <td style="text-align: left;"><span class="claim"
 src="2401.00134v1#S4.SS1.p6">three
-steps</span><sup class="sn-ref"><a href="#note-25" title="Same paper as note 25">25</a></sup>
+steps</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
 (Alibaba)</td>
 <td style="text-align: left;">small slowdowns</td>
 </tr>
@@ -1319,7 +1322,7 @@ given by the interval of the queries (ByteDance)</td>
 <td style="text-align: left;"><span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p10">within
 15 s in 90% of the
-cases</span><label id="note-27" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p10">Deng et al. 2025 (Mycroft), abstract</a></span></span>
+cases</span><label id="note-28" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="paragraph p10">Deng et al. 2025 (Mycroft), abstract</a></span></span>
 (ByteDance)</td>
 <td style="text-align: left;">faults outside the communication</td>
 </tr>
@@ -1329,16 +1332,16 @@ cases</span><label id="note-27" for="sn-45" class="margin-toggle sidenote-number
 ByteDance therefore sends further information with it, such as <span
 class="claim" src="2402.15627v1#S4.SS2.p1">the amount of traffic in the
 network. If the traffic ceases entirely, the recovery starts
-automatically</span><label id="note-28" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Jiang et al. 2024, Section 4.2 Data Collection and Analysis</a></span></span>.
+automatically</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Jiang et al. 2024, Section 4.2 Data Collection and Analysis</a></span></span>.
 The signal from inside the communication requires only a few observers.
 Because all GPUs wait for each other, a stop <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p74">reaches
 the whole cluster within a few hundred
-milliseconds</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2025 (Mycroft)</span>, <span class="pl">a</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 4.1 Opportunities">Section 4.1 Opportunities</a>; <span class="pl">b</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism">Section 4.3 Real-time Trigger Mechanism</a></span></span>,
+milliseconds</span><label id="note-30" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2025 (Mycroft)</span>, <span class="pl">a</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 4.1 Opportunities">Section 4.1 Opportunities</a>; <span class="pl">b</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism">Section 4.3 Real-time Trigger Mechanism</a></span></span>,
 so that <span class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p87">at most
 10 GPUs are
-sampled</span><sup class="sn-ref"><a href="#note-29" title="Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism">29b</a></sup>.</p>
+sampled</span><sup class="sn-ref"><a href="#note-30" title="Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism">30b</a></sup>.</p>
 <div class="take">
 <p>Watch the time since the last step, and combine it with signals from
 the servers. Three times the usual step time is a reasonable first
@@ -1349,22 +1352,25 @@ limit, provided that the monitor knows the planned pauses.</p>
 prevent. How sensitive a monitor may be follows from a comparison of
 both costs.</p>
 <div class="runex">
-<p>The running example computes about 13,900 steps a day. Assume first
-that all its interruptions are hangs, which would otherwise be noticed
-only by the timeout of ten minutes. Suppose further that one healthy
-step in 10,000, an assumed value, is so slow that the alarm sounds. With
-the fast restart of
+<p>The running example computes at most about 13,900 steps a day. Assume
+first that all its interruptions are hangs, which would otherwise be
+noticed only by the timeout of ten minutes. Suppose further that one
+healthy step in 10,000, an assumed value, is so slow that the alarm
+sounds. With the fast restart of
 <a class="lec self" href="#the-timeline-of-one-failure">§1</a>, each
-false alarm costs 12.5 minutes, so about 17 minutes a day are lost. The
-faster detection saves 75 minutes a day, and the alarm is worthwhile. If
-one step in 1,000 raises it, 174 minutes are lost, and the ten-minute
-timeout would have been better.<span class="calc">False alarms against a
-faster detection | 86,400 s ÷ 6.2 s = about 13,900 steps a day | One
-false alarm in 10,000 steps: 1.4 a day × 12.5 minutes = 17 minutes | One
-in 1,000: 14 a day × 12.5 minutes = 174 minutes | Gain: 7.8
-interruptions a day × (10 minutes − 19 s) = 75 minutes | Only one
-interruption in ten is a hang: 75 ÷ 10 = 7.5 minutes</span> The limit is
-six false alarms a day, or 75 divided by 12.5 minutes.</p>
+false alarm costs at most 12.5 minutes, or 10.5 if no server is replaced
+and the minute of detection is omitted. About 17 minutes a day are lost
+at most. The faster detection saves 75 minutes a day, and the alarm is
+worthwhile. If one step in 1,000 raises it, up to 174 minutes are lost,
+and the ten-minute timeout would have been better.<span
+class="calc">False alarms against a faster detection | 86,400 s ÷ 6.2 s
+= about 13,900 steps a day | One false alarm in 10,000 steps: 1.4 a day
+× 12.5 minutes = 17 minutes | One in 1,000: 14 a day × 12.5 minutes =
+174 minutes | Gain: 7.8 interruptions a day × (10 minutes − 19 s) = 75
+minutes | Only one interruption in ten is a hang: 75 ÷ 10 = 7.5 minutes
+| Without detection and replacement: 12.5 − 2 = 10.5 minutes, and 75 ÷
+10.5 = 7 false alarms a day</span> The limit is six or seven false
+alarms a day, or 75 divided by 12.5 or 10.5 minutes.</p>
 <p>The result changes if most failures end with a message, which gives
 an alarm after about a minute without any monitor. If only one
 interruption in ten is a hang, the monitor saves about 7.5 minutes a
@@ -1373,11 +1379,11 @@ day, and even one false alarm in 10,000 steps costs more than that.</p>
 <p>An alarm need not end the job at once. ByteDance distinguishes by the
 kind of signal. A server whose GPU is lost <span class="claim"
 src="2509.16293v4#S4.SS1.p2">is removed
-immediately</span><label id="note-30" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>,
+immediately</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>,
 because the message is unambiguous. For a fault of the network the
 system <span class="claim" src="2509.16293v4#S4.SS1.p2">tolerates
 several alarms, for example two within five minutes, before it removes a
-server</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>,
+server</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>,
 because many of them pass.</p>
 <p><strong>Slow faults.</strong> A limit of three steps cannot detect a
 server that makes each step 10% longer, although this costs 2.2 hours a
@@ -1393,7 +1399,7 @@ about 500 GPUs, two servers with defective internal connections slowed
 every step equally, so <span class="claim"
 src="2606.20374v2#S9.SS2.p1">the step time was stable, but permanently
 too
-long</span><label id="note-31" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS2.p1" target="_blank" rel="noopener" title="paragraph S9.SS2.p1">Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation</a></span></span>.
+long</span><label id="note-32" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.20374v2#S9.SS2.p1" target="_blank" rel="noopener" title="paragraph S9.SS2.p1">Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation</a></span></span>.
 Only a comparison with the expected speed, or between the servers, shows
 such a fault.</p>
 <div class="take">
@@ -1412,27 +1418,27 @@ programs.</p>
 name NVIDIA Recovery. It evaluates <span class="claim"
 src="url_developer-nvidia-com-blog--running-with-automated-workload-recovery-c3d216f0#p14">the
 output of the programs and the signals of the
-scheduler</span><label id="note-32" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="NVIDIA 2026, NVIDIA Recovery, The automated recovery loop">NVIDIA Recovery, The automated recovery loop</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">NVIDIA Recovery, Cost of the gap</a></span></span>.
+scheduler</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA 2026</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="NVIDIA 2026, NVIDIA Recovery, The automated recovery loop">NVIDIA Recovery, The automated recovery loop</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">NVIDIA Recovery, Cost of the gap</a></span></span>.
 In a cluster with nearly 200 jobs a day, it recorded in three months
 <span class="claim"
 src="url_developer-nvidia-com-blog--running-with-automated-workload-recovery-c3d216f0#p12">about
 8,550 anomalies, with a mean of 69 seconds until the detection and 94
 seconds until the
-action</span><sup class="sn-ref"><a href="#note-32" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">32b</a></sup>.
+action</span><sup class="sn-ref"><a href="#note-33" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">33b</a></sup>.
 That is about 93 anomalies a day.<span class="calc">Anomalies a day |
 8,550 ÷ 92 days = 93</span></p>
 <p>These are the vendor’s own values. The second time <span
 class="claim"
 src="url_developer-nvidia-com-blog--running-with-automated-workload-recovery-c3d216f0#p12">does
 not include the allocation of servers and the loading of the
-checkpoint</span><sup class="sn-ref"><a href="#note-32" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">32b</a></sup>,
+checkpoint</span><sup class="sn-ref"><a href="#note-33" title="NVIDIA 2026, NVIDIA Recovery, Cost of the gap">33b</a></sup>,
 so it is not the duration of a restart. The post states neither from
 which moment the 94 seconds are counted, nor how many alarms were false,
 nor how large the jobs were. New installations first run <span
 class="claim"
 src="url_developer-nvidia-com-blog--running-with-automated-workload-recovery-c3d216f0#p18">in
 a mode in which the service only records what it would have
-done</span><label id="note-33" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="paragraph p18">NVIDIA 2026, NVIDIA Recovery, Running it: Monitor mode and the audit trail</a></span></span>,
+done</span><label id="note-34" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" title="paragraph p18">NVIDIA 2026, NVIDIA Recovery, Running it: Monitor mode and the audit trail</a></span></span>,
 so that engineers can compare its decisions with their own.</p>
 <div class="take">
 <p>Let an automatic service only observe at first. Its false alarms then
@@ -1449,14 +1455,14 @@ its benefit.</p>
 <p>Detailed recording is expensive. On 8 and 32 GPUs, the profiler of
 PyTorch <span class="claim" src="2606.20374v2#S8.SS2.p1">made each step
 20% to 44%
-longer</span><label id="note-34" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.20374v2#S8.SS2.p1" target="_blank" rel="noopener" title="Zhou et al. 2026a, 8.2. Runtime Overhead">§8.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.20374v2#S8.SS2.p3" target="_blank" rel="noopener" title="Zhou et al. 2026a, 8.2. Runtime Overhead">§8.2, ¶3</a></span></span>
+longer</span><label id="note-35" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.20374v2#S8.SS2.p1" target="_blank" rel="noopener" title="Zhou et al. 2026a, 8.2. Runtime Overhead">§8.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.20374v2#S8.SS2.p3" target="_blank" rel="noopener" title="Zhou et al. 2026a, 8.2. Runtime Overhead">§8.2, ¶3</a></span></span>
 when it ran continuously. The authors of the system ARGUS, who made this
 comparison, report <span class="claim" src="2606.20374v2#S8.SS2.p3">less
 than 2% for their own
-recording</span><sup class="sn-ref"><a href="#note-34" title="Zhou et al. 2026a, 8.2. Runtime Overhead">34b</a></sup>.
+recording</span><sup class="sn-ref"><a href="#note-35" title="Zhou et al. 2026a, 8.2. Runtime Overhead">35b</a></sup>.
 Queries of the hardware <span class="claim"
 src="2509.16293v4#S4.SS1.p1">place no load on the
-GPUs</span><label id="note-35" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>,
+GPUs</span><label id="note-36" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2025, 4.1. Proactive Real-time Checks</a></span></span>,
 according to ByteDance.</p>
 <p>Two per cent of the time is as much as 3.7 minutes for each
 interruption of the running example.
@@ -1495,7 +1501,7 @@ minutes</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, 2.2
 A test of the communication proceeds from small to large: first <span
 class="claim" src="2402.15627v1#S4.SS3.p3">among the GPUs of one server,
 then between neighbouring
-servers</span><label id="note-36" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Jiang et al. 2024, Section 4.3 Diagnostic Tests</a></span></span>.
+servers</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.15627v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Jiang et al. 2024, Section 4.3 Diagnostic Tests</a></span></span>.
 The first level that fails contains the fault.</p>
 <p>A hang leaves no such trace. All processes wait, and the first one to
 report a timeout is rarely the cause.
@@ -1511,29 +1517,29 @@ class="claim"
 src="url_geraldleizhang-com-publications-mycroft-sosp25-pdf#p109">the
 stacks of all processes are collected and grouped, and those that differ
 from the
-rest</span><label id="note-37" for="sn-61" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2025 (Mycroft)</span>, <span class="pl">a</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 6.2 Integration with Other Debugging Systems">Section 6.2 Integration with Other Debugging Systems</a>; <span class="pl">b</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft)">Deng et al. 2025 (Mycroft)</a></span></span>
+rest</span><label id="note-38" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Deng et al. 2025 (Mycroft)</span>, <span class="pl">a</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft), Section 6.2 Integration with Other Debugging Systems">Section 6.2 Integration with Other Debugging Systems</a>; <span class="pl">b</span> <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" target="_blank" rel="noopener" title="Deng et al. 2025 (Mycroft)">Deng et al. 2025 (Mycroft)</a></span></span>
 point to the fault. ByteDance describes this
-method<sup class="sn-ref"><a href="#note-37" title="Deng et al. 2025 (Mycroft)">37b</a></sup>.</li>
+method<sup class="sn-ref"><a href="#note-38" title="Deng et al. 2025 (Mycroft)">38b</a></sup>.</li>
 <li><strong>Search for the missing record.</strong> ByteDance lets <span
 class="claim" src="2402.15627v1#S5.SS2.p1">each process record its last
 operation when the timeout
-occurs</span><label id="note-38" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p1" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">§5.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p3" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">§5.2, ¶3</a></span></span>.
+occurs</span><label id="note-39" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p1" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">§5.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15627v1#S5.SS2.p3" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">§5.2, ¶3</a></span></span>.
 A server whose GPU hangs <span class="claim"
 src="2402.15627v1#S5.SS2.p3">writes no record, and is therefore
-suspected</span><sup class="sn-ref"><a href="#note-38" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">38b</a></sup>.
+suspected</span><sup class="sn-ref"><a href="#note-39" title="Jiang et al. 2024, Section 5.2 3D Parallel Training Visualization">39b</a></sup>.
 If the program of one process took a wrong branch, its record exists but
 differs from the others.</li>
 <li><strong>Tracing the waiting.</strong> Meta’s tool determines which
 collective blocks the job, and then <span class="claim"
 src="2602.00277v1#S2.SS3.p2">which GPUs the others in it are waiting
-for</span><label id="note-39" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
+for</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
 It reads the records of all GPUs every 5 to 20 seconds.</li>
 </ul>
 <p>For the last method there is a measurement. Meta caused about 1,500
 failures in jobs of several hundred GPUs, and the tool named <span
 class="claim" src="2602.00277v1#S2.SS3.p5">the correct server in 97.8%
 of the
-cases</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
+cases</span><label id="note-41" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p5" target="_blank" rel="noopener" title="paragraph S2.SS3.p5">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
 In the others it gave a short list that contained the server. The
 failures were created for the test, so the rate for natural ones may be
 lower. Without a tool, the search can take much longer. ByteDance
@@ -1587,7 +1593,7 @@ have to be averaged.</p>
 measurements. Meta uses the first one for its largest jobs: GPUs with
 <span class="claim" src="2602.00277v1#S2.SS3.p3">a much shorter time in
 the collectives are usually those that delay the
-others</span><label id="note-41" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
+others</span><label id="note-42" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis</a></span></span>.
 The time of the computation has to be measured separately for this,
 because a clock that includes the communication also measures the
 waiting. If all servers compute equally fast, the network or the
@@ -1605,19 +1611,18 @@ A wrong suspicion
 </summary>
 <p>A message at the right moment is not always the cause. A case from a
 job with more than 10,000 GPUs shows this.</p>
-<p>Eight GPUs of one server became slow. Their computation took <span
-class="claim" src="2606.20374v2#S9.SS5.p2">170 to 280 milliseconds, in
-place of 30 to
-50</span><label id="note-42" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p2" target="_blank" rel="noopener" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">§9.5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p3" target="_blank" rel="noopener" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">§9.5, ¶3</a></span></span>.
+<p>Eight GPUs became slow. Their computation took <span class="claim"
+src="2606.20374v2#S9.SS5.p2">170 to 280 milliseconds, in place of 30 to
+50</span><label id="note-43" for="sn-70" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhou et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p2" target="_blank" rel="noopener" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">§9.5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.20374v2#S9.SS5.p3" target="_blank" rel="noopener" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">§9.5, ¶3</a></span></span>.
 At the same time, the monitoring of the network reported that a port of
-an affected server was down. The operators <span class="claim"
+one of the affected servers was down. The operators <span class="claim"
 src="2606.20374v2#S9.SS5.p3">took this for the cause and planned a
 repair of the
-network</span><sup class="sn-ref"><a href="#note-42" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">42b</a></sup>.
+network</span><sup class="sn-ref"><a href="#note-43" title="Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics">43b</a></sup>.
 However, the delay occurred only in operations without any
 communication, which a network fault cannot explain. After the servers
 had been replaced, the speed returned at
-once<label id="note-43" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>, <em>ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters</em></span></span>.
+once<label id="note-44" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.20374" target="_blank" rel="noopener" data-title="ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters" data-authors="Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others">Zhou et al. 2026a</a>, <em>ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters</em></span></span>.
 The case is described by the developers of the tool that found the
 contradiction.</p>
 <div class="take">
@@ -1633,7 +1638,7 @@ stands still.</p>
 <p>ByteDance therefore removes the whole group. In a job on 9,600 GPUs,
 <span class="claim" src="2509.16293v4#S9.p2">eight servers that form a
 pipeline are taken out together, although usually only one or two are
-faulty</span><label id="note-44" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Wan et al. 2025, 9. Experiences and Limitations</a></span></span>.
+faulty</span><label id="note-45" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S9.p2" target="_blank" rel="noopener" title="paragraph S9.p2">Wan et al. 2025, 9. Experiences and Limitations</a></span></span>.
 The job continues with others, and the removed servers are examined
 afterwards. The healthy ones among them return to service.</p>
 <div class="runex">
@@ -1699,9 +1704,10 @@ programs have to be started again.</p>
 <p>How often this suffices is not clear from the sources. ByteDance
 reports for 19 large jobs that <span class="claim"
 src="2509.16293v4#S4.SS2.p6">23% of the failures were resolved by a new
-attempt, and 33% by the removal of a server after an automatic
-check</span><label id="note-45" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p6" target="_blank" rel="noopener" title="Wan et al. 2025, 4.2. Hierarchical Stop-time Checks">§4.2, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S8.SS1.SSS2.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.2. Resolve Incident’">§8.1.2, ¶1</a></span></span>.
-For smaller jobs, Alibaba counts <span class="claim"
+attempt, and 33% by the direct removal of a server after a check during
+the
+run</span><label id="note-46" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p6" target="_blank" rel="noopener" title="Wan et al. 2025, 4.2. Hierarchical Stop-time Checks">§4.2, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S8.SS1.SSS2.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.2. Resolve Incident’">§8.1.2, ¶1</a></span></span>.
+In a training on 256 GPUs, Alibaba counts <span class="claim"
 src="2401.00134v1#S1.p3">73% of the failures as transient, so that a
 restart resolves
 them</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
@@ -1709,15 +1715,16 @@ The two shares must not be compared. ByteDance counts the failures that
 a new attempt resolved after the tests had found nothing, whereas
 Alibaba counts all failures that it classifies as transient. Even within
 one company the values vary: in two production jobs of ByteDance, the
-removal of servers with a restart resolved <span class="claim"
-src="2509.16293v4#S8.SS1.SSS2.p1">73% and 57% of the
-incidents</span><sup class="sn-ref"><a href="#note-45" title="Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.2. Resolve Incident’">45b</a></sup>.
+automatic removal of servers with a restart after explicit failures
+resolved <span class="claim" src="2509.16293v4#S8.SS1.SSS2.p1">73% and
+57% of the
+incidents</span><sup class="sn-ref"><a href="#note-46" title="Wan et al. 2025, 8.1. Robustness in Real Production, ‘8.1.2. Resolve Incident’">46b</a></sup>.
 No value can simply be applied to another cluster.</p>
 <p>A practical rule is therefore to test first and to try again if the
 tests find nothing. ByteDance <span class="claim"
 src="2509.16293v4#S4.SS2.p3">assumes a transient fault in this case and
 restarts the job
-directly</span><label id="note-46" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>.
+directly</span><label id="note-47" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S4.SS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.p3">Wan et al. 2025, 4.2. Hierarchical Stop-time Checks</a></span></span>.
 If the same server fails again with the same symptom, it is removed (see
 <a class="lec" href="../f5-failure-at-scale/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.1">Lecture 5.1</a>
 <a class="lec" href="../f5-failure-at-scale/index.html#keeping-faults-away-from-a-job" title="Failures at scale, section 7">§7</a>).</p>
@@ -1781,11 +1788,12 @@ data-def="A spare machine prepared in advance (checked, with software installed)
 tabindex="0">warm standby</span> in many papers. ByteDance reports that
 it was <span class="claim" src="2509.16293v4#S8.SS2.SSS1.p4">10.9 times
 as fast as a new submission, and 5.4 times as fast as a replacement on
-demand</span><label id="note-47" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p4">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>.
+demand</span><label id="note-48" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p4" target="_blank" rel="noopener" title="paragraph S8.SS2.SSS1.p4">Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’</a></span></span>.
 These are averages over simulated failures and not over failures of a
-real run. Applied to the 768 seconds of the largest job, the first ratio
-gives about 70 seconds.<span class="calc">Time with a prepared spare
-server, estimated | 768 s ÷ 10.87 = 71 s</span> The minute assumed in
+real run. Applied to the 768 seconds of the largest job, which were
+measured after changes of the program, the first ratio gives about 70
+seconds.<span class="calc">Time with a prepared spare server, estimated
+| 768 s ÷ 10.87 = 71 s</span> The minute assumed in
 <a class="lec self" href="#the-timeline-of-one-failure">§1</a> is thus
 plausible, but not measured.</p>
 <p>Such a server must be more than free. It has to be tested, since a
@@ -1793,7 +1801,7 @@ defective spare server would cause the next failure. It has to contain
 the software and lie within the same network. Several companies reserve
 such servers. At Alibaba it was <span class="claim"
 src="2406.04594v2#S3.SS1.p2">64 spare GPUs for
-1,024</span><label id="note-48" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>.</p>
+1,024</span><label id="note-49" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.04594v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Dong et al. 2024a, III-A Mitigating Error-induced Downtime</a></span></span>.</p>
 <div class="take">
 <p>Prepare everything that does not depend on the failure before it
 occurs: a tested server, the installed software, and a place in the
@@ -1862,12 +1870,15 @@ other. A fault of a switch or of the cooling, which removes many servers
 at once, is not covered by such a reserve.</p>
 </div>
 <p><a class="figref" href="#fig-spares">Figure 3</a> shows the
-distribution behind the rule. ByteDance uses the same reasoning and
-keeps so many spare servers that they suffice on <span class="claim"
+distribution behind the rule. ByteDance calculates in a similar way, but
+only with the failures of one day, and it <span class="claim"
+src="2509.16293v4#S6.SS2.p2">refills the reserve
+continually</span><label id="note-50" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S6.SS2.p2" target="_blank" rel="noopener" title="Wan et al. 2025, 6.2. Warm Standby Machines">§6.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S6.SS2.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 6.2. Warm Standby Machines">§6.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p2" target="_blank" rel="noopener" title="Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’">§8.2.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2509.16293v4#S8.T5" target="_blank" rel="noopener" title="Wan et al. 2025, Table 5">Table 5 (§8)</a></span></span>.
+Its spare servers suffice on <span class="claim"
 src="2509.16293v4#S6.SS2.p1">99% of the
-days</span><label id="note-49" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S6.SS2.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 6.2. Warm Standby Machines">§6.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S8.SS2.SSS1.p2" target="_blank" rel="noopener" title="Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’">§8.2.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2509.16293v4#S8.T5" target="_blank" rel="noopener" title="Wan et al. 2025, Table 5">Table 5 (§8)</a></span></span>.
+days</span><sup class="sn-ref"><a href="#note-50" title="Wan et al. 2025, 6.2. Warm Standby Machines">50b</a></sup>.
 For 1,024 servers the result is <span class="claim"
-src="2509.16293v4#S8.SS2.SSS1.p2">four</span><sup class="sn-ref"><a href="#note-49" title="Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’">49b</a></sup>,
+src="2509.16293v4#S8.SS2.SSS1.p2">four</span><sup class="sn-ref"><a href="#note-50" title="Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’">50c</a></sup>,
 or 0.4%, whereas Alibaba’s 64 GPUs are 6% of the servers.<span
 class="calc">Two published reserves | ByteDance: 4 ÷ 1,024 = 0.4% |
 Alibaba: 8 ÷ 128 = 6.25%</span> A part of the difference follows from
@@ -1875,7 +1886,7 @@ the size of the pool. Alibaba reserves servers for each group of 128,
 and a small pool needs a larger share, because random fluctuations are
 larger in proportion. But ByteDance plans only <span class="claim"
 src="2509.16293v4#S8.T5">two servers for
-128</span><sup class="sn-ref"><a href="#note-49" title="Wan et al. 2025, Table 5">49c</a></sup>,
+128</span><sup class="sn-ref"><a href="#note-50" title="Wan et al. 2025, Table 5">50d</a></sup>,
 or 1.6%. The rest of the difference is not explained in the sources.</p>
 <div class="take">
 <p>Multiply the servers removed per day by the days until they are back,
@@ -1918,7 +1929,7 @@ published numbers and was not published itself.</p>
 <p>Real failures are not entirely independent. ByteDance adds <span
 class="claim" src="2509.16293v4#S8.SS2.SSS1.p4">a case in which all
 servers of a switch fail, with a fixed weight of
-1%</span><sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>,
+1%</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
 to its simulation.</p>
 <div class="take">
 <p>The mean number of missing servers determines the reserve. The
@@ -1940,16 +1951,16 @@ checkpoint 35%, and the connections
 25%</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
 Three patterns occur in the published cases. The first is a central
 place that serves all processes one after another. ByteDance found that
-the start on 2,048 GPUs took <span class="claim"
+setting up the connections of 2,048 GPUs took <span class="claim"
 src="2402.15627v1#S3.SS5.p1">1,047
-seconds</span><label id="note-50" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15627v1#S3.SS5.p1" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">§3.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15627v1#S3.SS5.p2" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">§3.5, ¶2</a></span></span>,
+seconds</span><label id="note-51" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jiang et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2402.15627v1#S3.SS5.p1" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">§3.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2402.15627v1#S3.SS5.p2" target="_blank" rel="noopener" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">§3.5, ¶2</a></span></span>,
 because the processes registered with a single slow service and <span
 class="claim" src="2402.15627v1#S3.SS5.p2">waited for all others after
 each group had been
-formed</span><sup class="sn-ref"><a href="#note-50" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">50b</a></sup>.
+formed</span><sup class="sn-ref"><a href="#note-51" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">51b</a></sup>.
 After the correction it was <span class="claim"
 src="2402.15627v1#S3.SS5.p2">less than 5
-seconds</span><sup class="sn-ref"><a href="#note-50" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">50b</a></sup>.
+seconds</span><sup class="sn-ref"><a href="#note-51" title="Jiang et al. 2024, Section 3.5 Collective Communication Group Initialization">51b</a></sup>.
 The second pattern is work that every process repeats, such as loading
 the same program files or compiling the same functions. The third is a
 storage system from which all processes read the same data at once.</p>
@@ -2011,7 +2022,7 @@ A new program version without a complete restart
 setting, and the servers are all in order.</p>
 <p>In one of its data sets, ByteDance counted <span class="claim"
 src="2509.16293v4#S2.T1">manual restarts as 17% of all
-incidents</span><label id="note-51" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S2.T1" target="_blank" rel="noopener" title="Wan et al. 2025, Table 1">Table 1 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S6.SS1.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 6.1. In-Place Hot-Update">§6.1, ¶1</a></span></span>.
+incidents</span><label id="note-52" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wan et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2509.16293v4#S2.T1" target="_blank" rel="noopener" title="Wan et al. 2025, Table 1">Table 1 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2509.16293v4#S6.SS1.p1" target="_blank" rel="noopener" title="Wan et al. 2025, 6.1. In-Place Hot-Update">§6.1, ¶1</a></span></span>.
 For such cases its system replaces only the program, while the servers
 and their environment remain, a method called <span class="term"
 data-def="Changing the training code of running processes in place, without requeueing the job (ByteRobust) (5.3)."
@@ -2021,7 +2032,7 @@ a new
 submission</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, Table 7">3c</a></sup>.
 Changes that are not urgent <span class="claim"
 src="2509.16293v4#S6.SS1.p1">wait until the next
-failure</span><sup class="sn-ref"><a href="#note-51" title="Wan et al. 2025, 6.1. In-Place Hot-Update">51b</a></sup>,
+failure</span><sup class="sn-ref"><a href="#note-52" title="Wan et al. 2025, 6.1. In-Place Hot-Update">52b</a></sup>,
 so that they cost no restart of their own.</p>
 <div class="take">
 <p>Collect changes that are not urgent, and apply them at the next
@@ -2038,7 +2049,7 @@ this when the state was saved for the first time.</p>
 one writes which part. In one system, this and the first writing took
 <span class="claim" src="2605.08962v1#S7.SS4.SSS0.Px4.p1">about 15
 minutes after each
-restart</span><label id="note-52" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.08962v1#S7.SS4.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S7.SS4.SSS0.Px4.p1">Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Communication and Checkpointing Anomalies’</a></span></span>.
+restart</span><label id="note-53" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.08962v1#S7.SS4.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S7.SS4.SSS0.Px4.p1">Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Communication and Checkpointing Anomalies’</a></span></span>.
 Until the first checkpoint is complete, a further failure leads back to
 the old state. The remedy was to store the plan and to use it again if
 the division of the model has not changed.</p>
@@ -2092,7 +2103,7 @@ order.</p>
 <td style="text-align: left;">software that can repeat a transfer</td>
 <td style="text-align: left;">Unicron <span class="claim"
 src="2401.00134v1#S4.SS2.p2">retries the operation at the same
-place</span><label id="note-53" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">He et al. 2023, Section 4.2 Error Handling</a></span></span></td>
+place</span><label id="note-54" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.00134v1#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">He et al. 2023, Section 4.2 Error Handling</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">One process on the same server</td>
@@ -2112,16 +2123,16 @@ training</td>
 </table>
 <p>Unicron, a system from Alibaba, moves to <span class="claim"
 src="2401.00134v1#S4.SS2.p2">the next degree if one
-fails</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+fails</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>.
 The second degree profits from the fact that some faults <span
 class="claim" src="2610.00687v1#S2.SS1.p2">end only the affected
 process, while the GPU continues to
-work</span><label id="note-54" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.00687v1#S2.SS1.p2" target="_blank" rel="noopener" title="Kim et al. 2026a, 2.1. Hardware-Operable Failures">§2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.00687v1#S8.T3" target="_blank" rel="noopener" title="Kim et al. 2026a, Table 3">Table 3 (§8)</a></span></span>.
+work</span><label id="note-55" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kim et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.00687v1#S2.SS1.p2" target="_blank" rel="noopener" title="Kim et al. 2026a, 2.1. Hardware-Operable Failures">§2.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.00687v1#S8.T3" target="_blank" rel="noopener" title="Kim et al. 2026a, Table 3">Table 3 (§8)</a></span></span>.
 The research system Leto keeps the state in the memory of the GPU and
 starts a new process beside it. In a test by its authors on 64 A100
 GPUs, a recovery took <span class="claim" src="2610.00687v1#S8.T3">19
 seconds, compared with 127 and 88
-seconds</span><sup class="sn-ref"><a href="#note-54" title="Kim et al. 2026a, Table 3">54b</a></sup>
+seconds</span><sup class="sn-ref"><a href="#note-55" title="Kim et al. 2026a, Table 3">55b</a></sup>
 for two methods that load the state from the memory of other servers.
 Contrary to the restart in this lecture, these times include the
 repeated work. The test covers only failures after which the GPU remains
@@ -2142,29 +2153,29 @@ fewer data. The remaining copies could therefore continue.</p>
 98,000 GPUs were divided into <span class="claim"
 src="2602.00277v1#S6.SS1.p1">12 groups of 8,192, and each group trained
 one
-copy</span><label id="note-55" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency</a></span></span>.
+copy</span><label id="note-56" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.p1">Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency</a></span></span>.
 If a server fails, three things happen.</p>
 <ol type="1">
 <li><strong>The groups agree who is healthy.</strong> After a timeout of
 60 seconds, they form a new connection without the failed group. If the
 exchange of the gradients was not completed, <span class="claim"
 src="2602.00277v1#S4.SS1.SSS0.Px2.p4">they repeat the
-step</span><label id="note-56" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS1.SSS0.Px2.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p4">Salpekar et al. 2026, Section 4.1 Overview, ‘Ensuring consistency after failures’</a></span></span>.</li>
+step</span><label id="note-57" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS1.SSS0.Px2.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p4">Salpekar et al. 2026, Section 4.1 Overview, ‘Ensuring consistency after failures’</a></span></span>.</li>
 <li><strong>The healthy groups continue to train.</strong> In the
 meantime the failed group receives a new server and starts again.</li>
 <li><strong>The group returns.</strong> It <span class="claim"
 src="2602.00277v1#S4.SS3.p3">obtains the current state from a healthy
 group, and contributes a gradient of zero in this
-step</span><label id="note-57" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Salpekar et al. 2026, Section 4.3 Non-blocking Catch Up</a></span></span>.
+step</span><label id="note-58" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S4.SS3.p3" target="_blank" rel="noopener" title="paragraph S4.SS3.p3">Salpekar et al. 2026, Section 4.3 Non-blocking Catch Up</a></span></span>.
 At its end all groups have the same weights.</li>
 </ol>
 <p>The authors compare both methods with an estimate for a job of this
 size, with a failure every 18 minutes and a restart of 10 minutes. If
 the whole job stops, only 8 of 18 minutes remain, or <span class="claim"
-src="2602.00277v1#S6.SS1.p7">44%</span><label id="note-58" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p7" target="_blank" rel="noopener" title="paragraph S6.SS1.p7">Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency</a></span></span>.
+src="2602.00277v1#S6.SS1.p7">44%</span><label id="note-59" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p7" target="_blank" rel="noopener" title="paragraph S6.SS1.p7">Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency</a></span></span>.
 If the other groups wait for only 3 minutes and then train with 11 of 12
 groups for 7 minutes, it is <span class="claim"
-src="2602.00277v1#S6.SS1.p7">80%</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</p>
+src="2602.00277v1#S6.SS1.p7">80%</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</p>
 <p>Both values are calculated and not measured. Repeated work and
 checkpoints are not included. This is to the disadvantage of the new
 method, because its healthy groups repeat at most one step, whereas a
@@ -2175,15 +2186,15 @@ describes them in two ways, which lead to different results.</p>
 <li><strong>They include the return.</strong> The summary of the test
 counts <span class="claim" src="2602.00277v1#S6.SS1.p7">three minutes
 for the failure and the return
-together</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.
+together</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
 Then the 80% are complete.</li>
 <li><strong>They cover only the failure.</strong> The description of the
 test gives <span class="claim" src="2602.00277v1#S6.SS1.p3">three
 minutes for detecting the failure and repeating the
-step</span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p3" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p5" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶5</a></span></span>,
+step</span><label id="note-60" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p3" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p5" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶5</a></span></span>,
 and <span class="claim" src="2602.00277v1#S6.SS1.p5">a further
 standstill of about 100 seconds when the group
-returned</span><sup class="sn-ref"><a href="#note-59" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">59b</a></sup>.
+returned</span><sup class="sn-ref"><a href="#note-60" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">60b</a></sup>.
 Then the result is 72%.<span class="calc">Meta’s calculation for 18
 minutes | Whole job restarts: (18 − 10) ÷ 18 = 44% | One group leaves:
 (8 + 7 × 11 ÷ 12) ÷ 18 = 80% | With 100 s of standstill at its return,
@@ -2193,7 +2204,7 @@ within the ten minutes: (8 + 5.33 × 11 ÷ 12) ÷ 18 = 72%</span></li>
 The authors named two causes that lengthened the standstill after the
 failure, corrected them, and expect <span class="claim"
 src="2602.00277v1#S6.SS1.p3">about 1.5
-minutes</span><sup class="sn-ref"><a href="#note-59" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">59a</a></sup>
+minutes</span><sup class="sn-ref"><a href="#note-60" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">60a</a></sup>
 in future, but could not yet repeat the test.</p>
 <div id="fig-replicas" class="figure" data-widget="replicas">
 <p><strong>Figure 4.</strong> Twelve groups over the 18 minutes between
@@ -2210,12 +2221,12 @@ calculation. The method has further conditions. Each group must contain
 a complete state of the model, so smaller groups need more memory in
 total. Meta uses <span class="claim"
 src="2602.00277v1#S5.SS0.SSS0.Px2.p1">10 to 20 groups as a
-compromise</span><label id="note-60" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 5 Implementation, ‘Reducing Memory Pressure’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS2.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.2 Model Accuracy">§6.2, ¶2</a></span></span>.
+compromise</span><label id="note-61" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S5.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 5 Implementation, ‘Reducing Memory Pressure’">§5 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS2.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.2 Model Accuracy">§6.2, ¶2</a></span></span>.
 A model that occupies the whole cluster with one copy cannot use the
 method at all. Moreover, the number of data per step changes with each
 failure. Tests with models of three billion active parameters on <span
 class="claim" src="2602.00277v1#S6.SS2.p2">256
-GPUs</span><sup class="sn-ref"><a href="#note-60" title="Salpekar et al. 2026, Section 6.2 Model Accuracy">60b</a></sup>
+GPUs</span><sup class="sn-ref"><a href="#note-61" title="Salpekar et al. 2026, Section 6.2 Model Accuracy">61b</a></sup>
 showed no loss of quality, but it is not known whether this holds for
 the largest models.</p>
 <div class="take">
@@ -2233,16 +2244,16 @@ could still compute.</p>
 <p>Oobleck, a research system, prepares <span class="claim"
 src="2309.08125v2#S1.p5">several arrangements of the same model for
 different numbers of
-servers</span><label id="note-61" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jang et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2309.08125v2#S1.p5" target="_blank" rel="noopener" title="Jang et al. 2023, 1. Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2309.08125v2#abstract" target="_blank" rel="noopener" title="Jang et al. 2023, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2309.08125v2#S7.SS1.p1" target="_blank" rel="noopener" title="Jang et al. 2023, 7.1. Experimental Setup">§7.1, ¶1</a></span></span>
+servers</span><label id="note-62" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jang et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2309.08125v2#S1.p5" target="_blank" rel="noopener" title="Jang et al. 2023, 1. Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2309.08125v2#abstract" target="_blank" rel="noopener" title="Jang et al. 2023, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2309.08125v2#S7.SS1.p1" target="_blank" rel="noopener" title="Jang et al. 2023, 7.1. Experimental Setup">§7.1, ¶1</a></span></span>
 before the training begins. After a failure it combines the remaining
 servers to new pipelines from these arrangements. The state comes from
 <span class="claim" src="2309.08125v2#abstract">other copies of the
-model</span><sup class="sn-ref"><a href="#note-61" title="Jang et al. 2023, abstract">61b</a></sup>.
+model</span><sup class="sn-ref"><a href="#note-62" title="Jang et al. 2023, abstract">62b</a></sup>.
 If the job trains at least one copy more than the number of simultaneous
 failures, the state is never
-lost<label id="note-62" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>, <em>Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates</em></span></span>.
+lost<label id="note-63" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.08125" target="_blank" rel="noopener" data-title="Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates" data-authors="Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others">Jang et al. 2023</a>, <em>Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates</em></span></span>.
 The evaluation used <span class="claim" src="2309.08125v2#S7.SS1.p1">30
-GPUs</span><sup class="sn-ref"><a href="#note-61" title="Jang et al. 2023, 7.1. Experimental Setup">61c</a></sup>,
+GPUs</span><sup class="sn-ref"><a href="#note-62" title="Jang et al. 2023, 7.1. Experimental Setup">62c</a></sup>,
 so nothing is known about large clusters.</p>
 <div class="take">
 <p>Arrangements for fewer servers have to be prepared before the run.
@@ -2261,7 +2272,7 @@ those of the spare server in the background. On up to 1,024 GPUs, the
 training was interrupted for <span class="claim"
 src="url_usenix-org-system-files-osdi26-lao-pdf-efc28bb5#p107">less than
 30 seconds after an unexpected
-failure</span><label id="note-63" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lao.pdf" target="_blank" rel="noopener" title="paragraph p107">TrainMover: An Interruption-Resilient Runtime for ML Trainin, Section 8.2 End-to-end Experiments</a></span></span>.
+failure</span><label id="note-64" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-lao.pdf" target="_blank" rel="noopener" title="paragraph p107">TrainMover: An Interruption-Resilient Runtime for ML Trainin, Section 8.2 End-to-end Experiments</a></span></span>.
 The authors <span class="claim"
 src="url_usenix-org-system-files-osdi26-lao-pdf-efc28bb5#p34">assume
 that the faulty server is known at
@@ -2269,10 +2280,11 @@ once</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5<
 so detection and localisation are not included. The method also requires
 that another server holds the current state. Otherwise the state has to
 be loaded from the storage.</p>
-<p>FlashFix keeps the state of the training on spare servers and needs
-<span class="claim" src="2612.24905v1#S1.p7">0.4 to 14.1 seconds, for
-less than 4%
-overhead</span><label id="note-64" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.24905v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Chaudhry and Bhardwaj 2026, Section 1 Introduction</a></span></span>
+<p>FlashFix keeps the state of the training on spare servers, with the
+help of network cards that have their own processors. It needs <span
+class="claim" src="2612.24905v1#S1.p7">0.4 to 14.1 seconds, for less
+than 4% overhead without a
+failure</span><label id="note-65" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.24905v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Chaudhry and Bhardwaj 2026, Section 1 Introduction</a></span></span>
 in the evaluation of its authors. Whether such an overhead is worthwhile
 depends on the number of failures, as
 <a class="lec self" href="#which-stage-to-improve-first">§6</a>
@@ -2298,19 +2310,19 @@ unfinished answers. In Reflection’s report, the first new batch after
 such a restart <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p39">could
 take more than an hour with long
-tasks</span><label id="note-65" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Reflection 2026</span>, <span class="pl">a</span> <a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable">RL infrastructure with Ray, Making components independently recoverable</a>; <span class="pl">b</span> <a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…</a></span></span>.
+tasks</span><label id="note-66" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Reflection 2026</span>, <span class="pl">a</span> <a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable">RL infrastructure with Ray, Making components independently recoverable</a>; <span class="pl">b</span> <a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" target="_blank" rel="noopener" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…</a></span></span>.
 Moreover, <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p40">short
 answers are finished first, so the first batches have a different
-composition</span><sup class="sn-ref"><a href="#note-65" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable">65a</a></sup>.
+composition</span><sup class="sn-ref"><a href="#note-66" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable">66a</a></sup>.
 The company therefore restarts <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p45">only
 the training part, while the other programs remain in
-place</span><sup class="sn-ref"><a href="#note-65" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">65b</a></sup>.
+place</span><sup class="sn-ref"><a href="#note-66" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">66b</a></sup>.
 The generation <span class="claim"
 src="url_reflection-ai-blog-scaling-beam-rl-infra-ray-1c9e212c#p46">pauses
 during the recovery, but the unfinished answers are
-retained</span><sup class="sn-ref"><a href="#note-65" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">65b</a></sup>.</p>
+retained</span><sup class="sn-ref"><a href="#note-66" title="Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ’Recover the trainer while retaining the res…">66b</a></sup>.</p>
 <div class="take">
 <p>In a job of several programs, restart only the one that has failed.
 Otherwise the refilling of the others can last longer than the restart
@@ -2436,8 +2448,7 @@ sizes that explicit failures are the majority, and that <span
 class="claim" src="2509.16293v4#S2.SS2.p2">more than
 10%</span><sup class="sn-ref"><a href="#note-3" title="Wan et al. 2025, 2.2. Observations on Training Incidents">3b</a></sup>
 are difficult to detect, which is close to the last two rows. In another
-cluster the shares and the times will be different. The example thus
-supplies the method of the decision, but not its result.</p>
+cluster the shares and the times will be different.</p>
 <div class="take">
 <p>Record for each restart the time of every stage, whether there was a
 message, and whether a server was replaced. Without these values the
@@ -2648,8 +2659,8 @@ the overhead of 5% would be larger than the gain
 (<a class="lec self" href="#recovery-without-a-full-restart">§5</a>,
 <a class="lec self" href="#which-stage-to-improve-first">§6</a>).<span
 class="calc">Exercise 8 | Whole job: (60 − 12) ÷ 60 = 80% | Groups: (48
-+ 10 × 7 ÷ 8) ÷ 60 = 95% | With 5% less speed: 95% × 0.95 =
-90%</span></li>
++ 10 × 7 ÷ 8) ÷ 60 = 95% | With steps that take 5% longer: 94.6% ÷ 1.05
+= 90%</span></li>
 <li>The localisation. The monitor saves 9 minutes in 30% of the
 failures, or 2.7 on average. The spare servers save 7 minutes in 25%, or
 1.8. The localisation saves 4 minutes in every failure, and the start-up
@@ -2718,7 +2729,7 @@ Table of evidence
 <tr class="odd">
 <td style="text-align: left;">Interruptions of Llama 3</td>
 <td style="text-align: left;">Llama 3
-report<label id="note-66" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
+report<label id="note-67" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
 <td style="text-align: left;">16,384 GPUs, 54 days</td>
 <td style="text-align: left;">technical report, 2024</td>
 </tr>
@@ -2728,7 +2739,7 @@ steps, degrees of recovery</td>
 <td style="text-align: left;">Unicron,
 Alibaba<sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup></td>
 <td style="text-align: left;">256 GPUs in the example</td>
-<td style="text-align: left;">preprint, 2024</td>
+<td style="text-align: left;">preprint, 2023</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Stages of a restart</td>
@@ -2757,7 +2768,7 @@ Reflection<sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">1
 <td style="text-align: left;">Loss before and after automatic
 diagnosis</td>
 <td style="text-align: left;">C4,
-Alibaba<label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>, <em>Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization</em></span></span></td>
+Alibaba<label id="note-68" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2406.04594" target="_blank" rel="noopener" data-title="Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization" data-authors="Jianbo Dong, Bin Luo, Jun Zhang, and 22 others">Dong et al. 2024a</a>, <em>Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization</em></span></span></td>
 <td style="text-align: left;">one job on 2,400 GPUs</td>
 <td style="text-align: left;">paper, 2024</td>
 </tr>
@@ -2765,7 +2776,7 @@ Alibaba<label id="note-67" for="sn-130" class="margin-toggle sidenote-number"></
 <td style="text-align: left;">Detection, removal of groups, spare
 servers, hot update</td>
 <td style="text-align: left;">ByteRobust,
-ByteDance<label id="note-68" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>, <em>Robust LLM Training Infrastructure at ByteDance</em></span></span></td>
+ByteDance<label id="note-69" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.16293" target="_blank" rel="noopener" data-title="Robust LLM Training Infrastructure at ByteDance" data-authors="Borui Wan, Gaohong Liu, Zuquan Song, and 32 others">Wan et al. 2025</a>, <em>Robust LLM Training Infrastructure at ByteDance</em></span></span></td>
 <td style="text-align: left;">jobs on 9,600 GPUs. Replacement partly
 simulated</td>
 <td style="text-align: left;">paper, 2025</td>
@@ -2775,14 +2786,14 @@ simulated</td>
 traffic as a signal, start-up</td>
 <td style="text-align: left;">MegaScale,
 ByteDance<sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup></td>
-<td style="text-align: left;">more than 10,000 GPUs. Start-up at
-2,048</td>
+<td style="text-align: left;">more than 10,000 GPUs. Setting up the
+connections at 2,048</td>
 <td style="text-align: left;">paper, 2024</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Progress inside the communication</td>
 <td style="text-align: left;">Mycroft,
-ByteDance<sup class="sn-ref"><a href="#note-37" title="Deng et al. 2025 (Mycroft)">37b</a></sup></td>
+ByteDance<sup class="sn-ref"><a href="#note-38" title="Deng et al. 2025 (Mycroft)">38b</a></sup></td>
 <td style="text-align: left;">statistics from production</td>
 <td style="text-align: left;">paper, 2025</td>
 </tr>
@@ -2798,7 +2809,7 @@ Meta<sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a><
 <tr class="odd">
 <td style="text-align: left;">Slow servers, overhead of recording</td>
 <td
-style="text-align: left;">ARGUS<sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup></td>
+style="text-align: left;">ARGUS<sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup></td>
 <td style="text-align: left;">cases from production. Overhead on 8 and
 32 GPUs</td>
 <td style="text-align: left;">preprint, 2026</td>
@@ -2806,28 +2817,28 @@ style="text-align: left;">ARGUS<sup class="sn-ref"><a href="#note-43" title="Sam
 <tr class="even">
 <td style="text-align: left;">Detection service</td>
 <td
-style="text-align: left;">NVIDIA<label id="note-69" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" data-title="Keep Distributed Training Running with Automated Workload Recovery">NVIDIA 2026, NVIDIA Recovery</a>, <em>Keep Distributed Training Running with Automated Workload Recovery</em></span></span></td>
+style="text-align: left;">NVIDIA<label id="note-70" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" target="_blank" rel="noopener" data-title="Keep Distributed Training Running with Automated Workload Recovery">NVIDIA 2026, NVIDIA Recovery</a>, <em>Keep Distributed Training Running with Automated Workload Recovery</em></span></span></td>
 <td style="text-align: left;">one cluster, three months</td>
 <td style="text-align: left;">vendor’s post, 2026</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Restart of a process</td>
 <td
-style="text-align: left;">Leto<label id="note-70" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>, <em>Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware</em></span></span></td>
+style="text-align: left;">Leto<label id="note-71" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.00687" target="_blank" rel="noopener" data-title="Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware" data-authors="Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim">Kim et al. 2026a</a>, <em>Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware</em></span></span></td>
 <td style="text-align: left;">64 GPUs in the comparison</td>
 <td style="text-align: left;">preprint, 2026</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">State on spare servers</td>
 <td
-style="text-align: left;">FlashFix<label id="note-71" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.24905" target="_blank" rel="noopener" data-title="FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping" data-authors="Gohar Irfan Chaudhry, Ankit Bhardwaj">Chaudhry and Bhardwaj 2026</a>, <em>FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping</em></span></span></td>
+style="text-align: left;">FlashFix<label id="note-72" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.24905" target="_blank" rel="noopener" data-title="FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping" data-authors="Gohar Irfan Chaudhry, Ankit Bhardwaj">Chaudhry and Bhardwaj 2026</a>, <em>FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping</em></span></span></td>
 <td style="text-align: left;">small cluster</td>
 <td style="text-align: left;">preprint, 2026</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Prepared arrangements</td>
 <td
-style="text-align: left;">Oobleck<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+style="text-align: left;">Oobleck<sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup></td>
 <td style="text-align: left;">30 GPUs</td>
 <td style="text-align: left;">paper, 2023</td>
 </tr>
@@ -2840,7 +2851,7 @@ style="text-align: left;">Oobleck<sup class="sn-ref"><a href="#note-62" title="S
 <li>Wan et al., <em>ByteRobust</em> (2025): a complete system for
 production, from the queries of the hardware to the spare servers, with
 statistics of its
-failures<sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.</li>
+failures<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</li>
 <li>Jiang et al., <em>MegaScale</em> (2024),
 <a class="lec self" href="#replacement-and-start-up">§4</a> to
 <a class="lec self" href="#which-stage-to-improve-first">§6</a>: the
@@ -2862,7 +2873,7 @@ advance<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f5-2-checkpointing/index.html">← Lecture 5.2: Checkpointing</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Chaudhry and Bhardwaj 2026.</b> FlashFix: Live Failure Recovery for Distributed Training via Node Hot-Swapping. Gohar Irfan Chaudhry, Ankit Bhardwaj. <a href="https://arxiv.org/abs/2612.24905" rel="noopener">arXiv:2612.24905</a></li><li><b>Deng et al. 2025 (Mycroft).</b> Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training. <a href="https://geraldleizhang.com/publications/Mycroft_SOSP25.pdf" rel="noopener">geraldleizhang.com</a></li><li><b>Dong et al. 2024a.</b> Enhancing Large-Scale AI Training Efficiency: The C4 Solution for Real-Time Anomaly Detection and Communication Optimization. Jianbo Dong, Bin Luo, Jun Zhang, and 22 others. <a href="https://arxiv.org/abs/2406.04594" rel="noopener">arXiv:2406.04594</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>He et al. 2023.</b> Unicron: Economizing Self-Healing LLM Training at Scale. Tao He, Xue Li, Zhibin Wang, and 4 others. <a href="https://arxiv.org/abs/2401.00134" rel="noopener">arXiv:2401.00134</a></li><li><b>Jang et al. 2023.</b> Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates. Insu Jang, Zhenning Yang, Zhen Zhang, and 2 others. <a href="https://arxiv.org/abs/2309.08125" rel="noopener">arXiv:2309.08125</a></li><li><b>Jiang et al. 2024.</b> MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs. Ziheng Jiang, Haibin Lin, Yinmin Zhong, and 29 others. <a href="https://arxiv.org/abs/2402.15627" rel="noopener">arXiv:2402.15627</a></li><li><b>Kim et al. 2026a.</b> Leto: Fast In-Place Recovery for LLM Training on Surviving Hardware. Geon-Woo Kim, Joon Ha Kim, Daehyeok Kim. <a href="https://arxiv.org/abs/2610.00687" rel="noopener">arXiv:2610.00687</a></li><li><b>Salpekar et al. 2026.</b> Training LLMs with Fault Tolerant HSDP on 100,000 GPUs. Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others. <a href="https://arxiv.org/abs/2602.00277" rel="noopener">arXiv:2602.00277</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>TrainMover: An Interruption-Resilient Runtime for ML Trainin.</b> TrainMover: An Interruption-Resilient Runtime for ML Training. <a href="https://www.usenix.org/system/files/osdi26-lao.pdf" rel="noopener">usenix.org</a></li><li><b>Wan et al. 2025.</b> Robust LLM Training Infrastructure at ByteDance. Borui Wan, Gaohong Liu, Zuquan Song, and 32 others. <a href="https://arxiv.org/abs/2509.16293" rel="noopener">arXiv:2509.16293</a></li><li><b>Xue et al. 2026 (MegaScale-Omni).</b> MegaScale-Omni: A Hyper-Scale, Workload-Resilient System for MultiModal LLM Training in Production. Chunyu Xue, Yangrui Chen, Jianyu Jiang, and 14 others. <a href="https://arxiv.org/abs/2605.08962" rel="noopener">arXiv:2605.08962</a></li><li><b>Zhou et al. 2026a.</b> ARGUS: Production-Scale Tracing and Performance Diagnosis for over 10,000-GPU Clusters. Jiasheng Zhou, Longbin Zeng, Clavis Chen, and 5 others. <a href="https://arxiv.org/abs/2606.20374" rel="noopener">arXiv:2606.20374</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>NVIDIA 2026, NVIDIA Recovery.</b> Keep Distributed Training Running with Automated Workload Recovery. <a href="https://developer.nvidia.com/blog/keep-distributed-training-running-with-automated-workload-recovery/" rel="noopener">developer.nvidia.com</a></li><li><b>Reflection 2026, Beam 2.0 post.</b> Pretraining Beam 2.0. <a href="https://reflection.ai/blog/pretraining-beam2" rel="noopener">reflection.ai</a></li><li><b>Reflection 2026, RL infrastructure with Ray.</b> Building and scaling Beam 1.0’s RL infrastructure with Ray. <a href="https://reflection.ai/blog/scaling-beam-RL-infra-ray" rel="noopener">reflection.ai</a></li></ol></section></article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 0: Overview"><a class="lec" href="../f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Tokenisation and data loading</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Mixture of experts and optimisers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../f3-5-multimodal/index.html">Multimodal models</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../f7-7-distillation/index.html">Distillation and small models</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Acquisition physics and the sparse-view inverse problem</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Classical reconstruction and differentiable 2D/3D registration</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Supervised, unrolled, and parametric networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural attenuation fields</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Radiative Gaussian splatting</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Generative priors, flow matching, and contrast kinetics</a></div><div data-g="Evaluation and translation"><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Metrics, topology losses, datasets, and simulators</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">Angiography-derived physiology and clinical trials</a></div></div></nav><nav id="cmp-notation" hidden><div data-k="lambda_int" data-m="interruptions of a job caused per accelerator per hour (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="k_att" data-m="attempts in pass@k and pass^k (kept as in the metric names; not 1.1&#x27;s matrix dimension k) (8.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div><div data-k="k_merge" data-m="encoder patches merged into one token of the context (3.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></div></nav>
-<script>(()=>{var xe=Object.defineProperty;var D=(t,e)=>{for(var o in e)xe(t,o,{get:e[o],enumerable:!0})};var V={};D(V,{mount:()=>Le,sec:()=>Y});var U={G:16384,interruptions:419,days:54},Ue=U.interruptions/(U.days*24*U.G);var we=6*405e9*8192*16*128/(16384*4e14),se={det:{label:"detection",options:{timeout30:{label:"NCCL timeout (30 min)",min:30,src:"ByteRobust: 30 or 60 min for NCCL; C4: hang up to 30 min"},timeout10:{label:"PyTorch default timeout (10 min)",min:10,src:"ByteRobust Table 3: ~10 minutes"},steps3:{label:"step-time monitor (3 steps)",min:3*we/60,src:"Unicron: 3x the average iteration time; Llama 3 step 6.2 s (ours)"},inspect:{label:"inspection (30 s)",min:.5,src:"ByteRobust Table 3: 30 s for network items"}}},loc:{label:"localisation",options:{manual:{label:"manual diagnosis (90 min)",min:90,src:"ByteRobust: a hang took more than 1.5 h of manual diagnosis"},tests15:{label:"stop-time tests (15 min)",min:15,src:"ByteRobust: explicit failures 2-15 min"},tests2:{label:"stop-time tests (2 min)",min:2,src:"ByteRobust: explicit failures 2-15 min"},trace:{label:"collective tracing (20 s)",min:20/60,src:"Mycroft: root cause within 20 s in 60% of cases"}}},repl:{label:"replacement",options:{requeue:{label:"requeue the whole job (768 s)",min:768/60,src:"ByteRobust Table 7, 1,024 x 16 GPUs"},standby:{label:"warm standby (71 s)",min:768/10.87/60,src:"ours: 768 s / 10.87 (ByteRobust's ratio to requeue)"},inplace:{label:"none: same machines",min:0,src:"failure that leaves the hardware usable"}}},rest:{label:"restore",options:{remote30:{label:"remote checkpoint every 30 min (17.2 min)",min:129.49/60+15,src:"ByteCheckpoint 405B load 129.49 s + half of a 30-min interval"},memory:{label:"in-memory checkpoint + spare (88 s)",min:88/60,src:"Leto Table 3, Gemini+ on Kimi-MoE, 64 A100s"},leto:{label:"in-place retained state (19 s; same machines only)",min:19/60,src:"Leto Table 3, Leto at interval 11; hardware-operable failures only"}}},slow:{label:"slow phase",options:{none:{label:"full speed at once (0)",min:0,src:"assumption of the four-stage sum"},climbLow:{label:"gradual climb as in Beam, lower estimate (20 min lost)",min:0,src:"ours: Beam, even rise to 90% at 34 min and 95% at 50 min (medians)"},climb:{label:"gradual climb as in Beam, upper estimate (34 min lost)",min:0,src:"ours: Beam, average MFU 18% against 21% steady, 103 recoveries"}}}};var ye=(t=18,e=21,o=21.9,n=.77,s=103)=>o*24*60*n*(1-t/e)/s;se.slow.options.climb.min=ye();function ke(t=34,e=50){let o=e-t;return t*(1-.9/2)+o*(1-.925)+o*.025}se.slow.options.climbLow.min=ke();var y={D:12,interval:18,repair:10,stall:3,rejoin:100/60};function re({stall:t=y.stall,rejoin:e=0,full:o=!1}={},{D:n,interval:s,repair:i}=y){return o?(s-i)/s:(s-i+(i-t-e)*(n-1)/n)/s}var R={P:4,D:8,c:.9,a:.1,x:.1};function $e({P:t,D:e,c:o,a:n,x:s},i){let u=Array.from({length:e},(r,c)=>o*(1+(c===i.j?s:0))),m=Math.max(...u);return{at:(r,c)=>({compute:o*(1+(r===i.i&&c===i.j?s:0)),coll:m-u[c]+n,wait:m-u[c],step:m+n}),step:m+n,healthyStep:o+n,slowdown:(m+n)/(o+n)-1}}function Me(t,e,o){return t===o.i&&e===o.j?"hung kernel":e===o.j?"send/recv":"all-reduce"}var Ee=(t,e,o)=>!(t===o.i&&e===o.j);function X(t,e,o,n=R){let{P:s,D:i}=n,u=[],m=$e(n,o);for(let r=0;r<s;r++)for(let c=0;c<i;c++){let p;t==="slow"?p=m.at(r,c)[e]??m.step:p=e==="stacks"?Me(r,c,o):e==="logs"?Ee(r,c,o)?"log":"no log":"stopped",u.push({i:r,j:c,v:p})}let l;if(t==="slow"){let r=u.map(d=>d.v),c=Math.min(...r),p=Math.max(...r);p-c<1e-9?l=u:e==="coll"||e==="wait"?l=u.filter(d=>d.v-c<1e-9):l=u.filter(d=>p-d.v<1e-9)}else if(e==="step")l=u;else{let r={};for(let p of u)r[p.v]=(r[p.v]||0)+1;let c=Object.entries(r).sort((p,d)=>d[1]-p[1])[0][0];l=u.filter(p=>p.v!==c)}return{cells:u,suspects:l,falsePositives:l.filter(r=>!(r.i===o.i&&r.j===o.j)).length,model:m}}var Xe=(()=>{let t=[0];for(let e=1;e<=2e5;e++)t[e]=t[e-1]+Math.log(e);return e=>t[e]})();function M(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function ie(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function a(t,e={},...o){let n=document.createElement(t);for(let[s,i]of Object.entries(e))s==="class"?n.className=i:s.startsWith("on")?n.addEventListener(s.slice(2),i):i!==!1&&i!=null&&n.setAttribute(s,i===!0?"":i);for(let s of o.flat())s!=null&&n.append(s.nodeType?s:document.createTextNode(s));return n}function _(t,e,{min:o,max:n,step:s,value:i,fmt:u=l=>l},m){let l=a("output",{for:t},u(i)),r=a("input",{type:"range",id:t,min:o,max:n,step:s,value:i});return r.addEventListener("input",()=>{l.textContent=u(+r.value),m(+r.value)}),{el:a("label",{class:"ctl",for:t},a("span",{class:"ctl-name"},e),r,l),input:r,value:()=>+r.value}}function j(t,e,o,n){let s=a("div",{class:"seg",role:"radiogroup"});for(let[i,u]of e){let m=`${t}-${i}`,l=a("input",{type:"radio",name:t,id:m,value:i,checked:i===o});l.addEventListener("change",()=>l.checked&&n(i)),s.append(l,a("label",{for:m},u))}return s}var le={slow:[["coll","time in the all-reduce"],["compute","time of the computation"],["step","step time"]],hang:[["stacks","what each process does"],["logs","record at the timeout"]]},Se={coll:"Time of each server in the all-reduce",compute:"Time of the computation on each server",step:"Step time on each server",stacks:"What the process on each server does",logs:"Record of the last operation at the timeout"},Ae={"all-reduce":"all-reduce","send/recv":"waits","hung kernel":"computes",log:"record","no log":"missing"},Y=t=>(10*t).toFixed(1);function Le(t){let e={kind:"slow",metric:"coll",fault:{i:1,j:2}},o=a("div",{class:"fig-panel lo",role:"group"}),n=a("p",{class:"fig-readout","aria-live":"polite"}),s=a("div",{class:"controls"}),i=()=>s.replaceChildren(j(`lo-${e.kind}`,le[e.kind],e.metric,l=>{e.metric=l,m()})),u=j("lo-kind",[["slow","one slow server"],["hang","one hanging server"]],"slow",l=>{e.kind=l,e.metric=le[l][0][0],i(),m()});t.append(o,s,a("div",{class:"controls"},u),n),i();function m(l){let r=X(e.kind,e.metric,e.fault),c=r.suspects.length,p=c===R.P*R.D,d=new Set(p?[]:r.suspects.map(f=>`${f.i},${f.j}`)),g=(f,w)=>r.cells.find($=>$.i===f&&$.j===w).v,x=e.kind==="slow",v=a("div",{class:"lo-grid"},a("span"),Array.from({length:R.P},(f,w)=>a("span",{class:"lo-h"},`stage ${w+1}`)));for(let f=0;f<R.D;f++){v.append(a("span",{class:"lo-h"},`copy ${f+1}`));for(let w=0;w<R.P;w++){let $=g(w,f),T=x?`${Y($)} s`:Ae[$],C=d.has(`${w},${f}`),L=a("button",{type:"button",class:`lo-c${C?" lo-sus":""}`,"aria-label":`copy ${f+1}, stage ${w+1}: ${T}${C?", suspected":""}. Select to move the fault here.`},T);L.addEventListener("click",()=>{e.fault={i:w,j:f},m(!0)}),l===!0&&w===e.fault.i&&f===e.fault.j&&queueMicrotask(()=>L.focus()),v.append(L)}}let k=`copy ${e.fault.j+1}, stage ${e.fault.i+1}`,A=Y(X("slow","coll",e.fault).model.at(e.fault.i,e.fault.j).coll),h={coll:`The four servers of copy ${e.fault.j+1} spend only ${A} s in the all-reduce, because they arrive last. They are the suspects.`,compute:`Only one server needs 9.9 s: ${k}. It is the slow one.`,step:"The step takes 10.9 s for all 32 servers. It shows that something is slow, but not where.",stacks:`Seven copies wait in the all-reduce. Copy ${e.fault.j+1} has not arrived: three of its servers wait for the fourth, which still computes.`,logs:`One server cannot record its last operation: ${k}. This is known only after the timeout.`}[e.metric];o.setAttribute("aria-label",`32 servers, eight copies with four stages. ${h}`),n.textContent=h,o.replaceChildren(a("p",{class:"lo-t"},Se[e.metric]),v)}m()}var J={};D(J,{mount:()=>Re});var ae=7.7592592592592595,H=t=>1440/ae*(16384/t),ce=15,Te=.5,q=ce/2,W=[["Detection",10,1],["Localisation",5,1],["Replacement",8,1],["Start-up",4,2]],G=t=>W.map(([,e,o],n)=>t[n]?o:e),O=t=>t.reduce((e,o)=>e+o,0),F=(t,e,o=ce,n=Te)=>o/(t*Math.exp(e/t)*Math.expm1((o+n)/t)),pe=ae/2,K=(t,e)=>{let o=Math.exp(-t);for(let n=1;n<=e;n++)o*=t/n;return o},ue=(t,e)=>{let o=0;for(let n=0;n<=e;n++)o+=K(t,n);return Math.max(0,1-o)},de=t=>t+3*Math.sqrt(t);var Q=t=>Math.round(100*t)+"%",N=[...W.map(t=>t[0]),"Repeated work"],Ce=O(G([]))+q;function Re(t){let e=[!0,!0,!0,!0],o=16384,n=a("div",{class:"fig-panel tl",role:"img"}),s=a("p",{class:"fig-readout","aria-live":"polite"}),i=W.map(([r,c,p],d)=>{let g=a("input",{type:"checkbox",id:`tl-${d}`,checked:!0});return g.addEventListener("change",()=>{e[d]=g.checked,l()}),a("label",{class:"tl-ctl",for:`tl-${d}`},g,a("span",{class:`tl-key tl-s${d}`}),`${r}: ${c} \u2192 ${p} min`)}),u=j("tl-g",[["16384","16,384 GPUs"],["131072","131,072 GPUs"]],"16384",r=>{o=+r,l()});t.append(n,a("fieldset",{class:"tl-set"},a("legend",{},"Improved stages"),...i),a("div",{class:"controls"},u),s);let m=(r,c)=>{let p=[...c,q],d=O(p),g=O(c);return a("div",{class:"tl-row"},a("p",{class:"tl-head"},a("b",{},r),` ${d} minutes for each failure, of which ${g} for the restart. Effective training time ${Q(F(H(o),g))}.`),a("div",{class:"tl-bar",style:`width:${100*d/Ce}%`},p.map((x,v)=>a("span",{class:`tl-seg tl-s${v}`,style:`flex:${x} 1 0`},a("i",{class:`tl-name${x<7?" tl-tight":""}${x<4?" tl-none":""}`},N[v]),a("b",{},String(x))))))};function l(){let r=H(o),c=G([]),p=G(e),d=[...p,q],g=d.indexOf(Math.max(...d));n.replaceChildren(m("Before:",c),m(e.every(Boolean)?"With all improvements:":"With the selected improvements:",p)),s.textContent=`One interruption every ${Math.round(r)} minutes. The longest part is now: ${N[g].toLowerCase()}, ${d[g]} minutes.`,n.setAttribute("aria-label",`Two bars in minutes for ${o.toLocaleString("en-US")} GPUs. Before: ${N.map((x,v)=>`${x} ${[...c,q][v]}`).join(", ")}; effective training time ${Q(F(r,O(c)))}. Now: ${N.map((x,v)=>`${x} ${d[v]}`).join(", ")}; effective training time ${Q(F(r,O(p)))}.`)}l()}var Z={};D(Z,{mount:()=>Oe});var je="http://www.w3.org/2000/svg",E=(t,e={},o)=>{let n=document.createElementNS(je,t);for(let[s,i]of Object.entries(e))n.setAttribute(s,i);return o!=null&&(n.textContent=o),n};function me({W:t,H:e,x:o,y:n,xName:s,yName:i,left:u=34,right:m=12,bottom:l=44}){let c=M("--ink-3"),p=M("--rule"),d=E("svg",{viewBox:`0 0 ${t} ${e}`,width:t,height:e,role:"img"}),g=h=>u+(h-o[0])/(o[1]-o[0])*(t-u-m),x=h=>e-l-(h-n[0])/(n[1]-n[0])*(e-30-l),v=(h,f,w,$={})=>{let T=E("text",{x:h,y:f,"font-size":13,fill:c,stroke:M("--bg"),"stroke-width":4,"paint-order":"stroke","stroke-linejoin":"round",...$});return[].concat(w).forEach((C,L)=>T.append(E("tspan",{x:h,dy:L?17:0},C))),d.append(T),T},k=(h,f)=>d.append(E("polyline",{points:h.map(([w,$])=>`${g(w)},${x($)}`).join(" "),fill:"none","stroke-width":2.5,"stroke-linejoin":"round",...f})),A=(h,f,w,$=5)=>d.append(E("circle",{cx:g(h),cy:x(f),r:$,fill:w,stroke:M("--bg"),"stroke-width":1.5}));for(let h of n[2])d.append(E("line",{x1:u,x2:t-m,y1:x(h),y2:x(h),stroke:h?p:c})),v(u-7,x(h)+4,String(h),{"text-anchor":"end","font-size":12});for(let h of o[2])v(g(h),e-l+17,String(h),{"text-anchor":"middle","font-size":12});return v(2,13,i,{"font-size":12}),v(u,e-5,s,{"font-size":12}),{svg:d,X:g,Y:x,text:v,line:k,dot:A,top:30}}function z(t,e){e(),ie(e),document.fonts?.ready.then(e);let o=t.clientWidth;window.ResizeObserver&&new ResizeObserver(()=>{Math.abs(t.clientWidth-o)>1&&(o=t.clientWidth,e())}).observe(t)}var fe=4,Be=t=>Math.round(100*t)+"%";function Oe(t){let e={full:!1,rejoin:0},o=a("div",{class:"fig-panel"}),n=a("p",{class:"fig-readout","aria-live":"polite"}),s=j("rp-mode",[["group","one group leaves"],["full","whole job restarts"]],"group",l=>{e.full=l==="full",u.hidden=e.full,m()}),i=a("input",{type:"checkbox",id:"rp-back"});i.addEventListener("change",()=>{e.rejoin=i.checked?y.rejoin:0,m()});let u=a("label",{class:"tl-ctl",for:"rp-back"},i,"add 100 s of standstill at the return");t.append(o,a("div",{class:"controls"},s,u),n);function m(){let l=Math.max(300,Math.min(860,Math.round(o.clientWidth||656))),r=l<560,c=66,p=17,d=26,g=d+y.D*p,x=g+44,v=y.repair-e.rejoin,k=b=>c+b/y.interval*(l-c-8),A=E("svg",{viewBox:`0 0 ${l} ${x}`,width:l,height:x,role:"img"}),h=(b,S,B,P={})=>A.append(E("text",{x:b,y:S,"font-size":12,fill:M("--ink-3"),...P},B)),f=(b,S,B,P,I)=>B>S&&A.append(E("rect",{x:k(S),y:d+b*p+1,width:k(B)-k(S),height:p-2,fill:M(P),"fill-opacity":I})),w=["--decay",.5],$=["--erase",.85],T=["--read",.85];for(let b=0;b<y.D;b++){let S=b===fe;h(c-7,d+(b+.5)*p+4,`group ${b+1}`,{"text-anchor":"end",...S?{fill:M("--ink"),"font-weight":600}:{}}),e.full?f(b,0,y.repair,...$):(f(b,0,y.stall,...$),f(b,y.stall,v,...S?T:w),f(b,v,y.repair,...$)),f(b,y.repair,y.interval,...w)}let C=(b,S)=>(k(b)+k(S))/2,L=(b,S,B,P,I=600)=>h(C(b,S),17,B,{"text-anchor":"middle",fill:M(P),"font-weight":I});e.full?L(0,10,"all groups stand still","--erase"):(L(0,3,r?"stop":"standstill","--erase"),L(3,v,r?"11 of 12 train":"eleven groups train","--decay"),e.rejoin&&!r&&L(v,10,"return","--erase")),L(y.repair,y.interval,r?"all train":"all groups train","--decay"),e.full||h(C(y.stall,v),d+(fe+.5)*p+4,e.rejoin?"starts again":r?"new server, start":"gets a new server and starts again",{"text-anchor":"middle",fill:M("--bg"),"font-weight":600,"font-size":r?11:12});for(let b of[0,3,6,9,12,15,18])h(k(b),g+16,String(b),{"text-anchor":b===18?"end":"middle"});h(c,g+36,"minutes after the failure");let oe=Be(re(e)),ne=e.full?`The whole job stands still for 10 of 18 minutes. Effective training time ${oe}, calculated.`:`All groups stand still for 3 minutes${e.rejoin?" and again for 100 seconds at the return":""}. The other eleven train during the rest of the repair. Effective training time ${oe}, calculated.`;A.setAttribute("aria-label",`Twelve groups over 18 minutes. ${ne}`),n.textContent=ne,o.replaceChildren(A)}z(o,m)}var te={};D(te,{mount:()=>qe});var ee=30,Pe=t=>t.toFixed(1),he=t=>t<5e-4?"less than 0.1%":t<.095?(100*t).toFixed(1)+"%":Math.round(100*t)+"%";function qe(t){let e=1,o=10,n=a("div",{class:"fig-panel"}),s=a("p",{class:"fig-readout","aria-live":"polite"}),i=_("sp-days","Days until a server is back",{min:.5,max:4,step:.5,value:1},l=>{e=l,m()}),u=_("sp-n","Spare servers",{min:0,max:ee,step:1,value:10},l=>{o=l,m()});for(let l of[i,u])l.el.classList.add("pl-ctl");t.append(n,a("div",{class:"controls"},i.el,u.el),s);function m(){let l=Math.max(300,Math.min(860,Math.round(n.clientWidth||656))),r=l<560,c=pe*e,p=me({W:l,H:r?280:300,x:[-.6,ee+.6,[0,5,10,15,20,25,30]],y:[0,30,[0,10,20,30]],left:40,yName:"share of the time, in per cent",xName:"servers missing at the same time"}),{X:d,Y:g}=p,x=d(1)-d(0),v=ue(c,o);for(let f=0;f<=ee;f++){let w=100*K(c,f);p.svg.append(E("rect",{x:d(f)-x*.4,y:g(w),width:x*.8,height:Math.max(0,g(0)-g(w)),fill:M(f>o?"--erase":"--decay")}))}let k=d(o+.5),A=o<16;p.svg.append(E("line",{x1:k,x2:k,y1:p.top,y2:g(0),stroke:M("--ink"),"stroke-width":1.5,"stroke-dasharray":"4 3"})),p.text(k+(A?7:-7),p.top+14,[`${o} spare servers`,"not sufficient",`for ${he(v)} of the time`].slice(0,3),{"text-anchor":A?"start":"end",fill:M("--ink")});let h=`On average ${Pe(c)} servers are missing. The rule gives ${Math.round(de(c))} spare servers. With ${o}, the reserve is too small for ${he(v)} of the time.`;p.svg.setAttribute("aria-label",`Bar chart. ${h}`),i.input.setAttribute("aria-valuetext",`${e} days`),s.textContent=h,n.replaceChildren(p.svg)}z(n,m)}var De={localise:V,recovery:J,replicas:Z,spares:te},We={1:"Intuition",2:"Mechanism",3:"Research"},be="frontier-level";function ge(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(be,String(t))}catch{}}function Ge(){let t=2;try{let e=+localStorage.getItem(be);We[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ge(+e.dataset.level));ge(t,!1)}function Fe(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=De[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(n){o.textContent="This figure could not be drawn.",console.error(n)}}}function Ne(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=s=>{t.textContent=s.dataset.def,t.hidden=!1;let i=s.getBoundingClientRect(),u=Math.min(320,window.innerWidth-32);t.style.width=u+"px",t.style.left=Math.max(16,Math.min(i.left+window.scrollX,window.scrollX+window.innerWidth-u-16))+"px",t.style.top=i.bottom+window.scrollY+6+"px",s.setAttribute("aria-describedby","term-pop")},n=s=>{e||(t.hidden=!0,s?.removeAttribute("aria-describedby"))};for(let s of document.querySelectorAll(".term"))s.addEventListener("mouseenter",()=>o(s)),s.addEventListener("mouseleave",()=>n(s)),s.addEventListener("focus",()=>o(s)),s.addEventListener("blur",()=>{e=null,n(s)}),s.addEventListener("click",i=>{i.stopPropagation(),e=e===s?null:s,e?o(s):n(s)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",s=>{s.key==="Escape"&&(e=null,t.hidden=!0)})}var ve='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function ze(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=ve,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(s=>s.trim()),o=document.createElement("span");o.className="calc-n",o.hidden=!0,e.forEach((s,i)=>{let u=document.createElement(i?"span":"b");u.textContent=s,o.append(u)});let n=document.createElement("button");n.className="calc-b",n.type="button",n.textContent="=",n.title="Our calculation",n.setAttribute("aria-label","Calculation: "+e[0]),n.setAttribute("aria-expanded","false"),n.addEventListener("click",()=>{o.hidden=!o.hidden,n.setAttribute("aria-expanded",String(!o.hidden))}),t.replaceWith(n,o)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=ve;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}Ge();ze();Ne();Fe();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
+<script>(()=>{var xe=Object.defineProperty;var D=(t,e)=>{for(var o in e)xe(t,o,{get:e[o],enumerable:!0})};var V={};D(V,{mount:()=>Le,sec:()=>Y});var U={G:16384,interruptions:419,days:54},Ue=U.interruptions/(U.days*24*U.G);var we=6*405e9*8192*16*128/(16384*4e14),se={det:{label:"detection",options:{timeout30:{label:"NCCL timeout (30 min)",min:30,src:"ByteRobust: 30 or 60 min for NCCL; C4: hang up to 30 min"},timeout10:{label:"PyTorch default timeout (10 min)",min:10,src:"ByteRobust Table 3: ~10 minutes"},steps3:{label:"step-time monitor (3 steps)",min:3*we/60,src:"Unicron: 3x the average iteration time; Llama 3 step 6.2 s (ours)"},inspect:{label:"inspection (30 s)",min:.5,src:"ByteRobust Table 3: 30 s for network items"}}},loc:{label:"localisation",options:{manual:{label:"manual diagnosis (90 min)",min:90,src:"ByteRobust: a hang took more than 1.5 h of manual diagnosis"},tests15:{label:"stop-time tests (15 min)",min:15,src:"ByteRobust: explicit failures 2-15 min"},tests2:{label:"stop-time tests (2 min)",min:2,src:"ByteRobust: explicit failures 2-15 min"},trace:{label:"collective tracing (20 s)",min:20/60,src:"Mycroft: root cause within 20 s in 60% of cases"}}},repl:{label:"replacement",options:{requeue:{label:"requeue the whole job (768 s)",min:768/60,src:"ByteRobust Table 7, 1,024 x 16 GPUs"},standby:{label:"warm standby (71 s)",min:768/10.87/60,src:"ours: 768 s / 10.87 (ByteRobust's ratio to requeue)"},inplace:{label:"none: same machines",min:0,src:"failure that leaves the hardware usable"}}},rest:{label:"restore",options:{remote30:{label:"remote checkpoint every 30 min (17.2 min)",min:129.49/60+15,src:"ByteCheckpoint 405B load 129.49 s + half of a 30-min interval"},memory:{label:"in-memory checkpoint + spare (88 s)",min:88/60,src:"Leto Table 3, Gemini+ on Kimi-MoE, 64 A100s"},leto:{label:"in-place retained state (19 s; same machines only)",min:19/60,src:"Leto Table 3, Leto at interval 11; hardware-operable failures only"}}},slow:{label:"slow phase",options:{none:{label:"full speed at once (0)",min:0,src:"assumption of the four-stage sum"},climbLow:{label:"gradual climb as in Beam, lower estimate (20 min lost)",min:0,src:"ours: Beam, even rise to 90% at 34 min and 95% at 50 min (medians)"},climb:{label:"gradual climb as in Beam, upper estimate (39 min lost)",min:0,src:"ours: Beam, average MFU 18% against 21% steady, 103 recoveries"}}}};var ye=(t=18,e=21,o=21.9,n=.89,s=103)=>o*24*60*n*(1-t/e)/s;se.slow.options.climb.min=ye();function ke(t=34,e=50){let o=e-t;return t*(1-.9/2)+o*(1-.925)+o*.025}se.slow.options.climbLow.min=ke();var y={D:12,interval:18,repair:10,stall:3,rejoin:100/60};function re({stall:t=y.stall,rejoin:e=0,full:o=!1}={},{D:n,interval:s,repair:i}=y){return o?(s-i)/s:(s-i+(i-t-e)*(n-1)/n)/s}var R={P:4,D:8,c:.9,a:.1,x:.1};function $e({P:t,D:e,c:o,a:n,x:s},i){let u=Array.from({length:e},(r,c)=>o*(1+(c===i.j?s:0))),m=Math.max(...u);return{at:(r,c)=>({compute:o*(1+(r===i.i&&c===i.j?s:0)),coll:m-u[c]+n,wait:m-u[c],step:m+n}),step:m+n,healthyStep:o+n,slowdown:(m+n)/(o+n)-1}}function Me(t,e,o){return t===o.i&&e===o.j?"hung kernel":e===o.j?"send/recv":"all-reduce"}var Ee=(t,e,o)=>!(t===o.i&&e===o.j);function X(t,e,o,n=R){let{P:s,D:i}=n,u=[],m=$e(n,o);for(let r=0;r<s;r++)for(let c=0;c<i;c++){let p;t==="slow"?p=m.at(r,c)[e]??m.step:p=e==="stacks"?Me(r,c,o):e==="logs"?Ee(r,c,o)?"log":"no log":"stopped",u.push({i:r,j:c,v:p})}let l;if(t==="slow"){let r=u.map(d=>d.v),c=Math.min(...r),p=Math.max(...r);p-c<1e-9?l=u:e==="coll"||e==="wait"?l=u.filter(d=>d.v-c<1e-9):l=u.filter(d=>p-d.v<1e-9)}else if(e==="step")l=u;else{let r={};for(let p of u)r[p.v]=(r[p.v]||0)+1;let c=Object.entries(r).sort((p,d)=>d[1]-p[1])[0][0];l=u.filter(p=>p.v!==c)}return{cells:u,suspects:l,falsePositives:l.filter(r=>!(r.i===o.i&&r.j===o.j)).length,model:m}}var Xe=(()=>{let t=[0];for(let e=1;e<=2e5;e++)t[e]=t[e-1]+Math.log(e);return e=>t[e]})();function M(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function ie(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function a(t,e={},...o){let n=document.createElement(t);for(let[s,i]of Object.entries(e))s==="class"?n.className=i:s.startsWith("on")?n.addEventListener(s.slice(2),i):i!==!1&&i!=null&&n.setAttribute(s,i===!0?"":i);for(let s of o.flat())s!=null&&n.append(s.nodeType?s:document.createTextNode(s));return n}function _(t,e,{min:o,max:n,step:s,value:i,fmt:u=l=>l},m){let l=a("output",{for:t},u(i)),r=a("input",{type:"range",id:t,min:o,max:n,step:s,value:i});return r.addEventListener("input",()=>{l.textContent=u(+r.value),m(+r.value)}),{el:a("label",{class:"ctl",for:t},a("span",{class:"ctl-name"},e),r,l),input:r,value:()=>+r.value}}function j(t,e,o,n){let s=a("div",{class:"seg",role:"radiogroup"});for(let[i,u]of e){let m=`${t}-${i}`,l=a("input",{type:"radio",name:t,id:m,value:i,checked:i===o});l.addEventListener("change",()=>l.checked&&n(i)),s.append(l,a("label",{for:m},u))}return s}var le={slow:[["coll","time in the all-reduce"],["compute","time of the computation"],["step","step time"]],hang:[["stacks","what each process does"],["logs","record at the timeout"]]},Se={coll:"Time of each server in the all-reduce",compute:"Time of the computation on each server",step:"Step time on each server",stacks:"What the process on each server does",logs:"Record of the last operation at the timeout"},Ae={"all-reduce":"all-reduce","send/recv":"waits","hung kernel":"computes",log:"record","no log":"missing"},Y=t=>(10*t).toFixed(1);function Le(t){let e={kind:"slow",metric:"coll",fault:{i:1,j:2}},o=a("div",{class:"fig-panel lo",role:"group"}),n=a("p",{class:"fig-readout","aria-live":"polite"}),s=a("div",{class:"controls"}),i=()=>s.replaceChildren(j(`lo-${e.kind}`,le[e.kind],e.metric,l=>{e.metric=l,m()})),u=j("lo-kind",[["slow","one slow server"],["hang","one hanging server"]],"slow",l=>{e.kind=l,e.metric=le[l][0][0],i(),m()});t.append(o,s,a("div",{class:"controls"},u),n),i();function m(l){let r=X(e.kind,e.metric,e.fault),c=r.suspects.length,p=c===R.P*R.D,d=new Set(p?[]:r.suspects.map(f=>`${f.i},${f.j}`)),g=(f,w)=>r.cells.find($=>$.i===f&&$.j===w).v,x=e.kind==="slow",v=a("div",{class:"lo-grid"},a("span"),Array.from({length:R.P},(f,w)=>a("span",{class:"lo-h"},`stage ${w+1}`)));for(let f=0;f<R.D;f++){v.append(a("span",{class:"lo-h"},`copy ${f+1}`));for(let w=0;w<R.P;w++){let $=g(w,f),T=x?`${Y($)} s`:Ae[$],C=d.has(`${w},${f}`),L=a("button",{type:"button",class:`lo-c${C?" lo-sus":""}`,"aria-label":`copy ${f+1}, stage ${w+1}: ${T}${C?", suspected":""}. Select to move the fault here.`},T);L.addEventListener("click",()=>{e.fault={i:w,j:f},m(!0)}),l===!0&&w===e.fault.i&&f===e.fault.j&&queueMicrotask(()=>L.focus()),v.append(L)}}let k=`copy ${e.fault.j+1}, stage ${e.fault.i+1}`,A=Y(X("slow","coll",e.fault).model.at(e.fault.i,e.fault.j).coll),h={coll:`The four servers of copy ${e.fault.j+1} spend only ${A} s in the all-reduce, because they arrive last. They are the suspects.`,compute:`Only one server needs 9.9 s: ${k}. It is the slow one.`,step:"The step takes 10.9 s for all 32 servers. It shows that something is slow, but not where.",stacks:`Seven copies wait in the all-reduce. Copy ${e.fault.j+1} has not arrived: three of its servers wait for the fourth, which still computes.`,logs:`One server cannot record its last operation: ${k}. This is known only after the timeout.`}[e.metric];o.setAttribute("aria-label",`32 servers, eight copies with four stages. ${h}`),n.textContent=h,o.replaceChildren(a("p",{class:"lo-t"},Se[e.metric]),v)}m()}var J={};D(J,{mount:()=>Re});var ae=7.7592592592592595,H=t=>1440/ae*(16384/t),ce=15,Te=.5,q=ce/2,W=[["Detection",10,1],["Localisation",5,1],["Replacement",8,1],["Start-up",4,2]],G=t=>W.map(([,e,o],n)=>t[n]?o:e),O=t=>t.reduce((e,o)=>e+o,0),F=(t,e,o=ce,n=Te)=>o/(t*Math.exp(e/t)*Math.expm1((o+n)/t)),pe=ae/2,K=(t,e)=>{let o=Math.exp(-t);for(let n=1;n<=e;n++)o*=t/n;return o},ue=(t,e)=>{let o=0;for(let n=0;n<=e;n++)o+=K(t,n);return Math.max(0,1-o)},de=t=>t+3*Math.sqrt(t);var Q=t=>Math.round(100*t)+"%",N=[...W.map(t=>t[0]),"Repeated work"],Ce=O(G([]))+q;function Re(t){let e=[!0,!0,!0,!0],o=16384,n=a("div",{class:"fig-panel tl",role:"img"}),s=a("p",{class:"fig-readout","aria-live":"polite"}),i=W.map(([r,c,p],d)=>{let g=a("input",{type:"checkbox",id:`tl-${d}`,checked:!0});return g.addEventListener("change",()=>{e[d]=g.checked,l()}),a("label",{class:"tl-ctl",for:`tl-${d}`},g,a("span",{class:`tl-key tl-s${d}`}),`${r}: ${c} \u2192 ${p} min`)}),u=j("tl-g",[["16384","16,384 GPUs"],["131072","131,072 GPUs"]],"16384",r=>{o=+r,l()});t.append(n,a("fieldset",{class:"tl-set"},a("legend",{},"Improved stages"),...i),a("div",{class:"controls"},u),s);let m=(r,c)=>{let p=[...c,q],d=O(p),g=O(c);return a("div",{class:"tl-row"},a("p",{class:"tl-head"},a("b",{},r),` ${d} minutes for each failure, of which ${g} for the restart. Effective training time ${Q(F(H(o),g))}.`),a("div",{class:"tl-bar",style:`width:${100*d/Ce}%`},p.map((x,v)=>a("span",{class:`tl-seg tl-s${v}`,style:`flex:${x} 1 0`},a("i",{class:`tl-name${x<7?" tl-tight":""}${x<4?" tl-none":""}`},N[v]),a("b",{},String(x))))))};function l(){let r=H(o),c=G([]),p=G(e),d=[...p,q],g=d.indexOf(Math.max(...d));n.replaceChildren(m("Before:",c),m(e.every(Boolean)?"With all improvements:":"With the selected improvements:",p)),s.textContent=`One interruption every ${Math.round(r)} minutes. The longest part is now: ${N[g].toLowerCase()}, ${d[g]} minutes.`,n.setAttribute("aria-label",`Two bars in minutes for ${o.toLocaleString("en-US")} GPUs. Before: ${N.map((x,v)=>`${x} ${[...c,q][v]}`).join(", ")}; effective training time ${Q(F(r,O(c)))}. Now: ${N.map((x,v)=>`${x} ${d[v]}`).join(", ")}; effective training time ${Q(F(r,O(p)))}.`)}l()}var Z={};D(Z,{mount:()=>Oe});var je="http://www.w3.org/2000/svg",E=(t,e={},o)=>{let n=document.createElementNS(je,t);for(let[s,i]of Object.entries(e))n.setAttribute(s,i);return o!=null&&(n.textContent=o),n};function me({W:t,H:e,x:o,y:n,xName:s,yName:i,left:u=34,right:m=12,bottom:l=44}){let c=M("--ink-3"),p=M("--rule"),d=E("svg",{viewBox:`0 0 ${t} ${e}`,width:t,height:e,role:"img"}),g=h=>u+(h-o[0])/(o[1]-o[0])*(t-u-m),x=h=>e-l-(h-n[0])/(n[1]-n[0])*(e-30-l),v=(h,f,w,$={})=>{let T=E("text",{x:h,y:f,"font-size":13,fill:c,stroke:M("--bg"),"stroke-width":4,"paint-order":"stroke","stroke-linejoin":"round",...$});return[].concat(w).forEach((C,L)=>T.append(E("tspan",{x:h,dy:L?17:0},C))),d.append(T),T},k=(h,f)=>d.append(E("polyline",{points:h.map(([w,$])=>`${g(w)},${x($)}`).join(" "),fill:"none","stroke-width":2.5,"stroke-linejoin":"round",...f})),A=(h,f,w,$=5)=>d.append(E("circle",{cx:g(h),cy:x(f),r:$,fill:w,stroke:M("--bg"),"stroke-width":1.5}));for(let h of n[2])d.append(E("line",{x1:u,x2:t-m,y1:x(h),y2:x(h),stroke:h?p:c})),v(u-7,x(h)+4,String(h),{"text-anchor":"end","font-size":12});for(let h of o[2])v(g(h),e-l+17,String(h),{"text-anchor":"middle","font-size":12});return v(2,13,i,{"font-size":12}),v(u,e-5,s,{"font-size":12}),{svg:d,X:g,Y:x,text:v,line:k,dot:A,top:30}}function z(t,e){e(),ie(e),document.fonts?.ready.then(e);let o=t.clientWidth;window.ResizeObserver&&new ResizeObserver(()=>{Math.abs(t.clientWidth-o)>1&&(o=t.clientWidth,e())}).observe(t)}var fe=4,Be=t=>Math.round(100*t)+"%";function Oe(t){let e={full:!1,rejoin:0},o=a("div",{class:"fig-panel"}),n=a("p",{class:"fig-readout","aria-live":"polite"}),s=j("rp-mode",[["group","one group leaves"],["full","whole job restarts"]],"group",l=>{e.full=l==="full",u.hidden=e.full,m()}),i=a("input",{type:"checkbox",id:"rp-back"});i.addEventListener("change",()=>{e.rejoin=i.checked?y.rejoin:0,m()});let u=a("label",{class:"tl-ctl",for:"rp-back"},i,"add 100 s of standstill at the return");t.append(o,a("div",{class:"controls"},s,u),n);function m(){let l=Math.max(300,Math.min(860,Math.round(o.clientWidth||656))),r=l<560,c=66,p=17,d=26,g=d+y.D*p,x=g+44,v=y.repair-e.rejoin,k=b=>c+b/y.interval*(l-c-8),A=E("svg",{viewBox:`0 0 ${l} ${x}`,width:l,height:x,role:"img"}),h=(b,S,B,P={})=>A.append(E("text",{x:b,y:S,"font-size":12,fill:M("--ink-3"),...P},B)),f=(b,S,B,P,I)=>B>S&&A.append(E("rect",{x:k(S),y:d+b*p+1,width:k(B)-k(S),height:p-2,fill:M(P),"fill-opacity":I})),w=["--decay",.5],$=["--erase",.85],T=["--read",.85];for(let b=0;b<y.D;b++){let S=b===fe;h(c-7,d+(b+.5)*p+4,`group ${b+1}`,{"text-anchor":"end",...S?{fill:M("--ink"),"font-weight":600}:{}}),e.full?f(b,0,y.repair,...$):(f(b,0,y.stall,...$),f(b,y.stall,v,...S?T:w),f(b,v,y.repair,...$)),f(b,y.repair,y.interval,...w)}let C=(b,S)=>(k(b)+k(S))/2,L=(b,S,B,P,I=600)=>h(C(b,S),17,B,{"text-anchor":"middle",fill:M(P),"font-weight":I});e.full?L(0,10,"all groups stand still","--erase"):(L(0,3,r?"stop":"standstill","--erase"),L(3,v,r?"11 of 12 train":"eleven groups train","--decay"),e.rejoin&&!r&&L(v,10,"return","--erase")),L(y.repair,y.interval,r?"all train":"all groups train","--decay"),e.full||h(C(y.stall,v),d+(fe+.5)*p+4,e.rejoin?"starts again":r?"new server, start":"gets a new server and starts again",{"text-anchor":"middle",fill:M("--bg"),"font-weight":600,"font-size":r?11:12});for(let b of[0,3,6,9,12,15,18])h(k(b),g+16,String(b),{"text-anchor":b===18?"end":"middle"});h(c,g+36,"minutes after the failure");let oe=Be(re(e)),ne=e.full?`The whole job stands still for 10 of 18 minutes. Effective training time ${oe}, calculated.`:`All groups stand still for 3 minutes${e.rejoin?" and again for 100 seconds at the return":""}. The other eleven train during the rest of the repair. Effective training time ${oe}, calculated.`;A.setAttribute("aria-label",`Twelve groups over 18 minutes. ${ne}`),n.textContent=ne,o.replaceChildren(A)}z(o,m)}var te={};D(te,{mount:()=>qe});var ee=30,Pe=t=>t.toFixed(1),he=t=>t<5e-4?"less than 0.1%":t<.095?(100*t).toFixed(1)+"%":Math.round(100*t)+"%";function qe(t){let e=1,o=10,n=a("div",{class:"fig-panel"}),s=a("p",{class:"fig-readout","aria-live":"polite"}),i=_("sp-days","Days until a server is back",{min:.5,max:4,step:.5,value:1},l=>{e=l,m()}),u=_("sp-n","Spare servers",{min:0,max:ee,step:1,value:10},l=>{o=l,m()});for(let l of[i,u])l.el.classList.add("pl-ctl");t.append(n,a("div",{class:"controls"},i.el,u.el),s);function m(){let l=Math.max(300,Math.min(860,Math.round(n.clientWidth||656))),r=l<560,c=pe*e,p=me({W:l,H:r?280:300,x:[-.6,ee+.6,[0,5,10,15,20,25,30]],y:[0,30,[0,10,20,30]],left:40,yName:"share of the time, in per cent",xName:"servers missing at the same time"}),{X:d,Y:g}=p,x=d(1)-d(0),v=ue(c,o);for(let f=0;f<=ee;f++){let w=100*K(c,f);p.svg.append(E("rect",{x:d(f)-x*.4,y:g(w),width:x*.8,height:Math.max(0,g(0)-g(w)),fill:M(f>o?"--erase":"--decay")}))}let k=d(o+.5),A=o<16;p.svg.append(E("line",{x1:k,x2:k,y1:p.top,y2:g(0),stroke:M("--ink"),"stroke-width":1.5,"stroke-dasharray":"4 3"})),p.text(k+(A?7:-7),p.top+14,[`${o} spare servers`,"not sufficient",`for ${he(v)} of the time`].slice(0,3),{"text-anchor":A?"start":"end",fill:M("--ink")});let h=`On average ${Pe(c)} servers are missing. The rule gives ${Math.round(de(c))} spare servers. With ${o}, the reserve is too small for ${he(v)} of the time.`;p.svg.setAttribute("aria-label",`Bar chart. ${h}`),i.input.setAttribute("aria-valuetext",`${e} days`),s.textContent=h,n.replaceChildren(p.svg)}z(n,m)}var De={localise:V,recovery:J,replicas:Z,spares:te},We={1:"Intuition",2:"Mechanism",3:"Research"},be="frontier-level";function ge(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(be,String(t))}catch{}}function Ge(){let t=2;try{let e=+localStorage.getItem(be);We[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ge(+e.dataset.level));ge(t,!1)}function Fe(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=De[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(n){o.textContent="This figure could not be drawn.",console.error(n)}}}function Ne(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=s=>{t.textContent=s.dataset.def,t.hidden=!1;let i=s.getBoundingClientRect(),u=Math.min(320,window.innerWidth-32);t.style.width=u+"px",t.style.left=Math.max(16,Math.min(i.left+window.scrollX,window.scrollX+window.innerWidth-u-16))+"px",t.style.top=i.bottom+window.scrollY+6+"px",s.setAttribute("aria-describedby","term-pop")},n=s=>{e||(t.hidden=!0,s?.removeAttribute("aria-describedby"))};for(let s of document.querySelectorAll(".term"))s.addEventListener("mouseenter",()=>o(s)),s.addEventListener("mouseleave",()=>n(s)),s.addEventListener("focus",()=>o(s)),s.addEventListener("blur",()=>{e=null,n(s)}),s.addEventListener("click",i=>{i.stopPropagation(),e=e===s?null:s,e?o(s):n(s)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",s=>{s.key==="Escape"&&(e=null,t.hidden=!0)})}var ve='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function ze(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=ve,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(s=>s.trim()),o=document.createElement("span");o.className="calc-n",o.hidden=!0,e.forEach((s,i)=>{let u=document.createElement(i?"span":"b");u.textContent=s,o.append(u)});let n=document.createElement("button");n.className="calc-b",n.type="button",n.textContent="=",n.title="Our calculation",n.setAttribute("aria-label","Calculation: "+e[0]),n.setAttribute("aria-expanded","false"),n.addEventListener("click",()=>{o.hidden=!o.hidden,n.setAttribute("aria-expanded",String(!o.hidden))}),t.replaceWith(n,o)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=ve;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}Ge();ze();Ne();Fe();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
    Inlined by build.py after the page script. Always set data-tone BEFORE data-theme: the figure scripts redraw on
@@ -3510,6 +3521,6 @@ advance<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.17 · 2026-12-25 · 115 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.19 · 2026-12-25 · 120 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

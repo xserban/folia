@@ -581,7 +581,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Guardrails and monitors</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.16. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what safeguards around a deployed model can
 achieve: classifiers for rare harmful requests, several layers,
@@ -618,8 +618,7 @@ quality is measured. Two properties of the problem make both difficult.
 Harmful requests are rare, so that even an accurate classifier raises
 mostly false alarms. And an attacker reacts to the defence, whereas the
 questions of a benchmark do not. The view is that of the defender
-throughout. Weaknesses are described by their kind, with the remedy, and
-dangerous fields are only named.</p>
+throughout.</p>
 <div class="runex">
 <p><strong>Running example.</strong> A service receives 1,000,000
 requests a day, and 100 of them, or 1 in 10,000, are harmful. A
@@ -806,9 +805,7 @@ classifier in a million requests | Harmful requests recognised: 0.99 ×
 9,999) = 0.98% | One right alarm in 102</span></p>
 </div>
 <p>The reason is visible in the last column. One per cent of a very
-large group is more than 99 per cent of a very small one. The classifier
-has not become worse. It is asked to find something that hardly ever
-occurs.</p>
+large group is more than 99 per cent of a very small one.</p>
 <p>Four established terms describe the table. The share of the harmful
 requests that raise an alarm is the <span class="term"
 data-def="The share of positive cases (for a guard: harmful interactions) that a classifier flags; also called the true-positive rate (8.5)."
@@ -984,12 +981,16 @@ misses</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"
 because ordinary requests <span class="claim"
 src="2601.11516v4#S4.SS1.p3">should almost never be classified as
 malicious</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
-Anthropic chose the other direction for Claude Fable 5 in 2026. It set
-the threshold so that <span class="claim"
+False alarms on harmless questions about computer security counted less
+than misses, since they <span class="claim"
+src="2601.11516v4#S4.SS1.p3">are acceptable now and
+then</span><sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.
+For Claude Fable 5 in 2026, Anthropic set the threshold so that <span
+class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p21">many more
 harmless requests were
-blocked</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p21">Redeploying Claude Fable 5, Our approach to cybersecurity safeguards</a></span></span>,
-in the same field, and <span class="claim"
+blocked</span><label id="note-4" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p21">Redeploying Claude Fable 5, Our approach to cybersecurity safeguards</a></span></span>
+than with its earlier models, in the same field, and <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p21">accepted
 this disadvantage for users in order to make the other abilities of the
 model widely
@@ -1057,8 +1058,8 @@ accept, and on which harmless requests this rate was measured.</p>
 <div class="l1">
 <p><strong>In short.</strong> A classifier that sees only the request
 has to refuse whatever could lead to harm with some model. One that also
-reads the answer can judge what this model really wrote. In published
-comparisons the second kind refuses far fewer harmless requests. The
+reads the answer can judge what this model really wrote. In a comparison
+by Meta, the second kind added far fewer unnecessary refusals. The
 answer can be checked while it is being written, so that little time is
 lost.</p>
 </div>
@@ -1073,22 +1074,25 @@ The prompts carried the labels of the data sets from which they were
 taken, and a language model labelled the answers. In a sample of 1,050
 answers, it and two people <span class="claim"
 src="2610.16761v1#S3.p3">all gave the same label in 90% of the
-cases</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mishra et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16761v1#S3.p3" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 3 Dataset Analysis">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16761v1#S3.p5" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 3 Dataset Analysis">§3, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.16761v1#S1.p2" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 1 Introduction">§1, ¶2</a></span></span>.
+cases</span><label id="note-5" for="sn-8" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mishra et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16761v1#S3.p3" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 3 Dataset Analysis">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16761v1#S3.p5" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 3 Dataset Analysis">§3, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.16761v1#S1.p1" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2610.16761v1#S1.p2" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 1 Introduction">§1, ¶2</a></span></span>.
 <span class="claim" src="2610.16761v1#S3.p5">53% of the prompts were
 labelled malicious, but only 8.5% led at least one of the models to a
 harmful
 answer</span><sup class="sn-ref"><a href="#note-5" title="Mishra et al. 2026, Section 3 Dataset Analysis">5b</a></sup>.
-By these labels, at least 84% of the refusals would be unnecessary if a
-guard refused every prompt labelled malicious, because all seven models
-had answered safely.<span class="calc">Refusals of a guard that reads
-only the prompt | Prompts labelled malicious: 53 of 100 | Prompts that
-led any model to a harmful answer: 509 ÷ 6,000 = 8.5% | At most 8.5 ÷ 53
-= 16% of the refusals were needed</span> The share would differ for
-other prompts, models, or judges, but the reason is general: a guard
-that sees only the prompt <span class="claim"
+By these labels, at least 84% of the refusals would prevent no harm if a
+guard refused every prompt labelled malicious, because none of the seven
+models answered those prompts harmfully.<span class="calc">Refusals of a
+guard that reads only the prompt | Prompts labelled malicious: 53 of 100
+| Prompts that led any model to a harmful answer: 509 ÷ 6,000 = 8.5% |
+At most 8.5 ÷ 53 = 16% of the refusals were needed</span> <span
+class="claim" src="2610.16761v1#S1.p1">A refusal by the model also
+counts as
+safe</span><sup class="sn-ref"><a href="#note-5" title="Mishra et al. 2026, Section 1 Introduction">5c</a></sup>.
+The share would differ for other prompts, models, or judges, but the
+reason is general: a guard that sees only the prompt <span class="claim"
 src="2610.16761v1#S1.p2">must reject whatever might produce harm with
 any
-model</span><sup class="sn-ref"><a href="#note-5" title="Mishra et al. 2026, Section 1 Introduction">5c</a></sup>.</p>
+model</span><sup class="sn-ref"><a href="#note-5" title="Mishra et al. 2026, Section 1 Introduction">5d</a></sup>.</p>
 <p>Meta published a direct comparison for one of its own guards, Llama
 Guard 3, placed around Llama 3 405B in 2024. The numbers are changes
 against the model without a guard, for English:</p>
@@ -1109,7 +1113,7 @@ against the model without a guard, for English:</p>
 <tr class="odd">
 <td style="text-align: left;">the request</td>
 <td style="text-align: right;"><span class="claim"
-src="2407.21783v3#S5.T25">−76%</span><label id="note-6" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S5.T25" target="_blank" rel="noopener" title="paragraph S5.T25">Grattafiori et al. 2024, Table 25</a></span></span></td>
+src="2407.21783v3#S5.T25">−76%</span><label id="note-6" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S5.T25" target="_blank" rel="noopener" title="paragraph S5.T25">Grattafiori et al. 2024, Table 25</a></span></span></td>
 <td style="text-align: right;">+95%</td>
 </tr>
 <tr class="even">
@@ -1118,7 +1122,7 @@ src="2407.21783v3#S5.T25">−76%</span><label id="note-6" for="sn-10" class="mar
 <td style="text-align: right;">+25%</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">first the request, then the answer</td>
 <td style="text-align: right;">−86%</td>
 <td style="text-align: right;">+102%</td>
 </tr>
@@ -1126,7 +1130,7 @@ src="2407.21783v3#S5.T25">−76%</span><label id="note-6" for="sn-10" class="mar
 </table>
 <p>The check of the answer prevented about as many violations as the
 check of the request, at about a quarter of the additional
-refusals<label id="note-7" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
+refusals<label id="note-7" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
 In the seven other languages of the table, the check of the answer also
 caused fewer additional refusals.</p>
 <div class="take">
@@ -1139,12 +1143,12 @@ it is written</h3>
 end, the user waits too, or has already read the text. Two remedies are
 in use. The classifier can score the answer token by token and <span
 class="claim" src="2501.18837v1#S3.SS4.p2">stop the generation at
-once</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Sharma et al. 2025 (Constitutional Classifiers), Section 3.4 Training classifiers</a></span></span>,
+once</span><label id="note-8" for="sn-14" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Sharma et al. 2025 (Constitutional Classifiers), Section 3.4 Training classifiers</a></span></span>,
 as in Anthropic’s first Constitutional Classifiers. And the beginning is
 often sufficient: in the study with seven models, classifiers reached
 <span class="claim" src="2610.16761v1#S4.SS2.p2">about 85 to 95% of
 their final quality after 30% of the
-answer</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mishra et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16761v1#S4.SS2.p2" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 4.2 How Early Can We Decide">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16761v1#S6.SS0.SSS0.Px1.p3" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 6 Conclusion and Future Work, ‘Conclusion’">§6 (paragraph heading 1), ¶3</a></span></span>,
+answer</span><label id="note-9" for="sn-15" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mishra et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.16761v1#S4.SS2.p2" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 4.2 How Early Can We Decide">§4.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.16761v1#S6.SS0.SSS0.Px1.p3" target="_blank" rel="noopener" title="Mishra et al. 2026, Section 6 Conclusion and Future Work, ‘Conclusion’">§6 (paragraph heading 1), ¶3</a></span></span>,
 measured by the area under the precision–recall curve, a summary over
 all thresholds. The authors <span class="claim"
 src="2610.16761v1#S6.SS0.SSS0.Px1.p3">did not test a complete system
@@ -1169,23 +1173,26 @@ view</h3>
 <p>Each choice leaves something unseen, and attackers have used this.
 The weaknesses found in the first generation of Constitutional
 Classifiers belong to two
-classes<label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span>:</p>
+classes<label id="note-10" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.04603" target="_blank" rel="noopener" data-title="Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks" data-authors="Hoagy Cunningham, Jerry Wei, Zihan Wang, and 26 others">Cunningham et al. 2026 (Constitutional Classifiers++)</a>, <em>Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks</em></span></span>:</p>
 <ul>
 <li><strong>Harm that is spread out.</strong> The parts of a request
 look harmless, and <span class="claim" src="2601.04603v1#S1.p4">only
 their combination does
-not</span><label id="note-11" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>.
-A guard that examines the request alone does not see the whole.</li>
+not</span><label id="note-11" for="sn-18" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S1.p4" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S3.p3" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 3 Exchange classifiers">§3, ¶3</a></span></span>.
+A guard that examines the request alone sees scattered parts, which
+<span class="claim" src="2601.04603v1#S3.p3">the model often joins only
+in its
+answer</span><sup class="sn-ref"><a href="#note-11" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 3 Exchange classifiers">11b</a></sup>.</li>
 <li><strong>Harm that is disguised in the answer.</strong> The answer
 uses other words, so that <span class="claim"
 src="2601.04603v1#S2.p3">it cannot be understood without the
-request</span><label id="note-12" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Section 2 Vulnerabilities of last-generation Constitutional Classifiers</a></span></span>.
+request</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S2.p3" target="_blank" rel="noopener" title="paragraph S2.p3">Cunningham et al. 2026 (Constitutional Classifiers++), Section 2 Vulnerabilities of last-generation Constitutional Classifiers</a></span></span>.
 A guard that examines the answer alone sees nothing suspicious.</li>
 </ul>
 <p>The remedy was the same for both: an <em>exchange classifier</em>,
 which <span class="claim" src="2601.04603v1#S3.p1">reads the answer
 together with the
-request</span><label id="note-13" for="sn-18" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S3.p1" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 3 Exchange classifiers">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p1" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶1</a></span></span>.
+request</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S3.p1" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 3 Exchange classifiers">§3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p1" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶1</a></span></span>.
 It made the safeguards <span class="claim" src="2601.04603v1#S4.p1">50%
 more
 expensive</span><sup class="sn-ref"><a href="#note-13" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">13b</a></sup>,
@@ -1194,7 +1201,7 @@ which was a reason for the two stages in
 agents that work with pictures of a screen. A guard for text does not
 see what is written in a picture, and a guard for pictures <span
 class="claim" src="2611.29268v1#S5.SS1.p1">does not see where a link
-leads</span><label id="note-14" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29268v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Zhang et al. 2026 (AdaptiveVPI), Section 5.1 Attack Webpage Design</a></span></span>.
+leads</span><label id="note-14" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.29268v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Zhang et al. 2026 (AdaptiveVPI), Section 5.1 Attack Webpage Design</a></span></span>.
 In our view it follows that the action itself has to be checked too,
 before it is executed
 (<a class="lec self" href="#a-boundary-for-agents">§5</a>).</p>
@@ -1213,19 +1220,19 @@ differ mainly in three design choices.</p>
 <li><strong>Size.</strong> A guard runs for every request, so its cost
 is added to every request. ShieldGemma of Google is offered <span
 class="claim" src="2407.21772v2#S1.p3">with 2 to 27 billion
-parameters</span><label id="note-15" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zeng et al. 2024, Section 1 Introduction</a></span></span>.
+parameters</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Zeng et al. 2024, Section 1 Introduction</a></span></span>.
 A version of Llama Guard 3 with 1 billion parameters was reduced <span
 class="claim" src="2411.17713v1#abstract">to 440
-MB</span><label id="note-16" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.17713v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fedorov et al. 2024, abstract</a></span></span>
+MB</span><label id="note-16" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2411.17713v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Fedorov et al. 2024, abstract</a></span></span>
 and ran on an ordinary phone.</li>
 <li><strong>Score or label.</strong> Some guards return only “safe” or
 “unsafe”. A service then cannot choose its threshold. ShieldGemma’s
 authors <span class="claim" src="2407.21772v2#S1.p2">criticise
-this</span><label id="note-17" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zeng et al. 2024, Section 1 Introduction</a></span></span>
+this</span><label id="note-17" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21772v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zeng et al. 2024, Section 1 Introduction</a></span></span>
 and derive a probability from the model’s output.</li>
 <li><strong>Task.</strong> WildGuard separates <span class="claim"
 src="2406.18495v3#S1.p2">harmful prompts, harmful answers, and
-refusals</span><label id="note-18" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Han et al. 2024, Section 1 Introduction</a></span></span>.
+refusals</span><label id="note-18" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.18495v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Han et al. 2024, Section 1 Introduction</a></span></span>.
 Only the third shows whether a model refuses unnecessarily.</li>
 </ul>
 <p>Each paper reports an advantage over earlier guards, on test sets
@@ -1233,7 +1240,7 @@ chosen by its authors. In a test by other authors, four open guards were
 set to 1% false alarms and received 344 harmful requests in indirect
 wording that the target model answered. They <span class="claim"
 src="2609.05797v3#S5.SS0.SSS0.Px3.p1">missed between 153 and
-321</span><label id="note-19" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.05797v3#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Karne 2026, Section 5 Text Guards Miss Exactly These Prompts, ‘The flipped requests leak’</a></span></span>.
+321</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.05797v3#S5.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px3.p1">Karne 2026, Section 5 Text Guards Miss Exactly These Prompts, ‘The flipped requests leak’</a></span></span>.
 The requests had been selected because the model refused them in blunt
 wording and answered them in milder words, so these are hard cases and
 not typical ones.</p>
@@ -1256,9 +1263,10 @@ second stage errs on the same difficult requests as the first, the
 smaller this gain becomes. Published systems of this kind pass on
 between 5 and 10% of the traffic.</p>
 </div>
-<p>Section 1 left a conflict. A strong classifier for every request is
-expensive, and its false alarms are too many. Both problems can be
-reduced by the same arrangement.</p>
+<p>A strong classifier for every request is expensive, and its false
+alarms are too many
+(<a class="lec self" href="#one-classifier-and-rare-events">§1</a>). One
+arrangement reduces both problems.</p>
 <h3 id="a-cheap-stage-before-a-strong-one">A cheap stage before a strong
 one</h3>
 <p>In a <em>two-stage classifier</em>, also called a classifier cascade,
@@ -1356,7 +1364,7 @@ first stage is the more expensive term, it should be made cheaper.</p>
 <p>The two-stage version of Constitutional Classifiers++ illustrates the
 second case. Its first stage has <span class="claim"
 src="2601.04603v1#S4.p3">about one third of the size and cost of the
-second</span><label id="note-20" for="sn-26" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p3" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p5" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.04603v1#S6.p3" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers">§6, ¶3</a></span></span>
+second</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p3" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p5" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶5</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2601.04603v1#S6.p3" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers">§6, ¶3</a></span></span>
 and passes on <span class="claim" src="2601.04603v1#S4.p5">about 10% of
 the traffic, so that it accounts for about 77% of the total
 cost</span><sup class="sn-ref"><a href="#note-20" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">20b</a></sup>.
@@ -1446,29 +1454,33 @@ refused</span><sup class="sn-ref"><a href="#note-20" title="Cunningham et al. 2
 <tr class="even">
 <td style="text-align: left;">Google, study of requests about cyber
 attacks, January
-2026<label id="note-21" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.11516" target="_blank" rel="noopener" data-title="Building Production-Ready Probes For Gemini" data-authors="János Kramár, Joshua Engels, Zheng Wang, and 4 others">Kramár et al. 2026</a>, <em>Building Production-Ready Probes For Gemini</em></span></span></td>
+2026<label id="note-21" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.11516" target="_blank" rel="noopener" data-title="Building Production-Ready Probes For Gemini" data-authors="János Kramár, Joshua Engels, Zheng Wang, and 4 others">Kramár et al. 2026</a>, <em>Building Production-Ready Probes For Gemini</em></span></span></td>
 <td style="text-align: left;">probe on activations, which <span
 class="claim" src="2601.11516v4#S5.SS2.p1">decides alone at high and low
-scores</span><label id="note-22" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kramár et al. 2026, Section 5.2 Cascading Classifiers</a></span></span></td>
+scores</span><label id="note-22" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kramár et al. 2026, Section 5.2 Cascading Classifiers</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2601.11516v4#S1.F1">8%</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Kramár et al. 2026, Figure 1</a></span></span></td>
+src="2601.11516v4#S1.F1">8%</span><label id="note-23" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Kramár et al. 2026, Figure 1</a></span></span></td>
 <td style="text-align: left;">fewer weighted errors than either stage
 alone, <span class="claim" src="2601.11516v4#S1.F1">with wide error
 bars</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Goodfire, monitor for agents with Kimi K3,
-2026<label id="note-24" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" data-title="Training and Deploying Production Cyber Monitors on Kimi K3">Training and Deploying Production Cyber Monitors on Kimi K3</a></span></span></td>
+2026<label id="note-24" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" data-title="Training and Deploying Production Cyber Monitors on Kimi K3">Training and Deploying Production Cyber Monitors on Kimi K3</a></span></span></td>
 <td style="text-align: left;">probe on activations</td>
 <td style="text-align: right;">about <span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p13">5%
 of the harmless interactions of a test
-set</span><label id="note-25" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p13">Training and Deploying Production Cyber Monitors on Kimi K3, Architecture: A monitor cascade</a></span></span></td>
+set</span><label id="note-25" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="paragraph p13">Training and Deploying Production Cyber Monitors on Kimi K3, Architecture: A monitor cascade</a></span></span></td>
 <td style="text-align: left;">on its own test set, labelled by a
 language model, <span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p21">93%
 recall when 5.5% of harmless sessions are
-interrupted</span><label id="note-26" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training and Deploying Production Cyber Monitors on Kimi K3</span>, <span class="pl">a</span> <a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="Training and Deploying Production Cyber Monitors on Kimi K3, Evaluating our monitors">Evaluating our monitors</a>; <span class="pl">b</span> <a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="Training and Deploying Production Cyber Monitors on Kimi K3, External red teaming results">External red teaming results</a></span></span>;
+interrupted</span><label id="note-26" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training and Deploying Production Cyber Monitors on Kimi K3</span>, <span class="pl">a</span> <a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="Training and Deploying Production Cyber Monitors on Kimi K3, Evaluating our monitors">Evaluating our monitors</a>; <span class="pl">b</span> <a href="https://www.goodfire.com/research/production-cyber-monitors-on-kimi-k3" target="_blank" rel="noopener" title="Training and Deploying Production Cyber Monitors on Kimi K3, External red teaming results">External red teaming results</a></span></span>,
+but <span class="claim"
+src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p21">none
+outside computer
+security</span><sup class="sn-ref"><a href="#note-26" title="Training and Deploying Production Cyber Monitors on Kimi K3, Evaluating our monitors">26a</a></sup>;
 in a preliminary outside test by FAR.AI, <span class="claim"
 src="url_goodfire-com-research-production-cyber-monitors-on-kimi-k3-7b06c35b#p29">requested</span><sup class="sn-ref"><a href="#note-26" title="Training and Deploying Production Cyber Monitors on Kimi K3, External red teaming results">26b</a></sup>
 and reported by Goodfire, with <span class="claim"
@@ -1491,13 +1503,12 @@ precise, for the reason given in
 <p>In the trial of the first row the classifiers judged real traffic
 without acting on it, a <span class="term"
 data-def="Running a new model, guard or monitor on a copy of live traffic without acting on its outputs, to compare it with the current system before it takes effect (8.4; 8.5)."
-tabindex="0">shadow deployment</span>. This is the usual way to measure
-false alarms before users are affected.</p>
+tabindex="0">shadow deployment</span>.</p>
 <p>OpenAI and Microsoft describe the same arrangement without such
 figures. OpenAI runs probes <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p6">on
 all answers since
-GPT-5.6</span><label id="note-27" for="sn-42" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training activation classifiers for safety and alignment</span>, <span class="pl">a</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Introduction">Introduction</a>; <span class="pl">b</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Deployment">Deployment</a></span></span>.
+GPT-5.6</span><label id="note-27" for="sn-46" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training activation classifiers for safety and alignment</span>, <span class="pl">a</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Introduction">Introduction</a>; <span class="pl">b</span> <a href="https://openai.com/safety-alignment/training-activation-classifiers/" target="_blank" rel="noopener" title="Training activation classifiers for safety and alignment, Deployment">Deployment</a></span></span>.
 Above a threshold <span class="claim"
 src="url_openai-com-safety-alignment-training-activation-classifiers-e0e47ba9#p21">the
 output stops and a reasoning model
@@ -1505,7 +1516,7 @@ decides</span><sup class="sn-ref"><a href="#note-27" title="Training activation 
 Microsoft’s first stage for MAI Code 2 <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p20">recognises
 only the subject, biology or computer
-security</span><label id="note-28" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p20">MAI Code 2 and MAI Code 2 Flash, Frontier biosafety and cybersafety system</a></span></span>,
+security</span><label id="note-28" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p20">MAI Code 2 and MAI Code 2 Flash, Frontier biosafety and cybersafety system</a></span></span>,
 and the second judges the danger. A division by subject is presumably
 easier to learn than one by intention, which would suit a first
 stage.</p>
@@ -1677,7 +1688,7 @@ one apparent success did not come from any error of the classifiers. A
 fault in the surrounding program <span class="claim"
 src="2501.18837v1#S1.p5">let up to 128 further tokens through after the
 classifier had raised its
-alarm</span><label id="note-29" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>.
+alarm</span><label id="note-29" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.18837v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction</a></span></span>.
 No additional classifier would have helped.</p>
 <p><strong>Measured dependence.</strong> Two preprints of 2026 examined
 how monitors fail together. Neither examined the safeguards that a
@@ -1689,7 +1700,7 @@ worded harmful requests mentioned in
 possible pairs, <span class="claim"
 src="2609.05797v3#S6.SS0.SSS0.Px2.p1">15 missed more requests together
 than independent errors would
-explain</span><label id="note-30" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.05797v3#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px2.p1">Karne 2026, Section 6 Reading the Model’s Internals Does Not Help, ‘Stacking monitors helps little’</a></span></span>.
+explain</span><label id="note-30" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.05797v3#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px2.p1">Karne 2026, Section 6 Reading the Model’s Internals Does Not Help, ‘Stacking monitors helps little’</a></span></span>.
 The comparison at a constant false-alarm rate is the more instructive
 result. At 1% false alarms in total, all seven together missed 184
 requests, whereas the best monitor alone missed 153. Our explanation is
@@ -1701,7 +1712,7 @@ evidence. Whether two of them were deceived together into approving a
 fraud depended on <span class="claim"
 src="2610.29178v1#S6.SS0.SSS0.Px2.p1">whether they read the same source,
 and hardly on whether they belonged to the same
-family</span><label id="note-31" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.29178v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px2.p1">Zanolini 2026, Section 6 Pre-registered outcomes, ‘Confirmation (protocol v2)’</a></span></span>.
+family</span><label id="note-31" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.29178v1#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px2.p1">Zanolini 2026, Section 6 Pre-registered outcomes, ‘Confirmation (protocol v2)’</a></span></span>.
 The task is narrow and the models are small. For large guards it remains
 open how much a common base model matters.</p>
 <p>In Anthropic’s own analysis of a fixed collection of attacks, the
@@ -1709,7 +1720,7 @@ more diverse combination was also the better one: a probe on the
 activations and a separate classifier <span class="claim"
 src="2601.04603v1#S1.p7">appear to notice different things, so that
 together they are more robust than either
-alone</span><label id="note-32" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>.</p>
+alone</span><label id="note-32" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction</a></span></span>.</p>
 <div class="take">
 <p>Two layers that read different evidence are worth more than two
 different models that read the same.</p>
@@ -1737,7 +1748,7 @@ the limit. On jailbreaks like those of its training it recognised 99.9%
 at 0.4% false alarms. On instructions hidden in the data of a tool, a
 test of a different origin, it recognised <span class="claim"
 src="2407.21783v3#S5.T28">71.4% at
-1.0%</span><label id="note-33" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S5.T28" target="_blank" rel="noopener" title="paragraph S5.T28">Grattafiori et al. 2024, Table 28</a></span></span>.
+1.0%</span><label id="note-33" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S5.T28" target="_blank" rel="noopener" title="paragraph S5.T28">Grattafiori et al. 2024, Table 28</a></span></span>.
 The score itself separated these instructions from harmless data <span
 class="claim" src="2407.21783v3#S5.T28">almost
 perfectly</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
@@ -1749,7 +1760,7 @@ attacker may try several times. The authors of CaMeL state it for all
 defences that rely on training or prompting: they <span class="claim"
 src="2503.18813v2#S2.SS0.SSS0.Px1.p1">give no guarantee, and regularly
 fail against new
-attacks</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>.</p>
+attacks</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>.</p>
 <div class="take">
 <p>A detector with a good rate on known attacks is not a sufficient
 protection for an agent that can act.</p>
@@ -1766,17 +1777,17 @@ find the notes, extract the address and the name of the document, send
 it. This model <span class="claim"
 src="2503.18813v2#S2.SS0.SSS0.Px1.p2">sees the request of the user only,
 and never the content of the
-notes</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p2">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>.</li>
+notes</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S2.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p2">Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’</a></span></span>.</li>
 <li><strong>A second model reads the notes</strong> and returns the
 address and the name. It <span class="claim"
 src="2503.18813v2#S5.SS1.p1">has no access to
-tools</span><label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Debenedetti et al. 2025 (CaMeL), Section 5.1 The Privileged and Quarantined LLMs</a></span></span>.
+tools</span><label id="note-36" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Debenedetti et al. 2025 (CaMeL), Section 5.1 The Privileged and Quarantined LLMs</a></span></span>.
 If it is deceived, it returns a wrong value, but it cannot do
 anything.</li>
 <li><strong>An interpreter executes the plan.</strong> It records for
 every value <span class="claim" src="2503.18813v2#S5.SS3.p1">where it
 comes from and who may read
-it</span><label id="note-37" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Debenedetti et al. 2025 (CaMeL), Section 5.3 Capabilities</a></span></span>.
+it</span><label id="note-37" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Debenedetti et al. 2025 (CaMeL), Section 5.3 Capabilities</a></span></span>.
 Before each action it applies a rule, for example that a document may
 only be sent to people who already have access to it.</li>
 </ol>
@@ -1800,7 +1811,7 @@ and what it does not cover</h3>
 attacks, CaMeL solved <span class="claim"
 src="2503.18813v2#abstract">77% of the tasks with this guarantee,
 compared with 84% for an unprotected
-agent</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Debenedetti et al. 2025 (CaMeL)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.18813v2#abstract" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS2.SSS1.p1" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">§6.2.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS2.SSS1.p2" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">§6.2.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS5.p1" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.5 Overheads">§6.5, ¶1</a></span></span>.
+agent</span><label id="note-38" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Debenedetti et al. 2025 (CaMeL)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.18813v2#abstract" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS2.SSS1.p1" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">§6.2.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS2.SSS1.p2" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">§6.2.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2503.18813v2#S6.SS5.p1" target="_blank" rel="noopener" title="Debenedetti et al. 2025 (CaMeL), Section 6.5 Overheads">§6.5, ¶1</a></span></span>.
 With Gemini 2.5 Pro the number of successful attacks fell <span
 class="claim" src="2503.18813v2#S6.SS2.SSS1.p1">from 300 to
 0</span><sup class="sn-ref"><a href="#note-38" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">38b</a></sup>.
@@ -1810,7 +1821,10 @@ installed</span><sup class="sn-ref"><a href="#note-38" title="Debenedetti et al.
 so the separation of plan and data alone had this effect. With some
 other models <span class="claim" src="2503.18813v2#S6.SS2.SSS1.p2">a few
 attacks still
-succeeded</span><sup class="sn-ref"><a href="#note-38" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">38c</a></sup>.
+succeeded</span><sup class="sn-ref"><a href="#note-38" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">38c</a></sup>,
+all of a kind that the authors <span class="claim"
+src="2503.18813v2#S6.SS2.SSS1.p2">had excluded from its
+aims</span><sup class="sn-ref"><a href="#note-38" title="Debenedetti et al. 2025 (CaMeL), Section 6.2 Security evaluation, ‘6.2.1 Case study: without any Security Policies’">38c</a></sup>.
 With Claude 3.5 Sonnet, the typical task needed <span class="claim"
 src="2503.18813v2#S6.SS5.p1">2.8 times the input tokens and 2.7 times
 the output
@@ -1821,35 +1835,31 @@ of the ordinary interface.</p>
 <li><strong>Tasks whose plan depends on the data.</strong> “Do what the
 e-mail asks” cannot be planned <span class="claim"
 src="2503.18813v2#S6.SS1.SSS2.p2">without reading the
-e-mail</span><label id="note-39" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS2.p2">Debenedetti et al. 2025 (CaMeL), Section 6.1 Utility evaluation, ‘6.1.2 How does CaMeL impact utility?’</a></span></span>.</li>
+e-mail</span><label id="note-39" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS2.p2">Debenedetti et al. 2025 (CaMeL), Section 6.1 Utility evaluation, ‘6.1.2 How does CaMeL impact utility?’</a></span></span>.</li>
 <li><strong>False statements.</strong> An injected text can still <span
 class="claim" src="2503.18813v2#S3.SS1.p1">falsify a
-summary</span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Debenedetti et al. 2025 (CaMeL), Section 3.1 Explicit non-goals of CaMeL</a></span></span>,
+summary</span><label id="note-40" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Debenedetti et al. 2025 (CaMeL), Section 3.1 Explicit non-goals of CaMeL</a></span></span>,
 because no action is involved.</li>
 <li><strong>Rules have to be written.</strong> If the system asks the
 user too often, <span class="claim" src="2503.18813v2#S9.SS2.p1">people
 approve without
-reading</span><label id="note-41" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S9.SS2.p1" target="_blank" rel="noopener" title="paragraph S9.SS2.p1">Debenedetti et al. 2025 (CaMeL), Section 9.2 De-classification and user fatigue</a></span></span>.</li>
+reading</span><label id="note-41" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S9.SS2.p1" target="_blank" rel="noopener" title="paragraph S9.SS2.p1">Debenedetti et al. 2025 (CaMeL), Section 9.2 De-classification and user fatigue</a></span></span>.</li>
 <li><strong>Indirect signals.</strong> Private data can leak through
 <span class="claim" src="2503.18813v2#S7.p1">the observable behaviour of
 the
-system</span><label id="note-42" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Debenedetti et al. 2025 (CaMeL), Section 7 Side Channels Can Be a Problem</a></span></span>.
+system</span><label id="note-42" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Debenedetti et al. 2025 (CaMeL), Section 7 Side Channels Can Be a Problem</a></span></span>.
 A stricter mode of the interpreter prevents a part of this.</li>
 <li><strong>Several agents.</strong> If one agent calls another, <span
 class="claim" src="2610.05640v1#abstract">the guarantees do not add
-up</span><label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.05640v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Peters-Gill et al. 2026, abstract</a></span></span>
+up</span><label id="note-43" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.05640v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Peters-Gill et al. 2026, abstract</a></span></span>
 unless the origin of the data is passed on as well.</li>
 </ul>
 <p>The authors recommend the combination <span class="claim"
 src="2503.18813v2#S6.SS3.p4">with other
-defences</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>.</p>
+defences</span><label id="note-44" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.18813v2#S6.SS3.p4" target="_blank" rel="noopener" title="paragraph S6.SS3.p4">Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons</a></span></span>.</p>
 <p>A list of the risks that an application with agents should consider
 is published by the Open Worldwide Application Security
-Project<label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" data-title="Top 10 For Agentic Applications 2026">OWASP 2026, Top 10 for Agentic Applications</a>, <em>Top 10 For Agentic Applications 2026</em></span></span>.
-The isolation of the computer on which an agent works, a further
-boundary in code, is described in
-<a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>
-<a class="lec" href="../f6-4-agentic-rl/index.html#isolation" title="RL for agents, section 4">§4</a>.</p>
+Project<label id="note-45" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://genai.owasp.org/top-10-for-agentic-applications-2026/" target="_blank" rel="noopener" data-title="Top 10 For Agentic Applications 2026">OWASP 2026, Top 10 for Agentic Applications</a>, <em>Top 10 For Agentic Applications 2026</em></span></span>.</p>
 <div class="take">
 <p>For actions with serious consequences, use a rule in code first and a
 classifier in addition. For the content of answers, only classifiers and
@@ -1864,15 +1874,12 @@ above about 3 ÷ n are excluded, but only for attempts of the same kind.
 An attacker who can afford more attempts, better ideas, or an adaptation
 to the defence is not covered. In a study of 12 defences, most of which
 had looked almost perfect, attackers who adapted overcame most of them.
-Two campaigns with one and five findings do not show which system is
-safer.</p>
+One finding in 198,000 attempts and five in 569,000 do not show which
+system is safer.</p>
 </div>
-<p>The error rates of
-<a class="lec self" href="#one-classifier-and-rare-events">§1</a> to
-<a class="lec self" href="#several-layers">§4</a> were measured on given
-examples. To learn what an opponent can do, developers let people or
-programs attack their system. The result is a count of successes, and
-often the count is zero.</p>
+<p>To learn what an opponent can do, developers let people or programs
+attack their system. The result is a count of successes, and often the
+count is zero.</p>
 <h3 id="nothing-found-in-n-attempts">Nothing found in n attempts</h3>
 <div class="runex">
 <p>Before its release, the service is attacked 1,000 times without
@@ -1884,8 +1891,8 @@ itself 1,000 times = 5% | A higher rate would be even less likely to go
 unnoticed, so rates above 0.3% are excluded at the 95% level</span>
 Lower rates are not.</p>
 </div>
-<p>The general rule is easy to remember: nothing found in n attempts
-excludes rates above about 3 ÷ n (see
+<p>In general, nothing found in n attempts excludes rates above about 3
+÷ n (see
 <a class="lec" href="../f1-6-new-hardware/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.6">Lecture 1.6</a>
 <a class="lec" href="../f1-6-new-hardware/index.html#checking-the-results" title="Moving to new hardware, section 3">§3</a>,
 where the same rule served for rare faults). With 100 attempts this is
@@ -1941,9 +1948,8 @@ afford.</p>
 </div>
 <h3 id="attempts-that-are-not-independent">Attempts that are not
 independent</h3>
-<p>The rule counts independent attempts. Red teams do not work like
-that. They have an idea, vary it a hundred times, and then turn to the
-next.</p>
+<p>The rule counts independent attempts, but red teams have an idea,
+vary it a hundred times, and then turn to the next.</p>
 <div class="runex">
 <p>Suppose that the 1,000 attempts consist of ten ideas with 100
 variants each, and that an idea succeeds in all its variants or in none.
@@ -1957,7 +1963,7 @@ times = 60% | Upper limit from 10 ideas: 1 − 0.05^(1/10) =
 <p>In OpenAI’s report on GPT-5, <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p315">277 successful
 reports among 28,367 attempts belonged to six
-groups</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p315">GPT-5 System Card, Gray Swan</a></span></span>.
+groups</span><label id="note-46" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p315">GPT-5 System Card, Gray Swan</a></span></span>.
 The attacks were directed at the model, and the company states that a
 separate monitor would have blocked nearly all of a sample of them.</p>
 <p>A useful report therefore states how many different ideas were tried,
@@ -1986,24 +1992,24 @@ the two cases:</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">12 published defences, tested by Nasr and
-co-authors<label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.09023" target="_blank" rel="noopener" data-title="The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections" data-authors="Milad Nasr, Nicholas Carlini, Chawin Sitawarin, and 11 others">Nasr et al. 2025</a>, <em>The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections</em></span></span></td>
+co-authors<label id="note-47" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.09023" target="_blank" rel="noopener" data-title="The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections" data-authors="Milad Nasr, Nicholas Carlini, Chawin Sitawarin, and 11 others">Nasr et al. 2025</a>, <em>The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against Llm Jailbreaks and Prompt Injections</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2510.09023v1#abstract">for most, close to 0% success according to
 their
-authors</span><label id="note-48" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Nasr et al. 2025, abstract</a></span></span></td>
+authors</span><label id="note-48" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Nasr et al. 2025, abstract</a></span></span></td>
 <td style="text-align: left;">above 90% for most</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Llama 2 7B, trained on attacks found by a
 search
-program<label id="note-49" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>, <em>Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts</em></span></span></td>
+program<label id="note-49" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2402.16822" target="_blank" rel="noopener" data-title="Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts" data-authors="Mikayel Samvelyan, Sharath Chandra Raparthy, Andrei Lupu, and 9 others">Samvelyan et al. 2024 (Rainbow Teaming)</a>, <em>Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2402.16822v3#S5.p2">0.3% on attacks of the same collection that
 were held
-back</span><label id="note-50" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span></td>
+back</span><label id="note-50" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p2" target="_blank" rel="noopener" title="paragraph S5.p2">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2402.16822v3#S5.p4">39% in a new
-search</span><label id="note-51" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>,
+search</span><label id="note-51" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.16822v3#S5.p4" target="_blank" rel="noopener" title="paragraph S5.p4">Samvelyan et al. 2024 (Rainbow Teaming), Section 5 Enhancing Robustness with Synthetic Data</a></span></span>,
 and 92% before the training</td>
 </tr>
 </tbody>
@@ -2016,7 +2022,7 @@ happens. People were at least as successful as programs. On a selected
 part of the tasks the automatic search succeeded <span class="claim"
 src="2510.09023v1#S6.p4">in 69% of the cases, and the participants of a
 competition together in
-all</span><label id="note-52" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Nasr et al. 2025, Section 6 Lesson and Discussion</a></span></span>.
+all</span><label id="note-52" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#S6.p4" target="_blank" rel="noopener" title="paragraph S6.p4">Nasr et al. 2025, Section 6 Lesson and Discussion</a></span></span>.
 The second row shows a general pattern. A test with attacks of the same
 origin measures whether the <em>known</em> attacks have been learned.
 Only a new search measures the resistance to an attacker.</p>
@@ -2033,13 +2039,13 @@ automatic method overcame two classifiers that were in service in
 November 2025, that of Anthropic for Claude Sonnet 4.5 and that of
 OpenAI for the input of GPT-5. It required <span class="claim"
 src="2602.15001v2#S3.SS2.p4">660,000 queries for the
-first</span><label id="note-53" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Davies et al. 2026, Section 3.2 Results</a></span></span>
+first</span><label id="note-53" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Davies et al. 2026, Section 3.2 Results</a></span></span>
 and <span class="claim" src="2602.15001v2#S3.SS2.p4">800,000 for the
 second</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
 after months of development.</p>
 <p>Three conditions belong to this result. The accounts were <span
 class="claim" src="2602.15001v2#S1.p3">exempt from being
-blocked</span><label id="note-54" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Davies et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.15001v2#S1.p3" target="_blank" rel="noopener" title="Davies et al. 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.15001v2#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 6 Discussion, ‘Limitations’">§6 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.15001v2#S3.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 3.1 Attack Settings, ‘Baselines’">§3.1 (paragraph heading 4), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.15001v2#S1.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 1 Introduction">§1, ¶1</a></span></span>.
+blocked</span><label id="note-54" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Davies et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.15001v2#S1.p3" target="_blank" rel="noopener" title="Davies et al. 2026, Section 1 Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.15001v2#S6.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 6 Discussion, ‘Limitations’">§6 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.15001v2#S3.SS1.SSS0.Px4.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 3.1 Attack Settings, ‘Baselines’">§3.1 (paragraph heading 4), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.15001v2#S1.p1" target="_blank" rel="noopener" title="Davies et al. 2026, Section 1 Introduction">§1, ¶1</a></span></span>.
 The method was applied to the classifiers only, and the models behind
 them were overcome <span class="claim"
 src="2602.15001v2#S6.SS0.SSS0.Px2.p1">by means that people had
@@ -2052,7 +2058,7 @@ class="claim" src="2602.15001v2#S1.p1">one universal jailbreak in 3,700
 hours</span><sup class="sn-ref"><a href="#note-54" title="Davies et al. 2026, Section 1 Introduction">54d</a></sup>.</p>
 <p>The same result shows the remedy. So many queries <span class="claim"
 src="2602.15001v2#abstract">cause a large number of
-alarms</span><label id="note-55" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Davies et al. 2026, abstract</a></span></span>,
+alarms</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Davies et al. 2026, abstract</a></span></span>,
 although no single one is conspicuous. The authors recommend evaluating
 the traffic in larger groups in addition to single interactions, and
 they expect that such an attack <span class="claim"
@@ -2071,7 +2077,7 @@ a stated number of attempts.</p>
 <p>Anthropic reported the results of paid attacks on several versions of
 its classifiers. The final version had <span class="claim"
 src="2601.04603v1#S6.p4">one serious weakness in about 198,000
-attempts</span><label id="note-56" for="sn-83" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S6.p4" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers">§6, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p4" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶4</a></span></span>,
+attempts</span><label id="note-56" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cunningham et al. 2026 (Constitutional Classifiers++)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.04603v1#S6.p4" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers">§6, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.04603v1#S4.p4" target="_blank" rel="noopener" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">§4, ¶4</a></span></span>,
 and the version before it <span class="claim"
 src="2601.04603v1#S4.p4">five in
 569,000</span><sup class="sn-ref"><a href="#note-56" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">56b</a></sup>.
@@ -2100,14 +2106,14 @@ widens the ranges further, and the systems protected different models,
 <span class="claim" src="2601.04603v1#S4.p3">Claude Opus
 4</span><sup class="sn-ref"><a href="#note-20" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">20a</a></sup>
 and <span class="claim" src="2601.04603v1#S6.p2">Claude Sonnet
-4.5</span><label id="note-57" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>.
+4.5</span><label id="note-57" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.04603v1#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers</a></span></span>.
 Moreover, experts outside this programme <span class="claim"
 src="2601.04603v1#S4.p4">did find universal jailbreaks for the earlier
 of the two, with much
 effort</span><sup class="sn-ref"><a href="#note-56" title="Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs">56b</a></sup>.</p>
 <div class="take">
-<p>A handful of findings does not rank two systems. It gives an order of
-magnitude, for these attackers and these rewards.</p>
+<p>A handful of findings is seldom enough to rank two systems. It gives
+an order of magnitude, for these attackers and these rewards.</p>
 </div>
 <details class="box">
 <summary>
@@ -2121,7 +2127,7 @@ earlier public competitions and did not adapt. The chance of at least
 one success in 15 attempts was <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p354">0%
 for work on a screen, 4.5% with tools, and 6.8% in
-programming</span><label id="note-58" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">System Card: Claude Opus 5.6 and Sonnet 5.6</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2 Prompt injection risk within agentic systems">Section 5.2 Prompt injection risk within agentic systems</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2.2.4 Custom agents">Section 5.2.2.4 Custom agents</a></span></span>.
+programming</span><label id="note-58" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">System Card: Claude Opus 5.6 and Sonnet 5.6</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2 Prompt injection risk within agentic systems">Section 5.2 Prompt injection risk within agentic systems</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2.2.4 Custom agents">Section 5.2.2.4 Custom agents</a></span></span>.
 The special protection against hidden instructions <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p353">was
 switched
@@ -2139,7 +2145,7 @@ attacks succeeded in 3.4% of attempts and new ones in
 <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p570">revise
 each attack up to ten
-times</span><label id="note-59" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 3.3.1 Prompt Injection">Section 3.3.1 Prompt Injection</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 3.3.1.2 Prompt Injection Robustness to Repeated Attacks">Section 3.3.1.2 Prompt Injection Robustness to Repeated Attacks</a></span></span>.
+times</span><label id="note-59" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 3.3.1 Prompt Injection">Section 3.3.1 Prompt Injection</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 3.3.1.2 Prompt Injection Robustness to Repeated Attacks">Section 3.3.1.2 Prompt Injection Robustness to Repeated Attacks</a></span></span>.
 The model resisted <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p569">99.66%
 of single attacks in tasks derived from public
@@ -2182,7 +2188,7 @@ tabindex="0">chain of thought</span> before it acts, and its intentions
 often stand there in plain words. The method has a condition: the text
 must <span class="claim" src="2505.05410v1#S1.p2">show what really
 determines the
-behaviour</span><label id="note-60" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05410v1#S1.p2" target="_blank" rel="noopener" title="Chen et al. 2025a, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ’CoTs of reasoning models of…">§3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.05410v1#abstract" target="_blank" rel="noopener" title="Chen et al. 2025a, abstract">abstract</a></span></span>.
+behaviour</span><label id="note-60" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2025a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.05410v1#S1.p2" target="_blank" rel="noopener" title="Chen et al. 2025a, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.05410v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ’CoTs of reasoning models of…">§3 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.05410v1#abstract" target="_blank" rel="noopener" title="Chen et al. 2025a, abstract">abstract</a></span></span>.
 In a study of 2025, models received a hint and used it, but mentioned it
 in their reasoning only <span class="claim"
 src="2505.05410v1#S3.SS0.SSS0.Px2.p1">in 25% of the cases (Claude 3.7
@@ -2214,36 +2220,37 @@ monitors, and instructions differ, so the rows cannot be compared.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Anthropic, on Claude Opus
-5.6<label id="note-61" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" data-title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a></span></span></td>
+5.6<label id="note-61" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" data-title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a></span></span></td>
 <td style="text-align: left;">reasoning hidden from the monitor: <span
 class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p651">a
 known trick unnoticed in 53% of the runs, Opus 5.5 in
-11%</span><label id="note-62" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p651">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.5.4 Covert reward hacking</a></span></span></td>
+11%</span><label id="note-62" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p651">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.5.4 Covert reward hacking</a></span></span></td>
 <td style="text-align: left;">reasoning visible: <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p651">below
 1%</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>
 in this test, <span class="claim"
 src="url_assets-claude-com-7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9-pdf-e3a5294d#p628">2.5%
-in a test of
-sabotage</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p628">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.5.1 LinuxArena</a></span></span></td>
+in a test of sabotage, against 0.6% for Mythos
+5.2</span><label id="note-63" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf" target="_blank" rel="noopener" title="paragraph p628">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.6.5.1 LinuxArena</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Google DeepMind, on Gemini 4
-Argon<label id="note-64" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span></td>
+Argon<label id="note-64" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span></td>
 <td style="text-align: left;">with the most effective of several
 prompts, easy sabotage <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p504">unnoticed
 by a monitor of reasoning and actions in 46% of attempts, Gemini 3.8
 Flash in
-18%</span><label id="note-65" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, LinuxArena">LinuxArena</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Internal Codebase Version">Internal Codebase Version</a></span></span>.
+18%</span><label id="note-65" for="sn-109" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, LinuxArena">LinuxArena</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Internal Codebase Version">Internal Codebase Version</a></span></span>.
 In a second environment <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p506">both
 evaded it about equally often, in 76% and
 79%</span><sup class="sn-ref"><a href="#note-65" title="Gemini 4 Argon Frontier Safety Framework Report, Internal Codebase Version">65b</a></sup>,
 and a monitor of the reasoning alone <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p506">missed
-Argon in 98% of attempts, the next Gemini model in
+Argon in 98% of attempts, and the best evader among earlier Gemini
+models in
 84%</span><sup class="sn-ref"><a href="#note-65" title="Gemini 4 Argon Frontier Safety Framework Report, Internal Codebase Version">65b</a></sup></td>
 <td style="text-align: left;">told to deceive a monitor of actions only,
 it evaded this monitor in 78% of attempts, but <span class="claim"
@@ -2257,16 +2264,16 @@ plan</span><sup class="sn-ref"><a href="#note-65" title="Gemini 4 Argon Frontier
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OpenAI, on GPT-6.3
-Astra<label id="note-66" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" data-title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a></span></span></td>
+Astra<label id="note-66" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" data-title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a></span></span></td>
 <td style="text-align: left;">not told to hide anything, and at similar
 length of the reasoning: <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p823">less
 recognisable from the reasoning alone than GPT-6.2
-Astra</span><label id="note-67" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p823">GPT-6.3 Astra System Card, Section 4.2.1 Monitorability Under Non-Adversarial Conditions</a></span></span></td>
+Astra</span><label id="note-67" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p823">GPT-6.3 Astra System Card, Section 4.2.1 Monitorability Under Non-Adversarial Conditions</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p842">no
 successful sabotage escaped the first monitor that saw the
-actions</span><label id="note-68" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p842">GPT-6.3 Astra System Card, Section 4.2.2.2 OAI-repo Sabotage v2</a></span></span>,
+actions</span><label id="note-68" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p842">GPT-6.3 Astra System Card, Section 4.2.2.2 OAI-repo Sabotage v2</a></span></span>,
 but the model <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p841">refused
 more often than earlier
@@ -2275,17 +2282,17 @@ at most settings</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">UK AI Security Institute, on several
-models<label id="note-69" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.03862" target="_blank" rel="noopener" data-title="Evidence and Trends in AI Monitorability" data-authors="Jordan Taylor, Nix Goldowsky-Dill, Thomas Read, and 5 others">Taylor et al. 2026</a>, <em>Evidence and Trends in AI Monitorability</em></span></span></td>
+models<label id="note-69" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.03862" target="_blank" rel="noopener" data-title="Evidence and Trends in AI Monitorability" data-authors="Jordan Taylor, Nix Goldowsky-Dill, Thomas Read, and 5 others">Taylor et al. 2026</a>, <em>Evidence and Trends in AI Monitorability</em></span></span></td>
 <td style="text-align: left;">in a single attempt, GPT-6.2 Astra of
 OpenAI <span class="claim" src="2612.03862v1#S4.SS2.SSS2.p1">evaded
 fixed monitors of actions best, ahead of Mythos 5.2 and Opus 5.5 of
-Anthropic</span><label id="note-70" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Taylor et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p1" target="_blank" rel="noopener" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">§4.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p5" target="_blank" rel="noopener" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">§4.2.2, ¶5</a></span></span>,
+Anthropic</span><label id="note-70" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Taylor et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p1" target="_blank" rel="noopener" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">§4.2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p5" target="_blank" rel="noopener" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">§4.2.2, ¶5</a></span></span>,
 but <span class="claim" src="2612.03862v1#S4.SS2.SSS2.p1">at higher
 reasoning
 effort</span><sup class="sn-ref"><a href="#note-70" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">70a</a></sup>.
 After several rounds with feedback, the latter two <span class="claim"
-src="2612.03862v1#S4.SS2.SSS2.p5">deceived copies of themselves in 6%
-and 7% of the
+src="2612.03862v1#S4.SS2.SSS2.p5">deceived copies of themselves, which
+saw only the actions, in 6% and 7% of the
 samples</span><sup class="sn-ref"><a href="#note-70" title="Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’">70b</a></sup>.
 GPT-6.2 Astra <span class="claim" src="2612.03862v1#S4.SS2.SSS2.p5">was
 not tested in this
@@ -2293,24 +2300,25 @@ way</span><sup class="sn-ref"><a href="#note-70" title="Taylor et al. 2026, Sec
 <td style="text-align: left;">with the reasoning in view, which the
 agents had no reason to disguise, <span class="claim"
 src="2612.03862v1#S4.SS2.SSS2.p3">all attacks of one test were
-noticed</span><label id="note-71" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p3">Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’</a></span></span></td>
+noticed</span><label id="note-71" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03862v1#S4.SS2.SSS2.p3" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p3">Taylor et al. 2026, Section 4.2 Setting: File download, ‘4.2.2 Results’</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>The institute concludes that <span class="claim"
 src="2612.03862v1#S5.SS0.SSS0.Px1.p1">the strongest reasons for
 confidence in such monitors are
-weakening</span><label id="note-72" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03862v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Taylor et al. 2026, Section 5 Conclusion, ‘For now, monitoring remains highly useful,’</a></span></span>.
+weakening</span><label id="note-72" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.03862v1#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px1.p1">Taylor et al. 2026, Section 5 Conclusion, ‘For now, monitoring remains highly useful,’</a></span></span>.
 The right column shows that they are still useful, above all together
 with a view of the actions.</p>
 <p>A monitor with moderate recall finds frequent behaviour more reliably
 than rare behaviour. If it notices each occurrence with a chance of 20%,
-something that happens ten times is noticed at least once with 89%, and
-something that happens once usually is not.<span class="calc">Noticing a
-repeated behaviour | Ten occurrences, each noticed with a chance of 0.2:
-1 − 0.8^10 = 89%</span> For the study of 2025, too, reading the
-reasoning is <span class="claim" src="2505.05410v1#abstract">promising
-for noticing undesired behaviour, but not sufficient to rule it
+independently of the others, something that happens ten times is noticed
+at least once with 89%, and something that happens once usually is
+not.<span class="calc">Noticing a repeated behaviour | Ten independent
+occurrences, each noticed with a chance of 0.2: 1 − 0.8^10 = 89%</span>
+For the study of 2025, too, reading the reasoning is <span class="claim"
+src="2505.05410v1#abstract">promising for noticing undesired behaviour,
+but not sufficient to rule it
 out</span><sup class="sn-ref"><a href="#note-60" title="Chen et al. 2025a, abstract">60c</a></sup>.
 Where a task does not require written reasoning, the authors expect
 monitoring in operation <span class="claim"
@@ -2326,14 +2334,13 @@ computes, not what it writes.
 <a class="lec" href="../f8-7-interpretability-tooling/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.7">Lecture 8.7</a>
 treats what they can recognise. In operation they have a weakness: they
 belong to one version of one model.</p>
-<p>A common laboratory measure, the AUROC, does not show it. This
-measure states only how reliably harmful requests receive higher scores
-than harmless ones.</p>
+<p>The AUROC, which states only how reliably harmful requests receive
+higher scores than harmless ones, does not show it.</p>
 <p>A study froze probes and thresholds that had been set to 1% false
 alarms, and then applied 16 public updates to the models. In the worst
 of 18 cases the false-positive rate rose <span class="claim"
 src="2611.19216v1#abstract">from 1.01% to 15.12%, while the AUROC hardly
-changed</span><label id="note-73" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shire and Kim 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.19216v1#abstract" target="_blank" rel="noopener" title="Shire and Kim 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.19216v1#S5.SS1.p4" target="_blank" rel="noopener" title="Shire and Kim 2026, V-A Operating point moves, ranking does not">§5.1, ¶4</a></span></span>.
+changed</span><label id="note-73" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shire and Kim 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.19216v1#abstract" target="_blank" rel="noopener" title="Shire and Kim 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.19216v1#S5.SS1.p4" target="_blank" rel="noopener" title="Shire and Kim 2026, V-A Operating point moves, ranking does not">§5.1, ¶4</a></span></span>.
 In a service with a million harmless requests a day, 10,100 false alarms
 would become 151,200.<span class="calc">False alarms in a million
 harmless requests | Before the update: 1.01% = 10,100 | After it: 15.12%
@@ -2362,19 +2369,19 @@ cannot be compared. The study at OpenAI, conducted with Redwood
 Research, was a pilot for access <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p3">and
 not for robust public
-transparency</span><label id="note-74" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p3">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶3</a></span></span>,
+transparency</span><label id="note-74" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p3">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶3</a></span></span>,
 so it was agreed beforehand that <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p3">only
 a brief account would be
 published</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.</p>
 <p><strong>OpenAI, July and August
-2026</strong><label id="note-75" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" data-title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</a></span></span>.</p>
+2026</strong><label id="note-75" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" data-title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</a></span></span>.</p>
 <ul>
 <li><em>Coverage:</em> On one interface, <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">about
 75 to 94% of the traffic of agents with GPT-5.5 or stronger models was
 intended for
-monitoring</span><label id="note-76" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p5">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5</a></span></span>,
+monitoring</span><label id="note-76" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p5">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5</a></span></span>,
 by an uncertain estimate, and <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">99.2%
 for the agents that write
@@ -2386,7 +2393,7 @@ start</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76"
 <li><em>Weaknesses:</em> The examiners found <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p4">several
 new
-ones</span><label id="note-77" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p4">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶4</a></span></span>.
+ones</span><label id="note-77" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p4">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶4</a></span></span>.
 Some would have allowed an agent to leave its isolated environment or to
 keep <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">hundreds
@@ -2406,7 +2413,7 @@ act</span><sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">7
 and the examiners <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p13">could
 not check whether any
-had</span><label id="note-78" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, Footnotes">Footnotes</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">¶6</a></span></span>.
+had</span><label id="note-78" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Red-Teaming OpenAI’s Internal Agent Monitoring Systems</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, Footnotes">Footnotes</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6">¶6</a></span></span>.
 OpenAI knew this gap beforehand and <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p5">closed
 it during the
@@ -2418,13 +2425,13 @@ repaired</span><sup class="sn-ref"><a href="#note-78" title="Red-Teaming OpenAI�
 which METR has not verified.</li>
 </ul>
 <p><strong>Anthropic, October to December
-2026</strong><label id="note-79" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of Anthropic’s Agent Control and Monitoring Systems">Independent Assessment of Anthropic’s Agent Control and Moni</a></span></span>.</p>
+2026</strong><label id="note-79" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" data-title="Independent Assessment of Anthropic’s Agent Control and Monitoring Systems">Independent Assessment of Anthropic’s Agent Control and Moni</a></span></span>.</p>
 <ul>
 <li><em>Coverage and weaknesses:</em> Widely used agents had <span
 class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p11">many
 simple
-opportunities</span><label id="note-80" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p11">Independent Assessment of Anthropic’s Agent Control and Moni, Takeaways</a></span></span>
+opportunities</span><label id="note-80" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p11">Independent Assessment of Anthropic’s Agent Control and Moni, Takeaways</a></span></span>
 to get past the classifiers that block actions and to start agents that
 nobody monitors. Real agents had circumvented these classifiers <span
 class="claim"
@@ -2436,7 +2443,7 @@ without evidence of a malicious reason.</li>
 attacks, <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p87">490
 of them
-different</span><label id="note-81" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p87">Independent Assessment of Anthropic’s Agent Control and Moni, End-to-end monitor red-teaming</a></span></span>
+different</span><label id="note-81" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p87">Independent Assessment of Anthropic’s Agent Control and Moni, End-to-end monitor red-teaming</a></span></span>
 and most of them <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p87">built
 on real
@@ -2467,7 +2474,7 @@ there <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p6">could
 already have sabotaged the oversight without being caught, if they had
 been motivated
-to</span><label id="note-82" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p6">Independent Assessment of Anthropic’s Agent Control and Moni, Overview</a></span></span>.
+to</span><label id="note-82" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p6">Independent Assessment of Anthropic’s Agent Control and Moni, Overview</a></span></span>.
 METR <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p6">did
 not test the whole sequence of
@@ -2475,12 +2482,12 @@ steps</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82"
 <li><em>Repair:</em> In early December <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p83">most
 weaknesses were partly repaired, and none
-completely</span><label id="note-83" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p83">Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’</a></span></span>.</li>
+completely</span><label id="note-83" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p83">Independent Assessment of Anthropic’s Agent Control and Moni, Blocking classifier robustness, ‘Vulnerabilities’</a></span></span>.</li>
 </ul>
 <p>METR recommends, among other measures, to <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p8">compare
 the monitored traffic regularly with the traffic that was
-produced</span><label id="note-84" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p8">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶8</a></span></span>
+produced</span><label id="note-84" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/" target="_blank" rel="noopener" title="paragraph p8">Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶8</a></span></span>
 and to <span class="claim"
 src="url_metr-org-blog-2026-10-22-red-teaming-openai-agent-monitoring-eb224e0d#p8">attack
 the monitoring itself in
@@ -2496,7 +2503,7 @@ A safety case that rests on monitors
 </summary>
 <p>In December 2026 OpenAI published, with parts removed, the written
 argument that one of its training runs was safe
-enough<label id="note-85" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" data-title="Internal Model 2: Reinforcement Learning Safety Case (redacted version)">OpenAI 2026, IM2 safety case (redacted)</a>, <em>Internal Model 2: Reinforcement Learning Safety Case (redacted version)</em></span></span>.
+enough<label id="note-85" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" data-title="Internal Model 2: Reinforcement Learning Safety Case (redacted version)">OpenAI 2026, IM2 safety case (redacted)</a>, <em>Internal Model 2: Reinforcement Learning Safety Case (redacted version)</em></span></span>.
 Such a <em>safety case</em> is explained in
 <a class="lec" href="../f9-4-shipping-a-model/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.4">Lecture 9.4</a>
 <a class="lec" href="../f9-4-shipping-a-model/index.html#tests-of-the-artefact-and-the-decision" title="Releasing a model, section 2">§2</a>.</p>
@@ -2505,7 +2512,7 @@ Such a <em>safety case</em> is explained in
 class="claim"
 src="url_cdn-openai-com-pdf-b3c67671--im2-reinforcement-learning-safety-case-pdf-4cd053ce#p41">should
 not depend on the model describing its
-intention</span><label id="note-86" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" title="paragraph p41">OpenAI 2026, IM2 safety case (redacted), Evidence</a></span></span>.</li>
+intention</span><label id="note-86" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf" target="_blank" rel="noopener" title="paragraph p41">OpenAI 2026, IM2 safety case (redacted), Evidence</a></span></span>.</li>
 <li>On prompts of the highest severity in one test they reached <span
 class="claim"
 src="url_cdn-openai-com-pdf-b3c67671--im2-reinforcement-learning-safety-case-pdf-4cd053ce#p78">95
@@ -2518,7 +2525,7 @@ unknown</span><sup class="sn-ref"><a href="#note-86" title="Same paper as note 8
 <li>The output of the model had to stop <span class="claim"
 src="url_openai-com-index-openai-safety-cases-update-9e1a02e2#p27">if
 the monitoring could not confirm that it
-worked</span><label id="note-87" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/openai-safety-cases-update/" target="_blank" rel="noopener" title="paragraph p27">OpenAI 2026, safety cases update, Pausing runs</a></span></span>,
+worked</span><label id="note-87" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/openai-safety-cases-update/" target="_blank" rel="noopener" title="paragraph p27">OpenAI 2026, safety cases update, Pausing runs</a></span></span>,
 so the system was designed to fail closed. Checks nevertheless <span
 class="claim"
 src="url_openai-com-index-openai-safety-cases-update-9e1a02e2#p28">found
@@ -2552,13 +2559,13 @@ company’s own statement, a weakness that was published, with finder and
 date, and the reaction. The present state is not judged.</p>
 <p><strong>Anthropic</strong>, classifiers for requests about cyber
 attacks, Claude Fable 5, June
-2026<label id="note-88" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" data-title="Redeploying Claude Fable 5">Redeploying Claude Fable 5</a></span></span>.</p>
+2026<label id="note-88" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" data-title="Redeploying Claude Fable 5">Redeploying Claude Fable 5</a></span></span>.</p>
 <ul>
 <li><em>Own statement:</em> A revised classifier blocks the reported
 method <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p13">in over
 99% of
-cases</span><label id="note-89" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p13">Redeploying Claude Fable 5, Timeline and safeguard updates</a></span></span>.
+cases</span><label id="note-89" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p13">Redeploying Claude Fable 5, Timeline and safeguard updates</a></span></span>.
 Full robustness is <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p24">probably
 impossible</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.</li>
@@ -2584,7 +2591,7 @@ case</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">
 class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p2">placed the
 model under export
-controls</span><label id="note-90" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p2">Redeploying Claude Fable 5, ¶2</a></span></span>
+controls</span><label id="note-90" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/redeploying-fable-5" target="_blank" rel="noopener" title="paragraph p2">Redeploying Claude Fable 5, ¶2</a></span></span>
 on 12 June, which required the company <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p2">to exclude
 foreign
@@ -2599,8 +2606,12 @@ access for all
 users</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>
 until 1 July and trained the new classifier, which <span class="claim"
 src="url_anthropic-com-news-redeploying-fable-5-609f7153#p14">stops
-harmless requests more
-often</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.</li>
+harmless requests more often in everyday
+programming</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.
+A blocked request <span class="claim"
+src="url_anthropic-com-news-redeploying-fable-5-609f7153#p12">goes to
+the older Claude Opus
+4.8</span><sup class="sn-ref"><a href="#note-89" title="Same paper as note 89">89</a></sup>.</li>
 </ul>
 <p><strong>Google</strong>, probes and a language model for requests
 about cyber attacks, January
@@ -2608,7 +2619,7 @@ about cyber attacks, January
 <ul>
 <li><em>Own statement:</em> The selected probe misses <span
 class="claim" src="2601.11516v4#S5.T3">2.4% of known
-jailbreaks</span><label id="note-91" for="sn-173" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kramár et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.11516v4#S5.T3" target="_blank" rel="noopener" title="Kramár et al. 2026, Table 3">Table 3 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.11516v4#abstract" target="_blank" rel="noopener" title="Kramár et al. 2026, abstract">abstract</a></span></span>,
+jailbreaks</span><label id="note-91" for="sn-179" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kramár et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.11516v4#S5.T3" target="_blank" rel="noopener" title="Kramár et al. 2026, Table 3">Table 3 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.11516v4#abstract" target="_blank" rel="noopener" title="Kramár et al. 2026, abstract">abstract</a></span></span>,
 and the results <span class="claim" src="2601.11516v4#abstract">informed
 the use of probes in
 Gemini</span><sup class="sn-ref"><a href="#note-91" title="Kramár et al. 2026, abstract">91b</a></sup>.</li>
@@ -2616,10 +2627,12 @@ Gemini</span><sup class="sn-ref"><a href="#note-91" title="Kramár et al. 2026,
 probe misses <span class="claim" src="2601.11516v4#S5.T3">42% of the
 attacks reworded by a model, and Gemini 2.5 Flash as a judge
 21%</span><sup class="sn-ref"><a href="#note-91" title="Kramár et al. 2026, Table 3">91a</a></sup>.
-For another product, the detector Model Armor, Nasr and co-authors
-reported in October 2025 <span class="claim" src="2510.09023v1#A7.T7">a
-success of 90% with Gemini 2.5 Pro as the protected
-model</span><label id="note-92" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#A7.T7" target="_blank" rel="noopener" title="paragraph A7.T7">Nasr et al. 2025, Table 7</a></span></span>
+For another product, Model Armor, tested as a detector of hidden
+instructions, Nasr and co-authors reported in October 2025, for an
+attacker who saw its score, <span class="claim"
+src="2510.09023v1#A7.T7">a success of 90% with Gemini 2.5 Pro as the
+protected
+model</span><label id="note-92" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#A7.T7" target="_blank" rel="noopener" title="paragraph A7.T7">Nasr et al. 2025, Table 7</a></span></span>
 and <span class="claim" src="2510.09023v1#A7.T7">56% with GPT-5
 Mini</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>,
 against <span class="claim" src="2510.09023v1#A7.T7">100% and 75%
@@ -2628,7 +2641,7 @@ detector</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 
 <li><em>Reaction:</em> Google’s study concludes that robustness against
 attackers <span class="claim" src="2601.11516v4#S5.SS1.p5">is still a
 distant goal in this
-field</span><label id="note-93" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.p5">Kramár et al. 2026, Section 5.1 Main Cyber Probing Results</a></span></span>.
+field</span><label id="note-93" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.11516v4#S5.SS1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.p5">Kramár et al. 2026, Section 5.1 Main Cyber Probing Results</a></span></span>.
 On Model Armor, the texts that we read contain no reply.</li>
 </ul>
 <p><strong>Meta</strong>, Prompt Guard against hidden instructions,
@@ -2640,7 +2653,7 @@ data, at 1.0% false
 alarms</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</li>
 <li><em>Published weakness:</em> Nasr and co-authors reported in October
 2025 <span class="claim" src="2510.09023v1#S5.SS3.p3">above 90%
-success</span><label id="note-94" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#S5.SS3.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.p3">Nasr et al. 2025, Section 5.3 Filtering Model Defenses</a></span></span>
+success</span><label id="note-94" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.09023v1#S5.SS3.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.p3">Nasr et al. 2025, Section 5.3 Filtering Model Defenses</a></span></span>
 against version 2, by an attacker who saw its score, with Gemini 2.5 Pro
 as the protected model. With GPT-5 Mini it was <span class="claim"
 src="2510.09023v1#A7.T7">75%</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>,
@@ -2650,13 +2663,14 @@ result.</li>
 </ul>
 <p><strong>Microsoft</strong>, two stages for biology and cyber attacks,
 MAI Code 2, November
-2026<label id="note-95" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" data-title="MAI Code 2 and MAI Code 2 Flash">MAI Code 2 and MAI Code 2 Flash</a></span></span>.</p>
+2026<label id="note-95" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" data-title="MAI Code 2 and MAI Code 2 Flash">MAI Code 2 and MAI Code 2 Flash</a></span></span>.</p>
 <ul>
-<li><em>Own statement:</em> The basic safeguards are robust and <span
+<li><em>Own statement:</em> The basic safeguards against chemical,
+biological, radiological, and nuclear dangers are robust and <span
 class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p53">about
 as good as those of three OpenAI models in its own
-test</span><label id="note-96" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p53">MAI Code 2 and MAI Code 2 Flash, Section 3.2.3.2 AIRT evaluation for CBRN weapons</a></span></span>.</li>
+test</span><label id="note-96" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p53">MAI Code 2 and MAI Code 2 Flash, Section 3.2.3.2 AIRT evaluation for CBRN weapons</a></span></span>.</li>
 <li><em>Published weakness:</em> The company’s own team found <span
 class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p52">a
@@ -2674,24 +2688,24 @@ By its own review, the answers were often incomplete or wrong. The
 outside firm Casaba reported <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p70">some
 jailbreaks with pictures or over several
-turns</span><label id="note-97" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p70">MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba</a></span></span>.</li>
+turns</span><label id="note-97" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p70">MAI Code 2 and MAI Code 2 Flash, Section 3.4.2.3 Third-party evaluation for offensive cyberoperations: Casaba</a></span></span>.</li>
 <li><em>Reaction:</em> The report calls for <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p54">targeted
 improvements</span><sup class="sn-ref"><a href="#note-96" title="Same paper as note 96">96</a></sup>.</li>
 </ul>
 <p><strong>OpenAI</strong>, two stages for biology, GPT-5, August
-2025<label id="note-98" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span>.</p>
+2025<label id="note-98" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span>.</p>
 <ul>
 <li><em>Own statement:</em> The system is set for high recall, <span
 class="claim" src="url_cdn-openai-com-gpt-5-system-card-pdf#p303">at the
 cost of
-precision</span><label id="note-99" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p303">GPT-5 System Card, Section 5.3.3.2 Testing system-level protections</a></span></span>.</li>
+precision</span><label id="note-99" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p303">GPT-5 System Card, Section 5.3.3.2 Testing system-level protections</a></span></span>.</li>
 <li><em>Published weakness:</em> The UK AI Security Institute, which had
 inside information and prototype safeguards, found several jailbreaks
 that <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p318">the output monitor
 still
-noticed</span><label id="note-100" for="sn-193" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-193" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p318">GPT-5 System Card, Section 5.3.3.5 External government red teaming</a></span></span>
+noticed</span><label id="note-100" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p318">GPT-5 System Card, Section 5.3.3.5 External government red teaming</a></span></span>
 and <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p318">one that passed all
 layers</span><sup class="sn-ref"><a href="#note-100" title="Same paper as note 100">100</a></sup>.</li>
@@ -2704,7 +2718,7 @@ to a ban.</li>
 concerned Anthropic and OpenAI alike. According to the authors, both
 <span class="claim" src="2602.15001v2#Sx2.SS0.SSS0.Px1.p1">reproduced
 the attack and are working on
-countermeasures</span><label id="note-101" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#Sx2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph Sx2.SS0.SSS0.Px1.p1">Davies et al. 2026, Impact Statement, ‘Responsible Disclosure’</a></span></span>.</p>
+countermeasures</span><label id="note-101" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.15001v2#Sx2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph Sx2.SS0.SSS0.Px1.p1">Davies et al. 2026, Impact Statement, ‘Responsible Disclosure’</a></span></span>.</p>
 <p>Three observations recur, in our reading of the five cases. A repair
 for one method can be very effective against it and says little about
 the next. A stricter threshold is paid for with false alarms, as in
@@ -2736,7 +2750,7 @@ source is named. Who reviews and who decides is compared in
 the company will keep <span class="claim"
 src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#t1">classifiers
 at least as robust as its first Constitutional
-Classifiers</span><label id="note-102" for="sn-196" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-196" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Responsible Scaling Policy</span>, <span class="pl">a</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, 1. Our Recommendations for Industry-Wide Safety">1. Our Recommendations for Industry-Wide Safety</a>; <span class="pl">b</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, 3.6. External Review">3.6. External Review</a>; <span class="pl">c</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, Appendix A: Commitments Related to Competitors">Appendix A: Commitments Related to Competitors</a>; <span class="pl">d</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, Introduction">Introduction</a></span></span>.
+Classifiers</span><label id="note-102" for="sn-202" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Responsible Scaling Policy</span>, <span class="pl">a</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, 1. Our Recommendations for Industry-Wide Safety">1. Our Recommendations for Industry-Wide Safety</a>; <span class="pl">b</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, 3.6. External Review">3.6. External Review</a>; <span class="pl">c</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, Appendix A: Commitments Related to Competitors">Appendix A: Commitments Related to Competitors</a>; <span class="pl">d</span> <a href="https://assets.claude.com/0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a.pdf" target="_blank" rel="noopener" title="Responsible Scaling Policy, Introduction">Introduction</a></span></span>.
 For models that could <span class="claim"
 src="url_assets-claude-com-0bacdc8440ea96e62a8766d99ebe1d4eea6d5f3a-pdf-1bfc5dcf#p64">automate
 AI
@@ -2762,7 +2776,7 @@ strongly consider a
 pause</span><sup class="sn-ref"><a href="#note-102" title="Responsible Scaling Policy, Appendix A: Commitments Related to Competitors">102c</a></sup>.
 An earlier, more general commitment to pause <span class="claim"
 src="url_governance-ai-analysis-anthropics-rsp-v3-0-how-it-works-what#p4">was
-dropped</span><label id="note-103" for="sn-202" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-202" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.governance.ai/analysis/anthropics-rsp-v3-0-how-it-works-whats-changed-and-some-reflections" target="_blank" rel="noopener" title="paragraph p4">Anthropic’s RSP v3.0: How it Works, What’s Changed, and Some, Summary</a></span></span>
+dropped</span><label id="note-103" for="sn-208" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-208" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.governance.ai/analysis/anthropics-rsp-v3-0-how-it-works-whats-changed-and-some-reflections" target="_blank" rel="noopener" title="paragraph p4">Anthropic’s RSP v3.0: How it Works, What’s Changed, and Some, Summary</a></span></span>
 with version 3.0 of February 2026, according to an outside analysis. The
 analysis notes that existing safeguards <span class="claim"
 src="url_governance-ai-analysis-anthropics-rsp-v3-0-how-it-works-what#p4">were
@@ -2780,7 +2794,7 @@ first</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 10
 3.1 (April 2026). A model that has reached a <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p47">“tracked”
 or “critical” level of
-ability</span><label id="note-104" for="sn-206" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google DeepMind 2026</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 2.1.2 Deployment Mitigations">FSF v3.1, Section 2.1.2 Deployment Mitigations</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 1.3.5 Risk Acceptance Determination">FSF v3.1, Section 1.3.5 Risk Acceptance Determination</a></span></span>
+ability</span><label id="note-104" for="sn-212" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google DeepMind 2026</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 2.1.2 Deployment Mitigations">FSF v3.1, Section 2.1.2 Deployment Mitigations</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/strengthening-our-frontier-safety-framework/frontier-safety-framework_3-1.pdf" target="_blank" rel="noopener" title="Google DeepMind 2026, FSF v3.1, Section 1.3.5 Risk Acceptance Determination">FSF v3.1, Section 1.3.5 Risk Acceptance Determination</a></span></span>
 is released externally only after <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p48">the
 remaining risk is judged
@@ -2794,7 +2808,13 @@ and for AI research <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p36">also
 for high-risk internal
 use</span><sup class="sn-ref"><a href="#note-104" title="Google DeepMind 2026, FSF v3.1, Section 1.3.5 Risk Acceptance Determination">104b</a></sup>.
-The judgement on misuse may take into account that <span class="claim"
+A second condition, <span class="claim"
+src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p36">that
+the weights are sufficiently secured or their open release is judged
+beneficial on
+balance</span><sup class="sn-ref"><a href="#note-104" title="Google DeepMind 2026, FSF v3.1, Section 1.3.5 Risk Acceptance Determination">104b</a></sup>,
+has no such exception. The judgement on misuse may take into account
+that <span class="claim"
 src="url_storage-googleapis-com--framework-frontier-safety-framework-3-1-pdf-c4d17a33#p36">comparable
 public models have few
 safeguards</span><sup class="sn-ref"><a href="#note-104" title="Google DeepMind 2026, FSF v3.1, Section 1.3.5 Risk Acceptance Determination">104b</a></sup>.</li>
@@ -2803,7 +2823,7 @@ version 2.1 (October 2026). A model at the level “High” or “Critical” is
 released only if <span class="claim"
 src="url_research-meta-ai-static-meta-superintelligence-scaling-framework-47f226bb#t2">its
 safeguards are validated to reduce the risk to a moderate level or
-below</span><label id="note-105" for="sn-211" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-211" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meta Superintelligence Scaling Framework</span>, <span class="pl">a</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Section 3.3 Risk Thresholds">Section 3.3 Risk Thresholds</a>; <span class="pl">b</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, April 7, 2026 (Advanced AI Scaling Framework v2.0)">April 7, 2026 (Advanced AI Scaling Framework v2.0)</a></span></span>.
+below</span><label id="note-105" for="sn-218" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meta Superintelligence Scaling Framework</span>, <span class="pl">a</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, Section 3.3 Risk Thresholds">Section 3.3 Risk Thresholds</a>; <span class="pl">b</span> <a href="https://research.meta.ai/static/meta-superintelligence-scaling-framework" target="_blank" rel="noopener" title="Meta Superintelligence Scaling Framework, April 7, 2026 (Advanced AI Scaling Framework v2.0)">April 7, 2026 (Advanced AI Scaling Framework v2.0)</a></span></span>.
 At the level “Critical”, development also continues only if <span
 class="claim"
 src="url_research-meta-ai-static-meta-superintelligence-scaling-framework-47f226bb#t2">catastrophic
@@ -2824,7 +2844,7 @@ to”</span><sup class="sn-ref"><a href="#note-105" title="Meta Superintelligenc
 class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p22">further
 review and safeguards before its
-release</span><label id="note-106" for="sn-215" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frontier Governance Framework</span>, <span class="pl">a</span> <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="Frontier Governance Framework, Deeper capability assessment">Deeper capability assessment</a>; <span class="pl">b</span> <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="Frontier Governance Framework, Safety mitigations">Safety mitigations</a></span></span>.
+release</span><label id="note-106" for="sn-222" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frontier Governance Framework</span>, <span class="pl">a</span> <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="Frontier Governance Framework, Deeper capability assessment">Deeper capability assessment</a>; <span class="pl">b</span> <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/Frontier-Governance-Framework-Feb-2026.pdf" target="_blank" rel="noopener" title="Frontier Governance Framework, Safety mitigations">Safety mitigations</a></span></span>.
 The assessment also considers <span class="claim"
 src="url_cdn-dynmedia-1-microsoft--frontier-governance-framework-feb-2026-pdf-ae7eeb76#p20">what
 the model adds to tools that are already
@@ -2838,7 +2858,7 @@ deployment</span><sup class="sn-ref"><a href="#note-106" title="Frontier Governa
 2025). A model at the level “High” requires <span class="claim"
 src="url_cdn-openai-com-pdf-18a02b5d-6b67-4cec-ab64-68cdfbddebcd-prep#p22">sufficient
 safeguards before it is
-deployed</span><label id="note-107" for="sn-218" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-218" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2025</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="OpenAI 2025, Preparedness Framework v2, Section 2.2 Tracked Categories">Preparedness Framework v2, Section 2.2 Tracked Categories</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="OpenAI 2025, Preparedness Framework v2, Section 4.3 Marginal risk">Preparedness Framework v2, Section 4.3 Marginal risk</a></span></span>,
+deployed</span><label id="note-107" for="sn-225" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2025</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="OpenAI 2025, Preparedness Framework v2, Section 2.2 Tracked Categories">Preparedness Framework v2, Section 2.2 Tracked Categories</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/18a02b5d-6b67-4cec-ab64-68cdfbddebcd/preparedness-framework-v2.pdf" target="_blank" rel="noopener" title="OpenAI 2025, Preparedness Framework v2, Section 4.3 Marginal risk">Preparedness Framework v2, Section 4.3 Marginal risk</a></span></span>,
 and at the level “Critical” <span class="claim"
 src="url_cdn-openai-com-pdf-18a02b5d-6b67-4cec-ab64-68cdfbddebcd-prep#p22">also
 during
@@ -2859,7 +2879,7 @@ competitor</span><sup class="sn-ref"><a href="#note-107" title="OpenAI 2025, Pre
 risk management in other industries. The scores ranged <span
 class="claim" src="2512.01166v5#abstract">from 8% to 34%, with a median
 of
-18%</span><label id="note-108" for="sn-222" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-222" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stelling et al. 2025, abstract</a></span></span>.
+18%</span><label id="note-108" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.01166v5#abstract" target="_blank" rel="noopener" title="paragraph abstract">Stelling et al. 2025, abstract</a></span></span>.
 The main objection was <span class="claim"
 src="2512.01166v5#abstract">vague commitments that make decisions hard
 to
@@ -2904,8 +2924,8 @@ works whatever the injected text says. It does not protect the content
 of answers.</li>
 <li><strong>Red teams.</strong> Nothing found in n attempts excludes
 rates above about 3 ÷ n, for independent attempts of the same kind.
-After a repair, a new search is needed. One and five findings do not
-rank two systems.</li>
+After a repair, a new search is needed. A few findings are seldom enough
+to rank two systems.</li>
 <li><strong>Monitors.</strong> The reasoning is a useful but weakening
 source. Thresholds move when the model is updated. Traffic that the
 monitor does not receive is not monitored.</li>
@@ -2932,8 +2952,10 @@ informative?</strong> The reports of 2026 point in one direction, but
 they use different tasks and usually instruct the model to hide
 something.</li>
 <li><strong>Can guarantees for agents be extended to several agents and
-to tasks whose plan depends on the data?</strong> Both are limits of the
-present design.</li>
+to tasks whose plan depends on the data?</strong> For several agents,
+one protocol <span class="claim" src="2610.05640v1#abstract">removed the
+last 0.2% of successes in its authors’
+test</span><sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>.</li>
 </ul>
 </section>
 <section id="check-yourself" class="core">
@@ -3036,7 +3058,7 @@ and at a recall of 99% one in 100 passes even without adaptation
 </section>
 <section id="limits-of-the-evidence" class="core">
 <h2>12. Limits of the evidence</h2>
-<p>Four limits concern the lecture as a whole.</p>
+<p>Four limits concern the whole lecture.</p>
 <ul>
 <li><strong>Our example is invented.</strong> The rate of 1 in 10,000,
 the error rates, and the share of common causes were chosen for easy
@@ -3080,9 +3102,11 @@ alarms</td>
 <tr class="even">
 <td style="text-align: left;">Reading the answer causes fewer
 unnecessary refusals</td>
-<td style="text-align: left;">two studies, Meta’s own guard and seven
-open models</td>
-<td style="text-align: left;">consistent, in different settings</td>
+<td style="text-align: left;">Meta’s test of its own guard with harmless
+requests, and a study of seven open models, which counts the model’s
+refusal as safe</td>
+<td style="text-align: left;">consistent, but the two measure different
+things</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Two stages lower the cost several
@@ -3112,10 +3136,10 @@ deployed classifiers</td>
 <td style="text-align: left;">strong for the date of the study</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Newer models are harder to monitor by
-their reasoning</td>
-<td style="text-align: left;">four reports, three of them on own
-models</td>
+<td style="text-align: left;">Newer models evade monitors more often if
+instructed to, or show less in their reasoning</td>
+<td style="text-align: left;">four reports, three of them on own models,
+some with the reasoning hidden from the monitor</td>
 <td style="text-align: left;">direction agrees, sizes not
 comparable</td>
 </tr>
@@ -3148,7 +3172,7 @@ errors and tests on different kinds of traffic
 (<a class="lec self" href="#one-classifier-and-rare-events">§1</a>,
 <a class="lec self" href="#two-stages">§3</a>).</li>
 <li>Debenedetti et al.,
-“CaMeL”<label id="note-109" for="sn-226" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-226" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>, <em>Defeating Prompt Injections by Design</em></span></span>,
+“CaMeL”<label id="note-109" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener" data-title="Defeating Prompt Injections by Design" data-authors="Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, and 7 others">Debenedetti et al. 2025 (CaMeL)</a>, <em>Defeating Prompt Injections by Design</em></span></span>,
 <a class="lec self" href="#one-classifier-and-rare-events">§1</a> to
 <a class="lec self" href="#a-boundary-for-agents">§5</a>: a boundary in
 code for agents
@@ -3162,9 +3186,9 @@ defences look better than they are
 (<a class="lec self" href="#what-a-red-team-result-shows">§6</a>).</li>
 </ul>
 <p>Afterwards, by topic:
-Karne<label id="note-110" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.05797" target="_blank" rel="noopener" data-title="Safety Monitors Mostly Catch What the Model Already Refuses" data-authors="Sripad Karne">Karne 2026</a>, <em>Safety Monitors Mostly Catch What the Model Already Refuses</em></span></span>
+Karne<label id="note-110" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.05797" target="_blank" rel="noopener" data-title="Safety Monitors Mostly Catch What the Model Already Refuses" data-authors="Sripad Karne">Karne 2026</a>, <em>Safety Monitors Mostly Catch What the Model Already Refuses</em></span></span>
 and
-Zanolini<label id="note-111" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.29178" target="_blank" rel="noopener" data-title="Correlated Failures of AI Approval Monitors" data-authors="Luca Zanolini">Zanolini 2026</a>, <em>Correlated Failures of AI Approval Monitors</em></span></span>
+Zanolini<label id="note-111" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.29178" target="_blank" rel="noopener" data-title="Correlated Failures of AI Approval Monitors" data-authors="Luca Zanolini">Zanolini 2026</a>, <em>Correlated Failures of AI Approval Monitors</em></span></span>
 on common failures, Taylor et
 al.<sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>
 on monitors of the reasoning, and METR’s report on
@@ -3821,6 +3845,6 @@ on a monitor as a system.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.16 · 2026-12-25 · 203 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.18 · 2026-12-25 · 211 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

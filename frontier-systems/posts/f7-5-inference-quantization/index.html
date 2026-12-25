@@ -581,7 +581,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Quantisation for inference</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.15. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a>.</p></details>
 <p><em>This lecture explains what is gained and lost when a finished
 model is served with 8 or 4 bits for each number, and how the loss can
@@ -725,12 +725,13 @@ the chip supports the format.</p>
 <p><strong>In short.</strong> By our calculation, 4-bit weights make a
 decode step 3.8 times as fast for a single user. The gain decreases with
 every further request, and it ends early if the same steps also compute
-prompts. Eight-bit weights and activations keep a gain of 1.6 in large
-batches, because they halve the arithmetic too. Real steps take longer
-than calculated. If each one took 25 ms more, the two factors would be
-1.15 and 1.4. The order of the formats would remain, but not the size of
-the gain. A second use of 4-bit weights is a smaller replica: the
-example model fits on one H100 instead of two.</p>
+prompts. Eight-bit weights and activations halve the arithmetic too. In
+a full batch they keep a gain of 1.6 if the steps also compute prompts,
+and of 1.15 if not. Real steps take longer than calculated. If each one
+took 25 ms more, the factors of 3.8 and 1.6 would be 1.15 and 1.4. The
+order of the formats would remain, but not the size of the gain. A
+second use of 4-bit weights is a smaller replica: the example model fits
+on one H100 instead of two.</p>
 </div>
 <p>A step reads all weights, multiplies them by the activations, and
 reads the caches. Fewer bits act on the first part, sometimes on the
@@ -763,8 +764,8 @@ each case. The step takes 25.2 ms in 16 bits, 21.9 ms in 8 bits, and
 again 25.2 ms with 4-bit weights.<span class="calc">A batch of 372 on
 eight H100s | Computing in 16 bits: 372 × 140 GFLOP ÷ 7,912 TFLOP/s =
 6.58 ms, in 8 bits 3.29 ms | Weights: 5.22, 2.61, and 1.35 ms, all
-shorter than the computing | Caches: 372 × 0.050 ms = 18.63 ms | Steps:
-25.2 ms, 21.9 ms, and 25.2 ms</span></p>
+shorter than the computing | Caches: 372 × 1.342 GB ÷ 26.8 TB/s = 18.63
+ms | Steps: 25.2 ms, 21.9 ms, and 25.2 ms</span></p>
 </div>
 <p>The table gives lower bounds for decode alone.</p>
 <table>
@@ -1073,11 +1074,11 @@ them large</h3>
 <div class="runex">
 <p>For the activations, the largest value is 8, so the step is 1.14. The
 other three, 0.5, −0.4, and 0.3, are all smaller than half a step and
-become zero. The model continues to calculate as if they did not exist.
-In 8 bits the step is 0.063, and the value 0.5 becomes 0.504.<span
-class="calc">Four activations in four bits | Step: 8 ÷ 7 = 1.14, half a
-step: 0.57 | 8 → 7 steps. 0.5, −0.4, and 0.3 are below half a step → 0 |
-In 8 bits: step 8 ÷ 127 = 0.063, so 0.5 → 8 steps = 0.504</span></p>
+become zero. In 8 bits the step is 0.063, and the value 0.5 becomes
+0.504.<span class="calc">Four activations in four bits | Step: 8 ÷ 7 =
+1.14, half a step: 0.57 | 8 → 7 steps. 0.5, −0.4, and 0.3 are below half
+a step → 0 | In 8 bits: step 8 ÷ 127 = 0.063, so 0.5 → 8 steps =
+0.504</span></p>
 </div>
 <p>Nothing is unusual about the three small values. They are lost only
 because a large one is in the same group. This is the central difficulty
@@ -1540,8 +1541,7 @@ class="calc">The same activations with other weights, our simulation |
 weights in four bits | Root mean square error of the output: 0.33 as it
 is, 0.08 scaled by 4, 0.25 rotated | Share of the sets in which the
 rotation has the smaller error: 59%</span> That 1.77 is so close to 1.73
-is thus partly chance. The next subsection explains why four values are
-too few.</p>
+is thus partly chance.</p>
 <p>If the rounded activations are rotated back, they are 8.29, 0.31,
 −0.31, and 0.31. The small values have returned, though not precisely,
 and the large one has now received a small error. The rotation has
@@ -1668,9 +1668,10 @@ through the residual stream (see
 Every matrix that writes into the stream is rotated in advance, and
 every matrix that reads from it is rotated to match. The stream is then
 always in its rotated form, and no additional operation is needed while
-the model runs. The normalisation between the layers does not interfere,
-because <span class="claim" src="2404.00456v2#S3.SS4.p1">a rotation does
-not change the length of a
+the model runs. The normalisation between the layers does not interfere
+once its learned factors for the channels are included in the next
+matrix, because <span class="claim" src="2404.00456v2#S3.SS4.p1">a
+rotation does not change the length of a
 vector</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ashkboos et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.00456v2#S3.SS4.p1" target="_blank" rel="noopener" title="Ashkboos et al. 2024, Section 3.4 Computational Invariance">§3.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.00456v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Ashkboos et al. 2024, Section 4 Method, ‘Stage 1a: Weight Modification’">§4 (paragraph heading 1), ¶1</a></span></span>.
 QuaRot does this with <span class="claim"
 src="2404.00456v2#S4.SS0.SSS0.Px1.p1">a random Hadamard matrix of the
@@ -1825,8 +1826,8 @@ rates.</p>
 </div>
 <p>The calculations of
 <a class="lec self" href="#what-fewer-bits-gain">§1</a> assume that
-converting numbers costs nothing and that every chip reaches its peak.
-Measurements show what programs obtain.</p>
+converting numbers costs nothing and that every chip reaches its peak,
+so measured gains are mostly smaller.</p>
 <h3 id="what-a-chip-can-multiply">What a chip can multiply</h3>
 <p><a class="lec" href="../f1-2-machine-model/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.2">Lecture 1.2</a>
 lists the peak rates of the chips
@@ -2124,16 +2125,20 @@ parts in more bits.</p>
 A quantised model belongs to its kernel
 </summary>
 <p>The kernel also determines in which format the scales are stored, and
-the method has to use the same one. The authors of an automatic search
-for recipes describe a mismatch between two common programs. The W4A8
-kernel of vLLM <span class="claim" src="2611.23388v1#S5.SS1.p3">rounds
-each scale to FP8, whereas the program that prepared the weights had
-chosen them for scales in 16
-bits</span><label id="note-50" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Li et al. 2026e, Section 5.1 Composable Library</a></span></span>.
+according to the authors of an automatic search for recipes, the program
+that prepares the weights <span class="claim"
+src="2611.23388v1#S2.SS1.p3">has to use exactly this
+format</span><label id="note-50" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23388v1#S2.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026e, Section 2.1 Quantized LLM Serving">§2.1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23388v1#S5.SS1.p3" target="_blank" rel="noopener" title="Li et al. 2026e, Section 5.1 Composable Library">§5.1, ¶3</a></span></span>.
+They describe a mismatch between two common programs. The W4A8 kernel of
+vLLM <span class="claim" src="2611.23388v1#S5.SS1.p3">rounds each scale
+to FP8, whereas the program that prepared the weights had chosen them
+for scales in 16
+bits</span><sup class="sn-ref"><a href="#note-50" title="Li et al. 2026e, Section 5.1 Composable Library">50b</a></sup>.
 When the weights were chosen for the scales of the kernel, the accuracy
 <span class="claim" src="2611.23388v1#S3.SS1.p1">rose by 5.3 points for
 one model and fell for the three
-others</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</p>
+others</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.
+Even agreement does not guarantee a better model.</p>
 <div class="take">
 <p>Evaluate the model with the engine and kernel that will serve it. A
 test with another program examines another model.</p>
@@ -2167,7 +2172,7 @@ problems from <span class="term"
 data-def="Problems from the American Invitational Mathematics Examination, a hard high-school competition; used as a test of long mathematical reasoning (pass@1 over 30 problems per year)."
 tabindex="0">AIME</span>, and the average over five tests. The values
 are <span class="claim" src="2504.04823v2#A2.T4">from Table 4 of the
-paper</span><label id="note-51" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.04823v2#A2.T4" target="_blank" rel="noopener" title="Liu et al. 2025h, Table 4">Table 4 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.04823v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2025h, Section 3.1 Setup, ‘Evaluation Benchmarks’">§3.1 (paragraph heading 1), ¶1</a></span></span>,
+paper</span><label id="note-51" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2025h</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.04823v2#A2.T4" target="_blank" rel="noopener" title="Liu et al. 2025h, Table 4">Table 4 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.04823v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Liu et al. 2025h, Section 3.1 Setup, ‘Evaluation Benchmarks’">§3.1 (paragraph heading 1), ¶1</a></span></span>,
 each a mean of <span class="claim"
 src="2504.04823v2#S3.SS1.SSS0.Px1.p1">three
 runs</span><sup class="sn-ref"><a href="#note-51" title="Liu et al. 2025h, Section 3.1 Setup, ‘Evaluation Benchmarks’">51b</a></sup>.</p>
@@ -2240,12 +2245,12 @@ src="2504.04823v2#A2.T4">lost 3.9 points on average with
 AWQ</span><sup class="sn-ref"><a href="#note-51" title="Liu et al. 2025h, Table 4">51a</a></sup>.
 Another study tested Qwen3.5-9B with GPTQ. Its score on mathematics fell
 from <span class="claim"
-src="2611.23388v1#S6.T2">77.0</span><label id="note-52" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Li et al. 2026e, Table 2</a></span></span>
+src="2611.23388v1#S6.T2">77.0</span><label id="note-52" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23388v1#S6.T2" target="_blank" rel="noopener" title="paragraph S6.T2">Li et al. 2026e, Table 2</a></span></span>
 to <span class="claim"
 src="2611.23388v1#S6.T2">62.5</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 With AWQ it lost 4.2 points. A model with 27 billion parameters lost
 about 1 and 2 points in the same
-test<label id="note-53" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.23388" target="_blank" rel="noopener" data-title="QDA: Closed-Loop LLM Quantization Design with Agents" data-authors="Xingyang Li, Tianlang Zhao, Song Han, Ligeng Zhu">Li et al. 2026e</a>, <em>QDA: Closed-Loop LLM Quantization Design with Agents</em></span></span>.</p>
+test<label id="note-53" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.23388" target="_blank" rel="noopener" data-title="QDA: Closed-Loop LLM Quantization Design with Agents" data-authors="Xingyang Li, Tianlang Zhao, Song Han, Ligeng Zhu">Li et al. 2026e</a>, <em>QDA: Closed-Loop LLM Quantization Design with Agents</em></span></span>.</p>
 <p>With weights in 3 bits and AWQ, GSM8K shows a loss of 0.6 points and
 AIME one of 15.5. With GPTQ, AIME lost <span class="claim"
 src="2504.04823v2#A2.T4">about
@@ -2255,7 +2260,7 @@ the model able to solve most school problems and almost no competition
 problem. Someone who had tested only GSM8K would have underestimated the
 damage. A learned transform preserved most of the ability on this model.
 The code of <span class="claim" src="2504.04823v2#abstract">this
-study</span><label id="note-54" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2025h, abstract</a></span></span>
+study</span><label id="note-54" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.04823v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2025h, abstract</a></span></span>
 and of <span class="claim"
 src="2410.09426v4#abstract">FlatQuant</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
 is published in the same GitHub account. In the 8B version of the same
@@ -2274,11 +2279,11 @@ with sensitive parts in 8 or 16 bits, and both summarise them
 favourably. For Beam 1.0, the mean difference over 22 benchmarks is
 <span class="claim" src="2611.26358v1#S4.F36">+0.03 points with FP8 and
 −0.45 with
-NVFP4</span><label id="note-55" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.F36" target="_blank" rel="noopener" title="paragraph S4.F36">Team et al. 2026c, Figure 36</a></span></span>.
+NVFP4</span><label id="note-55" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S4.F36" target="_blank" rel="noopener" title="paragraph S4.F36">Team et al. 2026c, Figure 36</a></span></span>.
 For Nemotron 3.5 Super, the quantised model retains <span class="claim"
 src="2610.38095v1#S1.p6">99.62% of the original score in the median of
 36
-benchmarks</span><label id="note-56" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">NVIDIA et al. 2026c, Section 1 Introduction</a></span></span>.</p>
+benchmarks</span><label id="note-56" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">NVIDIA et al. 2026c, Section 1 Introduction</a></span></span>.</p>
 <p>For Beam, the 4-bit model was lower on 16 of the 22 benchmarks, which
 the report shows one by one in a figure. Its authors do not claim
 statistical significance. Our copy lacks the values of the figure, so
@@ -2286,12 +2291,12 @@ the following details come from the second report, which prints them in
 a table. A median does not react to the few largest losses at all. In
 addition, the original of this comparison <span class="claim"
 src="2610.38095v1#S4.SS1.p3">had weights in 16 bits but a cache in 8
-bits</span><label id="note-57" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">NVIDIA et al. 2026c, Section 4.1 Recipe Design</a></span></span>,
+bits</span><label id="note-57" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S4.SS1.p3" target="_blank" rel="noopener" title="paragraph S4.SS1.p3">NVIDIA et al. 2026c, Section 4.1 Recipe Design</a></span></span>,
 so a loss that is due to the cache does not appear.</p>
 <p><strong>Languages.</strong> On MMLU-ProX, a test of knowledge in
 several languages, the released model fell <span class="claim"
 src="2610.38095v1#S4.T23">from 76.91 to 73.76, by 3.15
-points</span><label id="note-58" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T23" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 23">Table 23 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T16" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 16">Table 16 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.38095v1#S3.SS8.SSS1.Px7.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 3.8 Post-trained Model Evaluations, ‘Multilingual’">§3.8.1 (paragraph heading 7), ¶1</a></span></span>.
+points</span><label id="note-58" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T23" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 23">Table 23 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T16" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 16">Table 16 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.38095v1#S3.SS8.SSS1.Px7.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 3.8 Post-trained Model Evaluations, ‘Multilingual’">§3.8.1 (paragraph heading 7), ¶1</a></span></span>.
 The loss is not confined to one variant. An earlier table, with a cache
 in 4 bits, compares three recipes, each before a short additional
 training and at two points of it. <span class="claim"
@@ -2315,7 +2320,7 @@ MRCR, the model has to find one of several similar passages in up to
 128,000 tokens. There all variants lost <span class="claim"
 src="2610.38095v1#S4.T19">between 2.7 and 3.6 points, several times the
 standard
-error</span><label id="note-59" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T19" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 19">Table 19 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S4.SS6.p2" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 4.6 Attention and Projection Precision">§4.6, ¶2</a></span></span>.
+error</span><label id="note-59" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S4.T19" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Table 19">Table 19 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S4.SS6.p2" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 4.6 Attention and Projection Precision">§4.6, ¶2</a></span></span>.
 The variants differ only in the format of some attention matrices, and
 all have a cache in 8 bits. The authors <span class="claim"
 src="2610.38095v1#S4.SS6.p2">suspect that attention scores in few levels
@@ -2337,7 +2342,7 @@ class="claim" src="2610.38095v1#S4.T23">5.8 points
 higher</span><sup class="sn-ref"><a href="#note-58" title="NVIDIA et al. 2026c, Table 23">58a</a></sup>.
 The report does not explain it. A variant with a 4-bit cache <span
 class="claim" src="2610.38095v1#S4.T18">scored almost the same,
-55.6</span><label id="note-60" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S4.T18" target="_blank" rel="noopener" title="paragraph S4.T18">NVIDIA et al. 2026c, Table 18</a></span></span>,
+55.6</span><label id="note-60" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S4.T18" target="_blank" rel="noopener" title="paragraph S4.T18">NVIDIA et al. 2026c, Table 18</a></span></span>,
 so chance in a single quantised run is not a sufficient explanation. The
 common 16-bit result may have been low by chance, or the additional
 training may have helped. We consider it unlikely that the rounding
@@ -2354,7 +2359,7 @@ therefore spoil the rest. The authors of ReQAT, a training method,
 observed for two reasoning models that quantisation errors do the most
 damage <span class="claim" src="2606.15682v1#S1.p4">at digits and
 operators, where the original model is almost
-certain</span><label id="note-61" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Lee et al. 2026c, Section 1 Introduction</a></span></span>.</p>
+certain</span><label id="note-61" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Lee et al. 2026c, Section 1 Introduction</a></span></span>.</p>
 <p>A small probability of error for each token adds up. If a fatal error
 occurred once in 100,000 tokens, it would affect 0.5% of answers with
 512 tokens and 15% of those with 16,384.<span class="calc">Chance of at
@@ -2387,7 +2392,7 @@ problems by length:</p>
 <tr class="odd">
 <td style="text-align: left;">16 bits, % correct</td>
 <td style="text-align: right;"><span class="claim"
-src="2606.15682v1#S5.T6">92.1</span><label id="note-62" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Lee et al. 2026c, Table 6</a></span></span></td>
+src="2606.15682v1#S5.T6">92.1</span><label id="note-62" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Lee et al. 2026c, Table 6</a></span></span></td>
 <td style="text-align: right;">55.1</td>
 <td style="text-align: right;">21.9</td>
 <td style="text-align: right;">12.9</td>
@@ -2411,7 +2416,7 @@ remains</td>
 </tbody>
 </table>
 <p>Over all lengths, the score fell from 56.8% to <span class="claim"
-src="2606.15682v1#S5.T1">50.1%</span><label id="note-63" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Lee et al. 2026c, Table 1</a></span></span>.
+src="2606.15682v1#S5.T1">50.1%</span><label id="note-63" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15682v1#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Lee et al. 2026c, Table 1</a></span></span>.
 In points, the loss is similar in all groups, about 7. Relative to what
 the model could solve, it grows with the length. The two groups with the
 longest answers contain only about 100 to 200 answers each, so the
@@ -2438,7 +2443,7 @@ by itself. Repeated runs and paired comparisons of the same questions
 make it more precise. A survey of published results for models with 9 to
 20 billion parameters found <span class="claim"
 src="2611.04380v1#S4.p1">no source that reports a standard
-error</span><label id="note-64" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kadvani et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.04380v1#S4.p1" target="_blank" rel="noopener" title="Kadvani et al. 2026, 4. Accuracy: most deltas are within noise">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.04380v1#S6.p1" target="_blank" rel="noopener" title="Kadvani et al. 2026, 6. A reporting checklist">§6, ¶1</a></span></span>,
+error</span><label id="note-64" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kadvani et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.04380v1#S4.p1" target="_blank" rel="noopener" title="Kadvani et al. 2026, 4. Accuracy: most deltas are within noise">§4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.04380v1#S6.p1" target="_blank" rel="noopener" title="Kadvani et al. 2026, 6. A reporting checklist">§6, ¶1</a></span></span>,
 and only <span class="claim" src="2611.04380v1#S6.p1">one that measured
 speed and accuracy on the same model
 file</span><sup class="sn-ref"><a href="#note-64" title="Kadvani et al. 2026, 6. A reporting checklist">64b</a></sup>.</p>
@@ -2446,14 +2451,14 @@ file</span><sup class="sn-ref"><a href="#note-64" title="Kadvani et al. 2026, 6
 Llama 3 in FP8 <span class="claim"
 src="2407.21783v3#S6.SS2.p3">sometimes produced corrupted answers
 although the benchmarks were
-good</span><label id="note-65" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Grattafiori et al. 2024, Section 6.2 FP8 Quantization</a></span></span>.
+good</span><label id="note-65" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S6.SS2.p3" target="_blank" rel="noopener" title="paragraph S6.SS2.p3">Grattafiori et al. 2024, Section 6.2 FP8 Quantization</a></span></span>.
 The cause was large activations at unusual tokens such as dates, and
 Meta introduced an upper limit for the scales against
-it<label id="note-66" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
+it<label id="note-66" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.
 In the development of Nemotron 3.5 Super, 4-bit experts <span
 class="claim" src="2610.38095v1#A2.SS2.p1">made endless repetition more
 frequent in one agent
-test</span><label id="note-67" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">NVIDIA et al. 2026c, B.2 FP4 weight quantization swings the stop-versus-continue margin</a></span></span>:
+test</span><label id="note-67" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#A2.SS2.p1" target="_blank" rel="noopener" title="paragraph A2.SS2.p1">NVIDIA et al. 2026c, B.2 FP4 weight quantization swings the stop-versus-continue margin</a></span></span>:
 a rate of 28.2%, compared with 19.7% in 16 bits. This was before the
 last stage of training. After it, the authors found <span class="claim"
 src="2610.38095v1#A2.SS2.p1">no such
@@ -2488,16 +2493,21 @@ Training with rounded numbers
 its training with rounded numbers. For R1-Distill-Qwen-14B in W4A4, the
 authors of ReQAT report on AIME <span class="claim"
 src="2606.15682v1#S5.T1">43.96% after simple post-training quantisation,
-58.03% after ordinary QAT, and 65.94% after their method, compared with
-56.83% for the
+compared with 56.83% for the
 original</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
-The original also improves by such training, to as much as <span
-class="claim" src="2606.15682v1#S5.T1">65.46% in 16
+Training with 350 million tokens raised this to <span class="claim"
+src="2606.15682v1#S5.T1">58.03% with ordinary
+QAT</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>
+and to <span class="claim" src="2606.15682v1#S5.T1">65.94% with their
+method</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
+The original also improves with the same amount of training, to <span
+class="claim" src="2606.15682v1#S5.T1">64.79% in 16
 bits</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
 A fair comparison is therefore between two models with the same
 additional training. By this measure, ordinary QAT lost about 7 points,
-and the authors’ method
-none<sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.</p>
+and the authors’ method none. With less training, their method was
+behind as well, by 4 points at 140 million tokens and by 1 at 280
+million<sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.</p>
 <div class="take">
 <p>Compare a model after QAT with a 16-bit model that received the same
 training. Otherwise the gain from training hides the loss from
@@ -2512,7 +2522,7 @@ Recipes do not transfer, and tests are expensive
 calibration set. The authors of QDA, an automatic search for recipes,
 found that <span class="claim" src="2611.23388v1#abstract">none was best
 for all models and
-formats</span><label id="note-68" for="sn-109" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23388v1#abstract" target="_blank" rel="noopener" title="Li et al. 2026e, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23388v1#S3.SS2.p2" target="_blank" rel="noopener" title="Li et al. 2026e, Section 3.2 Evaluating a Recipe Is Expensive">§3.2, ¶2</a></span></span>.
+formats</span><label id="note-68" for="sn-112" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Li et al. 2026e</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.23388v1#abstract" target="_blank" rel="noopener" title="Li et al. 2026e, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.23388v1#S3.SS2.p2" target="_blank" rel="noopener" title="Li et al. 2026e, Section 3.2 Evaluating a Recipe Is Expensive">§3.2, ¶2</a></span></span>.
 AWQ and GPTQ even changed their order on the same model between 4 and 3
 bits (<a class="lec self" href="#scaling-and-careful-rounding">§3</a>).
 A search needs many tests, and a complete evaluation of one quantised
@@ -2526,7 +2536,7 @@ candidates<sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">5
 contain questions of the test. The survey mentioned above names a
 published 4-bit model that had been <span class="claim"
 src="2611.04380v1#S4.p2">calibrated on the subject on which it was
-tested</span><label id="note-69" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Kadvani et al. 2026, 4. Accuracy: most deltas are within noise</a></span></span>.</p>
+tested</span><label id="note-69" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S4.p2" target="_blank" rel="noopener" title="paragraph S4.p2">Kadvani et al. 2026, 4. Accuracy: most deltas are within noise</a></span></span>.</p>
 <div class="take">
 <p>Treat a recipe from another model as a first candidate and not as a
 result. Keep the texts for calibration and testing separate.</p>
@@ -2589,7 +2599,8 @@ elsewhere</td>
 QAT</td>
 <td style="text-align: left;">with simple rounding, the 70B model of
 <a class="lec self" href="#what-remains-of-the-quality">§6</a> lost most
-hard tasks, and the 14B model about an eighth</td>
+hard tasks, and the 14B model about an eighth in NVFP4 and nearly a
+quarter in MXFP4</td>
 <td style="text-align: left;">everything in
 <a class="lec self" href="#what-remains-of-the-quality">§6</a></td>
 </tr>
@@ -2673,10 +2684,11 @@ with 4 bits in the experts only. For dense models, our sources contain
 only a few tests. Without further training, Qwen3-14B in NVFP4 <span
 class="claim" src="2611.04380v1#S4.T2">lost 1.6 points on MMLU and 0.5
 on
-GSM8K</span><label id="note-70" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Kadvani et al. 2026, Table 2</a></span></span>,
+GSM8K</span><label id="note-70" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.04380v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Kadvani et al. 2026, Table 2</a></span></span>,
 but the model of the same size in
-<a class="lec self" href="#what-remains-of-the-quality">§6</a>, whose
-cache also had 4 bits, lost about 7 on hard mathematics.</li>
+<a class="lec self" href="#what-remains-of-the-quality">§6</a> lost
+about 7 on hard mathematics with a cache in 4 bits as well, and 13 in
+MXFP4.</li>
 <li><strong>Will models be trained for few bits from the
 beginning?</strong> Some developers already include rounding in the
 whole post-training. If this becomes usual, much of
@@ -2707,7 +2719,7 @@ step?</li>
 0.20, 0.50, −0.50, and 0.10. Round only the activations to four bits,
 first as they are and then after the rotation of
 <a class="lec self" href="#rotations">§4</a>. Compare the two outputs
-with the exact one. Which channel does the rotation not help?</li>
+with the exact one. Which channels does the rotation not help?</li>
 </ol>
 <p><strong>Diagnose</strong></p>
 <ol start="5" type="1">
@@ -2741,15 +2753,16 @@ neither. FP8 is multiplied twice as fast, so the arithmetic is halved as
 well (<a class="lec self" href="#what-fewer-bits-gain">§1</a>).</li>
 <li>The caches take 16 × 1.34 GB ÷ 26.8 TB/s = 0.80 ms. The weights take
 5.22, 2.61, and 1.35 ms. The arithmetic is smaller in each case. The
-steps are 6.03, 3.41, and 2.15 ms, so FP8 is 1.8 times as fast and W4A16
+steps are 6.02, 3.41, and 2.15 ms, so FP8 is 1.8 times as fast and W4A16
 2.8 times. With 25 ms more they are 31.0, 28.4, and 27.2 ms, and the
 factors only 1.09 and 1.14. The order is the same.</li>
 <li>The exact output is 1.62. As they are, the step is 0.86, and the
 activations become 6, 0, 0, and 0, with an output of 1.20. Rotated, they
 are 3.1, 2.5, 3.3, and 3.1, with a step of 0.47, and after rounding and
 turning back 6.13, 0.47, −0.47, and 0.47. The output is 1.74, so the
-error falls from 0.42 to 0.12. The last channel does not benefit: 0.2
-becomes 0.47 and not 0, an error of 0.27 and not 0.20.</li>
+error falls from 0.42 to 0.12. Two channels do not benefit. The first
+had no error and now has one of 0.13. In the last, 0.2 becomes 0.47 and
+not 0, an error of 0.27 and not 0.20.</li>
 <li>The batch in service is larger, or the steps also compute prompts,
 so that arithmetic determines them. The engine may also use a kernel
 that does not hide the conversion, or an additional time in each step,
@@ -2911,13 +2924,13 @@ outliers, and why a scale for each channel would
 help<sup class="sn-ref"><a href="#note-3" title="Same paper as note 3">3</a></sup>.</li>
 <li>Ashkboos et al., <em>QuaRot</em> (2024), sections 3 and 4: how a
 rotation passes through a whole
-transformer<label id="note-71" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>, <em>QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs</em></span></span>.</li>
+transformer<label id="note-71" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.00456" target="_blank" rel="noopener" data-title="QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs" data-authors="Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others">Ashkboos et al. 2024</a>, <em>QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs</em></span></span>.</li>
 <li>Frantar et al., <em>MARLIN</em> (2024), section 3: how a kernel
 hides the conversion of 4-bit
 weights<sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</li>
 <li>Liu et al., <em>Quantization hurts reasoning?</em> (2025), sections
 3 and 4: many methods on the same reasoning
-models<label id="note-72" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>, <em>Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models</em></span></span>.</li>
+models<label id="note-72" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.04823" target="_blank" rel="noopener" data-title="Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models" data-authors="Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others">Liu et al. 2025h</a>, <em>Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f7-4-speculative-decoding/index.html">← Lecture 7.4: Speculative decoding</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Ashkboos et al. 2024.</b> QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs. Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, and 6 others. <a href="https://arxiv.org/abs/2404.00456" rel="noopener">arXiv:2404.00456</a></li><li><b>Frantar et al. 2022.</b> GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh. <a href="https://arxiv.org/abs/2210.17323" rel="noopener">arXiv:2210.17323</a></li><li><b>Frantar et al. 2024.</b> MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models. Elias Frantar, Roberto L. Castro, Jiale Chen, and 2 others. <a href="https://arxiv.org/abs/2408.11743" rel="noopener">arXiv:2408.11743</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Kadvani et al. 2026.</b> Twice as Fast, Until It Isn’t: Quantized Serving of Mid-Size Open LLMs. Smit Kadvani, Kriti Faujdar, Spurthi Tallam. <a href="https://arxiv.org/abs/2611.04380" rel="noopener">arXiv:2611.04380</a></li><li><b>Lee et al. 2026c.</b> ReQAT: Achieving Full-Precision Reasoning Accuracy with 4-bit Floating-Point Quantization-Aware Training. Janghwan Lee, Sihwa Lee, Jinseok Kim, and 4 others. <a href="https://arxiv.org/abs/2606.15682" rel="noopener">arXiv:2606.15682</a></li><li><b>Li et al. 2026e.</b> QDA: Closed-Loop LLM Quantization Design with Agents. Xingyang Li, Tianlang Zhao, Song Han, Ligeng Zhu. <a href="https://arxiv.org/abs/2611.23388" rel="noopener">arXiv:2611.23388</a></li><li><b>Lin et al. 2023a.</b> AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. Ji Lin, Jiaming Tang, Haotian Tang, and 7 others. <a href="https://arxiv.org/abs/2306.00978" rel="noopener">arXiv:2306.00978</a></li><li><b>Liu et al. 2025, SpinQuant (ICLR).</b> SPINQUANT: LLM QUANTIZATION WITH LEARNED ROTATIONS. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/e5b1c0d4866f72393c522c8a00eed4eb-Paper-Conference.pdf" rel="noopener">proceedings.iclr.cc</a></li><li><b>Liu et al. 2025h.</b> Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models. Ruikang Liu, Yuxuan Sun, Manyi Zhang, and 5 others. <a href="https://arxiv.org/abs/2504.04823" rel="noopener">arXiv:2504.04823</a></li><li><b>NVIDIA et al. 2026c.</b> Nemotron 3.5 Super and Lightning: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Models for Agentic AI. NVIDIA, :, Aastha Jhunjhunwala, and 556 others. <a href="https://arxiv.org/abs/2610.38095" rel="noopener">arXiv:2610.38095</a></li><li><b>OpenAI et al. 2025.</b> gpt-oss-120b &amp; gpt-oss-20b Model Card. OpenAI, :, Sandhini Agarwal, and 124 others. <a href="https://arxiv.org/abs/2508.10925" rel="noopener">arXiv:2508.10925</a></li><li><b>Sun et al. 2024e.</b> FlatQuant: Flatness Matters for LLM Quantization. Yuxuan Sun, Ruikang Liu, Haoli Bai, and 10 others. <a href="https://arxiv.org/abs/2410.09426" rel="noopener">arXiv:2410.09426</a></li><li><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>Xiao et al. 2022.</b> SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models. Guangxuan Xiao, Ji Lin, Mickael Seznec, and 3 others. <a href="https://arxiv.org/abs/2211.10438" rel="noopener">arXiv:2211.10438</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Spheron 2026, NVFP4 vs MXFP4 guide.</b> nvFP4: NVIDIA’s 4-Bit Quantization Format vs MXFP4 on GPU Cloud (2026). <a href="https://www.spheron.network/blog/nvfp4-vs-mxfp4-gpu-cloud-4bit-quantization-guide/" rel="noopener">spheron.network</a></li></ol></section></article></main>
@@ -3570,6 +3583,6 @@ models<label id="note-72" for="sn-118" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.15 · 2026-12-25 · 95 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.17 · 2026-12-25 · 98 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

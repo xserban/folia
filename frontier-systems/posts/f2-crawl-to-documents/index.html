@@ -610,7 +610,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>From web crawl to documents</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows web pages and PDFs from the crawl to the
 documents that a model is trained on, and shows what each step costs on
@@ -783,7 +783,9 @@ difference between two single runs then has a standard deviation of
 about 1.2 points.<span class="calc">Standard deviation of a difference |
 Standard deviations of the two extractors over three runs: 0.7 and 1.0
 points | √(0.7² + 1.0²) = 1.2 points</span> A gain of one point in one
-run each is therefore not sufficient evidence.
+run each is therefore not sufficient evidence. The DCLM paper gives no
+variation between runs for Core, for which this lecture assumes a
+similar one.
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#comparing-two-versions" title="Delivered performance, section 7">§7</a>
 explains how many repeated runs a comparison requires.</p>
@@ -1200,7 +1202,7 @@ against 3,227 characters for resiliparse, probably because of the
 boilerplate it retained.</p>
 <p>The extractors also differ in throughput. In DCLM’s measurement,
 <span class="claim" src="2406.11794v4#A11.T16">resiliparse processed
-4.55 MB of raw pages a second on one processor core, and trafilatura
+4.55 MB of WARC files a second on one processor core, and trafilatura
 0.56
 MB</span><sup class="sn-ref"><a href="#note-23" title="Li et al. 2024a, Table 16">23b</a></sup>,
 about eight times less, a difference that determines the cost of
@@ -1296,8 +1298,10 @@ multiple-choice questions on school and academic subjects, it is larger,
 <p>The union was most beneficial when a run had to repeat a small pool
 many times: resiliparse alone required <span class="claim"
 src="2602.19548v1#A3.T7">15.0x</span><label id="note-27" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.19548v1#A3.T7" target="_blank" rel="noopener" title="paragraph A3.T7">Li et al. 2026a, Table 7</a></span></span>
-repetitions and reached a Core_V2 of 30.8, while the best union required
-9.0 and reached 33.5. The union therefore matters most when the run is
+repetitions and reached a Core_V2 of 30.8, while the two unions with the
+same threshold required about 10 and reached 32.3 and 32.4. With a
+looser threshold for the other two extractors, the unions required about
+9 and reached 33.5. The union therefore matters most when the run is
 short of data.</p>
 </details>
 <h3 id="pdfs">PDFs</h3>
@@ -1322,8 +1326,8 @@ requires running a model with billions of parameters on every page. The
 cost follows from the throughput in pages per second. olmOCR, a model
 with 7 billion parameters, <span class="claim"
 src="acl_2026.acl-demo.62#p96">needed 36 minutes and 47 seconds for
-10,000 pages on one
-H100</span><label id="note-29" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.acl-demo.62.pdf" target="_blank" rel="noopener" title="paragraph p96">The OLMOCR Project: Building Fully Open OCR using VLMs, E Pricing Calculations</a></span></span>,
+10,000 pages on one H100, with the model quantised to 8 bits
+(FP8)</span><label id="note-29" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.acl-demo.62.pdf" target="_blank" rel="noopener" title="paragraph p96">The OLMOCR Project: Building Fully Open OCR using VLMs, E Pricing Calculations</a></span></span>,
 about 4.5 pages a second. A billion pages then require about 61,000
 GPU-hours, or about $165,000 at the authors’ rate of $2.69 an hour.<span
 class="calc">Reading a billion pages | 36 min 47 s = 2,207 s, and 10,000
@@ -1427,8 +1431,9 @@ files</span><label id="note-36" for="sn-56" class="margin-toggle sidenote-number
 and 101 million entered the pool after the later filters. At ten pages
 per file, the total work was therefore at least 1.6 times that for the
 files retained.<span class="calc">Files converted and files kept | 160
-million ÷ 101 million = 1.6 times the files | 1.6 billion pages ÷ 4.53
-pages a second = about 98,000 GPU-hours</span></p>
+million ÷ 101 million = 1.6 times the files | 1.6 billion pages at $178
+per million and $2.69 an hour (first version, H100): 1,600 × 178 ÷ 2.69
+= about 106,000 GPU-hours</span></p>
 </details>
 </section>
 <section id="heuristic-filters" class="core">
@@ -1630,8 +1635,9 @@ the usual filtering <span class="claim"
 src="2412.02595v2#S2.SS1.SSS0.Px2.p1">costs the dataset 18.1% of its
 high-quality
 tokens</span><label id="note-44" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#S2.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS0.Px2.p1">Su et al. 2024, Section 2.1 HTML-to-text Extractor &amp; Filter, ‘Filtering’</a></span></span>,
-as rated by a quality classifier. It therefore applies the rules only to
-pages that its classifiers rate
+as rated by FineWeb-Edu’s classifier. It therefore applies the heuristic
+rules and a perplexity filter only to pages that its own classifiers
+rate
 low<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>.</p>
 <div class="take">
 <p>Separate technical pages before the general rules, or apply these
@@ -1658,11 +1664,14 @@ publication, whereas a bank statement with the same data is private. The
 team concluded that <span class="claim"
 src="2512.13961v2#S3.SS4.SSS2.Px3.p1">a detector of PII is effective
 only if it considers the type of
-document</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS2.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘PII filtering’</a></span></span>,
-where PII stands for personally identifiable information. It classified
-the PDFs by type with small language models and removed 4.9% of the pool
-on this
-basis<sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>.</p>
+document</span><label id="note-47" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS2.Px3.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘PII filtering’">§3.4.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS4.SSS2.Px3.p2" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘PII filtering’">§3.4.2 (paragraph heading 3), ¶2</a></span></span>,
+where PII stands for personally identifiable information. One language
+model therefore searched the first page of each PDF for sensitive
+personal data, a second one <span class="claim"
+src="2512.13961v2#S3.SS4.SSS2.Px3.p2">determined the type of the
+document from its
+beginning</span><sup class="sn-ref"><a href="#note-47" title="Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘PII filtering’">47b</a></sup>,
+and rules that combine both results removed 4.9% of the pool.</p>
 </div>
 <p><a class="lec" href="../f9-7-data-governance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.7">Lecture 9.7</a>
 <a class="lec" href="../f9-7-data-governance/index.html#personal-data-by-rule" title="Data governance, section 3">§3</a>
@@ -1833,17 +1842,23 @@ Russell et al. applied a commercial detector to Common Crawl. In the
 crawl of June 2026, <span class="claim" src="2609.40295v1#S1.p1">the
 share labelled as generated was 27.5% of the tokens left after FineWeb’s
 quality
-filters</span><label id="note-56" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Russell et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.40295v1#S1.p1" target="_blank" rel="noopener" title="Russell et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.40295v1#S2.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Russell et al. 2026, Section 2 Measuring AI-Generated Web Data, ’AI-generated data is more likely to survive q…">§2 (paragraph heading 4), ¶1</a></span></span>,
+filters</span><label id="note-56" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Russell et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.40295v1#S1.p1" target="_blank" rel="noopener" title="Russell et al. 2026, Section 1 Introduction">§1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.40295v1#S2.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Russell et al. 2026, Section 2 Measuring AI-Generated Web Data, ’AI-generated data is more likely to survive q…">§2 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.40295v1#A1.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Russell et al. 2026, A.1 Effects of Quality Filtering, ‘AI text survives both pipelines more often’">Appendix 1.1 (paragraph heading 1), ¶1</a></span></span>,
 and in a sample of 10,000 raw documents, <span class="claim"
 src="2609.40295v1#S2.SS0.SSS0.Px4.p1">generated texts passed FineWeb’s
 pipeline 2.3 times as often as human ones (29.3% against 12.8%), and
 DCLM’s full pipeline 9.8 times as often (14.5% against
 1.5%)</span><sup class="sn-ref"><a href="#note-56" title="Russell et al. 2026, Section 2 Measuring AI-Generated Web Data, ’AI-generated data is more likely to survive q…">56b</a></sup>.
-A probable reason is that generated text is well formed and often
-explains or answers questions, which are the features that these
-classifiers favour. The study was funded by the vendor of the detector,
-whose own measurements supply part of the error rates. The effect of
-generated text on a model is treated in
+FineWeb’s pipeline contains no quality classifier. There, generated text
+passed the language filter and the heuristic filters more often,
+probably because it is well formed. In DCLM’s pipeline the difference
+arose at the classifier, which <span class="claim"
+src="2609.40295v1#A1.SS1.SSS0.Px1.p1">retained 40% of the generated
+documents that reached it, but 9.5% of the human
+ones</span><sup class="sn-ref"><a href="#note-56" title="Russell et al. 2026, A.1 Effects of Quality Filtering, ‘AI text survives both pipelines more often’">56c</a></sup>,
+probably because generated text often explains or answers questions. The
+study was funded by the vendor of the detector, whose own measurements
+supply part of the error rates. The effect of generated text on a model
+is treated in
 <a class="lec" href="../f2-3-token-budget/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.3">Lecture 2.3</a>
 <a class="lec" href="../f2-3-token-budget/index.html#synthetic-data" title="Data mixtures and the token budget, section 4">§4</a>.</p>
 <div class="take">
@@ -1857,7 +1872,7 @@ fastText model, but applying it to a whole crawl is too expensive. Ryan
 et al. estimate that an 8-billion-parameter model applied to all of
 Common Crawl <span class="claim" src="2612.02061v1#S4.p1">would cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.78</mn><mo>×</mo><msup><mn>10</mn><mn>26</mn></msup></mrow><annotation encoding="application/x-tex">1.78\times 10^{26}</annotation></semantics></math>
-FLOPs</span><label id="note-57" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.02061v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)</a></span></span>,
+FLOPs</span><label id="note-57" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.02061v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)</a></span></span>,
 about 50 times our estimate for the pretraining of Beam. The solution is
 <span class="term"
 data-def="Training a model (or a part of it) to match the outputs of another model or component, rather than ground-truth labels."
@@ -1866,7 +1881,7 @@ small model is trained to reproduce its decisions.</p>
 <p>In their <em>generative curation</em>, the large model receives a
 written specification of useful training data and decides for <span
 class="claim" src="2612.02061v1#S4.p2">~474 million
-pages</span><label id="note-58" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ryan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02061v1#S4.p2" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)">§4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02061v1#abstract" target="_blank" rel="noopener" title="Ryan et al. 2026, abstract">abstract</a></span></span>
+pages</span><label id="note-58" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ryan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02061v1#S4.p2" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)">§4, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02061v1#abstract" target="_blank" rel="noopener" title="Ryan et al. 2026, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.02061v1#S4.p5" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)">§4, ¶5</a></span></span>
 whether to retain each page and which text to extract from it. A
 rule-based program then reproduces the extraction, and a cascade of
 three small models reproduces the selection. Each model of the cascade
@@ -1874,11 +1889,14 @@ processes only the pages that the previous one could not decide. The
 cascade <span class="claim" src="2612.02061v1#abstract">reaches the same
 decision as the large model for 94.6% of the
 pages</span><sup class="sn-ref"><a href="#note-58" title="Ryan et al. 2026, abstract">58b</a></sup>
-and costs about 34,000 times less to run.<span class="calc">A large
-model against a cascade | 1.78 × 10²⁶ ÷ 5.3 × 10²¹ = about 34,000 | With
-the cost of building the cascade: 1.78 × 10²⁶ ÷ 5 × 10²² = about 3,600 |
-Pretraining of Beam: 6 × 23 billion × 23.8 trillion = 3.3 × 10²⁴ FLOPs |
-8B model: 54 times this. Cascade with its construction: 1.5%</span>
+and requires about 34,000 times fewer operations to run.<span
+class="calc">A large model against a cascade | 1.78 × 10²⁶ ÷ 5.3 × 10²¹
+= about 34,000 | With the cost of building the cascade: 1.78 × 10²⁶ ÷ 5
+× 10²² = about 3,600 | Pretraining of Beam: 6 × 23 billion × 23.8
+trillion = 3.3 × 10²⁴ FLOPs | 8B model: 54 times this. Cascade with its
+construction: 1.5%</span> Its measured throughput is higher by a smaller
+factor, <span class="claim"
+src="2612.02061v1#S4.p5">921</span><sup class="sn-ref"><a href="#note-58" title="Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)">58c</a></sup>.
 After both datasets had been mixed by topic and quality, models of 1 and
 2.9 billion parameters, the largest sizes tested, reached a lower loss
 on its output than on DCLM’s selection when they read many tokens. In
@@ -1890,7 +1908,7 @@ averaged over several model sizes, <span class="claim"
 src="2611.26358v1#S2.SS2.SSS1.Px4.p5">it achieved 1.35 times the compute
 efficiency of DCLM’s fastText classifier, measured by validation on
 general web
-text</span><label id="note-59" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS1.Px4.p5" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px4.p5">Team et al. 2026c, Section 2.2 Data, ‘Quality Classification’</a></span></span>,
+text</span><label id="note-59" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS1.Px4.p5" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px4.p5">Team et al. 2026c, Section 2.2 Data, ‘Quality Classification’</a></span></span>,
 so that models trained on its selection reached the same loss with about
 a quarter less computation.</p>
 <div class="take">
@@ -1909,22 +1927,30 @@ discarded, a high share of equal decisions is easy to reach. The authors
 therefore also report the F1 score, which combines precision and recall
 for the retained pages, and find an <span class="claim"
 src="2612.02061v1#S4.p5">F1
-agreement</span><label id="note-60" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.02061v1#S4.p5" target="_blank" rel="noopener" title="paragraph S4.p5">Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)</a></span></span>
+agreement</span><sup class="sn-ref"><a href="#note-58" title="Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)">58c</a></sup>
 of 0.87.</p>
 <p>The cascade retained <span class="claim"
-src="2612.02061v1#A12.T9">about 103 billion tokens against 9.5
-billion</span><label id="note-61" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ryan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02061v1#A12.T9" target="_blank" rel="noopener" title="Ryan et al. 2026, Table 9">Table 9 (Appendix 12)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02061v1#S5.SS2.p1" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 5.2 Results">§5.2, ¶1</a></span></span>
+src="2612.02061v1#A12.T9">103.5 billion tokens against 9.5
+billion</span><label id="note-60" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Ryan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02061v1#A12.T9" target="_blank" rel="noopener" title="Ryan et al. 2026, Table 9">Table 9 (Appendix 12)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02061v1#A12.p2" target="_blank" rel="noopener" title="Ryan et al. 2026, Appendix L Alternative Baseline Reproduction">Appendix 12, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.02061v1#S1.p5" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 1 Introduction">§1, ¶5</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2612.02061v1#S5.SS2.p1" target="_blank" rel="noopener" title="Ryan et al. 2026, Section 5.2 Results">§5.2, ¶1</a></span></span>
 for DCLM’s pipeline. The pipeline of Nemotron-CC retained nearly as
-much, 95 billion, of which about a quarter was rewritten text. The
-authors compare the loss of the trained models in bits per byte of text
-(bpb, lower is better). <span class="claim"
+much, 95 billion, of which about a quarter was rewritten text. These
+yields hold for the small pool only. At full scale the same page recurs
+in many crawls, and <span class="claim"
+src="2612.02061v1#A12.p2">deduplication across all of them removes
+more</span><sup class="sn-ref"><a href="#note-60" title="Ryan et al. 2026, Appendix L Alternative Baseline Reproduction">60b</a></sup>.
+The dataset released with the paper contains <span class="claim"
+src="2612.02061v1#S1.p5">17.1 trillion
+tokens</span><sup class="sn-ref"><a href="#note-60" title="Ryan et al. 2026, Section 1 Introduction">60c</a></sup>,
+against 3.8 trillion in DCLM-Baseline, which was drawn from fewer
+crawls. The authors compare the loss of the trained models in bits per
+byte of text (bpb, lower is better). <span class="claim"
 src="2612.02061v1#S5.SS2.p1">DCLM is ahead when the budget is small,
 whereas at 1 and 2.9 billion parameters the cascade reaches the lowest
 of the best values observed on both
-evaluations</span><sup class="sn-ref"><a href="#note-61" title="Ryan et al. 2026, Section 5.2 Results">61b</a></sup>.
+evaluations</span><sup class="sn-ref"><a href="#note-60" title="Ryan et al. 2026, Section 5.2 Results">60d</a></sup>.
 This advantage depended on mixing the data by topic and quality
 afterwards. Without the mixing, DCLM was ahead by about 1% on
-average<label id="note-62" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02061" target="_blank" rel="noopener" data-title="Generative Curation Yields Bigger and Better Data for Pretraining LLMs" data-authors="Michael J. Ryan, William Held, Suhas Kotha, and 3 others">Ryan et al. 2026</a>, <em>Generative Curation Yields Bigger and Better Data for Pretraining LLMs</em></span></span>.</p>
+average<label id="note-61" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02061" target="_blank" rel="noopener" data-title="Generative Curation Yields Bigger and Better Data for Pretraining LLMs" data-authors="Michael J. Ryan, William Held, Suhas Kotha, and 3 others">Ryan et al. 2026</a>, <em>Generative Curation Yields Bigger and Better Data for Pretraining LLMs</em></span></span>.</p>
 </details>
 <details class="deep" id="selection-by-learned-weights-prediction-and-influence"><summary>Selection by learned weights, prediction, and influence <span class="lvl-tag">Research level</span></summary>
 <p>Research since 2024 has proposed three further methods of selecting
@@ -1934,18 +1960,22 @@ learned from 256 small training runs, and <span class="claim"
 src="2504.14194v4#S4.SS2.SSS2.Px1.p1 2504.14194v4#S4.T1 2504.14194v4#S4.SS1.SSS0.Px1.p1">the
 resulting model exceeds one trained on 30 billion random tokens by 3.23
 points of average
-accuracy</span><label id="note-63" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.14194v4#S4.SS2.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px1.p1">Zhuang et al. 2025, Section 4.2 Results and Analysis, ‘Meta-rater outperforms all baseline models’</a>; <a href="https://arxiv.org/html/2504.14194v4#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Zhuang et al. 2025, Table 1</a>; <a href="https://arxiv.org/html/2504.14194v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Zhuang et al. 2025, Section 4.1 Experimental Setup, ‘Training’</a></span></span>,
+accuracy</span><label id="note-62" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.14194v4#S4.SS2.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px1.p1">Zhuang et al. 2025, Section 4.2 Results and Analysis, ‘Meta-rater outperforms all baseline models’</a>; <a href="https://arxiv.org/html/2504.14194v4#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Zhuang et al. 2025, Table 1</a>; <a href="https://arxiv.org/html/2504.14194v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Zhuang et al. 2025, Section 4.1 Experimental Setup, ‘Training’</a></span></span>,
 both with 1.3 billion parameters. Rating the corpus with its four new
 models, however, costs about as many operations as training that model,
 <span class="claim" src="2504.14194v4#S4.T2">25.52 against
-23.40</span><label id="note-64" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.14194v4#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Zhuang et al. 2025, Table 2</a></span></span>
+23.40</span><label id="note-63" for="sn-105" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhuang et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.14194v4#S4.T2" target="_blank" rel="noopener" title="Zhuang et al. 2025, Table 2">Table 2 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.14194v4#S4.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="Zhuang et al. 2025, Section 4.2 Results and Analysis, ‘Meta-rater is computationally efficient’">§4.2.2 (paragraph heading 2), ¶1</a></span></span>
 in units of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>19</mn></msup><annotation encoding="application/x-tex">10^{19}</annotation></semantics></math>.
-<em>PreSelect</em> retains documents on which the losses of strong and
-weak models are ordered like their benchmark scores, on the hypothesis
-that <span class="claim" src="2503.00808v4#abstract">data whose losses
-predict the later abilities of models are also useful for
-learning</span><label id="note-65" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.00808v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shum et al. 2025, abstract</a></span></span>,
+All ratings together cost <span class="claim"
+src="2504.14194v4#S4.SS2.SSS2.Px2.p1">about 1.4 times this training
+run</span><sup class="sn-ref"><a href="#note-63" title="Zhuang et al. 2025, Section 4.2 Results and Analysis, ‘Meta-rater is computationally efficient’">63b</a></sup>,
+but only 17% of a run with 3.3 billion parameters and 100 billion
+tokens. <em>PreSelect</em> retains documents on which the losses of
+strong and weak models are ordered like their benchmark scores, on the
+hypothesis that <span class="claim" src="2503.00808v4#abstract">data
+whose losses predict the later abilities of models are also useful for
+learning</span><label id="note-64" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.00808v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Shum et al. 2025, abstract</a></span></span>,
 and reports that a 1-billion-parameter model on 30 billion selected
 tokens outperformed one on 300 billion random tokens. <em>MATES</em>
 estimates how much one training step on a document would lower the loss
@@ -1953,12 +1983,12 @@ on reference data, using a small model trained to predict this
 influence, and <span class="claim"
 src="2406.06046v2#S5.SS1.SSS0.Px1.p1">improves the average accuracy on
 downstream tasks by 1.3 and 1.1 points over random
-selection</span><label id="note-66" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06046v2#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p1">Yu et al. 2024, Section 5.1 Overall performance, ’MATES outperforms the state-of-the-art data selection a…</a></span></span>
+selection</span><label id="note-65" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.06046v2#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS0.Px1.p1">Yu et al. 2024, Section 5.1 Overall performance, ’MATES outperforms the state-of-the-art data selection a…</a></span></span>
 at 410 million and 1 billion parameters. Its successor shows that
 documents interact: <span class="claim" src="2502.14709v2#S1.p2">after
 only about a hundred documents, a selection that rates each one
 separately already differs from one that considers those selected
-before</span><label id="note-67" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14709v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yu et al. 2025b, Section 1 Introduction</a></span></span>.
+before</span><label id="note-66" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.14709v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yu et al. 2025b, Section 1 Introduction</a></span></span>.
 None of the large reports read for this lecture names one of these
 methods, although MAI-Thinking-1 also trains a quality model on several
 scores of each document, an idea close to Meta-rater.</p>
@@ -2005,23 +2035,23 @@ Whether it is beneficial depends on the value of a repeated token. A
 rule of thumb from earlier work, summarised by Nemotron-CC, states that
 <span class="claim" src="2412.02595v2#S1.p1">the benefit of further
 repetition declines after four
-epochs</span><label id="note-68" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Su et al. 2024, Section 1 Introduction</a></span></span>
+epochs</span><label id="note-67" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Su et al. 2024, Section 1 Introduction</a></span></span>
 compared with new tokens.
 <a class="lec" href="../f2-3-token-budget/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.3">Lecture 2.3</a>
 <a class="lec" href="../f2-3-token-budget/index.html#repetition" title="Data mixtures and the token budget, section 2">§2</a>
 shows how the value of a repeated token declines in measurements, and
 why four is a working limit and not a law.</p>
 <p>The strictly filtered datasets of 2024 leave a long run few unique
-tokens. Nemotron-CC estimates that <span class="claim"
-src="2412.02595v2#S1.p1">near-duplicates make up about 80% of
-DCLM-Baseline and FineWeb-Edu, which leaves 1 and 0.2 trillion unique
-tokens</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+tokens. Nemotron-CC’s authors state, citing earlier work, that <span
+class="claim" src="2412.02595v2#S1.p1">near-duplicates make up about 80%
+of DCLM-Baseline and FineWeb-Edu, which leaves 1 and 0.2 trillion unique
+tokens</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
 A run that read 15 trillion tokens of DCLM-Baseline alone would
 therefore read each unique token about 15 times. The authors conclude
 that these datasets <span class="claim"
 src="2412.02595v2#abstract">gained much on benchmarks through strict
 filtering with models, but lost 90% of the
-data</span><label id="note-69" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Su et al. 2024, abstract</a></span></span>.</p>
+data</span><label id="note-68" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Su et al. 2024, abstract</a></span></span>.</p>
 <p>The division has to be made separately for each source. Mathematics
 or code can be read for many epochs in a run in which web pages are read
 less than once.
@@ -2069,7 +2099,7 @@ rewritten text.</p>
 quality tier a rate that rises from tier to tier: in the example of its
 report, <span class="claim" src="2512.13961v2#S3.F10">the lowest 40% of
 the data are not read at all, whereas the best 5% are read seven
-times</span><label id="note-70" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F10" target="_blank" rel="noopener" title="paragraph S3.F10">Olmo Team 2025 (Olmo 3), Figure 10</a></span></span>.
+times</span><label id="note-69" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.F10" target="_blank" rel="noopener" title="paragraph S3.F10">Olmo Team 2025 (Olmo 3), Figure 10</a></span></span>.
 This is called <em>quality-aware upsampling</em>. In experiments with
 models of 1 billion parameters it yielded a lower loss than reading only
 the best 10% for 5.6 epochs, on questions, mathematics, and code,
@@ -2093,7 +2123,7 @@ large one is too expensive. For the ranking of filters this is fairly
 reliable: DCLM compared the ranking of ten methods at smaller scales
 with that at 7 billion parameters and found a correlation of <span
 class="claim"
-src="2406.11794v4#S3.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.982</mn></mrow><annotation encoding="application/x-tex">r=0.982</annotation></semantics></math></span><label id="note-71" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11794v4#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Li et al. 2024a, Competition scales: Supporting participants with different compute constraints</a></span></span>
+src="2406.11794v4#S3.SS2.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.982</mn></mrow><annotation encoding="application/x-tex">r=0.982</annotation></semantics></math></span><label id="note-70" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11794v4#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Li et al. 2024a, Competition scales: Supporting participants with different compute constraints</a></span></span>
 between 3 and 7 billion. For the strictness it is less reliable. An
 experiment with a small model reads few tokens and seldom exhausts the
 good ones, so it tends to favour a stricter filter than is suitable for
@@ -2104,17 +2134,17 @@ of twenty quality tiers and trained models of increasing size and token
 budget. <span class="claim" src="2611.26358v1#S2.SS2.SSS1.Px5.p2">At the
 smallest scale the best choice was three tiers, and at the largest
 scales
-six</span><label id="note-72" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS1.Px5.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px5.p2">Team et al. 2026c, Section 2.2 Data, ‘Quality-Aware Upsampling’</a></span></span>.
+six</span><label id="note-71" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS1.Px5.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.Px5.p2">Team et al. 2026c, Section 2.2 Data, ‘Quality-Aware Upsampling’</a></span></span>.
 Because their final run was longer still, they <span class="claim"
 src="2611.26358v1#S2.SS2.SSS1.Px5.p2">chose nine tiers, which hold 45%
 of the web
-tokens</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>,
 an extrapolation that was not tested. Nemotron-CC’s authors argue in the
 same direction: their whole dataset was no better than DCLM-Baseline for
 a run of 1 trillion tokens, but they <span class="claim"
 src="2412.02595v2#S3.SS2.SSS0.Px1.p1">expect an advantage where unique
 data are scarce, as in a run of 15 trillion
-tokens</span><label id="note-73" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Su et al. 2024, Section 3.2 Main Results, ‘Short Token Horizon (1T)’</a></span></span>.</p>
+tokens</span><label id="note-72" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.02595v2#S3.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p1">Su et al. 2024, Section 3.2 Main Results, ‘Short Token Horizon (1T)’</a></span></span>.</p>
 <div class="take">
 <p>Expect a large run to require a looser threshold than small
 experiments suggest. Evaluate the strictness at several sizes and
@@ -2157,7 +2187,7 @@ heuristic filters, the language filter, and cheap quality classifiers to
 252.6 billion documents took <span class="claim"
 src="2512.13961v2#Ax2.SS2.SSS1.p3">1,030 machine-hours on i4i.32xlarge
 instances of Amazon
-EC2</span><label id="note-74" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS1.p3">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’</a></span></span>,
+EC2</span><label id="note-73" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.SS2.SSS1.p3" target="_blank" rel="noopener" title="paragraph Ax2.SS2.SSS1.p3">Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’</a></span></span>,
 rented machines with 128 virtual cores each, at a cost of about $11,300.
 One core thus processed about 530 documents a second, at about 9 cents
 an hour. <span class="claim" src="2512.13961v2#Ax2.T36">About a quarter
@@ -2180,11 +2210,13 @@ resiliparse and about $43,000 with trafilatura.<span
 class="calc">Extraction of one petabyte of raw pages | 1 PB =
 1,000,000,000 MB | At 4.55 MB a second: 1,000,000,000 ÷ 4.55 ÷ 3,600 =
 61,050 core-hours, or about $5,000 | At 0.56 MB a second: 496,032
-core-hours, or about $43,000</span> The sources read here do not state
-how many petabytes a whole crawl contains, so the total cannot be given.
-A neural classifier runs on GPUs. FineWeb-Edu’s classifier required
-<span class="claim" src="2406.17557v2#S4.p4">6,000 H100 GPU
-hours</span><label id="note-75" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Penedo et al. 2024, Section 4 FineWeb-Edu</a></span></span>
+core-hours, or about $43,000</span> The DCLM paper does not state
+whether it counted the megabytes of the compressed or of the
+uncompressed files, and the sources read here do not state how many
+petabytes a whole crawl contains, so the total cannot be given. A neural
+classifier runs on GPUs. FineWeb-Edu’s classifier required <span
+class="claim" src="2406.17557v2#S4.p4">6,000 H100 GPU
+hours</span><label id="note-74" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S4.p4" target="_blank" rel="noopener" title="paragraph S4.p4">Penedo et al. 2024, Section 4 FineWeb-Edu</a></span></span>
 for 15 trillion tokens, or 400 for each trillion. For the 8 trillion
 tokens that remained in Olmo 3 it would require about 3,200 GPU-hours,
 against about 121,000 if it were applied to all extracted pages.<span
@@ -2238,10 +2270,10 @@ pages</td>
 the steps themselves. FineWeb’s team trained more than 70 small models,
 <span class="claim" src="2406.17557v2#S3.SS1.p2">which took an estimated
 80,000 GPU-hours on
-H100s</span><label id="note-76" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Penedo et al. 2024, Section 3.1 Experimental setup</a></span></span>,
+H100s</span><label id="note-75" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Penedo et al. 2024, Section 3.1 Experimental setup</a></span></span>,
 and DCLM’s runs <span class="claim" src="2406.11794v4#A18.p1">took an
 estimated 1.2 million
-H100-hours</span><label id="note-77" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11794v4#A18.p1" target="_blank" rel="noopener" title="paragraph A18.p1">Li et al. 2024a, Appendix R Account of compute costs</a></span></span>.
+H100-hours</span><label id="note-76" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.11794v4#A18.p1" target="_blank" rel="noopener" title="paragraph A18.p1">Li et al. 2024a, Appendix R Account of compute costs</a></span></span>.
 This cost explains why most of the evidence is limited to models of 1 to
 8 billion parameters.</p>
 <div class="take">
@@ -2263,12 +2295,13 @@ repeated alone. DataTrove, the library behind FineWeb, works in this
 way: it <span class="claim"
 src="github_huggingface_datatrove#p8">records completed tasks, and after
 a restart it executes only the
-others</span><label id="note-78" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/datatrove" target="_blank" rel="noopener" title="paragraph p8">huggingface/datatrove, Installation</a></span></span>.
+others</span><label id="note-77" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/huggingface/datatrove" target="_blank" rel="noopener" title="paragraph p8">huggingface/datatrove, Installation</a></span></span>.
 Beam’s PDF pipeline applies the same principle to single pages: <span
 class="claim" src="2611.26358v1#S2.SS2.SSS3.Px4.p2">a page counts as
 failed after three unsuccessful
-repeats</span><label id="note-79" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.Px4.p2">Team et al. 2026c, Section 2.2 Data, ‘Failure Handling’</a></span></span>,
-and a document is discarded only if more than two of its pages fail.</p>
+repeats</span><label id="note-78" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S2.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS3.Px4.p2">Team et al. 2026c, Section 2.2 Data, ‘Failure Handling’</a></span></span>,
+and such failures lead to the loss of a document only if more than two
+of its pages are affected.</p>
 <p>The output of such a job is verified in three ways. The counts after
 each step (<a class="lec self" href="#the-pipeline">§1</a>) show whether
 a step removed far more or far less than expected, for example after a
@@ -2284,7 +2317,7 @@ and samples confirmed the result: <span class="claim"
 src="2406.17557v2#S3.SS4.p4">adverts, incoherent keyword lists, and
 badly formatted text were more frequent in the retained data than in the
 removed
-data</span><label id="note-80" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S3.SS4.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.p4">Penedo et al. 2024, Section 3.4 Deduplication</a></span></span>.
+data</span><label id="note-79" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.17557v2#S3.SS4.p4" target="_blank" rel="noopener" title="paragraph S3.SS4.p4">Penedo et al. 2024, Section 3.4 Deduplication</a></span></span>.
 The team then deduplicated only within each
 snapshot<sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
 Finally, a small model trained on the output shows whether the data as a
@@ -2302,7 +2335,7 @@ When the order of the filters can be changed to save time
 the result. The Olmo 3 team notes that <span class="claim"
 src="2512.13961v2#Ax2.SS2.SSS1.p3">its heuristic filters are
 <em>commutative</em> and the filter for English takes the most
-time</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+time</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
 and therefore recommends placing it last. Commutative means that the
 order does not change the result. This holds for filters that only
 remove documents, but not in general for steps that modify a document,
@@ -2310,8 +2343,20 @@ such as the removal of single lines. In the team’s own table, the
 filters on repetition within a document took more time than the language
 filter, <span class="claim"
 src="2512.13961v2#Ax2.T36">31.41</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>%
-of the total against 14.3%, so the slowest filter should be identified
-by measurement.</p>
+of the total against 14.3%. Such a share also depends on the number of
+documents that reach a filter, and the filters on repetition ran
+earlier, on more documents. For one document they took about 1.3 times
+as long.<span class="calc">Time of two filters for one document |
+Documents that reached the filters on repetition: 38.7 + 9.3 + 6.2 + 7.1
++ 32.1 = 93.4 billion | Documents that reached the language filter: 38.7
++ 9.3 + 6.2 = 54.2 billion | Share of the time for a billion documents:
+31.41 ÷ 93.4 = 0.336%, and 14.3 ÷ 54.2 = 0.264% | 0.336 ÷ 0.264 = 1.3 |
+Share of the documents removed: 32.1 ÷ 93.4 = 34%, and 6.2 ÷ 54.2 =
+11%</span> The slowest filter should therefore be identified by
+measurement. It need not come last, because the best order also depends
+on how much each filter removes: the filters on repetition removed about
+a third of the documents that reached them, the language filter about a
+ninth.</p>
 </details>
 </section>
 <section id="summary" class="core">
@@ -2482,10 +2527,12 @@ limitations apply to them.</p>
 <ul>
 <li><strong>Small models.</strong> Most effects were measured with
 models of 0.4 to 8 billion parameters and at most 1 trillion tokens. The
-largest controlled experiment on repetition used 12.6 billion
-parameters. Gains of one or two points often rest on a single run for
-each choice, which at the smaller sizes is within the variation between
-runs.</li>
+largest controlled experiment on repetition used 12.6 billion parameters
+(see
+<a class="lec" href="../f2-3-token-budget/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.3">Lecture 2.3</a>
+<a class="lec" href="../f2-3-token-budget/index.html#repetition" title="Data mixtures and the token budget, section 2">§2</a>).
+Gains of one or two points often rest on a single run for each choice,
+which at the smaller sizes is within the variation between runs.</li>
 <li><strong>Interested authors.</strong> Most results are reported by
 the team that built the dataset or the method. The study of generated
 text was funded by the vendor of its detector.</li>
@@ -2536,7 +2583,7 @@ style="text-align: left;">DCLM<sup class="sn-ref"><a href="#note-4" title="Same 
 times the tokens, similar scores (41.3 and 43.1 against 42.6)</td>
 <td style="text-align: left;">up to 7B, one run each</td>
 <td style="text-align: left;">Li et
-al.<label id="note-81" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.19548" target="_blank" rel="noopener" data-title="Beyond a Single Extractor: Re-thinking HTML-to-Text Extraction for LLM Pretraining" data-authors="Jeffrey Li, Josh Gardner, Doug Kang, and 10 others">Li et al. 2026a</a>, <em>Beyond a Single Extractor: Re-thinking HTML-to-Text Extraction for LLM Pretraining</em></span></span></td>
+al.<label id="note-80" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.19548" target="_blank" rel="noopener" data-title="Beyond a Single Extractor: Re-thinking HTML-to-Text Extraction for LLM Pretraining" data-authors="Jeffrey Li, Josh Gardner, Doug Kang, and 10 others">Li et al. 2026a</a>, <em>Beyond a Single Extractor: Re-thinking HTML-to-Text Extraction for LLM Pretraining</em></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Threshold set for each language: best
@@ -2557,7 +2604,7 @@ style="text-align: left;">FineWeb<sup class="sn-ref"><a href="#note-11" title="S
 tokens</td>
 <td style="text-align: left;">Beam’s own data</td>
 <td
-style="text-align: left;">Beam<label id="note-82" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span></td>
+style="text-align: left;">Beam<label id="note-81" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">fastText classifier: Core 30.2 against
@@ -2584,21 +2631,21 @@ style="text-align: left;">FineWeb<sup class="sn-ref"><a href="#note-11" title="S
 9.8 times as often</td>
 <td style="text-align: left;">10,000 documents, commercial detector</td>
 <td style="text-align: left;">Russell et
-al.<label id="note-83" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.40295" target="_blank" rel="noopener" data-title="How Much Is an AI Token Worth? Scaling Laws for Wild AI-Generated Web Text" data-authors="Jenna Russell, Ben Glickenhaus, Katherine Thai, and 4 others">Russell et al. 2026</a>, <em>How Much Is an AI Token Worth? Scaling Laws for Wild AI-Generated Web Text</em></span></span></td>
+al.<label id="note-82" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.40295" target="_blank" rel="noopener" data-title="How Much Is an AI Token Worth? Scaling Laws for Wild AI-Generated Web Text" data-authors="Jenna Russell, Ben Glickenhaus, Katherine Thai, and 4 others">Russell et al. 2026</a>, <em>How Much Is an AI Token Worth? Scaling Laws for Wild AI-Generated Web Text</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Cascade taught by a large model: lowest
 loss at 1B and 2.9B, after mixing by topic and quality</td>
 <td style="text-align: left;">up to 2.9B</td>
 <td style="text-align: left;">Ryan et
-al.<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+al.<sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Best number of quality tiers grows from
 three to six with scale</td>
 <td style="text-align: left;">Beam’s series of model sizes</td>
 <td
-style="text-align: left;">Beam<sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup></td>
+style="text-align: left;">Beam<sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Cost of heuristic filters, language
@@ -2628,13 +2675,13 @@ argument for retaining more
 data<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>.</li>
 <li>Beam technical report (2026), §2.2: a large pipeline with the yield
 of each step and the choice of tiers at several
-scales<sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>.</li>
+scales<sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.</li>
 <li>Li et al., <em>Beyond a Single Extractor</em> (2026): why the
 extractor also acts as a
-filter<sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.</li>
+filter<sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.</li>
 <li>Ryan et al., <em>Generative Curation</em> (2026): a large model as
 teacher of a cheap
-cascade<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.</li>
+cascade<sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f1-6-new-hardware/index.html">← Lecture 1.6: Moving to new hardware</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Albalak et al. 2024.</b> A Survey on Data Selection for Language Models. Alon Albalak, Yanai Elazar, Sang Michael Xie, and 11 others. <a href="https://arxiv.org/abs/2402.16827" rel="noopener">arXiv:2402.16827</a></li><li><b>DeepSeek-AI et al. 2026b.</b> DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression. DeepSeek-AI, :, Anyi Xu, and 590 others. <a href="https://arxiv.org/abs/2609.19969" rel="noopener">arXiv:2609.19969</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Li et al. 2024a.</b> DataComp-LM: In search of the next generation of training sets for language models. Jeffrey Li, Alex Fang, Georgios Smyrnis, and 56 others. <a href="https://arxiv.org/abs/2406.11794" rel="noopener">arXiv:2406.11794</a></li><li><b>Li et al. 2026a.</b> Beyond a Single Extractor: Re-thinking HTML-to-Text Extraction for LLM Pretraining. Jeffrey Li, Josh Gardner, Doug Kang, and 10 others. <a href="https://arxiv.org/abs/2602.19548" rel="noopener">arXiv:2602.19548</a></li><li><b>Longpre et al. 2024a.</b> Consent in Crisis: The Rapid Decline of the AI Data Commons. Shayne Longpre, Robert Mahari, Ariel Lee, and 46 others. <a href="https://arxiv.org/abs/2407.14933" rel="noopener">arXiv:2407.14933</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Penedo et al. 2024.</b> The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale. Guilherme Penedo, Hynek Kydlíček, Loubna Ben allal, and 5 others. <a href="https://arxiv.org/abs/2406.17557" rel="noopener">arXiv:2406.17557</a></li><li><b>Penedo et al. 2025.</b> FineWeb2: One Pipeline to Scale Them All – Adapting Pre-Training Data Processing to Every Language. Guilherme Penedo, Hynek Kydlíček, Vinko Sabolčec, and 7 others. <a href="https://arxiv.org/abs/2506.20920" rel="noopener">arXiv:2506.20920</a></li><li><b>Poznanski et al. 2025.</b> olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models. Jake Poznanski, Aman Rangapur, Jon Borchardt, and 7 others. <a href="https://arxiv.org/abs/2502.18443" rel="noopener">arXiv:2502.18443</a></li><li><b>Russell et al. 2026.</b> How Much Is an AI Token Worth? Scaling Laws for Wild AI-Generated Web Text. Jenna Russell, Ben Glickenhaus, Katherine Thai, and 4 others. <a href="https://arxiv.org/abs/2609.40295" rel="noopener">arXiv:2609.40295</a></li><li><b>Ryan et al. 2026.</b> Generative Curation Yields Bigger and Better Data for Pretraining LLMs. Michael J. Ryan, William Held, Suhas Kotha, and 3 others. <a href="https://arxiv.org/abs/2612.02061" rel="noopener">arXiv:2612.02061</a></li><li><b>Shum et al. 2025.</b> Predictive Data Selection: The Data That Predicts Is the Data That Teaches. Kashun Shum, Yuzhen Huang, Hongjian Zou, and 5 others. <a href="https://arxiv.org/abs/2503.00808" rel="noopener">arXiv:2503.00808</a></li><li><b>Soldaini et al. 2024.</b> Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research. Luca Soldaini, Rodney Kinney, Akshita Bhagia, and 33 others. <a href="https://arxiv.org/abs/2402.00159" rel="noopener">arXiv:2402.00159</a></li><li><b>Su et al. 2024.</b> Nemotron-CC: Transforming Common Crawl into a Refined Long-Horizon Pretraining Dataset. Dan Su, Kezhi Kong, Ying Lin, and 6 others. <a href="https://arxiv.org/abs/2412.02595" rel="noopener">arXiv:2412.02595</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>The OLMOCR Project: Building Fully Open OCR using VLMs.</b> <a href="https://aclanthology.org/2026.acl-demo.62.pdf" rel="noopener">aclanthology.org</a></li><li><b>Wettig et al. 2025.</b> Organize the Web: Constructing Domains Enhances Pre-Training Data Curation. Alexander Wettig, Kyle Lo, Sewon Min, and 3 others. <a href="https://arxiv.org/abs/2502.10341" rel="noopener">arXiv:2502.10341</a></li><li><b>Yu et al. 2024.</b> MATES: Model-Aware Data Selection for Efficient Pretraining with Data Influence Models. Zichun Yu, Spandan Das, Chenyan Xiong. <a href="https://arxiv.org/abs/2406.06046" rel="noopener">arXiv:2406.06046</a></li><li><b>Yu et al. 2025b.</b> Group-Level Data Selection for Efficient Pretraining. Zichun Yu, Fei Peng, Jie Lei, and 3 others. <a href="https://arxiv.org/abs/2502.14709" rel="noopener">arXiv:2502.14709</a></li><li><b>Zhuang et al. 2025.</b> Meta-rater: A Multi-dimensional Data Selection Method for Pre-training Language Models. Xinlin Zhuang, Jiahui Peng, Ren Ma, and 7 others. <a href="https://arxiv.org/abs/2504.14194" rel="noopener">arXiv:2504.14194</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>huggingface/datatrove.</b> <a href="https://github.com/huggingface/datatrove" rel="noopener">github.com</a></li><li><b>MAI-Thinking-1: Building a Hill-Climbing Machine.</b> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" rel="noopener">microsoft.ai</a></li></ol></section></article></main>
@@ -3287,6 +3334,6 @@ cascade<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 110 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.20 · 2026-12-25 · 116 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

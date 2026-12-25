@@ -585,7 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Planning a training run</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.7. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows one plan of a large training run, from the
 parameters and tokens to GPU-hours, days, power, contract, and cost, and
@@ -937,7 +937,7 @@ pretraining</td>
 <td style="text-align: left;">dense, GH200</td>
 <td style="text-align: right;"><span class="claim"
 src="2610.15542v1#S6.SS3.p1">1.50M</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S6.SS3.p1" target="_blank" rel="noopener" title="paragraph S6.SS3.p1">Apertus et al. 2026, Section 6.3 Energy Consumption</a></span></span></td>
-<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">at most 0.16</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">DeepSeek-V3</td>
@@ -995,19 +995,24 @@ although DeepSeek states that its optimisations nevertheless led to
 high
 utilisation</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.
 DeepSeek-V3 is an exception. Its software was designed for one
-particular cluster, and its hours probably exclude lost time.</li>
+particular cluster, and its hours probably exclude lost time. <span
+class="claim" src="2412.19437v2#S3.SS3.SSS1.p2">Most of its matrix
+products used 8-bit
+numbers</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p2">DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’</a></span></span>,
+but three others in the table also used such numbers and delivered
+less.</li>
 <li><strong>Newer chips</strong> (B200, GB200, and GB300) show no clear
-difference. All our runs on them are mixtures of experts, and they
-delivered 0.18 on average, against 0.22 on the older chips. These few
-values differ too much among themselves for a conclusion. A lower share
-would be plausible, because the peak rate increased by a factor of 2.5
-from the H100 to the GB200, and the same share requires 2.5 times as
-much work from each GPU.</li>
+difference. All our runs on them are mixtures of experts, and the five
+whose share we calculated delivered 0.18 on average, against 0.22 on the
+older chips. These few values differ too much among themselves for a
+conclusion. A lower share would be plausible, because the peak rate
+increased by a factor of 2.5 from the H100 to the GB200, and the same
+share requires 2.5 times as much work from each GPU.</li>
 </ul>
 <p>From these runs we derive the planning values of this lecture. They
 refer to at most about 16,000 GPUs and to the 16-bit peak rate, which is
-312 TFLOP/s for the A100, 989 for the three H-type chips, 2,250 for the
-B200 and Beam’s GB300, and 2,500 for the GB200.</p>
+312 TFLOP/s for the A100, 989 for the H-type chips, 2,250 for the B200
+and Beam’s GB300, and 2,500 for the GB200.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1027,7 +1032,7 @@ B200 and Beam’s GB300, and 2,500 for the GB200.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">A100, H100, H800, H200</td>
+<td style="text-align: left;">A100, H100, H800, H200, GH200</td>
 <td style="text-align: left;">dense, from about 30 billion
 parameters</td>
 <td style="text-align: right;">0.30</td>
@@ -1093,7 +1098,7 @@ Ten of the eighteen are listed here with what their hours contain.</p>
 <td style="text-align: left;">H100</td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-meta-llama-llama-models-blob-main-models-llama3-1-model-card-md-521f200c#p20">about
-15T</span><label id="note-22" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener" title="paragraph p20">Meta, Llama 3.1 model card, Training Data</a></span></span></td>
+15T</span><label id="note-23" for="sn-27" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener" title="paragraph p20">Meta, Llama 3.1 model card, Training Data</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_github-com-meta-llama-llama-models-blob-main-models-llama3-1-model-card-md-521f200c#p17">7.0M</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
 all stages by our reading</td>
@@ -1112,30 +1117,30 @@ all stages by our reading</td>
 <td style="text-align: left;">BLOOM 176B</td>
 <td style="text-align: left;">A100</td>
 <td style="text-align: left;"><span class="claim"
-src="2211.05100v4#S3.T3">366B</span><label id="note-23" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05100v4#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Workshop et al. 2022, Table 3</a></span></span></td>
+src="2211.05100v4#S3.T3">366B</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05100v4#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Workshop et al. 2022, Table 3</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="2211.05100v4#S3.SS4.SSS1.p1">1.08M</span><label id="note-24" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05100v4#S3.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p1">Workshop et al. 2022, Section 3.4 Engineering, ‘3.4.1 Hardware’</a></span></span></td>
+src="2211.05100v4#S3.SS4.SSS1.p1">1.08M</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05100v4#S3.SS4.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS1.p1">Workshop et al. 2022, Section 3.4 Engineering, ‘3.4.1 Hardware’</a></span></span></td>
 <td style="text-align: right;">0.32</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Apertus 70B</td>
 <td style="text-align: left;">GH200</td>
 <td style="text-align: left;"><span class="claim"
-src="2509.14233v2#S2.T2">15T</span><label id="note-25" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Apertus team 2025, Table 2</a></span></span></td>
+src="2509.14233v2#S2.T2">15T</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S2.T2" target="_blank" rel="noopener" title="paragraph S2.T2">Apertus team 2025, Table 2</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2509.14233v2#S6.SS2.p1">about
-6M</span><label id="note-26" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Apertus team 2025, Section 6.2 Full Training Run Performance</a></span></span>,
+6M</span><label id="note-27" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.14233v2#S6.SS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.p1">Apertus team 2025, Section 6.2 Full Training Run Performance</a></span></span>,
 <span class="claim" src="2509.14233v2#S6.SS2.p1">without failures and
-downtime</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup></td>
+downtime</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup></td>
 <td style="text-align: right;">at most 0.29</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">SmolLM3 3B</td>
 <td style="text-align: left;">H100</td>
 <td style="text-align: left;"><span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p531">11T</span><label id="note-27" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p531">Hugging Face, Smol Training Playbook, [The Training Marathon](https://huggingfacetb-smol-training-playbook.hf.space/#the-traini…</a></span></span></td>
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p531">11T</span><label id="note-28" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p531">Hugging Face, Smol Training Playbook, [The Training Marathon](https://huggingfacetb-smol-training-playbook.hf.space/#the-traini…</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">0.28M</span><label id="note-28" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph t4">Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ’[Estimating Ablation Cost…</a></span></span></td>
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">0.28M</span><label id="note-29" for="sn-36" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph t4">Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ’[Estimating Ablation Cost…</a></span></span></td>
 <td style="text-align: right;">0.20</td>
 </tr>
 <tr class="even">
@@ -1151,7 +1156,7 @@ tokens</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21
 <td style="text-align: left;">DeepSeek-V2, 21B active</td>
 <td style="text-align: left;">H800</td>
 <td style="text-align: left;"><span class="claim"
-src="2405.04434v5#S1.p3">8.1T</span><label id="note-29" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">DeepSeek-AI et al. 2024a, Section 1 Introduction</a></span></span></td>
+src="2405.04434v5#S1.p3">8.1T</span><label id="note-30" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.04434v5#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">DeepSeek-AI et al. 2024a, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">0.17M for each trillion tokens</td>
 <td style="text-align: right;">0.20</td>
 </tr>
@@ -1159,34 +1164,34 @@ src="2405.04434v5#S1.p3">8.1T</span><label id="note-29" for="sn-37" class="margi
 <td style="text-align: left;">MinervaE, 3.4B active</td>
 <td style="text-align: left;">A100</td>
 <td style="text-align: left;"><span class="claim"
-src="2612.27322v1#S3.SS3.p1">8.25T</span><label id="note-30" for="sn-38" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27322v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Moroni et al. 2026 (MinervaE), Section 3.3 Pretraining</a></span></span></td>
+src="2612.27322v1#S3.SS3.p1">8.25T</span><label id="note-31" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27322v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Moroni et al. 2026 (MinervaE), Section 3.3 Pretraining</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="2612.27322v1#A4.p1">0.96M</span><label id="note-31" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27322v1#A4.p1" target="_blank" rel="noopener" title="paragraph A4.p1">Moroni et al. 2026 (MinervaE), Appendix D Pre-training Details</a></span></span></td>
+src="2612.27322v1#A4.p1">0.96M</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.27322v1#A4.p1" target="_blank" rel="noopener" title="paragraph A4.p1">Moroni et al. 2026 (MinervaE), Appendix D Pre-training Details</a></span></span></td>
 <td style="text-align: right;">0.16</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Soofi S, 3.2B active</td>
 <td style="text-align: left;">B200</td>
 <td style="text-align: left;"><span class="claim"
-src="2607.09424v3#p15">27T</span><label id="note-32" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.09424v3#p15" target="_blank" rel="noopener" title="paragraph p15">Soofi-Team et al. 2026, ¶15</a></span></span></td>
+src="2607.09424v3#p15">27T</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.09424v3#p15" target="_blank" rel="noopener" title="paragraph p15">Soofi-Team et al. 2026, ¶15</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
-src="2607.09424v3#S2.SS4.p1">0.25M</span><label id="note-33" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.09424v3#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Soofi-Team et al. 2026, Section 2.4 Compute Infrastructure</a></span></span></td>
+src="2607.09424v3#S2.SS4.p1">0.25M</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.09424v3#S2.SS4.p1" target="_blank" rel="noopener" title="paragraph S2.SS4.p1">Soofi-Team et al. 2026, Section 2.4 Compute Infrastructure</a></span></span></td>
 <td style="text-align: right;">0.25</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">LLaDA MoE v2, 3.4B active</td>
 <td style="text-align: left;">B200</td>
 <td style="text-align: left;"><span class="claim"
-src="2608.03457v1#S4.p1">23.5T</span><label id="note-34" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03457v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Zhu et al. 2026 (LLaDA MoE v2), Section 4 Training Large-Scale MoE dLLMs</a></span></span></td>
+src="2608.03457v1#S4.p1">23.5T</span><label id="note-35" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03457v1#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Zhu et al. 2026 (LLaDA MoE v2), Section 4 Training Large-Scale MoE dLLMs</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2608.03457v1#A2.SS2.p3">about
-0.46M</span><label id="note-35" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03457v1#A2.SS2.p3" target="_blank" rel="noopener" title="paragraph A2.SS2.p3">Zhu et al. 2026 (LLaDA MoE v2), B.2 Pretraining</a></span></span></td>
+0.46M</span><label id="note-36" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.03457v1#A2.SS2.p3" target="_blank" rel="noopener" title="paragraph A2.SS2.p3">Zhu et al. 2026 (LLaDA MoE v2), B.2 Pretraining</a></span></span></td>
 <td style="text-align: right;">0.13</td>
 </tr>
 </tbody>
 </table>
 <p>The sources are Meta’s model card and the reports on the other
-models<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup><label id="note-36" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.05100" target="_blank" rel="noopener" data-title="BLOOM: A 176B-Parameter Open-Access Multilingual Language Model" data-authors="BigScience Workshop, :, Teven Le Scao, and 391 others">Workshop et al. 2022</a>, <em>BLOOM: A 176B-Parameter Open-Access Multilingual Language Model</em></span></span><label id="note-37" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.14233" target="_blank" rel="noopener" data-title="Apertus: Democratizing Open and Compliant LLMs for Global Language Environments" data-authors="Project Apertus, Alejandro Hernández-Cano, Alexander Hägele, and 100 others">Apertus team 2025</a>, <em>Apertus: Democratizing Open and Compliant LLMs for Global Language Environments</em></span></span><label id="note-38" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span><label id="note-39" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener" data-title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others">DeepSeek-AI et al. 2024a</a>, <em>DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</em></span></span><label id="note-40" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.27322" target="_blank" rel="noopener" data-title="MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages" data-authors="Luca Moroni, Raffaele Pisano, Bruno Francesco Nocera, and 6 others">Moroni et al. 2026 (MinervaE)</a>, <em>MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages</em></span></span><label id="note-41" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.09424" target="_blank" rel="noopener" data-title="A Sovereign, Open-Source Foundation Model for German and English" data-authors="Soofi-Team, :, Benedikt Droste, and 30 others">Soofi-Team et al. 2026</a>, <em>A Sovereign, Open-Source Foundation Model for German and English</em></span></span><label id="note-42" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.03457" target="_blank" rel="noopener" data-title="LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models" data-authors="Fengqi Zhu, Shaoxuan Xu, Jingyang Ou, and 11 others">Zhu et al. 2026 (LLaDA MoE v2)</a>, <em>LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models</em></span></span>.</p>
+models<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup><label id="note-37" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.05100" target="_blank" rel="noopener" data-title="BLOOM: A 176B-Parameter Open-Access Multilingual Language Model" data-authors="BigScience Workshop, :, Teven Le Scao, and 391 others">Workshop et al. 2022</a>, <em>BLOOM: A 176B-Parameter Open-Access Multilingual Language Model</em></span></span><label id="note-38" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.14233" target="_blank" rel="noopener" data-title="Apertus: Democratizing Open and Compliant LLMs for Global Language Environments" data-authors="Project Apertus, Alejandro Hernández-Cano, Alexander Hägele, and 100 others">Apertus team 2025</a>, <em>Apertus: Democratizing Open and Compliant LLMs for Global Language Environments</em></span></span><label id="note-39" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span><label id="note-40" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener" data-title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model" data-authors="DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others">DeepSeek-AI et al. 2024a</a>, <em>DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</em></span></span><label id="note-41" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.27322" target="_blank" rel="noopener" data-title="MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages" data-authors="Luca Moroni, Raffaele Pisano, Bruno Francesco Nocera, and 6 others">Moroni et al. 2026 (MinervaE)</a>, <em>MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages</em></span></span><label id="note-42" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.09424" target="_blank" rel="noopener" data-title="A Sovereign, Open-Source Foundation Model for German and English" data-authors="Soofi-Team, :, Benedikt Droste, and 30 others">Soofi-Team et al. 2026</a>, <em>A Sovereign, Open-Source Foundation Model for German and English</em></span></span><label id="note-43" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.03457" target="_blank" rel="noopener" data-title="LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models" data-authors="Fengqi Zhu, Shaoxuan Xu, Jingyang Ou, and 11 others">Zhu et al. 2026 (LLaDA MoE v2)</a>, <em>LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models</em></span></span>.</p>
 <p><strong>Inputs of the first table.</strong> The shares there can be
 calculated again from the active parameters and the tokens. Olmo 3 32B
 processed 5.5 trillion tokens by its report. The list of its checkpoints
@@ -1194,54 +1199,84 @@ leads to 5.70 trillion and a share of 0.31 (see
 <a class="lec" href="../f10-1-capstone/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 10.1">Lecture 10.1</a>
 <a class="lec" href="../f10-1-capstone/index.html#pretraining" title="Capstone: one model run, section 3">§3</a>).
 Apertus 1.5 70B read <span class="claim" src="2610.15542v1#S1.p4">2
-trillion</span><label id="note-43" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Apertus et al. 2026, Section 1 Introduction</a></span></span>.
+trillion</span><label id="note-44" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.15542v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Apertus et al. 2026, Section 1 Introduction</a></span></span>.
 DeepSeek-V3 has 37 billion active parameters and 14.8 trillion tokens
 (<a class="lec self" href="#procurement-of-compute">§4</a>). For A.X K1
 the values are <span class="claim" src="2601.09200v5#S2.SS2.p1">33
-billion</span><label id="note-44" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cheon et al. 2026 (A.X K1)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.09200v5#S2.SS2.p1" target="_blank" rel="noopener" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.09200v5#abstract" target="_blank" rel="noopener" title="Cheon et al. 2026 (A.X K1), abstract">abstract</a></span></span>
+billion</span><label id="note-45" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cheon et al. 2026 (A.X K1)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.09200v5#S2.SS2.p1" target="_blank" rel="noopener" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.09200v5#abstract" target="_blank" rel="noopener" title="Cheon et al. 2026 (A.X K1), abstract">abstract</a></span></span>
 and <span class="claim" src="2601.09200v5#abstract">10
-trillion</span><sup class="sn-ref"><a href="#note-44" title="Cheon et al. 2026 (A.X K1), abstract">44b</a></sup>,
+trillion</span><sup class="sn-ref"><a href="#note-45" title="Cheon et al. 2026 (A.X K1), abstract">45b</a></sup>,
 and for A.X K2 <span class="claim" src="2608.30181v1#S1.p2">33
-billion</span><label id="note-45" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baek et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.30181v1#S1.p2" target="_blank" rel="noopener" title="Baek et al. 2026, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.30181v1#S3.SS1.p1" target="_blank" rel="noopener" title="Baek et al. 2026, Section 3.1 Pre-Training Dataset">§3.1, ¶1</a></span></span>
+billion</span><label id="note-46" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baek et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.30181v1#S1.p2" target="_blank" rel="noopener" title="Baek et al. 2026, Section 1 Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.30181v1#S3.SS1.p1" target="_blank" rel="noopener" title="Baek et al. 2026, Section 3.1 Pre-Training Dataset">§3.1, ¶1</a></span></span>
 and <span class="claim" src="2608.30181v1#S3.SS1.p1">8.2
-trillion</span><sup class="sn-ref"><a href="#note-45" title="Baek et al. 2026, Section 3.1 Pre-Training Dataset">45b</a></sup>.
+trillion</span><sup class="sn-ref"><a href="#note-46" title="Baek et al. 2026, Section 3.1 Pre-Training Dataset">46b</a></sup>.
 MAI-Base-2 has <span class="claim"
 src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p1">80
-billion</span><label id="note-46" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frontier Pre-training at Microsoft AI</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="Frontier Pre-training at Microsoft AI, Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="Frontier Pre-training at Microsoft AI, Scaling Data">Scaling Data</a></span></span>
+billion</span><label id="note-47" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Frontier Pre-training at Microsoft AI</span>, <span class="pl">a</span> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="Frontier Pre-training at Microsoft AI, Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a>; <span class="pl">b</span> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="Frontier Pre-training at Microsoft AI, Scaling Data">Scaling Data</a></span></span>
 and <span class="claim"
 src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p57">50
-trillion</span><sup class="sn-ref"><a href="#note-46" title="Frontier Pre-training at Microsoft AI, Scaling Data">46b</a></sup>,
+trillion</span><sup class="sn-ref"><a href="#note-47" title="Frontier Pre-training at Microsoft AI, Scaling Data">47b</a></sup>,
 and Beam <span class="claim" src="2611.26358v1#abstract">23.4
-billion</span><label id="note-47" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#abstract" target="_blank" rel="noopener" title="Team et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S6.T24" target="_blank" rel="noopener" title="Team et al. 2026c, Table 24">Table 24 (§6)</a></span></span>
+billion</span><label id="note-48" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#abstract" target="_blank" rel="noopener" title="Team et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S6.T24" target="_blank" rel="noopener" title="Team et al. 2026c, Table 24">Table 24 (§6)</a></span></span>
 and <span class="claim" src="2611.26358v1#abstract">23.8
-trillion</span><sup class="sn-ref"><a href="#note-47" title="Team et al. 2026c, abstract">47a</a></sup>
+trillion</span><sup class="sn-ref"><a href="#note-48" title="Team et al. 2026c, abstract">48a</a></sup>
 on <span class="claim" src="2611.26358v1#S6.T24">6,144
-GPUs</span><sup class="sn-ref"><a href="#note-47" title="Team et al. 2026c, Table 24">47b</a></sup><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</p>
+GPUs</span><sup class="sn-ref"><a href="#note-48" title="Team et al. 2026c, Table 24">48b</a></sup><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</p>
 <p><strong>What the hours contain.</strong> We read Meta’s hours as
 those of all stages, so they are divided by our factor of 1.1 before the
 share is calculated. If they covered only the pretraining, the three
 shares would be 0.35, 0.25, and 0.14 in place of 0.38, 0.28, and 0.15.
 For the models of DeepSeek, the total is a rate multiplied by the
 tokens. It therefore probably leaves out lost time, and their shares are
-probably upper values. For A.X K1 and A.X K2, all GPUs are counted for
-the whole duration, so their shares can be higher than stated. The H200
-and the GPU in the GH200 are given the peak rate of the H100, which is
-our assumption.</p>
+probably upper values. The hours of Apertus 1.5 70B are those of the
+logged jobs, <span class="claim" src="2610.15542v1#S6.SS3.p1">without
+idle reserved
+time</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
+so its share is an upper value as well. For A.X K1 and A.X K2, all GPUs
+are counted for the whole duration, so their shares can be higher than
+stated. The same holds for Beam, whose 21.9 days contain <span
+class="claim" src="2611.26358v1#S6.SS6.SSS0.Px2.p1">1.7 days in which
+the cluster had other
+uses</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S6.SS6.SSS0.Px2.p1">Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’</a></span></span>.
+Without them its share would be 0.14. The H200 and the GPU in the GH200
+are given the peak rate of the H100, which is our assumption.</p>
 <p><strong>The range for Blackwell chips.</strong> The upper end of 0.35
 comes from Mistral Large 4. Its report states no number of tokens, but a
 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p11">utilisation
 of 36% and an effective training time of
-94.1%</span><label id="note-48" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p11">Mistral Large 4, Section 2.3 Training</a></span></span>,
+94.1%</span><label id="note-50" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p11">Mistral Large 4, Section 2.3 Training</a></span></span>,
 and the product is 0.34. This share is somewhat too high for our
 purpose, because the report <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p11">counts
 the operations of the attention as
-well</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
+well</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
 which our factor of 6 leaves out. The other five have an average of
 0.18. We plan with 0.20, which is thus somewhat optimistic for thousands
 of GPUs, since the two largest runs with calculated shares, MAI-Base-2
 and Beam, both lie below it.</p>
+<p><strong>Number format.</strong> All shares here refer to the 16-bit
+peak, but five of the mixtures of experts used 8-bit numbers for a part
+of their products: DeepSeek-V3, <span class="claim"
+src="2601.09200v5#S3.SS5.p2">A.X
+K1</span><label id="note-51" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.09200v5#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Cheon et al. 2026 (A.X K1), Section 3.5 Memory Management and Training Efficiency</a></span></span>,
+<span class="claim" src="2608.30181v1#S3.SS7.p4">A.X
+K2</span><label id="note-52" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.30181v1#S3.SS7.p4" target="_blank" rel="noopener" title="paragraph S3.SS7.p4">Baek et al. 2026, Section 3.7 Parallelism and Training Efficiency</a></span></span>,
+<span class="claim"
+src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#t2">MAI-Base-2</span><sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup>,
+and <span class="claim"
+src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p12">Mistral
+Large
+4</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>.
+In theory such products are <span class="claim"
+src="2412.19437v2#S3.SS3.SSS1.p2">twice as
+fast</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>.
+The two runs behind the upper end of 0.35, DeepSeek-V3 and Mistral Large
+4, both belong to the five, so a plan with 16-bit numbers should not
+count on this value. The format is not the only reason for their high
+shares. MAI-Base-2 delivered 0.18 with it, and A.X K1 gained <span
+class="claim" src="2601.09200v5#S3.SS5.p2">only about a
+tenth</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.</p>
 <p><strong>The value for mixtures of experts on older chips.</strong>
 The four runs have an average of 0.22.<span class="calc">The four
 mixtures of experts on older chips | Shares: 0.35, 0.20, 0.21, 0.16 |
@@ -1277,7 +1312,7 @@ Reinforcement learning, at most: 10,500 GPUs × 28 days × 24 h = 7.1M |
 7.1M ÷ 3.2M = 2.2</span> Its authors believe this to be <span
 class="claim" src="2611.26358v1#S1.p4">one of the largest such runs by
 any open
-laboratory</span><label id="note-49" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2026c, Section 1 Introduction</a></span></span>.
+laboratory</span><label id="note-53" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Team et al. 2026c, Section 1 Introduction</a></span></span>.
 The number is therefore a high case and not a typical value.</p>
 <p>A percentage is not a suitable estimate for the second kind. The
 hours follow from the number of responses, their length, and the
@@ -1287,7 +1322,7 @@ and this run receives a line of its own in the plan. For Llama 3, Meta
 chose <span class="claim" src="2407.21783v3#S4.SS1.SSS4.p1">direct
 preference optimisation, which required less compute than an established
 method of reinforcement
-learning</span><label id="note-50" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS4.p1">Grattafiori et al. 2024, Section 4.1 Modeling, ‘4.1.4 Direct Preference Optimization’</a></span></span>,
+learning</span><label id="note-54" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S4.SS1.SSS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS4.p1">Grattafiori et al. 2024, Section 4.1 Modeling, ‘4.1.4 Direct Preference Optimization’</a></span></span>,
 so the running example keeps the factor 1.1.</p>
 <div class="take">
 <p>Add about a tenth for a short post-training. Calculate extensive
@@ -1302,13 +1337,13 @@ tokens. The encoder, which converts images into vectors, adds work of
 its own. This work is small beside a large model, but the servers that
 are set aside for it may be more. The system Maestro gave the encoder
 <span class="claim" src="2605.10501v1#S4.SS1.p2">12.5% more
-GPUs</span><label id="note-51" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10501v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Yuan et al. 2026 (Maestro), Section 4.1 Vision-Language Model Training</a></span></span>
+GPUs</span><label id="note-55" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.10501v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Yuan et al. 2026 (Maestro), Section 4.1 Vision-Language Model Training</a></span></span>
 to reach the speed of text-only training. Finally, the encoder is often
 trained first, in a run that a plan can easily omit. For Mistral Large 4
 this was a model of <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p18">1.6
 billion parameters, trained over 8 trillion
-tokens</span><label id="note-52" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p18">Mistral Large 4, Section 2.3.2 Vision encoder</a></span></span>.
+tokens</span><label id="note-56" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p18">Mistral Large 4, Section 2.3.2 Vision encoder</a></span></span>.
 By the rule of 6 operations its cost is of the order of one per cent of
 the main run, but it has its own data, schedule, and failures (see
 <a class="lec" href="../f3-5-multimodal/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 3.5">Lecture 3.5</a>
@@ -1488,22 +1523,22 @@ A published plan and its outcome
 on a fixed block. It had <span class="claim"
 src="url_openathena-ai-blog-marin-535b-architecture-0e745ad8#p6">768
 GB200
-GPUs</span><label id="note-53" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Architecture Decisions for Marin 535B-A23B</span>, <span class="pl">a</span> <a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="Architecture Decisions for Marin 535B-A23B, Background">Background</a>; <span class="pl">b</span> <a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">Sizing the model</a></span></span>
+GPUs</span><label id="note-57" for="sn-81" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Architecture Decisions for Marin 535B-A23B</span>, <span class="pl">a</span> <a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="Architecture Decisions for Marin 535B-A23B, Background">Background</a>; <span class="pl">b</span> <a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">Sizing the model</a></span></span>
 from 15 July 2026 and a deadline in December. It divided the time into
 <span class="claim"
 src="url_openathena-ai-blog-marin-535b-architecture-0e745ad8#p17">about
 25 days of preparation, 80 of training, and 15 of
-reserve</span><sup class="sn-ref"><a href="#note-53" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">53b</a></sup>.
+reserve</span><sup class="sn-ref"><a href="#note-57" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">57b</a></sup>.
 The model was chosen to fit this schedule. A test indicated <span
 class="claim"
 src="url_openathena-ai-blog-marin-535b-architecture-0e745ad8#p20">85
 days for 20 trillion
-tokens</span><sup class="sn-ref"><a href="#note-53" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">53b</a></sup>.</p>
+tokens</span><sup class="sn-ref"><a href="#note-57" title="Architecture Decisions for Marin 535B-A23B, Sizing the model">57b</a></sup>.</p>
 <p>Counted from 15 July, the training would have ended on 28 October,
 and with the reserve on 12 November. It ended <span class="claim"
 src="url_openathena-ai-blog-marin-535b-architecture-0e745ad8#p1">on 5
 November, after 18 trillion
-tokens</span><label id="note-54" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="paragraph p1">Architecture Decisions for Marin 535B-A23B, ¶1</a></span></span>.
+tokens</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openathena.ai/blog/marin-535b-architecture/" target="_blank" rel="noopener" title="paragraph p1">Architecture Decisions for Marin 535B-A23B, ¶1</a></span></span>.
 The run therefore finished within its reserve, but with 10% fewer tokens
 than in the test. The texts that we read do not state the first day of
 the run or the time lost.</p>
@@ -1554,14 +1589,14 @@ tabindex="0">power usage effectiveness</span> (PUE).</li>
 <p>The calculation begins with the server. A report of the Lawrence
 Berkeley National Laboratory gives <span class="claim"
 src="url_eta-publications-lbl-gov-sites-default-files-2024-12-lbnl-20#p54">10.2
-kW</span><label id="note-55" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p54">LBNL 2024, US data center energy report, AI Servers</a></span></span>
+kW</span><label id="note-59" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p54">LBNL 2024, US data center energy report, AI Servers</a></span></span>
 as the rated power of a server with eight H100 GPUs. This is 1.82 times
 the rated power of its GPUs. For the two further steps we use factors of
 the research group Epoch AI for peak operation: all IT equipment draws
 1.14 times the power of the servers, and the facility <span
 class="claim"
 src="url_epoch-ai-data-insights-gpus-power-usage-in-ai-data-centers#p7">1.4
-times</span><label id="note-56" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/gpus-power-usage-in-ai-data-centers" target="_blank" rel="noopener" title="paragraph p7">Epoch AI, power by component, Learn more about this graph</a></span></span>
+times</span><label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/gpus-power-usage-in-ai-data-centers" target="_blank" rel="noopener" title="paragraph p7">Epoch AI, power by component, Learn more about this graph</a></span></span>
 the power of the IT equipment. The first was derived from a GB200
 system, and the second from values for several kinds of large data
 centres, so their use for an H100 cluster is our assumption.</p>
@@ -1626,7 +1661,7 @@ cost</h3>
 measured. The cost study of Olmo 3 reports <span class="claim"
 src="2605.01158v1#A1.T4">1.42 million kWh at the data centre for 1.05
 million GPU-hours of
-pretraining</span><label id="note-57" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Morrison et al. 2026, Table 4</a></span></span>
+pretraining</span><label id="note-61" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A1.T4" target="_blank" rel="noopener" title="paragraph A1.T4">Morrison et al. 2026, Table 4</a></span></span>
 on H100 GPUs. This is 1.35 kWh for each GPU-hour. Only the power of the
 GPUs was measured, about 650 W. The factors for the other IT equipment,
 1.74, and for the building, 1.2, are estimates.</p>
@@ -1635,7 +1670,7 @@ independent source supports the part of the servers. From measurements,
 the Lawrence Berkeley report estimates an average of <span class="claim"
 src="url_eta-publications-lbl-gov-sites-default-files-2024-12-lbnl-20#p60">7.9
 kW for a server with eight H100 GPUs in training at full computational
-load</span><label id="note-58" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p60">LBNL 2024, US data center energy report, Accelerated Server Operational Parameters</a></span></span>,
+load</span><label id="note-62" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" target="_blank" rel="noopener" title="paragraph p60">LBNL 2024, US data center energy report, Accelerated Server Operational Parameters</a></span></span>,
 which leads to 22 MW as well if the same assumptions are made for the
 network and the building.<span class="calc">Two estimates of the average
 power | Olmo 3: 1.35 kW for each GPU × 16,384 = 22 MW | Lawrence
@@ -1645,7 +1680,7 @@ Berkeley: 2,048 × 7.9 kW × 1.14 × 1.2 = 22 MW</span></p>
 GWh. With <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p6">8.34
 cents for each
-kWh</span><label id="note-59" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown" target="_blank" rel="noopener" title="paragraph p6">Epoch AI, data centre cost, Learn more about this graph</a></span></span>,
+kWh</span><label id="note-63" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown" target="_blank" rel="noopener" title="paragraph p6">Epoch AI, data centre cost, Learn more about this graph</a></span></span>,
 an average of industrial prices in the United States in 2024, this
 energy costs $4.4 million. This is about 6% of the rent assumed in
 <a class="lec self" href="#procurement-of-compute">§4</a>, or 11 cents
@@ -1664,11 +1699,12 @@ they draw little power.</p>
 <p>The largest known site in December 2026 has an estimated <span
 class="claim" src="url_epoch-ai-data-ai-data-centers#p7">IT power of
 1,246
-MW</span><label id="note-60" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data/ai-data-centers" target="_blank" rel="noopener" title="paragraph p7">Epoch AI, data centre database, ¶7</a></span></span>,
+MW</span><label id="note-64" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data/ai-data-centers" target="_blank" rel="noopener" title="paragraph p7">Epoch AI, data centre database, ¶7</a></span></span>,
 about 50 times that of the running example.<span class="calc">The run
 and the largest site | 1,246 MW ÷ 24 MW = 52</span> For the time until a
-site is available, Epoch AI gives rough estimates by the value of the
-compute<label id="note-61" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/gradient-updates/compute-scaling-will-slow-down-due-to-increasing-lead-times" target="_blank" rel="noopener" data-title="Compute scaling will slow down due to increasing lead times">Epoch AI, lead times</a>, <em>Compute scaling will slow down due to increasing lead times</em></span></span>.</p>
+site is available, Epoch AI gives rough estimates by a laboratory’s
+investment in
+compute<label id="note-65" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/gradient-updates/compute-scaling-will-slow-down-due-to-increasing-lead-times" target="_blank" rel="noopener" data-title="Compute scaling will slow down due to increasing lead times">Epoch AI, lead times</a>, <em>Compute scaling will slow down due to increasing lead times</em></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1678,7 +1714,7 @@ compute<label id="note-61" for="sn-81" class="margin-toggle sidenote-number"></l
 <thead>
 <tr class="header">
 <th style="text-align: left;">What has to be done</th>
-<th style="text-align: left;">Value of the compute</th>
+<th style="text-align: left;">Investment in compute</th>
 <th style="text-align: right;">Lead time</th>
 </tr>
 </thead>
@@ -1688,7 +1724,7 @@ compute<label id="note-61" for="sn-81" class="margin-toggle sidenote-number"></l
 <td style="text-align: left;"><span class="claim"
 src="url_epoch-ai-gradient-updates-compute-scaling-will-slow-down-due#t1">below
 $30
-million</span><label id="note-62" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/compute-scaling-will-slow-down-due-to-increasing-lead-times" target="_blank" rel="noopener" title="paragraph t1">Epoch AI, lead times, Lead times are getting longer, causing investments (and hence compute scaling) to slow do…</a></span></span></td>
+million</span><label id="note-66" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/compute-scaling-will-slow-down-due-to-increasing-lead-times" target="_blank" rel="noopener" title="paragraph t1">Epoch AI, lead times, Lead times are getting longer, causing investments (and hence compute scaling) to slow do…</a></span></span></td>
 <td style="text-align: right;">about 0</td>
 </tr>
 <tr class="even">
@@ -1696,14 +1732,14 @@ million</span><label id="note-62" for="sn-82" class="margin-toggle sidenote-numb
 <td style="text-align: left;"><span class="claim"
 src="url_epoch-ai-gradient-updates-compute-scaling-will-slow-down-due#t1">$30
 million to $1
-billion</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+billion</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
 <td style="text-align: right;">about half a year</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Build a data centre</td>
 <td style="text-align: left;"><span class="claim"
 src="url_epoch-ai-gradient-updates-compute-scaling-will-slow-down-due#t1">$3
-billion</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+billion</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
 <td style="text-align: right;">1 to 2 years</td>
 </tr>
 <tr class="even">
@@ -1712,13 +1748,13 @@ plant</td>
 <td style="text-align: left;"><span class="claim"
 src="url_epoch-ai-gradient-updates-compute-scaling-will-slow-down-due#t1">$10
 to 30
-billion</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+billion</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
 <td style="text-align: right;">2 to 3 years</td>
 </tr>
 </tbody>
 </table>
-<p>By its cost of $78 million the running example belongs to the second
-row, but one run alone rarely justifies a purchase
+<p>With 16,384 GPUs and a rent of $78 million, the running example
+belongs to the second row, but one run alone rarely justifies a purchase
 (<a class="lec self" href="#owned-hardware">§5</a>). The lead time of
 about zero for renting presupposes a market with free capacity, which
 was not the case in early 2026
@@ -1728,7 +1764,7 @@ According to the International Energy Agency, the waiting time is <span
 class="claim"
 src="url_iea-blob-core-windows-net-assets-3179f7f8-01f6-4dd6-bffa-c9f#p83">“as
 long as five to ten years in many
-jurisdictions”</span><label id="note-63" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iea.blob.core.windows.net/assets/3179f7f8-01f6-4dd6-bffa-c9f7b73f1dc9/KeyQuestionsonEnergyandAI.pdf" target="_blank" rel="noopener" title="paragraph p83">IEA 2026, Energy and AI, Section 1.3 Physical bottlenecks</a></span></span>.</p>
+jurisdictions”</span><label id="note-67" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iea.blob.core.windows.net/assets/3179f7f8-01f6-4dd6-bffa-c9f7b73f1dc9/KeyQuestionsonEnergyandAI.pdf" target="_blank" rel="noopener" title="paragraph p83">IEA 2026, Energy and AI, Section 1.3 Physical bottlenecks</a></span></span>.</p>
 <p>The operator of the site needs three values from the plan: the peak
 power, the energy, and the speed at which the load can change (see
 <a class="lec" href="../f5-failure-at-scale/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.1">Lecture 5.1</a>
@@ -1747,22 +1783,22 @@ should not be compared. The usual one is an average over a year. The 1.4
 of Epoch AI is a <em>peak</em> value, <span class="claim"
 src="url_epoch-ai-data-insights-gpus-power-usage-in-ai-data-centers#p6">calculated
 at maximum
-utilisation</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.
+utilisation</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 In its model of the cost of a data centre, the same group uses <span
 class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p6">1.14,
 from estimates of the energy
-use</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
+use</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
 The cost study of Olmo 3 uses <span class="claim"
 src="2605.01158v1#S3.T1">1.2 for its own
-site</span><label id="note-64" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Morrison et al. 2026, Table 1</a></span></span>.</p>
+site</span><label id="note-68" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Morrison et al. 2026, Table 1</a></span></span>.</p>
 <p>This study measured the power of the GPUs in pretraining, <span
 class="claim" src="2605.01158v1#A2.SS0.SSS0.Px1.p1">620 to 649 W on
-average</span><label id="note-65" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#A2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Appendix B RLVR engineering details, ‘Power profiles across stages’">Appendix 2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S3.SS1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 3.1 Operational impacts">§3.1, ¶1</a></span></span>,
+average</span><label id="note-69" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Morrison et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.01158v1#A2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Appendix B RLVR engineering details, ‘Power profiles across stages’">Appendix 2 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.01158v1#S3.SS1.p1" target="_blank" rel="noopener" title="Morrison et al. 2026, Section 3.1 Operational impacts">§3.1, ¶1</a></span></span>,
 and multiplied it by <span class="claim"
 src="2605.01158v1#S3.SS1.p1">1.74 for the rest of the IT equipment, a
 factor from Epoch
-AI</span><sup class="sn-ref"><a href="#note-65" title="Morrison et al. 2026, Section 3.1 Operational impacts">65b</a></sup>,
+AI</span><sup class="sn-ref"><a href="#note-69" title="Morrison et al. 2026, Section 3.1 Operational impacts">69b</a></sup>,
 and by the PUE. Its factor and those of Epoch AI in the table are
 therefore not independent. The peak of 33 MW exceeds the average of 22
 MW for two reasons: the servers draw about 78% of their rated power on
@@ -1777,7 +1813,7 @@ International Energy Agency cites a block used for training whose load
 <span class="claim"
 src="url_iea-blob-core-windows-net-assets-3179f7f8-01f6-4dd6-bffa-c9f#p258">increased
 from 6 to 30 MW in 0.25
-seconds</span><label id="note-66" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iea.blob.core.windows.net/assets/3179f7f8-01f6-4dd6-bffa-c9f7b73f1dc9/KeyQuestionsonEnergyandAI.pdf" target="_blank" rel="noopener" title="paragraph p258">IEA 2026, Energy and AI, AI is changing data centre load profiles and making electricity storage an essential tool</a></span></span>.</p>
+seconds</span><label id="note-70" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://iea.blob.core.windows.net/assets/3179f7f8-01f6-4dd6-bffa-c9f7b73f1dc9/KeyQuestionsonEnergyandAI.pdf" target="_blank" rel="noopener" title="paragraph p258">IEA 2026, Energy and AI, AI is changing data centre load profiles and making electricity storage an essential tool</a></span></span>.</p>
 <div class="take">
 <p>Use a peak value for the design of a site, and an average value for
 its energy.</p>
@@ -1806,9 +1842,6 @@ financial risk. A reservation has a fixed beginning and a fixed end,
 whereas the duration of the run is known only as a range. The team
 therefore commits itself to a quantity and a period before it knows how
 much of them it will use.</p>
-<p>All reserved hours are paid for, used or not, so a price for an hour
-has to be read together with the number of hours that will really be
-used.</p>
 <div class="runex">
 <p>The running example needs 39.0M GPU-hours, or 99 days on 16,384 H100
 GPUs. This is the central estimate, and the range is 74 to 149 days
@@ -1872,7 +1905,7 @@ analyses the market and also arranges rentals, reported that in early
 2026 <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p5">on-demand
 capacity was sold out for all types of
-GPU</span><label id="note-67" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="paragraph p5">The Great GPU Shortage – Rental Capacity – Launching our H10, ¶5</a></span></span>.</p>
+GPU</span><label id="note-71" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="paragraph p5">The Great GPU Shortage – Rental Capacity – Launching our H10, ¶5</a></span></span>.</p>
 <div class="take">
 <p>A run on thousands of accelerators requires servers that are
 reserved, committed, or owned.</p>
@@ -1882,10 +1915,10 @@ blocks</h3>
 <p>Some providers sell blocks from a public price list. A planner first
 establishes whether the run fits into such a block. The table shows the
 terms of the two products whose documentation we read in December 2026.
-Amazon’s consists of servers with eight GPUs. Google offers servers with
-GPUs as well as its own accelerators, the TPUs, in a product called
-<em>calendar mode</em>. The pages that we read state a largest size only
-for the TPUs, so the table contains these.</p>
+The sizes for Amazon refer to its servers with eight GPUs. Google offers
+servers with GPUs as well as its own accelerators, the TPUs, in a
+product called <em>calendar mode</em>. The pages that we read state a
+largest size only for the TPUs, so the table contains these.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1904,74 +1937,75 @@ for the TPUs, so the table contains these.</p>
 <td style="text-align: left;">Longest block</td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-capacity-blocks-how-html-91033d2e#p2">182
-days</span><label id="note-68" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html" target="_blank" rel="noopener" title="paragraph p2">Amazon, how Capacity Blocks work, How Amazon EC2 Capacity Blocks work</a></span></span></td>
+days</span><label id="note-72" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html" target="_blank" rel="noopener" title="paragraph p2">Amazon, how Capacity Blocks work, How Amazon EC2 Capacity Blocks work</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-cloud-google-com-tpu-docs-calendar-mode-reservation#p1">90
-days</span><label id="note-69" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p1">Google Cloud, calendar mode, Request a future reservation for up to 90 days (in calendar mode)</a></span></span></td>
+days</span><label id="note-73" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p1">Google Cloud, calendar mode, Request a future reservation for up to 90 days (in calendar mode)</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Largest size</td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-ec2-capacity-blo#p7">64
 servers in a block and 256 in
-all</span><label id="note-70" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Amazon</span>, <span class="pl">a</span> <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">Capacity Blocks guide, Capacity Blocks for ML</a>; <span class="pl">b</span> <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="Amazon, Capacity Blocks guide, Supported instance types and Regions">Capacity Blocks guide, Supported instance types and Regions</a></span></span>,
+all</span><label id="note-74" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Amazon</span>, <span class="pl">a</span> <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">Capacity Blocks guide, Capacity Blocks for ML</a>; <span class="pl">b</span> <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="Amazon, Capacity Blocks guide, Supported instance types and Regions">Capacity Blocks guide, Supported instance types and Regions</a></span></span>,
 or 512 and 2,048 GPUs, but <span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-ec2-capacity-blo#p10">not
 for every type and
-region</span><sup class="sn-ref"><a href="#note-70" title="Amazon, Capacity Blocks guide, Supported instance types and Regions">70b</a></sup></td>
+region</span><sup class="sn-ref"><a href="#note-74" title="Amazon, Capacity Blocks guide, Supported instance types and Regions">74b</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-cloud-google-com-tpu-docs-calendar-mode-reservation#p7">4,096
 chips in a
-request</span><label id="note-71" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p7">Google Cloud, calendar mode, Limitations</a></span></span></td>
+request</span><label id="note-75" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p7">Google Cloud, calendar mode, Limitations</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Booking</td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-ec2-capacity-blo#p7">up
 to eight weeks
-ahead</span><sup class="sn-ref"><a href="#note-70" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">70a</a></sup></td>
+ahead</span><sup class="sn-ref"><a href="#note-74" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">74a</a></sup></td>
 <td style="text-align: left;">availability shown <span class="claim"
 src="url_docs-cloud-google-com-tpu-docs-calendar-mode-reservation#p4">up
 to 120 days
-ahead</span><label id="note-72" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p4">Google Cloud, calendar mode, View future availability of TPUs</a></span></span></td>
+ahead</span><label id="note-76" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" title="paragraph p4">Google Cloud, calendar mode, View future availability of TPUs</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Cancellation</td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-ec2-capacity-blo#p14">not
-allowed</span><label id="note-73" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="paragraph p14">Amazon, Capacity Blocks guide, Considerations</a></span></span></td>
+allowed</span><label id="note-77" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" title="paragraph p14">Amazon, Capacity Blocks guide, Considerations</a></span></span></td>
 <td style="text-align: left;">allowed while <span class="claim"
 src="url_docs-cloud-google-com-compute-docs-instances-future-reservat#p15">the
 start is more than 30 days
-away</span><label id="note-74" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" target="_blank" rel="noopener" title="paragraph p15">Google Cloud, future reservations, Request lifecycle</a></span></span>,
+away</span><label id="note-78" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" target="_blank" rel="noopener" title="paragraph p15">Google Cloud, future reservations, Request lifecycle</a></span></span>,
 and in some cases later</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">At the end</td>
 <td style="text-align: left;">the servers <span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-capacity-blocks-how-html-91033d2e#p6">are
-stopped</span><sup class="sn-ref"><a href="#note-68" title="Same paper as note 68">68</a></sup>.
+terminated 30 or 60 minutes before the
+end</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
 An extension is possible <span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-capacity-blocks-extend-html-b1dd15bc#p2">to
 182 days in
-total</span><label id="note-75" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-extend.html" target="_blank" rel="noopener" title="paragraph p2">Amazon, extending Capacity Blocks, Extend Capacity Blocks</a></span></span>,
+total</span><label id="note-79" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-extend.html" target="_blank" rel="noopener" title="paragraph p2">Amazon, extending Capacity Blocks, Extend Capacity Blocks</a></span></span>,
 <span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-capacity-blocks-extend-html-b1dd15bc#p3">if
 capacity is
-available</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup></td>
+available</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup></td>
 <td style="text-align: left;"><span class="claim"
-src="url_docs-cloud-google-com-compute-docs-instances-future-reservat#p16">the
-servers are stopped or
-deleted</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+src="url_docs-cloud-google-com-tpu-docs-calendar-mode-reservation#p1">the
+reservation and the TPUs in it are
+deleted</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
 and a request <span class="claim"
 src="url_docs-cloud-google-com-tpu-docs-calendar-mode-reservation#p7">cannot
 be
-modified</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup></td>
+modified</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup></td>
 </tr>
 </tbody>
 </table>
 <p>The terms are taken from the documentation of the two
-providers<label id="note-76" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html" target="_blank" rel="noopener" data-title="How Amazon EC2 Capacity Blocks work">Amazon, how Capacity Blocks work</a>, <em>How Amazon EC2 Capacity Blocks work</em></span></span><label id="note-77" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" data-title="Capacity Blocks for ML">Amazon, Capacity Blocks guide</a>, <em>Capacity Blocks for ML</em></span></span><label id="note-78" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-extend.html" target="_blank" rel="noopener" data-title="Extend Capacity Blocks">Amazon, extending Capacity Blocks</a>, <em>Extend Capacity Blocks</em></span></span><label id="note-79" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" data-title="Request a future reservation for up to 90 days (in calendar mode)">Google Cloud, calendar mode</a>, <em>Request a future reservation for up to 90 days (in calendar mode)</em></span></span><label id="note-80" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" target="_blank" rel="noopener" data-title="About future reservation requests in calendar mode | Compute Engine">Google Cloud, future reservations</a>, <em>About future reservation requests in calendar mode | Compute Engine</em></span></span>.
+providers<label id="note-80" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html" target="_blank" rel="noopener" data-title="How Amazon EC2 Capacity Blocks work">Amazon, how Capacity Blocks work</a>, <em>How Amazon EC2 Capacity Blocks work</em></span></span><label id="note-81" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" target="_blank" rel="noopener" data-title="Capacity Blocks for ML">Amazon, Capacity Blocks guide</a>, <em>Capacity Blocks for ML</em></span></span><label id="note-82" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-extend.html" target="_blank" rel="noopener" data-title="Extend Capacity Blocks">Amazon, extending Capacity Blocks</a>, <em>Extend Capacity Blocks</em></span></span><label id="note-83" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" target="_blank" rel="noopener" data-title="Request a future reservation for up to 90 days (in calendar mode)">Google Cloud, calendar mode</a>, <em>Request a future reservation for up to 90 days (in calendar mode)</em></span></span><label id="note-84" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" target="_blank" rel="noopener" data-title="About future reservation requests in calendar mode | Compute Engine">Google Cloud, future reservations</a>, <em>About future reservation requests in calendar mode | Compute Engine</em></span></span>.
 In both products the buyer bears the risk of a delay. The block does not
 wait for a late run, and a slow run may not receive an extension.</p>
 <p>In Amazon’s offer, 2,048 GPUs for 182 days are 8.9M GPU-hours.<span
@@ -1980,7 +2014,7 @@ h = 8.9M GPU-hours</span></p>
 <p><strong>A run that is small enough.</strong> DeepSeek-V3 has 37
 billion active parameters and was trained on <span class="claim"
 src="2412.19437v2#S6.p1">14.8 trillion
-tokens</span><label id="note-81" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">DeepSeek-AI et al. 2024b, Section 6 Conclusion, Limitations, and Future Directions</a></span></span>.
+tokens</span><label id="note-85" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.19437v2#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">DeepSeek-AI et al. 2024b, Section 6 Conclusion, Limitations, and Future Directions</a></span></span>.
 With the planning value of 0.20 for a mixture of experts, the final run
 requires 5.08M GPU-hours, or 103 days on 2,048 GPUs. The real run used
 <span class="claim" src="2412.19437v2#S1.p6">2.788M
@@ -1995,7 +2029,7 @@ longer mainly because the share of 0.20 is cautious.</p>
 that offers this size, and one fast network between them. Amazon
 promises that servers stand <span class="claim"
 src="url_docs-aws-amazon-com-awsec2-latest-userguide-ec2-capacity-blo#p1">close
-together</span><sup class="sn-ref"><a href="#note-70" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">70a</a></sup>
+together</span><sup class="sn-ref"><a href="#note-74" title="Amazon, Capacity Blocks guide, Capacity Blocks for ML">74a</a></sup>
 within a block, and its page does not state whether this holds between
 blocks.</p>
 <p><strong>A run that is too large.</strong> The 39.0M GPU-hours of the
@@ -2004,15 +2038,15 @@ requires a private contract or owned servers. According to SemiAnalysis,
 <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p33">most
 of the rental market runs on contracts of six months or
-longer</span><label id="note-82" for="sn-116" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">The Great GPU Shortage – Rental Capacity – Launching our H10</span>, <span class="pl">a</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index">Introducing the SemiAnalysis 1Y H100 contract price index</a>; <span class="pl">b</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, GPU Rental Market Structure Today">GPU Rental Market Structure Today</a></span></span>,
+longer</span><label id="note-86" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">The Great GPU Shortage – Rental Capacity – Launching our H10</span>, <span class="pl">a</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index">Introducing the SemiAnalysis 1Y H100 contract price index</a>; <span class="pl">b</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, GPU Rental Market Structure Today">GPU Rental Market Structure Today</a></span></span>,
 and in 2026 most large specialised GPU clouds <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p33">prefer
 at least a
-year</span><sup class="sn-ref"><a href="#note-82" title="The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index">82a</a></sup>.
+year</span><sup class="sn-ref"><a href="#note-86" title="The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index">86a</a></sup>.
 Contracts <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p38">from
 three months
-upward</span><sup class="sn-ref"><a href="#note-82" title="The Great GPU Shortage – Rental Capacity – Launching our H10, GPU Rental Market Structure Today">82b</a></sup>
+upward</span><sup class="sn-ref"><a href="#note-86" title="The Great GPU Shortage – Rental Capacity – Launching our H10, GPU Rental Market Structure Today">86b</a></sup>
 also exist, but a block of 16,384 GPUs for so short a time may be hard
 to obtain.</p>
 <div class="take">
@@ -2027,11 +2061,11 @@ stands for a contract of about a year. It is supported by a survey of
 SemiAnalysis, in which such a contract cost <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p4">$1.70
 per hour at the low point in October 2025 and $2.35 in March
-2026</span><label id="note-83" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">The Great GPU Shortage – Rental Capacity – Launching our H10</span>, <span class="pl">a</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶4">¶4</a>; <span class="pl">b</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8">¶8</a></span></span>.
+2026</span><label id="note-87" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">The Great GPU Shortage – Rental Capacity – Launching our H10</span>, <span class="pl">a</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶4">¶4</a>; <span class="pl">b</span> <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8">¶8</a></span></span>.
 The firm is not a neutral source here, because it <span class="claim"
 src="url_newsletter-semianalysis-com-p-the-great-gpu-shortage-rental-capacity-5d670360#p8">takes
 part in such
-deals</span><sup class="sn-ref"><a href="#note-83" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8">83b</a></sup>.
+deals</span><sup class="sn-ref"><a href="#note-87" title="The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8">87b</a></sup>.
 We found no survey after March 2026, and the price was rising at that
 time, so $2 may be too low for a contract signed today. At $2.35 the
 running example would cost $92 million.<span class="calc">The plan at
@@ -2040,18 +2074,18 @@ As a range we take the one that Epoch AI assumes for a similar chip in
 2024 and 2025, <span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p14">$1.50
 to
-$3.00</span><label id="note-84" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p14">Epoch AI, R&amp;D and training compute, Breaking down MiniMax and Z.ai’s compute spending</a></span></span>.</p>
+$3.00</span><label id="note-88" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p14">Epoch AI, R&amp;D and training compute, Breaking down MiniMax and Z.ai’s compute spending</a></span></span>.</p>
 <p>Public list prices can be much higher. Amazon listed the H100 in its
 blocks at <span class="claim"
 src="url_aws-amazon-com-ec2-capacityblocks-pricing#t6">$5.970 per
-hour</span><label id="note-85" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t6">Amazon, Capacity Blocks prices, P5 Pricing</a></span></span>
+hour</span><label id="note-89" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t6">Amazon, Capacity Blocks prices, P5 Pricing</a></span></span>
 on 23 December 2026, the same in every region of the list. Two reasons
 are likely: the price applies to short periods, and large customers
 negotiate. Cottier et al., in a study of the cost of training, asked
 cloud providers for a few offers and found that <span class="claim"
 src="2405.21015v2#A1.SS5.p2">actual prices can be substantially lower
 than the listed
-ones</span><label id="note-86" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS5.p2" target="_blank" rel="noopener" title="paragraph A1.SS5.p2">Cottier et al. 2024, A.5 Cloud price selection</a></span></span>.</p>
+ones</span><label id="note-90" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS5.p2" target="_blank" rel="noopener" title="paragraph A1.SS5.p2">Cottier et al. 2024, A.5 Cloud price selection</a></span></span>.</p>
 <p>We have no source for what a rent usually includes. To our knowledge,
 it covers the server, its network, the electricity, and the operation of
 the building. Storage for the data and the checkpoints, the transfer of
@@ -2075,7 +2109,7 @@ Public prices in December 2026
 <p>The table lists the public prices that we hold with a date. All of
 them change, and Amazon states that its prices are <span class="claim"
 src="url_aws-amazon-com-ec2-capacityblocks-pricing#p1">updated
-monthly</span><label id="note-87" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph p1">Amazon, Capacity Blocks prices, Announcement: Capacity Blocks Pricing Update</a></span></span>.
+monthly</span><label id="note-91" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph p1">Amazon, Capacity Blocks prices, Announcement: Capacity Blocks Pricing Update</a></span></span>.
 They show how much the form of the contract matters, and they do not
 rank the providers.</p>
 <table>
@@ -2103,13 +2137,13 @@ scope</th>
 <span class="claim"
 src="url_aws-amazon-com-ec2-capacityblocks-pricing#p2">the operating
 system is charged
-separately</span><label id="note-88" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph p2">Amazon, Capacity Blocks prices, Why Amazon EC2 Capacity Blocks for ML?</a></span></span></td>
+separately</span><label id="note-92" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph p2">Amazon, Capacity Blocks prices, Why Amazon EC2 Capacity Blocks for ML?</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Amazon, Capacity Block</td>
 <td style="text-align: left;">GB200</td>
 <td style="text-align: right;"><span class="claim"
-src="url_aws-amazon-com-ec2-capacityblocks-pricing#t3">$10.582</span><label id="note-89" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t3">Amazon, Capacity Blocks prices, P6e Pricing</a></span></span></td>
+src="url_aws-amazon-com-ec2-capacityblocks-pricing#t3">$10.582</span><label id="note-93" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t3">Amazon, Capacity Blocks prices, P6e Pricing</a></span></span></td>
 <td style="text-align: left;">the same, Dallas only</td>
 </tr>
 <tr class="odd">
@@ -2128,7 +2162,7 @@ src="url_aws-amazon-com-ec2-capacityblocks-pricing#t3">$10.582</span><label id="
 <td style="text-align: left;">Spheron, a marketplace, on demand</td>
 <td style="text-align: left;">H100</td>
 <td style="text-align: right;"><span class="claim"
-src="url_spheron-network-blog-torch-compile-cuda-graphs-llm-inference#p2">$2.86</span><label id="note-90" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/torch-compile-cuda-graphs-llm-inference-pytorch-2-6/" target="_blank" rel="noopener" title="paragraph p2">torch.compile and CUDA Graphs for LLM Inference: Production, TL;DR: torch.compile and CUDA Graphs for LLM Inference in PyTorch 2.6</a></span></span></td>
+src="url_spheron-network-blog-torch-compile-cuda-graphs-llm-inference#p2">$2.86</span><label id="note-94" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/torch-compile-cuda-graphs-llm-inference-pytorch-2-6/" target="_blank" rel="noopener" title="paragraph p2">torch.compile and CUDA Graphs for LLM Inference: Production, TL;DR: torch.compile and CUDA Graphs for LLM Inference in PyTorch 2.6</a></span></span></td>
 <td style="text-align: left;">6 December 2026, from a post of the
 company</td>
 </tr>
@@ -2144,7 +2178,7 @@ prices</td>
 </table>
 <p>The sources are the price lists of Amazon and Google, the post, and
 the
-survey<label id="note-91" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" data-title="Pricing">Amazon, Capacity Blocks prices</a>, <em>Pricing</em></span></span><label id="note-92" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cloud.google.com/tpu/pricing" target="_blank" rel="noopener" data-title="TPU Pricing">Google Cloud, TPU prices</a>, <em>TPU Pricing</em></span></span><label id="note-93" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.spheron.network/blog/torch-compile-cuda-graphs-llm-inference-pytorch-2-6/" target="_blank" rel="noopener" data-title="torch.compile and CUDA Graphs for LLM Inference: Production PyTorch 2.6 Guide (2026)">torch.compile and CUDA Graphs for LLM Inference: Production</a></span></span><label id="note-94" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" data-title="The Great GPU Shortage – Rental Capacity – Launching our H100 1 Year Rental Price Index">The Great GPU Shortage – Rental Capacity – Launching our H10</a></span></span>.
+survey<label id="note-95" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" data-title="Pricing">Amazon, Capacity Blocks prices</a>, <em>Pricing</em></span></span><label id="note-96" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cloud.google.com/tpu/pricing" target="_blank" rel="noopener" data-title="TPU Pricing">Google Cloud, TPU prices</a>, <em>TPU Pricing</em></span></span><label id="note-97" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.spheron.network/blog/torch-compile-cuda-graphs-llm-inference-pytorch-2-6/" target="_blank" rel="noopener" data-title="torch.compile and CUDA Graphs for LLM Inference: Production PyTorch 2.6 Guide (2026)">torch.compile and CUDA Graphs for LLM Inference: Production</a></span></span><label id="note-98" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" target="_blank" rel="noopener" data-title="The Great GPU Shortage – Rental Capacity – Launching our H100 1 Year Rental Price Index">The Great GPU Shortage – Rental Capacity – Launching our H10</a></span></span>.
 The lowest on-demand price in the table is about a fifth above the
 highest contract price, and it says nothing about whether thousands of
 GPUs with a common network could be had at this price.</p>
@@ -2178,7 +2212,7 @@ advantage disappears when the GB200 delivers only 0.14. In
 chips of the GB200’s generation, Beam and LLaDA MoE v2, delivered 0.13.
 It also depends on the offer. In the same list the B200, a chip of the
 same generation with a peak of 2,250 TFLOP/s, costs <span class="claim"
-src="url_aws-amazon-com-ec2-capacityblocks-pricing#t5">$14.208</span><label id="note-95" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t5">Amazon, Capacity Blocks prices, P6-B200 Pricing</a></span></span>.
+src="url_aws-amazon-com-ec2-capacityblocks-pricing#t5">$14.208</span><label id="note-99" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener" title="paragraph t5">Amazon, Capacity Blocks prices, P6-B200 Pricing</a></span></span>.
 At a share of 0.20, its work is about 5% more expensive than that of the
 H100.<span class="calc">The B200 in the same comparison | $14.208 ÷
 (2,250 × 0.20) = $0.0316 | 0.0316 ÷ 0.0302 = 1.05</span>
@@ -2200,8 +2234,6 @@ ratio of the two prices:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">share of the term that is used</mtext><mspace width="0.278em"></mspace><mo>&gt;</mo><mspace width="0.278em"></mspace><mfrac><mtext mathvariant="normal">price of the commitment</mtext><mtext mathvariant="normal">price of the alternative</mtext></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \text{share of the term that is used} \;&gt;\; \frac{\text{price of the commitment}}{\text{price of the alternative}} .
 </annotation></semantics></math></p>
-<p>The box below compares the listed prices of one provider in this
-way.</p>
 <div class="runex">
 <p>If the 16,384 GPUs can be obtained only for a full year, the contract
 costs $287 million at $2 for an hour. The run uses 99 of the 365 days,
@@ -2225,7 +2257,7 @@ its Iowa region at <span class="claim"
 src="url_cloud-google-com-tpu-pricing#t1">$12.00 per chip-hour on
 demand, $8.40 in calendar mode, $8.40 with a one-year commitment, and
 $5.40 with a three-year
-commitment</span><label id="note-96" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cloud.google.com/tpu/pricing" target="_blank" rel="noopener" title="paragraph t1">Google Cloud, TPU prices, t1</a></span></span>.
+commitment</span><label id="note-100" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cloud.google.com/tpu/pricing" target="_blank" rel="noopener" title="paragraph t1">Google Cloud, TPU prices, t1</a></span></span>.
 Against on-demand use, the one-year commitment requires a share of 0.70,
 and the three-year one 0.45. But on-demand servers may not be available
 for a large run. A series of blocks at $8.40 is the more realistic
@@ -2449,7 +2481,7 @@ can change what the used hours really cost.</p>
 whether it works or not. The cost of a useful hour therefore depends on
 how much of the time the servers are used, and on how many years they
 remain useful. An external model of a large American data centre leads
-to about $1.6 to $2.0 for each hour of one installed GB200. Compared
+to about $1.8 to $2.0 for each hour of one installed GB200. Compared
 with a high list price, owning is cheaper even at low use. Compared with
 a good negotiated price, it is cheaper only if the servers are busy most
 of the time for years. For the H100, a rough estimate gives about $1.80,
@@ -2472,28 +2504,28 @@ GW, which is filled with GB200 systems and owned by a large American
 cloud company. The result is <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p3">$8.5
 million for each MW and
-year</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
+year</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
 The authors call it <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p2">a
 stylised model, not an estimate for any specific
-facility</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</p>
+facility</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.</p>
 <p>This value can be converted with the power of one GPU. A rack with 72
 of them has <span class="claim"
 src="url_spheron-network-blog-nvidia-gb200-nvl72-guide#p34">a nominal
 power of 120 kW and is reported to draw 130 to 132 kW under full
-load</span><label id="note-97" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-gb200-nvl72-guide/" target="_blank" rel="noopener" title="paragraph p34">Spheron, GB200 NVL72 guide, GB200 NVL72 Power Consumption and Infrastructure Requirements</a></span></span>,
+load</span><label id="note-101" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.spheron.network/blog/nvidia-gb200-nvl72-guide/" target="_blank" rel="noopener" title="paragraph p34">Spheron, GB200 NVL72 guide, GB200 NVL72 Power Consumption and Infrastructure Requirements</a></span></span>,
 according to a marketplace for GPUs. With the other IT equipment this is
-between 1.7 and 2.1 kW for each GPU. One installed hour then costs
-between $1.6 and $2.0.<span class="calc">Cost of an installed hour | 120
-kW ÷ 72 GPUs = 1.67 kW, × $8,500 for each kW and year ÷ 8,760 h = $1.62
-| 132 kW × 1.14 ÷ 72 GPUs = 2.09 kW, × $8,500 ÷ 8,760 h =
+between 1.9 and 2.1 kW for each GPU. One installed hour then costs
+between $1.8 and $2.0.<span class="calc">Cost of an installed hour | 120
+kW × 1.14 ÷ 72 GPUs = 1.90 kW, × $8,500 for each kW and year ÷ 8,760 h =
+$1.84 | 132 kW × 1.14 ÷ 72 GPUs = 2.09 kW, × $8,500 ÷ 8,760 h =
 $2.03</span></p>
 <p>The lifetime of the servers has a large influence on this result. The
 same model gives <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p13">$13
 billion a year for the whole site if the IT equipment is used for three
 years, and $7 billion if it is used for
-seven</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.
+seven</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
 For one GPU-hour this is about $3.10 and $1.70.<span class="calc">Three
 and seven years of life, at the higher power | $13 billion for each GW
 and year: $3.10 an hour | $7 billion for each GW and year: $1.67 an
@@ -2527,7 +2559,7 @@ illustration.</p>
 which assumed <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p3">servers
 with H100
-GPUs</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>
+GPUs</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>
 in a site of 100 MW, and in part older costs. It gave $10.8 million for
 each MW and year. With the IT power of
 <a class="lec self" href="#power-and-energy">§3</a>, an installed hour
@@ -2574,22 +2606,22 @@ Without interest it would be one divided by the years. The model of
 Epoch AI uses <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p11">0.24
 for servers and network and 0.13 for the
-building</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>,
+building</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>,
 so interest must not be added to its result again. A factor of 0.24
 corresponds to about five years at 7%.</p>
 <p>Some published costs leave the interest out. The study by Cottier et
 al. states that it <span class="claim" src="2405.21015v2#A1.SS1.p3">does
 not account for
-financing</span><label id="note-98" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS1.p3" target="_blank" rel="noopener" title="paragraph A1.SS1.p3">Cottier et al. 2024, A.1 Hardware acquisition cost</a></span></span>.</p>
+financing</span><label id="note-102" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS1.p3" target="_blank" rel="noopener" title="paragraph A1.SS1.p3">Cottier et al. 2024, A.1 Hardware acquisition cost</a></span></span>.</p>
 <p>SemiAnalysis used <span class="claim"
 src="url_inferencex-semianalysis-com-blog-gb200-nvl72-vs-b200-disagg#p7">$2.21
 for a GPU-hour of the same
-system</span><label id="note-99" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt" target="_blank" rel="noopener" title="paragraph p7">SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200, The Numbers</a></span></span>
+system</span><label id="note-103" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt" target="_blank" rel="noopener" title="paragraph p7">SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200, The Numbers</a></span></span>
 in May 2026. This is only a weak confirmation, because Epoch AI takes
 <span class="claim"
 src="url_epoch-ai-data-insights-ai-datacenter-cost-breakdown#p8">its
 costs of servers and network from
-SemiAnalysis</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</p>
+SemiAnalysis</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.</p>
 <div class="take">
 <p>Check whether a cost of ownership contains the interest and which
 lifetime it assumes.</p>
@@ -2906,7 +2938,7 @@ amount cannot be attributed to one model.</li>
 <p>Cottier et al. estimated for GPT-4 that <span class="claim"
 src="2405.21015v2#S3.SS3.p2">its hardware cost $800 million to acquire,
 whereas the final run used up $40 million of hardware and
-energy</span><label id="note-100" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Cottier et al. 2024, Section 3.3 Hardware acquisition costs are one to two orders of magnitude higher than amo…</a></span></span>.
+energy</span><label id="note-104" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Cottier et al. 2024, Section 3.3 Hardware acquisition costs are one to two orders of magnitude higher than amo…</a></span></span>.
 The two differ by a factor of 20, and both describe the same
 training.</p>
 <div class="take">
@@ -2938,7 +2970,7 @@ means that the organisation that trained the model gave the number, and
 <td style="text-align: left;">BLOOM 176B</td>
 <td style="text-align: right;"><span class="claim"
 src="2405.21015v2#A1.SS8.p2">$0.8
-million</span><label id="note-101" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS8.p2" target="_blank" rel="noopener" title="paragraph A1.SS8.p2">Cottier et al. 2024, A.8 Ground truth cost comparison</a></span></span></td>
+million</span><label id="note-105" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS8.p2" target="_blank" rel="noopener" title="paragraph A1.SS8.p2">Cottier et al. 2024, A.8 Ground truth cost comparison</a></span></span></td>
 <td style="text-align: left;">final run, amortised hardware and
 energy</td>
 <td style="text-align: left;">external, Cottier et al.</td>
@@ -2947,7 +2979,7 @@ energy</td>
 <td style="text-align: left;">BLOOM 176B</td>
 <td style="text-align: right;"><span class="claim"
 src="2405.21015v2#A1.SS8.p2">$3
-million</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup></td>
+million</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup></td>
 <td style="text-align: left;">final run and experiments</td>
 <td style="text-align: left;">developer</td>
 </tr>
@@ -2964,7 +2996,7 @@ rent of $2</td>
 <td style="text-align: left;">Olmo 3 Think 32B</td>
 <td style="text-align: right;"><span class="claim"
 src="2512.13961v2#S2.SS4.p2">$2.75
-million</span><label id="note-102" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span></td>
+million</span><label id="note-106" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Olmo Team 2025 (Olmo 3), Section 2.4 Costs</a></span></span></td>
 <td style="text-align: left;">56 days of a reserved cluster, at an
 assumed rent of $2</td>
 <td style="text-align: left;">developer</td>
@@ -2973,7 +3005,7 @@ assumed rent of $2</td>
 <td style="text-align: left;">GPT-4</td>
 <td style="text-align: right;"><span class="claim"
 src="2405.21015v2#S3.SS5.p2">$90
-million</span><label id="note-103" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Cottier et al. 2024, Section 3.5 R&amp;D staff are a significant fraction of costs over the whole model developmen…</a></span></span></td>
+million</span><label id="note-107" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S3.SS5.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.p2">Cottier et al. 2024, Section 3.5 R&amp;D staff are a significant fraction of costs over the whole model developmen…</a></span></span></td>
 <td style="text-align: left;">whole development, amortised hardware</td>
 <td style="text-align: left;">external, Cottier et al.</td>
 </tr>
@@ -2982,7 +3014,7 @@ million</span><label id="note-103" for="sn-148" class="margin-toggle sidenote-nu
 <td style="text-align: right;"><span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p3">about
 $5
-billion</span><label id="note-104" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p3">Epoch AI, R&amp;D and training compute, ¶3</a></span></span></td>
+billion</span><label id="note-108" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p3">Epoch AI, R&amp;D and training compute, ¶3</a></span></span></td>
 <td style="text-align: left;">compute for all research, about 10% of it
 for final runs</td>
 <td style="text-align: left;">external, Epoch AI</td>
@@ -2991,7 +3023,7 @@ for final runs</td>
 <td style="text-align: left;">DeepSeek, all servers</td>
 <td style="text-align: right;"><span class="claim"
 src="url_newsletter-semianalysis-com-p-deepseek-debates#p9">about $1.6
-billion</span><label id="note-105" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://newsletter.semianalysis.com/p/deepseek-debates" target="_blank" rel="noopener" title="paragraph p9">SemiAnalysis 2025, DeepSeek, The GPU Situation</a></span></span></td>
+billion</span><label id="note-109" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://newsletter.semianalysis.com/p/deepseek-debates" target="_blank" rel="noopener" title="paragraph p9">SemiAnalysis 2025, DeepSeek, The GPU Situation</a></span></span></td>
 <td style="text-align: left;">purchase of an estimated number of
 servers</td>
 <td style="text-align: left;">external, SemiAnalysis</td>
@@ -3000,7 +3032,7 @@ servers</td>
 </table>
 <p>The amounts come from the study by Cottier et al., the reports on the
 two models, Epoch AI, and
-SemiAnalysis<label id="note-106" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.21015" target="_blank" rel="noopener" data-title="The rising costs of training frontier AI models" data-authors="Ben Cottier, Robi Rahman, Loredana Fattorini, and 3 others">Cottier et al. 2024</a>, <em>The rising costs of training frontier AI models</em></span></span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup><label id="note-107" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" data-title="Final training runs account for a minority of R&amp;D compute spending">Epoch AI, R&amp;D and training compute</a>, <em>Final training runs account for a minority of R&amp;D compute spending</em></span></span><label id="note-108" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://newsletter.semianalysis.com/p/deepseek-debates" target="_blank" rel="noopener" data-title="DeepSeek Debates: Chinese Leadership On Cost, True Training Cost, Closed Model Margin Impacts">SemiAnalysis 2025, DeepSeek</a>, <em>DeepSeek Debates: Chinese Leadership On Cost, True Training Cost, Closed Model Margin Impacts</em></span></span>.
+SemiAnalysis<label id="note-110" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.21015" target="_blank" rel="noopener" data-title="The rising costs of training frontier AI models" data-authors="Ben Cottier, Robi Rahman, Loredana Fattorini, and 3 others">Cottier et al. 2024</a>, <em>The rising costs of training frontier AI models</em></span></span><sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup><label id="note-111" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" data-title="Final training runs account for a minority of R&amp;D compute spending">Epoch AI, R&amp;D and training compute</a>, <em>Final training runs account for a minority of R&amp;D compute spending</em></span></span><label id="note-112" for="sn-165" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://newsletter.semianalysis.com/p/deepseek-debates" target="_blank" rel="noopener" data-title="DeepSeek Debates: Chinese Leadership On Cost, True Training Cost, Closed Model Margin Impacts">SemiAnalysis 2025, DeepSeek</a>, <em>DeepSeek Debates: Chinese Leadership On Cost, True Training Cost, Closed Model Margin Impacts</em></span></span>.
 The developer’s amount for BLOOM goes back to a public grant. All others
 are calculated with an assumed or estimated price. For the servers of
 DeepSeek, the open part of the article does not show how their number
@@ -3028,10 +3060,10 @@ which a part of the cluster was not needed, the evaluations, and the
 interruptions between the stages. The report adds that <span
 class="claim" src="2512.13961v2#S2.SS4.p2">the recipe was developed on
 smaller models
-before</span><sup class="sn-ref"><a href="#note-102" title="Same paper as note 102">102</a></sup>,
+before</span><sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>,
 and this development is not included. A later cost study of the same
 project contains the GPU-hours of all
-runs<label id="note-109" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01158" target="_blank" rel="noopener" data-title="The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining" data-authors="Jacob Morrison, Noah A. Smith, Emma Strubell">Morrison et al. 2026</a>, <em>The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining</em></span></span>.
+runs<label id="note-113" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01158" target="_blank" rel="noopener" data-title="The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining" data-authors="Jacob Morrison, Noah A. Smith, Emma Strubell">Morrison et al. 2026</a>, <em>The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining</em></span></span>.
 At the same price, three amounts result.</p>
 <table>
 <colgroup>
@@ -3061,7 +3093,7 @@ At the same price, three amounts result.</p>
 <td style="text-align: left;">All runs of the Olmo 3 family, two model
 sizes</td>
 <td style="text-align: right;"><span class="claim"
-src="2605.01158v1#S4.SS3.p2">8.3M</span><label id="note-110" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Morrison et al. 2026, Section 4.3 Development costs</a></span></span></td>
+src="2605.01158v1#S4.SS3.p2">8.3M</span><label id="note-114" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Morrison et al. 2026, Section 4.3 Development costs</a></span></span></td>
 <td style="text-align: right;">$16.7 million</td>
 </tr>
 </tbody>
@@ -3069,12 +3101,15 @@ src="2605.01158v1#S4.SS3.p2">8.3M</span><label id="note-110" for="sn-159" class=
 <p>Even the last amount leaves out <span class="claim"
 src="2605.01158v1#S4.SS1.SSS0.Px1.p1">about 4.9M GPU-hours on another
 type of
-GPU</span><label id="note-111" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’</a></span></span>
-for synthetic data, and all salaries.<span class="calc">Three amounts
-for Olmo 3 at $2 | Final runs of Olmo 3 Think 32B: 1.217M GPU-hours × $2
-= $2.4 million | Reserved cluster: 1,024 GPUs × 56 days × 24 h × $2 =
-$2.75 million | All runs of the family: 8.34M × $2 = $16.7
-million</span></p>
+GPU</span><label id="note-115" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px1.p1">Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’</a></span></span>
+for synthetic data, which <span class="claim"
+src="2605.01158v1#S4.SS1.SSS0.Px1.p1">cannot be compared directly with
+H100
+hours</span><sup class="sn-ref"><a href="#note-115" title="Same paper as note 115">115</a></sup>,
+and all salaries.<span class="calc">Three amounts for Olmo 3 at $2 |
+Final runs of Olmo 3 Think 32B: 1.217M GPU-hours × $2 = $2.4 million |
+Reserved cluster: 1,024 GPUs × 56 days × 24 h × $2 = $2.75 million | All
+runs of the family: 8.34M × $2 = $16.7 million</span></p>
 <div class="take">
 <p>Quote a developer’s amount together with its scope, the price for an
 hour, and what is left out.</p>
@@ -3104,7 +3139,7 @@ Further estimates, staff, and the spending of companies
 <td style="text-align: left;">OPT-175B</td>
 <td style="text-align: right;"><span class="claim"
 src="2405.21015v2#A1.SS8.p3">$1.98
-million</span><label id="note-112" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS8.p3" target="_blank" rel="noopener" title="paragraph A1.SS8.p3">Cottier et al. 2024, A.8 Ground truth cost comparison</a></span></span></td>
+million</span><label id="note-116" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.SS8.p3" target="_blank" rel="noopener" title="paragraph A1.SS8.p3">Cottier et al. 2024, A.8 Ground truth cost comparison</a></span></span></td>
 <td style="text-align: left;">final run, 793.5 hours at $2,500</td>
 <td style="text-align: left;">developer’s logbook, cited by Cottier et
 al.</td>
@@ -3113,7 +3148,7 @@ al.</td>
 <td style="text-align: left;">Gemini Ultra</td>
 <td style="text-align: right;"><span class="claim"
 src="2405.21015v2#S1.p3">$30
-million</span><label id="note-113" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Cottier et al. 2024, Section 1 Introduction</a></span></span></td>
+million</span><label id="note-117" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Cottier et al. 2024, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">final run, amortised hardware and
 energy</td>
 <td style="text-align: left;">external, Cottier et al.</td>
@@ -3123,7 +3158,7 @@ energy</td>
 2025</td>
 <td style="text-align: right;"><span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p18">$141
-million</span><label id="note-114" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p18">Epoch AI, R&amp;D and training compute, Final training runs are a small fraction of R&amp;D compute spending</a></span></span></td>
+million</span><label id="note-118" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p18">Epoch AI, R&amp;D and training compute, Final training runs are a small fraction of R&amp;D compute spending</a></span></span></td>
 <td style="text-align: left;">compute for all research</td>
 <td style="text-align: left;">documents of the listing, cited by Epoch
 AI</td>
@@ -3134,13 +3169,13 @@ AI</td>
 <td style="text-align: left;">the same, only <span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p37">fees
 paid to third
-parties</span><label id="note-115" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p37">Epoch AI, R&amp;D and training compute, Appendices</a></span></span></td>
+parties</span><label id="note-119" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p37">Epoch AI, R&amp;D and training compute, Appendices</a></span></span></td>
 <td style="text-align: left;">the same</td>
 </tr>
 </tbody>
 </table>
 <p>The sources are the study by Cottier et al. and Epoch
-AI<sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>.<span
+AI<sup class="sn-ref"><a href="#note-110" title="Same paper as note 110">110</a></sup><sup class="sn-ref"><a href="#note-111" title="Same paper as note 111">111</a></sup>.<span
 class="calc">Figures behind two rows | OPT-175B: 793.5 h × $2,500 =
 $1.98 million | GPT-4: $800 million ÷ $40 million = 20</span>
 <a class="lec" href="../f0-1-model-lifecycle/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.1">Lecture 0.1</a>
@@ -3151,20 +3186,20 @@ companies.</p>
 study by Cottier et al., <span class="claim"
 src="2405.21015v2#S4.SS2.p1">the cost at cloud prices was twice as large
 on
-average</span><label id="note-116" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Cottier et al. 2024, Section 4.2 How to estimate training costs</a></span></span>
+average</span><label id="note-120" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Cottier et al. 2024, Section 4.2 How to estimate training costs</a></span></span>
 as the amortised cost.</p>
 <p><strong>Staff.</strong> The same study is the only source here that
 adds staff. For four models up to 2023, <span class="claim"
 src="2405.21015v2#S3.SS5.p2">staff accounted for 29% to 49% of the
 development
-cost</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>,
+cost</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>,
 including equity. The authors <span class="claim"
 src="2405.21015v2#S3.SS5.p2">caution against extrapolating this
-share</span><sup class="sn-ref"><a href="#note-103" title="Same paper as note 103">103</a></sup>
+share</span><sup class="sn-ref"><a href="#note-107" title="Same paper as note 107">107</a></sup>
 to later models.</p>
 <p><strong>Experiments.</strong> The study multiplies the final run by a
 factor <span class="claim" src="2405.21015v2#S2.SS5.p2">between 1.2 and
-4</span><label id="note-117" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S2.SS5.p2" target="_blank" rel="noopener" title="paragraph S2.SS5.p2">Cottier et al. 2024, Section 2.5 Total amortized model development cost</a></span></span>
+4</span><label id="note-121" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#S2.SS5.p2" target="_blank" rel="noopener" title="paragraph S2.SS5.p2">Cottier et al. 2024, Section 2.5 Total amortized model development cost</a></span></span>
 for the whole development. This is a distribution that the authors chose
 from evidence on a few models up to 2022, and not a measured range. The
 ratio of 5.6 in Olmo 3 lies above it. In the project Apertus 1.5, <span
@@ -3173,8 +3208,12 @@ allocated</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 
 and <span class="claim" src="2610.15542v1#S6.SS3.p1">about 2 million
 appear in the logged
 runs</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
-a ratio of about 4.5, although the allocation also contains idle time
-and related projects.</p>
+a ratio of about 4.5. This is not the ratio of all development to the
+final run, because the logged runs <span class="claim"
+src="2610.15542v1#S6.SS3.p1">leave out post-training and some other
+phases</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
+By the wording of the report, idle time and related projects are not
+contained in the 9 million.</p>
 <div class="take">
 <p>The spending of a company over a year and the cost of a run are
 different quantities. Neither can be derived from the other without
@@ -3186,14 +3225,14 @@ knowing the share of the run.</p>
 least approximately. Cottier et al. did this for two models. For BLOOM,
 the cost that they derived from the grant lay <span class="claim"
 src="2405.21015v2#A1.SS8.p2">between their two
-estimates</span><sup class="sn-ref"><a href="#note-101" title="Same paper as note 101">101</a></sup>.
+estimates</span><sup class="sn-ref"><a href="#note-105" title="Same paper as note 105">105</a></sup>.
 For OPT-175B the deviation was larger. <span class="claim"
 src="2405.21015v2#A1.SS8.p3">Their estimate of the rent was 25% off, and
 that of the amortised cost
-65%</span><sup class="sn-ref"><a href="#note-112" title="Same paper as note 112">112</a></sup>,
+65%</span><sup class="sn-ref"><a href="#note-116" title="Same paper as note 116">116</a></sup>,
 both too low. The authors state a <span class="claim"
 src="2405.21015v2#A1.T5">90% interval from 0.3 to 4 times the
-estimate</span><label id="note-118" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Cottier et al. 2024, Table 5</a></span></span>
+estimate</span><label id="note-122" for="sn-187" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21015v2#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Cottier et al. 2024, Table 5</a></span></span>
 for the amortised cost of a model trained on GPUs. For the $40 million
 of GPT-4, this means between about $12 million and $160 million.</p>
 <div class="take">
@@ -3263,12 +3302,12 @@ have to be replaced as new runs and offers become known.</p>
 GPUs?</strong> We found no complete run on more GPUs with its hours and
 tokens. Meta tested its software on <span class="claim"
 src="2602.00277v1#S6.SS1.p1">98,000 H100
-GPUs</span><label id="note-119" for="sn-176" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p7" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶7</a></span></span>
+GPUs</span><label id="note-123" for="sn-188" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Salpekar et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p1" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p2" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2602.00277v1#S6.SS1.p7" target="_blank" rel="noopener" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">§6.1, ¶7</a></span></span>
 at <span class="claim" src="2602.00277v1#S6.SS1.p2">about 450 TFLOP/s
 for each
-GPU</span><sup class="sn-ref"><a href="#note-119" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">119b</a></sup>,
+GPU</span><sup class="sn-ref"><a href="#note-123" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">123b</a></sup>,
 and calculated an effective training time of <span class="claim"
-src="2602.00277v1#S6.SS1.p7">80%</span><sup class="sn-ref"><a href="#note-119" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">119c</a></sup>.
+src="2602.00277v1#S6.SS1.p7">80%</span><sup class="sn-ref"><a href="#note-123" title="Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency">123c</a></sup>.
 The product is 0.36 of the peak, but it comes from a short experiment
 and a calculation.</li>
 <li><strong>How accurate are plans?</strong> Teams rarely publish a plan
@@ -3276,12 +3315,12 @@ together with its outcome. One example is described in
 <a class="lec self" href="#from-gpu-hours-to-days">§2</a>. A.X K1 was
 planned with <span class="claim" src="2601.09200v5#S2.SS2.p1">about 75
 days on 1,024
-GPUs</span><sup class="sn-ref"><a href="#note-44" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">44a</a></sup>
-and took about 73 days after it had been expanded to 1,536. It thus used
-up to 46% more GPU-hours. The plan had assumed 384 TFLOP/s for each GPU,
-<span class="claim" src="2601.09200v5#S2.SS2.p1">estimated from the
+GPUs</span><sup class="sn-ref"><a href="#note-45" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">45a</a></sup>
+and took about 73 days in total, all but the first few on 1,536. It thus
+used up to 46% more GPU-hours. The plan had assumed 384 TFLOP/s for each
+GPU, <span class="claim" src="2601.09200v5#S2.SS2.p1">estimated from the
 efficiency of another published
-model</span><sup class="sn-ref"><a href="#note-44" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">44a</a></sup>,
+model</span><sup class="sn-ref"><a href="#note-45" title="Cheon et al. 2026 (A.X K1), Section 2.2 Model Configuration">45a</a></sup>,
 or 0.39 of the peak. By our calculation the run delivered about 0.21
 (<a class="lec self" href="#from-tokens-to-gpu-hours">§1</a>).</li>
 </ul>
@@ -3438,14 +3477,14 @@ Table of evidence
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Parameters, tokens, GPUs, and GPU-hours of
-Llama 3</td>
+Llama 3 405B</td>
 <td style="text-align: left;">Meta</td>
 <td style="text-align: left;">technical report and model card</td>
 <td style="text-align: left;">2024</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Hours and tokens of seventeen further
-runs</td>
+runs, and the utilisation of one more</td>
 <td style="text-align: left;">reports named in
 <a class="lec self" href="#from-tokens-to-gpu-hours">§1</a></td>
 <td style="text-align: left;">technical reports of the developers</td>
@@ -3532,13 +3571,13 @@ Gemini Ultra</td>
 <li>Cottier et al., <em>The rising costs of training frontier AI
 models</em> (2024): an external method with rent and amortised cost side
 by side, and a test on known
-costs<sup class="sn-ref"><a href="#note-106" title="Same paper as note 106">106</a></sup>.</li>
+costs<sup class="sn-ref"><a href="#note-110" title="Same paper as note 110">110</a></sup>.</li>
 <li>Morrison et al., <em>The Hidden Cost of Thinking</em> (2026):
 GPU-hours, energy, and water of a whole family of models, with the
-development<sup class="sn-ref"><a href="#note-109" title="Same paper as note 109">109</a></sup>.</li>
+development<sup class="sn-ref"><a href="#note-113" title="Same paper as note 113">113</a></sup>.</li>
 <li>Epoch AI, on the cost of a data centre (2026): a model of ownership
 whose assumptions are
-listed<label id="note-120" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown" target="_blank" rel="noopener" data-title="Total cost of ownership of a one-gigawatt AI data center">Epoch AI, data centre cost</a>, <em>Total cost of ownership of a one-gigawatt AI data center</em></span></span>.</li>
+listed<label id="note-124" for="sn-195" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-195" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown" target="_blank" rel="noopener" data-title="Total cost of ownership of a one-gigawatt AI data center">Epoch AI, data centre cost</a>, <em>Total cost of ownership of a one-gigawatt AI data center</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f5-5-training-platform/index.html">← Lecture 5.5: The training platform</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Apertus et al. 2026.</b> Apertus 1.5: From Open Text Models to Open Multimodal Reasoners. Project Apertus, :, Yixuan Xu, and 130 others. <a href="https://arxiv.org/abs/2610.15542" rel="noopener">arXiv:2610.15542</a></li><li><b>Apertus team 2025.</b> Apertus: Democratizing Open and Compliant LLMs for Global Language Environments. Project Apertus, Alejandro Hernández-Cano, Alexander Hägele, and 100 others. <a href="https://arxiv.org/abs/2509.14233" rel="noopener">arXiv:2509.14233</a></li><li><b>Baek et al. 2026.</b> A.X K2 Technical Report. Cheolseung Baek, Dhammiko Arya, Eunki Kim, and 40 others. <a href="https://arxiv.org/abs/2608.30181" rel="noopener">arXiv:2608.30181</a></li><li><b>Cheon et al. 2026 (A.X K1).</b> A.X K1 Technical Report. Sung Jun Cheon, Jaekyung Cho, Seongho Choi, and 57 others. <a href="https://arxiv.org/abs/2601.09200" rel="noopener">arXiv:2601.09200</a></li><li><b>Cottier et al. 2024.</b> The rising costs of training frontier AI models. Ben Cottier, Robi Rahman, Loredana Fattorini, and 3 others. <a href="https://arxiv.org/abs/2405.21015" rel="noopener">arXiv:2405.21015</a></li><li><b>DeepSeek-AI et al. 2024a.</b> DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. DeepSeek-AI, Aixin Liu, Bei Feng, and 154 others. <a href="https://arxiv.org/abs/2405.04434" rel="noopener">arXiv:2405.04434</a></li><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Moroni et al. 2026 (MinervaE).</b> MinervaE: Training an Open-Source Multilingual MoE with Two Pivot Languages. Luca Moroni, Raffaele Pisano, Bruno Francesco Nocera, and 6 others. <a href="https://arxiv.org/abs/2612.27322" rel="noopener">arXiv:2612.27322</a></li><li><b>Morrison et al. 2026.</b> The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining. Jacob Morrison, Noah A. Smith, Emma Strubell. <a href="https://arxiv.org/abs/2605.01158" rel="noopener">arXiv:2605.01158</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Salpekar et al. 2026.</b> Training LLMs with Fault Tolerant HSDP on 100,000 GPUs. Omkar Salpekar, Rohan Varma, Kenny Yu, and 20 others. <a href="https://arxiv.org/abs/2602.00277" rel="noopener">arXiv:2602.00277</a></li><li><b>Soofi-Team et al. 2026.</b> A Sovereign, Open-Source Foundation Model for German and English. Soofi-Team, :, Benedikt Droste, and 30 others. <a href="https://arxiv.org/abs/2607.09424" rel="noopener">arXiv:2607.09424</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>Workshop et al. 2022.</b> BLOOM: A 176B-Parameter Open-Access Multilingual Language Model. BigScience Workshop, :, Teven Le Scao, and 391 others. <a href="https://arxiv.org/abs/2211.05100" rel="noopener">arXiv:2211.05100</a></li><li><b>Yuan et al. 2026 (Maestro).</b> Accelerating Compound LLM Training Workloads with Maestro. Xiulong Yuan, Hongqing Chen, Jiaxuan Peng, and 16 others. <a href="https://arxiv.org/abs/2605.10501" rel="noopener">arXiv:2605.10501</a></li><li><b>Zhu et al. 2026 (LLaDA MoE v2).</b> LLaDA MoE v2: Scaling Mixture-of-Experts Diffusion Language Models. Fengqi Zhu, Shaoxuan Xu, Jingyang Ou, and 11 others. <a href="https://arxiv.org/abs/2608.03457" rel="noopener">arXiv:2608.03457</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Amazon, Capacity Blocks guide.</b> Capacity Blocks for ML. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" rel="noopener">docs.aws.amazon.com</a></li><li><b>Amazon, Capacity Blocks prices.</b> Pricing. <a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" rel="noopener">aws.amazon.com</a></li><li><b>Amazon, extending Capacity Blocks.</b> Extend Capacity Blocks. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-extend.html" rel="noopener">docs.aws.amazon.com</a></li><li><b>Amazon, how Capacity Blocks work.</b> How Amazon EC2 Capacity Blocks work. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html" rel="noopener">docs.aws.amazon.com</a></li><li><b>Architecture Decisions for Marin 535B-A23B.</b> <a href="https://openathena.ai/blog/marin-535b-architecture/" rel="noopener">openathena.ai</a></li><li><b>Epoch AI, data centre cost.</b> Total cost of ownership of a one-gigawatt AI data center. <a href="https://epoch.ai/data-insights/ai-datacenter-cost-breakdown" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, data centre database.</b> Data on AI data centers. <a href="https://epoch.ai/data/ai-data-centers" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, lead times.</b> Compute scaling will slow down due to increasing lead times. <a href="https://epoch.ai/gradient-updates/compute-scaling-will-slow-down-due-to-increasing-lead-times" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, power by component.</b> GPUs account for about 40% of power usage in AI data centers. <a href="https://epoch.ai/data-insights/gpus-power-usage-in-ai-data-centers" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, R&amp;D and training compute.</b> Final training runs account for a minority of R&amp;D compute spending. <a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" rel="noopener">epoch.ai</a></li><li><b>Frontier Pre-training at Microsoft AI.</b> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" rel="noopener">microsoft.ai</a></li><li><b>Google Cloud, calendar mode.</b> Request a future reservation for up to 90 days (in calendar mode). <a href="https://docs.cloud.google.com/tpu/docs/calendar-mode-reservation" rel="noopener">docs.cloud.google.com</a></li><li><b>Google Cloud, future reservations.</b> About future reservation requests in calendar mode | Compute Engine. <a href="https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" rel="noopener">docs.cloud.google.com</a></li><li><b>Google Cloud, TPU prices.</b> TPU Pricing. <a href="https://cloud.google.com/tpu/pricing" rel="noopener">cloud.google.com</a></li><li><b>Hugging Face, Smol Training Playbook.</b> The Smol Training Playbook: The Secrets to Building World-Class LLMs. <a href="https://huggingfacetb-smol-training-playbook.hf.space/" rel="noopener">huggingfacetb-smol-training-playbook.hf.space</a></li><li><b>IEA 2026, Energy and AI.</b> Key Questions on Energy and AI. <a href="https://iea.blob.core.windows.net/assets/3179f7f8-01f6-4dd6-bffa-c9f7b73f1dc9/KeyQuestionsonEnergyandAI.pdf" rel="noopener">iea.blob.core.windows.net</a></li><li><b>LBNL 2024, US data center energy report.</b> 2024 United States Data Center Energy Usage Report. <a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf" rel="noopener">eta-publications.lbl.gov</a></li><li><b>Meta, Llama 3.1 model card.</b> meta-llama/llama-models: models/llama3_1/MODEL_CARD.md. <a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" rel="noopener">github.com</a></li><li><b>SemiAnalysis 2025, DeepSeek.</b> DeepSeek Debates: Chinese Leadership On Cost, True Training Cost, Closed Model Margin Impacts. <a href="https://newsletter.semianalysis.com/p/deepseek-debates" rel="noopener">newsletter.semianalysis.com</a></li><li><b>SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200.</b> GB200 NVL72 vs B200 on DeepSeek R1 670B: Up to 4.4x Throughput per GPU at 125 tok/s/user. <a href="https://inferencex.semianalysis.com/blog/gb200-nvl72-vs-b200-disagg-deepseek-r1-fp4-dynamo-trt" rel="noopener">inferencex.semianalysis.com</a></li><li><b>Spheron, GB200 NVL72 guide.</b> GB200 NVL72: Rack Specs, 120 kW Power and Cloud Pricing. <a href="https://www.spheron.network/blog/nvidia-gb200-nvl72-guide/" rel="noopener">spheron.network</a></li><li><b>The Great GPU Shortage – Rental Capacity – Launching our H10.</b> The Great GPU Shortage – Rental Capacity – Launching our H100 1 Year Rental Price Index. <a href="https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity" rel="noopener">newsletter.semianalysis.com</a></li><li><b>torch.compile and CUDA Graphs for LLM Inference: Production.</b> torch.compile and CUDA Graphs for LLM Inference: Production PyTorch 2.6 Guide (2026). <a href="https://www.spheron.network/blog/torch-compile-cuda-graphs-llm-inference-pytorch-2-6/" rel="noopener">spheron.network</a></li></ol></section></article></main>
@@ -4191,6 +4230,6 @@ listed<label id="note-120" for="sn-183" class="margin-toggle sidenote-number"></
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.7 · 2026-12-25 · 141 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.9 · 2026-12-25 · 152 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

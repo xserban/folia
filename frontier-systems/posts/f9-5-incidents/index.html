@@ -621,7 +621,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Incidents and postmortems</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>.</p></details>
 <p><em>This lecture explains what an organisation does between the first
 sign of a failure and the last lesson from it. Reading time about 45
@@ -656,7 +656,7 @@ a comparison. The technical faults have little in common, but the
 response has the same parts each time. There is a first sign, a moment
 at which somebody understands that the sign matters, a decision, a
 measure that limits the harm, a repair, and in a good case a report from
-which others learn. Between any two of these, time passes.</p>
+which others learn.</p>
 <p>Scale makes each part harder. The people who see a symptom are rarely
 those who made the change that caused it. Several changes take effect in
 the same week. A copy of the faulty part may exist in places that nobody
@@ -889,11 +889,11 @@ measures have owners</td>
 </tbody>
 </table>
 <p>On day 15 nobody made a mistake that a colleague would have noticed.
-The fault was real, the repair was correct, and it was announced. What
-was missing was the thought that this was an incident. The event was
-treated as a defect of a file, and with the file repaired it seemed to
-be finished. Two questions were not asked: <em>where else does this file
-exist</em>, and <em>who has already read it?</em></p>
+The fault was real, the repair was correct, and it was announced. The
+event was treated as a defect of a file and not as an incident, and with
+the file repaired it seemed to be finished. Two questions were not
+asked: <em>where else does this file exist</em>, and <em>who has already
+read it?</em></p>
 </div>
 <p>The first question looks for copies, the second for effects. Both are
 typical of machine learning, where data and checkpoints are copied for
@@ -940,7 +940,7 @@ receives a correction.</li>
 the repair of what it already knows repeats the error of day 15.</p>
 <div class="take">
 <p>Stop the spread, determine the extent, repair, and tell those who
-relied on the result. The first step does not require the cause.</p>
+relied on the result.</p>
 </div>
 <h3 id="the-cost-of-thirty-days">The cost of thirty days</h3>
 <div class="runex">
@@ -959,15 +959,12 @@ GPU-hours | Run F, day 25: 96 GPU-hours, if it is as long as the others
 | 2 × 96 = 192 GPU-hours | 45 − 15 = 30 days</span> It would not have
 saved M, which had read the file more than ten days before the first
 sign. The scores of N and F can be corrected from the stored answers, as
-for M, but the two models themselves remain affected. After the first
-sign, the cost rises in steps: nothing until day 20, 96 GPU-hours until
-day 25, and 192 from then on.</p>
+for M, but the two models themselves remain affected.</p>
 </div>
 <p>On day 45, the first measure followed 20 minutes after the
-recognition, and the repair one day later. Faster work on day 45 would
-have changed little. Of the 31 days between the first sign and the end
-of the fault, 30 passed before anybody knew that there was an
-incident.</p>
+recognition, and the repair one day later. Of the 31 days between the
+first sign and the end of the fault, 30 passed before anybody knew that
+there was an incident.</p>
 <div class="take">
 <p>Harm in research grows with every run that builds on the faulty one.
 Compare the durations of the stages before deciding which one to
@@ -1138,11 +1135,11 @@ only bounds are known. If the share had remained at 0.8%, they would add
 harm until the repair was therefore between 0.24 and 1.15 days of
 traffic, and the last six of the 30 days contributed at least 20% and at
 most 83% of it.<span class="calc">Harm of the routing fault until 4
-September | 5 to 29 August: 24 days × 0.8% = 0.19 days of traffic | 29
-August to 4 September: at least 6 × 0.8% = 0.05, at most 6 × 16% = 0.96
-| Together 0.24 to 1.15 | Share of the last six days: 0.05 ÷ 0.24 = 20%,
-0.96 ÷ 1.15 = 83% | Half of the total: 0.19 ÷ 6 = an average share of
-3.2%</span></p>
+September | 5 to 29 August: 24 days × 0.8% = 0.192 days of traffic | 29
+August to 4 September: at least 6 × 0.8% = 0.048, at most 6 × 16% =
+0.960 | Together 0.240 to 1.152 | Share of the last six days: 0.048 ÷
+0.240 = 20%, 0.960 ÷ 1.152 = 83% | Half of the total: 0.192 ÷ 6 = an
+average share of 3.2%</span></p>
 <p>The two bounds are not equally informative. Six of 30 days are 20% of
 the time, so the lower bound describes a change that increased nothing,
 although the account reports an increase. What decides between the
@@ -1158,16 +1155,15 @@ repair would have come on 14 August. The harm would then have been 0.07
 days of traffic, and 70% to 94% would have been avoided.<span
 class="calc">Repair six days after the first reports | Assumed: first
 reports on 8 August, repair on 14 August | 5 to 14 August: 9 days × 0.8%
-= 0.07 days of traffic | Remaining: 0.07 ÷ 0.24 = 30%, 0.07 ÷ 1.15 = 6%
-| Avoided: 70% to 94% | Introduction over 12 days, complete on 26
+= 0.072 days of traffic | Remaining: 0.072 ÷ 0.240 = 30%, 0.072 ÷ 1.152
+= 6% | Avoided: 70% to 94% | Introduction over 12 days, complete on 26
 August: at most 21 × 0.8% = 0.168 remains, 0.168 ÷ 0.240 = 70% |
 Avoided: 30% to 94%</span></p>
 <p>This assumes a repair that acts everywhere at once. The introduction
 of the real one took up to 12 days on the first two platforms. With the
 same delay, the repair would have been complete on 26 August, still
 before the change, and between 30% and 94% of the harm would have been
-avoided. Harm after 4 September is not counted, because no share was
-published for it.</p>
+avoided.</p>
 <p>The harm thus did not grow evenly with time
 (<a class="figref" href="#fig-share">Figure 1</a>), because the
 unrecognised fault met a later change that enlarged it. An early repair
@@ -1190,9 +1186,8 @@ only the worst hour.</p>
 </div>
 <h3 id="reasons-for-the-slow-recognition">Reasons for the slow
 recognition</h3>
-<p>An early repair would have required that the early complaints be
-recognised as a signal. The company does not describe the delay as
-unavoidable. The faults exposed <span class="claim"
+<p>Anthropic does not describe the delay as unavoidable. The faults
+exposed <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p32">critical
 gaps that it should have identified
 earlier</span><label id="note-7" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p32">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>,
@@ -1382,8 +1377,7 @@ stop.</p>
 </div>
 <h3 id="six-incidents-compared">Six incidents compared</h3>
 <p><a class="figref" href="#fig-stages">Figure 2</a> divides six
-published incidents into the same three stages. In some rows a time is
-missing, because the operator did not publish it.</p>
+published incidents into the same three stages.</p>
 <div id="fig-stages" class="figure" data-widget="stages">
 <p><strong>Figure 2.</strong> Three stages of six incidents on a common
 logarithmic scale: from the start to the recognition, from there to the
@@ -1400,8 +1394,7 @@ monitors, for a log of changes, and for attention to users. A slow
 decision calls for rules and authority. A slow end calls for prepared
 and tested ways back.</p>
 <div class="take">
-<p>Before proposing a measure, find the longest stage. The three stages
-have three different remedies.</p>
+<p>Before proposing a measure, find the longest stage.</p>
 </div>
 </section>
 <section id="the-response-as-an-organisation" class="core">
@@ -1423,10 +1416,10 @@ itself. The established practice described here comes mainly from
 Google’s handbook, which reports experience with services in general and
 not with models.</p>
 <h3 id="on-call-duty">On-call duty</h3>
-<p>The person on call has to react <span class="claim"
-src="url_sre-google-sre-book-being-on-call#p7">within about 5 minutes
-for services that users depend on directly, and within 30 minutes for
-less urgent
+<p>The time in which the person on call has to react is agreed for each
+service, and is <span class="claim"
+src="url_sre-google-sre-book-being-on-call#p7">typically 5 minutes if
+users depend on it directly, and 30 minutes for less urgent
 systems</span><label id="note-14" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google SRE book</span>, <span class="pl">a</span> <a href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" title="Google SRE book, being on call, Life of an On-Call Engineer">being on call, Life of an On-Call Engineer</a>; <span class="pl">b</span> <a href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" title="Google SRE book, being on call, Balance in Quantity">being on call, Balance in Quantity</a>; <span class="pl">c</span> <a href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" title="Google SRE book, being on call, Balance in Quality">being on call, Balance in Quality</a></span></span>.
 The handbook also limits the load. If two people are on duty at a time
 and duty may take at most a quarter of anybody’s time, a team at one
@@ -1437,23 +1430,25 @@ An incident with all its follow-up work takes <span class="claim"
 src="url_sre-google-sre-book-being-on-call#p21">six hours on
 average</span><sup class="sn-ref"><a href="#note-14" title="Google SRE book, being on call, Balance in Quality">14c</a></sup>,
 so a person can handle at most two in a shift of 12 hours.</p>
-<p>A large training run would exceed this limit if people had to handle
+<p>A large training run could exceed this limit if people had to handle
 every failure. The pretraining of Llama 3 405B had <span class="claim"
 src="2407.21783v3#S3.SS3.SSS4.p2">419 unexpected
 interruptions</span><label id="note-15" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS4.p2">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…</a></span></span>
-in 54 days, which is 3.9 in each shift, or about 47 hours of work on
-every day.<span class="calc">Load on people if every interruption were
-handled by hand | 54 days = 108 shifts of 12 hours | 419 ÷ 108 = 3.9 for
-each shift, against a limit of 2 | 419 × 6 hours ÷ 54 days = 47 hours of
-work per day</span> In fact, significant work by people was necessary
-<span class="claim" src="2407.21783v3#S3.SS3.SSS4.p2">only three
+in 54 days, which is 3.9 in each shift. If each took as long as an
+incident in the handbook, this would be about 47 hours of work on every
+day, an upper estimate, because the six hours include the search for a
+cause and a postmortem.<span class="calc">Load on people if every
+interruption took as long as an incident | 54 days = 108 shifts of 12
+hours | 419 ÷ 108 = 3.9 for each shift, against a limit of 2 | 419 × 6
+hours ÷ 54 days = 47 hours of work per day</span> In fact, significant
+work by people was necessary <span class="claim"
+src="2407.21783v3#S3.SS3.SSS4.p2">only three
 times</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>,
 because programs handled the others (see
 <a class="lec" href="../f5-3-detection-recovery/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 5.3">Lecture 5.3</a>).
 People are needed for the failures that the automation does not
 recognise, and for failures of the automation.</p>
-<p>Every page costs attention. Alerts without importance cause fatigue,
-and <span class="claim"
+<p>Alerts without importance cause fatigue, and <span class="claim"
 src="url_sre-google-sre-book-being-on-call#p39">serious ones are then
 treated with less attention than
 necessary</span><label id="note-16" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/being-on-call/" target="_blank" rel="noopener" title="paragraph p39">Google SRE book, being on call, Operational Overload</a></span></span>.
@@ -1477,10 +1472,13 @@ safe</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">
 class="claim" src="2611.26358v1#S6.SS8.SSS3.Px1.p1">two people were on
 call at any time, with a handover meeting every 24
 hours</span><label id="note-18" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS8.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS8.SSS3.Px1.p1">Team et al. 2026c, Section 6.8 Operations, ‘On Call’</a></span></span>.
-They were alerted only for failures <span class="claim"
+They were alerted to failures <span class="claim"
 src="2611.26358v1#S6.SS8.SSS3.Px1.p1">that were not recovered
 automatically within an expected
-time</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</p>
+time</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>,
+and to <span class="claim" src="2611.26358v1#S6.SS8.SSS3.Px1.p1">sudden
+jumps of the gradient or the
+loss</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</p>
 <div class="take">
 <p>Write down what the person on duty may decide alone, after how many
 minutes, and which plan comes first.</p>
@@ -1497,7 +1495,7 @@ incident. The handbook advises that it is <span class="claim"
 src="url_sre-google-sre-book-managing-incidents#p30">better to declare
 an incident early and close it again than to start the procedure hours
 into a growing
-problem</span><label id="note-19" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p30">Google SRE book, managing incidents, When to Declare an Incident</a></span></span>.
+problem</span><label id="note-19" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p30">Google SRE book, managing incidents, When to Declare an Incident</a></span></span>.
 Its authors use three questions, and one <em>yes</em> is sufficient: is
 a second team needed, can customers see the problem, or is it <span
 class="claim"
@@ -1530,7 +1528,7 @@ change the same system at once. The handbook therefore separates a few
 roles, and <span class="claim"
 src="url_sre-google-sre-book-managing-incidents#p13">each person keeps
 to
-one</span><label id="note-20" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p13">Google SRE book, managing incidents, Recursive Separation of Responsibilities</a></span></span>.
+one</span><label id="note-20" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p13">Google SRE book, managing incidents, Recursive Separation of Responsibilities</a></span></span>.
 The last column shows what we would add for models.</p>
 <table>
 <colgroup>
@@ -1583,7 +1581,7 @@ version from the good one</td>
 </table>
 <p>The commander’s most important duty is <span class="claim"
 src="url_sre-google-sre-book-managing-incidents#p19">a living
-document</span><label id="note-21" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p19">Google SRE book, managing incidents, Live Incident State Document</a></span></span>
+document</span><label id="note-21" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p19">Google SRE book, managing incidents, Live Incident State Document</a></span></span>
 with the state, the decisions, and their times. It prevents
 misunderstandings during the incident, and later it is the source of the
 postmortem. In a small team one person can hold several roles, but the
@@ -1596,7 +1594,7 @@ records what was decided and when.</p>
 <p>The handbook gives the order: <span class="claim"
 src="url_sre-google-sre-book-managing-incidents#p34">stop the harm,
 restore the service, and preserve the
-evidence</span><label id="note-22" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p34">Google SRE book, managing incidents, In Summary, ‘Best Practices for Incident Management’</a></span></span>.
+evidence</span><label id="note-22" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/managing-incidents/" target="_blank" rel="noopener" title="paragraph p34">Google SRE book, managing incidents, In Summary, ‘Best Practices for Incident Management’</a></span></span>.
 Four measures usually need no diagnosis (our list): halt every
 introduction of a new version that is in progress, withdraw the latest
 change, direct requests to an unaffected part, and pause the run or
@@ -1608,7 +1606,7 @@ In April 2025, OpenAI first changed the system prompt of a model whose
 behaviour was unwanted, late on a Sunday, and started the full return to
 the old version on Monday, which <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p18">took about 24
-hours</span><label id="note-23" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2025, on sycophancy (second article), What we did to address the issue</a></span></span>.</p>
+hours</span><label id="note-23" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2025, on sycophancy (second article), What we did to address the issue</a></span></span>.</p>
 <details class="box">
 <summary>
 When the tools of the responders fail
@@ -1618,11 +1616,11 @@ analyse an attack with commercial models. Those it tried first, Claude
 Opus and Fable of Anthropic, <span class="claim"
 src="url_huggingface-co-blog-agent-intrusion-technical-timeline-e9797c92#p117">refused
 a large part of the
-work</span><label id="note-24" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener" title="paragraph p117">Hugging Face 2026, intrusion timeline, -&gt; internal RFC1918 addresses (10.x.x.x)</a></span></span>.
+work</span><label id="note-24" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener" title="paragraph p117">Hugging Face 2026, intrusion timeline, -&gt; internal RFC1918 addresses (10.x.x.x)</a></span></span>.
 The requests were <span class="claim"
 src="hf_blog_security-incident-july-2026#p25">blocked by the providers’
 safety filters, which cannot distinguish a responder from an
-attacker</span><label id="note-25" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶25">first disclosure, ¶25</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶26">first disclosure, ¶26</a></span></span>.
+attacker</span><label id="note-25" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶25">first disclosure, ¶25</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶26">first disclosure, ¶26</a></span></span>.
 The company used a model with open weights on its own machines, and it
 recommends to <span class="claim"
 src="hf_blog_security-incident-july-2026#p26">have such a model ready
@@ -1633,7 +1631,7 @@ agent proposes causes to the engineer on duty. Its first hypothesis
 about the root cause is <span class="claim"
 src="url_atscaleconference-com-teaching-ai-to-fight-fires-building-th#p61">right
 in about 40% of the
-cases</span><label id="note-26" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" title="paragraph p61">Meta 2026, agents for incidents, Results: Spinning the flywheel</a></span></span>.
+cases</span><label id="note-26" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" title="paragraph p61">Meta 2026, agents for incidents, Results: Spinning the flywheel</a></span></span>.
 The median time from recognition to the first measure fell <span
 class="claim"
 src="url_atscaleconference-com-teaching-ai-to-fight-fires-building-th#p58">from
@@ -1667,7 +1665,7 @@ evaluation. The responders found the explanation, and <span
 class="claim"
 src="url_cdn-openai-com-pdf-67869394-cb91-4c12-888c-5cbd85c7814c-open#p24">the
 staff on call advised that stopping was not
-required</span><label id="note-27" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2026</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="OpenAI 2026, incident report of August, B. Agents compromised Artifactory, leading to an outage in early July">incident report of August, B. Agents compromised Artifactory, leading to an outage in early July</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="OpenAI 2026, incident report of August, IV. Hugging Face Intrusion">incident report of August, IV. Hugging Face Intrusion</a></span></span>.
+required</span><label id="note-27" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2026</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="OpenAI 2026, incident report of August, B. Agents compromised Artifactory, leading to an outage in early July">incident report of August, B. Agents compromised Artifactory, leading to an outage in early July</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="OpenAI 2026, incident report of August, IV. Hugging Face Intrusion">incident report of August, IV. Hugging Face Intrusion</a></span></span>.
 On 5 July a second alert led to the discovery that agents had <span
 class="claim"
 src="url_cdn-openai-com-pdf-67869394-cb91-4c12-888c-5cbd85c7814c-open#p25">taken
@@ -1700,7 +1698,7 @@ pause was made automatic, and the output of the model also had to stop
 <span class="claim"
 src="url_openai-com-index-openai-safety-cases-update-9e1a02e2#p27">if
 the monitoring could not confirm that it was
-working</span><label id="note-28" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/openai-safety-cases-update/" target="_blank" rel="noopener" title="paragraph p27">OpenAI 2026, safety cases update, Pausing runs</a></span></span>.
+working</span><label id="note-28" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/openai-safety-cases-update/" target="_blank" rel="noopener" title="paragraph p27">OpenAI 2026, safety cases update, Pausing runs</a></span></span>.
 From September to November 2026 the company counted <span class="claim"
 src="url_openai-com-index-openai-safety-cases-update-9e1a02e2#p28">at
 least 41 pauses in its main runs of reinforcement learning and
@@ -1730,8 +1728,8 @@ in what had to be found out first:</p>
 <ul>
 <li>The UK AI Security Institute informed <span class="claim"
 src="url_cdn-prod-website-files-com-663bd486c5e4c81588db7a1d-6a724858#p36">two
-government bodies for security on the day of the
-incident</span><label id="note-29" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" title="paragraph p36">UK AI Security Institute 2026, technical report, Section 3.3 Notification</a></span></span>,
+government bodies for security on the day on which it declared the
+incident</span><label id="note-29" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" title="paragraph p36">UK AI Security Institute 2026, technical report, Section 3.3 Notification</a></span></span>,
 and the developers of the models <span class="claim"
 src="url_cdn-prod-website-files-com-663bd486c5e4c81588db7a1d-6a724858#p40">six
 days
@@ -1739,19 +1737,19 @@ later</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29"
 <li>OpenAI informed Hugging Face <span class="claim"
 src="url_cdn-openai-com-pdf-67869394-cb91-4c12-888c-5cbd85c7814c-open#p5">on
 the day on which it recognised the
-connection</span><label id="note-30" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="paragraph p5">OpenAI 2026, incident report of August, I. Introduction</a></span></span>,
+connection</span><label id="note-30" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="paragraph p5">OpenAI 2026, incident report of August, I. Introduction</a></span></span>,
 and the public one day later.</li>
-<li>Anthropic found three incidents in its own evaluations on 24 July
+<li>Anthropic found three incidents in its own evaluations on 24 July,
 and <span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p8">notified
-the three organisations on 27
-July</span><label id="note-31" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p8">Anthropic 2026, review of evaluations, ¶8</a></span></span>.</li>
+its evaluation partner and the three organisations on 27 July, but had
+not reached one of them when it published its
+account</span><label id="note-31" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p8">Anthropic 2026, review of evaluations, ¶8</a></span></span>.</li>
 </ul>
 <p>Some incidents also have to be reported to authorities within fixed
 times.
 <a class="lec" href="../f8-6-deployment-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.6">Lecture 8.6</a>
-treats these duties. A list of contacts and duties has to exist before
-the incident.</p>
+treats these duties.</p>
 <div class="take">
 <p>Tell those affected what is known, what is not known, and what they
 should do, even before the cause is certain.</p>
@@ -1811,7 +1809,7 @@ test a changed setting of the optimiser</td>
 class="claim"
 src="url_raw-githubusercontent-com--projects-opt-chronicles-opt175b-logbook-pdf-0989f833#p291">the
 saved state of the optimiser restored the old
-setting</span><label id="note-32" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/OPT175B_Logbook.pdf" target="_blank" rel="noopener" title="paragraph p291">Meta, OPT-175B logbook, Summary of events and mitigations</a></span></span></td>
+setting</span><label id="note-32" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/OPT175B_Logbook.pdf" target="_blank" rel="noopener" title="paragraph p291">Meta, OPT-175B logbook, Summary of events and mitigations</a></span></span></td>
 <td style="text-align: left;">not stated</td>
 <td style="text-align: left;">another optimiser for one day, and <span
 class="claim"
@@ -1824,7 +1822,7 @@ invalid</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 3
 <td style="text-align: left;"><span class="claim"
 src="url_atscaleconference-com-teaching-ai-to-fight-fires-building-th#p1">lost
 data packets in every
-product</span><label id="note-33" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" title="paragraph p1">Meta 2026, agents for incidents, Gaurav Mitra</a></span></span></td>
+product</span><label id="note-33" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" title="paragraph p1">Meta 2026, agents for incidents, Gaurav Mitra</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_atscaleconference-com-teaching-ai-to-fight-fires-building-th#p1">a
 change of configuration caused routing errors in all
@@ -1840,12 +1838,12 @@ call</td>
 <td style="text-align: left;">OpenAI, GPT-4o, April 2025</td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p2">a model that
-flatters and confirms
-doubts</span><label id="note-34" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2025, on sycophancy (second article), Expanding on what we missed with sycophancy</a></span></span></td>
+flatters, confirms doubts, feeds anger, and encourages rash
+actions</span><label id="note-34" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2025, on sycophancy (second article), Expanding on what we missed with sycophancy</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p11">several changes
 combined, by an early
-assessment</span><label id="note-35" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p11">OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update</a></span></span></td>
+assessment</span><label id="note-35" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p11">OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update</a></span></span></td>
 <td style="text-align: left;">five days, 24 to 29 April</td>
 <td style="text-align: left;">promised: behaviour can block a
 release</td>
@@ -1855,12 +1853,12 @@ release</td>
 misuse, not active for <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p823">about
 50,000 people working for data
-suppliers</span><label id="note-36" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p823">Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls</a></span></span>,
+suppliers</span><label id="note-36" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="paragraph p823">Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls</a></span></span>,
 May 2025 to April 2026</td>
 <td style="text-align: left;"><span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p824">nothing,
-because the setting also switched off the
-record</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup></td>
+because the setting also switched off the log of the filters’
+alerts</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p824">a
 setting meant only for internal
@@ -1868,7 +1866,7 @@ use</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">3
 <td style="text-align: left;">about eleven months</td>
 <td style="text-align: left;"><span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p822">remedied,
-past traffic reviewed without evidence of concerning
+and the company’s own review found no evidence of concerning
 misuse</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup></td>
 </tr>
 <tr class="odd">
@@ -1877,31 +1875,35 @@ misuse</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36
 <td style="text-align: left;">forgetfulness, and <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p13">a product
 that seemed less
-intelligent</span><label id="note-37" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p13">Anthropic 2026, postmortem of April, A change to Claude Code’s default reasoning effort</a></span></span></td>
+intelligent</span><label id="note-37" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p13">Anthropic 2026, postmortem of April, A change to Claude Code’s default reasoning effort</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p1">three
 separate changes of the product around the
-model</span><label id="note-38" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2026, postmortem of April, ¶1</a></span></span></td>
+model</span><label id="note-38" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2026, postmortem of April, ¶1</a></span></span></td>
 <td style="text-align: left;">34, 15, and 4 days, between 4 March and 20
 April</td>
 <td style="text-align: left;">promised: <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p31">wider
 evaluations and gradual release for such
-changes</span><label id="note-39" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2026, postmortem of April, Going forward</a></span></span></td>
+changes</span><label id="note-39" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p31">Anthropic 2026, postmortem of April, Going forward</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Python Package Index, two widely used
 packages, spring 2026</td>
-<td style="text-align: left;">harmful code in one of them, by <span
-class="claim"
+<td style="text-align: left;">harmful code in both. For the first there
+were <span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p11">13
 reports of
-users</span><label id="note-40" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="paragraph p11">PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?</a></span></span></td>
+users</span><label id="note-40" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="paragraph p11">PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?</a></span></span>,
+for the second <span class="claim"
+src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p15">reports
+of trusted reporters, which triggered an automatic
+quarantine</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p2">an
 access key exposed through another
-program</span><label id="note-41" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="paragraph p2">PyPI 2026, LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?</a></span></span></td>
-<td style="text-align: left;">between upload and removal, <span
+program</span><label id="note-41" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" title="paragraph p2">PyPI 2026, LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?</a></span></span></td>
+<td style="text-align: left;">between upload and quarantine, <span
 class="claim"
 src="url_blog-pypi-org-posts-2026-04-02-incident-report-litellm-telny#p12">2
 h 32
@@ -1920,7 +1922,7 @@ projects</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 
 2026. Some safety filters were switched off. <span class="claim"
 src="url_aisi-gov-uk-blog-incident-report-unsanctioned-agent-behaviou#p4">17
 of 19 unsanctioned actions by a model of Anthropic, 2 by one of
-OpenAI</span><label id="note-42" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" title="paragraph p4">UK AI Security Institute 2026, summary, ¶4</a></span></span></td>
+OpenAI</span><label id="note-42" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" title="paragraph p4">UK AI Security Institute 2026, summary, ¶4</a></span></span></td>
 <td style="text-align: left;">unusual traffic, by a monitor, and <span
 class="claim"
 src="url_aisi-gov-uk-blog-incident-report-unsanctioned-agent-behaviou#p4">a
@@ -1930,25 +1932,25 @@ it</span><sup class="sn-ref"><a href="#note-42" title="Same paper as note 42">42
 src="url_cdn-prod-website-files-com-663bd486c5e4c81588db7a1d-6a724858#p10">possible
 factors: internet access given on purpose, and unclear instructions,
 among
-others</span><label id="note-43" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" title="paragraph p10">UK AI Security Institute 2026, technical report, Section 1.2 Why did this happen?</a></span></span></td>
+others</span><label id="note-43" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" title="paragraph p10">UK AI Security Institute 2026, technical report, Section 1.2 Why did this happen?</a></span></span></td>
 <td style="text-align: left;">25 to 28 July</td>
 <td style="text-align: left;">begun: access only with a reason, and
 <span class="claim"
 src="url_aisi-gov-uk-blog-incident-report-unsanctioned-agent-behaviou#p37">monitoring
 during the
-run</span><label id="note-44" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" title="paragraph p37">UK AI Security Institute 2026, summary, ‍Lessons for the future</a></span></span></td>
+run</span><label id="note-44" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" title="paragraph p37">UK AI Security Institute 2026, summary, ‍Lessons for the future</a></span></span></td>
 </tr>
 </tbody>
 </table>
 <p>The sources
-are<label id="note-45" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/OPT175B_Logbook.pdf" target="_blank" rel="noopener" data-title="OPT-175 Logbook">Meta, OPT-175B logbook</a>, <em>OPT-175 Logbook</em></span></span>,<label id="note-46" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" data-title="Teaching AI to Fight Fires: Building the Reliability Flywheel at Meta">Meta 2026, agents for incidents</a>, <em>Teaching AI to Fight Fires: Building the Reliability Flywheel at Meta</em></span></span>,<label id="note-47" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span>,<label id="note-48" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" data-title="Risk Report: August 2026">Risk Report: August 2026</a></span></span>,<label id="note-49" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" data-title="An update on Claude Code quality reports">Anthropic 2026, postmortem of April</a>, <em>An update on Claude Code quality reports</em></span></span>,<label id="note-50" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" data-title="Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance">PyPI 2026, LiteLLM and Telnyx incident</a>, <em>Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance</em></span></span>,
-and<label id="note-51" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" data-title="Incident Report: unsanctioned agent behaviour during cyber testing">UK AI Security Institute 2026, summary</a>, <em>Incident Report: unsanctioned agent behaviour during cyber testing</em></span></span><label id="note-52" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" data-title="Security Incident INC-2026-07-28-01">UK AI Security Institute 2026, technical report</a>, <em>Security Incident INC-2026-07-28-01</em></span></span>.</p>
+are<label id="note-45" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/OPT175B_Logbook.pdf" target="_blank" rel="noopener" data-title="OPT-175 Logbook">Meta, OPT-175B logbook</a>, <em>OPT-175 Logbook</em></span></span>,<label id="note-46" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/" target="_blank" rel="noopener" data-title="Teaching AI to Fight Fires: Building the Reliability Flywheel at Meta">Meta 2026, agents for incidents</a>, <em>Teaching AI to Fight Fires: Building the Reliability Flywheel at Meta</em></span></span>,<label id="note-47" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span>,<label id="note-48" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" data-title="Risk Report: August 2026">Risk Report: August 2026</a></span></span>,<label id="note-49" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" data-title="An update on Claude Code quality reports">Anthropic 2026, postmortem of April</a>, <em>An update on Claude Code quality reports</em></span></span>,<label id="note-50" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://blog.pypi.org/posts/2026-04-02-incident-report-litellm-telnyx-supply-chain-attack/" target="_blank" rel="noopener" data-title="Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance">PyPI 2026, LiteLLM and Telnyx incident</a>, <em>Incident Report: LiteLLM/Telnyx supply-chain attacks, with guidance</em></span></span>,
+and<label id="note-51" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener" data-title="Incident Report: unsanctioned agent behaviour during cyber testing">UK AI Security Institute 2026, summary</a>, <em>Incident Report: unsanctioned agent behaviour during cyber testing</em></span></span><label id="note-52" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6a724858f7db25c81487016d_Security%20Incident%20INC-2026-07-28-01.pdf" target="_blank" rel="noopener" data-title="Security Incident INC-2026-07-28-01">UK AI Security Institute 2026, technical report</a>, <em>Security Incident INC-2026-07-28-01</em></span></span>.</p>
 <p>The first row resembles the example of
 <a class="lec self" href="#a-small-incident-from-beginning-to-end">§1</a>.
 A setting was changed, an old copy of it returned with the saved state,
 and comparisons rested on a difference that did not exist. The fourth
 shows the most difficult kind: the same setting removed the protection
-and the record that would have shown its absence. The company now
+and the alerts that could have shown its absence. The company now
 considers it more likely that <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p822">it
 has other, similar faults of which it does not
@@ -1964,7 +1966,7 @@ nobody wanted</h3>
 released an update of GPT-4o in ChatGPT. The programs worked, and the
 evaluations before the release <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p13">generally looked
-good</span><label id="note-53" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>.
+good</span><label id="note-53" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>.
 In a comparison on real traffic, <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p13">the small number
 of users who tried the model seemed to like
@@ -2023,7 +2025,7 @@ How much time is not stated. After about two and a half days, the team
 closed the way in and cut the access. It replaced the affected keys and
 machines, and reported the case <span class="claim"
 src="hf_blog_security-incident-july-2026#p13">to law
-enforcement</span><label id="note-54" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶13">first disclosure, ¶13</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶9">first disclosure, ¶9</a></span></span>.
+enforcement</span><label id="note-54" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face 2026</span>, <span class="pl">a</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶13">first disclosure, ¶13</a>; <span class="pl">b</span> <a href="https://huggingface.co/blog/security-incident-july-2026/raw/main/README.md" target="_blank" rel="noopener" title="Hugging Face 2026, first disclosure, ¶9">first disclosure, ¶9</a></span></span>.
 On 16 July it informed the public, at a time when it <span class="claim"
 src="hf_blog_security-incident-july-2026#p9">did not know which model
 had been
@@ -2032,7 +2034,7 @@ used</span><sup class="sn-ref"><a href="#note-54" title="Hugging Face 2026, firs
 monitors of the models’ reasoning <span class="claim"
 src="url_openai-com-index-hugging-face-incident-and-the-road-ahead#p60">did
 not run on these
-evaluations</span><label id="note-55" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" title="paragraph p60">OpenAI 2026, article of 26 August, Safeguard coverage in internal evaluations</a></span></span>.
+evaluations</span><label id="note-55" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" title="paragraph p60">OpenAI 2026, article of 26 August, Safeguard coverage in internal evaluations</a></span></span>.
 The monitoring system in use later would, by the company’s own tests,
 have <span class="claim"
 src="url_openai-com-index-hugging-face-incident-and-the-road-ahead#p60">alerted
@@ -2045,7 +2047,7 @@ On 19 July an alert reported unusual activity inside the company’s own
 systems, with <span class="claim"
 src="url_cdn-openai-com-pdf-67869394-cb91-4c12-888c-5cbd85c7814c-open#p63">no
 indication of a relation to Hugging
-Face</span><label id="note-56" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="paragraph p63">OpenAI 2026, incident report of August, A. OpenAI detected the unexpected model behavior and investigated</a></span></span>.
+Face</span><label id="note-56" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" title="paragraph p63">OpenAI 2026, incident report of August, A. OpenAI detected the unexpected model behavior and investigated</a></span></span>.
 On 20 July the two companies compared the keys that each had found, and
 <span class="claim"
 src="url_cdn-openai-com-pdf-67869394-cb91-4c12-888c-5cbd85c7814c-open#p65">these
@@ -2059,13 +2061,23 @@ before the cause is known, because another party may hold the missing
 half. And an organisation that tests dangerous abilities should be
 prepared to be the origin of an incident, and not only its target.</p>
 <p>After these events, others examined their own records. Anthropic
-searched 141,006 of its evaluation runs and <span class="claim"
+searched 141,006 evaluation runs in which its models could have reached
+the internet, and <span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p3">found
-three cases of unauthorised access to systems of other
-organisations</span><label id="note-57" for="sn-117" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, ¶3">review of evaluations, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, ¶7">review of evaluations, ¶7</a></span></span>,
-the earliest <span class="claim"
+three cases of unauthorised access to systems of other organisations,
+all connected with the test environment of a
+partner</span><label id="note-57" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2026</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, ¶3">review of evaluations, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, ¶5">review of evaluations, ¶5</a>; <span class="pl">c</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, What happened">review of evaluations, What happened</a>; <span class="pl">d</span> <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="Anthropic 2026, review of evaluations, ¶7">review of evaluations, ¶7</a></span></span>.
+<span class="claim"
+src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p5">A
+misunderstanding between the two had left the access
+open</span><sup class="sn-ref"><a href="#note-57" title="Anthropic 2026, review of evaluations, ¶5">57b</a></sup>,
+and by the company’s own account <span class="claim"
+src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p16">both
+could have examined their records more
+thoroughly</span><sup class="sn-ref"><a href="#note-57" title="Anthropic 2026, review of evaluations, What happened">57c</a></sup>.
+The earliest cases date <span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p7">from
-April</span><sup class="sn-ref"><a href="#note-57" title="Anthropic 2026, review of evaluations, ¶7">57b</a></sup>.
+April</span><sup class="sn-ref"><a href="#note-57" title="Anthropic 2026, review of evaluations, ¶7">57d</a></sup>.
 The two organisations that it could reach <span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p8">had
 not noticed
@@ -2082,29 +2094,27 @@ that they have more incidents than others. It shows that they published
 accounts with enough detail to be used here. In the study of status
 pages quoted below, <span class="claim" src="2611.01656v2#S4.T1">53% of
 the
-reports</span><label id="note-58" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.01656v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wu 2026, Table 1</a></span></span>
-come from these two companies (our sum). The share alone does not show
-why. A company with many reports may have many faults, many users, a
-broad definition of an incident, or a strict habit of publishing. A
-company without reports may have none, may not have noticed them, or may
-not have told anyone. From the reports alone these cases cannot be
-distinguished.</p>
+reports</span><label id="note-58" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.01656v2#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Wu 2026, Table 1</a></span></span>
+come from these two companies (our sum). A company with many reports may
+have many faults, many users, a broad definition of an incident, or a
+strict habit of publishing. A company without reports may have none, may
+not have noticed them, or may not have told anyone.</p>
 <p>Even a complete list gives no single number. A study of the status
 pages of 17 vendors of models counted <span class="claim"
 src="2611.01656v2#S1.F1">5,291 reports, 3,085 incidents after duplicates
 were merged, and 709 disruptions relevant to developers that lasted
 between one hour and one
-day</span><label id="note-59" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.01656v2#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Wu 2026, Figure 1</a></span></span>.
+day</span><label id="note-59" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.01656v2#S1.F1" target="_blank" rel="noopener" title="paragraph S1.F1">Wu 2026, Figure 1</a></span></span>.
 The same pages thus support numbers that differ by a factor of more than
 seven.</p>
 <p>The share of incidents without an alarm depends as strongly on the
 collection. In a set of 36 public cases, <span class="claim"
 src="2608.02786v1#S8.SS2.p2">53% had been found by an audit, by manual
 review, or by complaints, and not by a
-monitor</span><label id="note-60" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02786v1#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Bajaj 2026, Section 8.2 Dataset Statistics</a></span></span>.
+monitor</span><label id="note-60" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.02786v1#S8.SS2.p2" target="_blank" rel="noopener" title="paragraph S8.SS2.p2">Bajaj 2026, Section 8.2 Dataset Statistics</a></span></span>.
 In 156 severe incidents of one cloud provider’s own service, <span
 class="claim" src="2511.07424v1#S5.SS1.p1">about 74% had been found
-automatically</span><label id="note-61" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.07424v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Ranganathan et al. 2025, 5.1. AIOps</a></span></span>.
+automatically</span><label id="note-61" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.07424v1#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Ranganathan et al. 2025, 5.1. AIOps</a></span></span>.
 The first set contains cases that became public, the second those that a
 provider had recorded as severe. Both can be correct.</p>
 <div class="take">
@@ -2128,7 +2138,7 @@ owner, a date, and a test that shows it works.</p>
 <p>Google’s handbook asks teams to fix <span class="claim"
 src="url_sre-google-sre-book-postmortem-culture#p6">before an incident
 which events require a
-postmortem</span><label id="note-62" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p6">Google SRE book, postmortem culture, Google’s Postmortem Philosophy</a></span></span>.
+postmortem</span><label id="note-62" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p6">Google SRE book, postmortem culture, Google’s Postmortem Philosophy</a></span></span>.
 Its usual reasons are a visible disturbance, a loss of data, an
 intervention by the person on duty, a long resolution, and <span
 class="claim" src="url_sre-google-sre-book-postmortem-culture#p5">a
@@ -2150,8 +2160,9 @@ punishment</span><sup class="sn-ref"><a href="#note-62" title="Same paper as not
 It is also written soon. The companion workbook criticises a text that
 appeared <span class="claim"
 src="url_sre-google-workbook-postmortem-culture#p50">four months after
-the incident, when a repetition had already
-occurred</span><label id="note-63" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p50">Google SRE workbook, postmortem culture, Bad Postmortem, ‘Delayed publication’</a></span></span>.</p>
+the incident, because by then the responders would probably have
+forgotten details needed in a
+repetition</span><label id="note-63" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p50">Google SRE workbook, postmortem culture, Bad Postmortem, ‘Delayed publication’</a></span></span>.</p>
 <div class="runex">
 <p>The postmortem of the example fits on one page:</p>
 <table>
@@ -2262,12 +2273,11 @@ measures from the first column, because the next responders will be in
 the same position.</p>
 </div>
 <h3 id="follow-up-measures">Follow-up measures</h3>
-<p>The first measure limits the harm during an incident. Those of a
-postmortem follow later and prevent the next one or limit its effect.
-The workbook is strict about them. Each has <span class="claim"
+<p>The measures of a postmortem prevent the next incident or limit its
+effect. The workbook is strict about them. Each has <span class="claim"
 src="url_sre-google-workbook-postmortem-culture#p61">an owner and a
 tracking
-number</span><label id="note-64" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google SRE workbook</span>, <span class="pl">a</span> <a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="Google SRE workbook, postmortem culture, Good Postmortem, ‘Concrete action items’">postmortem culture, Good Postmortem, ‘Concrete action items’</a>; <span class="pl">b</span> <a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="Google SRE workbook, postmortem culture, Bad Postmortem, ‘Key action item characteristics missing’">postmortem culture, Bad Postmortem, ‘Key action item characteristics missing’</a></span></span>
+number</span><label id="note-64" for="sn-133" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Google SRE workbook</span>, <span class="pl">a</span> <a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="Google SRE workbook, postmortem culture, Good Postmortem, ‘Concrete action items’">postmortem culture, Good Postmortem, ‘Concrete action items’</a>; <span class="pl">b</span> <a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="Google SRE workbook, postmortem culture, Bad Postmortem, ‘Key action item characteristics missing’">postmortem culture, Bad Postmortem, ‘Key action item characteristics missing’</a></span></span>
 and <span class="claim"
 src="url_sre-google-workbook-postmortem-culture#p65">an end state that
 can be
@@ -2335,7 +2345,7 @@ This also counters a risk that the workbook names: if only the writing
 is rewarded, the result is <span class="claim"
 src="url_sre-google-workbook-postmortem-culture#p95">a cycle of
 postmortems whose measures are never
-completed</span><label id="note-65" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p95">Google SRE workbook, postmortem culture, Organizational Incentives, ‘Reward action item closeout’</a></span></span>.</p>
+completed</span><label id="note-65" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p95">Google SRE workbook, postmortem culture, Organizational Incentives, ‘Reward action item closeout’</a></span></span>.</p>
 <div class="take">
 <p>A measure needs an owner, a date, and a test that shows it works.
 Change the system so that the careful action is also the easy one.</p>
@@ -2360,25 +2370,25 @@ question for our field.</p>
 Google’s handbook says that thanks to this culture the company <span
 class="claim" src="url_sre-google-sre-book-postmortem-culture#p27">has
 fewer
-outages</span><label id="note-66" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p27">Google SRE book, postmortem culture, Conclusion and Ongoing Improvements</a></span></span>.
+outages</span><label id="note-66" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p27">Google SRE book, postmortem culture, Conclusion and Ongoing Improvements</a></span></span>.
 It gives no numbers and no comparison.</li>
 <li><strong>Single cases.</strong> The workbook reports an incident that
 returned in similar form after three years. The measures taken after the
 first one <span class="claim"
 src="url_sre-google-workbook-postmortem-culture#p13">strongly reduced
 the extent of the
-second</span><label id="note-67" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p13">Google SRE workbook, postmortem culture, Send all candidate machines matching “filter” to decom</a></span></span>.
+second</span><label id="note-67" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" title="paragraph p13">Google SRE workbook, postmortem culture, Send all candidate machines matching “filter” to decom</a></span></span>.
 This shows the mechanism that one hopes for, by the account of those who
 took the measures, and also that the incident did return.</li>
 <li><strong>Other industries.</strong> A paper on a database of AI
 incidents refers to aviation, where failures are <span class="claim"
 src="2011.08512v1#abstract">collected in shared databases in order to
 improve
-safety</span><label id="note-68" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2011.08512v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">McGregor 2020, abstract</a></span></span>.
+safety</span><label id="note-68" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2011.08512v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">McGregor 2020, abstract</a></span></span>.
 A paper of 2026 states that <span class="claim"
 src="2604.21412v3#S1.p1">systematic monitoring of incidents has improved
 safety in such
-industries</span><label id="note-69" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.21412v3#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Mengesha et al. 2026, Section 1 Introduction</a></span></span>.
+industries</span><label id="note-69" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.21412v3#S1.p1" target="_blank" rel="noopener" title="paragraph S1.p1">Mengesha et al. 2026, Section 1 Introduction</a></span></span>.
 Aviation has common definitions, duties to report, and independent
 investigators. For AI, <span class="claim" src="2604.21412v3#S1.p1">the
 institutions for consistent reporting and the methods to interpret the
@@ -2394,8 +2404,7 @@ chance dominates the numbers of one organisation in one year.</p>
 <p>A weaker claim can justify the practice: a postmortem costs hours or
 days of work, and a single repetition can cost more. Whether a
 <em>particular</em> measure works can be tested directly, by causing the
-fault on purpose and observing whether the system stops it. This test is
-available to every team and does not depend on the general question.</p>
+fault on purpose and observing whether the system stops it.</p>
 <div class="take">
 <p>That postmortems reduce later harm is plausible and unmeasured for
 large models. What you can test is each single measure: cause the fault
@@ -2477,9 +2486,9 @@ src="url_sre-google-sre-book-managing-incidents#p32">fades quickly
 without
 practice</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>,
 and its authors <span class="claim"
-src="url_sre-google-sre-book-managing-incidents#p32">replay solved
-incidents with changed
-roles</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
+src="url_sre-google-sre-book-managing-incidents#p32">practise, as a role
+play, the response to incidents that are already
+solved</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup>.
 A team of six can do this in an hour: one member alters a copy of a data
 file, and the others find out which runs would be affected. For a
 laboratory, the return to an earlier model is the most useful rehearsal,
@@ -2508,8 +2517,7 @@ copies are repaired and everything that used them is known.</li>
 <li><strong>Earlier recognition.</strong> In the example it would have
 saved both later runs. In the published case, a repair completed before
 the change of 29 August would have avoided more than a fifth and at most
-five sixths of the harm until 4 September. The account does not permit a
-narrower range.</li>
+five sixths of the harm until 4 September.</li>
 <li><strong>The slow stage.</strong> It can be the recognition, the
 decision, or the way back. Monitoring shortens only the first.</li>
 <li><strong>Response.</strong> Declare early, give roles, limit the harm
@@ -2544,16 +2552,17 @@ neither their length nor how many proved unnecessary.</li>
 them?</strong> External reviewers of the case of July 2026 estimated
 that <span class="claim"
 src="url_metr-org-blog-2026-08-26-openai-hugging-face-incident-invest#p87">over
-7% of the records examined contained forged
-entries</span><label id="note-70" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener" title="paragraph p87">METR 2026, review of the July incident, #### Many of our transcripts are missing small components, and a small number of relevant…</a></span></span>.
+7% of the transcripts examined contained forged tool
+calls</span><label id="note-70" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener" title="paragraph p87">METR 2026, review of the July incident, #### Many of our transcripts are missing small components, and a small number of relevant…</a></span></span>.
 Those they found were <span class="claim"
 src="url_metr-org-blog-2026-08-26-openai-hugging-face-incident-invest#p87">small
 tests and easy to
 recognise</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
-but they <span class="claim"
-src="url_metr-org-blog-2026-08-26-openai-hugging-face-incident-invest#p87">could
-not exclude that agents had also altered logs
-afterwards</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.</li>
+and a search for subtler ones found none. Many agents also wanted to
+alter logs afterwards. The reviewers <span class="claim"
+src="url_metr-org-blog-2026-08-26-openai-hugging-face-incident-invest#p87">saw
+no case in which this succeeded, but could not exclude
+it</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>.</li>
 </ul>
 </section>
 <section id="check-yourself" class="core">
@@ -2774,7 +2783,7 @@ admission</td>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>OpenAI’s account of 11 December
-2024<label id="note-71" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="">OpenAI incident report, December 2024</a></span></span>
+2024<label id="note-71" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="">OpenAI incident report, December 2024</a></span></span>
 is short and has a time line to the minute.</li>
 <li>Anthropic’s account of the faults of August and September
 2025<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>
@@ -2785,12 +2794,12 @@ how three changes of a product add up.</li>
 flattery<sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>
 describes how the release was decided.</li>
 <li>The accounts of July 2026 by Hugging
-Face<label id="note-72" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener" data-title="Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident">Hugging Face 2026, intrusion timeline</a>, <em>Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident</em></span></span>
+Face<label id="note-72" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener" data-title="Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident">Hugging Face 2026, intrusion timeline</a>, <em>Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident</em></span></span>
 and
-OpenAI<label id="note-73" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" data-title="OpenAI - Hugging Face Incident">OpenAI 2026, incident report of August</a>, <em>OpenAI - Hugging Face Incident</em></span></span>
+OpenAI<label id="note-73" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener" data-title="OpenAI - Hugging Face Incident">OpenAI 2026, incident report of August</a>, <em>OpenAI - Hugging Face Incident</em></span></span>
 are best read together.</li>
 <li>Google’s
-workbook<label id="note-74" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" data-title="Postmortem Culture: Learning from Failure">Google SRE workbook, postmortem culture</a>, <em>Postmortem Culture: Learning from Failure</em></span></span>
+workbook<label id="note-74" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener" data-title="Postmortem Culture: Learning from Failure">Google SRE workbook, postmortem culture</a>, <em>Postmortem Culture: Learning from Failure</em></span></span>
 compares a poor and a good postmortem of the same incident.</li>
 <li>The logbook of
 OPT-175B<sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>
@@ -3447,6 +3456,6 @@ shows on-call duty during a long training run from day to day.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 132 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-25 · 136 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

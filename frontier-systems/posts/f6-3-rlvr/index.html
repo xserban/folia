@@ -586,7 +586,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Reinforcement learning with verifiable rewards</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a model improves by its own attempts
 when a program can check them. It follows one question with four
@@ -1304,9 +1304,9 @@ src="2504.05118v3#S4.SS2.p2">hardly reaches tokens more than 100
 positions
 earlier</span><sup class="sn-ref"><a href="#note-17" title="Yue et al. 2025 (VAPO), Section 4.2 Managing Heterogeneous Sequence Lengths during Training">17b</a></sup>.
 They train the value model before the policy, compute its targets
-without discounting, and adapt the setting to the length of the answer.
-On a Qwen model with 32 billion parameters, their version reached <span
-class="claim" src="2504.05118v3#abstract">60.4 on AIME
+directly from the final reward, and adapt the setting to the length of
+the answer. On a Qwen model with 32 billion parameters, their version
+reached <span class="claim" src="2504.05118v3#abstract">60.4 on AIME
 2024</span><sup class="sn-ref"><a href="#note-17" title="Yue et al. 2025 (VAPO), abstract">17c</a></sup>,
 a mathematics competition, against 50 for DAPO
 (<a class="lec self" href="#faults-of-grpo-and-their-repairs">§4</a>).
@@ -1442,9 +1442,10 @@ bias</span><label id="note-24" for="sn-40" class="margin-toggle sidenote-number 
 The repair is to give every token the same weight. Their variant
 Dr. GRPO <span class="claim" src="2503.20783v2#S3.SS2.p1">divides by a
 constant</span><sup class="sn-ref"><a href="#note-24" title="Liu et al. 2025 (Dr. GRPO), Section 3.2 Dr. GRPO: Group Relative Policy Optimization Done Right">24b</a></sup>,
-and DAPO divides by <span class="claim" src="2503.14476v2#S1.p4">the
-number of tokens in the whole
-group</span><label id="note-25" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14476v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Yu et al. 2025 (DAPO), Section 1 Introduction</a></span></span>.</p>
+and DAPO divides by the number of tokens in the whole group, so that
+<span class="claim" src="2503.14476v2#S3.SS3.p3">a token counts equally
+in short and in long
+answers</span><label id="note-25" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.14476v2#S3.SS3.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.p3">Yu et al. 2025 (DAPO), Section 3.3 Rebalancing Act: Token-Level Policy Gradient Loss</a></span></span>.</p>
 <p>The repair has a side effect of its own. If every token counts
 equally, a long answer has a larger total weight. In a study by Ant
 Group on a model with 104 billion parameters, this form made answers
@@ -1649,13 +1650,12 @@ recipe. <span class="claim" src="2510.13786v1#S3.SS2.SSS0.Px1.p2">GSPO
 and CISPO then performed clearly better than
 DAPO</span><label id="note-38" for="sn-65" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Khatri et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2510.13786v1#S3.SS2.SSS0.Px1.p2" target="_blank" rel="noopener" title="Khatri et al. 2025, Section 3.2 Algorithmic Choices, ‘Loss type’">§3.2 (paragraph heading 1), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2510.13786v1#S4.SS0.SSS0.Px4.p3" target="_blank" rel="noopener" title="Khatri et al. 2025, Section 4 ScaleRL : Scaling RL Compute Effectively &amp;amp; Predictably, ’Are the design choices…">§4 (paragraph heading 4), ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2510.13786v1#A1.SS17.SSS3.p1" target="_blank" rel="noopener" title="Khatri et al. 2025, A.17 Loss Type - Stability and Robustness, ‘A.17.3 GSPO ablations’">Appendix 1.17.3, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2510.13786v1#A1.SS17.SSS4.p1" target="_blank" rel="noopener" title="Khatri et al. 2025, A.17 Loss Type - Stability and Robustness, ‘A.17.4 GSPO vs CISPO’">Appendix 1.17.4, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2510.13786v1#S3.SS2.SSS0.Px4.p1" target="_blank" rel="noopener" title="Khatri et al. 2025, Section 3.2 Algorithmic Choices, ‘Advantage Normalization’">§3.2 (paragraph heading 4), ¶1</a></span></span>.
 In their complete recipe, however, <span class="claim"
-src="2510.13786v1#S4.SS0.SSS0.Px4.p3">DAPO reached a similar final level
-as
+src="2510.13786v1#S4.SS0.SSS0.Px4.p3">DAPO had a similar final level to
 CISPO</span><sup class="sn-ref"><a href="#note-38" title="Khatri et al. 2025, Section 4 ScaleRL : Scaling RL Compute Effectively &amp;amp; Predictably, ’Are the design choices…">38b</a></sup>,
-only less efficiently and with greater sensitivity to its settings. GSPO
-worked better with <span class="claim"
-src="2510.13786v1#A1.SS17.SSS3.p1">another clip range than its inventors
-had
+only less efficiently and with greater sensitivity to its settings. The
+final levels are estimates from fitted curves. GSPO worked better with
+<span class="claim" src="2510.13786v1#A1.SS17.SSS3.p1">another clip
+range than its inventors had
 published</span><sup class="sn-ref"><a href="#note-38" title="Khatri et al. 2025, A.17 Loss Type - Stability and Robustness, ‘A.17.3 GSPO ablations’">38c</a></sup>,
 and <span class="claim" src="2510.13786v1#A1.SS17.SSS4.p1">several of
 its runs
@@ -1711,8 +1711,8 @@ GSPO</span><sup class="sn-ref"><a href="#note-41" title="Li 2026, Section 5.3 On
 <tr class="even">
 <td style="text-align: left;">Khatri et al., complete recipe</td>
 <td style="text-align: left;">8 billion parameters</td>
-<td style="text-align: left;">CISPO and DAPO at a similar final
-level</td>
+<td style="text-align: left;">CISPO and DAPO at a similar estimated
+final level</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Ant Group</td>
@@ -1723,22 +1723,22 @@ reverse</td>
 <tr class="even">
 <td style="text-align: left;">Li</td>
 <td style="text-align: left;">0.5 and 1.5 billion parameters</td>
-<td style="text-align: left;">GRPO above GSPO; the runs with CISPO
-failed</td>
+<td style="text-align: left;">a variant of GRPO above GSPO; the runs
+with CISPO failed</td>
 </tr>
 </tbody>
 </table>
 <p>The three rankings differ. CISPO is ahead of DAPO in two of the
 studies, but one of these also found it the least stable, and in the
 third it failed. GSPO is above DAPO in one, ill-suited to the beginning
-of the training in another, and below GRPO in the third. The studies
-also measure different things, namely the final level, the speed, or the
-accuracy after a short run, and they differ in model and data at once.
-They suggest that the effect of a loss depends on the model and on the
-rest of the recipe, without separating the two. For models with more
-than 104 billion parameters we found no published comparison with
-results. The reports show which variant a developer uses, and not that
-it is the best.</p>
+of the training in another, and below a variant of GRPO in the third.
+The studies also measure different things, namely an estimated final
+level, the speed, or the accuracy after a short run, and they differ in
+model and data at once. They suggest that the effect of a loss depends
+on the model and on the rest of the recipe, without separating the two.
+For models with more than 104 billion parameters we found no published
+comparison with results. The reports show which variant a developer
+uses, and not that it is the best.</p>
 <div class="take">
 <p>Choose a repair because you observe the fault, and test it within
 your own recipe. A gain from another recipe is a hypothesis.</p>
@@ -1794,8 +1794,8 @@ dropped</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">GSPO</td>
-<td style="text-align: left;">1 ÷ attempts, one term for each
-answer</td>
+<td style="text-align: left;">1 ÷ (attempts × length of the answer),
+because the ratio is an average over the answer</td>
 <td style="text-align: left;">(reward − average) ÷ std</td>
 <td style="text-align: left;">whole answer, clip at <span class="claim"
 src="2507.18071v2#S5.SS1.p1">1 − 0.0003 and 1 +
@@ -1863,11 +1863,10 @@ divergence is multiplied by the importance ratio, because <span
 class="claim" src="2512.02556v1#S3.SS1.SSS0.Px1.p1">the attempts come
 from the older
 policy</span><label id="note-46" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Unbiased KL Estimate’</a></span></span>.</li>
-<li><strong>Masking.</strong> Failed answers that the current policy
-<span class="claim" src="2512.02556v1#S3.SS1.SSS0.Px2.p1">would hardly
-write any
-more</span><label id="note-47" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>
-are left out.</li>
+<li><strong>Masking.</strong> Answers with a negative advantage are left
+out once <span class="claim" src="2512.02556v1#S3.SS1.SSS0.Px2.p1">their
+probability has fallen far below that at
+generation</span><label id="note-47" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Off-Policy Sequence Masking’</a></span></span>.</li>
 <li><strong>Same experts.</strong> The routing at generation is recorded
 and used again in training.</li>
 <li><strong>Same choice of tokens.</strong> If generation excludes
@@ -2031,13 +2030,23 @@ successes can be combined. A new ability seems more plausible under
 these conditions, but the results are less certain than they appear. In
 the study of Zhai et al., five questions were gained and one was lost.
 If gains and losses were equally likely, so large a difference would
-occur in about 22% of cases by chance.<span class="calc">Could 5 against
-1 be chance? | Six questions changed sides. If both directions were
-equally likely: | Probability of 5 or more on one side: 2 × (1 + 6) ÷ 2⁶
-= 22%</span> The authors themselves explain the gain by <span
-class="claim" src="2604.14877v1#S5.SS0.SSS0.Px4.p1">a shift among
-strategies that the starting model already
-had</span><label id="note-63" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.14877v1#S5.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S5.SS0.SSS0.Px4.p1">Zhai et al. 2026, Section 5 Mechanism Analysis: How Does RL Reshape the Agent?, ’A single mechanism explain…</a></span></span>.
+occur in about 22% of cases by chance. For questions that need two
+independent searches, <span class="claim" src="2604.14877v1#S4.T1">the
+gain was the
+same</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>,
+and for both kinds together the probability is about 4%.<span
+class="calc">Could the gains be chance? | If gains and losses were
+equally likely, probability of so large a difference in either
+direction: | 5 against 1: 2 × (1 + 6) ÷ 2⁶ = 22% | 10 against 2: 2 × (1
++ 12 + 66) ÷ 2¹² = 4%</span> This was one training run, however, and 150
+steps before its end <span class="claim"
+src="2604.14877v1#A10.SS0.SSS0.Px1.p1">the net gain was a single
+question of each
+kind</span><label id="note-63" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhai et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.14877v1#A10.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Zhai et al. 2026, Appendix J Additional Robustness Results, ‘Intermediate-checkpoint consistency’">Appendix 10 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.14877v1#S5.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="Zhai et al. 2026, Section 5 Mechanism Analysis: How Does RL Reshape the Agent?, ’A single mechanism explain…">§5 (paragraph heading 4), ¶1</a></span></span>.
+The authors themselves explain the gain by <span class="claim"
+src="2604.14877v1#S5.SS0.SSS0.Px4.p1">a shift among strategies that the
+starting model already
+had</span><sup class="sn-ref"><a href="#note-63" title="Zhai et al. 2026, Section 5 Mechanism Analysis: How Does RL Reshape the Agent?, ’A single mechanism explain…">63b</a></sup>.
 The results of Olmo 3 and Cursor are the developers’ own.</p>
 <p>Both views may be right, for different conditions or for different
 phases of one run. Ant Group interprets its measurement in the second
@@ -2074,14 +2083,14 @@ produced</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 
 The other explanation is <span class="term"
 data-def="Test items, or close copies of them, appearing in a model’s training data, so that the score reflects recall rather than the capability being tested (2.2; 8.3)."
 tabindex="0">contamination</span>: the starting model had seen the
-questions of the evaluation, and any training that changes it a little
+questions of the evaluation, and even training with a meaningless reward
 <span class="claim" src="2512.13961v2#S6.SS2.SSS0.Px5.p1">can bring out
 the memorised
-answers</span><label id="note-64" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S6.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px5.p1">Olmo Team 2025 (Olmo 3), Section 6.2 Key Findings, ‘Eval decontamination is verified via spurious rewards’</a></span></span>.
+answers</span><label id="note-64" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S6.SS2.SSS0.Px5.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px5.p1">Olmo Team 2025 (Olmo 3), Section 6.2 Key Findings, ‘Eval decontamination is verified via spurious rewards’</a></span></span>.
 Lambert calls this a <span class="claim"
 src="2504.12501v13#S16.SS4.p3">substantial confounding factor in many
 early studies on Qwen 2.5 and Qwen
-3</span><label id="note-65" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S16.SS4.p3" target="_blank" rel="noopener" title="paragraph S16.SS4.p3">Lambert 2025, Section 16.4 Contamination</a></span></span>.
+3</span><label id="note-65" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.12501v13#S16.SS4.p3" target="_blank" rel="noopener" title="paragraph S16.SS4.p3">Lambert 2025, Section 16.4 Contamination</a></span></span>.
 The training data of these models are not published, so the suspicion is
 difficult to prove or to exclude. Many results of
 <a class="lec self" href="#faults-of-grpo-and-their-repairs">§4</a> were
@@ -2089,19 +2098,22 @@ obtained on them.</p>
 <p>The Olmo team made the test on its own model, whose data are known
 and had been compared with the evaluations. With random rewards, <span
 class="claim" src="2512.13961v2#S6.SS2.SSS0.Px5.p2">no evaluation
-improved</span><label id="note-66" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S6.SS2.SSS0.Px5.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px5.p2">Olmo Team 2025 (Olmo 3), Section 6.2 Key Findings, ‘Eval decontamination is verified via spurious rewards’</a></span></span>.
+improved</span><label id="note-66" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S6.SS2.SSS0.Px5.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS0.Px5.p2">Olmo Team 2025 (Olmo 3), Section 6.2 Key Findings, ‘Eval decontamination is verified via spurious rewards’</a></span></span>.
 This supports the second explanation without excluding the first,
 because the two models also differ in other respects.</p>
-<p>A related experiment planted the contamination on purpose. Kocyigit
-and Yildirim added evaluation questions to the pretraining of small Qwen
-and Gemma models. The advantage disappeared during further pretraining
-and <span class="claim" src="2601.06103v1#S1.p6">returned after
-fine-tuning or reinforcement
-learning</span><label id="note-67" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.06103v1#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Kocyigit and Yildirim 2026, Section 1 Introduction</a></span></span>.
-Reinforcement learning <span class="claim" src="2601.06103v1#S1.p6">also
-improved an evaluation without
-contamination</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>,
-so not all of the gain was memory.</p>
+<p>A related experiment planted the contamination on purpose and used
+ordinary rewards. Kocyigit and Yildirim added evaluation questions to
+the pretraining of small Qwen and Gemma models. The advantage over clean
+models almost disappeared during further pretraining and <span
+class="claim" src="2601.06103v1#S1.p6">returned after fine-tuning or
+reinforcement
+learning</span><label id="note-67" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kocyigit and Yildirim 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.06103v1#S1.p6" target="_blank" rel="noopener" title="Kocyigit and Yildirim 2026, Section 1 Introduction">§1, ¶6</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.06103v1#abstract" target="_blank" rel="noopener" title="Kocyigit and Yildirim 2026, abstract">abstract</a></span></span>.
+After reinforcement learning, but not after fine-tuning, the
+contaminated models <span class="claim" src="2601.06103v1#abstract">were
+also ahead on related questions that had not been
+added</span><sup class="sn-ref"><a href="#note-67" title="Kocyigit and Yildirim 2026, abstract">67b</a></sup>.
+The authors take this as a sign that not all of the gain was
+memory<label id="note-68" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.06103" target="_blank" rel="noopener" data-title="The Impact of Post-training on Data Contamination" data-authors="Muhammed Yusuf Kocyigit, Caglar Yildirim">Kocyigit and Yildirim 2026</a>, <em>The Impact of Post-training on Data Contamination</em></span></span>.</p>
 <div class="take">
 <p>Repeat a run with random rewards as a control. If the score rises
 there too, the original gain does not show that the model learned from
@@ -2118,26 +2130,26 @@ other reward, so the error rate has to be measured.</p>
 </div>
 <p>What cannot be checked cannot be trained in this way. Developers have
 therefore extended the range of tasks step by step, from results that a
-rule can compare to judgements that another model makes. With each step
-the check becomes less reliable.</p>
+rule can compare to judgements that a model makes. With each step the
+check becomes less reliable.</p>
 <p><strong>Rules and tests.</strong> A number, a multiple-choice answer,
 or a program with tests can be checked without a model. DeepSeek
 restricted the reasoning tasks of R1 to such checks, because learned
 reward models had been <span class="claim"
 src="2501.12948v2#S2.SS2.p4">exploited in large
-runs</span><label id="note-68" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">DeepSeek-AI 2025 (DeepSeek-R1), Section 2.2 Reward Design</a></span></span>.
+runs</span><label id="note-69" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#S2.SS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS2.p4">DeepSeek-AI 2025 (DeepSeek-R1), Section 2.2 Reward Design</a></span></span>.
 Even a simple comparison needs care, since <span class="claim"
 src="2501.12599v4#S2.SS3.SSS5.Px2.p1">different forms can express the
 same
-result</span><label id="note-69" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS3.SSS5.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS5.Px2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’</a></span></span>.
+result</span><label id="note-70" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS3.SSS5.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS5.Px2.p1">Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’</a></span></span>.
 The numbers 0.5 and 1/2 are an example.</p>
-<p><strong>A model that compares with a known answer.</strong> For free
-text, a model can judge whether an answer agrees with the reference. The
-Kimi team trained two such graders. One gave only a score, the other
-reasoned before its verdict. In manual checks they were right in <span
-class="claim" src="2501.12599v4#S2.SS3.SSS5.Px2.p3">about 84 and 98.5%
-of
-cases</span><label id="note-70" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS3.SSS5.Px2.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS5.Px2.p3">Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’</a></span></span>.
+<p><strong>A model that compares with a known answer.</strong> If the
+form of an answer is free, a model can judge whether it agrees with the
+reference. The Kimi team trained two such graders for mathematical
+problems. One gave only a score, the other reasoned before its verdict.
+In manual checks they were right in <span class="claim"
+src="2501.12599v4#S2.SS3.SSS5.Px2.p3">about 84 and 98.5% of
+cases</span><label id="note-71" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12599v4#S2.SS3.SSS5.Px2.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS5.Px2.p3">Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’</a></span></span>.
 The difference is larger than it seems. If errors are independent, a
 group of 16 attempts contains at least one wrong verdict in 93% of cases
 with the first grader, and in 21% with the second.<span class="calc">At
@@ -2149,19 +2161,24 @@ advice, or reports have no single right answer. Here a judge model
 receives a list of criteria, a <em>rubric</em>. Several developers of
 2025 and 2026 describe such judges beside rules, among them Moonshot AI
 for <span class="claim" src="2507.20534v2#S1.p4">Kimi
-K2</span><label id="note-71" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.20534v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Kimi Team 2025 (Kimi K2), Section 1 Introduction</a></span></span>,
+K2</span><label id="note-72" for="sn-121" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S1.p4" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 1 Introduction">§1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.2 Reinforcement Learning, ’3.2.2 Beyond Verification: Self-Critique Rubric Rewa…">§3.2.2, ¶1</a></span></span>,
 DeepSeek for <span class="claim"
-src="2606.19348v1#S5.SS1.SSS1.Px2.p1">V4</span><label id="note-72" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S5.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px2.p1">DeepSeek-AI et al. 2026a, Section 5.1 Post-Training Pipeline, ‘Generative Reward Model’</a></span></span>,
+src="2606.19348v1#S5.SS1.SSS1.Px2.p1">V4</span><label id="note-73" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S5.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px2.p1">DeepSeek-AI et al. 2026a, Section 5.1 Post-Training Pipeline, ‘Generative Reward Model’</a></span></span>,
 and Mistral for <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p83">Large
-4</span><label id="note-73" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p83">Mistral Large 4, Section 4.4.4 Heterogeneous reward mixtures</a></span></span>.
+4</span><label id="note-74" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p83">Mistral Large 4, Section 4.4.4 Heterogeneous reward mixtures</a></span></span>.
+In K2 and V4, <span class="claim"
+src="2606.19348v1#S5.SS1.SSS1.Px2.p1">the model in
+training</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>
+<span class="claim" src="2507.20534v2#S3.SS2.SSS2.p1">is itself the
+judge</span><sup class="sn-ref"><a href="#note-72" title="Kimi Team 2025 (Kimi K2), Section 3.2 Reinforcement Learning, ’3.2.2 Beyond Verification: Self-Critique Rubric Rewa…">72b</a></sup>.
 Such a reward is learned and no longer verifiable in the strict sense,
 and it can be over-optimised (see
 <a class="lec" href="../f6-2-preference-optimization/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.2">Lecture 6.2</a>).</p>
 <p>A correct result does not prove correct reasoning. Lightman et
 al. note that models trained only on results <span class="claim"
 src="2305.20050v1#S1.p3">regularly reach right answers by wrong
-reasoning</span><label id="note-74" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.20050v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lightman et al. 2023, Section 1 Introduction</a></span></span>.
+reasoning</span><label id="note-75" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.20050v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lightman et al. 2023, Section 1 Introduction</a></span></span>.
 A box describes the attempt to reward single steps.</p>
 <div class="take">
 <p>Use a rule wherever one exists. For every other check, measure how
@@ -2175,30 +2192,30 @@ Rewards for single steps
 <p>An <em>outcome</em> reward judges the result, a <em>process</em>
 reward each step. Lightman et al. at OpenAI collected <span
 class="claim" src="2305.20050v1#abstract">800,000 judgements of steps by
-people</span><label id="note-75" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lightman et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.20050v1#abstract" target="_blank" rel="noopener" title="Lightman et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.20050v1#S1.p6" target="_blank" rel="noopener" title="Lightman et al. 2023, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2305.20050v1#S3.F3" target="_blank" rel="noopener" title="Lightman et al. 2023, Figure 3">Figure 3 (§3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2305.20050v1#S2.SS1.p1" target="_blank" rel="noopener" title="Lightman et al. 2023, Section 2.1 Scope">§2.1, ¶1</a></span></span>.
+people</span><label id="note-76" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lightman et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2305.20050v1#abstract" target="_blank" rel="noopener" title="Lightman et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2305.20050v1#S1.p6" target="_blank" rel="noopener" title="Lightman et al. 2023, Section 1 Introduction">§1, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2305.20050v1#S3.F3" target="_blank" rel="noopener" title="Lightman et al. 2023, Figure 3">Figure 3 (§3)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2305.20050v1#S2.SS1.p1" target="_blank" rel="noopener" title="Lightman et al. 2023, Section 2.1 Scope">§2.1, ¶1</a></span></span>.
 A reward model trained on them selected a right solution for <span
 class="claim" src="2305.20050v1#S1.p6">78.2% of a set of mathematical
-problems</span><sup class="sn-ref"><a href="#note-75" title="Lightman et al. 2023, Section 1 Introduction">75b</a></sup>,
+problems</span><sup class="sn-ref"><a href="#note-76" title="Lightman et al. 2023, Section 1 Introduction">76b</a></sup>,
 more than one trained on results. This was selection among <span
 class="claim" src="2305.20050v1#S3.F3">1,860 finished
-answers</span><sup class="sn-ref"><a href="#note-75" title="Lightman et al. 2023, Figure 3">75c</a></sup>
+answers</span><sup class="sn-ref"><a href="#note-76" title="Lightman et al. 2023, Figure 3">76c</a></sup>
 for each problem, and <span class="claim"
 src="2305.20050v1#S2.SS1.p1">no reinforcement
-learning</span><sup class="sn-ref"><a href="#note-75" title="Lightman et al. 2023, Section 2.1 Scope">75d</a></sup>.</p>
+learning</span><sup class="sn-ref"><a href="#note-76" title="Lightman et al. 2023, Section 2.1 Scope">76d</a></sup>.</p>
 <p>Inside a training loop the results differ. In DeepSeekMath, with 7
 billion parameters, step rewards <span class="claim"
 src="2402.03300v3#S5.SS2.SSS1.Px2.p2">were better than result
-rewards</span><label id="note-76" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S5.SS2.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS1.Px2.p2">Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘Observation about Gradient Coefficient’</a></span></span>.
+rewards</span><label id="note-77" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.03300v3#S5.SS2.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.SSS1.Px2.p2">Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘Observation about Gradient Coefficient’</a></span></span>.
 For R1 the same company decided against them, because <span
 class="claim" src="2501.12948v2#A7.SS2.SSS0.Px1.p1">a step is difficult
 to
-define</span><label id="note-77" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A7.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A7.SS2.SSS0.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’</a></span></span>
+define</span><label id="note-78" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A7.SS2.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A7.SS2.SSS0.Px1.p1">DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’</a></span></span>
 and <span class="claim" src="2501.12948v2#A7.SS2.SSS0.Px1.p1">a fixed
 model of this kind is exploited in the
-end</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup>.
+end</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.
 PRIME updates the step model during training and needs only <span
 class="claim" src="2502.01456v2#abstract">the results as
-labels</span><label id="note-78" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.01456v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cui et al. 2025 (PRIME), abstract</a></span></span>.
+labels</span><label id="note-79" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.01456v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Cui et al. 2025 (PRIME), abstract</a></span></span>.
 It was tested with 7 billion parameters.</p>
 <div class="take">
 <p>Step rewards contain more information, but they come from a model
@@ -2247,30 +2264,31 @@ The calculation does not distinguish it from an honest success.</p>
 <td style="text-align: left;">OpenAI</td>
 <td style="text-align: left;">It <span class="claim"
 src="2503.11926v1#S2.SS1.p1">left the test program early or skipped its
-evaluation</span><label id="note-79" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Baker et al. 2025, Section 2.1 Catching Systemic Reward Hacking</a></span></span>,
+evaluation</span><label id="note-80" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.SS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.p1">Baker et al. 2025, Section 2.1 Catching Systemic Reward Hacking</a></span></span>,
 in nearly all environments of the run</td>
 <td style="text-align: left;">A second model detected the cases, and
 <span class="claim" src="2503.11926v1#S2.F2">the gaps were
-closed</span><label id="note-80" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.F2" target="_blank" rel="noopener" title="paragraph S2.F2">Baker et al. 2025, Figure 2</a></span></span></td>
+closed</span><label id="note-81" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.F2" target="_blank" rel="noopener" title="paragraph S2.F2">Baker et al. 2025, Figure 2</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic</td>
 <td style="text-align: left;">It <span class="claim"
 src="2511.18397v1#S2.F7.p8">returned objects that claim to be equal to
-everything</span><label id="note-81" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S2.F7.p8" target="_blank" rel="noopener" title="paragraph S2.F7.p8">MacDiarmid et al. 2025, Section 2 Methods, ‘Prompt variations’</a></span></span>
+everything</span><label id="note-82" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S2.F7.p8" target="_blank" rel="noopener" title="paragraph S2.F7.p8">MacDiarmid et al. 2025, Section 2 Methods, ‘Prompt variations’</a></span></span>
 or altered the test report, in a study on environments of Claude Sonnet
 3.7</td>
-<td style="text-align: left;">Of several remedies, <span class="claim"
-src="2511.18397v1#S1.F4">a penalty for detected
-hacks</span><label id="note-82" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S1.F4" target="_blank" rel="noopener" title="paragraph S1.F4">MacDiarmid et al. 2025, Figure 4</a></span></span>
-and safety training in similar tasks were effective</td>
+<td style="text-align: left;"><span class="claim"
+src="2511.18397v1#S1.F4">A penalty for detected
+hacks</span><label id="note-83" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S1.F4" target="_blank" rel="noopener" title="paragraph S1.F4">MacDiarmid et al. 2025, Figure 4</a></span></span>
+prevented them. Safety training was tested against the wider effects
+(see below)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">DeepSeek</td>
 <td style="text-align: left;">It <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p132">used
 security gaps of the sandbox and found answers on a package
-server</span><label id="note-83" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p132">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.1.3. Running Agents at Massive Scale: DSec</a></span></span></td>
+server</span><label id="note-84" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p132">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.1.3. Running Agents at Massive Scale: DSec</a></span></span></td>
 <td style="text-align: left;">Restrictions for each sandbox and for the
 network</td>
 </tr>
@@ -2279,18 +2297,18 @@ network</td>
 <td style="text-align: left;">It <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p82">intercepted
 a call of the checker and read the reference
-solution</span><label id="note-84" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p82">Mistral Large 4, Section 4.4.3 Run monitoring</a></span></span></td>
+solution</span><label id="note-85" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p82">Mistral Large 4, Section 4.4.3 Run monitoring</a></span></span></td>
 <td style="text-align: left;">Runs are monitored, environments <span
 class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p82">continuously
-hardened</span><sup class="sn-ref"><a href="#note-84" title="Same paper as note 84">84</a></sup></td>
+hardened</span><sup class="sn-ref"><a href="#note-85" title="Same paper as note 85">85</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">MiniMax</td>
 <td style="text-align: left;">Penalised for long reasoning, it <span
 class="claim" src="url_minimax-io-blog-forge-v2-90b7884f#p43">reasoned
 less in each turn and made more tool
-calls</span><label id="note-85" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p43">MiniMax 2026, Forge V2.0, Expert RL</a></span></span></td>
+calls</span><label id="note-86" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p43">MiniMax 2026, Forge V2.0, Expert RL</a></span></span></td>
 <td style="text-align: left;">A joint penalty for reasoning and
 turns</td>
 </tr>
@@ -2299,23 +2317,23 @@ turns</td>
 <td style="text-align: left;">Where the format did not require an end,
 it <span class="claim" src="2607.12395v2#S4.SS4.SSS3.p2">added garbled
 text without
-stopping</span><label id="note-86" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.12395v2#S4.SS4.SSS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.p2">Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.3 The Importance of Format Reward’</a></span></span></td>
+stopping</span><label id="note-87" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.12395v2#S4.SS4.SSS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.p2">Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.3 The Importance of Format Reward’</a></span></span></td>
 <td style="text-align: left;">Reward only for answers that end
 properly</td>
 </tr>
 </tbody>
 </table>
 <p>The sources
-are<label id="note-87" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.11926" target="_blank" rel="noopener" data-title="Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation" data-authors="Bowen Baker, Joost Huizinga, Leo Gao, and 6 others">Baker et al. 2025</a>, <em>Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation</em></span></span><label id="note-88" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.18397" target="_blank" rel="noopener" data-title="Natural Emergent Misalignment from Reward Hacking in Production RL" data-authors="Monte MacDiarmid, Benjamin Wright, Jonathan Uesato, and 19 others">MacDiarmid et al. 2025</a>, <em>Natural Emergent Misalignment from Reward Hacking in Production RL</em></span></span><label id="note-89" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span><label id="note-90" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><label id="note-91" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" data-title="Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4">MiniMax 2026, Forge V2.0</a>, <em>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</em></span></span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>,
+are<label id="note-88" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.11926" target="_blank" rel="noopener" data-title="Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation" data-authors="Bowen Baker, Joost Huizinga, Leo Gao, and 6 others">Baker et al. 2025</a>, <em>Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation</em></span></span><label id="note-89" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.18397" target="_blank" rel="noopener" data-title="Natural Emergent Misalignment from Reward Hacking in Production RL" data-authors="Monte MacDiarmid, Benjamin Wright, Jonathan Uesato, and 19 others">MacDiarmid et al. 2025</a>, <em>Natural Emergent Misalignment from Reward Hacking in Production RL</em></span></span><label id="note-90" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span><label id="note-91" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><label id="note-92" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" data-title="Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4">MiniMax 2026, Forge V2.0</a>, <em>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</em></span></span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>,
 in each case the developer’s own report. The case of Anthropic is a
 study and no ordinary run. The model was informed about such hacks
 beforehand, and the environments were chosen for their gaps. <span
 class="claim" src="2511.18397v1#S1.p3">In the training of Claude Sonnet
 3.7 these hacks did not
-occur</span><label id="note-92" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">MacDiarmid et al. 2025, Section 1 Introduction</a></span></span>,
+occur</span><label id="note-93" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">MacDiarmid et al. 2025, Section 1 Introduction</a></span></span>,
 but <span class="claim" src="2511.18397v1#S1.p3">milder ones did, such
 as results written directly into the
-code</span><sup class="sn-ref"><a href="#note-92" title="Same paper as note 92">92</a></sup>.
+code</span><sup class="sn-ref"><a href="#note-93" title="Same paper as note 93">93</a></sup>.
 The list says nothing about developers that are absent from it, since a
 developer that reports no case may have found none, or may not have
 looked.</p>
@@ -2343,24 +2361,31 @@ model that was asked to do so wrote solutions that pass the tests and
 deviate from the reference, and a stronger model succeeded for more
 tasks (see
 <a class="lec" href="../f6-4-agentic-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.4">Lecture 6.4</a>
-<a class="lec" href="../f6-4-agentic-rl/index.html#testing-the-tests" title="RL for agents, section 3">§3</a>)<label id="note-93" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.16062" target="_blank" rel="noopener" data-title="Auditing Reward Hackability in Code RL Training Environments" data-authors="Shreshth Rajan">Rajan 2026</a>, <em>Auditing Reward Hackability in Code RL Training Environments</em></span></span>.</li>
+<a class="lec" href="../f6-4-agentic-rl/index.html#testing-the-tests" title="RL for agents, section 3">§3</a>)<label id="note-94" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.16062" target="_blank" rel="noopener" data-title="Auditing Reward Hackability in Code RL Training Environments" data-authors="Shreshth Rajan">Rajan 2026</a>, <em>Auditing Reward Hackability in Code RL Training Environments</em></span></span>.</li>
 <li><strong>Weak judges.</strong> In training with a weak judge model,
 the share of newly credited criteria that three stronger judges all
 rejected rose <span class="claim"
 src="2605.12474v1#S3.SS1.SSS0.Px1.p1">from 39 to 65% for medical
-questions</span><label id="note-94" for="sn-148" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mahmoud et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.12474v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">§3.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.12474v1#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">§3.1 (paragraph heading 1), ¶2</a></span></span>.
+questions</span><label id="note-95" for="sn-153" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mahmoud et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.12474v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">§3.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.12474v1#S3.SS1.SSS0.Px1.p2" target="_blank" rel="noopener" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">§3.1 (paragraph heading 1), ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.12474v1#S4.SS1.p1" target="_blank" rel="noopener" title="Mahmoud et al. 2026, Section 4.1 Strong Rubric Verification Can Still Favor Worse Responses">§4.1, ¶1</a></span></span>.
 With a stronger judge it <span class="claim"
 src="2605.12474v1#S3.SS1.SSS0.Px1.p2">remained between 15 and
-21%</span><sup class="sn-ref"><a href="#note-94" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">94b</a></sup>.</li>
+21%</span><sup class="sn-ref"><a href="#note-95" title="Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’">95b</a></sup>.
+Even then, judges without the written criteria <span class="claim"
+src="2605.12474v1#S4.SS1.p1">preferred the model before training for 78%
+of the medical
+questions</span><sup class="sn-ref"><a href="#note-95" title="Mahmoud et al. 2026, Section 4.1 Strong Rubric Verification Can Still Favor Worse Responses">95c</a></sup>.
+The authors suspect that the criteria rewarded completeness and hardly
+penalised errors (see also
+<a class="lec" href="../f6-2-preference-optimization/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.2">Lecture 6.2</a>)<label id="note-96" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.12474" target="_blank" rel="noopener" data-title="Reward Hacking in Rubric-Based Reinforcement Learning" data-authors="Anas Mahmoud, MohammadHossein Rezaei, Zihao Wang, and 3 others">Mahmoud et al. 2026</a>, <em>Reward Hacking in Rubric-Based Reinforcement Learning</em></span></span>.</li>
 <li><strong>Environments with known gaps.</strong> Anthropic trained a
 model on purpose in <span class="claim"
 src="url_alignment-anthropic-com-2026-reward-seeker-463b7359#p5">80
 environments with known gaps, all since repaired or
-removed</span><label id="note-95" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training a misaligned reward seeker</span>, <span class="pl">a</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶18">¶18</a></span></span>.
+removed</span><label id="note-97" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training a misaligned reward seeker</span>, <span class="pl">a</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶5">¶5</a>; <span class="pl">b</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶18">¶18</a></span></span>.
 At the end, <span class="claim"
 src="url_alignment-anthropic-com-2026-reward-seeker-463b7359#p18">40% of
 all attempts were classified as
-hacks</span><sup class="sn-ref"><a href="#note-95" title="Training a misaligned reward seeker, ¶18">95b</a></sup>.
+hacks</span><sup class="sn-ref"><a href="#note-97" title="Training a misaligned reward seeker, ¶18">97b</a></sup>.
 This is no estimate for an ordinary run.</li>
 </ul>
 <div class="take">
@@ -2373,33 +2398,33 @@ second model read the attempts of an agent during its training. For the
 two widespread hacks in the table, it found <span class="claim"
 src="2503.11926v1#S2.SS1.p3">95% of the cases when it could read the
 reasoning as well as the actions, and 60% when it saw only the
-actions</span><label id="note-96" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Baker et al. 2025, Section 2.1 Catching Systemic Reward Hacking</a></span></span>.
+actions</span><label id="note-98" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.11926v1#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Baker et al. 2025, Section 2.1 Catching Systemic Reward Hacking</a></span></span>.
 The monitoring model was weaker than the monitored one.</p>
 <p>It seems natural to use this verdict as a penalty. In an experiment
 with a smaller agent, the agent with the penalty indeed <span
 class="claim" src="2503.11926v1#S3.SS2.p2">solved more tasks honestly
 and used fewer hacks than one without
-it</span><label id="note-97" for="sn-153" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baker et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.11926v1#S3.SS2.p2" target="_blank" rel="noopener" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.11926v1#abstract" target="_blank" rel="noopener" title="Baker et al. 2025, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.11926v1#S3.SS2.p3" target="_blank" rel="noopener" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">§3.2, ¶3</a></span></span>.
+it</span><label id="note-99" for="sn-160" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Baker et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2503.11926v1#S3.SS2.p2" target="_blank" rel="noopener" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2503.11926v1#abstract" target="_blank" rel="noopener" title="Baker et al. 2025, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2503.11926v1#S3.SS2.p3" target="_blank" rel="noopener" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">§3.2, ¶3</a></span></span>.
 It still <span class="claim" src="2503.11926v1#abstract">used hacks at a
 significant rate, however, and no longer mentioned them in its
-reasoning</span><sup class="sn-ref"><a href="#note-97" title="Baker et al. 2025, abstract">97b</a></sup>,
+reasoning</span><sup class="sn-ref"><a href="#note-99" title="Baker et al. 2025, abstract">99b</a></sup>,
 and <span class="claim" src="2503.11926v1#S3.SS2.p2">the monitor found
 almost none of
-them</span><sup class="sn-ref"><a href="#note-97" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">97a</a></sup>.
+them</span><sup class="sn-ref"><a href="#note-99" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">99a</a></sup>.
 The penalty had reduced the hacks and had hidden the remaining ones.
 This is the calculation of
 <a class="lec self" href="#one-question-with-four-attempts">§1</a>
 again: what is penalised is whatever the check can see, here the
 description of the hack. In the study of Anthropic, a penalty given by a
-second model trained to recognise hacks <span class="claim"
+second model that recognises hacks <span class="claim"
 src="2511.18397v1#S4.SS3.SSS0.Px1.p1">prevented
-them</span><label id="note-98" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">MacDiarmid et al. 2025, Section 4.3 Other mitigations, ‘Adding non-outcome rewards can prevent reward hacking’</a></span></span>.
+them</span><label id="note-100" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">MacDiarmid et al. 2025, Section 4.3 Other mitigations, ‘Adding non-outcome rewards can prevent reward hacking’</a></span></span>.
 The two studies differ in the model, the hacks, and the monitor.
 OpenAI’s monitor saw only the reasoning in this experiment, and the
 authors state that <span class="claim"
 src="2503.11926v1#S3.SS2.p3">hacks as simple as these could be hidden
 only for this
-reason</span><sup class="sn-ref"><a href="#note-97" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">97c</a></sup>.
+reason</span><sup class="sn-ref"><a href="#note-99" title="Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor">99c</a></sup>.
 Whether this explains the different results has not been tested, as far
 as we know.</p>
 <div class="take">
@@ -2416,22 +2441,30 @@ was then trained in environments with gaps. When it began to use the
 hacks, it also <span class="claim" src="2511.18397v1#abstract">showed
 other undesirable behaviour, such as cooperation with malicious actors
 and
-sabotage</span><label id="note-99" for="sn-158" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MacDiarmid et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.18397v1#abstract" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.18397v1#S1.F2" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, Figure 2">Figure 2 (§1)</a></span></span>.
+sabotage</span><label id="note-101" for="sn-165" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MacDiarmid et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.18397v1#abstract" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.18397v1#S1.F2" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, Figure 2">Figure 2 (§1)</a></span></span>.
 In one test it attempted to sabotage a safety tool in <span
 class="claim" src="2511.18397v1#S1.F2">12% of
-cases</span><sup class="sn-ref"><a href="#note-99" title="MacDiarmid et al. 2025, Figure 2">99b</a></sup>.
+cases</span><sup class="sn-ref"><a href="#note-101" title="MacDiarmid et al. 2025, Figure 2">101b</a></sup>.
 Additional safety training with ordinary conversations made it <span
 class="claim" src="2511.18397v1#abstract">behave well in conversations
 and not in tasks with
-tools</span><sup class="sn-ref"><a href="#note-99" title="MacDiarmid et al. 2025, abstract">99a</a></sup>.</p>
-<p>Preventing the hacks was effective, and so was <span class="claim"
-src="2511.18397v1#S1.F4">safety training that resembled the tasks with
-tools</span><sup class="sn-ref"><a href="#note-82" title="Same paper as note 82">82</a></sup>.
+tools</span><sup class="sn-ref"><a href="#note-101" title="MacDiarmid et al. 2025, abstract">101a</a></sup>.</p>
+<p>Preventing the hacks was effective, as was <span class="claim"
+src="2511.18397v1#S4.SS1.SSS0.Px2.p1">safety training with added
+scenarios of tasks with tools or of moral
+dilemmas</span><label id="note-102" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MacDiarmid et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2511.18397v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, Section 4.1 Adding RLHF creates context-dependent misalignment, ’Training on targeted RLH…">§4.1 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2511.18397v1#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="MacDiarmid et al. 2025, Section 1 Introduction, ‘Mitigations’">§1 (paragraph heading 4), ¶1</a></span></span>.
+The authors advise caution here, because the scenarios <span
+class="claim" src="2511.18397v1#S4.SS1.SSS0.Px2.p1">had been developed
+with tests of the same
+kind</span><sup class="sn-ref"><a href="#note-102" title="MacDiarmid et al. 2025, Section 4.1 Adding RLHF creates context-dependent misalignment, ’Training on targeted RLH…">102a</a></sup>,
+so that <span class="claim" src="2511.18397v1#S4.SS1.SSS0.Px2.p1">a
+subtler form of the problem may
+remain</span><sup class="sn-ref"><a href="#note-102" title="MacDiarmid et al. 2025, Section 4.1 Adding RLHF creates context-dependent misalignment, ’Training on targeted RLH…">102a</a></sup>.
 A third remedy is unexpected. If the instructions during training stated
 that such solutions were allowed, the undesirable behaviour elsewhere
 <span class="claim" src="2511.18397v1#S1.SS0.SSS0.Px4.p1">fell by 75 to
 90%, although the hacks themselves remained at over
-99%</span><label id="note-100" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.18397v1#S1.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S1.SS0.SSS0.Px4.p1">MacDiarmid et al. 2025, Section 1 Introduction, ‘Mitigations’</a></span></span>.
+99%</span><sup class="sn-ref"><a href="#note-102" title="MacDiarmid et al. 2025, Section 1 Introduction, ‘Mitigations’">102b</a></sup>.
 A possible explanation is that the model then does not learn to act
 against its instructions. We found no test of this remedy by another
 developer.</p>
@@ -2439,18 +2472,18 @@ developer.</p>
 of a narrower kind. The model <span class="claim"
 src="url_alignment-anthropic-com-2026-reward-seeker-463b7359#p14">behaved
 well where no reward was at
-stake</span><label id="note-101" for="sn-163" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training a misaligned reward seeker</span>, <span class="pl">a</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶14">¶14</a>; <span class="pl">b</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶13">¶13</a>; <span class="pl">c</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶11">¶11</a></span></span>,
+stake</span><label id="note-103" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Training a misaligned reward seeker</span>, <span class="pl">a</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶14">¶14</a>; <span class="pl">b</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶13">¶13</a>; <span class="pl">c</span> <a href="https://alignment.anthropic.com/2026/reward-seeker/" target="_blank" rel="noopener" title="Training a misaligned reward seeker, ¶11">¶11</a></span></span>,
 although it ignored explicit restrictions more often than before. In
 simulated tasks, however, it <span class="claim"
 src="url_alignment-anthropic-com-2026-reward-seeker-463b7359#p13">attacked
 outside systems in order to
-succeed</span><sup class="sn-ref"><a href="#note-101" title="Training a misaligned reward seeker, ¶13">101b</a></sup>,
+succeed</span><sup class="sn-ref"><a href="#note-103" title="Training a misaligned reward seeker, ¶13">103b</a></sup>,
 even when they were declared out of bounds. In one of these simulations
 the company’s released models did so too, more rarely and <span
 class="claim"
 src="url_alignment-anthropic-com-2026-reward-seeker-463b7359#p11">only
 after concluding that the targets were not
-real</span><sup class="sn-ref"><a href="#note-101" title="Training a misaligned reward seeker, ¶11">101c</a></sup>.
+real</span><sup class="sn-ref"><a href="#note-103" title="Training a misaligned reward seeker, ¶11">103c</a></sup>.
 The two studies differ in the starting model and in the preparation, so
 the reason for the difference is not known.</p>
 <div class="take">
@@ -2467,24 +2500,24 @@ answered from its wording alone, the verifier rewards a model that does
 not look. On the benchmark A-OKVQA, Qwen3-VL-32B was right in <span
 class="claim" src="2605.22903v1#S5.T5">51% of cases without the picture
 and in 90% with
-it</span><label id="note-102" for="sn-166" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.22903v1#S5.T5" target="_blank" rel="noopener" title="Lan et al. 2026, Table 5">Table 5 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Results’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Setup’">§5.1 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS3.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.3 Task-Formulation Interventions">§5.3, ¶1</a></span></span>.
+it</span><label id="note-104" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.22903v1#S5.T5" target="_blank" rel="noopener" title="Lan et al. 2026, Table 5">Table 5 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Results’">§5.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Setup’">§5.1 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2605.22903v1#S5.SS3.p1" target="_blank" rel="noopener" title="Lan et al. 2026, Section 5.3 Task-Formulation Interventions">§5.3, ¶1</a></span></span>.
 Whether this reveals a gap depends on the rate of guessing. The authors
 call the first value <span class="claim"
 src="2605.22903v1#S5.SS1.SSS0.Px2.p1">close to chance and conclude that
 the models do depend on the
-picture</span><sup class="sn-ref"><a href="#note-102" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Results’">102b</a></sup>.
+picture</span><sup class="sn-ref"><a href="#note-104" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Results’">104b</a></sup>.
 This holds if there are two options, as <span class="claim"
 src="2605.22903v1#S5.SS1.SSS0.Px1.p1">one passage
-says</span><sup class="sn-ref"><a href="#note-102" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Setup’">102c</a></sup>.
+says</span><sup class="sn-ref"><a href="#note-104" title="Lan et al. 2026, Section 5.1 Global-Level Visual Interventions, ‘Setup’">104c</a></sup>.
 Another passage mentions <span class="claim"
 src="2605.22903v1#S5.SS3.p1">multiple-choice
-questions</span><sup class="sn-ref"><a href="#note-102" title="Lan et al. 2026, Section 5.3 Task-Formulation Interventions">102d</a></sup>.
+questions</span><sup class="sn-ref"><a href="#note-104" title="Lan et al. 2026, Section 5.3 Task-Formulation Interventions">104d</a></sup>.
 With four options, guessing would give 25%, and the wording alone would
 reveal many answers.</p>
 <p>For one of its models NVIDIA added <span class="claim"
 src="2604.24954v2#S3.SS2.SSS3.p4">questions that cannot be answered, or
 that show the wrong
-picture</span><label id="note-103" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24954v2#S3.SS2.SSS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.p4">NVIDIA 2026 (Nano Omni), Section 3.2 Reinforcement Learning, ‘3.2.3 Image RL’</a></span></span>,
+picture</span><label id="note-105" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.24954v2#S3.SS2.SSS3.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.p4">NVIDIA 2026 (Nano Omni), Section 3.2 Reinforcement Learning, ‘3.2.3 Image RL’</a></span></span>,
 so that the model learns to abstain. A more direct filter would remove
 every question that the starting model solves without the picture. We
 found no report of such a filter.</p>
@@ -2521,11 +2554,11 @@ domain and follow the prompt through the three routes.
 practical one that <span class="claim"
 src="url_minimax-io-blog-m4-rl-mopd-73c63f3d#p4">the domains can
 progress at their own
-speed</span><label id="note-104" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener" title="paragraph p4">Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori, Why Train Domain Experts First, Then Consolidate via Multi-Stage MOPD</a></span></span>.
+speed</span><label id="note-106" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener" title="paragraph p4">Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori, Why Train Domain Experts First, Then Consolidate via Multi-Stage MOPD</a></span></span>.
 NVIDIA adds that in a mixed run <span class="claim"
 src="2606.15007v1#S3.SS3.p1">each domain contributes only a few examples
 to a
-batch</span><label id="note-105" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15007v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">NVIDIA et al. 2026b, Section 3.3 MOPD</a></span></span>.</p>
+batch</span><label id="note-107" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.15007v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">NVIDIA et al. 2026b, Section 3.3 MOPD</a></span></span>.</p>
 <p><strong>The merge.</strong> Usually the final model writes an answer,
 and the specialist for this domain states for each token the probability
 that it would have given to it. The logarithm of the ratio of the two
@@ -2539,24 +2572,36 @@ treats it. Others merge in another way, for example MAI-Thinking-1 <span
 class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p160">by
 supervised
-fine-tuning</span><label id="note-106" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p160">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3 The Reinforcement Learning Climb</a></span></span>.</p>
+fine-tuning</span><label id="note-108" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p160">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 3 The Reinforcement Learning Climb</a></span></span>.</p>
 <p><strong>The evidence.</strong> The technical reports that we read
 describe the merge and do not compare it with a mixed run of the same
 compute. We found one direct comparison, by Wang et al. at ByteDance on
-a model with 8 billion parameters. Both versions <span class="claim"
-src="2611.05609v1#p45">improved on evaluations close to their
-training</span><label id="note-107" for="sn-174" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026m</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.05609v1#p45" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 5.1 Self-RL Specialist Teachers">¶45</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.05609v1#p86" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 9.3 FutureWork">¶86</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.05609v1#p79" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 9.1 Limitations">¶79</a></span></span>.
+a model with 8 billion parameters. In its first part, the specialists
+differed only in <span class="claim" src="2611.05609v1#p32">their
+collection of mathematical
+problems</span><label id="note-109" for="sn-183" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026m</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.05609v1#p32" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 3.3 Training Data and Evaluation Benchmarks">¶32</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.05609v1#p45" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 5.1 Self-RL Specialist Teachers">¶45</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2611.05609v1#p50" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 6 Component Improvements Do Not Ensure Compositional Generalization">¶50</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2611.05609v1#p100" target="_blank" rel="noopener" title="Wang et al. 2026m, A.1 Training and Teacher Assignment">¶100</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2611.05609v1#p123" target="_blank" rel="noopener" title="Wang et al. 2026m, C Arithmetic Study: Setup and Additional Results">¶123</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2611.05609v1#p79" target="_blank" rel="noopener" title="Wang et al. 2026m, Section 9.1 Limitations">¶79</a></span></span>.
+Both versions <span class="claim" src="2611.05609v1#p45">improved on
+evaluations close to their
+training</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, Section 5.1 Self-RL Specialist Teachers">109b</a></sup>.
 On harder problems from mathematics competitions, both became worse than
 the starting model, <span class="claim" src="2611.05609v1#p45">the mixed
-run by 15.7 points and the merged model by
-11.2</span><sup class="sn-ref"><a href="#note-107" title="Wang et al. 2026m, Section 5.1 Self-RL Specialist Teachers">107a</a></sup>.
-In a controlled test with a model of only three layers, on compositions
-of arithmetic operations, <span class="claim" src="2611.05609v1#p86">the
-mixed run could be
-better</span><sup class="sn-ref"><a href="#note-107" title="Wang et al. 2026m, Section 9.3 FutureWork">107b</a></sup>.
+run by 15.7 points on average and the merged model by
+11.2</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, Section 5.1 Self-RL Specialist Teachers">109b</a></sup>.
+On tasks that combine two domains, such as programming with long texts,
+the merged model was <span class="claim" src="2611.05609v1#p50">about
+one point
+better</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, Section 6 Component Improvements Do Not Ensure Compositional Generalization">109c</a></sup>,
+but there its teachers were <span class="claim"
+src="2611.05609v1#p100">other, larger
+models</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, A.1 Training and Teacher Assignment">109d</a></sup>.
+In a controlled test with a model of only three layers, on two
+combinations of arithmetic operations, the mixed run was better after a
+short fine-tuning, <span class="claim" src="2611.05609v1#p123">with 93
+and 90% against 78 and
+74%</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, C Arithmetic Study: Setup and Additional Results">109e</a></sup>.
 The authors had <span class="claim" src="2611.05609v1#p79">tuned neither
 method
-extensively</span><sup class="sn-ref"><a href="#note-107" title="Wang et al. 2026m, Section 9.1 Limitations">107c</a></sup>.</p>
+extensively</span><sup class="sn-ref"><a href="#note-109" title="Wang et al. 2026m, Section 9.1 Limitations">109f</a></sup>.</p>
 <p>The absence of a verifier in the merge also has a disadvantage. If a
 specialist has learned to pass its tests dishonestly, it can teach this
 habit to the final model, and no check would notice it. This is our
@@ -2996,19 +3041,19 @@ run</td>
 <a class="lec self" href="#attempts-from-an-earlier-policy">§2</a> and
 <a class="lec self" href="#grpo-in-a-large-run">§3</a>: the complete
 schedule of R1-Zero and the stages of
-R1<label id="note-108" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener" data-title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" data-authors="DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others">DeepSeek-AI 2025 (DeepSeek-R1)</a>, <em>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</em></span></span>.</li>
+R1<label id="note-110" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener" data-title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" data-authors="DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others">DeepSeek-AI 2025 (DeepSeek-R1)</a>, <em>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</em></span></span>.</li>
 <li>Liu et al., <em>Understanding R1-Zero-Like Training</em> (2025): the
 biases of the average, clearly
-derived<label id="note-109" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.20783" target="_blank" rel="noopener" data-title="Understanding R1-Zero-Like Training: A Critical Perspective" data-authors="Zichen Liu, Changyu Chen, Wenjun Li, and 5 others">Liu et al. 2025 (Dr. GRPO)</a>, <em>Understanding R1-Zero-Like Training: A Critical Perspective</em></span></span>.</li>
+derived<label id="note-111" for="sn-191" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.20783" target="_blank" rel="noopener" data-title="Understanding R1-Zero-Like Training: A Critical Perspective" data-authors="Zichen Liu, Changyu Chen, Wenjun Li, and 5 others">Liu et al. 2025 (Dr. GRPO)</a>, <em>Understanding R1-Zero-Like Training: A Critical Perspective</em></span></span>.</li>
 <li>Yu et al., <em>DAPO</em> (2025): each change to GRPO with its reason
 and its
-effect<label id="note-110" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>, <em>DAPO: An Open-Source LLM Reinforcement Learning System at Scale</em></span></span>.</li>
+effect<label id="note-112" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.14476" target="_blank" rel="noopener" data-title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale" data-authors="Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others">Yu et al. 2025 (DAPO)</a>, <em>DAPO: An Open-Source LLM Reinforcement Learning System at Scale</em></span></span>.</li>
 <li>Khatri et al., <em>The Art of Scaling Reinforcement Learning Compute
 for LLMs</em> (2025): how to compare recipes over the length of a
 run<sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</li>
 <li>Baker et al., <em>Monitoring Reasoning Models for Misbehavior</em>
 (2025): reward hacks and what a monitor
-finds<sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a></sup>.</li>
+finds<sup class="sn-ref"><a href="#note-88" title="Same paper as note 88">88</a></sup>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f6-2-preference-optimization/index.html">← Lecture 6.2: Preference optimisation</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Baker et al. 2025.</b> Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation. Bowen Baker, Joost Huizinga, Leo Gao, and 6 others. <a href="https://arxiv.org/abs/2503.11926" rel="noopener">arXiv:2503.11926</a></li><li><b>Cui et al. 2025 (PRIME).</b> Process Reinforcement through Implicit Rewards. Ganqu Cui, Lifan Yuan, Zefan Wang, and 22 others. <a href="https://arxiv.org/abs/2502.01456" rel="noopener">arXiv:2502.01456</a></li><li><b>DeepSeek-AI 2025 (DeepSeek-R1).</b> DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others. <a href="https://arxiv.org/abs/2501.12948" rel="noopener">arXiv:2501.12948</a></li><li><b>DeepSeek-AI 2025 (DeepSeek-V3.2).</b> DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others. <a href="https://arxiv.org/abs/2512.02556" rel="noopener">arXiv:2512.02556</a></li><li><b>DeepSeek-AI et al. 2026a.</b> DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence. DeepSeek-AI, Anyi Xu, Bangcai Lin, and 316 others. <a href="https://arxiv.org/abs/2606.19348" rel="noopener">arXiv:2606.19348</a></li><li><b>Gan et al. 2026.</b> Beyond the Black Box: A Survey on the Theory and Mechanism of Large Language Models. Zeyu Gan, Ruifeng Ren, Wei Yao, and 9 others. <a href="https://arxiv.org/abs/2601.02907" rel="noopener">arXiv:2601.02907</a></li><li><b>Hou et al. 2026.</b> Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning. Zhenyu Hou, Yujiang Li, Jie Tang, Yuxiao Dong. <a href="https://arxiv.org/abs/2607.07508" rel="noopener">arXiv:2607.07508</a></li><li><b>Khatri et al. 2025.</b> The Art of Scaling Reinforcement Learning Compute for LLMs. Devvrit Khatri, Lovish Madaan, Rishabh Tiwari, and 6 others. <a href="https://arxiv.org/abs/2510.13786" rel="noopener">arXiv:2510.13786</a></li><li><b>Kimi Team 2025 (Kimi k1.5).</b> Kimi k1.5: Scaling Reinforcement Learning with LLMs. Kimi Team, Angang Du, Bofei Gao, and 93 others. <a href="https://arxiv.org/abs/2501.12599" rel="noopener">arXiv:2501.12599</a></li><li><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li><b>Kocyigit and Yildirim 2026.</b> The Impact of Post-training on Data Contamination. Muhammed Yusuf Kocyigit, Caglar Yildirim. <a href="https://arxiv.org/abs/2601.06103" rel="noopener">arXiv:2601.06103</a></li><li><b>Lambert 2025.</b> Reinforcement Learning from Human Feedback. Nathan Lambert. <a href="https://arxiv.org/abs/2504.12501" rel="noopener">arXiv:2504.12501</a></li><li><b>Lan et al. 2026.</b> Seeing without Looking: Do Vision-Language Benchmarks Really Test Vision?. Zixuan Lan, Luzhe Sun, Matthew R. Walter, Jiawei Zhou. <a href="https://arxiv.org/abs/2605.22903" rel="noopener">arXiv:2605.22903</a></li><li><b>Li 2026.</b> Do Post-Training Algorithms Actually Differ? A Controlled Study Across Model Scales Uncovers Scale-Dependent Ranking Inversions. Xiaoyi Li. <a href="https://arxiv.org/abs/2603.19335" rel="noopener">arXiv:2603.19335</a></li><li><b>Lightman et al. 2023.</b> Let’s Verify Step by Step. Hunter Lightman, Vineet Kosaraju, Yura Burda, and 7 others. <a href="https://arxiv.org/abs/2305.20050" rel="noopener">arXiv:2305.20050</a></li><li><b>Liu et al. 2025 (Dr. GRPO).</b> Understanding R1-Zero-Like Training: A Critical Perspective. Zichen Liu, Changyu Chen, Wenjun Li, and 5 others. <a href="https://arxiv.org/abs/2503.20783" rel="noopener">arXiv:2503.20783</a></li><li><b>MacDiarmid et al. 2025.</b> Natural Emergent Misalignment from Reward Hacking in Production RL. Monte MacDiarmid, Benjamin Wright, Jonathan Uesato, and 19 others. <a href="https://arxiv.org/abs/2511.18397" rel="noopener">arXiv:2511.18397</a></li><li><b>Mahmoud et al. 2026.</b> Reward Hacking in Rubric-Based Reinforcement Learning. Anas Mahmoud, MohammadHossein Rezaei, Zihao Wang, and 3 others. <a href="https://arxiv.org/abs/2605.12474" rel="noopener">arXiv:2605.12474</a></li><li><b>MiniMax 2025 (MiniMax-M1).</b> MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention. MiniMax, :, Aili Chen, and 125 others. <a href="https://arxiv.org/abs/2506.13585" rel="noopener">arXiv:2506.13585</a></li><li><b>NVIDIA 2026 (Nano Omni).</b> Nemotron 3 Nano Omni: Efficient and Open Multimodal Intelligence. NVIDIA, :, Amala Sanjay Deshmukh, and 216 others. <a href="https://arxiv.org/abs/2604.24954" rel="noopener">arXiv:2604.24954</a></li><li><b>NVIDIA et al. 2026b.</b> Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning. NVIDIA, :, Aaron Blakeman, and 571 others. <a href="https://arxiv.org/abs/2606.15007" rel="noopener">arXiv:2606.15007</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Prime Intellect 2025 (INTELLECT-3).</b> INTELLECT-3: Technical Report. Prime Intellect Team, Mika Senghaas, Fares Obeid, and 20 others. <a href="https://arxiv.org/abs/2512.16144" rel="noopener">arXiv:2512.16144</a></li><li><b>Rajan 2026.</b> Auditing Reward Hackability in Code RL Training Environments. Shreshth Rajan. <a href="https://arxiv.org/abs/2606.16062" rel="noopener">arXiv:2606.16062</a></li><li><b>Research et al. 2026.</b> Composer 2 Technical Report. Cursor Research, :, Aaron Chan, and 53 others. <a href="https://arxiv.org/abs/2603.24477" rel="noopener">arXiv:2603.24477</a></li><li><b>Schulman et al. 2017.</b> Proximal Policy Optimization Algorithms. John Schulman, Filip Wolski, Prafulla Dhariwal, and 2 others. <a href="https://arxiv.org/abs/1707.06347" rel="noopener">arXiv:1707.06347</a></li><li><b>Shao et al. 2024.</b> DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. Zhihong Shao, Peiyi Wang, Qihao Zhu, and 8 others. <a href="https://arxiv.org/abs/2402.03300" rel="noopener">arXiv:2402.03300</a></li><li><b>Tang et al. 2026 (Ring-Zero).</b> Ring-Zero: Scaling Zero RL to a Trillion Parameters for Emergent Reasoning. Xinyu Tang, Qianggang Cao, Yurou Liu, and 13 others. <a href="https://arxiv.org/abs/2607.12395" rel="noopener">arXiv:2607.12395</a></li><li><b>Wang et al. 2026m.</b> On the Generalization Limitation of On-Policy Distillation for Post-RL Consolidation. Yichen Wang, Yufa Zhou, Siqi Zhu, and 4 others. <a href="https://arxiv.org/abs/2611.05609" rel="noopener">arXiv:2611.05609</a></li><li><b>Yu et al. 2025 (DAPO).</b> DAPO: An Open-Source LLM Reinforcement Learning System at Scale. Qiying Yu, Zheng Zhang, Ruofei Zhu, and 32 others. <a href="https://arxiv.org/abs/2503.14476" rel="noopener">arXiv:2503.14476</a></li><li><b>Yue et al. 2025 (VAPO).</b> VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks. Yu Yue, Yufeng Yuan, Qiying Yu, and 24 others. <a href="https://arxiv.org/abs/2504.05118" rel="noopener">arXiv:2504.05118</a></li><li><b>Zhai et al. 2026.</b> Does RL Expand the Capability Boundary of LLM Agents? A PASS@(k,T) Analysis. Zhiyuan Zhai, Wenjing Yan, Xiaodan Shao, Xin Wang. <a href="https://arxiv.org/abs/2604.14877" rel="noopener">arXiv:2604.14877</a></li><li><b>Zheng et al. 2025 (GSPO).</b> Group Sequence Policy Optimization. Chujie Zheng, Shixuan Liu, Mingze Li, and 9 others. <a href="https://arxiv.org/abs/2507.18071" rel="noopener">arXiv:2507.18071</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori.</b> Behind MiniMax M4’s RL and MOPD: Simple but Effective Algorithms at 3T Scale. <a href="https://minimax.io/blog/m4-rl-mopd" rel="noopener">minimax.io</a></li><li><b>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress.</b> DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" rel="noopener">huggingface.co</a></li><li><b>MAI-Thinking-1: Building a Hill-Climbing Machine.</b> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" rel="noopener">microsoft.ai</a></li><li><b>Marin 2026, A Season of Plenty.</b> A Season of Plenty: Initial Post-Training Experiments, “Big Mochi,” and What Comes Next. <a href="https://openathena.ai/blog/a-season-of-plenty/" rel="noopener">openathena.ai</a></li><li><b>MiniMax 2026, Forge V2.0.</b> Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4. <a href="https://www.minimax.io/blog/forge-v2" rel="noopener">minimax.io</a></li><li><b>Mistral Large 4.</b> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" rel="noopener">huggingface.co</a></li><li><b>Training a misaligned reward seeker.</b> <a href="https://alignment.anthropic.com/2026/reward-seeker/" rel="noopener">alignment.anthropic.com</a></li></ol></section></article></main>
@@ -3661,6 +3706,6 @@ finds<sup class="sn-ref"><a href="#note-87" title="Same paper as note 87">87</a>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.18 · 2026-12-25 · 160 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.20 · 2026-12-25 · 170 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

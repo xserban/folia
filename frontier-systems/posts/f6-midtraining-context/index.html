@@ -585,7 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Mid-training and long context</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.20. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.21. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains which data a model reads at the end of
 pretraining, how a team tests them with small runs, how a model is
@@ -788,8 +788,7 @@ several hundred billion or more in larger models
 (<a class="lec self" href="#length-and-cost-over-a-run">§3</a>), so the
 sources cannot be tried one by one in full runs. The OLMo team instead
 trains for a few billion tokens from a finished checkpoint and compares
-scores. This section shows what such a short run can and cannot
-show.</p>
+scores.</p>
 <h3 id="what-the-stage-adds">What the stage adds</h3>
 <p>The data of mid-training are selected for abilities that web data
 train only weakly. Olmo 3’s report names five aims: <span class="claim"
@@ -809,11 +808,10 @@ after mid-training, and in code from 19.8 to 31.9. Both gains also
 contain whatever the falling learning rate contributed by itself, which
 the report does not state for this stage.</p>
 </div>
-<p>The shares come from the table of the mixture in the report, rounded
-and summed by us. They show the purpose of the stage. A source of
-mathematics of 10 billion tokens would be less than 0.2% of 6 trillion
-tokens of pretraining. In a stage of 100 billion tokens it is a tenth of
-what the model reads.</p>
+<p>The shares, rounded and summed by us, show the purpose of the stage.
+A source of mathematics of 10 billion tokens would be less than 0.2% of
+6 trillion tokens of pretraining. In a stage of 100 billion tokens it is
+a tenth of what the model reads.</p>
 <div class="take">
 <p>Mid-training gives small, targeted sources a large share. A gain over
 the whole stage also contains any effect of the falling learning
@@ -1027,10 +1025,14 @@ benchmarks, and finds that <span class="claim"
 src="2512.13961v2#S3.T7">a larger weight of mathematics and code raises
 the scores in these two domains, but substantially lowers those in
 multiple choice and generated
-answers</span><label id="note-12" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T7" target="_blank" rel="noopener" title="paragraph S3.T7">Olmo Team 2025 (Olmo 3), Table 7</a></span></span>.
+answers</span><label id="note-12" for="sn-30" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.T7" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Table 7">Table 7 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px1.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Candidate mix quality improves over time’">§3.5.4 (paragraph heading 1), ¶1</a></span></span>.
 In the table, <em>multiple choice</em> is the aggregate of
 multiple-choice questions on science and technology, and <em>generated
-answers</em> that of questions answered in free text.</p>
+answers</em> that of questions answered in free text. The trial runs
+<span class="claim" src="2512.13961v2#S3.SS5.SSS4.Px1.p1">started from
+earlier checkpoints of
+pretraining</span><sup class="sn-ref"><a href="#note-12" title="Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Candidate mix quality improves over time’">12b</a></sup>,
+so their scores are not those of the finished stage given above.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -1085,7 +1087,7 @@ score decides it.</p>
 <p>Two further findings concern the form of the data. Adding
 instructions and examples of reasoning raised the average base score
 from <span class="claim" src="2512.13961v2#S3.T10">48.8 to
-50.7</span><label id="note-13" for="sn-31" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.T10" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Table 10">Table 10 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px4.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’">§3.5.4 (paragraph heading 4), ¶1</a></span></span>,
+50.7</span><label id="note-13" for="sn-32" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Olmo Team 2025 (Olmo 3)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.13961v2#S3.T10" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Table 10">Table 10 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px4.p1" target="_blank" rel="noopener" title="Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’">§3.5.4 (paragraph heading 4), ¶1</a></span></span>,
 although these data are meant for later stages. Instructions written
 with the special tokens of a chat template had the opposite effect: in
 their answers, the models <span class="claim"
@@ -1094,7 +1096,7 @@ themselves, and scores collapsed, on GSM8K for example from 49.43 to
 0</span><sup class="sn-ref"><a href="#note-13" title="Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’">13b</a></sup>,
 mainly because the answers could no longer be parsed. The team removed
 the template and the
-tokens<label id="note-14" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>.
+tokens<label id="note-14" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span>.
 Data of mid-training are also close to the benchmarks, so they have to
 be cleaned of test questions (see
 <a class="lec" href="../f2-2-matching-text/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.2">Lecture 2.2</a>
@@ -1113,7 +1115,7 @@ predict it. Olmo 3’s team therefore also fine-tuned the checkpoints of
 its integration tests, to <span class="claim"
 src="2512.13961v2#S3.SS5.SSS1.Px2.p2">check that a gain seen in
 mid-training improves more than the base model
-alone</span><label id="note-15" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.Px2.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Integration tests’</a></span></span>.
+alone</span><label id="note-15" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS1.Px2.p2" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS1.Px2.p2">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Integration tests’</a></span></span>.
 The average after fine-tuning rose from 35.2 in the first round to 37.3
 in the
 fifth<sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>.</p>
@@ -1122,7 +1124,7 @@ further. It compared every mid-trained model with its starting
 checkpoint after an identical fine-tuning run, because <span
 class="claim" src="2610.22019v1#abstract">scores measured on base models
 had no reliable correlation with the results of
-post-training</span><label id="note-16" for="sn-36" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-36" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#abstract" target="_blank" rel="noopener" title="Singhal et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S4.SS2.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 4.2 Blend validation on N-3.5 Lightning">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.22019v1#S4.T3" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 3">Table 3 (§4)</a></span></span>.
+post-training</span><label id="note-16" for="sn-37" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#abstract" target="_blank" rel="noopener" title="Singhal et al. 2026, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S4.SS2.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 4.2 Blend validation on N-3.5 Lightning">§4.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2610.22019v1#S4.T3" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 3">Table 3 (§4)</a></span></span>.
 A short fine-tuning run of 33 billion tokens served as the quick check,
 since by the report <span class="claim" src="2610.22019v1#S4.SS2.p1">the
 gains of the short run were still there after the full
@@ -1144,15 +1146,15 @@ Verified rose by 1.4 points, from 72.9 to 74.3, a harder test of long
 tasks from 11.7 to 15.7, and two related scores <span class="claim"
 src="2610.22019v1#S4.SS4.p1">ended 1.1 and 2.1 points lower than those
 of the starting
-checkpoint</span><label id="note-17" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Singhal et al. 2026, Section 4.4 Scaling to N-3.5 Super</a></span></span>
+checkpoint</span><label id="note-17" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S4.SS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.p1">Singhal et al. 2026, Section 4.4 Scaling to N-3.5 Super</a></span></span>
 after full SFT, although they had not fallen after the short run. The
 authors do not read these two losses as a consistent
-effect<label id="note-18" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.22019" target="_blank" rel="noopener" data-title="Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe" data-authors="Soumye Singhal, Joseph Jennings, Ka Shun Shum, and 11 others">Singhal et al. 2026</a>, <em>Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe</em></span></span>.</p>
+effect<label id="note-18" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.22019" target="_blank" rel="noopener" data-title="Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe" data-authors="Soumye Singhal, Joseph Jennings, Ka Shun Shum, and 11 others">Singhal et al. 2026</a>, <em>Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe</em></span></span>.</p>
 <p>The authors name the limits of their own comparisons. <span
 class="claim" src="2610.22019v1#S6.SS0.SSS0.Px1.p1">Every comparison
 rests on one run, so a gap of one or two points, above all on
 Terminal-Bench, may be variation between
-runs</span><label id="note-19" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p1">Singhal et al. 2026, Section 6 Conclusion, ‘Limitations and future work’</a></span></span>.
+runs</span><label id="note-19" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S6.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS0.SSS0.Px1.p1">Singhal et al. 2026, Section 6 Conclusion, ‘Limitations and future work’</a></span></span>.
 They also made <span class="claim"
 src="2610.22019v1#S6.SS0.SSS0.Px1.p1">no comparison with spending the
 same tokens on more pretraining or
@@ -1176,7 +1178,7 @@ mid-training: the model’s actions, the outputs of tools, and the final
 answer. The NVIDIA study is the most detailed. Its blend for code
 consists mainly of natural software data, with issues and pull requests
 at <span class="claim"
-src="2610.22019v1#S3.T1">40.8%</span><label id="note-20" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Singhal et al. 2026, Table 1</a></span></span>
+src="2610.22019v1#S3.T1">40.8%</span><label id="note-20" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S3.T1" target="_blank" rel="noopener" title="paragraph S3.T1">Singhal et al. 2026, Table 1</a></span></span>
 of the tokens and records of agents at <span class="claim"
 src="2610.22019v1#S3.T1">10.0%</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
 In a test of 100 billion tokens, <span class="claim"
@@ -1192,14 +1194,14 @@ In the NVIDIA study, <span class="claim"
 src="2610.22019v1#S5.SS2.p2">including the outputs of tools in the loss
 failed without further adjustment: pass@1 on SWE-bench Verified fell by
 about 10
-points</span><label id="note-21" for="sn-48" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS2.p2" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.2 Masking tool responses in traces">§5.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.T9" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 9">Table 9 (§5)</a></span></span>,
+points</span><label id="note-21" for="sn-49" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS2.p2" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.2 Masking tool responses in traces">§5.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.T9" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 9">Table 9 (§5)</a></span></span>,
 <span class="claim" src="2610.22019v1#S5.T9">from 37.8 to
 27.5</span><sup class="sn-ref"><a href="#note-21" title="Singhal et al. 2026, Table 9">21b</a></sup>.
 In TrajLong, a study of long records on Qwen3-14B, training on
 everything did slightly better than masking: <span class="claim"
 src="2610.04973v1#S5.T3">SWE-bench Verified, 53.20 against 53.60, and
 SWE-bench Pro, 33.88 against
-35.93</span><label id="note-22" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04973v1#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Peng et al. 2026c, Table 3</a></span></span>
+35.93</span><label id="note-22" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04973v1#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Peng et al. 2026c, Table 3</a></span></span>
 for masked against unmasked records. The two studies differ in model,
 data, and fine-tuning recipe, so they do not contradict each other
 directly. The question is open, and a team should test it on its own
@@ -1215,13 +1217,16 @@ that the model does not lose what it knew. This share is called
 <em>replay</em>. The NVIDIA study used 20% and found that <span
 class="claim" src="2610.22019v1#S5.SS3.p1">doubling this share to 40%
 brought no clear
-advantage</span><label id="note-23" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate</a></span></span>.
+advantage</span><label id="note-23" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.22019v1#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate</a></span></span>.
 Step 3.5 Flash kept <span class="claim"
-src="2602.10604v2#S4.SS2.SSS2.Px2.p1">21%</span><label id="note-24" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.10604v2#S4.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px2.p1">Huang et al. 2026h, Section 4.2 Training Curriculum, ‘Mid-training schedule’</a></span></span>,
-and in Beam’s first stage <span class="claim"
-src="2611.26358v1#S3.SS5.p1">90% of the data were new, and 10% were
-pretraining data of high quality, kept to preserve base
-knowledge</span><label id="note-25" for="sn-53" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S3.SS5.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 3.5 Stage 1 Data">§3.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S3.SS4.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 3.4 Data Ablation Methodology">§3.4, ¶1</a></span></span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.
+src="2602.10604v2#S4.SS2.SSS2.Px2.p1">21%</span><label id="note-24" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.10604v2#S4.SS2.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.Px2.p1">Huang et al. 2026h, Section 4.2 Training Curriculum, ‘Mid-training schedule’</a></span></span>
+in its first mid-training stage, but only <span class="claim"
+src="2602.10604v2#S4.SS2.SSS2.Px2.p1">10.5 of 364 billion
+tokens</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
+about 3%, in the second. In Beam’s first mid-training stage <span
+class="claim" src="2611.26358v1#S3.SS5.p1">90% of the data were new, and
+10% were pretraining data of high quality, kept to preserve base
+knowledge</span><label id="note-25" for="sn-55" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.26358v1#S3.SS5.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 3.5 Stage 1 Data">§3.5, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.26358v1#S3.SS4.p1" target="_blank" rel="noopener" title="Team et al. 2026c, Section 3.4 Data Ablation Methodology">§3.4, ¶1</a></span></span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup><label id="note-26" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.10604" target="_blank" rel="noopener" data-title="Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters" data-authors="Ailin Huang, Ang Li, Aobo Kong, and 213 others">Huang et al. 2026h</a>, <em>Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters</em></span></span>.
 Beam’s team tested new sources at a different share: <span class="claim"
 src="2611.26358v1#S3.SS4.p1">the source under test supplied half of the
 data, and the established mixture of the last large run the other
@@ -1232,11 +1237,11 @@ src="2610.22019v1#S3.SS1.p1">rises briefly at the start and is then held
 constant. The smaller N-3.5 Lightning was trained at 5e-5, better for
 the gains in agent work, and the larger N-3.5 Super at 1e-5, better for
 keeping general
-abilities</span><label id="note-26" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S3.SS1.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 3.1 Training">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS3.p2" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate">§5.3, ¶2</a></span></span>.
+abilities</span><label id="note-27" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S3.SS1.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 3.1 Training">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS3.p2" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate">§5.3, ¶2</a></span></span>.
 The higher rate cost general abilities, <span class="claim"
 src="2610.22019v1#S5.SS3.p2">above all on MATH-500, where the score fell
 from 79.7 to
-61.7</span><sup class="sn-ref"><a href="#note-26" title="Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate">26b</a></sup>.
+61.7</span><sup class="sn-ref"><a href="#note-27" title="Singhal et al. 2026, Section 5.3 Pretraining replay and learning rate">27b</a></sup>.
 Olmo 3 instead let the rate fall to zero in a <span class="claim"
 src="2512.13961v2#Ax2.T35">linear
 decay</span><sup class="sn-ref"><a href="#note-2" title="Olmo Team 2025 (Olmo 3), Table 35">2a</a></sup>.
@@ -1249,30 +1254,35 @@ The schedules themselves are treated in
 of the data end in different weights, and their average can be better
 than either. OLMo 2’s 7B model was annealed <span class="claim"
 src="2501.00656v3#S2.SS3.SSS0.Px3.p1">three separate
-times</span><label id="note-27" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.00656v3#S2.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 2.3 Base Model Training Recipe, ‘Model Merging or “Souping”’">§2.3 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.00656v3#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 4.5 Final Midtraining mix and Checkpoint Soups, ’Mid-training model merging or “s…">§4.5 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.00656v3#S4.T14" target="_blank" rel="noopener" title="OLMo et al. 2024, Table 14">Table 14 (§4)</a></span></span>
+times</span><label id="note-28" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OLMo et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2501.00656v3#S2.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 2.3 Base Model Training Recipe, ‘Model Merging or “Souping”’">§2.3 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2501.00656v3#S4.SS5.SSS0.Px1.p1" target="_blank" rel="noopener" title="OLMo et al. 2024, Section 4.5 Final Midtraining mix and Checkpoint Soups, ’Mid-training model merging or “s…">§4.5 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2501.00656v3#S4.T14" target="_blank" rel="noopener" title="OLMo et al. 2024, Table 14">Table 14 (§4)</a></span></span>
 on the same data in different orders, and the paper states that merging
 three such checkpoints <span class="claim"
 src="2501.00656v3#S4.SS5.SSS0.Px1.p1">“consistently produces equal or
 better performance than any individual training
-run”</span><sup class="sn-ref"><a href="#note-27" title="OLMo et al. 2024, Section 4.5 Final Midtraining mix and Checkpoint Soups, ’Mid-training model merging or “s…">27b</a></sup>.
+run”</span><sup class="sn-ref"><a href="#note-28" title="OLMo et al. 2024, Section 4.5 Final Midtraining mix and Checkpoint Soups, ’Mid-training model merging or “s…">28b</a></sup>.
 The paper’s own table contains an exception: for one of six mixtures,
 the average scored <span class="claim"
-src="2501.00656v3#S4.T14">43.0</span><sup class="sn-ref"><a href="#note-27" title="OLMo et al. 2024, Table 14">27c</a></sup>
+src="2501.00656v3#S4.T14">43.0</span><sup class="sn-ref"><a href="#note-28" title="OLMo et al. 2024, Table 14">28c</a></sup>
 on the 200 questions of mathematics, and the best single run <span
 class="claim"
-src="2501.00656v3#S4.T14">60.5</span><sup class="sn-ref"><a href="#note-27" title="OLMo et al. 2024, Table 14">27c</a></sup>.
+src="2501.00656v3#S4.T14">60.5</span><sup class="sn-ref"><a href="#note-28" title="OLMo et al. 2024, Table 14">28c</a></sup>.
 For Olmo 3 32B, the average of two runs improved mathematics by <span
 class="claim" src="2512.13961v2#S3.SS5.SSS4.Px6.p1">2.9 and
-1.6</span><label id="note-28" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px6.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’</a></span></span>
+1.6</span><label id="note-29" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS5.SSS4.Px6.p1" target="_blank" rel="noopener" title="paragraph S3.SS5.SSS4.Px6.p1">Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’</a></span></span>
 points over the first and the second run, whereas for the 7B model
 initial experiments <span class="claim"
 src="2512.13961v2#S3.SS5.SSS4.Px6.p1">did not show similar
-gains</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+gains</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.
 Here averaging matters for a second reason: the difference between two
 runs of the same recipe is a direct measure of the variation that one
-microanneal ignores. In the 32B example, the two runs differed by about
-1.3 points in the mathematics aggregate, our difference of the two
-gains.</p>
+microanneal ignores. In the 32B example, the two runs differed by 1.3 or
+1.4 points in the mathematics aggregate. The report contradicts itself
+here: the two gains in its text differ by 1.3 points, whereas its table
+gives <span class="claim"
+src="2512.13961v2#S3.T13">66.8</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>
+for the first run and <span class="claim"
+src="2512.13961v2#S3.T13">65.4</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>
+for the second.</p>
 <div class="take">
 <p>Two runs of the same recipe can differ by more than a point. A gain
 of this size from a single short run needs a repeat before it decides
@@ -1320,7 +1330,7 @@ Document of 524,288: 524,288 − 32,768 = 491,520, or 94%</span></p>
 Its authors assume that a model learns a dependency only from examples
 at that distance, and they acknowledge that <span class="claim"
 src="2410.02660v4#S4.SS0.SSS0.Px2.p3">real training violates these
-assumptions</span><label id="note-29" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p3">Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…</a></span></span>.
+assumptions</span><label id="note-30" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px2.p3">Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…</a></span></span>.
 A model generalises from shorter distances to some degree. The count
 nevertheless explains two findings. Long documents that are cut into
 short sequences give no examples of long distances, and documents longer
@@ -1329,9 +1339,9 @@ than the target length still help (box below).</p>
 <p>Olmo 3 7B was extended to 65,536 tokens. In its 50-billion-token
 mixture, documents of 32,768 to 65,536 tokens <span class="claim"
 src="2512.13961v2#S3.T11">make up about 26% of the
-tokens</span><label id="note-30" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T11" target="_blank" rel="noopener" title="paragraph S3.T11">Olmo Team 2025 (Olmo 3), Table 11</a></span></span>,
+tokens</span><label id="note-31" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T11" target="_blank" rel="noopener" title="paragraph S3.T11">Olmo Team 2025 (Olmo 3), Table 11</a></span></span>,
 and <span class="claim" src="2512.13961v2#S3.T11">no document is
-longer</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+longer</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 At most half of their tokens have a partner 32,768 positions back, so at
 most about 13% of all tokens of the stage practise this distance. This
 leaves out any long documents among the short data, whose mean length is
@@ -1346,20 +1356,21 @@ same document. A long sequence filled with short documents adds
 none.</p>
 </div>
 <h3 id="sources-of-long-documents">Sources of long documents</h3>
-<p>Long documents are rare in web data. ProLong counted, among documents
-of at least 64K tokens, that <span class="claim"
+<p>Long documents are rare in web data. In the SlimPajama collection and
+in its own set of code repositories, ProLong counted, among documents of
+at least 64K tokens, that <span class="claim"
 src="2410.02660v4#S3.SS1.p2">code repositories hold 98.8B such tokens,
 books 33.2B, CommonCrawl 15.3B and ArXiv
-5.2B</span><label id="note-31" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">§3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">§3.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Data mixt…">§3.1 (paragraph heading 3), ¶1</a></span></span>.
+5.2B</span><label id="note-32" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">§3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">§3.1 (paragraph heading 2), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Data mixt…">§3.1 (paragraph heading 3), ¶1</a></span></span>.
 The repositories are not documents in the usual sense: ProLong built
 them <span class="claim" src="2410.02660v4#S3.SS1.SSS0.Px2.p1">by
 joining all files of a repository into one long
-document</span><sup class="sn-ref"><a href="#note-31" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">31b</a></sup>.
+document</span><sup class="sn-ref"><a href="#note-32" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Code repo…">32b</a></sup>.
 Its comparison of sources found that <span class="claim"
 src="2410.02660v4#S3.SS1.SSS0.Px3.p1">repositories alone gave the best
 results in the stress tests of recall, whereas books helped with a wider
 range of
-tasks</span><sup class="sn-ref"><a href="#note-31" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Data mixt…">31c</a></sup>,
+tasks</span><sup class="sn-ref"><a href="#note-32" title="Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ’Data mixt…">32c</a></sup>,
 and the best mixture was half books and half repositories. Olmo 3 used
 scientific papers converted from PDF, filtered by how well they compress
 with gzip, and added synthetic tasks to part of them (box below).</p>
@@ -1371,7 +1382,7 @@ papers. Which source helps depends on the kind of long task.</p>
 <p>A mixture of only long documents would teach the most long distances.
 Some earlier recipes did use <span class="claim"
 src="2410.02660v4#S3.SS2.p1">only long
-data</span><label id="note-32" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance</a></span></span>.
+data</span><label id="note-33" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance</a></span></span>.
 The table lists three that keep a large share of short data, with what
 each team measured to choose it.</p>
 <table>
@@ -1415,29 +1426,29 @@ against losses in other benchmarks</td>
 and the shares to tokens. In ProLong’s study, <span class="claim"
 src="2410.02660v4#S3.SS2.p2">the scores in short tasks fell steadily as
 the share of long data
-rose</span><label id="note-33" for="sn-72" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS2.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">§2.1 (paragraph heading 1), ¶1</a></span></span>.
+rose</span><label id="note-34" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S3.SS2.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">§2.1 (paragraph heading 1), ¶1</a></span></span>.
 With only long data, <span class="claim"
 src="2410.02660v4#S2.SS1.SSS0.Px1.p1">even the scores in long tasks were
 significantly
-lower</span><sup class="sn-ref"><a href="#note-33" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">33b</a></sup>
+lower</span><sup class="sn-ref"><a href="#note-34" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">34b</a></sup>
 after fine-tuning. The authors offer a hypothesis, not a measured cause:
 <span class="claim" src="2410.02660v4#S3.SS2.p2">a model that has
 specialised in long data alone is a poor starting point for general
-fine-tuning</span><sup class="sn-ref"><a href="#note-33" title="Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance">33a</a></sup>.
+fine-tuning</span><sup class="sn-ref"><a href="#note-34" title="Gao et al. 2024a, Section 3.2 Training only on long data hurts long-context performance">34a</a></sup>.
 Olmo 3’s team found in a test of 10 billion tokens that <span
 class="claim" src="2512.13961v2#S3.SS6.SSS3.Px1.p1">66% of long data
 cost 2.5 points on a subset of its benchmarks for base models, and 34%
 only
-0.8</span><label id="note-34" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’</a></span></span>.
+0.8</span><label id="note-35" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’</a></span></span>.
 Beam’s team chose <span class="claim"
 src="2611.26358v1#S3.SS6.p2">natural long documents for 50% of the data,
 synthetic questions and instructions for long context for 15%, and
 replayed data from pretraining and the first stage for the remaining
-35%</span><label id="note-35" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.SS6.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.p2">Team et al. 2026c, Section 3.6 Stage 2 Data</a></span></span>,
+35%</span><label id="note-36" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.SS6.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.p2">Team et al. 2026c, Section 3.6 Stage 2 Data</a></span></span>,
 after it <span class="claim" src="2611.26358v1#S3.SS6.p2">had often seen
 steady gains in tests of long context such as RULER, together with
 losses of different size in other
-benchmarks</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.</p>
+benchmarks</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.</p>
 <p>The three shares were chosen by different measures on different
 models, so they are not three estimates of one best value. One result
 speaks against a strong effect of the mixture. MAI-Base-1’s team gave
@@ -1445,30 +1456,30 @@ more weight to long documents, among other changes, in runs with small
 models that were judged mainly by loss, and <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p427">no
 change of this kind brought a meaningful
-gain</span><label id="note-36" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p427">MAI-Thinking-1: Building a Hill-Climbing Machine, C.1 Data</a></span></span>.</p>
+gain</span><label id="note-37" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p427">MAI-Thinking-1: Building a Hill-Climbing Machine, C.1 Data</a></span></span>.</p>
 <p>The team kept <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p427">the
 mixture of the preceding mid-training
-stage</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>,
+stage</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>,
 packed into longer sequences. In one of these runs, most of the
 improvement of the loss at 256K came <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p434">within
 the first 1-10% of the
-iterations</span><label id="note-37" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI-Thinking-1: Building a Hill-Climbing Machine</span>, <span class="pl">a</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.4 Speed of Adaptation">C.4 Speed of Adaptation</a>; <span class="pl">b</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">C.5 Final Recipe</a></span></span>,
+iterations</span><label id="note-38" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI-Thinking-1: Building a Hill-Climbing Machine</span>, <span class="pl">a</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.4 Speed of Adaptation">C.4 Speed of Adaptation</a>; <span class="pl">b</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">C.5 Final Recipe</a></span></span>,
 which the authors read as an adaptation to new positions and not as a
 new ability. The effect on the model after post-training was, in the
 words of the report, <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p435">less
 well
-characterized</span><sup class="sn-ref"><a href="#note-37" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">37b</a></sup>.</p>
+characterized</span><sup class="sn-ref"><a href="#note-38" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">38b</a></sup>.</p>
 <p>What the short documents are also matters. In ProLong, the choice of
 short data changed the long average by more than two points, from <span
 class="claim" src="2410.02660v4#S3.T6">52.0 to
-54.6</span><label id="note-38" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.T6" target="_blank" rel="noopener" title="paragraph S3.T6">Gao et al. 2024a, Table 6</a></span></span>,
+54.6</span><label id="note-39" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S3.T6" target="_blank" rel="noopener" title="paragraph S3.T6">Gao et al. 2024a, Table 6</a></span></span>,
 and Olmo 3 took <span class="claim"
 src="2512.13961v2#S3.SS6.SSS3.Px1.p1">short documents of high quality
 from its mid-training
-stage</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</p>
+stage</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">35</a></sup>.</p>
 <div class="take">
 <p>Keep a large share of good short documents, and choose it by both
 long and short scores after fine-tuning. The published shares of 34% to
@@ -1481,22 +1492,22 @@ the stream at fixed lengths, cuts long documents. During extension <span
 class="claim" src="2512.13961v2#S3.SS6.SSS4.Px2.p1">the training
 sequences therefore hold pieces that are shorter on average than the
 original
-documents</span><label id="note-39" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>.
+documents</span><label id="note-40" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Document packing’</a></span></span>.
 Olmo 3 therefore used <em>best-fit packing</em>, which places whole
 documents into sequences like items into boxes, and found that <span
 class="claim" src="2512.13961v2#S3.SS6.SSS4.Px2.p1">long-context scores
 were substantially higher than with concatenating and
-cutting</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+cutting</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.
 Beam uses a method that <span class="claim"
 src="2611.26358v1#S3.SS3.p1">keeps documents
-whole</span><label id="note-40" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Team et al. 2026c, Section 3.3 Sequence Packing</a></span></span>
+whole</span><label id="note-41" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Team et al. 2026c, Section 3.3 Sequence Packing</a></span></span>
 as well. Packing methods are described in
 <a class="lec" href="../f2-4-documents-to-batches/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 2.4">Lecture 2.4</a>
 <a class="lec" href="../f2-4-documents-to-batches/index.html#packing-documents-into-sequences" title="Tokenisation and data loading, section 6">§6</a>.</p>
 <p>Short documents that share a sequence should not attend to each
 other. In ProLong, the mask between documents raised the long average
 <span class="claim" src="2410.02660v4#A2.T20">from 53.6 to
-54.6</span><label id="note-41" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A2.T20" target="_blank" rel="noopener" title="paragraph A2.T20">Gao et al. 2024a, Table 20</a></span></span>
+54.6</span><label id="note-42" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#A2.T20" target="_blank" rel="noopener" title="paragraph A2.T20">Gao et al. 2024a, Table 20</a></span></span>
 and the short one from 64.9 to 65.5, a small gain in a single
 comparison. Llama 3’s team saw <span class="claim"
 src="2407.21783v3#S3.SS2.p2">little effect in standard
@@ -1504,7 +1515,7 @@ pretraining</span><sup class="sn-ref"><a href="#note-3" title="Same paper as not
 but importance for very long sequences, and Olmo 3 used the mask so that
 <span class="claim" src="2512.13961v2#S3.SS6.SSS4.Px3.p1">a token sees
 nothing outside its own
-document</span><label id="note-42" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>.</p>
+document</span><label id="note-43" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’</a></span></span>.</p>
 <div class="take">
 <p>Pack long documents whole and mask between documents. Both keep the
 long distances in the data and the short documents apart.</p>
@@ -1524,31 +1535,31 @@ src="2410.02660v4#S6.SS1.SSS0.Px1.p1"><math display="inline" xmlns="http://www.w
 at 64K and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.28</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">1.28\times 10^{8}</annotation></semantics></math>
 at
-512K</span><label id="note-43" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S6.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px1.p1">Gao et al. 2024a, Section 6.1 Final recipe, ‘RoPE frequency base tuning’</a></span></span>.
+512K</span><label id="note-44" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S6.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS1.SSS0.Px1.p1">Gao et al. 2024a, Section 6.1 Final recipe, ‘RoPE frequency base tuning’</a></span></span>.
 Olmo 3 <span class="claim" src="2512.13961v2#S3.SS6.SSS0.Px3.p1">used
 YaRN only in the layers with full attention and left the positions in
 the windowed layers as they
-were</span><label id="note-44" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’</a></span></span>,
+were</span><label id="note-45" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px3.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’</a></span></span>,
 since layers with a window of 4,096 tokens never see longer
-distances<label id="note-45" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024a</a>, <em>How to Train Long-Context Language Models (Effectively)</em></span></span>.</p>
+distances<label id="note-46" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2410.02660" target="_blank" rel="noopener" data-title="How to Train Long-Context Language Models (Effectively)" data-authors="Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen">Gao et al. 2024a</a>, <em>How to Train Long-Context Language Models (Effectively)</em></span></span>.</p>
 <p>Training on sequences longer than the target helped in ProLong: <span
 class="claim" src="2410.02660v4#S4.SS0.SSS0.Px2.p1">training at 512K
 substantially raised the scores in tests at
-64K</span><label id="note-46" for="sn-93" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">§4 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">§4 (paragraph heading 2), ¶2</a></span></span>.
+64K</span><label id="note-47" for="sn-98" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">§4 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">§4 (paragraph heading 2), ¶2</a></span></span>.
 The authors add that <span class="claim"
 src="2410.02660v4#S4.SS0.SSS0.Px2.p2">the longer sequences cost more and
 may not be the best use of
-compute</span><sup class="sn-ref"><a href="#note-46" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">46b</a></sup>.
+compute</span><sup class="sn-ref"><a href="#note-47" title="Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the training leng…">47b</a></sup>.
 MAI-Base-1’s team found that a stage at 32K followed by about 100
 billion tokens at 256K reached the loss of a far longer run at 128K:
 <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p433">tested
 at 128K, it equals the complete run of 1T
-tokens</span><label id="note-47" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p433">MAI-Thinking-1: Building a Hill-Climbing Machine, C.3 Progressive Context Length Scaling</a></span></span>.
+tokens</span><label id="note-48" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p433">MAI-Thinking-1: Building a Hill-Climbing Machine, C.3 Progressive Context Length Scaling</a></span></span>.
 The team still <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p435">chose
 the more conservative
-option</span><sup class="sn-ref"><a href="#note-37" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">37b</a></sup>
+option</span><sup class="sn-ref"><a href="#note-38" title="MAI-Thinking-1: Building a Hill-Climbing Machine, C.5 Final Recipe">38b</a></sup>
 of 64K followed by 256K, because the effect on post-training was not
 known.</p>
 </details>
@@ -1559,37 +1570,42 @@ Fine-tuning after extension, and synthetic long data
 <p>ProLong fine-tuned its model only on short conversations, <span
 class="claim" src="2410.02660v4#S5.p2">on average 1.2K and at most 4.1K
 tokens
-long</span><label id="note-48" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S5.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#abstract" target="_blank" rel="noopener" title="Gao et al. 2024a, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">§5 (paragraph heading 1), ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.02660v4#S5.T8" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 8">Table 8 (§5)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.02660v4#S5.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">§5 (paragraph heading 1), ¶2</a></span></span>,
+long</span><label id="note-49" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S5.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#abstract" target="_blank" rel="noopener" title="Gao et al. 2024a, abstract">abstract</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#A2.SS3.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, B.3 Initialization">Appendix 2.3, ¶1</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2410.02660v4#S5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">§5 (paragraph heading 1), ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2410.02660v4#S5.T8" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 8">Table 8 (§5)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2410.02660v4#S5.SS0.SSS0.Px1.p2" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">§5 (paragraph heading 1), ¶2</a></span></span>,
 and found that <span class="claim" src="2410.02660v4#abstract">this is
 enough for strong results in long-context
-tasks</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024a, abstract">48b</a></sup>.
-Adding synthetic long instructions made it worse: <span class="claim"
-src="2410.02660v4#S5.SS0.SSS0.Px1.p1">a share of only 1% already lowered
-the
-average</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">48c</a></sup>,
+tasks</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, abstract">49b</a></sup>.
+This model had been extended from <span class="claim"
+src="2410.02660v4#A2.SS3.p1">the instruction-tuned version of Llama 3
+8B</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, B.3 Initialization">49c</a></sup>,
+whereas the comparisons of data started from the base model. The finding
+may therefore depend on the instructions that it had learned before the
+extension (our inference). Adding synthetic long instructions made it
+worse: <span class="claim" src="2410.02660v4#S5.SS0.SSS0.Px1.p1">a share
+of only 1% already lowered the
+average</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">49d</a></sup>,
 from 55.7 to 54.1, and to <span class="claim"
 src="2410.02660v4#S5.T8">43.3 at
-50%</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024a, Table 8">48d</a></sup>.
+50%</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, Table 8">49e</a></sup>.
 The authors restrict the finding to their setting and consider it
 possible that <span class="claim"
 src="2410.02660v4#S5.SS0.SSS0.Px1.p2">with a very large set of short
 instructions, synthetic long data would preserve the long-context
-ability</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">48e</a></sup>.</p>
+ability</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, Section 5 Supervised Fine-Tuning for Long-Context LMs, ’Short-context instruction data yi…">49f</a></sup>.</p>
 <p>Other teams use synthetic long data with success. Olmo 3’s team named
 the difficulty: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS2.Px1.p1">data for long context have to be
 generated before there is a model that can process it, the “bootstrap
-problem”</span><label id="note-49" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS2.Px1.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Generation pipeline’</a></span></span>,
+problem”</span><label id="note-50" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS2.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS2.Px1.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Generation pipeline’</a></span></span>,
 and it inserted generated tasks that ask for counting or extraction over
 a whole paper into part of its PDFs: <span class="claim"
 src="2512.13961v2#S3.T11">1.94B tokens (3.88%) of the 50B-token
-mix</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>
+mix</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>
 and <span class="claim" src="2512.13961v2#S3.T11">6.08B
-(12.2%)</span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+(12.2%)</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup>.
 In TrajLong, long training examples compiled from agent records <span
 class="claim" src="2610.04973v1#S5.SS3.SSS4.p1">improved all six
 benchmarks
-tested</span><label id="note-50" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04973v1#S5.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS4.p1">Peng et al. 2026c, Section 5.3 Analysis, ‘5.3.4 TrajLong across Training Stages’</a></span></span>
+tested</span><label id="note-51" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.04973v1#S5.SS3.SSS4.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS4.p1">Peng et al. 2026c, Section 5.3 Analysis, ‘5.3.4 TrajLong across Training Stages’</a></span></span>
 when used in fine-tuning. The results differ in model, data, and task,
 and none of the studies compares the others’ data.</p>
 </details>
@@ -1614,7 +1630,7 @@ compares the count with measured time.</p>
 <p>Llama 3’s team <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">left long sequences to a later stage,
 because the compute of self-attention grows with the square of the
-length</span><label id="note-51" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’</a></span></span>.
+length</span><label id="note-52" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’</a></span></span>.
 Most recent runs follow this reasoning.
 <a class="figref" href="#fig-stages">Figure 2</a> draws the sequence
 length of seven runs against the share of their tokens.</p>
@@ -1637,10 +1653,10 @@ tokens, so the cost of a token grows much more slowly with the length
 DeepSeek-V4.1-Flash <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p12">used
 sparse attention from the beginning of its training, with sequences of
-64K</span><label id="note-52" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p12">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 1. Introduction</a></span></span>,
+64K</span><label id="note-53" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p12">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 1. Introduction</a></span></span>,
 and Nex N3 used <span class="claim"
 src="2612.19608v1#S4.SS1.SSS0.Px2.p1">64K in Phase
-1</span><label id="note-53" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19608v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p1">Bao et al. 2026b, Section 4.1 Training Recipe, ‘Multi-stage schedule’</a></span></span>.
+1</span><label id="note-54" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.19608v1#S4.SS1.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS0.Px2.p1">Bao et al. 2026b, Section 4.1 Training Recipe, ‘Multi-stage schedule’</a></span></span>.
 Two runs by two teams show that cheaper attention permits an earlier
 start. They do not show that an early start is better.</p>
 <div class="take">
@@ -1725,37 +1741,37 @@ phase)</td>
 </table>
 <p>Sources: Beam trains <span class="claim"
 src="2611.26358v1#S3.p1">850B tokens at
-32K</span><label id="note-54" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Team et al. 2026c, Section 3 Midtraining</a></span></span>
+32K</span><label id="note-55" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Team et al. 2026c, Section 3 Midtraining</a></span></span>
 and <span class="claim" src="2611.26358v1#S3.p1">100B at
-512K</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
+512K</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>
 after 23.8T, Step 3.5 Flash <span class="claim"
 src="2602.10604v2#S4.SS2.p1">about 17.6T tokens in pretraining and 750B
 in
-mid-training</span><label id="note-55" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.10604v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Huang et al. 2026h, Section 4.2 Training Curriculum</a></span></span>,
+mid-training</span><label id="note-56" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.10604v2#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Huang et al. 2026h, Section 4.2 Training Curriculum</a></span></span>,
 GLM-5 <span class="claim" src="2602.15763v2#S2.SS3.SSS0.Px1.p1">1T
 tokens at 32K, 500B at 128K, and 50B at
-200K</span><label id="note-56" for="sn-112" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GLM-5 Team 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.15763v2#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="GLM-5 Team 2026, Section 2.3 Mid-Training, ‘Extended context and training scale’">§2.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.15763v2#S2.p1" target="_blank" rel="noopener" title="GLM-5 Team 2026, Section 2 Pre-Training">§2, ¶1</a></span></span>
+200K</span><label id="note-57" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GLM-5 Team 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.15763v2#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="GLM-5 Team 2026, Section 2.3 Mid-Training, ‘Extended context and training scale’">§2.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.15763v2#S2.p1" target="_blank" rel="noopener" title="GLM-5 Team 2026, Section 2 Pre-Training">§2, ¶1</a></span></span>
 of <span class="claim" src="2602.15763v2#S2.p1">28.5
-trillion</span><sup class="sn-ref"><a href="#note-56" title="GLM-5 Team 2026, Section 2 Pre-Training">56b</a></sup>,
+trillion</span><sup class="sn-ref"><a href="#note-57" title="GLM-5 Team 2026, Section 2 Pre-Training">57b</a></sup>,
 MAI-Base-1 <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p12">30
 trillion tokens in its main phase and 3.55 trillion in
-mid-training</span><label id="note-57" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI-Thinking-1: Building a Hill-Climbing Machine</span>, <span class="pl">a</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2 Pre-training">Section 2 Pre-training</a>; <span class="pl">b</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases">Section 2.6.1 Training Phases</a></span></span>
+mid-training</span><label id="note-58" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MAI-Thinking-1: Building a Hill-Climbing Machine</span>, <span class="pl">a</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2 Pre-training">Section 2 Pre-training</a>; <span class="pl">b</span> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases">Section 2.6.1 Training Phases</a></span></span>
 with <span class="claim"
-src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#t8">150B</span><sup class="sn-ref"><a href="#note-57" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases">57b</a></sup>
+src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#t8">150B</span><sup class="sn-ref"><a href="#note-58" title="MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases">58b</a></sup>
 at 256K, MiniMax-M2 <span class="claim"
-src="2605.26494v2#S3.p3">9.3T</span><label id="note-58" for="sn-116" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.26494v2#S3.p3" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 3 Pre-Training Data">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS1.p1" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.1 Overall Architecture">§2.1, ¶1</a></span></span>
+src="2605.26494v2#S3.p3">9.3T</span><label id="note-59" for="sn-122" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.26494v2#S3.p3" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 3 Pre-Training Data">§3, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.26494v2#S2.SS1.p1" target="_blank" rel="noopener" title="Chen et al. 2026i, Section 2.1 Overall Architecture">§2.1, ¶1</a></span></span>
 in its decay phase, short data included, of <span class="claim"
-src="2605.26494v2#S2.SS1.p1">29.2T</span><sup class="sn-ref"><a href="#note-58" title="Chen et al. 2026i, Section 2.1 Overall Architecture">58b</a></sup>,
+src="2605.26494v2#S2.SS1.p1">29.2T</span><sup class="sn-ref"><a href="#note-59" title="Chen et al. 2026i, Section 2.1 Overall Architecture">59b</a></sup>,
 Nex N3 <span class="claim" src="2612.19608v1#S4.SS1.SSS0.Px2.p1">7.5T,
 4.9T, and
-3.0T</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>
+3.0T</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
 plus <span class="claim" src="2612.19608v1#S4.SS1.SSS0.Px2.p1">400B at
-1M</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
+1M</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>,
 and DeepSeek-V4.1-Flash 45T with <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p103">the
 step to 1M at
-34T</span><label id="note-59" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p103">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 4.2.2. Training Setups</a></span></span>.
+34T</span><label id="note-60" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p103">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 4.2.2. Training Setups</a></span></span>.
 For Step 3.5 Flash the share contains 1T tokens at 32K that its report
 counts as pretraining. For MiniMax-M2 it assumes that the 9.3T are part
 of the 29.2T, which the report does not say.</p>
@@ -1771,10 +1787,10 @@ width of the model. With the causal mask, a token is compared on average
 with half the tokens of its document.</p>
 <div class="runex">
 <p>Olmo 3 7B has <span class="claim" src="2512.13961v2#Ax2.T33">32
-layers</span><label id="note-60" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T33" target="_blank" rel="noopener" title="paragraph Ax2.T33">Olmo Team 2025 (Olmo 3), Table 33</a></span></span>
+layers</span><label id="note-61" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T33" target="_blank" rel="noopener" title="paragraph Ax2.T33">Olmo Team 2025 (Olmo 3), Table 33</a></span></span>
 of width 4,096, and <span class="claim" src="2512.13961v2#Ax2.T33">3/4
 of
-layers</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>
+layers</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>
 attend only within a window of 4,096 tokens. With N taken as 7 billion,
 6N is 42 billion operations. In a pretraining sequence of 8,192 tokens,
 the 8 full layers compare a token with 4,096 tokens on average, and the
@@ -1800,8 +1816,8 @@ layers, the same count gives 1.93. For the 70B model of
 full attention in 80 layers, a token of a document of 131,072 tokens
 costs about twice as much as one of 8,192.<span class="calc">Without
 windows | All 32 layers of Olmo 3 7B full: 93.5 ÷ 48.4 billion = 1.93 |
-The 70B model, all layers full, 131,072 against 8,192 tokens: 2.23 ÷
-1.08 = 2.1</span></p>
+The 70B model, all layers full, 131,072 against 8,192 tokens: 935 ÷ 452
+billion = 2.1</span></p>
 <p>The mixture lowers the cost further, because short documents, kept
 apart by the mask, stay cheap.</p>
 <div class="runex">
@@ -1825,11 +1841,11 @@ same rate for long sequences as for short ones. It does not.</p>
 <div class="runex">
 <p>Olmo 3 7B processed <span class="claim"
 src="2512.13961v2#Ax2.T34">7.7K, 8.5K and 4.0K tokens per second per
-device</span><label id="note-61" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T34" target="_blank" rel="noopener" title="paragraph Ax2.T34">Olmo Team 2025 (Olmo 3), Table 34</a></span></span>
+device</span><label id="note-62" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#Ax2.T34" target="_blank" rel="noopener" title="paragraph Ax2.T34">Olmo Team 2025 (Olmo 3), Table 34</a></span></span>
 in pretraining, mid-training, and extension. The report notes that <span
 class="claim" src="2512.13961v2#Ax2.T34">each throughput was measured at
 the end of its
-stage</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
+stage</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.
 A token of the extension stage took 1.9 times as long as one of
 pretraining, not 1.09 times, and the stage took 1.6% of the GPU time of
 pretraining.<span class="calc">Time of the extension stage of Olmo 3 7B
@@ -1840,7 +1856,7 @@ pretraining</span></p>
 stage <span class="claim" src="2512.13961v2#S3.SS6.SSS4.Px4.p1">split
 every training sequence over 8 devices by context parallelism, with 8K
 tokens on
-each</span><label id="note-62" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’</a></span></span>,
+each</span><label id="note-63" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS4.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS4.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’</a></span></span>,
 which adds exchanges between GPUs (see
 <a class="lec" href="../f4-2-tensor-sequence-context/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.2">Lecture 4.2</a>
 <a class="lec" href="../f4-2-tensor-sequence-context/index.html#context-parallelism" title="Tensor, sequence, and context parallelism, section 3">§3</a>),
@@ -1855,28 +1871,34 @@ by 1.9 where the count of operations grew by 1.09.</p>
 <summary>
 ProLong’s two stages: count and measured hours
 </summary>
-<p>ProLong trained Llama 3 8B (32 layers of width 4,096, full attention)
-for <span class="claim" src="2410.02660v4#S5.T9">20B tokens (2.2K H100
-hours)</span><label id="note-63" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S5.T9" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 9">Table 9 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 6.1 Final recipe">§6.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’">Appendix 1.3 (paragraph heading 1), ¶1</a></span></span>
+<p>ProLong trained its final model, which started from the
+instruction-tuned version of Llama 3 8B (32 layers of width 4,096, full
+attention), for <span class="claim" src="2410.02660v4#S5.T9">20B tokens
+(2.2K H100
+hours)</span><label id="note-64" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#S5.T9" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 9">Table 9 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.SS1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, Section 6.1 Final recipe">§6.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.02660v4#A1.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’">Appendix 1.3 (paragraph heading 1), ¶1</a></span></span>
 at 64K and then for 20 billion tokens (12.2K H100 hours) at 512K. In the
 second stage, 23% of the tokens come from documents of 524,288 tokens,
 40% from documents of 65,536, and 37% from short data, by our reading of
-its recipe. By the count of this section, the second stage needs twice
-the operations of the first. Measured, it took 5.5 times the
-GPU-hours.<span class="calc">Two stages of ProLong with 20 billion
-tokens each | Operations for a token: 54 billion in a document of 8,192
-tokens, 100 in one of 65,536, 460 in one of 524,288 | Stage 1: 0.63 ×
-100 + 0.37 × 54 = 83 billion | Stage 2: 0.23 × 460 + 0.40 × 100 + 0.37 ×
-54 = 166 billion | Ratio by operations: 2.0, ratio by GPU-hours: 12.2 ÷
-2.2 = 5.5</span> The second stage used <span class="claim"
+its recipe. The long share is 63%, and not the 60% of
+<a class="lec self" href="#training-on-long-documents">§2</a>, because
+the final recipe adds <span class="claim" src="2410.02660v4#S5.T9">3% of
+textbooks</span><sup class="sn-ref"><a href="#note-64" title="Gao et al. 2024a, Table 9">64a</a></sup>.
+By the count of this section, the second stage needs twice the
+operations of the first. Measured, it took 5.5 times the GPU-hours.<span
+class="calc">Two stages of ProLong with 20 billion tokens each |
+Operations for a token: 54 billion in a document of 8,192 tokens, 100 in
+one of 65,536, 460 in one of 524,288 | Stage 1: 0.63 × 100 + 0.37 × 54 =
+83 billion | Stage 2: 0.23 × 460 + 0.40 × 100 + 0.37 × 54 = 166 billion
+| Ratio by operations: 2.0, ratio by GPU-hours: 12.2 ÷ 2.2 = 5.5</span>
+The second stage used <span class="claim"
 src="2410.02660v4#S6.SS1.p1">sequence
-parallelism</span><sup class="sn-ref"><a href="#note-63" title="Gao et al. 2024a, Section 6.1 Final recipe">63b</a></sup>
+parallelism</span><sup class="sn-ref"><a href="#note-64" title="Gao et al. 2024a, Section 6.1 Final recipe">64b</a></sup>
 <span class="claim" src="2410.02660v4#A1.SS3.SSS0.Px1.p1">by the method
 of DeepSpeed-Ulysses, among 8 GPUs of one
-node</span><sup class="sn-ref"><a href="#note-63" title="Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’">63c</a></sup>,
+node</span><sup class="sn-ref"><a href="#note-64" title="Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’">64c</a></sup>,
 and the batch size doubled, <span class="claim"
 src="2410.02660v4#S5.T9">from 4M to 8M
-tokens</span><sup class="sn-ref"><a href="#note-63" title="Gao et al. 2024a, Table 9">63a</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-64" title="Gao et al. 2024a, Table 9">64a</a></sup>.
 The paper does not say how much each factor contributed. The gap shows
 only that a count of operations underestimates the time of very long
 sequences, here by almost three times.</p>
@@ -1899,9 +1921,7 @@ and lengths.</p>
 <p>A model that accepts 128,000 tokens can be given a long contract and
 a question about it. Whether the answer uses a clause on page 3 as well
 as one on page 90 is a different matter, and the length the model
-accepts does not answer it. This section first shows on a small case why
-there is no single answer, and then how published benchmarks measure
-it.</p>
+accepts does not answer it.</p>
 <h3 id="one-text-and-four-questions">One text and four questions</h3>
 <p>The following example is invented. A long text about the stock of a
 shop contains, somewhere, the sentence “A box holds 12 pens”, and much
@@ -1978,11 +1998,11 @@ it.</p>
 <p>A published example shows the same pattern in one model at one
 length. NoLiMa hides a sentence such as <span class="claim"
 src="2502.05167v3#S3.p2">“Actually, Yuki lives next to the Semper Opera
-House.”</span><label id="note-64" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Modarressi et al. 2025, Section 3 NoLiMa</a></span></span>
+House.”</span><label id="note-65" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S3.p2" target="_blank" rel="noopener" title="paragraph S3.p2">Modarressi et al. 2025, Section 3 NoLiMa</a></span></span>
 in book text and asks a question with other words, such as which
 character has been to Dresden. For Llama 3.3 70B with 32K tokens of
 text, it reports these
-scores<label id="note-65" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.05167" target="_blank" rel="noopener" data-title="NoLiMa: Long-Context Evaluation Beyond Literal Matching" data-authors="Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others">Modarressi et al. 2025</a>, <em>NoLiMa: Long-Context Evaluation Beyond Literal Matching</em></span></span>:</p>
+scores<label id="note-66" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.05167" target="_blank" rel="noopener" data-title="NoLiMa: Long-Context Evaluation Beyond Literal Matching" data-authors="Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others">Modarressi et al. 2025</a>, <em>NoLiMa: Long-Context Evaluation Beyond Literal Matching</em></span></span>:</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -1998,23 +2018,23 @@ scores<label id="note-65" for="sn-131" class="margin-toggle sidenote-number"></l
 <tr class="odd">
 <td style="text-align: left;">Repeats the words of the sentence</td>
 <td style="text-align: right;"><span class="claim"
-src="2502.05167v3#S4.T6">98.5</span><label id="note-66" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="paragraph S4.T6">Modarressi et al. 2025, Table 6</a></span></span></td>
+src="2502.05167v3#S4.T6">98.5</span><label id="note-67" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.T6" target="_blank" rel="noopener" title="paragraph S4.T6">Modarressi et al. 2025, Table 6</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">One step of association, with four names
 to choose from</td>
 <td style="text-align: right;"><span class="claim"
-src="2502.05167v3#S4.T6">93.1</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
+src="2502.05167v3#S4.T6">93.1</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">One step of association</td>
 <td style="text-align: right;"><span class="claim"
-src="2502.05167v3#S4.T6">56.2</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
+src="2502.05167v3#S4.T6">56.2</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Two steps of association</td>
 <td style="text-align: right;"><span class="claim"
-src="2502.05167v3#S4.T6">25.9</span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
+src="2502.05167v3#S4.T6">25.9</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2022,7 +2042,7 @@ src="2502.05167v3#S4.T6">25.9</span><sup class="sn-ref"><a href="#note-66" title
 src="2502.05167v3#S4.SS4.SSS4.p1">the question offers four names as
 answers, the correct one from the hidden sentence and three that occur
 elsewhere in the
-text</span><label id="note-67" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS4.p1">Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’</a></span></span>,
+text</span><label id="note-68" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS4.p1">Modarressi et al. 2025, Section 4.4 Results, ‘4.4.4 Ablation Study: Literal match effect’</a></span></span>,
 so a name in the question again matches a word of the text. The scores
 range from 26 to 99 for one model at one length.</p>
 <h3 id="two-rules-for-an-effective-length">Two rules for an effective
@@ -2030,15 +2050,15 @@ length</h3>
 <p>To turn scores into a length, a benchmark needs a rule. RULER uses a
 fixed score, <span class="claim"
 src="2404.06654v3#S4.SS0.SSS0.Px3.p1">that of Llama2-7b at a length of
-4K</span><label id="note-68" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsieh et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hsieh et al. 2024, Section 4 Experiments &amp;amp; Results, ‘Effective Context Size’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.06654v3#S4.T3" target="_blank" rel="noopener" title="Hsieh et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
+4K</span><label id="note-69" for="sn-144" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hsieh et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.06654v3#S4.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hsieh et al. 2024, Section 4 Experiments &amp;amp; Results, ‘Effective Context Size’">§4 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.06654v3#S4.T3" target="_blank" rel="noopener" title="Hsieh et al. 2024, Table 3">Table 3 (§4)</a></span></span>,
 <span class="claim"
-src="2404.06654v3#S4.T3">85.6%</span><sup class="sn-ref"><a href="#note-68" title="Hsieh et al. 2024, Table 3">68b</a></sup>,
+src="2404.06654v3#S4.T3">85.6%</span><sup class="sn-ref"><a href="#note-69" title="Hsieh et al. 2024, Table 3">69b</a></sup>,
 and <span class="claim" src="2404.06654v3#S4.T3">takes the longest
 length at which a model still exceeds it as the effective
-one</span><sup class="sn-ref"><a href="#note-68" title="Hsieh et al. 2024, Table 3">68b</a></sup>.
+one</span><sup class="sn-ref"><a href="#note-69" title="Hsieh et al. 2024, Table 3">69b</a></sup>.
 NoLiMa uses a threshold relative to each model: <span class="claim"
 src="2502.05167v3#S4.SS3.p2">the model has to exceed 85% of its own base
-score</span><label id="note-69" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp; Metric</a></span></span>,
+score</span><label id="note-70" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#S4.SS3.p2" target="_blank" rel="noopener" title="paragraph S4.SS3.p2">Modarressi et al. 2025, Section 4.3 Evaluation Setup &amp; Metric</a></span></span>,
 where the base score comes from texts of 250 to 1,000 tokens. A fixed
 threshold asks whether a model is good at a length. A relative one asks
 whether it keeps its own short score, so a weak model that stays weak
@@ -2046,7 +2066,7 @@ can pass it.</p>
 <div class="runex">
 <p>In its developers’ own evaluation, Olmo 3 7B scored on RULER <span
 class="claim" src="2512.13961v2#S3.T12">94.89, 91.21, 84.14, 78.79, and
-67.96</span><label id="note-70" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T12" target="_blank" rel="noopener" title="paragraph S3.T12">Olmo Team 2025 (Olmo 3), Table 12</a></span></span>
+67.96</span><label id="note-71" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.T12" target="_blank" rel="noopener" title="paragraph S3.T12">Olmo Team 2025 (Olmo 3), Table 12</a></span></span>
 at 4K, 8K, 16K, 32K, and 64K, as a base model before fine-tuning. With
 RULER’s fixed threshold of 85.6, its effective length is 8K. With a
 threshold of 85% of its own score at 4K, which is our adaptation of
@@ -2155,71 +2175,71 @@ ProLong’s authors found that <span class="claim"
 src="2410.02660v4#S2.SS1.p3">strong models (Llama 3.1 8B and 70B) reach
 the ceiling in this test and in the recall task of HELMET, whereas other
 kinds of tasks still separate
-them</span><label id="note-71" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks</a></span></span>.
+them</span><label id="note-72" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks</a></span></span>.
 RULER <span class="claim" src="2404.06654v3#abstract">extends the test
 by varying the kind and the number of the
-needles</span><label id="note-72" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hsieh et al. 2024, abstract</a></span></span>.
+needles</span><label id="note-73" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.06654v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Hsieh et al. 2024, abstract</a></span></span>.
 Its authors, who evaluated <span class="claim"
 src="2404.06654v3#abstract">17 models in 13
-tasks</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>,
+tasks</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>,
 found that <span class="claim" src="2404.06654v3#abstract">only half of
 them still perform satisfactorily at 32K, although all claim at least
 this
-length</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.
+length</span><sup class="sn-ref"><a href="#note-73" title="Same paper as note 73">73</a></sup>.
 Llama 3.1 8B, which claims 128K, has <span class="claim"
 src="2404.06654v3#S4.T3">an effective length of
-32K</span><sup class="sn-ref"><a href="#note-68" title="Hsieh et al. 2024, Table 3">68b</a></sup>
+32K</span><sup class="sn-ref"><a href="#note-69" title="Hsieh et al. 2024, Table 3">69b</a></sup>
 there.</p>
 <p>NoLiMa tested <span class="claim" src="2502.05167v3#abstract">13
 popular models for which a context of 128K tokens or more is
-claimed</span><label id="note-73" for="sn-147" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#abstract" target="_blank" rel="noopener" title="Modarressi et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T3" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 3">Table 3 (§4)</a></span></span>.
+claimed</span><label id="note-74" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Modarressi et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2502.05167v3#abstract" target="_blank" rel="noopener" title="Modarressi et al. 2025, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2502.05167v3#S4.T3" target="_blank" rel="noopener" title="Modarressi et al. 2025, Table 3">Table 3 (§4)</a></span></span>.
 <span class="claim" src="2502.05167v3#abstract">At 32K, 11 of them
 scored less than half of their strong results on short
-text</span><sup class="sn-ref"><a href="#note-73" title="Modarressi et al. 2025, abstract">73a</a></sup>,
+text</span><sup class="sn-ref"><a href="#note-74" title="Modarressi et al. 2025, abstract">74a</a></sup>,
 and GPT-4o, the best, <span class="claim"
 src="2502.05167v3#abstract">declined from 99.3%, almost perfect, to
-69.7%</span><sup class="sn-ref"><a href="#note-73" title="Modarressi et al. 2025, abstract">73a</a></sup>,
+69.7%</span><sup class="sn-ref"><a href="#note-74" title="Modarressi et al. 2025, abstract">74a</a></sup>,
 with an effective length of <span class="claim"
-src="2502.05167v3#S4.T3">8K</span><sup class="sn-ref"><a href="#note-73" title="Modarressi et al. 2025, Table 3">73b</a></sup>.
+src="2502.05167v3#S4.T3">8K</span><sup class="sn-ref"><a href="#note-74" title="Modarressi et al. 2025, Table 3">74b</a></sup>.
 Llama 3.1 8B, which reaches 32K on RULER, has on NoLiMa <span
 class="claim" src="2502.05167v3#S4.T3">a base score of 76.7, a threshold
 of 65.2 and an effective length of
-1K</span><sup class="sn-ref"><a href="#note-73" title="Modarressi et al. 2025, Table 3">73b</a></sup>.
+1K</span><sup class="sn-ref"><a href="#note-74" title="Modarressi et al. 2025, Table 3">74b</a></sup>.
 The two lengths of the same model differ by a factor of 32, because the
 tests ask different questions and use different rules.</p>
 <p>BABILong’s authors conclude that <span class="claim"
 src="2406.10149v2#abstract">“popular LLMs effectively utilize only
 10-20% of the
-context”</span><label id="note-74" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#abstract" target="_blank" rel="noopener" title="Kuratov et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p2" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶2</a></span></span>.
+context”</span><label id="note-75" for="sn-159" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kuratov et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.10149v2#abstract" target="_blank" rel="noopener" title="Kuratov et al. 2024, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p3" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶3</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2406.10149v2#S3.SS1.p2" target="_blank" rel="noopener" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">§3.1, ¶2</a></span></span>.
 On the task with one fact, <span class="claim"
 src="2406.10149v2#S3.SS1.p3">most models use a text efficiently only up
 to 4K tokens. Exceptions are GPT-4 and Llama 3.1 70B, good up to 16K,
 and Gemini Pro 1.5 and Qwen 2.5 70B, good up to
-64K</span><sup class="sn-ref"><a href="#note-74" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">74b</a></sup>,
+64K</span><sup class="sn-ref"><a href="#note-75" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">75b</a></sup>,
 with 85% as the passing score. The authors add that <span class="claim"
 src="2406.10149v2#S3.SS1.p2">this threshold has no general validity, and
 that each task calls for its
-own</span><sup class="sn-ref"><a href="#note-74" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">74c</a></sup>.</p>
+own</span><sup class="sn-ref"><a href="#note-75" title="Kuratov et al. 2024, Section 3.1 Evaluation of Effective Context Size">75c</a></sup>.</p>
 <p>ATLAS, a benchmark of 2026, <span class="claim"
 src="2605.28079v1#abstract">scores a model by the area under its curve
-of score against length, always over the range from 8K to
-1M</span><label id="note-75" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Huang et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.28079v1#abstract" target="_blank" rel="noopener" title="Huang et al. 2026i, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.28079v1#S4.SS2.p2" target="_blank" rel="noopener" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.28079v1#S4.SS1.p1" target="_blank" rel="noopener" title="Huang et al. 2026i, Section 4.1 Evaluation Setup">§4.1, ¶1</a></span></span>.
+of score against length, on one grid of lengths from 8K to 1M for all
+models</span><label id="note-76" for="sn-162" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Huang et al. 2026i</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.28079v1#abstract" target="_blank" rel="noopener" title="Huang et al. 2026i, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.28079v1#S4.SS2.p2" target="_blank" rel="noopener" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">§4.2, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.28079v1#S4.SS1.p1" target="_blank" rel="noopener" title="Huang et al. 2026i, Section 4.1 Evaluation Setup">§4.1, ¶1</a></span></span>.
 Across its <span class="claim" src="2605.28079v1#S4.SS2.p2">26 models,
 the score decays by 24.3% on average, with large differences between
-them</span><sup class="sn-ref"><a href="#note-75" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">75b</a></sup>,
+them</span><sup class="sn-ref"><a href="#note-76" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">76b</a></sup>,
 and <span class="claim" src="2605.28079v1#S4.SS2.p2">the order of the
 models at 128K is no reliable guide to their order near
-1M</span><sup class="sn-ref"><a href="#note-75" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">75b</a></sup>.
+1M</span><sup class="sn-ref"><a href="#note-76" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">76b</a></sup>.
 The decay compares the score over 8K to 128K with that over 8K to 1M.
 Models that accept less than a tested length <span class="claim"
 src="2605.28079v1#S4.SS1.p1">received a shortened
-input</span><sup class="sn-ref"><a href="#note-75" title="Huang et al. 2026i, Section 4.1 Evaluation Setup">75c</a></sup>,
+input</span><sup class="sn-ref"><a href="#note-76" title="Huang et al. 2026i, Section 4.1 Evaluation Setup">76c</a></sup>,
 so part of the decay reflects their limit and not a poor use of the
 context.</p>
 <p>Newer models than the tested ones may behave differently. In the
 appendix of NoLiMa, GPT-4.1, with a claimed length of 1M, reaches <span
 class="claim" src="2502.05167v3#A4.T10">an effective length of
-16K</span><label id="note-76" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#A4.T10" target="_blank" rel="noopener" title="paragraph A4.T10">Modarressi et al. 2025, Table 10</a></span></span>,
+16K</span><label id="note-77" for="sn-166" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-166" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.05167v3#A4.T10" target="_blank" rel="noopener" title="paragraph A4.T10">Modarressi et al. 2025, Table 10</a></span></span>,
 twice that of GPT-4o. Scores that a vendor reports for its own model,
 such as those of Olmo 3 above, come from tests that the vendor selected
 and ran itself.</p>
@@ -2238,12 +2258,12 @@ the far context does not. In ProLong’s study, <span class="claim"
 src="2410.02660v4#S2.SS1.SSS0.Px1.p1">the perplexity kept improving as
 the share of long data rose, but with only long data the scores in
 long-context tasks were significantly
-worse</span><sup class="sn-ref"><a href="#note-33" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">33b</a></sup>.
+worse</span><sup class="sn-ref"><a href="#note-34" title="Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’">34b</a></sup>.
 ProLong’s authors therefore evaluated their choices <span class="claim"
 src="2410.02660v4#abstract">on a broad range of long-context tasks, not
 by perplexity or a simple needle test, and after fine-tuning, which in
 their view shows the long-context abilities
-better</span><sup class="sn-ref"><a href="#note-48" title="Gao et al. 2024a, abstract">48b</a></sup>.</p>
+better</span><sup class="sn-ref"><a href="#note-49" title="Gao et al. 2024a, abstract">49b</a></sup>.</p>
 <div class="take">
 <p>Use loss on long documents as a quick check during training, not as
 evidence that a model uses its context.</p>
@@ -2255,36 +2275,37 @@ Benchmarks that rank models differently
 <p>The same pair of models can be ranked in opposite order by two
 benchmarks. ProLong’s paper reports, at 128K, <span class="claim"
 src="2410.02660v4#A2.T26">71.9 for
-ProLong</span><label id="note-77" for="sn-162" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#A2.T26" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 26">Table 26 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.T10" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 10">Table 10 (§6)</a></span></span>
+ProLong</span><label id="note-78" for="sn-169" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gao et al. 2024a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.02660v4#A2.T26" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 26">Table 26 (Appendix 2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.02660v4#S6.T10" target="_blank" rel="noopener" title="Gao et al. 2024a, Table 10">Table 10 (§6)</a></span></span>
 and <span class="claim" src="2410.02660v4#A2.T26">81.3 for Llama 3.1
-8B</span><sup class="sn-ref"><a href="#note-77" title="Gao et al. 2024a, Table 26">77a</a></sup>
+8B</span><sup class="sn-ref"><a href="#note-78" title="Gao et al. 2024a, Table 26">78a</a></sup>
 on RULER, but <span class="claim"
-src="2410.02660v4#S6.T10">49.4</span><sup class="sn-ref"><a href="#note-77" title="Gao et al. 2024a, Table 10">77b</a></sup>
+src="2410.02660v4#S6.T10">49.4</span><sup class="sn-ref"><a href="#note-78" title="Gao et al. 2024a, Table 10">78b</a></sup>
 and <span class="claim"
-src="2410.02660v4#S6.T10">46.5</span><sup class="sn-ref"><a href="#note-77" title="Gao et al. 2024a, Table 10">77b</a></sup>
-on its HELMET average. The authors trust their own suite more and argue
-that <span class="claim" src="2410.02660v4#A2.T26">“RULER and
+src="2410.02660v4#S6.T10">46.5</span><sup class="sn-ref"><a href="#note-78" title="Gao et al. 2024a, Table 10">78b</a></sup>
+on the average of HELMET. The authors, who had developed ProLong with a
+part of HELMET, trust this suite more and cite its paper for the
+judgement that <span class="claim" src="2410.02660v4#A2.T26">“RULER and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∞</mi><annotation encoding="application/x-tex">\infty</annotation></semantics></math>
 Bench cannot reliably reflect long-context performance as their domain
 coverage is narrow and their evaluation metrics are
-noisy”</span><sup class="sn-ref"><a href="#note-77" title="Gao et al. 2024a, Table 26">77a</a></sup>.
+noisy”</span><sup class="sn-ref"><a href="#note-78" title="Gao et al. 2024a, Table 26">78a</a></sup>.
 Olmo 3’s team made the opposite choice: <span class="claim"
 src="2512.13961v2#S3.SS6.SSS0.Px4.p1">RULER was the main measure by
 which it developed its recipe for long
-context</span><label id="note-78" for="sn-167" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-167" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Overall results’</a></span></span>,
+context</span><label id="note-79" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px4.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Overall results’</a></span></span>,
 and it <span class="claim" src="2512.13961v2#S3.SS6.SSS0.Px4.p1">did not
 use HELMET until the final checkpoints were
-tested</span><sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>.
+tested</span><sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>.
 In ATLAS, the two layers of its classification of tasks <span
 class="claim" src="2605.28079v1#abstract">share only 61% of cross-model
-variance</span><sup class="sn-ref"><a href="#note-75" title="Huang et al. 2026i, abstract">75a</a></sup>,
+variance</span><sup class="sn-ref"><a href="#note-76" title="Huang et al. 2026i, abstract">76a</a></sup>,
 and GPT-5.2 <span class="claim" src="2605.28079v1#S4.SS2.p1">drops from
 4th to
-8th</span><label id="note-79" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.28079v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings</a></span></span>
+8th</span><label id="note-80" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.28079v1#S4.SS2.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.p1">Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings</a></span></span>
 when the range is extended from 128K to 1M, while the intervals of the
 scores <span class="claim" src="2605.28079v1#S4.SS2.p2">are typically
 1–2
-points</span><sup class="sn-ref"><a href="#note-75" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">75b</a></sup>.
+points</span><sup class="sn-ref"><a href="#note-76" title="Huang et al. 2026i, Section 4.2 Length-Aware Scoring Changes Model Rankings">76b</a></sup>.
 A team that guides a recipe by one benchmark should keep another one
 unseen, as Olmo 3 did.</p>
 </details>
@@ -2323,15 +2344,15 @@ loss as a cost of the extension in that recipe.</p>
 tokens and then mid-trained at 256K. After mid-training, <span
 class="claim" src="2610.38095v1#S2.SS4.p2">its RULER score at 1M had
 fallen from 79.9 to
-33.5</span><label id="note-80" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">NVIDIA et al. 2026c, Section 2.4 Long Context</a></span></span>,
+33.5</span><label id="note-81" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.38095v1#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">NVIDIA et al. 2026c, Section 2.4 Long Context</a></span></span>,
 and the team added a short long-context stage, <span class="claim"
 src="2610.38095v1#S2.SS4.p2">9B tokens by the earlier recipe, which
 brought the score back to
-81.0</span><sup class="sn-ref"><a href="#note-80" title="Same paper as note 80">80</a></sup>.
+81.0</span><sup class="sn-ref"><a href="#note-81" title="Same paper as note 81">81</a></sup>.
 Losses during a stage can also be temporary. ProLong’s average short
 score <span class="claim" src="2410.02660v4#S4.SS0.SSS0.Px1.p1">fell at
 first below that of the starting model and then slowly
-recovered</span><label id="note-81" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the number of ste…</a></span></span>
+recovered</span><label id="note-82" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2410.02660v4#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px1.p1">Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ’Increasing the number of ste…</a></span></span>
 during training at 64K, and again after the switch to 512K. A check in
 the middle of a stage can therefore mislead in either direction.</p>
 <div class="take">
@@ -2345,35 +2366,35 @@ second.</p>
 class="claim" src="2512.13961v2#S3.SS6.SSS0.Px2.p1">the context was
 extended before mid-training in Llama 3.1, after it in Qwen 2.5 and 3,
 and only after supervised fine-tuning in GLM
-4.5</span><label id="note-82" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘High variance in open-model recipes’</a></span></span>.
-Olmo 3 itself extended after mid-training. The NVIDIA study compared two
-orders for one model, in its own evaluation: a long-context stage
-directly after pretraining, or mid-training at 256K first. With
-mid-training first, the RULER score at 256K was <span class="claim"
-src="2610.22019v1#S5.T8">79.7 against
-76.6</span><label id="note-83" for="sn-180" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S5.T8" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 8">Table 8 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS1.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.1 Midtraining as a long-context stage">§5.1, ¶1</a></span></span>,
+4.5</span><label id="note-83" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S3.SS6.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS6.SSS0.Px2.p1">Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘High variance in open-model recipes’</a></span></span>.
+Olmo 3 itself extended after mid-training. The NVIDIA study tested one
+part of this question, in its own evaluation of one model: whether it
+helps to insert mid-training at 256K before the long-context stage. The
+baseline had no mid-training at all. With mid-training, the RULER score
+at 256K was <span class="claim" src="2610.22019v1#S5.T8">79.7 against
+76.6</span><label id="note-84" for="sn-187" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Singhal et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.22019v1#S5.T8" target="_blank" rel="noopener" title="Singhal et al. 2026, Table 8">Table 8 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.22019v1#S5.SS1.p1" target="_blank" rel="noopener" title="Singhal et al. 2026, Section 5.1 Midtraining as a long-context stage">§5.1, ¶1</a></span></span>,
 with <span class="claim" src="2610.22019v1#S5.SS1.p1">100B more
-tokens</span><sup class="sn-ref"><a href="#note-83" title="Singhal et al. 2026, Section 5.1 Midtraining as a long-context stage">83b</a></sup>
-of training. At 8K to 32K this order was up to two points lower. The
-authors conclude that <span class="claim" src="2610.22019v1#S3.SS1.p1">a
-mature pipeline would place mid-training before the last long-context
-stage</span><sup class="sn-ref"><a href="#note-26" title="Singhal et al. 2026, Section 3.1 Training">26a</a></sup>.
-Their comparison spends more tokens on one side and is a single run, so
-it supports the order for this case but does not settle it in
-general.</p>
+tokens</span><sup class="sn-ref"><a href="#note-84" title="Singhal et al. 2026, Section 5.1 Midtraining as a long-context stage">84b</a></sup>
+of training. At 8K to 32K it was up to two points lower. The authors
+conclude that <span class="claim" src="2610.22019v1#S3.SS1.p1">a mature
+pipeline would place mid-training before the last long-context
+stage</span><sup class="sn-ref"><a href="#note-27" title="Singhal et al. 2026, Section 3.1 Training">27a</a></sup>.
+Their comparison is a single run with more tokens on one side, and it
+does not contain the reverse order. It therefore does not show which
+order is better.</p>
 <p>Llama 3’s team stated its check for each step of extension
 explicitly: it measured whether <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">short-context scores had fully
 returned to their earlier level, and whether the model solved
 needle-in-a-haystack tasks up to the new length without
-error</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+error</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 <a class="lec self" href="#how-much-of-the-context-a-model-uses">§4</a>
 shows that the second condition is weak: a needle test can be passed by
 a model that fails harder questions at the same length.</p>
 <div class="take">
-<p>Teams order mid-training and extension differently, and the one
-comparison read here does not settle the question. Whichever comes last
-should be followed by checks of both short and long abilities.</p>
+<p>Teams order mid-training and extension differently, and we found no
+comparison of the two orders at equal cost. Whichever comes last should
+be followed by checks of both short and long abilities.</p>
 </div>
 <h3 id="a-plan-for-the-two-stages">A plan for the two stages</h3>
 <p>The findings of this lecture can be collected into a sequence of
@@ -2475,7 +2496,7 @@ The NVIDIA study names the comparison with longer pretraining or
 fine-tuning as missing.</li>
 <li><strong>Variation of a microanneal.</strong> No report that we read
 gives the spread of a short anneal over several seeds. The two runs of
-Olmo 3 32B differed by about 1.3 points in mathematics, which suggests
+Olmo 3 32B differed by 1.3 or 1.4 points in mathematics, which suggests
 that single-run gains of this size need repeating.</li>
 <li><strong>From sources to mixtures.</strong> How often a source that
 wins alone loses in a mixture is not stated in the reports we read. The
@@ -2519,14 +2540,14 @@ treated as independent samples? How many questions would make this
 interval about ±3 points? What does a paired comparison show if the
 results of 50 questions changed between the runs?</li>
 <li>Olmo 3 32B has <span class="claim" src="2512.13961v2#Ax2.T33">64
-layers</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>
+layers</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>
 of width 5,120, a quarter of them with full attention and the rest with
 windows of 4,096 tokens. It was pretrained on <span class="claim"
 src="2512.13961v2#Ax2.T35">5.5T</span><sup class="sn-ref"><a href="#note-2" title="Olmo Team 2025 (Olmo 3), Table 35">2a</a></sup>
 tokens and extended with 100 billion tokens to 65,536, with the same
 mixture of 34% long documents. Its throughput fell from <span
 class="claim" src="2512.13961v2#Ax2.T34">2.0K to
-1.3K</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>
+1.3K</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>
 tokens per second per device. Estimate the ratio of operations of a long
 token to a short one, the share of operations of the stage, and its
 share of GPU time.</li>
@@ -2546,7 +2567,7 @@ before. Name two possible reasons.</li>
 <ol start="8" type="1">
 <li>Llama 3.1 8B scored <span class="claim"
 src="2404.06654v3#S4.T3">95.5, 93.8, 91.6, 87.4, 84.7, and
-77.0</span><sup class="sn-ref"><a href="#note-68" title="Hsieh et al. 2024, Table 3">68b</a></sup>
+77.0</span><sup class="sn-ref"><a href="#note-69" title="Hsieh et al. 2024, Table 3">69b</a></sup>
 on RULER at 4K to 128K. What effective length do you report under
 RULER’s rule, and what under a threshold of 85% of its score at 4K?
 Which would you put in a model card, and what else would you add?</li>
@@ -2645,11 +2666,11 @@ hold for larger models, for mixtures of specialists, or for other data.
 The budgets of other runs
 (<a class="lec self" href="#length-and-cost-over-a-run">§3</a>) are
 reported without the tests behind them.</li>
-<li><strong>Comparisons that change more than one thing.</strong> The
-NVIDIA comparison of orders spends 100 billion more tokens on one side.
-The results on agent records differ in model, data, and fine-tuning.
-Base scores and scores after fine-tuning are often reported for
-different sets of runs.</li>
+<li><strong>Comparisons that change more than one thing.</strong> In the
+NVIDIA study, the baseline for mid-training before extension has no
+mid-training and reads 100 billion fewer tokens. The results on agent
+records differ in model, data, and fine-tuning. Base scores and scores
+after fine-tuning are often reported for different sets of runs.</li>
 <li><strong>Benchmarks of long context.</strong> Each benchmark asks its
 own questions and uses its own rule, and they rank models differently
 (<a class="lec self" href="#how-much-of-the-context-a-model-uses">§4</a>).
@@ -2713,7 +2734,7 @@ throughput</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Fine-tuning as the check of mid-training,
-agent records, learning rate, order of stages</td>
+agent records, learning rate, mid-training before extension</td>
 <td style="text-align: left;">Singhal et al., NVIDIA</td>
 <td style="text-align: left;">preprint</td>
 <td style="text-align: left;">2026</td>
@@ -2781,21 +2802,21 @@ matches</td>
 <li>Gao et al., <em>How to Train Long-Context Language Models
 (Effectively)</em> (2024): controlled comparisons of data, mixtures,
 lengths, and fine-tuning for extension, all evaluated after
-fine-tuning<sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</li>
+fine-tuning<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</li>
 <li>Olmo Team, <em>Olmo 3</em> (2025), §3.5 and §3.6: microanneals,
 integration tests, and the extension recipe of a fully open
 model<sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>.</li>
 <li>OLMo et al., <em>2 OLMo 2 Furious</em> (2024),
 <a class="lec self" href="#how-much-of-the-context-a-model-uses">§4</a>:
 the first published microanneals, with their mixtures and
-scores<label id="note-84" for="sn-190" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener" data-title="2 OLMo 2 Furious" data-authors="Team OLMo, Pete Walsh, Luca Soldaini, and 40 others">OLMo et al. 2024</a>, <em>2 OLMo 2 Furious</em></span></span>.</li>
+scores<label id="note-85" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener" data-title="2 OLMo 2 Furious" data-authors="Team OLMo, Pete Walsh, Luca Soldaini, and 40 others">OLMo et al. 2024</a>, <em>2 OLMo 2 Furious</em></span></span>.</li>
 <li>Singhal et al., <em>Priming Base Models for Agentic
 Post-Training</em> (2026): mid-training evaluated after fine-tuning,
 with its limits
 stated<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</li>
 <li>Hsieh et al., <em>RULER</em> (2024), and Modarressi et al.,
 <em>NoLiMa</em> (2025): two tests of effective context with two
-rules<label id="note-85" for="sn-192" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-192" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>, <em>RULER: What’s the Real Context Size of Your Long-Context Language Models?</em></span></span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup>.</li>
+rules<label id="note-86" for="sn-199" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-199" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.06654" target="_blank" rel="noopener" data-title="RULER: What’s the Real Context Size of Your Long-Context Language Models?" data-authors="Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others">Hsieh et al. 2024</a>, <em>RULER: What’s the Real Context Size of Your Long-Context Language Models?</em></span></span><sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f6-0-sft-data/index.html">← Lecture 6.0: Fine-tuning: data and loss</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Bao et al. 2026b.</b> Nex N3-266B-Base Technical Report: Scaling Human Supervision to the Full Pre-training Corpus. Kangjie Bao, Xiaojie Cai, Xintong Cai, and 56 others. <a href="https://arxiv.org/abs/2612.19608" rel="noopener">arXiv:2612.19608</a></li><li><b>Chen et al. 2026i.</b> The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence. Aili Chen, Aonian Li, Baichuan Zhou, and 215 others. <a href="https://arxiv.org/abs/2605.26494" rel="noopener">arXiv:2605.26494</a></li><li><b>Gao et al. 2024a.</b> How to Train Long-Context Language Models (Effectively). Tianyu Gao, Alexander Wettig, Howard Yen, Danqi Chen. <a href="https://arxiv.org/abs/2410.02660" rel="noopener">arXiv:2410.02660</a></li><li><b>GLM-5 Team 2026.</b> GLM-5: from Vibe Coding to Agentic Engineering. GLM-5-Team, :, Aohan Zeng, and 184 others. <a href="https://arxiv.org/abs/2602.15763" rel="noopener">arXiv:2602.15763</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Hsieh et al. 2024.</b> RULER: What’s the Real Context Size of Your Long-Context Language Models?. Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, and 5 others. <a href="https://arxiv.org/abs/2404.06654" rel="noopener">arXiv:2404.06654</a></li><li><b>Huang et al. 2026h.</b> Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters. Ailin Huang, Ang Li, Aobo Kong, and 213 others. <a href="https://arxiv.org/abs/2602.10604" rel="noopener">arXiv:2602.10604</a></li><li><b>Huang et al. 2026i.</b> ATLAS: All-round Testing of Long-context Abilities across Scales. Deli Huang, Cunguang Wang, Hongyin Tang, and 15 others. <a href="https://arxiv.org/abs/2605.28079" rel="noopener">arXiv:2605.28079</a></li><li><b>Kuratov et al. 2024.</b> BABILong: Testing the Limits of LLMs with Long Context Reasoning-in-a-Haystack. Yuri Kuratov, Aydar Bulatov, Petr Anokhin, and 4 others. <a href="https://arxiv.org/abs/2406.10149" rel="noopener">arXiv:2406.10149</a></li><li><b>Mo et al. 2025.</b> Mid-Training of Large Language Models: A Survey. Kaixiang Mo, Yuxin Shi, Weiwei Weng, and 4 others. <a href="https://arxiv.org/abs/2510.06826" rel="noopener">arXiv:2510.06826</a></li><li><b>Modarressi et al. 2025.</b> NoLiMa: Long-Context Evaluation Beyond Literal Matching. Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, and 4 others. <a href="https://arxiv.org/abs/2502.05167" rel="noopener">arXiv:2502.05167</a></li><li><b>NVIDIA et al. 2026c.</b> Nemotron 3.5 Super and Lightning: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Models for Agentic AI. NVIDIA, :, Aastha Jhunjhunwala, and 556 others. <a href="https://arxiv.org/abs/2610.38095" rel="noopener">arXiv:2610.38095</a></li><li><b>OLMo et al. 2024.</b> 2 OLMo 2 Furious. Team OLMo, Pete Walsh, Luca Soldaini, and 40 others. <a href="https://arxiv.org/abs/2501.00656" rel="noopener">arXiv:2501.00656</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Peng et al. 2026c.</b> TrajLong: Co-Designing Agentic and Long-Context Supervision for Mid-Training. Miao Peng, Qintong Zhang, Nuo Chen, and 8 others. <a href="https://arxiv.org/abs/2610.04973" rel="noopener">arXiv:2610.04973</a></li><li><b>Singhal et al. 2026.</b> Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe. Soumye Singhal, Joseph Jennings, Ka Shun Shum, and 11 others. <a href="https://arxiv.org/abs/2610.22019" rel="noopener">arXiv:2610.22019</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>MAI-Thinking-1: Building a Hill-Climbing Machine.</b> <a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" rel="noopener">microsoft.ai</a></li></ol></section></article></main>
@@ -3448,6 +3469,6 @@ rules<label id="note-85" for="sn-192" class="margin-toggle sidenote-number"></la
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.20 · 2026-12-25 · 181 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.21 · 2026-12-25 · 187 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

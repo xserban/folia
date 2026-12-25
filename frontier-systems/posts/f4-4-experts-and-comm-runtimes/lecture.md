@@ -1,6 +1,6 @@
 # Expert parallelism and communication
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yan et al. 2026a, 4.2. Breaking the Communication Wall], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what is exchanged when the experts of a layer are spread over several accelerators, why the exchange is uneven and expensive, and how the program that carries out communication has adapted to it. Reading time about 50 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds traffic in the network, loads known from generated data, single rows and blocks, and further runtimes). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.2 for the links and the all-to-all exchange, on 3.3 for models with experts, and on 4.1 for hidden and exposed communication. Lecture 4.5 combines the kinds of parallelism.*
@@ -11,7 +11,7 @@ A mixture-of-experts model stores many small networks in each layer, the experts
 
 This lecture joins two subjects: the exchange between experts, and the *communication runtime*, the software that starts transfers and carries them out. They belong together for one reason. In the other forms of parallelism, the size of every message is known before the training starts. Here the *router*, the part of the layer that selects the experts, decides during the step which token goes where, and this decision is made on the accelerator. The usual communication library, however, is directed by the CPU, which has to state the size of each transfer when it starts it. An exchange between experts therefore forces the CPU to wait for a result of the accelerator, in every layer.
 
-**Outline.** The background section explains expert parallelism, the two tasks in every transfer, and the running example. §1 follows one exchange completely, first with sixteen tokens and then for a large model. §2 treats uneven loads, §3 fewer messages and copies, and §4 the conditions for hiding the exchange behind computation. §5 explains how a communication runtime works, and §6 how it deals with sizes that the CPU does not know. §7 brings the decisions into an order and assigns causes to symptoms. The router itself and its balance are the subject of Lecture 3.3, and the combination with other forms of parallelism that of Lecture 4.5.
+**Outline.** The background section explains expert parallelism, the two tasks in every transfer, and the running example. §1 follows one exchange completely, first with sixteen tokens and then for a large model. §2 treats uneven loads, §3 fewer messages and copies, and §4 the conditions for hiding the exchange behind computation. §5 explains how a communication runtime works, and §6 how it deals with sizes that the CPU does not know. §7 brings the decisions into an order and assigns causes to symptoms.
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
@@ -44,17 +44,17 @@ Ask two questions about every communication library: who starts the transfer, an
 
 ### The running example
 
-The lecture follows DeepSeek-V3, which Lectures 1.2 and 3.3 have introduced. The model of Lecture 4.1 has no experts, so it cannot serve here.
+The lecture follows DeepSeek-V3, which Lectures 1.2 and 3.3 have introduced.
 
 DeepSeek-V3 was trained on 2,048 H800 GPUs, eight in each server [DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters]. Its width is 7,168. All layers except the first three contain one shared expert and 256 routed ones with an inner width of 2,048, of which each token uses 8 [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’], so 58 layers have experts. A group of 64 GPUs in 8 servers [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework] shares the experts of a layer, which gives four to each GPU. The *shared* expert is used by every token, and we assume that each GPU has its own copy, so that it causes no exchange. The router is restricted: a token may use experts on at most four servers [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…] (see Lecture 1.2 §7).
 
-The report does not state how many tokens a GPU processes in one pass. We assume 4,096, one sequence of the length used in pretraining. The rates are those of all lectures in Part 4: 989 TFLOP/s as the peak of the GPU, half of it for expected times, and 50 GB/s for each GPU between servers. The model used here has 671 billion parameters, of which 37 billion are active for each token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’].
+The report does not state how many tokens a GPU processes in one pass. We assume 4,096, one sequence of the length used in pretraining. The rates are those of all lectures in Part 4: 989 TFLOP/s as the peak of the GPU in 16 bits, half of it for expected times, and 50 GB/s for each GPU between servers. DeepSeek-V3 multiplied the matrices of its experts in 8 bits, for which the peak of an H100 is twice as high [Tao et al. 2026, Table 21], so §1 states both. The model used here has 671 billion parameters, of which 37 billion are active for each token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’].
 
 In the running example, 64 GPUs in 8 servers hold four routed experts each, and a token uses eight experts on at most four servers.
 
 ## 1. The exchange between the experts
 
-**In short.** One exchange has seven steps: choose the experts, sort the copies by destination, announce their number, send, compute, return, and add. Every number in it depends on the router. In DeepSeek-V3, a token that is sent once to each of at most four servers causes 86 kB of network traffic in the forward pass of each layer. By our estimate, at half the peak rate, this takes about as long as the computation of the experts. Smaller experts make the computation shorter, but not the exchange. If all experts of a layer fit into one rack with fast links, the exchange is several times shorter.
+**In short.** One exchange has seven steps: choose the experts, sort the copies by destination, announce their number, send, compute, return, and add. Every number in it depends on the router. In DeepSeek-V3, a token that is sent once to each of at most four servers causes 86 kB of network traffic in the forward pass of each layer. By our estimate, at half the 16-bit peak rate, this takes about as long as the computation of the experts. Smaller experts make the computation shorter, but not the exchange. If all experts of a layer fit into one rack with fast links, the exchange is several times shorter.
 
 How much an exchange costs depends on how many copies of a token are sent, how many of them cross the slow network, and how much computation each one feeds. We count all three, first for a few tokens.
 
@@ -70,7 +70,7 @@ Two servers contain two accelerators each: A and B in the first, C and D in the 
 6.  **Combine.** The results have the same size as the tokens, and return on the same routes.
 7.  **Add.** A receives two results for each of its tokens, multiplies each by the weight that the router assigned to it, and adds the two.
 
-The table contains the number of copies for all pairs. A row lists what one accelerator sends, and the last line what each receives.
+The table contains the number of copies for all pairs. A row lists what one accelerator sends, and the last line what each receives. Experts 1 to 8 receive 3, 3, 4, 3, 8, 4, 3, and 4 tokens.
 
 | From     | To A | To B | To C | To D |
 |:---------|-----:|-----:|-----:|-----:|
@@ -80,7 +80,7 @@ The table contains the number of copies for all pairs. A row lists what one acce
 | D        |    2 |    2 |    2 |    2 |
 | Received |    6 |    7 |   12 |    7 |
 
-Three observations follow from these numbers, and each is the subject of a later section.
+Three observations follow from these numbers.
 
 *The network carries more copies than necessary.* Of the 32 copies, 17 cross from one server to the other.Copies in the whole exchange \| 16 tokens × 2 experts = 32 copies \| Kept on the same accelerator: 2 + 2 + 4 + 2 = 10 \| Across the network: 5 + 5 + 3 + 4 = 17 \| To the other accelerator of the same server: 32 − 10 − 17 = 5 \| Received: A 6, B 7, C 12, D 7 The second token of A needs experts 5 and 6, which are both on C, and yet it is sent twice. If every token were sent only once to the other server and distributed there, 12 copies would suffice.Copies if each server receives a token once \| Tokens with an expert on the other server: 3 + 3 + 3 + 3 = 12 \| Instead of 17: 29% fewer Figure 1 shows both ways, and §3 describes how it is done.
 
@@ -100,7 +100,7 @@ In DeepSeek-V3, how many copies of a token cross the network depends on the way 
 - *One copy for each server.* Several of the eight experts are often on the same server, and one copy is then enough for them. On average 4.6 copies leave the server.
 - *At most four servers.* With the restricted router, at most four copies are sent, and fewer if one of the servers is the token’s own. We calculate with four.Copies that cross the network, for one token \| One for each expert: 8 × 7/8 = 7 \| One for each server: a given server holds none of the 8 experts with probability 0.34, so 7 × (1 − 0.338) = 4.6 \| With the limit: at most 4
 
-The size of a copy depends on the number format. DeepSeek-V3 converts the vectors to 8 bits before the dispatch [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Communication’], and keeps the combine in 16 bits [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Communication’], because its results enter the further computation directly. A copy to an expert therefore has 7.2 kB, and a result 14.3 kB. For four copies there and back, a token causes 86 kB of traffic in each layer, and 4,096 tokens cause 352 MB.Bytes of one token in one layer, forward pass \| One copy to an expert: 7,168 × 1 byte = 7.2 kB \| One result: 7,168 × 2 bytes = 14.3 kB \| Four copies there and back: 4 × 3 × 7,168 = 86,016 bytes = 86 kB \| 4,096 tokens: 352 MB
+The size of a copy depends on the number format. DeepSeek-V3 converts the vectors to 8 bits before the dispatch [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Communication’], and keeps the combine in 16 bits [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Communication’], for the sake of precision. A copy to an expert therefore has 7.2 kB, and a result 14.3 kB. For four copies there and back, a token causes 86 kB of traffic in each layer, and 4,096 tokens cause 352 MB.Bytes of one token in one layer, forward pass \| One copy to an expert: 7,168 × 1 byte = 7.2 kB \| One result: 7,168 × 2 bytes = 14.3 kB \| Four copies there and back: 4 × 3 × 7,168 = 86,016 bytes = 86 kB \| 4,096 tokens: 352 MB
 
 Neither the number of experts in the model nor their size appears in this calculation.
 
@@ -108,27 +108,27 @@ Traffic of a token in one layer = copies that leave the server × width × bytes
 
 ### Time of the exchange
 
-Whether 352 MB in a layer is much depends on the computation that these data feed. The comparison rests on assumptions, because the report states neither the tokens in a pass nor the rates that were reached. We assume 4,096 tokens for each GPU, half of the peak rate, the full 50 GB/s of the network card, and equal loads. The number of tokens cancels when the two times are compared, whereas the two rates do not.
+Whether 352 MB in a layer is much depends on the computation that these data feed. The report states neither the tokens in a pass nor the rates that were reached. We assume 4,096 tokens for each GPU, half of the 16-bit peak rate, the full 50 GB/s of the network card, and equal loads. The number of tokens cancels when the two times are compared, whereas the two rates do not.
 
 In a gather, a whole server can reach about 400 GB/s, because one copy of the data for each server suffices, and its eight cards share the transfer (see Lecture 4.1). An all-to-all has no such saving in general. Every GPU sends different data, and each has only 50 GB/s for its own [How to Scale Your Model, Ch. 12, ¶102]. The copies that can be saved are already subtracted from the bytes above.
 
-**Computation.** An expert consists of three matrices between the width of the model and its inner width of 2,048. The nine experts of a token, the shared one included, require 793 million operations. For 4,096 tokens this takes 6.6 ms at half the peak rate.Computation of the experts for one token \| Three matrices with 7,168 × 2,048 numbers, 2 operations for each: 6 × 7,168 × 2,048 = 88 million \| Nine experts: 793 million operations \| 4,096 tokens: 3.25 × 10¹² ÷ 495 TFLOP/s = 6.6 ms
+**Computation.** An expert consists of three matrices between the width of the model and its inner width of 2,048. The nine experts of a token, the shared one included, require 793 million operations. For 4,096 tokens this takes 6.6 ms at half the 16-bit peak, and 3.3 ms at half the 8-bit peak.Computation of the experts for one token \| Three matrices with 7,168 × 2,048 numbers, 2 operations for each: 6 × 7,168 × 2,048 = 88 million \| Nine experts: 793 million operations \| 4,096 tokens: 3.25 × 10¹² ÷ 495 TFLOP/s = 6.6 ms \| At half of 1,979 TFLOP/s, the peak in 8 bits: 3.3 ms
 
 **Exchange.** With at most four copies, dispatch and combine take 7.0 ms at 50 GB/s. With one copy for each server and no limit it would be 8.2 ms, and with one for each expert 12.3 ms.Time of the exchange for 4,096 tokens, forward pass \| At most four copies: 352 MB ÷ 50 GB/s = 7.0 ms \| One for each server: 8.2 ms \| One for each expert: 12.3 ms A program does not necessarily reach the second value. In a benchmark of DeepSeek’s library for inference, with 128 tokens on each of 128 H800s, the stated times and rates correspond to about eight copies for each token (our calculation, see Lecture 7.3 §5).
 
 DeepSeek reports a ratio of similar size. The communication between servers leads to an inefficient ratio of computation to communication of about 1:1 [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’]. The report states neither what it counts as computation nor whether the ratio was measured, so it does not confirm our estimate.
 
-**Forward and backward pass.** The backward pass requires twice the computation of the forward pass, but only the same number of bytes. For both together, the experts of a layer compute for 19.7 ms and exchange data for 14.1 ms.Forward and backward pass of one layer \| Computation: 3 × 6.57 = 19.7 ms \| Exchange: 2 × 7.05 = 14.1 ms
+**Forward and backward pass.** The backward pass requires twice the computation of the forward pass, but only the same number of bytes. For both together, the experts of a layer compute for 19.7 ms at half the 16-bit peak and exchange data for 14.1 ms.Forward and backward pass of one layer \| Computation: 3 × 6.57 = 19.7 ms \| Exchange: 2 × 7.05 = 14.1 ms
 
-**The whole model.** The 58 layers with experts exchange data for 0.82 s in a pass. The computation of the entire model, attention included, takes 1.84 s. Under these assumptions, and if none of the exchange is hidden, it accounts for 31% of the sum. At the full peak rate, it would be 47%.Share of the exchange in a pass \| Exchange: 58 layers × 14.1 ms = 0.82 s \| Computation: 6 × 37 billion × 4,096 ÷ 495 TFLOP/s = 1.84 s \| 0.82 ÷ (0.82 + 1.84) = 31% \| At the full peak rate, the computation takes 0.92 s: 0.82 ÷ 1.74 = 47%
+**The whole model.** The 58 layers with experts exchange data for 0.82 s in a pass. The products with the weights of the entire model, those of attention included, take 1.84 s. The products between the tokens are omitted (see Lecture 1.1 §1). Under these assumptions, and if none of the exchange is hidden, the exchange accounts for 31% of the sum. At the full 16-bit peak, which is also half the 8-bit peak, it would be 47%.Share of the exchange in a pass \| Exchange: 58 layers × 14.1 ms = 0.82 s \| Computation: 6 × 37 billion × 4,096 ÷ 495 TFLOP/s = 1.84 s \| 0.82 ÷ (0.82 + 1.84) = 31% \| At the full 16-bit peak, or half the 8-bit peak, the computation takes 0.92 s: 0.82 ÷ 1.74 = 47%
 
-This estimate can be compared with a measurement. For DeepSeek-V3 on H100 servers with 64 GPUs in a group, Megatron-Core reports that the exchange still takes 30 to 40% of the time of a step [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…], although it already uses a library that saves redundant copies. Our 31% are of the same order. More cannot be concluded, because this run may differ from our assumptions.
+This estimate can be compared with a measurement. For DeepSeek-V3 on H100 servers with 64 GPUs in a group, Megatron-Core reports that the exchange still takes 30 to 40% of the time of a step [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…], although it already uses a library that saves redundant copies. Our 31% are of the same order, although this run may differ from our assumptions.
 
-Figure 2 shows how the relation depends on the size of the experts. If the inner width of the experts is halved, the computation is halved, but each copy has the same size as before. Many small experts for each token, which Lecture 3.3 §2 recommends up to a point for the quality of the model, therefore increase the share of the exchange.
+Figure 2 shows that smaller experts shorten only the computation. Many small experts for each token, which Lecture 3.3 §2 recommends up to a point for the quality of the model, therefore increase the share of the exchange.
 
-**Figure 2.** Computation of the experts and exchange of one layer in the running example, for the 4,096 tokens of one GPU in the forward pass. At an inner width of 2,048, the computation takes 6.6 ms, and the exchange 12.3, 8.2, or 7.0 ms, depending on how the copies are sent. *Try:* reduce the inner width to 1,024. The computation falls to 3.3 ms, whereas the three bars of the exchange do not change. *Simplified:* our calculation with half the peak rate, the full bandwidth of the network card, and equal loads. Attention, latency, and the time for sorting are omitted.
+**Figure 2.** Computation of the experts and exchange of one layer in the running example, for the 4,096 tokens of one GPU in the forward pass. At an inner width of 2,048, the computation takes 6.6 ms, and the exchange 12.3, 8.2, or 7.0 ms, depending on how the copies are sent. *Try:* reduce the inner width to 1,024. The computation falls to 3.3 ms, whereas the three bars of the exchange do not change. *Simplified:* our calculation with half the 16-bit peak rate, the full bandwidth of the network card, and equal loads. Attention, latency, and the time for sorting are omitted.
 
-In the running example, at half the peak rate, the exchange takes about as long as the computation of the experts. Smaller experts would shorten the computation and not the exchange.
+In the running example, the exchange takes about as long as the computation of the experts at half the 16-bit peak, and twice as long at half the 8-bit peak. Smaller experts would shorten the computation and not the exchange.
 
 The ratio of computation and exchange as a formula
 
@@ -169,13 +169,11 @@ The more servers hold the experts of a layer, the fewer copies are saved by send
 
 ### Experts inside one fast domain
 
-If all members of the group are connected by fast links, no copy has to cross the network. For this reason NVIDIA recommends to choose the group so that it fits into the fast domain [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], together with a split of the layers, if there is one. In a server with eight GPUs, this is possible only for models whose experts fit into eight memories. In a rack with 72 connected GPUs, the 64 members of the running example fit.
+If all members of the group are connected by fast links, no copy has to cross the network. For this reason NVIDIA recommends to choose the group so that it fits into the fast domain [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], together with tensor parallelism, if it is used. In a server with eight GPUs, this is possible only for models whose experts fit into eight memories. In a rack with 72 connected GPUs, the 64 members of the running example fit.
 
 The effect has been measured for a layer of the same width with 4,096 tokens and 256 experts. In a group of 64 GPUs on eight H100 servers, dispatch and combine took 9.0 ms with NVIDIA’s own library, and in a GB200 rack 1.4 ms, a factor of 6.4.Exchange across servers and inside a rack \| H100 servers: 4,626 + 4,398 µs = 9.0 ms \| GB200 rack: 675 + 744 µs = 1.4 ms \| Ratio: 6.4 §3 shows the table. In the rack, the exchange requires no overlap with computation [Yan et al. 2026a, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Communication Wall’], according to the same paper. Its general advice is more careful: for very large models such as DeepSeek-V3, the volume may exceed what the fast links can hide [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], and overlap is then needed there as well.
 
-When the bytes cost less, other costs become visible, namely signals between the accelerators, sorting, and launches by the CPU (§3, §6).
-
-Choose the group of experts so that it fits into the fast domain, if the model allows it. The bytes then cost much less, and signals, sorting, and launches gain weight.
+Choose the group of experts so that it fits into the fast domain, if the model allows it. The bytes then cost much less, and signals, sorting, and launches by the CPU gain weight (§3, §6).
 
 #### Traffic in the network (research level)
 
@@ -197,7 +195,7 @@ Check whether the recomputed part of a layer contains the exchange. If it does, 
 
 **In short.** The router does not distribute the tokens equally. If each expert has a fixed number of places, tokens beyond it are dropped and other places remain empty. If there is no limit, nothing is lost, but all members of the group wait for the one with the most tokens, and memory has to be available for the worst case. Counting the places for each accelerator, and not for each expert, reduces the drops without additional memory. Copies of popular experts on other accelerators level the load itself, at the price of moving weights.
 
-Lecture 3.3 describes why a router becomes uneven and how a bias corrects it. The correction works on average, and a single batch still deviates from the balance. This section treats what remains: how the exchange and the computation deal with a load that is not equal.
+Lecture 3.3 describes why a router becomes uneven and how a bias corrects it. The correction works on average, and a single batch still deviates from the balance. This section treats what remains.
 
 ### A fixed number of places
 
@@ -291,7 +289,7 @@ Compare such systems by the throughput with equal loads that they reach. The gai
 
 #### The balancing loss does not measure the load (research level)
 
-Lecture 3.3 §3 describes an additional loss that encourages the router to balance. A low value of this loss is not evidence of an equal load. Olmo-core tested this with a model of 48 layers and 64 experts, of which each token used 4. In a run with a strong balancing loss, the loss term decreased between an early and a late period, whereas the largest imbalance rose from 2.7 to 6.3 [Tao et al. 2026, Table 20].
+Lecture 3.3 §3 describes an additional loss that encourages the router to balance. A low value of this loss is not evidence of an equal load. Olmo-core tested this with a model of 48 layers and 64 experts, of which each token used 4. In a run with a strong balancing loss, the loss term decreased between an early and a late period, whereas the largest imbalance, here between experts and not accelerators, rose from 2.7 to 6.3 [Tao et al. 2026, Table 20].
 
 The authors limit their claim. The test shows that this can happen, and not how often, or from which strength of the loss on [Tao et al. 2026, Section 10.8 Gradient Dynamics and the Joint Objective, ‘10.8.1 Empirical Signature of Re…]. Their practical conclusion is that a lower balancing loss did not certify a more balanced load [Tao et al. 2026, Section 10.8 Gradient Dynamics and the Joint Objective, ‘10.8.1 Empirical Signature of Re…].
 
@@ -299,7 +297,7 @@ Record the number of tokens that each accelerator receives. The balancing loss i
 
 #### Loads known from the generation of data (research level)
 
-In reinforcement learning, the model is trained on responses that it has generated shortly before. The load of a training batch can then be known in advance. In MiniMax’s system, the servers that generate the responses record which experts each token used [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB], and the trainer exchanges experts between its servers by these counts before a step [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB]. During the step it also copies popular experts inside a server. For both measures together, the company reports about 15% more efficient training than without balancing [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB], without stating the workload.
+In reinforcement learning, the model is trained on responses that it has generated shortly before. The load of a training batch can then be known in advance. In MiniMax’s system, the servers that generate the responses record which experts each token used [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB], and the trainer exchanges experts between its servers by these counts before a step [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB]. During the step it also copies popular experts inside a server. For both measures together, the company reports about 15% more efficient training than without balancing [MiniMax 2026, Forge V2.0, Rollout-Driven EPLB]. The post concerns a model with 3 trillion parameters, and does not state the number of accelerators or how uneven the loads were (MiniMax 2026, Forge V2.0).
 
 The forecast is exact only if the trainer selects the same experts as the server did. Lecture 6.6 explains why the two can differ.
 
@@ -309,20 +307,20 @@ If the training data were generated by the same model, the expert loads can be p
 
 **In short.** Two different losses can be avoided in an exchange. If the messages are small, their latency determines the time, and it helps to collect the data of a whole server before they are sent. If they are large, only the bytes count, and it helps to send each token once to a server and to distribute it there. The results are added inside the server before they return. A kernel of NVIDIA that works in this way halved the time of the exchange across eight servers. In a rack with fast links the gain is small, and other costs decide.
 
-Lecture 1.1 §4 describes the time of a message by a fixed latency and a transfer time for each byte. An exchange can lose time in either part, and the remedies differ. It is therefore necessary to know first which part dominates.
+Lecture 1.1 §4 describes the time of a message by a fixed latency and a transfer time for each byte. An exchange can lose time in either part, and the remedies differ.
 
 ### Many small messages
 
 In the plain form of an all-to-all, every accelerator sends one message to every other one. The more members the group has, the more messages there are, and the smaller each of them becomes [Hwang et al. 2022, A.1 Motivation: Small Size of Message Transfer]. With 64 members and 1 MiB of data for each, a message has only 16 KiB. At the latency of 5 µs assumed in Lecture 1.1, such a message consists almost entirely of waiting.
 
-The remedy is an exchange in two steps. First, the accelerators of a server exchange data among themselves, so that each of them collects what the whole server has to send to one partner in another server [Hwang et al. 2022, A.2 Approach and Challenges]. Then these larger messages cross the network. In the example, each accelerator sends 7 messages inside its server and 7 to other servers, in place of 63. With a latency of 2 µs and 160 GB/s [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…] inside the server, as DeepSeek states for the H800, the estimated time falls from 333 to 73 µs.Plain and two-level exchange of 1 MiB \| Plain: 63 × 5 µs + 7/8 × 1 MiB ÷ 50 GB/s = 315 + 18 = 333 µs \| Two-level: 7 × 2 µs + 7/8 × 1 MiB ÷ 160 GB/s + 7 × 5 µs + 7/8 × 1 MiB ÷ 50 GB/s = 14 + 6 + 35 + 18 = 73 µs
+The remedy is an exchange in two steps. First, the accelerators of a server exchange data among themselves, so that each of them collects what the whole server has to send to one partner in each other server [Hwang et al. 2022, A.2 Approach and Challenges]. Then these larger messages cross the network. In the example, each accelerator sends 7 messages inside its server and 7 to other servers, in place of 63. With a latency of 2 µs and 160 GB/s [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.2 Efficient Implementation of Cross-Node All-to-All…] inside the server, as DeepSeek states for the H800, the estimated time falls from 298 to 73 µs.Plain and two-level exchange of 1 MiB \| Plain, 56 partners in other servers: 56 × 5 µs + 7/8 × 1 MiB ÷ 50 GB/s = 280 + 18 = 298 µs \| Two-level: 7 × 2 µs + 7/8 × 1 MiB ÷ 160 GB/s + 7 × 5 µs + 7/8 × 1 MiB ÷ 50 GB/s = 14 + 6 + 35 + 18 = 73 µs
 
 The bytes that cross the network remain the same, and the first step adds traffic inside the server. For large messages the detour therefore costs more than it saves, as our estimate for three sizes shows.
 
 | Data of each accelerator | Plain exchange | Exchange in two steps |
 |-------------------------:|---------------:|----------------------:|
-|                    1 MiB |        0.33 ms |               0.07 ms |
-|                   32 MiB |        0.90 ms |               0.82 ms |
+|                    1 MiB |        0.30 ms |               0.07 ms |
+|                   32 MiB |        0.87 ms |               0.82 ms |
 |                  256 MiB |         5.0 ms |                6.2 ms |
 
 In the running example, the plain exchange would send 3.7 MB to each partner. The transfer of such a message takes 73 µs, against a latency of about 5 µs.Messages of the plain exchange in the running example \| 4,096 tokens × 8 copies × 7,168 bytes = 235 MB for each GPU, ÷ 64 = 3.7 MB for each partner \| Transfer: 3.7 MB ÷ 50 GB/s = 73 µs, against a latency of 5 µs Latency is thus not the problem of this training run, and only fewer bytes make the exchange shorter. In inference, where a GPU processes few tokens at a time, the same exchange consists of small messages, and the latency becomes decisive (see Lecture 7.3).
@@ -353,7 +351,7 @@ NVIDIA compared its HybridEP with a standard all-to-all, for a layer of width 7,
 | Dispatch |   64 |                9.16 | 4.63 [Yan et al. 2026a, Table 7] |              0.93 |                 0.68 |
 | Combine  |   64 |                8.73 | 4.40 [Yan et al. 2026a, Table 7] |              0.83 |                 0.74 |
 
-Across eight H100 servers, HybridEP halves the time. The saved copies explain only a part of this. With random choices, 4.6 copies in place of 7 (§1) would give a factor of 1.5. In the rack, where no copy crosses a slow link, the gain for 64 GPUs is a factor of 1.4 in the dispatch and 1.1 in the combine.Gain of HybridEP over the plain exchange \| H100, 64 GPUs: 9,164 ÷ 4,626 = 1.98 and 8,727 ÷ 4,398 = 1.98 \| GB200, 64 GPUs: 930 ÷ 675 = 1.38 and 827 ÷ 744 = 1.11 The table contains only the transfer [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…]. The sorting that the plain exchange also requires is not included. The paper does not state the number format, so we do not compare the values with our estimate of §1.
+Across eight H100 servers, HybridEP halves the time. The saved copies explain only a part of this. With random choices, 4.6 copies in place of 7 (§1) would give a factor of 1.5. In the rack, where no copy crosses a slow link, the gain for 64 GPUs is a factor of 1.4 in the dispatch and 1.1 in the combine.Gain of HybridEP over the plain exchange \| H100, 64 GPUs: 9,164 ÷ 4,626 = 1.98 and 8,727 ÷ 4,398 = 1.98 \| GB200, 64 GPUs: 930 ÷ 675 = 1.38 and 827 ÷ 744 = 1.11 The table contains only the transfer [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.2. DeepEP and HybridEP: Maximizing EP Bandwidt…]. The sorting that the plain exchange also requires is not included.
 
 Across eight servers, NVIDIA’s kernel halved the exchange, partly by saving copies. Inside a rack its gain was small, so measure the plain all-to-all as well.
 
@@ -363,13 +361,13 @@ Let the group have $p$ members, $n_{\mathrm{node}}$ in each server, and let each
 
 $$
 \begin{aligned}
-T_{\mathrm{plain}} \approx {} & (p-1)\,\alpha_{\mathrm{out}} + \tfrac{m-1}{m}\,M\,\beta_{\mathrm{out}} , \\
+T_{\mathrm{plain}} \approx {} & (p-n_{\mathrm{node}})\,\alpha_{\mathrm{out}} + \tfrac{m-1}{m}\,M\,\beta_{\mathrm{out}} , \\
 T_{\mathrm{two}} \approx {} & (n_{\mathrm{node}}-1)\,\alpha_{\mathrm{in}} + \tfrac{n_{\mathrm{node}}-1}{n_{\mathrm{node}}}\,M\,\beta_{\mathrm{in}} \\
 & + (m-1)\,\alpha_{\mathrm{out}} + \tfrac{m-1}{m}\,M\,\beta_{\mathrm{out}} .
 \end{aligned}
 $$
 
-The last term is the same in both. The two-step form replaces $p-1$ latencies by about $n_{\mathrm{node}} + m$, and adds the second term. The table in the text uses 5 and 2 µs, and 50 and 160 GB/s. It counts one message after another, whereas real programs start several at once, so the plain form is less affected by latency than calculated.
+The last term is the same in both. The two-step form replaces $p-n_{\mathrm{node}}$ latencies by about $n_{\mathrm{node}} + m$, and adds the second term. The table in the text uses 5 and 2 µs, and 50 and 160 GB/s. It counts one message after another, whereas real programs start several at once, so the plain form is less affected by latency than calculated.
 
 The authors of Tutel measured the same tendency. The exchange in two steps was faster at 1 MiB, and slower at 32 and 256 MiB, unless the number of GPUs was large [Hwang et al. 2022, A.5 Evaluation]. In their comparison on 2,048 GPUs, the two-step exchange alone made a layer with experts 4.25 times as fast [Hwang et al. 2022, Section 5.2 Single MoE Layer Scaling].
 
@@ -417,23 +415,23 @@ Lecture 4.1 §2 showed how a gather is hidden: it is started early, while the ac
 
 One after the other, the exchange and the computation take the sum of their times. If they overlap perfectly, they take the longer of the two. In practice they disturb each other, because the kernels that copy the tokens occupy compute units and use the main memory. Both times can increase when they overlap [Tao et al. 2026, Section 5.9 Overlap Is Not Free: Resource Contention].
 
-How large is the disturbance? In Megatron-Core’s test with DeepSeek-V3, DeepEP occupied 20 compute units and reduced the efficiency of the matrix products by about 20% [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. Other measurements lie between 10 and 26% (box below). We calculate with 20%.
+In Megatron-Core’s test with DeepSeek-V3, DeepEP occupied 20 compute units and reduced the efficiency of the matrix products by about 20% [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. Other measurements lie between 10 and 27% (box below). We calculate with 20%.
 
-In the running example, forward and backward pass of a layer take 19.7 ms for the experts and 14.1 ms for the exchange, 33.8 ms one after the other. If they overlap, the computation is prolonged to 23.6 ms, and at best the exchange disappears behind it. The layer is then 1.43 times as fast.One layer, one after the other and at the same time \| One after the other: 19.7 + 14.1 = 33.8 ms \| At the same time: the larger of 1.2 × 19.7 = 23.6 and 14.1 ms \| 33.8 ÷ 23.6 = 1.43 \| Limit: 0.2 × 19.7 = 3.9 ms
+In the running example, forward and backward pass of a layer take 19.7 ms for the experts and 14.1 ms for the exchange, 33.8 ms one after the other. If they overlap and the slowdown applies to the whole computation, it is prolonged to 23.6 ms, and at best the exchange disappears behind it. The layer is then 1.43 times as fast.One layer, one after the other and at the same time \| One after the other: 19.7 + 14.1 = 33.8 ms \| At the same time: the larger of 1.2 × 19.7 = 23.6 and 14.1 ms \| 33.8 ÷ 23.6 = 1.43 \| Limit: 0.2 × 19.7 = 3.9 ms
 
-The result would be different if the exchange were short. Overlap prolongs the computation by 3.9 ms in any case. An exchange that takes less time than this is better left exposed.
+The result would be different if the exchange were short. If compute units are reserved for it throughout, overlap prolongs the computation by 3.9 ms in any case, and a shorter exchange is better left exposed. If the computation is slowed only while the exchange runs, the delay shrinks with the exchange, and even a short one can be hidden with a gain.
 
 Figure 4 allows other values.
 
 **Figure 4.** The exchange and the computation of the experts in one layer of the running example, forward and backward pass together. One after the other they take 33.8 ms. At the same time they take 23.6 ms, although the computation is slowed by 20%. *Try:* shorten the exchange. Below 3.9 ms, the overlapping version is the slower one. *Simplified:* our model. The overlapping version takes as long as the longer of the two parts, the slowdown applies to the whole computation, and independent work is always available.
 
-Overlap pays if the exchange takes longer than the delay that it causes in the computation. With a slowdown of 20%, this is an exchange longer than a fifth of the computation.
+Overlap pays if the exchange takes longer than the delay that it causes in the computation. If the whole computation is slowed by 20%, this is an exchange longer than a fifth of it.
 
 ### Independent work
 
 The computation that hides an exchange must not depend on it. Inside one layer and one micro-batch there is little of this kind. The shared expert can be used, but it is short.
 
-The usual solution is a second micro-batch. While the tokens of one are being exchanged, the accelerator computes the attention or the experts of the other. In training, the most suitable partner is a micro-batch in the opposite pass: the forward pass of one micro-batch is merged with the backward pass of another [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. The reason is memory. Two forward passes at the same time would store the activations of both [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. A backward pass releases activations while the forward pass stores new ones, so that no additional memory is needed [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…].
+The usual solution is a second micro-batch. While the tokens of one are being exchanged, the accelerator computes the attention or the experts of the other. In training it is best taken from the opposite pass: the forward pass of one micro-batch is merged with the backward pass of another [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. The reason is memory. Two forward passes at the same time would store the activations of both [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. A backward pass releases activations while the forward pass stores new ones, so that no additional memory is needed [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…].
 
 DeepSeek-V3 uses a pipeline that is designed for this purpose, DualPipe. It divides each pass into attention, dispatch, experts, and combine [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’] and interleaves the parts of two micro-batches. Lecture 4.3 §5 compares it with the schedules of other models.
 
@@ -450,7 +448,7 @@ Three reports on four models show how much overlap has achieved.
 | Qwen3-Next, smaller version, 5,120 GPUs (Tessera: A Holistic Pipeline Parallelism Framework for Trill) | 26%, with 38.9% of a step still exposed [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]               | small experts compute for too short a time  |
 | Olmo-core, four GPUs in one server (Tao et al. 2026)                                                   | throughput 1% higher [Tao et al. 2026, Section 15.3 Two-Batch Overlap]                                                                                              | the exchange was only a seventh of the time |
 
-The second and third row are from the same system, and its authors explain the difference. The smaller model has fewer parameters for each expert, so its matrix products are too short to hide the exchange [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance].
+The second and third row are from the same system. By its authors’ explanation, the smaller model has fewer parameters for each expert, so its matrix products are too short to hide the exchange [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance].
 
 The last row shows that a possible gain may not be realised. The exchange took a seventh of the time, so that perfect overlap would have raised the throughput by at most 17% [Tao et al. 2026, Section 15.3 Two-Batch Overlap]. The two half batches that ran side by side, however, competed for the GPU, and their smaller kernels were less efficient [Tao et al. 2026, Section 15.3 Two-Batch Overlap]. The matrix products together took 20% longer [Tao et al. 2026, Section 15.3 Two-Batch Overlap]. The authors do not use this schedule in their current training [Tao et al. 2026, Section 15.3 Two-Batch Overlap].
 
@@ -484,13 +482,13 @@ Three groups measured how much an exchange slows the matrix products beside it.
 |:-------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------|
 | DeepSeek-V3 with DeepEP, 20 compute units (Yan et al. 2026a)                                                             | about 20% [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]  |
 | production training of Qwen3-Next, about 20 compute units (Tessera: A Holistic Pipeline Parallelism Framework for Trill) | 10 to 20% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 5 Engineering Experience and Discussion] |
-| a test of Olmo-core on 16 GPUs, single rows between two servers (Tao et al. 2026)                                        | 22.9 to 26.0% [Tao et al. 2026, Table 9]                                                                                  |
+| a test of Olmo-core on 16 GPUs, single rows between two servers (Tao et al. 2026)                                        | 22.9 to 27.0% [Tao et al. 2026, Table 9]                                                                                  |
 
 In the last test, the overlap was still worthwhile: the pair took 5.8 ms in place of 7.8 [Tao et al. 2026, Table 9]. The authors also reduced the transfer to a single group of threads. This did not avoid the slowdown, and made the transfer about ten times slower [Tao et al. 2026, Section 5.9 Overlap Is Not Free: Resource Contention]. Occupied compute units are therefore not the only cause. The test does not contain the dependencies of a real layer [Tao et al. 2026, Table 9].
 
 A transfer without compute units is the subject of §5.
 
-Beside an exchange that uses compute units, matrix products were slowed by 10 to 26% in these tests. Fewer units for the transfer do not necessarily reduce it.
+Beside an exchange that uses compute units, matrix products were slowed by 10 to 27% in these tests. Fewer units for the transfer do not necessarily reduce it.
 
 #### Overlap inside one kernel (research level)
 
@@ -518,7 +516,7 @@ Assume that a kernel on a GPU has sorted its tokens, and that one block has to g
 6.  The card of the other server writes the data into the memory of the receiving GPU.
 7.  The sender’s card reports the completion, and the receiver is notified by a flag that arrives after the data.
 
-The data themselves take a direct path, whereas the orders make a detour through the CPU. For a block of several megabytes the detour is negligible. It becomes a limit if there are many requests, because one proxy thread has to write all of them. DeepSeek notes that with a large number of small packets this thread easily becomes the bottleneck [Zhao et al. 2025a, 5.2. Low Latency Networks, ‘5.2.3. InfiniBand GPUDirect Async (IBGDA)’].
+For a block of several megabytes, the detour of the orders through the CPU is negligible. It becomes a limit if there are many requests, because one proxy thread has to write all of them. DeepSeek notes that with a large number of small packets this thread easily becomes the bottleneck [Zhao et al. 2025a, 5.2. Low Latency Networks, ‘5.2.3. InfiniBand GPUDirect Async (IBGDA)’].
 
 In the usual design the data go directly from GPU to GPU, but every order passes through the CPU. This limits the number of transfers, and not their size.
 
@@ -526,7 +524,7 @@ In the usual design the data go directly from GPU to GPU, but every order passes
 
 The proxy thread can be avoided if a kernel on the GPU writes the request into the queue itself and rings the doorbell. This is called *GPU-initiated networking*. Many threads of the GPU share the work of writing requests [Zhao et al. 2025a, 5.2. Low Latency Networks, ‘5.2.3. InfiniBand GPUDirect Async (IBGDA)’]. The kernel can send a token as soon as it is ready, without ending first. And the size of a transfer can be a number that the same kernel has just calculated, so that the CPU does not need to know it.
 
-How many requests are there? In the running example, a GPU sends about 16,000 rows to other servers in one dispatch, and the transfer of the bytes takes 2.35 ms. If each row were a request of its own, 7 million requests would be needed in every second.Requests of one dispatch in the running example \| 4,096 tokens × 4 copies = 16,384 rows \| 117 MB ÷ 50 GB/s = 2.35 ms \| 16,384 ÷ 2.35 ms = 7 million requests per second
+In the running example, a GPU sends about 16,000 rows to other servers in one dispatch, and the transfer of the bytes takes 2.35 ms. If each row were a request of its own, 7 million requests would be needed in every second.Requests of one dispatch in the running example \| 4,096 tokens × 4 copies = 16,384 rows \| 117 MB ÷ 50 GB/s = 2.35 ms \| 16,384 ÷ 2.35 ms = 7 million requests per second
 
 Writing one request takes at least 0.7 µs on a GPU, and up to 4.6 µs more in the libraries that were tested [Baydamirli et al. 2026, Section 1 Introduction]. A single thread that needs 0.7 µs for each could write only 1.4 million in a second, a fifth of what the example requires. Many threads in parallel, or several rows in one request, are therefore necessary.
 
@@ -540,7 +538,7 @@ If a kernel starts transfers itself, no kernel has to end for them, and the CPU 
 
 The second task, moving the data, is assigned to compute units in most of these designs, at least for transfers inside a server or rack. To use the full bandwidth of the links, more of them are needed, and they are then missing for computation [NVIDIA 2025, NCCL 2.28 device API post, Accelerating NCCL performance with copy engine offload]. This was the cause of the slowdown in §4.
 
-A GPU also has copy engines, which only move data. NCCL can use them inside the fast domain [NVIDIA 2025, NCCL 2.28 device API post, Accelerating NCCL performance with copy engine offload] for exchanges that only move data. A research version, Zero-SM NCCL, works across servers as well, without a kernel for the transfer [He et al. 2026d, Abstract]. In a test of its authors with an all-gather inside one server, the median slowdown of the matrix products beside it fell from 33% to 4% [He et al. 2026d, Abstract], in exchange for a higher latency for each operation. The newer kernels of NCCL, which use few thread groups, slowed it by 6% [He et al. 2026d, IV-C Overlap Benchmark].
+A GPU also has copy engines, which only move data. NCCL can use them inside the fast domain [NVIDIA 2025, NCCL 2.28 device API post, Accelerating NCCL performance with copy engine offload] for exchanges that only move data. A research version, Zero-SM NCCL, works across servers as well, without a kernel for the transfer [He et al. 2026d, Abstract]. In a test of its authors with an all-gather inside one server, the median slowdown of the matrix products beside it fell from 33% to 4% [He et al. 2026d, Abstract], in exchange for a higher latency for each operation. The medians count only products slowed by more than 1% [He et al. 2026d, Figure 1]. The newer kernels of NCCL, which use few thread groups, slowed them by 6% [He et al. 2026d, IV-C Overlap Benchmark].
 
 For the exchange between experts, copy engines have three limits.
 
@@ -563,7 +561,7 @@ The table orders the approaches by the two questions of the background section.
 
 Between servers, the network card moves the data in all rows.
 
-Among runtimes with the same principle, the size of the messages decides how much the product matters. When NCCL’s developers changed DeepEP from NVSHMEM to their own interface, the bandwidth of the dispatch with 4,096 tokens remained the same within 1 to 2% [Hamidouche et al. 2025, V-B High-Throughput Kernels]. The authors of the compiler Obaleth compared it with both libraries in an all-to-all. From 64 KiB for each partner, the network card was the limit [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM], and the three converged, to within 4% from 1 MiB on. With 256 bytes on 256 GPUs, theirs was 1.25 and 2.3 times as fast as the libraries [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM].
+Among runtimes with the same principle, the size of the messages decides how much the product matters. When NCCL’s developers changed DeepEP from NVSHMEM to their own interface, the bandwidth of the dispatch with 4,096 tokens remained the same within 1 to 2% [Hamidouche et al. 2025, V-B High-Throughput Kernels]. The authors of the compiler Obaleth compared it with both libraries in an all-to-all. From 64 KiB for each partner, the network card was the limit [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM], and the three converged, to within 4% from 1 MiB on. With 256 bytes on 256 H100 GPUs, theirs was 1.25 times as fast as NVSHMEM and 2.3 times as fast as NCCL’s interface [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM]. The second value is due in part to the machine [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM], on which the CPU forwards the doorbells. On 16 and 32 B200 GPUs, which ring them directly, the two leads were 1.24 to 1.52 and 1.11 to 1.16 [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM].
 
 Select first who starts the transfer and what moves the data, by the size and number of the messages. For large messages, the choice of a product with this principle matters little. For small ones, measure it.
 
@@ -600,7 +598,7 @@ For a single small message, a start by the GPU was no sure advantage in this tes
 
 Two research systems change the division of tasks more deeply. MSCCL++ offers kernels three kinds of channels: one for copy engines and network cards, one for direct writes into the memory of another GPU, and one for switches [Hwang et al. 2025a, 4. MSCCL++ Primitive Abstractions]. A program can thus select the unit that moves the data for each link. For copy engines inside a server, the CPU still has to start the transfer [Hwang et al. 2025a, 4. MSCCL++ Primitive Abstractions]. The evaluation contains all-reduce and all-gather in inference, and no exchange between experts.
 
-Obaleth is a compiler that treats a transfer as part of the program of a kernel [Baydamirli et al. 2026, Abstract], so that both can be optimised together. The advantage in its tests is in the small messages. In an all-to-all, it and the two libraries, which all start transfers on the GPU, were within 4% of each other from 1 MiB on [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM].
+Obaleth is a compiler that treats a transfer as part of the program of a kernel [Baydamirli et al. 2026, Abstract], so that both can be optimised together. The advantage in its tests is in the small messages. In an all-to-all, it and the two libraries, which all write their requests on the GPU, were within 4% of each other from 1 MiB on [Baydamirli et al. 2026, Section 6.2 Comparison with NCCL and NVSHMEM].
 
 DeepSeek requested another solution from the manufacturers of hardware. The tasks that its 20 compute units perform, from forwarding to the addition in the combine, should be taken over by a separate processor [DeepSeek-AI et al. 2024b, Section 3.5 Suggestions on Hardware Design, ‘3.5.1 Communication Hardware’].
 
@@ -614,11 +612,11 @@ Lecture 1.3 §2 explained that the CPU launches kernels in advance, while the GP
 
 ### A stop in every layer
 
-The numbers of the third step in §1 are the cause. In the usual design, the members exchange the counts on the GPU, and then the counts are copied to the memory of the CPU, which waits for them and uses them to launch the exchange [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The CPU can prepare nothing beyond this point. When the counts have arrived, the GPU has completed all its work and is idle until the next kernels have been launched. A layer has further points of the same kind. The grouped matrix product, for example, requires a list of the tokens for each expert on the CPU [Yan et al. 2026a, 4.3. Breaking the Compute Efficiency Wall, ‘Device-Initiated GPU Kernels’] in its older form.
+The numbers of the third step in §1 are the cause. In the usual design, the members exchange the counts on the GPU, and then the counts are copied to the memory of the CPU, which waits for them and uses them to launch the exchange [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The CPU can prepare nothing beyond this point. When the counts have arrived, the GPU has completed all its work and is idle until the next kernels have been launched. A layer has further points of the same kind. The grouped matrix product, for example, requires the number of tokens for each expert on the CPU [Yan et al. 2026a, 4.3. Breaking the Compute Efficiency Wall, ‘Device-Initiated GPU Kernels’] in its older form.
 
 In addition, layers with experts consist of many small kernels besides the matrix products [Yan et al. 2026a, 4.3. Breaking the Compute Efficiency Wall, ‘4.3.6. CUDA Graphs: Eliminating Host Overhead’], for the router, the sorting, and the exchange, and each has to be launched. In racks with fast links, where the bytes cost little, Megatron-Core reports that, once the experts compute in 8 bits, the CPU often becomes the main bottleneck [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Computation Bottleneck (Compute Efficiency Wall…].
 
-The stop is not inherent in the method. As the authors of Olmo-core write, the router does not require a synchronisation; an interface that asks the CPU to interpret a result of the GPU does [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The counts are needed by the GPU, and they are already there. If transfers are started by a kernel (§5), and the matrix product reads the sizes from the memory of the GPU, the CPU can launch everything in advance.
+As the authors of Olmo-core write, the router does not require a synchronisation; an interface that asks the CPU to interpret a result of the GPU does [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The counts are needed by the GPU, and they are already there. If transfers are started by a kernel (§5), and the matrix product reads the sizes from the memory of the GPU, the CPU can launch everything in advance.
 
 The start by the GPU alone is not sufficient. For DeepEP, which starts transfers from kernels, the documentation describes a mode in which the CPU waits for the sizes as common in training [deepseek-ai/DeepEP, Example use in model training and inference]. Without this wait, the CPU must decide beforehand how much memory the received tokens may occupy.
 
@@ -679,7 +677,7 @@ A complete recording is possible if every kernel reads the sizes on the GPU. The
 
 **In short.** Decide in the order in which the decisions depend on each other: placement, copies, load, overlap, and the start of the transfers. For a slow layer with experts, first find out what the accelerator is waiting for. The network, the busiest member, and the CPU leave different traces, and each has another remedy.
 
-The following order avoids most repetitions.
+Each of the following decisions depends on those before it.
 
 1.  **Placement.** Does the group of experts fit into one fast domain? If it does, the bytes are cheap, and steps 2 and 4 are less important (§1).
 2.  **Copies.** If it does not, send each token once to a server, and check whether the router may be limited to a few servers (§1, §3).
@@ -687,7 +685,7 @@ The following order avoids most repetitions.
 4.  **Overlap.** If the exposed exchange still takes longer than the slowdown that overlap would cause, provide independent work (§4).
 5.  **Start of the transfers.** Keep the counts on the GPU, choose the answer to a full buffer, and record the parts with fixed sizes (§5, §6).
 
-If a layer with experts is slower than calculated, the trace of a step shows what the accelerators are waiting for. The following table, our own summary, assigns probable causes.
+The following table, our own summary, assigns probable causes to what the trace of a slow step shows.
 
 | Observation                                                          | Probable cause                                   | First test                                                   |
 |:---------------------------------------------------------------------|:-------------------------------------------------|:-------------------------------------------------------------|
@@ -714,7 +712,7 @@ What remains of the exchange can be hidden behind the computation of another mic
 
 The usual communication runtime starts transfers from the CPU, which must know the sizes. If kernels start the transfers and all sizes are read on the GPU, the stop in every layer disappears.
 
-**Numbers worth remembering.** In DeepSeek-V3 a token causes 86 kB of traffic in the forward pass of each layer with experts, if it is sent to four other servers. At 50 GB/s for each GPU, the exchange then takes about as long as the experts at half the peak rate. In several measurements, overlap slowed the computation by 10 to 26%. Writing one request takes a GPU thread at least 0.7 µs.
+**Numbers worth remembering.** In DeepSeek-V3 a token causes 86 kB of traffic in the forward pass of each layer with experts, if it is sent to four other servers. At 50 GB/s for each GPU, the exchange then takes about as long as the experts at half the 16-bit peak rate. In several measurements, overlap slowed the computation by 10 to 27%. Writing one request takes a GPU thread at least 0.7 µs.
 
 For any exchange between experts, ask how many bytes cross the network, who is the busiest member, and whether the CPU has to know the sizes.
 
@@ -739,7 +737,7 @@ The mechanisms are understood. Their ranking for a given model and machine still
 **Estimate**
 
 3.  A model has the same width as the running example, 7,168, but experts with an inner width of 1,024. Each token uses 16 of them and one shared expert. A GPU processes 4,096 tokens. How long do the experts compute in the forward pass at 495 TFLOP/s? How long does the exchange take with one copy for each expert in eight servers, and how long with at most four copies?
-4.  In another machine, forward and backward pass of a layer take 20 ms for the experts and 3 ms for the exchange. Overlap slows the computation by 20%. Is it worthwhile?
+4.  In another machine, forward and backward pass of a layer take 20 ms for the experts and 3 ms for the exchange. Compute units are reserved for the exchange throughout, so that overlap slows the whole computation by 20%. Is it worthwhile?
 5.  In the small example of §1, the router sends the fourth token of C to experts 3 and 5 in place of 4 and 5. Which entries of the table change, and does the load of the busiest accelerator change?
 
 **Diagnose**
@@ -756,8 +754,8 @@ Answers
 1.  The computation is halved, because it is proportional to the inner width. The traffic remains the same, because a copy of a token always has the width of the model. The exchange is therefore twice as long relative to the computation (§1).
 2.  The gradients have the same size in every step, so their exchange can be launched in advance. The sizes between experts are results of the router on the GPU, and the usual interface requires them on the CPU (§6).
 3.  The operations of a token are 6 × 7,168 × 1,024 × 17 = 749 million, and of 4,096 tokens 3.07 × 10¹². This takes 6.2 ms. With one copy for each expert, 16 × 7/8 = 14 copies leave the server, with 3 × 7,168 bytes each there and back: 1.23 GB, or 24.7 ms at 50 GB/s. With at most four copies it is 7.0 ms, as in the running example. The more experts a token uses, the more is saved by sending each token once to a server.
-4.  No. One after the other the layer takes 23 ms, and with overlap 1.2 × 20 = 24 ms. The exchange is shorter than the 4 ms by which the computation is prolonged.
-5.  None. Experts 3 and 4 are both on B, so C still sends one copy to B and keeps one. C remains the busiest with 12 rows. Only the load of the experts changes, 5 tokens for expert 3 and 2 for expert 4.
+4.  No. One after the other the layer takes 23 ms, and with overlap 1.2 × 20 = 24 ms. The exchange is shorter than the 4 ms by which the computation is prolonged. If the computation were slowed only during the exchange, 2.5 of its 20 ms would be done in these 3 ms, and the layer would take 3 + 17.5 = 20.5 ms. Overlap would then be worthwhile (§4).
+5.  None. Experts 3 and 4 are both on B, so C still sends one copy to B and keeps one. C remains the busiest with 12 rows. Only the load of the experts changes, from 4 to 5 tokens for expert 3 and from 3 to 2 for expert 4.
 6.  Record the number of received tokens for each GPU and layer, and compare the largest with the average. If the ratio is about 1.5, the uneven load explains the time. Remedies are copies of popular experts, and a better balance by the router (see Lecture 3.3). A limit for each accelerator also reduces the wait, at the price of drops.
 7.  The bytes are no longer the limit, and the CPU probably is. Look for copies of counts to the CPU in every layer. Keep the counts on the GPU, start the transfers from kernels, and record the parts with fixed sizes.
 8.  Count the places for each accelerator. This requires no additional memory, whereas the higher factor requires a quarter more, and with equal places it never drops more tokens. Record the drops for each layer, because the average hides single layers, and repeat the check when the data or the length of the sequences change.
@@ -766,7 +764,7 @@ Answers
 
 **In short.** The bytes of an exchange follow from the design of the layer. The times are our own estimates, and the reported gains come almost always from the developers of the system. Some of them were measured with artificially equal loads.
 
-- **Calculated times.** All times for DeepSeek-V3 are our calculations. They assume 4,096 tokens for each GPU, half the peak rate, the full 50 GB/s, and equal loads. DeepSeek itself calculates with 40 GB/s that can be used [Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing], which would make the exchange a quarter longer.
+- **Calculated times.** All times for DeepSeek-V3 are our calculations. They assume 4,096 tokens for each GPU, half the 16-bit peak rate, the full 50 GB/s, and equal loads. DeepSeek itself calculates with 40 GB/s that can be used [Zhao et al. 2025a, 4.3. Model Co-Design: Node-Limited Routing], which would make the exchange a quarter longer.
 - **Equal loads in tests.** The throughput that Megatron-Core reports was measured with a router that is forced to distribute the tokens equally [Yan et al. 2026a, 8.2. Key Performance Results]. The uneven loads of §2 are then absent.
 - **Interested authors.** Almost all comparisons of kernels and runtimes were published by the authors of one of them.
 

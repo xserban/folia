@@ -636,7 +636,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Reference architecture of the training and serving stack</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a>.</p></details>
 <p><em>This lecture describes the systems that a laboratory requires to
 build and serve a large language model, and the interfaces between them.
@@ -678,8 +678,8 @@ points at which the model had become substantially worse. Training and
 evaluation each worked as intended, but the transfer of checkpoints
 between them was slow, so training continued on a degraded model until
 the result arrived. By the company’s own estimate <span class="claim"
-src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p62">this delay
-wasted about 2.6 million
+src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p62">delays in
+reading, transferring, and writing data wasted about 2.6 million
 GPU-hours</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p62">nearly half
@@ -1421,8 +1421,9 @@ attention when a run resumes on more or fewer machines, because the
 batches are then divided differently.</p>
 <p><strong>Files that the trainer opens.</strong> For the Apertus models
 the text was tokenised, that is, converted into tokens, before training.
-The trainer opened <span class="claim" src="2604.12973v2#S3.SS3.p1">one
-large file of tokens and a compact index file with the start of each
+For each dataset the trainer opened <span class="claim"
+src="2604.12973v2#S3.SS3.p1">one large file of tokens and a compact
+index file with the start of each
 document</span><label id="note-30" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S3.SS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS3.p1">Coles et al. 2026, III-C Dataset volume, layout, and storage considerations</a></span></span>.
 In our reading, the data loader of the trainer then determines the
 order.</p>
@@ -1595,17 +1596,14 @@ read</span><label id="note-37" for="sn-53" class="margin-toggle sidenote-number"
 src="url_docs-pytorch-org-docs-2-16-distributed-checkpoint-html-60ae97e5#p15">no
 guarantee of
 compatibility</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
-<td style="text-align: left;"><span class="claim"
-src="url_orbax-readthedocs-io-en-stable-guides-checkpoint-checkpoint#p11">details
-may differ between kinds of
-content</span><label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://orbax.readthedocs.io/en/stable/guides/checkpoint/checkpoint_format.html" target="_blank" rel="noopener" title="paragraph p11">Orbax documentation, checkpoint format, Checkpoint Items</a></span></span></td>
+<td style="text-align: left;">not stated on the page cited</td>
 <td style="text-align: left;">not stated on the page cited</td>
 </tr>
 </tbody>
 </table>
 <p>The function of the file in Orbax is inferred from its name. Sources:
 the documentation of the three
-formats<label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html" target="_blank" rel="noopener" data-title="Distributed Checkpoint - torch.distributed.checkpoint">PyTorch 2.16 distributed checkpoint</a>, <em>Distributed Checkpoint - torch.distributed.checkpoint</em></span></span><label id="note-40" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://orbax.readthedocs.io/en/stable/guides/checkpoint/checkpoint_format.html" target="_blank" rel="noopener" data-title="Checkpoint Format Guide">Orbax documentation, checkpoint format</a>, <em>Checkpoint Format Guide</em></span></span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/docs/safetensors/index" target="_blank" rel="noopener" data-title="Safetensors">safetensors documentation</a>, <em>Safetensors</em></span></span>.</p>
+formats<label id="note-38" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html" target="_blank" rel="noopener" data-title="Distributed Checkpoint - torch.distributed.checkpoint">PyTorch 2.16 distributed checkpoint</a>, <em>Distributed Checkpoint - torch.distributed.checkpoint</em></span></span><label id="note-39" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://orbax.readthedocs.io/en/stable/guides/checkpoint/checkpoint_format.html" target="_blank" rel="noopener" data-title="Checkpoint Format Guide">Orbax documentation, checkpoint format</a>, <em>Checkpoint Format Guide</em></span></span><label id="note-40" for="sn-57" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/docs/safetensors/index" target="_blank" rel="noopener" data-title="Safetensors">safetensors documentation</a>, <em>Safetensors</em></span></span>.</p>
 <p>The last row has a practical consequence. A training checkpoint
 depends on the software that wrote it. If it must remain readable, the
 weights should be exported, or the software archived with it.</p>
@@ -1630,9 +1628,9 @@ weights, and another group trains on them. After a few steps the weights
 have changed, and the first group requires the new ones. A transfer
 through files adds latency. At Poolside the new weights are sent <span
 class="claim" src="2605.27605v1#S4.SS4.SSS4.p1">directly from GPU to
-GPU</span><label id="note-42" for="sn-59" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abadji et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.27605v1#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">§4.4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.27605v1#S4.SS4.SSS4.p2" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">§4.4.4, ¶2</a></span></span>,
+GPU</span><label id="note-41" for="sn-58" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Abadji et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.27605v1#S4.SS4.SSS4.p1" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">§4.4.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.27605v1#S4.SS4.SSS4.p2" target="_blank" rel="noopener" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">§4.4.4, ¶2</a></span></span>,
 <span class="claim" src="2605.27605v1#S4.SS4.SSS4.p2">after every second
-step</span><sup class="sn-ref"><a href="#note-42" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">42b</a></sup>,
+step</span><sup class="sn-ref"><a href="#note-41" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">41b</a></sup>,
 without intermediate storage. Other systems use a relay or a shared
 store (see
 <a class="lec" href="../f6-5-distributed-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.5">Lecture 6.5</a>
@@ -1693,14 +1691,14 @@ file is complete</td>
 <td style="text-align: left;"><span class="claim"
 src="2605.27605v1#S4.SS4.SSS4.p2">a step in progress waits for the new
 weights, so no step mixes two
-versions</span><sup class="sn-ref"><a href="#note-42" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">42b</a></sup></td>
+versions</span><sup class="sn-ref"><a href="#note-41" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">41b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Load</td>
 <td style="text-align: left;">rare, with many readers</td>
 <td style="text-align: left;">every two steps, to <span class="claim"
 src="2605.27605v1#S4.SS4.SSS4.p1">two to three times as many GPUs as
-train</span><sup class="sn-ref"><a href="#note-42" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">42a</a></sup></td>
+train</span><sup class="sn-ref"><a href="#note-41" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">41a</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Retention</td>
@@ -1716,7 +1714,7 @@ data-def="The keys and values of previous tokens kept in memory during autoregre
 tabindex="0">KV cache</span>. They were computed with the old weights
 and are invalid for the new ones. At Poolside each update therefore
 <span class="claim" src="2605.27605v1#S4.SS4.SSS4.p2">resets this
-cache</span><sup class="sn-ref"><a href="#note-42" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">42b</a></sup>.</p>
+cache</span><sup class="sn-ref"><a href="#note-41" title="Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’">41b</a></sup>.</p>
 <div class="take">
 <p>Everything computed from the old weights must be discarded when new
 ones arrive.</p>
@@ -1734,7 +1732,7 @@ servers. Three faults in Anthropic’s serving infrastructure <span
 class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p1">intermittently
 degraded the quality of answers between August and early
-September</span><label id="note-43" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2025, postmortem, ¶1</a></span></span>.
+September</span><label id="note-42" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2025, postmortem, ¶1</a></span></span>.
 Four objects have to match on both sides.</p>
 <ul>
 <li><strong>The chat template.</strong> A chat model has learnt to
@@ -1743,7 +1741,7 @@ data-def="A small program, usually in the Jinja language, that writes a list of 
 tabindex="0">chat template</span>. Poolside warns that <span
 class="claim" src="2605.27605v1#S4.SS1.SSS3.p1">a missing newline or a
 trailing space can significantly degrade the deployed
-model</span><label id="note-44" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS1.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS3.p1">Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.3 TITO and Chat Template Alignment’</a></span></span>.</li>
+model</span><label id="note-43" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S4.SS1.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS3.p1">Abadji et al. 2026, Section 4.1 Special Tokens and Templates, ‘4.1.3 TITO and Chat Template Alignment’</a></span></span>.</li>
 <li><strong>The tokenizer.</strong> It converts text into the token
 numbers that the model reads. A different version converts the same
 sentence into different numbers.</li>
@@ -1754,7 +1752,7 @@ Trainer, evaluation, and server must apply the same rules.</li>
 <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p6">separate
 implementations of the
-model</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p6">PyTorch 2026, TorchTitan and TitanRL post, TitanRL</a></span></span>,
+model</span><label id="note-44" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/" target="_blank" rel="noopener" title="paragraph p6">PyTorch 2026, TorchTitan and TitanRL post, TitanRL</a></span></span>,
 which can differ in a detail.</li>
 </ul>
 <p>A simple test covers all four: provide both sides with the same
@@ -1779,16 +1777,16 @@ complete, because a missing value is replaced by a default, and defaults
 change. At Poolside <span class="claim"
 src="2605.27605v1#S2.SS1.SSS1.p1">all inputs and settings of a run are
 expressed as code in a single
-repository</span><label id="note-46" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p1">Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’</a></span></span>,
+repository</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.p1">Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’</a></span></span>,
 and <span class="claim" src="2605.27605v1#S2.SS1.SSS1.p1">each run has a
 unique
-identifier</span><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</p>
+identifier</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</p>
 <p><strong>The result</strong> of an evaluation has little meaning
 without the procedure by which it was obtained. A team at Ai2 collected
 published scores of one model, Llama 2 7B, on one benchmark. Those
 obtained with the same general question format, as far as this is known,
 <span class="claim" src="2406.08446v2#S1.T1">ranged from 43.2 to
-53.1</span><label id="note-47" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Gu et al. 2024b, Table 1</a></span></span>.
+53.1</span><label id="note-46" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2406.08446v2#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Gu et al. 2024b, Table 1</a></span></span>.
 The model was the same, but the procedures differed.
 <a class="lec" href="../f8-3-benchmarks-harnesses/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.3">Lecture 8.3</a>
 <a class="lec" href="../f8-3-benchmarks-harnesses/index.html#from-one-question-to-one-point" title="Benchmarks and harnesses, section 1">§1</a>
@@ -1803,7 +1801,7 @@ tabindex="0">lineage</span> of an object. Poolside reports that <span
 class="claim" src="2605.27605v1#S2.SS1.SSS1.Px2.p1">every checkpoint,
 evaluation result, and deployed model can be traced back to the run that
 produced
-it</span><label id="note-48" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px2.p1">Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’</a></span></span>.
+it</span><label id="note-47" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS1.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS1.Px2.p1">Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’</a></span></span>.
 Such records must be made when the object is created (see
 <a class="lec" href="../f9-1-research-infrastructure/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.1">Lecture 9.1</a>).</p>
 <div class="take">
@@ -1818,13 +1816,13 @@ traced.</p>
 <p><strong>In short.</strong> ByteDance measured the time between the
 saving of a checkpoint and the result of its evaluation. The cycle took
 more than four hours, and more than half of this was spent on data
-transfer. A long-distance link delivered only about 5% of its bandwidth,
-because the reader requested many small tensors, each of which took
-several round trips, and because it shared the link with other tasks.
-The remedy was to replicate the checkpoint in large pieces while it was
-still being saved. This was possible because evaluations are scheduled
-at a fixed interval, which the storage system now uses to start the
-transfer early.</p>
+transfer. The transfer achieved only about 5% of the capacity that the
+paper gives for the long-distance link, because the reader requested
+many small tensors, each of which took several round trips, and because
+it shared the link with other tasks. The remedy was to replicate the
+checkpoint in large pieces while it was still being saved. This was
+possible because evaluations are scheduled at a fixed interval, which
+the storage system now uses to start the transfer early.</p>
 </div>
 <div class="runex">
 <p>This section follows one checkpoint from the trainer to its
@@ -1843,11 +1841,11 @@ parts. The trainer saves the checkpoint as many files, in the layout
 that suits it. The second cluster <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p54">retrieves
 the files that it requires over the long-distance
-link</span><label id="note-49" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p54">Chen et al. 2026 (OSDI), Section 3.1 Companion EvaluationWorkflow</a></span></span>,
+link</span><label id="note-48" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p54">Chen et al. 2026 (OSDI), Section 3.1 Companion EvaluationWorkflow</a></span></span>,
 merges them into complete tensors, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p54">discards
 what an evaluation does not
-require</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
+require</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
 It reshards the result for its own machines, evaluates the model, and
 returns the scores.</p>
 </div>
@@ -1907,13 +1905,23 @@ transfer accounted for more than half of the time.</p>
 </div>
 <h3 id="why-the-transfer-was-slow">Why the transfer was slow</h3>
 <div class="runex">
-<p>The link between the two data centres has a capacity of 60 Gbit/s, or
-7.5 GB per second. This is its <em>bandwidth</em>, the maximum rate at
-which it can transfer data. The <em>throughput</em>, the rate actually
-achieved, was 0.36 GB per second, about 5% of the bandwidth, although
-the link was not defective.<span class="calc">Throughput of the transfer
-| 2,631 GB ÷ 7,380 s = 0.36 GB/s | 60 Gbit/s ÷ 8 = 7.5 GB/s | 0.36 ÷ 7.5
-= 5%</span></p>
+<p>For the link between the two data centres the paper gives <span
+class="claim"
+src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p65">an
+available capacity of 60
+Gbit/s</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>,
+or 7.5 GB per second. It does not say whether this is the whole
+connection or the part that one reader can use. The maximum rate at
+which a link can transfer data is its <em>bandwidth</em>. The
+<em>throughput</em>, the rate actually achieved, was on average 0.36 GB
+per second in the first step, about 5% of the stated capacity, although
+the link was not defective. This step also <span class="claim"
+src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p54">writes the
+merged files to local
+storage</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
+so the transfer alone may have been somewhat faster.<span
+class="calc">Average throughput of the first step | 2,631 GB ÷ 7,380 s =
+0.36 GB/s | 60 Gbit/s ÷ 8 = 7.5 GB/s | 0.36 ÷ 7.5 = 5%</span></p>
 </div>
 <p>A second property, the latency, matters when the reader waits for
 responses. The <span class="term"
@@ -1992,7 +2000,7 @@ second</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">
 The authors regard latency as <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p17">the
 dominant
-cause</span><label id="note-50" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p17">Chen et al. 2026 (OSDI), Section 1 Introduction</a></span></span>.
+cause</span><label id="note-49" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p17">Chen et al. 2026 (OSDI), Section 1 Introduction</a></span></span>.
 The paper does not state how many requests were outstanding, so the
 contribution of each cause cannot be calculated.</p>
 </div>
@@ -2088,33 +2096,33 @@ advance. Evaluations are scheduled at a fixed interval, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p70">typically
 every thousand
-steps</span><label id="note-51" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p70">Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization</a></span></span>.
+steps</span><label id="note-50" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p70">Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization</a></span></span>.
 The trainer therefore always knew which checkpoint would be evaluated
 next, but the storage system did not.</p>
 <p>The storage system was changed to use this regularity. It now begins
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p70">to
 replicate such a checkpoint as soon as the trainer begins to save
-it</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+it</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
 in large pieces, and keeps the copy close to the machines that run the
 evaluations. In addition, if a run shows signs of an anomaly, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p71">its
 evaluation is allocated bandwidth before less urgent
-traffic</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.</p>
+traffic</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.</p>
 <p>For MM-L the duration of the merge decreased by <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p72">about
-71%</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p72">Chen et al. 2026 (OSDI), Section 3.4 Evaluation</a></span></span>,
+71%</span><label id="note-51" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p72">Chen et al. 2026 (OSDI), Section 3.4 Evaluation</a></span></span>,
 from 123 to about 36 minutes. If nothing else changed, the entire cycle
 would take 2 h 49 min.<span class="calc">The cycle after the change |
 123 min × (1 − 0.708) = 36 min | 256 min − 123 min + 36 min = 169 min =
 2 h 49 min</span></p>
 <p>The gain is larger than these minutes suggest, because the training
 cluster continues to compute until the result arrives. Over all 19
-training tasks, slow transfers had wasted <span class="claim"
+training tasks, delays in I/O had wasted <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p72">16,800
 GPU-hours per regression, and afterwards
-4,000</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
+4,000</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
 For 156 regressions, 16,800 each amount to the 2.6 million GPU-hours of
 the introduction.<span class="calc">From one regression to all of them |
 156 × 16,800 GPU-hours = 2.6 million GPU-hours</span></p>
@@ -2160,7 +2168,7 @@ data-def="Every accelerator holds a copy of the model, or a shard of it (FSDP, Z
 tabindex="0">data parallelism</span>,
 <a class="lec" href="../f4-sharded-data-parallelism/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 4.1">Lecture 4.1</a>).
 <span class="claim" src="2407.20143v4#S4.SS1.p1">The replicas are
-identical</span><label id="note-53" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2024, Section 4.1 Optimized Plan Generation</a></span></span>,
+identical</span><label id="note-52" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Wan et al. 2024, Section 4.1 Optimized Plan Generation</a></span></span>,
 so only one is saved, and all machines share the work of writing it. At
 the restart the memory of every GPU has to be filled again.</p>
 <p><strong>An example.</strong> In a training run on text at ByteDance,
@@ -2224,18 +2232,18 @@ every process. In an experiment at ByteDance with 2,048 GPUs, <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p88">5% of the
 files accounted for 39% of the peak request
-load</span><label id="note-54" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p88">Chen et al. 2026 (OSDI), Section 4.2 The Anatomy of an I/O Storm</a></span></span>.</p>
+load</span><label id="note-53" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p88">Chen et al. 2026 (OSDI), Section 4.2 The Anatomy of an I/O Storm</a></span></span>.</p>
 <p><strong>More copies in the store.</strong> The training program knows
 before a restart which files will be hot. At ByteDance it <span
 class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p91">informs the
 store in
-advance</span><label id="note-55" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.3 Proactive Hotspot Prediction">Section 4.3 Proactive Hotspot Prediction</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.4 Evaluation and Discussion">Section 4.4 Evaluation and Discussion</a></span></span>,
+advance</span><label id="note-54" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.3 Proactive Hotspot Prediction">Section 4.3 Proactive Hotspot Prediction</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.4 Evaluation and Discussion">Section 4.4 Evaluation and Discussion</a></span></span>,
 and the store creates more copies of them. In the experiment, 128 copies
 reduced the loading time <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p95">from 38 to
 23
-seconds</span><sup class="sn-ref"><a href="#note-55" title="Chen et al. 2026 (OSDI), Section 4.4 Evaluation and Discussion">55b</a></sup>.</p>
+seconds</span><sup class="sn-ref"><a href="#note-54" title="Chen et al. 2026 (OSDI), Section 4.4 Evaluation and Discussion">54b</a></sup>.</p>
 <p><strong>Read once and broadcast.</strong> At Poolside <span
 class="claim" src="2605.27605v1#S3.SS1.SSS2.Px6.p1">one replica of the
 model reads the checkpoint and broadcasts the weights to all
@@ -2243,7 +2251,7 @@ others</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32
 In ByteCheckpoint, a system that ByteDance published in 2024, <span
 class="claim" src="2407.20143v4#S4.SS1.p2">the replicas divide the reads
 evenly among themselves, which avoids duplicates, and then exchange the
-parts</span><label id="note-56" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wan et al. 2024, Section 4.1 Optimized Plan Generation</a></span></span>.</p>
+parts</span><label id="note-55" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.20143v4#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Wan et al. 2024, Section 4.1 Optimized Plan Generation</a></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -2282,7 +2290,7 @@ second.<span class="calc">Throughput at the restart | 606.57 GB ÷ 109.79
 s = 5.5 GB/s per host | 1,250 × 5.5 GB/s = 6.9 TB/s</span> The store
 that Meta used to train Llama 3 reaches <span class="claim"
 src="2407.21783v3#S3.SS3.SSS1.p3">a peak of 7 TB per
-second</span><label id="note-57" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>,
+second</span><label id="note-56" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p3" target="_blank" rel="noopener" title="paragraph S3.SS3.SSS1.p3">Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’</a></span></span>,
 so this load would use almost the full peak throughput of such a
 store.</p>
 <p>ByteDance’s later paper gives reasons against unrestricted
@@ -2290,24 +2298,24 @@ peer-to-peer transfer between any two machines. Several jobs share the
 network, and <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p126">such
 traffic would disrupt the communication of the
-others</span><label id="note-58" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?">Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.5 Future Directions">Section 4.5 Future Directions</a></span></span>.
+others</span><label id="note-57" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026 (OSDI)</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?">Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="Chen et al. 2026 (OSDI), Section 4.5 Future Directions">Section 4.5 Future Directions</a></span></span>.
 One slow machine would also <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p126">delay the
 start of the entire
-job</span><sup class="sn-ref"><a href="#note-58" title="Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?">58a</a></sup>.
+job</span><sup class="sn-ref"><a href="#note-57" title="Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?">57a</a></sup>.
 The same paper names <span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p100">a
 broadcast of limited scope, or a combination of both
-methods,</span><sup class="sn-ref"><a href="#note-58" title="Chen et al. 2026 (OSDI), Section 4.5 Future Directions">58b</a></sup>
+methods,</span><sup class="sn-ref"><a href="#note-57" title="Chen et al. 2026 (OSDI), Section 4.5 Future Directions">57b</a></sup>
 as a direction for the future. Meta uses an intermediate design, with
 <span class="claim"
 src="url_engineering-fb-com-2026-07--metas-ai-storage-blueprint-at-scale-5c0823e3#p16">spare
 memory in the GPU hosts as a distributed
-cache</span><label id="note-59" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://engineering.fb.com/2026/07/01/data-infrastructure/metas-ai-storage-blueprint-at-scale/" target="_blank" rel="noopener" title="paragraph p16">Meta 2026, AI storage blueprint, Dealing With Spikes and Hot Spots</a></span></span>,
+cache</span><label id="note-58" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://engineering.fb.com/2026/07/01/data-infrastructure/metas-ai-storage-blueprint-at-scale/" target="_blank" rel="noopener" title="paragraph p16">Meta 2026, AI storage blueprint, Dealing With Spikes and Hot Spots</a></span></span>,
 which <span class="claim"
 src="url_engineering-fb-com-2026-07--metas-ai-storage-blueprint-at-scale-5c0823e3#p17">serves
-80% of the requests on
-average</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</p>
+on average 80% of all requests, not only of those at a
+restart</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup>.</p>
 <p>The texts that we hold do not compare these methods on the same job.
 If the store is shared with others and the network has spare capacity at
 the start, reading once is the natural choice. If other jobs load the
@@ -2341,23 +2349,23 @@ machines at OpenAI. The traffic for such lists <span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p23">grew
 with the square of the number of machines and occasionally reached 1 GB
 per second or
-more</span><label id="note-60" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="paragraph p23">OpenAI, Kubernetes at 7,500 nodes, API servers</a></span></span>.
+more</span><label id="note-59" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="paragraph p23">OpenAI, Kubernetes at 7,500 nodes, API servers</a></span></span>.
 A new version of the interface, which divides the list into small parts,
 <span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p23">reduced
 this load by a factor of
-1,000</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.</p>
+1,000</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>.</p>
 <p>The same company had a serious outage of this kind in December 2024.
 A new monitoring service <span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p14">caused every
 machine to send requests to the cluster manager whose cost increased
 with the size of the
-cluster</span><label id="note-61" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p14">OpenAI incident report, December 2024, ¶14</a></span></span>.
+cluster</span><label id="note-60" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p14">OpenAI incident report, December 2024, ¶14</a></span></span>.
 <span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p14">Tests had not
 detected it, because the effect was strongest in the largest clusters,
 and addresses cached on each machine initially concealed the
-failure</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.
+failure</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 <a class="lec" href="../f9-5-incidents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.5">Lecture 9.5</a>
 <a class="lec" href="../f9-5-incidents/index.html#where-the-time-goes" title="Incidents and postmortems, section 3">§3</a>
 analyses the outage.</p>
@@ -2427,14 +2435,14 @@ All are reported by the companies themselves.</p>
 <tr class="odd">
 <td style="text-align: left;">GPUs in one training job</td>
 <td style="text-align: left;"><span class="claim"
-src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10">16,000</span><label id="note-62" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p10">Frontier Pre-training at Microsoft AI, How MAI-Base-2 Compares</a></span></span></td>
+src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10">16,000</span><label id="note-61" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p10">Frontier Pre-training at Microsoft AI, How MAI-Base-2 Compares</a></span></span></td>
 <td
-style="text-align: left;">Microsoft<label id="note-63" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span></td>
+style="text-align: left;">Microsoft<label id="note-62" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><span class="claim"
-src="2605.27605v1#S3.SS1.SSS1.p1">6,144</span><label id="note-64" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘3.1.1 Training Recipe’</a></span></span></td>
+src="2605.27605v1#S3.SS1.SSS1.p1">6,144</span><label id="note-63" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘3.1.1 Training Recipe’</a></span></span></td>
 <td
 style="text-align: left;">Poolside<sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup></td>
 </tr>
@@ -2442,24 +2450,24 @@ style="text-align: left;">Poolside<sup class="sn-ref"><a href="#note-14" title="
 <td style="text-align: left;">Checkpoint</td>
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S6.SS7.SSS3.p2">7.7 TB, every 250 steps of
-pretraining</span><label id="note-65" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS7.SSS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS7.SSS3.p2">Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’</a></span></span></td>
+pretraining</span><label id="note-64" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS7.SSS3.p2" target="_blank" rel="noopener" title="paragraph S6.SS7.SSS3.p2">Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’</a></span></span></td>
 <td
-style="text-align: left;">Reflection<label id="note-66" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span></td>
+style="text-align: left;">Reflection<label id="note-65" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.26358" target="_blank" rel="noopener" data-title="Beam Model Technical Report" data-authors="Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others">Team et al. 2026c</a>, <em>Beam Model Technical Report</em></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.26358v1#S6.SS7.SSS3.p2">14.5 TB, every 2 steps of
 reinforcement
-learning</span><sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup></td>
+learning</span><sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup></td>
 <td
-style="text-align: left;">Reflection<sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
+style="text-align: left;">Reflection<sup class="sn-ref"><a href="#note-65" title="Same paper as note 65">65</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Store for one training project</td>
 <td style="text-align: left;"><span class="claim"
 src="2407.21783v3#S3.SS3.SSS1.p3">240 PB, 2 TB/s sustained, 7 TB/s
-peak</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup></td>
+peak</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup></td>
 <td
 style="text-align: left;">Meta<sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup></td>
 </tr>
@@ -2467,13 +2475,14 @@ style="text-align: left;">Meta<sup class="sn-ref"><a href="#note-10" title="Same
 <td style="text-align: left;">Read throughput of a store</td>
 <td style="text-align: left;"><span class="claim"
 src="2408.14158v2#S6.SS2.SSS2.p1">8
-TB/s</span><label id="note-67" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.14158v2#S6.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS2.p1">An et al. 2024b, VI-B High-Throughput Distributed File System: 3FS, ‘VI-B 2 3FS Storage Node Hardware’</a></span></span>,
+TB/s</span><label id="note-66" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.14158v2#S6.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S6.SS2.SSS2.p1">An et al. 2024b, VI-B High-Throughput Distributed File System: 3FS, ‘VI-B 2 3FS Storage Node Hardware’</a></span></span>,
 from 180 servers</td>
 <td
 style="text-align: left;">DeepSeek<sup class="sn-ref"><a href="#note-12" title="Same paper as note 12">12</a></sup></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Link between data centres</td>
+<td style="text-align: left;">Link between data centres, whole or for
+one reader not stated</td>
 <td style="text-align: left;"><span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p65">60
 Gbit/s</span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup></td>
@@ -2493,9 +2502,9 @@ style="text-align: left;">Meta<sup class="sn-ref"><a href="#note-9" title="Same 
 <td style="text-align: left;"><span class="claim"
 src="url_usenix-org-system-files-fast25-qin-pdf#p20">more than 100
 billion a
-day</span><label id="note-68" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener" title="paragraph p20">Qin et al. 2025 (Mooncake, FAST), Section 1 Introduction</a></span></span></td>
+day</span><label id="note-67" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener" title="paragraph p20">Qin et al. 2025 (Mooncake, FAST), Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">Moonshot
-AI<label id="note-69" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener" data-title="Mooncake: Trading More Storage for Less Computation - A KVCache-centric Architecture for Serving LLM Chatbot">Qin et al. 2025 (Mooncake, FAST)</a>, <em>Mooncake: Trading More Storage for Less Computation - A KVCache-centric Architecture for Serving LLM Chatbot</em></span></span></td>
+AI<label id="note-68" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener" data-title="Mooncake: Trading More Storage for Less Computation - A KVCache-centric Architecture for Serving LLM Chatbot">Qin et al. 2025 (Mooncake, FAST)</a>, <em>Mooncake: Trading More Storage for Less Computation - A KVCache-centric Architecture for Serving LLM Chatbot</em></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2632,36 +2641,36 @@ change within months.</p>
 <tbody>
 <tr class="odd">
 <td
-style="text-align: left;">torchtitan<label id="note-70" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" data-title="pytorch/torchtitan">torchtitan README</a>, <em>pytorch/torchtitan</em></span></span></td>
+style="text-align: left;">torchtitan<label id="note-69" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" data-title="pytorch/torchtitan">torchtitan README</a>, <em>pytorch/torchtitan</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_pytorch_torchtitan#p7">pretraining, fine-tuning, and
 reinforcement
-learning</span><label id="note-71" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p7">torchtitan README, ¶7</a></span></span></td>
+learning</span><label id="note-70" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p7">torchtitan README, ¶7</a></span></span></td>
 <td style="text-align: left;">scheduler, <span class="claim"
 src="github_pytorch_torchtitan#p33">display of
-metrics</span><label id="note-72" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p33">torchtitan README, Features</a></span></span></td>
+metrics</span><label id="note-71" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/pytorch/torchtitan" target="_blank" rel="noopener" title="paragraph p33">torchtitan README, Features</a></span></span></td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Megatron-LM<label id="note-73" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM">NVIDIA, Megatron-LM README</a>, <em>NVIDIA/Megatron-LM</em></span></span></td>
+style="text-align: left;">Megatron-LM<label id="note-72" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" data-title="NVIDIA/Megatron-LM">NVIDIA, Megatron-LM README</a>, <em>NVIDIA/Megatron-LM</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_nvidia_megatron-lm#p8">building blocks for training
-programs</span><label id="note-74" for="sn-127" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA</span>, <span class="pl">a</span> <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" title="NVIDIA, Megatron-LM README, About">Megatron-LM README, About</a>; <span class="pl">b</span> <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" title="NVIDIA, Megatron-LM README, Project Structure">Megatron-LM README, Project Structure</a></span></span>,
+programs</span><label id="note-73" for="sn-128" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA</span>, <span class="pl">a</span> <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" title="NVIDIA, Megatron-LM README, About">Megatron-LM README, About</a>; <span class="pl">b</span> <a href="https://github.com/NVIDIA/Megatron-LM" target="_blank" rel="noopener" title="NVIDIA, Megatron-LM README, Project Structure">Megatron-LM README, Project Structure</a></span></span>,
 also <span class="claim" src="github_nvidia_megatron-lm#p20">a
-server</span><sup class="sn-ref"><a href="#note-74" title="NVIDIA, Megatron-LM README, Project Structure">74b</a></sup></td>
+server</span><sup class="sn-ref"><a href="#note-73" title="NVIDIA, Megatron-LM README, Project Structure">73b</a></sup></td>
 <td style="text-align: left;">scheduler and records not listed</td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">MaxText<label id="note-75" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" data-title="Architecture overview">MaxText documentation, architecture</a>, <em>Architecture overview</em></span></span></td>
+style="text-align: left;">MaxText<label id="note-74" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" data-title="Architecture overview">MaxText documentation, architecture</a>, <em>Architecture overview</em></span></span></td>
 <td style="text-align: left;">training on JAX, <span class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p24">with
 Orbax
-checkpoints</span><label id="note-76" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p24">MaxText documentation, architecture, State management and persistence (checkpointing.py)</a></span></span></td>
+checkpoints</span><label id="note-75" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p24">MaxText documentation, architecture, State management and persistence (checkpointing.py)</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p12">the
 set-up of the
-cluster</span><label id="note-77" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p12">MaxText documentation, architecture, Simple local or distributed execution</a></span></span></td>
+cluster</span><label id="note-76" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p12">MaxText documentation, architecture, Simple local or distributed execution</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OLMo-core and Open
@@ -2669,42 +2678,42 @@ Instruct<sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16<
 <td style="text-align: left;"><span class="claim"
 src="2512.13961v2#p3">mainly pretraining in one, and post-training in
 the
-other</span><label id="note-78" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#p3" target="_blank" rel="noopener" title="paragraph p3">Olmo Team 2025 (Olmo 3), ¶3</a></span></span></td>
+other</span><label id="note-77" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#p3" target="_blank" rel="noopener" title="paragraph p3">Olmo Team 2025 (Olmo 3), ¶3</a></span></span></td>
 <td style="text-align: left;">evaluation, in <span class="claim"
 src="github_allenai_open-instruct#p5">a project of its
-own</span><label id="note-79" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/open-instruct" target="_blank" rel="noopener" title="paragraph p5">Ai2, open-instruct README, Training Open Instruction-Following Language Models</a></span></span></td>
+own</span><label id="note-78" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/allenai/open-instruct" target="_blank" rel="noopener" title="paragraph p5">Ai2, open-instruct README, Training Open Instruction-Following Language Models</a></span></span></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">Marin<label id="note-80" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/marin-community/marin" target="_blank" rel="noopener" data-title="marin-community/marin">Marin README</a>, <em>marin-community/marin</em></span></span><label id="note-81" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" data-title="marin-community/marin: docs/tutorials/train-an-lm.md">Marin tutorial, training a model</a>, <em>marin-community/marin: docs/tutorials/train-an-lm.md</em></span></span></td>
+style="text-align: left;">Marin<label id="note-79" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/marin-community/marin" target="_blank" rel="noopener" data-title="marin-community/marin">Marin README</a>, <em>marin-community/marin</em></span></span><label id="note-80" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" data-title="marin-community/marin: docs/tutorials/train-an-lm.md">Marin tutorial, training a model</a>, <em>marin-community/marin: docs/tutorials/train-an-lm.md</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_marin-community_marin#p4">data, training, and
-evaluation</span><label id="note-82" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p4">Marin README,  Marin</a></span></span>,
+evaluation</span><label id="note-81" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin" target="_blank" rel="noopener" title="paragraph p4">Marin README,  Marin</a></span></span>,
 records, and <span class="claim"
 src="url_github-com-marin-community-marin-blob-main-docs-tutorials-train-an-lm-md-fb5229c2#p27">a
-scheduler</span><label id="note-83" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p27">Marin tutorial, training a model, Running the experiment</a></span></span></td>
+scheduler</span><label id="note-82" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/marin-community/marin/blob/main/docs/tutorials/train-an-lm.md" target="_blank" rel="noopener" title="paragraph p27">Marin tutorial, training a model, Running the experiment</a></span></span></td>
 <td style="text-align: left;">storage</td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">K2-Horizon<label id="note-84" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.21003" target="_blank" rel="noopener" data-title="K2-Horizon: A Frontier Fleet of Open Source Language Models" data-authors="K2 Team, Zhengzhong Liu, Haonan Li, and 92 others">Team et al. 2026g</a>, <em>K2-Horizon: A Frontier Fleet of Open Source Language Models</em></span></span></td>
+style="text-align: left;">K2-Horizon<label id="note-83" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.21003" target="_blank" rel="noopener" data-title="K2-Horizon: A Frontier Fleet of Open Source Language Models" data-authors="K2 Team, Zhengzhong Liu, Haonan Li, and 92 others">Team et al. 2026g</a>, <em>K2-Horizon: A Frontier Fleet of Open Source Language Models</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.21003v2#S1.p2">training, reinforcement learning, and
-evaluation</span><label id="note-85" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Team et al. 2026g, Section 1 Introduction</a></span></span></td>
+evaluation</span><label id="note-84" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.21003v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Team et al. 2026g, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.21003v2#S3.SS2.SSS1.Px1.p1">scheduler
-(Slurm)</span><label id="note-86" for="sn-142" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026g</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.21003v2#S3.SS2.SSS1.Px1.p1" target="_blank" rel="noopener" title="Team et al. 2026g, Section 3.2 Infrastructure, ‘Compute environment’">§3.2.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.21003v2#S6.F38" target="_blank" rel="noopener" title="Team et al. 2026g, Figure 38">Figure 38 (§6)</a></span></span>,
+(Slurm)</span><label id="note-85" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Team et al. 2026g</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2611.21003v2#S3.SS2.SSS1.Px1.p1" target="_blank" rel="noopener" title="Team et al. 2026g, Section 3.2 Infrastructure, ‘Compute environment’">§3.2.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2611.21003v2#S6.F38" target="_blank" rel="noopener" title="Team et al. 2026g, Figure 38">Figure 38 (§6)</a></span></span>,
 and parts of reinforcement learning, such as <span class="claim"
 src="2611.21003v2#S6.F38">running agents in their
-environments</span><sup class="sn-ref"><a href="#note-86" title="Team et al. 2026g, Figure 38">86b</a></sup></td>
+environments</span><sup class="sn-ref"><a href="#note-85" title="Team et al. 2026g, Figure 38">85b</a></sup></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">prime-rl<label id="note-87" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" data-title="PrimeIntellect-ai/prime-rl">Prime Intellect, prime-rl repository</a>, <em>PrimeIntellect-ai/prime-rl</em></span></span></td>
+style="text-align: left;">prime-rl<label id="note-86" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" data-title="PrimeIntellect-ai/prime-rl">Prime Intellect, prime-rl repository</a>, <em>PrimeIntellect-ai/prime-rl</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="github_primeintellect-ai_prime-rl#p8">training, reinforcement
 learning, evaluation, and a
-dashboard</span><label id="note-88" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" title="paragraph p8">Prime Intellect, prime-rl repository, Overview</a></span></span></td>
+dashboard</span><label id="note-87" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/PrimeIntellect-ai/prime-rl" target="_blank" rel="noopener" title="paragraph p8">Prime Intellect, prime-rl repository, Overview</a></span></span></td>
 <td style="text-align: left;">scheduler, generation of answers
 (vLLM)</td>
 </tr>
@@ -2713,7 +2722,7 @@ dashboard</span><label id="note-88" for="sn-145" class="margin-toggle sidenote-n
 style="text-align: left;">vLLM<sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-vllm-ai-en-latest-design-arch-overview#p14">running the
-model</span><label id="note-89" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p14">vLLM documentation, architecture, Engine Core Process</a></span></span>
+model</span><label id="note-88" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/arch_overview/" target="_blank" rel="noopener" title="paragraph p14">vLLM documentation, architecture, Engine Core Process</a></span></span>
 and answering requests</td>
 <td style="text-align: left;">training. Routing between separate fleets
 is not listed</td>
@@ -2725,18 +2734,18 @@ checkpoints in a format of their own. To exchange models, they convert
 between it and the common format of Hugging Face. (torchtitan can also
 <span class="claim" src="github_pytorch_torchtitan#p32">read and write
 that format
-directly</span><sup class="sn-ref"><a href="#note-72" title="Same paper as note 72">72</a></sup>.)
+directly</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>.)
 The conversion program has to implement both formats. In MaxText, the
 scripts that import an external model must <span class="claim"
 src="url_maxtext-readthedocs-io-en-latest-reference-architecture-arch#p47">map
 the names and the structure of the
-weights</span><label id="note-90" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p47">MaxText documentation, architecture, A hub for open-source model training</a></span></span>.
+weights</span><label id="note-89" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://maxtext.readthedocs.io/en/latest/reference/architecture/architecture_overview.html" target="_blank" rel="noopener" title="paragraph p47">MaxText documentation, architecture, A hub for open-source model training</a></span></span>.
 An error in this mapping can produce a file that opens without an error
 message and a model whose answers are degraded.</p>
 <p><strong>Boundaries move.</strong> torchtitan <span class="claim"
 src="url_pytorch-org-blog-torchtitan-update-new-sota-models-performan#p6">now
 covers reinforcement
-learning</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>,
+learning</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>,
 while Ai2 refers users of its post-training project to a separate one
 for evaluation. We expect code to be integrated where two sides must
 agree in every detail, and to be separated where many different users
@@ -2806,11 +2815,11 @@ style="text-align: left;">Meta<sup class="sn-ref"><a href="#note-9" title="Same 
 <td style="text-align: left;"><span class="claim"
 src="url_usenix-org-system-files-osdi24-choudhury-pdf#p39">Teams have a
 quota of
-machines</span><label id="note-91" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi24-choudhury.pdf" target="_blank" rel="noopener" title="paragraph p39">Choudhury et al. 2024 (MAST), Section 2 Background of ML Training at Meta</a></span></span>.
+machines</span><label id="note-90" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi24-choudhury.pdf" target="_blank" rel="noopener" title="paragraph p39">Choudhury et al. 2024 (MAST), Section 2 Background of ML Training at Meta</a></span></span>.
 Above it they <span class="claim"
 src="url_usenix-org-system-files-osdi24-choudhury-pdf#p39">may run at
 the lowest priority and can be preempted, that is, stopped in favour of
-others</span><sup class="sn-ref"><a href="#note-91" title="Same paper as note 91">91</a></sup>.</td>
+others</span><sup class="sn-ref"><a href="#note-90" title="Same paper as note 90">90</a></sup>.</td>
 </tr>
 <tr class="even">
 <td
@@ -2818,15 +2827,15 @@ style="text-align: left;">OpenAI<sup class="sn-ref"><a href="#note-15" title="Sa
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p10">One team
 runs the
-clusters</span><label id="note-92" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="OpenAI, Kubernetes at 7,500 nodes, Our workload">Kubernetes at 7,500 nodes, Our workload</a>; <span class="pl">b</span> <a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">Kubernetes at 7,500 nodes, Team taints</a></span></span>,
+clusters</span><label id="note-91" for="sn-156" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="OpenAI, Kubernetes at 7,500 nodes, Our workload">Kubernetes at 7,500 nodes, Our workload</a>; <span class="pl">b</span> <a href="https://openai.com/index/scaling-kubernetes-to-7500-nodes/" target="_blank" rel="noopener" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">Kubernetes at 7,500 nodes, Team taints</a></span></span>,
 and <span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p41">the
 research teams have shares of
-them</span><sup class="sn-ref"><a href="#note-92" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">92b</a></sup>,
+them</span><sup class="sn-ref"><a href="#note-91" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">91b</a></sup>,
 and <span class="claim"
 src="url_openai-com-index-scaling-kubernetes-to-7500-nodes#p42">can
 borrow unused capacity from each
-other</span><sup class="sn-ref"><a href="#note-92" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">92b</a></sup>.</td>
+other</span><sup class="sn-ref"><a href="#note-91" title="OpenAI, Kubernetes at 7,500 nodes, Team taints">91b</a></sup>.</td>
 </tr>
 <tr class="odd">
 <td
@@ -2834,7 +2843,7 @@ style="text-align: left;">ByteDance<sup class="sn-ref"><a href="#note-7" title="
 <td style="text-align: left;"><span class="claim"
 src="url_usenix-org-system-files-osdi26-chen-luofan-pdf#p134">Storage,
 training infrastructure, and pretraining are three
-teams</span><label id="note-93" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p134">Chen et al. 2026 (OSDI), Acknowledgments</a></span></span>.
+teams</span><label id="note-92" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.usenix.org/system/files/osdi26-chen-luofan.pdf" target="_blank" rel="noopener" title="paragraph p134">Chen et al. 2026 (OSDI), Acknowledgments</a></span></span>.
 Their responsibilities are not stated.</td>
 </tr>
 <tr class="even">
@@ -2842,20 +2851,20 @@ Their responsibilities are not stated.</td>
 style="text-align: left;">Poolside<sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="2605.27605v1#S2.SS1.SSS2.p2">Research and production share one
-codebase</span><label id="note-94" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p2">Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.2 Composable, Decoupled Components’</a></span></span>.</td>
+codebase</span><label id="note-93" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S2.SS1.SSS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.SSS2.p2">Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.2 Composable, Decoupled Components’</a></span></span>.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Ai2 and Google
-Cloud<label id="note-95" for="sn-162" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-162" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" data-title="Training the next Olmo with Google Cloud TPUs">Ai2 and Google Cloud 2026</a>, <em>Training the next Olmo with Google Cloud TPUs</em></span></span></td>
+Cloud<label id="note-94" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" data-title="Training the next Olmo with Google Cloud TPUs">Ai2 and Google Cloud 2026</a>, <em>Training the next Olmo with Google Cloud TPUs</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-blog-allenai-google-cloud-neurips-c95a2a11#p10">Ai2
 designed the model, the training data, and the
-evaluations</span><label id="note-96" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" title="paragraph p10">Ai2 and Google Cloud 2026, ¶10</a></span></span>.
+evaluations</span><label id="note-95" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" title="paragraph p10">Ai2 and Google Cloud 2026, ¶10</a></span></span>.
 <span class="claim"
 src="url_huggingface-co-blog-allenai-google-cloud-neurips-c95a2a11#p10">Google
 Cloud provided the machines, helped with the design, and improved the
 training
-software</span><sup class="sn-ref"><a href="#note-96" title="Same paper as note 96">96</a></sup>.</td>
+software</span><sup class="sn-ref"><a href="#note-95" title="Same paper as note 95">95</a></sup>.</td>
 </tr>
 </tbody>
 </table>
@@ -2928,12 +2937,12 @@ identify differences beyond a small tolerance</td>
 <div class="runex">
 <p><strong>The case of SmolLM3.</strong> Within hours of the launch, the
 training throughput <span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p538">dropped
-sharply and
-repeatedly</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p538">fell
+steeply, and single sharp drops
+recurred</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
 This had not occurred in the test runs. The team listed the differences
 from them: more data, more steps, and possibly the state of the
-hardware. The metrics showed that the drops correlated with <span
+hardware. The metrics showed that the large fall correlated with <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p543">spikes
 in the latency of disk
@@ -2952,7 +2961,7 @@ files, and the trainer relied on them.</p>
 <p>The team moved the data to the local disks of the nodes, but <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p553">the
-drops
+single drops
 continued</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
 A test on a single node reproduced the same drops, regardless of which
 node was used, which <span class="claim"
@@ -2961,12 +2970,12 @@ out the hardware as the
 cause</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
 Only the number of steps remained. The data loader <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p559">built
-an index that grew with every
-step</span><label id="note-97" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p559">Hugging Face, Smol Training Playbook, Long run (3.2M steps)</a></span></span>,
+one index whose size grew with the number of
+steps</span><label id="note-96" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p559">Hugging Face, Smol Training Playbook, Long run (3.2M steps)</a></span></span>,
 and <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p559">its
 increasing use of memory caused the
-drops</span><sup class="sn-ref"><a href="#note-97" title="Same paper as note 97">97</a></sup>.
+drops</span><sup class="sn-ref"><a href="#note-96" title="Same paper as note 96">96</a></sup>.
 Two faults had thus produced a similar symptom, and the repair of the
 first did not prove that it was the only one.</p>
 </div>
@@ -3060,7 +3069,7 @@ They do not state what this would cost the writer.</li>
 own?</strong> Zhou and others argue in a preprint of 2026 that <span
 class="claim" src="2608.06007v1#S1.p4">tensors, such as weights,
 checkpoints, and caches, should be managed by an independent
-layer</span><label id="note-98" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.06007v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Zhou et al. 2026c, 1. Introduction</a></span></span>.
+layer</span><label id="note-97" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.06007v1#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Zhou et al. 2026c, 1. Introduction</a></span></span>.
 Whether a large laboratory uses such a layer in production is not
 reported in the texts that we hold.</li>
 <li><strong>In which order do stacks develop?</strong> The reports
@@ -3315,10 +3324,10 @@ steps</td>
 older machines, separate from training. The developers of the open model
 Apertus did the same. They used <span class="claim"
 src="2604.12973v2#S2.SS3.p4">a partition of older
-GPUs</span><label id="note-99" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Coles et al. 2026, II-C The Machine Learning Platform</a></span></span>
+GPUs</span><label id="note-98" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Coles et al. 2026, II-C The Machine Learning Platform</a></span></span>
 mainly <span class="claim" src="2604.12973v2#S2.SS3.p4">for data
 preprocessing, evaluation, and
-inference</span><sup class="sn-ref"><a href="#note-99" title="Same paper as note 99">99</a></sup>.
+inference</span><sup class="sn-ref"><a href="#note-98" title="Same paper as note 98">98</a></sup>.
 Poolside and OpenAI both reached the limits of their cluster managers,
 and both changed what passes through them.</p>
 <p><strong>Where they differ.</strong> DeepSeek developed a store for
@@ -3343,7 +3352,7 @@ with measurements from
 production<sup class="sn-ref"><a href="#note-7" title="Same paper as note 7">7</a></sup>.</li>
 <li>Hugging Face, <em>The Smol Training Playbook</em> (2025): the stack
 of a small team, and the faults in the first days of its
-run<label id="note-100" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.</li>
+run<label id="note-99" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" data-title="The Smol Training Playbook: The Secrets to Building World-Class LLMs">Hugging Face, Smol Training Playbook</a>, <em>The Smol Training Playbook: The Secrets to Building World-Class LLMs</em></span></span>.</li>
 <li>Wan et al., <em>ByteCheckpoint</em> (2024): a checkpoint system
 designed for several training frameworks and many
 readers<sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.</li>
@@ -4005,6 +4014,6 @@ grows<sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 132 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-25 · 133 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
