@@ -374,6 +374,21 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
+/* Folding of whole sections at the depths Mechanism and Research (js/fold.js; project.yaml: fold_sections: true).
+   Sections are open at first. A folded one keeps its heading and its summary ("In short"). */
+@media screen{
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2{cursor:pointer}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2 .sec-toggle{display:inline-flex}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold:not([data-folded])>h2 .sec-toggle::before{transform:rotate(90deg)}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>h2 .sec-toggle::before{transform:none}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>:not(h2):not(.l1){display:none!important}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>.l1{display:block!important}
+}
+.fold-all{font:500 .72rem var(--sans);color:var(--ink-3);background:none;border:1px solid var(--rule);border-radius:3px;padding:.18rem .5rem;margin-left:.6rem;cursor:pointer;white-space:nowrap}
+.fold-all:hover{color:var(--ink);border-color:var(--ink-3)}
+.fold-all:focus-visible,.sec-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-level="1"] .fold-all{display:none}
+@media (max-width:48rem){.fold-all{display:none}}
 /* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
@@ -590,8 +605,8 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Releasing a model</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
+<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what separates a good checkpoint from a
 version on which users rely, and follows one release from the training
 run to the end of the version before it. Reading time about 45 minutes
@@ -1173,7 +1188,10 @@ rule
 out</span><label id="note-5" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p17">Gemini 4 Argon Frontier Safety Framework Report, Section 1.1 Overview of FSF Assessment</a></span></span>
 as if it might have been reached, and takes measures accordingly. The
 last rule resembles our margin: as long as the data do not exclude the
-unfavourable case, it is treated as possible.</p>
+unfavourable case, it is treated as possible.
+<a class="lec" href="../f8-5-guardrails-and-monitors/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.5">Lecture 8.5</a>
+<a class="lec" href="../f8-5-guardrails-and-monitors/index.html#published-safeguards-and-their-failures" title="Guardrails and monitors, section 8">§8</a>
+compares the published safeguards of five companies.</p>
 <div class="take">
 <p>A named person who did not train the model decides, in writing, with
 the open points and the way back. Numbers support this decision and do
@@ -1994,7 +2012,10 @@ comparison is paired. It costs the compute twice. A handbook of Google
 warns that it <span class="claim"
 src="url_sre-google-workbook-canarying-releases#p93">does not adequately
 show the risks of systems that store a
-state</span><label id="note-54" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p93">Google SRE workbook, canarying releases, Related Concepts, ‘Traffic Teeing’</a></span></span>.</li>
+state</span><label id="note-54" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener" title="paragraph p93">Google SRE workbook, canarying releases, Related Concepts, ‘Traffic Teeing’</a></span></span>.
+<a class="lec" href="../f8-4-production-monitoring/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.4">Lecture 8.4</a>
+<a class="lec" href="../f8-4-production-monitoring/index.html#a-plan-for-one-service" title="Monitoring in production, section 6">§6</a>
+describes such a run for a signal that may decline answers.</li>
 <li><em>Before and after.</em> All requests change at once, and the days
 before are compared with the days after. The same handbook advises
 caution, because <span class="claim"
@@ -2986,6 +3007,49 @@ For what follows an alarm:
   window.addEventListener("hashchange", function () { go(location.hash); });
   go(location.hash);
 })();
+</script><script>/* Folding of whole sections at the depths Mechanism and Research. A click on the heading of a section folds it to its
+   summary, a second click opens it, and a button in the bar does this for all. Runs after sections.js, whose toggle
+   button it reuses; at Intuition sections.js alone decides. Pairs with css/fold.css. */
+(function () {
+  var root = document.documentElement;
+  var secs = [].filter.call(document.querySelectorAll("section.core"), function (s) { return s.querySelector(":scope > h2 .sec-toggle"); });
+  if (!secs.length) return;
+  var all = document.createElement("button");
+  function own(s) { return root.dataset.level === "2" || (root.dataset.level === "3" && !s.classList.contains("primer")); }  // Background at Research belongs to sections.js
+  function folded(s) { return s.hasAttribute("data-folded"); }
+  function label() {
+    var f = secs.every(folded);
+    all.textContent = f ? "Open all sections" : "Fold all sections";
+    secs.forEach(function (s) {
+      if (!own(s)) return;
+      var b = s.querySelector(":scope > h2 .sec-toggle");
+      b.setAttribute("aria-expanded", folded(s) ? "false" : "true");
+      b.setAttribute("aria-label", folded(s) ? "Show this section" : "Fold this section");
+    });
+  }
+  function set(s, on) { s.toggleAttribute("data-folded", on); }
+  function done() { label(); window.dispatchEvent(new Event("resize")); }   // figures drawn on a canvas measure their width again
+  secs.forEach(function (s) {
+    s.classList.add("can-fold");
+    s.querySelector(":scope > h2").addEventListener("click", function (e) {
+      if (!own(s) || e.target.closest("a") || String(getSelection())) return;
+      e.stopImmediatePropagation();
+      set(s, !folded(s)); done();
+    }, true);
+  });
+  all.type = "button"; all.className = "fold-all";
+  all.addEventListener("click", function () { var f = !secs.every(folded); secs.forEach(function (s) { set(s, f); }); done(); });
+  var bar = document.querySelector(".depth"); if (bar) bar.insertAdjacentElement("afterend", all);
+  /* a link to a place inside a folded section opens that section before the browser scrolls */
+  function open(hash) {
+    var t; try { t = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+    var s = t && t.closest("section.core[data-folded]"); if (s) { set(s, false); done(); }
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute("href")); }, true);
+  window.addEventListener("hashchange", function () { open(location.hash); });
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
+  label();
+})();
 </script>
 <script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
    block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
@@ -3494,6 +3558,6 @@ For what follows an alarm:
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 131 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.10 · 2026-12-25 · 131 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

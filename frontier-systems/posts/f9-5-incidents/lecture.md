@@ -1,6 +1,6 @@
 # Incidents and postmortems
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-5-incidents/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-5-incidents/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Google SRE book, postmortem culture, Postmortem Culture: Learning from Failure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what an organisation does between the first sign of a failure and the last lesson from it. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and questions, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, on 5.3 (recovery of a training job), and on 7.6 (outages and silent faults of services). Lecture 8.6 treats the duties to report, and 9.6 the protection against attackers.*

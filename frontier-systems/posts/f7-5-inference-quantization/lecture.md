@@ -1,6 +1,6 @@
 # Quantisation for inference
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-5-inference-quantization/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-5-inference-quantization/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Xiao et al. 2022, Section 3 Review of Quantization Difficulty], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what is gained and lost when a finished model is served with 8 or 4 bits for each number, and how the loss can be reduced and measured. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.2, which introduces the number formats, and on 7.1, which estimates the time of a step. Lecture 7.2 treats the cache in fewer bits, and 3.4 training in few bits.*
@@ -507,7 +507,7 @@ Treat a recipe from another model as a first candidate and not as a result. Keep
 
 **In short.** The chip decides which formats can be fast, the load decides which gain is useful, and the task decides which loss is acceptable. FP8 is a cautious choice on chips that support it. W4A16 suits small loads and scarce memory. W4A4 offers the largest gain on recent chips and requires the most careful test.
 
-The table summarises this lecture. It is our reading of the evidence and no rule, and most of the evidence comes from developers.
+The table summarises this lecture. It is our reading of the evidence and no rule, and most of the evidence comes from developers. A model can also be replaced by a smaller one that was trained with its help (see Lecture 7.7 §6).
 
 | Situation                                        | First candidate                              | Reason                                                                                                                                   | What to test in particular          |
 |:-------------------------------------------------|:---------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------|

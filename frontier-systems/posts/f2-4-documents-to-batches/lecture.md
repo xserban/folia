@@ -1,6 +1,6 @@
 # Tokenisation and data loading
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-4-documents-to-batches/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-4-documents-to-batches/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows the documents of Lectures 2.1 to 2.3 through the tokeniser, the preparation of sequences, and the data loader, and shows which of these decisions fix the cost, the comparability, and the speed of a training run at scale. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the re-analysis of a measure for tokenisers). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on the count of training operations in 1.1 and on the measurement of runs in 1.4.*

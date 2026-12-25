@@ -1,6 +1,6 @@
 # Accelerators and networks
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-2-machine-model/ · Version 0.25 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-2-machine-model/ · Version 0.27 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhao et al. 2025a, Table 5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows the data from the inside of one accelerator to the network of a cluster, and asks what limits the speed at each step. Reading time about 30 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds one derivation, on limits inside the chip). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1.*
@@ -551,7 +551,7 @@ At the stated rates, the communication adds about half of the computation time o
 
 ### Choosing a machine for a task
 
-This example compares two generations of Google’s TPU, which one document describes in the same way, but the method applies to any two chips.
+This example compares two generations of Google’s TPU, which one document describes in the same way, but the method applies to any two chips. What the move of a program to another chip requires is the subject of Lecture 1.6.
 
 **The task.** The running example, with 140 GB of weights, is to generate text for a few users at a time. Which chip is preferable to rent, and how much more may the newer one cost?
 

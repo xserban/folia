@@ -1,6 +1,6 @@
 # The decoder block
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-decoder-block/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-decoder-block/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains why a layer of a language model has its form, and which part of it keeps a deep model stable during training. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds analyses of the gradient, of several streams, and of early signs). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which counts the work of a layer. Lecture 3.2 continues with attention, and 3.3 with mixtures of experts and optimisers.*

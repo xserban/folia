@@ -1,6 +1,6 @@
 # Reinforcement learning with verifiable rewards
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-3-rlvr/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-3-rlvr/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert 2025, Section 1.4 An Intuition for Post-Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model improves by its own attempts when a program can check them. It follows one question with four attempts through a complete update, describes a large run, and discusses the faults of the method, what it adds to a model, and how models obtain rewards without doing the task. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations) or Mechanism (the default, with worked numbers). Closed boxes hold derivations, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (loss of an example) and 6.2 (policy and KL divergence).*

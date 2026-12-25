@@ -374,6 +374,21 @@ thead th { border-bottom-color: var(--ink); }
 [data-level="3"] .primer.core>h2{cursor:pointer}
 [data-level="3"] .primer.core>h2 .sec-toggle{display:inline-flex}
 [data-level="3"] .primer.core[data-open]>:not(h2):not(.l1){display:revert}
+/* Folding of whole sections at the depths Mechanism and Research (js/fold.js; project.yaml: fold_sections: true).
+   Sections are open at first. A folded one keeps its heading and its summary ("In short"). */
+@media screen{
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2{cursor:pointer}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2 .sec-toggle{display:inline-flex}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold:not([data-folded])>h2 .sec-toggle::before{transform:rotate(90deg)}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>h2 .sec-toggle::before{transform:none}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>:not(h2):not(.l1){display:none!important}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>.l1{display:block!important}
+}
+.fold-all{font:500 .72rem var(--sans);color:var(--ink-3);background:none;border:1px solid var(--rule);border-radius:3px;padding:.18rem .5rem;margin-left:.6rem;cursor:pointer;white-space:nowrap}
+.fold-all:hover{color:var(--ink);border-color:var(--ink-3)}
+.fold-all:focus-visible,.sec-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-level="1"] .fold-all{display:none}
+@media (max-width:48rem){.fold-all{display:none}}
 /* Companion reader: a second lecture beside or over this one (js/companion.js). Laptop widths only: below 1100px the
    button and the peek cards are not created and references stay plain links. */
 .cmp-btn{font:600 .78rem var(--sans);padding:.3rem .65rem;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
@@ -586,7 +601,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Preference optimisation</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.17. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.18. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a model learns from comparisons of two
 answers. It follows one pair through a reward model and through direct
@@ -3081,6 +3096,49 @@ probabilities of another.</li>
   window.addEventListener("hashchange", function () { go(location.hash); });
   go(location.hash);
 })();
+</script><script>/* Folding of whole sections at the depths Mechanism and Research. A click on the heading of a section folds it to its
+   summary, a second click opens it, and a button in the bar does this for all. Runs after sections.js, whose toggle
+   button it reuses; at Intuition sections.js alone decides. Pairs with css/fold.css. */
+(function () {
+  var root = document.documentElement;
+  var secs = [].filter.call(document.querySelectorAll("section.core"), function (s) { return s.querySelector(":scope > h2 .sec-toggle"); });
+  if (!secs.length) return;
+  var all = document.createElement("button");
+  function own(s) { return root.dataset.level === "2" || (root.dataset.level === "3" && !s.classList.contains("primer")); }  // Background at Research belongs to sections.js
+  function folded(s) { return s.hasAttribute("data-folded"); }
+  function label() {
+    var f = secs.every(folded);
+    all.textContent = f ? "Open all sections" : "Fold all sections";
+    secs.forEach(function (s) {
+      if (!own(s)) return;
+      var b = s.querySelector(":scope > h2 .sec-toggle");
+      b.setAttribute("aria-expanded", folded(s) ? "false" : "true");
+      b.setAttribute("aria-label", folded(s) ? "Show this section" : "Fold this section");
+    });
+  }
+  function set(s, on) { s.toggleAttribute("data-folded", on); }
+  function done() { label(); window.dispatchEvent(new Event("resize")); }   // figures drawn on a canvas measure their width again
+  secs.forEach(function (s) {
+    s.classList.add("can-fold");
+    s.querySelector(":scope > h2").addEventListener("click", function (e) {
+      if (!own(s) || e.target.closest("a") || String(getSelection())) return;
+      e.stopImmediatePropagation();
+      set(s, !folded(s)); done();
+    }, true);
+  });
+  all.type = "button"; all.className = "fold-all";
+  all.addEventListener("click", function () { var f = !secs.every(folded); secs.forEach(function (s) { set(s, f); }); done(); });
+  var bar = document.querySelector(".depth"); if (bar) bar.insertAdjacentElement("afterend", all);
+  /* a link to a place inside a folded section opens that section before the browser scrolls */
+  function open(hash) {
+    var t; try { t = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+    var s = t && t.closest("section.core[data-folded]"); if (s) { set(s, false); done(); }
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute("href")); }, true);
+  window.addEventListener("hashchange", function () { open(location.hash); });
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
+  label();
+})();
 </script>
 <script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
    block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
@@ -3589,6 +3647,6 @@ probabilities of another.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.17 · 2026-12-25 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.18 · 2026-12-25 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # The training platform
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.8 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training platform assigns servers to jobs, shares them between teams, stores their data, and tests them before use. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the price of storage, separate networks, and benchmarks). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.2 (the components of a stack), 5.1 (failures), 5.2 (checkpoints), and 5.3 (recovery).*
@@ -244,7 +244,7 @@ The queue in §1 was served in the order of arrival. In a laboratory, several te
 
 ### Shares and borrowed servers
 
-A team usually receives a *quota*, a share of the cluster that it may use. If quotas were hard limits, servers would stand idle whenever a team needs less than its share. Published platforms therefore lend them. At OpenAI, jobs of low priority could use the servers of other teams [OpenAI, Kubernetes at 7,500 nodes, Team taints]. At Meta, a team that has used up its quota can still submit jobs at the lowest priority, which are stopped when a more important one arrives [Choudhury et al. 2024 (MAST), Section 2 Background of ML Training at Meta].
+A team usually receives a *quota*, a share of the cluster that it may use. If quotas were hard limits, servers would stand idle whenever a team needs less than its share. Published platforms therefore lend them. At OpenAI, jobs of low priority could use the servers of other teams [OpenAI, Kubernetes at 7,500 nodes, Team taints]. At Meta, a team that has used up its quota can still submit jobs at the lowest priority, which are stopped when a more important one arrives [Choudhury et al. 2024 (MAST), Section 2 Background of ML Training at Meta]. Servers can also be lent between inference and training, as in the example of DeepSeek in Lecture 7.6 §1.
 
 To stop a running job in favour of another is called *preemption*. The stopped job returns to the queue and continues later. On such a platform this is a normal event and not an exception: at Meta, a job was stopped once on average [Choudhury et al. 2024 (MAST), Section 5.1 ML TrainingWorkload Statistics]. The borrowed servers also explain why an allocation rate near 100% is possible. It says that all gaps are filled, and nothing about the value of the work that fills them.
 

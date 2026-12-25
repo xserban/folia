@@ -1,6 +1,6 @@
 # Data governance
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-7-data-governance/ · Version 0.15 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-7-data-governance/ · Version 0.16 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Dolma 3 pool data card, Dataset Sources], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what has to be known about a document before a model is trained on it, and why it cannot be added later. **It is not legal advice, and no lawyer has reviewed it.** It describes the sources as read up to 24 December 2026. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, and on 2.1 and 2.2.*

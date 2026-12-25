@@ -1,6 +1,6 @@
 # Guardrails and monitors
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what safeguards around a deployed model can achieve: classifiers for rare harmful requests, several layers, boundaries for agents, tests by attackers, and monitors. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (opens further details). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 5.1 §2 (the range of a count), 8.1 §3 (the interval for a few events), and 1.6 §3 (rare faults), and it refers to 6.3 §7 (training against a monitor) and 6.4 §4 (isolation of an agent’s program).*
@@ -338,6 +338,8 @@ Five limits are known:
 The authors recommend the combination with other defences [Debenedetti et al. 2025 (CaMeL), Section 6.3 Baseline comparisons].
 
 A list of the risks that an application with agents should consider is published by the Open Worldwide Application Security Project (OWASP 2026, Top 10 for Agentic Applications).
+
+Agents that work inside a laboratory can also be treated like employees with access, with limited rights and records of their actions (see Lecture 9.6 §6).
 
 For actions with serious consequences, use a rule in code first and a classifier in addition. For the content of answers, only classifiers and people remain.
 

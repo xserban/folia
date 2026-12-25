@@ -1,6 +1,6 @@
 # Evaluation infrastructure and continuous integration
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
@@ -156,16 +156,16 @@ First state which loss matters. Then choose a threshold below it, and state how 
 
 Figure 2 shows why questions differ from thresholds. With 4,000 questions the standard error is half as large, 0.5 points. A threshold of 2 points is then four standard errors away from zero, and practically no good checkpoint is stopped by chance, while a loss of 3 points is let through in only 2% of cases. A loss of 2 points is still missed in half of the cases, because it is as large as the threshold. With 250 questions the standard error is 2 points, and the same gate stops 18% of the good checkpoints.
 
-More questions reduce the chance in the questions, but not the scatter of the model itself. The scores of successive checkpoints vary around the trend of a run even when nothing is wrong. For models of one billion parameters, the final 30 checkpoints spread over a range of 1.7 points on one benchmark [Heineman et al. 2025, Section 3.1 Measuring Noise]. For 30 independent, normally distributed scores, such a range corresponds to a standard deviation of about 0.4 points. This is one range from one benchmark, so the value is rough. It is probably also too high for our purpose, because the benchmark has a fixed set of questions: single answers that change by chance, which the standard error counts already, contribute to the range, and so does any trend of the run. We use 0.4 points as a cautious assumption for a scatter that would remain with unlimited questions. If the new checkpoint and the reference each scatter by this amount, the standard error cannot fall below 0.4 × √2 = 0.57 points, however many questions are asked.
+More questions reduce the chance in the questions, but not the scatter of the model itself. The scores of successive checkpoints vary around the trend of a run even when nothing is wrong. For models of one billion parameters, the final 30 checkpoints spread over a range of 1.7 points on one benchmark [Heineman et al. 2025, Section 3.1 Measuring Noise]. For 30 independent, normally distributed scores, such a range corresponds to a standard deviation of about 0.4 points. Neighbouring checkpoints are not independent, however. In one study, the scores of adjacent checkpoints had correlations of about 0.22 to 0.39 for models with 60 to 150 million parameters [Tian 2026, B.4 Proof of Proposition 1, Corollary 1 Arithmetic, and Monte-Carlo Calibration, ‘Finite-…]. A correlation of this size hardly changes the converted value.From the range to the standard deviation \| 30 independent scores: the range is 4.09 standard deviations on average, 1.7 ÷ 4.09 = 0.42 points \| Correlation of 0.39 between neighbours, falling geometrically with distance: 3.96 (simulated), 1.7 ÷ 3.96 = 0.43 points This is one range from one benchmark, so the value is rough. It is probably also too high for our purpose, because the benchmark has a fixed set of questions: single answers that change by chance, which the standard error counts already, contribute to the range, and so does any trend of the run. We use 0.4 points as a cautious assumption for a scatter that would remain with unlimited questions. If the new checkpoint and the reference each scatter by this amount, the standard error cannot fall below 0.4 × √2 = 0.57 points, however many questions are asked.
 
 | Questions                                        |  250 | 1,000 | 4,000 | 16,000 | no limit |
 |:-------------------------------------------------|-----:|------:|------:|-------:|---------:|
 | Standard error, chance in the questions only     | 2.00 |  1.00 |  0.50 |   0.25 |        0 |
 | With a scatter of 0.4 points for each checkpoint | 2.08 |  1.15 |  0.75 |   0.62 |     0.57 |
 
-With this assumed scatter, the gate of the example would stop 4.5% of the checkpoints of a healthy run instead of 2.6%. We found no value in points for a large model. A team can measure it on neighbouring checkpoints of its own run.
+With this assumed scatter, the gate of the example would stop 4.5% of the checkpoints of a healthy run instead of 2.6%. We found no value in points for a large model. A team can measure it on neighbouring checkpoints of its own run. Averaging the scores of several checkpoints reduces the scatter, but less than for independent scores: with four checkpoints, 66% of it remains at a correlation of 0.39, instead of 50%.Scatter of the mean of four checkpoints \| Independent: 1 ÷ √4 = 0.50 of the scatter of one \| Correlation of 0.39 between neighbours, 0.39² and 0.39³ at larger distances (assumed) \| √(4 + 2 × (3 × 0.39 + 2 × 0.39² + 0.39³)) ÷ 4 = 0.66
 
-More questions reduce both errors until the scatter between checkpoints dominates. With the assumed scatter of 0.4 points that happens beyond about 3,000 questions, and averaging the scores of several checkpoints then helps more.
+More questions reduce both errors until the scatter between checkpoints dominates. With the assumed scatter of 0.4 points that happens beyond about 3,000 questions, and averaging the scores of several checkpoints then helps more, although less than if the checkpoints were independent.
 
 ## 3. Many evaluations
 
@@ -275,7 +275,9 @@ No statistical rule of this kind finds the fault, because the 40 answers were re
 - **Keep a second set of questions** that takes no part in choosing checkpoints. Ai2 sets four benchmarks aside to prevent overfitting on the development suite [Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation, ‘3.3.4 OlmoBaseEval’]. This also protects against the choice of a checkpoint by luck.
 - **Examine gains as well as losses.** If a small change produces an unexpectedly large gain, a member of the team reads the questions that were gained. In the example, 28 of the net gain of 46 questions came from the 40, of which M answered 38 correctly and B 10.
 
-A gate believes the score that it receives. Check the questions against the training data, confirm with a set that nobody has optimised for, and be as suspicious of a large gain as of a loss.
+Contamination does not always raise a score. The training data of a first version of Marin’s 32B model contained test questions of the benchmark GSM8K in another format than the standard prompt. With that prompt, the model was about 22 points worse than the weakest model compared [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’], and the team names contamination as the root cause [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’]. With prompts in the format of the training data, the score looked much more reasonable (see Lecture 9.1 §6). The 22 points need not all come from contamination, because the team adds that its weak results in mathematics may have other causes as well [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’].
+
+A gate believes the score that it receives. Check the questions against the training data, confirm with a set that nobody has optimised for, and be as suspicious of a large gain as of a loss. Contamination can cause either.
 
 ### A changed instrument
 
@@ -453,13 +455,14 @@ Automate first, measure the noise second, and set the threshold last. A gate who
 - **Cost.** For the small team, twenty evaluations and the delay cost amounts of similar size. For the large run, the delay costs about twenty times as much as the evaluations (§6).
 - **Practice.** Developers describe schedules and procedures, but none of the six accounts gives a threshold with its error rate (§7).
 
-| Symptom                             | First suspicion                                      | Check                                                |
-|:------------------------------------|:-----------------------------------------------------|:-----------------------------------------------------|
-| One score of many falls             | chance                                               | repeat with other questions                          |
-| Many scores fall together           | the instrument, or a real regression                 | status, then the control checkpoint                  |
-| Alarms at every checkpoint of a run | the reference was too high                           | a different reference, chosen by a rule              |
-| A small change brings a large gain  | contamination                                        | a second set, and the origin of the gained questions |
-| No alarm, but progress is too slow  | a fault that a comparison within the run cannot show | the curve of an earlier run                          |
+| Symptom                                                        | First suspicion                                                                       | Check                                                     |
+|:---------------------------------------------------------------|:--------------------------------------------------------------------------------------|:----------------------------------------------------------|
+| One score of many falls                                        | chance                                                                                | repeat with other questions                               |
+| Many scores fall together                                      | the instrument, or a real regression                                                  | status, then the control checkpoint                       |
+| Alarms at every checkpoint of a run                            | the reference was too high                                                            | a different reference, chosen by a rule                   |
+| A small change brings a large gain                             | contamination                                                                         | a second set, and the origin of the gained questions      |
+| One score is far too low, but only with one form of the prompt | the prompt or the grading does not suit the model, or contamination in another format | the answers themselves, and a search in the training data |
+| No alarm, but progress is too slow                             | a fault that a comparison within the run cannot show                                  | the curve of an earlier run                               |
 
 Before you switch a gate on, write down how often it stops a good checkpoint, which loss it lets through, and what happens after an alarm.
 
@@ -468,7 +471,7 @@ Before you switch a gate on, write down how often it stops a good checkpoint, wh
 - **How large is the scatter between neighbouring checkpoints of a large model?** It limits every gate on single checkpoints. The value used here comes from models of one billion parameters.
 - **How common are regressions?** We know one count, from one company. The share of true alarms depends on it.
 - **How good are gates in practice?** A log with every alarm, whether it was confirmed, and what had caused it would answer this. The texts read for this lecture contain none.
-- **Can a cheap evaluation predict an expensive one?** Agentic benchmarks are close to real use, but too slow for every checkpoint. Which short evaluations announce a loss in them is open.
+- **Can a cheap evaluation announce a loss in an expensive one?** Agentic benchmarks are close to real use, but too slow for every checkpoint. The two studies we read that predict their scores from short questions compare different models. We found none that tests this from one checkpoint of a run to the next.
 
 ## 11. Check yourself
 
@@ -509,16 +512,16 @@ The running example is invented. Its calculation is exact, but it holds for its 
 
 Table of evidence
 
-| Statement                                                         | Support                                                                  | Weakness                                                                                                        |
-|:------------------------------------------------------------------|:-------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------|
-| The two errors of a gate have the sizes given in §2 and §3        | exact calculation, confirmed by simulation                               | holds for the assumptions stated above                                                                          |
-| A stable loss can hide a loss of ability (Introduction)           | ByteDance’s statement from production                                    | no rate given. In the fault of SmolLM3, a later test showed that the loss was affected too (see Lecture 1.5 §1) |
-| One critical regression in 23 evaluations (§3)                    | one company, 30 days, 19 jobs                                            | “critical” is not defined, and false alarms are not counted                                                     |
-| Late results waste millions of GPU-hours (§6)                     | the same company’s estimate                                              | method not described                                                                                            |
-| Checkpoints of one run scatter (§2)                               | 30 checkpoints of models of one billion parameters, one benchmark        | changed single answers may explain part or all of the range, and we found no value for large models             |
-| Conditions of execution change verdicts (§5)                      | 15 of 500 reference solutions, and one company’s test of resource limits | few benchmarks, and one developer each                                                                          |
-| Few public harnesses alert to a fall (§7)                         | survey of 57 harnesses                                                   | internal systems are not covered                                                                                |
-| The six accounts do not state the error rates of their gates (§7) | our reading of the accounts                                              | not a systematic search, other accounts may exist                                                               |
+| Statement                                                         | Support                                                                  | Weakness                                                                                                                                          |
+|:------------------------------------------------------------------|:-------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------|
+| The two errors of a gate have the sizes given in §2 and §3        | exact calculation, confirmed by simulation                               | holds for the assumptions stated above                                                                                                            |
+| A stable loss can hide a loss of ability (Introduction)           | ByteDance’s statement from production                                    | no rate given. In the fault of SmolLM3, a later test showed that the loss was affected too (see Lecture 1.5 §1)                                   |
+| One critical regression in 23 evaluations (§3)                    | one company, 30 days, 19 jobs                                            | “critical” is not defined, and false alarms are not counted                                                                                       |
+| Late results waste millions of GPU-hours (§6)                     | the same company’s estimate                                              | method not described                                                                                                                              |
+| Checkpoints of one run scatter (§2)                               | 30 checkpoints of models of one billion parameters, one benchmark        | changed single answers may explain part or all of the range, neighbouring checkpoints are not independent, and we found no value for large models |
+| Conditions of execution change verdicts (§5)                      | 15 of 500 reference solutions, and one company’s test of resource limits | few benchmarks, and one developer each                                                                                                            |
+| Few public harnesses alert to a fall (§7)                         | survey of 57 harnesses                                                   | internal systems are not covered                                                                                                                  |
+| The six accounts do not state the error rates of their gates (§7) | our reading of the accounts                                              | not a systematic search, other accounts may exist                                                                                                 |
 
 The chances in this lecture can be recalculated for any team. How often the gates of the six developers err is not stated in their accounts.
 
@@ -544,10 +547,12 @@ The chances in this lecture can be recalculated for any team. How often the gate
 - Infrastructure noise in agentic coding evals. Infrastructure noise in agentic coding evals. https://www.anthropic.com/engineering/infrastructure-noise
 - Inspect documentation, eval sets. Inspect. https://inspect.aisi.org.uk/eval-sets.html
 - Inspect documentation, log files. Inspect. https://inspect.aisi.org.uk/eval-logs.html
+- Marin 32B retrospective. marin-community/marin: docs/reports/marin-32b-retro.md. https://github.com/marin-community/marin/blob/main/docs/reports/marin-32b-retro.md
 - Olmo Team 2025 (Olmo 3). Olmo 3. https://arxiv.org/abs/2512.13961
 - OLMo-core, Olmo 3 32B pretraining script. allenai/OLMo-core: src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py. https://github.com/allenai/OLMo-core/blob/main/src/scripts/official/OLMo3/OLMo-3-1025-32B-pretrain.py
 - OpenAI 2026, IM2 safety case (redacted). Internal Model 2: Reinforcement Learning Safety Case (redacted version). https://cdn.openai.com/pdf/b3c67671-2ae4-4106-bb8d-2ede5fc5b389/im2-reinforcement-learning-safety-case.pdf
 - System Card: Claude Mythos Preview. System Card: Claude Mythos Preview. https://www.anthropic.com/document/claude-mythos-preview-system-card
+- Tian 2026. Accounting for Seed Noise in Language Model Pretraining: From Checkpoint Spread to Proxy Recipe Rankings. https://arxiv.org/abs/2612.30317
 - UK AISI, Inspect documentation. Inspect. https://inspect.aisi.org.uk/
 - Yan et al. 2026b. Sandman: A Sandbox Service for Production Agentic Reinforcement Learning. https://arxiv.org/abs/2610.39711
 - Zhao et al. 2026c. Towards Evaluation Engineering: An Empirical Study of ML Evaluation Harnesses in the Wild. https://arxiv.org/abs/2605.24213

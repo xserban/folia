@@ -1,6 +1,6 @@
 # Failure detection and recovery
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows one failure of a large training job from its occurrence to the first new step of training. It gives a time for each stage, shows which techniques shorten it, and compares their benefit with their cost. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.4 §3 (effective training time), 1.5 §6 (hangs), and 5.1 (failures at large scale).*

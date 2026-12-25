@@ -1,6 +1,6 @@
 # Distillation and small models
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-7-distillation/ · Version 0.14 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-7-distillation/ · Version 0.15 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hinton et al. 2015, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what a small model learns from the probabilities of a large one, and when making a small model repays its cost. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 7.1, whose prices of a request it uses, and on 6.0 and 6.2, which introduce learning from a teacher’s answers and the KL divergence.*

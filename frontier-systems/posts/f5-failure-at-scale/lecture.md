@@ -1,6 +1,6 @@
 # Failures at scale
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-failure-at-scale/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-failure-at-scale/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Reading time about 45 minutes at the default depth, without the folded boxes. Closed boxes contain tables and details, and the text can be understood without them. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4. Lectures 5.2 and 5.3 continue with checkpoints and with recovery.*

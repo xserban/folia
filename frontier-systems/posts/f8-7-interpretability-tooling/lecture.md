@@ -1,6 +1,6 @@
 # Interpretability tools
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-7-interpretability-tooling/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-7-interpretability-tooling/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.2 Model Architecture], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the internal numbers of a language model are read and changed, what this costs on a large model, and what the results show. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (opens further details). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 3.1 §1 (the residual stream) and 4.2 §1 (matrices divided among accelerators), and it refers to 6.3 §7 (training against a monitor).*

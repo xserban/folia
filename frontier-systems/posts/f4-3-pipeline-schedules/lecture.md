@@ -1,6 +1,6 @@
 # Pipeline schedules
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds schedules found by search, the effect of unequal pass times, and a pipeline over a slow link). Closed boxes hold tables, further measurements, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
@@ -279,7 +279,7 @@ Measure the three pass times before choosing one of these schedules. Short weigh
 
 Measured gains of Zero Bubble schedules
 
-The authors tested their schedules on up to 32 A100 GPUs in four servers [Qi et al. 2023, Section 5.1 Setup], with models of 1.5 to 28.3 billion parameters. The schedules change only the order of the computations, and the losses were identical bit by bit [Qi et al. 2023, Section 5.1 Setup].
+The authors tested their schedules on up to 32 A100 GPUs in four servers [Qi et al. 2023, Section 5.1 Setup], with models of 1.5 to 28.3 billion parameters. The schedules change only the order of the computations, and the losses were identical bit by bit [Qi et al. 2023, Section 5.1 Setup]. Lecture 1.5 §3 shows how a split program is compared with an unsplit one.
 
 - Throughput was up to 23% higher than with 1F1B at similar memory, and up to 31% higher if more memory was allowed [Qi et al. 2023, Abstract]. These are the largest gains and not averages.
 - Compared with an interleaved schedule, the variant with equal memory was about as fast on 8 GPUs and clearly faster over several servers [Qi et al. 2023, Section 5.2 Main results], where the additional messages of interleaving cost more.

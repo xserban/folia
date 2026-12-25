@@ -1,6 +1,6 @@
 # Training-inference mismatch
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Background’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains why two programs with the same weights assign different probabilities to the same token, and why this matters in reinforcement learning. It follows one token and then a whole answer, separates the causes, examines what is known about the harm to training, and compares the remedies. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (the same text, since the details for specialists are in the boxes). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture closes Part 6. It builds on 6.3 (loss and importance ratio), 6.5 (the job and lag), 1.4 §6 (reproducible inference), and 1.2 §2 (number formats).*
@@ -29,7 +29,7 @@ Two programs with the same weights assign slightly different probabilities to th
 
 **The importance ratio.** The loss contains the probability of each token under the current weights, divided by the probability with which it was drawn. This ratio has two uses. As a weight, it corrects for the fact that the answers come from another distribution. As an argument of a clip function, it limits how far one batch may change the model.
 
-**Two parts of one ratio.** The ratio can differ from 1 because the weights have changed since the answer was written. This part, due to *lag*, belongs to Lecture 6.5. It can also differ from 1 although the weights are equal, because the two programs compute differently. We write the second part for token $t$ of answer $i$ as
+**Two parts of one ratio.** The ratio can differ from 1 because the weights have changed since the answer was written. This part, due to *lag*, belongs to Lecture 6.5. It can also differ from 1 although the weights are equal, because the two programs compute differently. Lecture 9.2 §3 discusses whether a team should keep two definitions of the same model. We write the second part for token $t$ of answer $i$ as
 
 $$
 \omega_{i,t} = \frac{\pi^{\mathrm{tr}}_\theta(\text{token } t)}{\pi^{\mathrm{inf}}_\theta(\text{token } t)} .

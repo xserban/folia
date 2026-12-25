@@ -1,6 +1,6 @@
 # Checkpointing
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.22 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training job saves its state, so that an interruption destroys only a few minutes of work. It follows one small checkpoint from the copy to the restart, determines how often a job should save, and shows how training can continue during the writing. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, derivations, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4 §3 (effective training time), 4.1 (which server holds which part of the state), and 5.1 (how often a job is interrupted).*
@@ -482,7 +482,7 @@ The two kinds have different purposes. The last three serve the restart. More th
 
 OLMo-core contains this distinction as a setting. *Permanent* checkpoints are saved at a fixed interval and kept. *Ephemeral* ones, saved more often, “are removed each time a new checkpoint is saved” [OLMo-core, checkpointer callback, ¶14].
 
-Other teams keep more. At ByteDance, all checkpoints must be preserved, so that later results can be traced [Wan et al. 2024, Section 5.1 Storage Support]. Older ones are moved from fast SSDs to cheaper hard disks [Wan et al. 2024, Section 5.1 Storage Support]. On the cluster of Solar Open, 523 checkpoints were counted in 55 days [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.1 Training I/…], and the used storage grew from 450 to 963 TB [Kang et al. 2026a, Table 12].
+Other teams keep more. At ByteDance, all checkpoints must be preserved, so that later results can be traced [Wan et al. 2024, Section 5.1 Storage Support]. Older ones are moved from fast SSDs to cheaper hard disks [Wan et al. 2024, Section 5.1 Storage Support]. On the cluster of Solar Open, 523 checkpoints were counted in 55 days [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.1 Training I/…], and the used storage grew from 450 to 963 TB [Kang et al. 2026a, Table 12]. Lecture 9.1 §5 calculates which checkpoints are needed to answer later questions about a result.
 
 The daily checkpoints also need a record of what was known about them: the step, the loss, and the results of the tests that were passed. Without this, someone who looks for the last correct state has to load and test one after the other.
 

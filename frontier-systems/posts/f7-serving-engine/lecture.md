@@ -1,6 +1,6 @@
 # The serving engine
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what happens to a request from its arrival to the last token of its answer, and how a serving engine processes many requests together. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds pipelines and the case for separate machines). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which introduces the key-value cache and the time of a step. Lecture 7.2 continues with the memory for the caches, and 7.3 with separate machines for the two phases.*
@@ -123,7 +123,7 @@ At small batches, additional requests lower the cost much more than the speed. A
 
 ### How many requests fit
 
-The curve ends where the memory is full. The weights occupy 140 GB of the 320 GB of the four GPUs, and each context of 4,096 tokens needs 1.34 GB. At most 134 requests fit, if they are at different points of their answers. Requests that fit \| Free memory: 4 × 80 − 140 = 180 GB \| 180 ÷ 1.342 = 134 requests A real engine admits fewer, because it also needs memory for intermediate results and for its recorded steps (§5).
+The curve ends where the memory is full. The weights occupy 140 GB of the 320 GB of the four GPUs, and each context of 4,096 tokens needs 1.34 GB. At most 134 requests fit, if they are at different points of their answers. Requests that fit \| Free memory: 4 × 80 − 140 = 180 GB \| 180 ÷ 1.342 = 134 requests A real engine admits fewer, because it also needs memory for intermediate results and for its recorded steps (§5). Lecture 8.6 continues from the cost of a token to the cost of a solved task.
 
 The number depends strongly on the length of the context. With 1,024 tokens, 536 requests would fit, and with 16,384 only 33. Smaller caches therefore raise the number of requests directly (see Lectures 3.2 §1 and 7.2).
 

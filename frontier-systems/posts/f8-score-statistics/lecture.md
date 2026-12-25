@@ -1,6 +1,6 @@
 # Statistics of evaluation scores
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-score-statistics/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-score-statistics/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Miller 2024, Section 2 Analysis framework], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how much a score says about a model, and when a difference between two models is more than chance. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds why one attempt per task cannot show its own precision). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. No knowledge of statistics is assumed. This lecture opens Part 8. Lecture 8.2 continues with scores that are given by people and by other models, and 8.3 with the construction of benchmarks.*
@@ -241,7 +241,7 @@ For ten models with a true score of 62%, each evaluated on 200 independent quest
 
 This effect is called the winner’s curse. Xu et al. estimated it in 2026 for public leaderboards. Over 14 benchmarks, the score of the first place had to be corrected by between 0.09 and 3.86 points [Xu et al. 2026d, Abstract]. On SWE-bench Verified, a set of 500 programming tasks, the correction was from 79.2% to 78.3% [Xu et al. 2026d, Section 4.1 Leaderboard Results]. By their method, 13 of the 173 entries [Xu et al. 2026d, Abstract] belong to a leading group. For each of them, a range of plausible ranks was calculated, at the 80% level and not at 95%. All 13 ranges contain rank 6 [Xu et al. 2026d, Section 4.1 Leaderboard Results], which the authors read as a sign that the group cannot be distinguished [Xu et al. 2026d, Section 1 Introduction].
 
-The same happens when many comparisons are made. If 20 pairs of equally good models are compared, on average one of them shows a difference by chance, since each has an error rate of 5%. The remedies are to fix the main comparison in advance, to report how many were made, and to confirm a selected result with questions that were not used for the selection.
+The same happens when many comparisons are made. If 20 pairs of equally good models are compared, on average one of them shows a difference by chance, since each has an error rate of 5%. The remedies are to fix the main comparison in advance, to report how many were made, and to confirm a selected result with questions that were not used for the selection. A service that evaluates every checkpoint of a training run makes hundreds of such comparisons (see Lecture 9.3 §3).
 
 A score that was selected because it was the highest is too high on average. Confirm it with new questions.
 

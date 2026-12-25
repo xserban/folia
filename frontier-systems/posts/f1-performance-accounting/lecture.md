@@ -1,6 +1,6 @@
 # Performance accounting
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.28 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.29 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture shows how to estimate on paper the duration of a training or inference step, its memory footprint, and the volume of data exchanged between accelerators. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (at present the same text as Mechanism, because the derivations stand in closed boxes). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 is a useful introduction, but not required.*

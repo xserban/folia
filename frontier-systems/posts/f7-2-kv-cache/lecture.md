@@ -1,6 +1,6 @@
 # The key-value cache
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026l, Section 4.1 LLM Call Basics], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how much memory one conversation occupies, and how an engine decides whether to keep its cache, move it to a slower store, or compute it again. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds caches with two and three bits, and caches on disks during decode). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 7.1. Lecture 7.3 continues with separate machines for prompts and answers, and 7.6 with many replicas.*

@@ -1,6 +1,6 @@
 # Testing and debugging machine-learning systems code
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training program is tested for correctness, and how the cause of a failure is identified. Reading time about 35 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the derivation of the measured tolerance, proofs of equality, automatic reduction, harder kinds of hangs, the search for the first differing bit, and bitwise agreement as a permanent test). Closed boxes hold tables, programs, and details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.1 (collective operations and utilisation), 1.2 §2 (number formats), and 1.4 §6 (how results are made reproducible).*
@@ -67,7 +67,7 @@ Faults show one of three symptoms. In a *crash* the program terminates with an e
 
 One study, CaMFuzz, collected 133 confirmed faults from four widely used frameworks for distributed training: DeepSpeed, Accelerate, Colossal-AI, and Megatron-LM. Of these, about 60% crashed the training, nearly 30% led to wrong numbers without a message, and about 10% caused a hang [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Most reported faults are therefore visible.
 
-A crash occurs at a known moment, and its message is a first clue. A hang gives no message, but it is noticed after a while, because no new steps are completed. Wrong numbers are hard to detect: “training appears normal while the model is corrupted” [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Weeks of further training can then be based on the fault.
+A crash occurs at a known moment, and its message is a first clue. A hang gives no message, but it is noticed after a while, because no new steps are completed. Wrong numbers are hard to detect: “training appears normal while the model is corrupted” [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Weeks of further training can then be based on the fault. The same kind of fault occurs in serving, where Lecture 7.6 §7 compares four published cases.
 
 Pay most attention to wrong numbers, because they give no sign, whereas crashes and hangs are noticed.
 

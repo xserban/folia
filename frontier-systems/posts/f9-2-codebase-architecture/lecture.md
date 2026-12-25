@@ -1,6 +1,6 @@
 # Codebase architecture
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-2-codebase-architecture/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-2-codebase-architecture/ · Version 0.13 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Megatron-LM issue 7452, Summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the division of code decides in how many places a change to a model has to be made, and whether a forgotten place is noticed. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with code and worked numbers), or Research (the same text without the hover definitions). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture continues the example of Lecture 9.1 and builds on Lectures 1.3 (how a parallel program is written) and 1.5 (tests of such programs).*

@@ -1,6 +1,6 @@
 # Speculative, parallel, and diffusion decoding
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-4-speculative-decoding/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-4-speculative-decoding/ · Version 0.22 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Leviathan et al. 2022, Section 2.1 Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a language model can write several tokens in one pass: by verifying the proposals of a small drafter, or by writing whole blocks at once. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the count of operations and drafts of varying length). Closed boxes contain derivations and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 §2 and 7.1 §1 and §2, which explain the time of a step and the batch.*
@@ -309,7 +309,7 @@ The rule of §1 works with every drafter. The choice therefore concerns speed, m
 
 ### A small model, or a copy
 
-The original method uses a separate small model. It needs no change of the large one, but the two must share their vocabulary, and the small model occupies memory for its weights and its cache. If no suitable model exists, one has to be trained.
+The original method uses a separate small model. It needs no change of the large one, but the two must share their vocabulary, and the small model occupies memory for its weights and its cache. If no suitable model exists, one has to be trained. Lecture 7.7 explains how a small model is trained with the help of a large one.
 
 The size alone does not determine the drafting time. In a study with variants of a small model, all with about 350 million parameters, the time for one token grew in proportion to the number of layers [Yan et al. 2024, Section 3.2 Understanding Draft Model Latency]. The layers have to be computed one after another, and each requires its own start on the GPU. The drafter for Chinchilla was almost as wide as the large model, but had only 8 layers [Chen et al. 2023b, Section 6 Results]. Its authors give a further reason: with few layers, the 16 chips on which both models run have to exchange data less often [Chen et al. 2023b, Section 6 Results].
 

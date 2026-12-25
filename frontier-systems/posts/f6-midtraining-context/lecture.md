@@ -1,6 +1,6 @@
 # Mid-training and long context
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/ · Version 0.23 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Mo et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains which data a model reads at the end of pretraining, how a team tests them with small runs, how a model is trained on long inputs, and how much of a long input it then uses. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the averaging of runs). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1, 2.3, 3.1, and 6.0.*
@@ -13,7 +13,7 @@ Both stages are small. In Olmo 3 7B, the model whose stages are best documented,
 
 Two questions carry the lecture. The first is which data a model should read at the end of pretraining, and how a team finds out with small runs whether a source of data helps. The answer depends on a comparison and on the noise of a test, and both can be worked out with a test of 200 questions. The second question is how much of a long context a model really uses. A model that accepts 128,000 tokens may answer questions about a sentence 100,000 tokens back and fail at questions that need two facts from far apart. Each question is first worked out on a small case with plain numbers, and the published recipes come after it.
 
-Running examples in this lecture are Olmo 3 7B, whose report describes every stage, and ProLong, a study that extended Llama 3 8B in controlled comparisons. The small example of Lecture 6.0, the question “What is 12 × 7?”, returns in §4, where the facts it needs stand far apart in a long document.
+Running examples in this lecture are Olmo 3 7B, whose report describes every stage, and ProLong, a study that extended Llama 3 8B in controlled comparisons. The small example of Lecture 6.0, the question “What is 12 × 7?”, returns in §4, where the facts it needs stand far apart in a long document. Lecture 10.1 §4 follows the same two stages in the larger Olmo 3 32B.
 
 **Outline.** The background section defines the two stages and the difference between the length a model accepts and the length it uses. §1 shows how the data of mid-training are tested, from three short runs to the complete mixture. §2 explains why extension needs long documents and how they are mixed with short ones. §3 counts the cost of long sequences and compares the count with measured time. §4 asks how much of the context a model uses, and compares the tests that measure it. §5 treats the order of the stages and the checks after each of them.
 

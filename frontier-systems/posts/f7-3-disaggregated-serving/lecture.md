@@ -1,6 +1,6 @@
 # Disaggregated serving
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhong et al. 2024, Section 2.3 Problems and Opportunities], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains when it pays to compute prompts and answers on separate GPUs, how large the two groups should be, how a model with many experts is spread over a group, and how a configuration is found. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the division of a decode step between unlike devices). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 7.1, which introduces the engine and the running example, and on 4.4, which explains the exchange between experts. Lecture 7.6 continues with routing and scaling.*

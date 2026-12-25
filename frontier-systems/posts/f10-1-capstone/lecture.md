@@ -1,6 +1,6 @@
 # Capstone: one model run from plan to release
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.9 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This last lecture follows one published run from the plan to the release and tests its numbers against one another. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture assumes the rest of the course and names the lecture that explains each step.*

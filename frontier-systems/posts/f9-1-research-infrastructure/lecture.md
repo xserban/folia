@@ -1,6 +1,6 @@
 # Research infrastructure
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-1-research-infrastructure/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-1-research-infrastructure/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Morrison et al. 2026, Section 4.3 Development costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains why a result that cannot be traced to its code, data, and configuration is worth little, and what the least record is that keeps it traceable. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (adds models averaged from several checkpoints). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture opens Part 9 and builds on Lecture 0.2 (configuration, result, and origin) and Lecture 8.1 (comparing two models question by question).*

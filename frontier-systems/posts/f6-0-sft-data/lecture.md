@@ -1,6 +1,6 @@
 # Supervised fine-tuning: data and loss
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.13 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 7], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model that continues text is trained to answer. It follows one short conversation from its messages to its loss, shows how the choice of examples changes a model, and describes how a data set is built and what the training job requires. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds loss on the prompt, the price of selecting examples, variety for later reinforcement learning, the capacity of an adapter, and reasoning across turns). Closed boxes hold tables, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture opens Part 6. It builds on 1.1 (operations and memory), 2.2 §7 (overlap with evaluations), and 2.4 §6 (packing).*
@@ -322,7 +322,7 @@ Store the result of each step with its origin. A change then costs only the step
 
 ### Who writes the answers
 
-In 2022, the first examples for InstructGPT were written with the help of about 40 contractors [Ouyang et al. 2022, Section 3.4 Human data collection] and comprised about 13,000 requests [Ouyang et al. 2022, Section 3.2 Dataset]. In the large sets of recent years, models write most of the answers. A model that writes answers for another is called a *teacher*.
+In 2022, the first examples for InstructGPT were written with the help of about 40 contractors [Ouyang et al. 2022, Section 3.4 Human data collection] and comprised about 13,000 requests [Ouyang et al. 2022, Section 3.2 Dataset]. In the large sets of recent years, models write most of the answers. A model that writes answers for another is called a *teacher*. Lecture 2.3 §4 treats text written by models as data for pretraining.
 
 It is natural to choose the best available model as the teacher. One direct comparison did not support this choice. OpenThoughts-Agent fine-tuned a model with 8 billion parameters on the same tasks with answers from five teachers. The model with the best scores of its own was a worse teacher than one with lower scores, by roughly 5% [Raoof et al. 2026, Section 3.5 Teacher Model] on a test of work in a command line. The passage gives no cause. The answers of a teacher may, for example, omit steps that a smaller student needs (our conjecture). The result holds for one student, and the teacher should therefore be chosen by the quality of the trained student.
 
@@ -424,7 +424,7 @@ Training all weights requires the same memory for each parameter as pretraining 
 
 ### What an adapter saves
 
-The common method is LoRA. It leaves a weight matrix $\mathbf W$ unchanged and adds the product of two thin matrices, $\mathbf B\mathbf A$. The number of columns of $\mathbf B$, which is also the number of rows of $\mathbf A$, is called the *rank*. For a matrix of 8,192 by 8,192, or 67 million numbers, an addition of rank 16 has only 262,144. All these pairs together are the *adapter*. After training, the product can be added to the weights, so that the model is as fast as before [Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices].
+The common method is LoRA. It leaves a weight matrix $\mathbf W$ unchanged and adds the product of two thin matrices, $\mathbf B\mathbf A$. The number of columns of $\mathbf B$, which is also the number of rows of $\mathbf A$, is called the *rank*. For a matrix of 8,192 by 8,192, or 67 million numbers, an addition of rank 16 has only 262,144. All these pairs together are the *adapter*. After training, the product can be added to the weights, so that the model is as fast as before [Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices]. Lecture 7.6 §4 explains how one replica serves many adapters of the same model.
 
 **Memory.** An adapter of rank 16 on all matrices of the 70B model has 207 million numbers. Its training state requires 3.3 GB. The frozen weights need no gradient and no optimiser state, only their 140 GB. Together this is 143 GB in place of 1,120 GB, or 13%.An adapter of rank 16 on all matrices of the 70B model \| Sum of the dimensions of the matrices in one layer: 161,792 \| 16 × 80 layers × 161,792 = 207 million numbers \| At 16 bytes each: 3.3 GB \| With the frozen weights: 140 + 3.3 = 143 GB \| 143 ÷ 1,120 = 13% Activations are added in both cases.
 

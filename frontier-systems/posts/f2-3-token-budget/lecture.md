@@ -1,6 +1,6 @@
 # Data mixtures and the token budget
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a pretraining run allocates its training tokens to sources of data: how often each is repeated, in which proportions they are mixed, whether generated data are added, and in which order they are read, and what changes when runs grow longer. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds further methods of mixing and adversarial data). Closed boxes hold formulas, tables, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and on Lectures 2.1 and 2.2. Lecture 2.4 continues it.*

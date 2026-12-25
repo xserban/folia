@@ -1,6 +1,6 @@
 # Moving to new hardware
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-6-new-hardware/ · Version 0.11 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-6-new-hardware/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, The complexity of Large Scale Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model is ported to a new kind of chip, how a team demonstrates that the results are still correct and the speed is sufficient, and how it decides whether the port justifies its cost. Reading time about 27 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text, with the derivations in the closed boxes). Closed boxes hold formulas, tables, and details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This is an optional lecture. It builds on Lectures 1.1 (estimates), 1.2 (the machine), and 1.5 (testing), and uses parts of 1.3 (software) and 1.4 (delivered performance).*

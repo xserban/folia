@@ -1,6 +1,6 @@
 # Cost and energy of a deployment
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [AI FinOps Overview: Managing AI Cost and Usage, t5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what a deployed model costs, in money and in energy, and which records the law requires. **Its section on the law (§6) is not legal advice, and no lawyer has reviewed it.** Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text, since this lecture has no separate research parts). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture uses the example of Lecture 8.1 and assumes that you know what a prompt cache is (see Lecture 7.2). It does not give legal advice.*
@@ -153,9 +153,9 @@ A small technical detail can therefore outweigh the choice of the model. In one 
 
 In a long session most tokens are repeated input. Its cost depends mainly on the number of calls and on the share that is read from the cache.
 
-### Own hardware
+### An open model on GPUs paid by the hour
 
-A team that runs an open model itself pays for GPUs by the hour. The cost of a request is then the time for which it occupies the GPUs, times their price. Lecture 7.1 §2 calculates 0.9 GPU-seconds for the example request in a full replica of a model with 70 billion parameters. Lecture 5.6 §4 assumes \$2 for a GPU-hour.
+A team that runs an open model itself pays for GPUs by the hour. The cost of a request is then the time for which it occupies the GPUs, times their price. Lecture 7.1 §2 calculates 0.9 GPU-seconds for the example request in a full replica of a model with 70 billion parameters. Lecture 5.6 §4 assumes \$2 for a GPU-hour, and its §5 calculates when buying servers is cheaper than renting them.
 
 At these values, the request costs \$0.0005. This is a lower bound for two reasons. First, real steps take longer. In two published cases they took about five times as long as calculated, but with few requests (see Lecture 7.1 §2). If each step of a full replica takes 25 ms longer, the factor is only 1.5. Secondly, a service is not full at every hour. At a quarter of the load, the request costs between \$0.003 and \$0.01.The example request on rented GPUs \| 0.908 GPU-seconds × \$2 ÷ 3,600 = \$0.00050 \| Steps five times as long: \$0.0025, and at a quarter of the load \$0.0101 \| Steps 25 ms longer: prompt 136 + 25 = 161 ms, answer 511 × 48.87 ms ÷ 134 = 186 ms, together 347 instead of 227 ms, or 1.53 times \| 1.53 × \$0.00050 = \$0.00077, and at a quarter of the load \$0.0031 The range from \$0.0005 to \$0.01 includes the \$0.0032 of Model A. That price is invented, so the comparison only shows what has to be known: the speed that the hardware really delivers, and its load.
 
@@ -362,7 +362,7 @@ A million divided by the tokens for each second and megawatt gives the joules fo
 
 **In short.** Laws now require records of models and their operation. In the European Union, providers of general-purpose models have to document the training compute and the energy consumption of the model, and those with the largest models have to report serious incidents. Three states of the United States have passed laws with periods of 15 days or 72 hours for incidents. Who has to do what depends on the role of a company. This section reports the texts as we hold them and is not legal advice.
 
-The accounts of the earlier sections serve the team itself. Other records are required by law, and some of them contain the same numbers. Our sources are the consolidated text of the European AI Act of 27 July 2026, which is a documentation tool without legal effect [AI Act, consolidated text of 27 July 2026, ¶2], and a report by an authority of California. The law can have changed since. **This section is not legal advice, and no lawyer has reviewed it.**
+The accounts of the earlier sections serve the team itself. Other records are required by law, and some of them contain the same numbers. Our sources are the consolidated text of the European AI Act of 27 July 2026, which is a documentation tool without legal effect [AI Act, consolidated text of 27 July 2026, ¶2], and a report by an authority of California. The law can have changed since. Lecture 9.7 §6 treats the duties to document training data. **This section is not legal advice, and no lawyer has reviewed it.**
 
 ### European Union
 

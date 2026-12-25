@@ -1,6 +1,6 @@
 # Security of weights and the pipeline
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-6-securing-weights/ · Version 0.8 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-6-securing-weights/ · Version 0.9 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [DeepSeek 2025, inference system overview, ¶15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a laboratory protects the weights of a model and the programs and data around them. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and measurements, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1 (hashes and records), on 6.4 (isolation of an agent’s program), and on 7.6 (operation of a fleet). Lecture 8.5 treats attacks on a model through its inputs, and 9.5 the response to incidents.*
