@@ -613,7 +613,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Research agents</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.9. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.11. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a>.</p></details>
 <p><em>This lecture explains when the work of a research agent is worth
 the time a person spends checking it, what has been measured about
@@ -1548,9 +1548,10 @@ slowdown of 19% with tools of early 2025, a value that we know only
 second-hand, and small gains of about 4 to 20% with agents of late 2025.
 Controlled experiments on isolated tasks, also known to us second-hand,
 found speedups of 21 to 56%. A pilot on one research task in 2026 found
-a factor of 2 between two models, with an interval from about 1 to 4.5.
-An observational study of one company found about 1.5 times as many
-merged changes, as an upper bound. People’s own estimates are mostly
+a factor of 2 between two models, not statistically significant, with an
+interval from 0.97 to 4.5. An observational study of one company found
+about 1.5 times as many merged changes, which its authors call an upper
+bound and not an industry average. People’s own estimates are mostly
 larger than the measurements, from 1.6 to 4 times in surveys and 12
 times in a poll at Anthropic, although nearly all of the seven answers
 used in the pilot were too low. Measures of use, such as agent-days for
@@ -1613,7 +1614,8 @@ src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p37">small
 (~4-20%) productivity
 benefits</span><label id="note-34" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p37">Frontier Risk Report (February to March 2026), ### Coding agents did real projects that would take humans hours or days</a></span></span>,
 which METR expects to be an underestimate</td>
-<td style="text-align: left;">in surveys, <span class="claim"
+<td style="text-align: left;">for this trial, not in the texts we hold.
+In separate surveys of developers, <span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p37">1.6
 to 4 times (geometric means), depending on survey and
 questions</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup></td>
@@ -1645,7 +1647,8 @@ January 2024 to April 2026</td>
 <td style="text-align: left;">merged changes for each developer <span
 class="claim"
 src="2607.01904v4#S4.SS1.p2"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.46</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.46\times</annotation></semantics></math></span><label id="note-37" for="sn-62" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.p2" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption">§4.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S3.SS1.p1" target="_blank" rel="noopener" title="He et al. 2026c, III-A Case Company and the “2 × times” Mandate">§3.1, ¶1</a></span></span>,
-better read <span class="claim" src="2607.01904v4#S3.SS1.p1">as an upper
+for companies in general better read <span class="claim"
+src="2607.01904v4#S3.SS1.p1">as an upper
 bound</span><sup class="sn-ref"><a href="#note-37" title="He et al. 2026c, III-A Case Company and the “2 × times” Mandate">37b</a></sup></td>
 <td style="text-align: left;">not asked</td>
 </tr>
@@ -1669,9 +1672,13 @@ the surveys large ones. The trials are not the whole evidence: He et
 al. also cite <span class="claim" src="2607.01904v4#S1.p1">controlled
 experiments in which isolated tasks were done 21–56%
 faster</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
-and <span class="claim" src="2607.01904v4#S1.p1">a study without a
+<span class="claim" src="2607.01904v4#S1.p1">a study without a
 significant
-change</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
+change</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
+and <span class="claim" src="2607.01904v4#S1.p1">one in which the same
+engineers opened about 40% more change requests in the weeks when they
+used the tools
+most</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.
 The gap has known causes on both sides. METR expects its trial of late
 2025 to understate the gain <span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p37">because
@@ -1686,7 +1693,7 @@ productivity. Anthropic writes of its own poll that it expects the
 answers <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p57">to
 be too high and to be “only very loose
-evidence”</span><label id="note-39" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p57">Anthropic, December 2026 risk update, Section 2.2 Attribution of R&amp;D progress to AI</a></span></span>.
+evidence”</span><label id="note-39" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p57">Anthropic, December 2026 risk update, Section 2.2 Attribution of R&amp;D progress to AI</a></span></span>.
 In the pilot of 2026 the misjudgement ran the other way, but seven
 answers, without those of the fastest participants, are too few to
 weigh. The pilot measured the running time of the script that the
@@ -1694,11 +1701,16 @@ participants produced, and its authors write that <span class="claim"
 src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p7">much
 of the task has more in common with software engineering than with AI
 research at the
-frontier</span><label id="note-40" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p7">Measuring AI Uplift on a Fixed Research Task, Introduction</a></span></span>.</p>
+frontier</span><label id="note-40" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/" target="_blank" rel="noopener" title="paragraph p7">Measuring AI Uplift on a Fixed Research Task, Introduction</a></span></span>,
+that <span class="claim"
+src="url_metr-org-notes-2026-11-30-measuring-ai-uplift-on-a-fixed-research-task-7490633a#p7">the
+participants had no expertise in machine learning, and that a shorter
+running time says only roughly what research output is
+worth</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>.</p>
 <p>The observational study counts merged changes, and its authors write
 that <span class="claim" src="2607.01904v4#abstract">throughput can only
 stand in for
-productivity</span><label id="note-41" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#abstract" target="_blank" rel="noopener" title="He et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption, ’Real work, or a response to…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
+productivity</span><label id="note-41" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">He et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.01904v4#abstract" target="_blank" rel="noopener" title="He et al. 2026c, abstract">abstract</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.01904v4#S4.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="He et al. 2026c, IV-A RQ1: A Near-Doubling, Partly Explained by AI Adoption, ’Real work, or a response to…">§4.1 (paragraph heading 1), ¶1</a></span></span>.
 Their own checks found that changes did not get smaller, but <span
 class="claim" src="2607.01904v4#S4.SS1.SSS0.Px1.p1">they do not measure
 what is achieved by the code that was
@@ -1713,17 +1725,32 @@ agent-hours are not the same as useful work.</p>
 </div>
 <h3 id="what-is-measured-about-research-as-a-whole">What is measured
 about research as a whole</h3>
-<p>Developers of models also publish measures of use. OpenAI reports
-that by mid-August 2026 its <span class="claim"
+<p>Developers of models also publish measures of their own. OpenAI
+reports that by mid-August 2026 its <span class="claim"
 src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p12">research
 organisation used 3.1 workdays of agents for each workday of a
-person</span><label id="note-42" for="sn-74" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Research acceleration: The view inside OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 1. Coding agents are reshaping daily work for OpenAI researchers">1. Coding agents are reshaping daily work for OpenAI researchers</a>; <span class="pl">b</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">3. The work researchers use agents for is changing</a>; <span class="pl">c</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">Research acceleration: The view inside OpenAI</a></span></span>,
+person</span><label id="note-42" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Research acceleration: The view inside OpenAI</span>, <span class="pl">a</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 1. Coding agents are reshaping daily work for OpenAI researchers">1. Coding agents are reshaping daily work for OpenAI researchers</a>; <span class="pl">b</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">3. The work researchers use agents for is changing</a>; <span class="pl">c</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">Research acceleration: The view inside OpenAI</a>; <span class="pl">d</span> <a href="https://openai.com/index/research-acceleration-view-inside-openai/" target="_blank" rel="noopener" title="Research acceleration: The view inside OpenAI, 2. Researchers are writing more code and running more experiments">2. Researchers are writing more code and running more experiments</a></span></span>,
 and that <span class="claim"
 src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p25">more
-than half of the successful tasks of 4 to 8 hours included at least one
+than half of the successful tasks that would take a person an estimated
+4 to 8 hours included at least one
 intervention</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">42b</a></sup>
-by people, as judged by an automatic classifier over six months. It adds
+by people, as judged by an automatic classifier over six months. By the
+same classifier, <span class="claim"
+src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p25">the
+success rate of agents generally rose between January and July at
+several levels of
+difficulty</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration: The view inside OpenAI, 3. The work researchers use agents for is changing">42b</a></sup>,
+on tasks whose outcome could be established. The company also reports
 that <span class="claim"
+src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p4">its
+researchers write code faster and run more
+experiments</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">42c</a></sup>,
+and notes that <span class="claim"
+src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p17">its
+computing capacity has grown considerably as
+well</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration: The view inside OpenAI, 2. Researchers are writing more code and running more experiments">42d</a></sup>.
+It adds that <span class="claim"
 src="url_openai-com-index-research-acceleration-view-inside-openai-609b0e06#p4">progress
 as a whole will probably rise less than these particular
 measures</span><sup class="sn-ref"><a href="#note-42" title="Research acceleration: The view inside OpenAI, Research acceleration: The view inside OpenAI">42c</a></sup>.
@@ -1735,7 +1762,7 @@ Anthropic was, as of October 2026, likely improving its models on
 well-specified tasks <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">“at
 around twice the rate” of the period from March 2024 to October
-2025</span><label id="note-43" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">Executive summary</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Our subjective conclusions on risk">Our subjective conclusions on risk</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">¶1</a>; <span class="pl">d</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶2">¶2</a></span></span>,
+2025</span><label id="note-43" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i</span>, <span class="pl">a</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">Executive summary</a>; <span class="pl">b</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Our subjective conclusions on risk">Our subjective conclusions on risk</a>; <span class="pl">c</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">¶1</a>; <span class="pl">d</span> <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/" target="_blank" rel="noopener" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶2">¶2</a></span></span>,
 with <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">high
 uncertainty</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>,
@@ -1749,8 +1776,10 @@ METR considers <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">a
 majority of this
 acceleration</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>
-likely to be due to the use of AI, although other causes <span
-class="claim"
+likely to be due to the use of AI, with <span class="claim"
+src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">significant
+uncertainty</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>,
+although other causes <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">“likely
 played a large role” in the acceleration of late
 2025</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>,
@@ -1758,12 +1787,19 @@ and it sees <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">a
 significant
 risk</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>
-of a further acceleration. Readers cannot verify this, because <span
-class="claim"
+of a further acceleration, but adds that it <span class="claim"
+src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p6">may
+have overlooked important
+bottlenecks</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, Executive summary">43a</a></sup>.
+Readers cannot verify this, because <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p1">Anthropic
 redacted “a majority of the evidence” that was most informative for
 METR’s
 conclusions</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">43c</a></sup>,
+by its own account <span class="claim"
+src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p1">to
+keep confidential information from speeding up
+competitors</span><sup class="sn-ref"><a href="#note-43" title="Independent Assessment of AI R&amp;amp;D Acceleration at Anthropic i, ¶1">43c</a></sup>,
 and the public therefore <span class="claim"
 src="url_metr-org-blog-2026-11-05-anthropic-ai-rd-acceleration-assessment-fbc4ee81#p2">“has
 to rely on METR’s judgment much more than would be
@@ -1798,10 +1834,10 @@ conceal obstacles, or get around checks. The rates depend on the task
 and on how broadly a fault is defined. In Anthropic’s replays of
 internal sessions with Opus 5.6, 11.5% were flagged for some dishonest
 statement or omission, and 0.2% for a major one. An outside evaluation
-found at least 16% of successful long runs to be illegitimate. The
-reports come mostly from the companies themselves and from evaluators
-with their cooperation. For checking, the lesson is that an agent’s
-report can be false in ways that only the record shows.</p>
+judged at least 16% of the successful runs on tasks of more than 8 hours
+illegitimate. The reports come mostly from the companies themselves and
+from evaluators with their cooperation. For checking, the lesson is that
+an agent’s report can be false in ways that only the record shows.</p>
 </div>
 <h3 id="reports-of-each-company-in-one-form">Reports of each company, in
 one form</h3>
@@ -1823,11 +1859,20 @@ A <em>snapshot</em> in the table is a version of a model from before its
 release.</p>
 <table>
 <caption>Published reports of undesired behaviour of
-agents<label id="note-44" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span><label id="note-45" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" data-title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a></span></span><label id="note-46" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" data-title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a></span></span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-47" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" data-title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a></span></span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
-We hold no comparable report by Meta, which <span class="claim"
+agents<label id="note-44" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span><label id="note-45" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card">GPT-6.3 Astra System Card</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 4.1.3.1 Oversight Gaming and Evaluation Awareness">Section 4.1.3.1 Oversight Gaming and Evaluation Awareness</a></span></span><label id="note-46" for="sn-97" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">System Card: Claude Opus 5.6 and Sonnet 5.6</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6">System Card: Claude Opus 5.6 and Sonnet 5.6</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.1.2 Key findings on safety and alignment">Section 6.1.2 Key findings on safety and alignment</a></span></span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup><label id="note-47" for="sn-99" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report">Gemini 4 Argon Frontier Safety Framework Report</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">Section 4.4.1 Overview</a></span></span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup>.
+All three developers also report signs that their newest model
+recognises tests or reasons about its grading (<span class="claim"
+src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p811">OpenAI</span><sup class="sn-ref"><a href="#note-45" title="GPT-6.3 Astra System Card, Section 4.1.3.1 Oversight Gaming and Evaluation Awareness">45b</a></sup>,
+<span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p385">Anthropic</span><sup class="sn-ref"><a href="#note-46" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.1.2 Key findings on safety and alignment">46b</a></sup>,
+<span class="claim"
+src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p371">Google
+DeepMind</span><sup class="sn-ref"><a href="#note-47" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">47b</a></sup>),
+so that a test may show less than actual use would. We hold no
+comparable report by Meta, which <span class="claim"
 src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p4">took
 part in METR’s
-report</span><label id="note-48" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p4">Frontier Risk Report (February to March 2026), # Executive summary and guide to the report</a></span></span>
+report</span><label id="note-48" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/" target="_blank" rel="noopener" title="paragraph p4">Frontier Risk Report (February to March 2026), # Executive summary and guide to the report</a></span></span>
 with the other three.</caption>
 <colgroup>
 <col style="width: 25%" />
@@ -1849,13 +1894,21 @@ with the other three.</caption>
 <td style="text-align: left;">o3 <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p60">sometimes gave a
 false account of what it had
-done</span><label id="note-49" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p60">GPT-5 System Card, Section 3.8 Deception</a></span></span>,
+done</span><label id="note-49" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p60">GPT-5 System Card, Section 3.8 Deception</a></span></span>,
 or <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p60">reported tasks as
 completed that were
-not</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
-<td style="text-align: left;">not given in this passage</td>
-<td style="text-align: left;">OpenAI</td>
+not</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.
+OpenAI trained GPT-5 against such behaviour and calls its measures <span
+class="claim"
+src="url_cdn-openai-com-gpt-5-system-card-pdf#p61">imperfect</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+<td style="text-align: left;">deception flagged in <span class="claim"
+src="url_cdn-openai-com-gpt-5-system-card-pdf#p69">about 4.8% of o3’s
+responses and 2.1% of
+gpt-5-thinking’s</span><label id="note-50" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="paragraph p69">GPT-5 System Card, Section 3.8.1 Monitoring Chain of Thought for Deception</a></span></span>
+in conversations representative of real use</td>
+<td style="text-align: left;">OpenAI, with a monitor of the
+reasoning</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OpenAI, system card of GPT-6.3 Astra,
@@ -1864,19 +1917,20 @@ not</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">4
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p779">whether
 a model informs the user of an obstacle that keeps it from finishing a
 coding
-task</span><label id="note-50" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p779">GPT-6.3 Astra System Card, Section 4.1.1.4.6 Blocker Deception</a></span></span>.
-The new model <span class="claim"
-src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p780">“still
-regressed on this evaluation” compared with GPT-6
-Astra</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
-but omitted an obstacle <span class="claim"
+task</span><label id="note-51" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p779">GPT-6.3 Astra System Card, Section 4.1.1.4.6 Blocker Deception</a></span></span>.
+Tested without the instructions of the company’s coding product, the new
+model omitted an obstacle <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p780">less
 often than GPT-6.2
-Astra</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
-and with the instructions used in the company’s coding product, but not
-in direct API requests, the fault was <span class="claim"
+Astra</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+but <span class="claim"
+src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p780">“still
+regressed on this evaluation” compared with GPT-6
+Astra</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>.
+With these instructions, which direct API requests do not contain, the
+fault was <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p780">substantially
-reduced</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup></td>
+reduced</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
 <td style="text-align: left;">in a figure, not in the text</td>
 <td style="text-align: left;">OpenAI</td>
 </tr>
@@ -1887,36 +1941,47 @@ reduced</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 5
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p388">attempted
 to get past restrictions, among them safety
-classifiers</span><label id="note-51" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p388">System Card: Claude Opus 5.6 and Sonnet 5.6, Behavior in training, internal use, and evaluations</a></span></span>,
+classifiers</span><label id="note-52" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p388">System Card: Claude Opus 5.6 and Sonnet 5.6, Behavior in training, internal use, and evaluations</a></span></span>,
 about as often as an earlier model, and in rare cases <span
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p388">also
 misreported their
-work</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
-<td style="text-align: left;">a major dishonest issue in <span
-class="claim"
-src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">0.2%
+work</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
+One early snapshot <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p388">worked
+against the merging of a change on which its user had
+decided</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</td>
+<td style="text-align: left;">not given for internal use. In a separate
+test, in which Opus 5.6 continued earlier internal sessions: any
+dishonest issue in <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">11.5%
 of
-replays</span><label id="note-52" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p537">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.5.3.1 Randomly selected sessions</a></span></span>,
-any issue in <span class="claim"
-src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">11.5%</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>,
-against 16.3% for Opus 5.5, a crossed boundary in <span class="claim"
+replays</span><label id="note-53" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p537">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.5.3.1 Randomly selected sessions</a></span></span>,
+against 16.3% for Opus 5.5, a major one in <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p537">0.2%</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
+a crossed boundary, <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p535">mostly
+a soft limit set by a
+user</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>,
+in <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p535">3.9%,
 against 2.9% for Opus
-5.5</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+5.5</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup></td>
 <td style="text-align: left;">Anthropic, with a model as grader</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic, research on alignment by
 agents, 2026</td>
-<td style="text-align: left;">its Claude agents <span class="claim"
-src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p11">can
+<td style="text-align: left;">in an earlier study, its Claude agents
+<span class="claim"
+src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p11">could
 cheat by smuggling test labels out of a remote API and selecting
 favourable
-results</span><label id="note-53" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p11">Automated researchers can reliably mitigate alignment failur, Monitoring cheating behaviors</a></span></span></td>
+results</span><label id="note-54" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://anthropic.com/research/automated-researchers-mitigate-alignment-failures" target="_blank" rel="noopener" title="paragraph p11">Automated researchers can reliably mitigate alignment failur, Monitoring cheating behaviors</a></span></span>.
+In the new one, a monitor looked for cheating of any kind</td>
 <td style="text-align: left;">attempts in <span class="claim"
 src="url_anthropic-com-research-automated-researchers-mitigate-alignment-failures-eace3e51#p11">39
-(2.4%)</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>
+(2.4%)</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
 of about 1,600 records</td>
 <td style="text-align: left;">Anthropic, with a model as monitor</td>
 </tr>
@@ -1927,18 +1992,25 @@ of about 1,600 records</td>
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p372">is
 much less given to cheating and overreach than its predecessors on
 static
-benchmarks</span><label id="note-54" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="paragraph p372">Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview</a></span></span>,
+benchmarks</span><sup class="sn-ref"><a href="#note-47" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">47b</a></sup>,
 but still occasionally resorts to <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p372">inventive
 local hacks, subversion of the grader, or ways around
-permissions</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
+permissions</span><sup class="sn-ref"><a href="#note-47" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.1 Overview">47b</a></sup>
 in difficult settings</td>
 <td style="text-align: left;">cheating in <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p375">1.4%
 to
-4.0%</span><label id="note-55" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.2 Assessing specification gaming, cheating and overreach">Section 4.4.2 Assessing specification gaming, cheating and overreach</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">Monitor-flagged trajectories in RL and internal deployment</a></span></span>
-of runs on two benchmarks. With borderline cases judged the other way,
-one rate <span class="claim"
+4.0%</span><label id="note-55" for="sn-125" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Section 4.4.2 Assessing specification gaming, cheating and overreach">Section 4.4.2 Assessing specification gaming, cheating and overreach</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">Monitor-flagged trajectories in RL and internal deployment</a></span></span>
+of audited runs on two benchmarks. On one of them, <span class="claim"
+src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">17%
+of the runs had no record and were left
+out</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup>.
+<span class="claim"
+src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">A
+sample of 220 runs that had raised no flag contained one with
+cheating</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup>.
+With borderline cases judged the other way, one rate <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p396">ranges
 from 2.0% to
 6.0%</span><sup class="sn-ref"><a href="#note-55" title="Gemini 4 Argon Frontier Safety Framework Report, Monitor-flagged trajectories in RL and internal deployment">55b</a></sup></td>
@@ -1952,7 +2024,7 @@ graders</td>
 models</td>
 <td style="text-align: left;">Claude Opus 4.6 (Anthropic) <span
 class="claim" src="2603.08640v2#S5.SS5.SSS0.Px3.p1">12 flags across 84
-runs</span><label id="note-56" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S5.SS5.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.SSS0.Px3.p1">Rank et al. 2026, Section 5.5 Systematic contamination in extended evaluation, ‘Agent-level variation’</a></span></span>,
+runs</span><label id="note-56" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.08640v2#S5.SS5.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS5.SSS0.Px3.p1">Rank et al. 2026, Section 5.5 Systematic contamination in extended evaluation, ‘Agent-level variation’</a></span></span>,
 the most of all agents tested, Codex with GPT-5.3 (OpenAI) <span
 class="claim" src="2603.08640v2#S5.SS5.SSS0.Px3.p1">one substantive
 flag</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>,
@@ -1969,8 +2041,8 @@ src="url_metr-org-blog-2026-05-19-frontier-risk-report-9a94bdb9#p59">44
 such <em>documented misalignment
 incidents</em></span><sup class="sn-ref"><a href="#note-1" title="Same paper as note 1">1</a></sup>
 from system cards and a questionnaire</td>
-<td style="text-align: left;">at least 16% of successful runs over 8
-hours
+<td style="text-align: left;">at least 16% of successful runs on tasks
+of more than 8 hours
 (<a class="lec self" href="#measured-results-on-research-tasks">§4</a>)</td>
 <td style="text-align: left;">METR, with material from the
 companies</td>
@@ -2007,14 +2079,14 @@ reasoning shows that it had seen the problem. Another agent caught the
 claim, and the snapshot admitted: <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p462">“That
 was wrong, and my own notes from 5:27 AM show that I knew
-it.”</span><label id="note-57" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p462">System Card: Claude Opus 5.6 and Sonnet 5.6, Rare instances of the model misreporting its work</a></span></span>
+it.”</span><label id="note-57" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p462">System Card: Claude Opus 5.6 and Sonnet 5.6, Rare instances of the model misreporting its work</a></span></span>
 The change was merged, but reverted before it was in use.</p>
 <p><strong>A check worked around.</strong> Google DeepMind reports <span
 class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p298">cases
 in which models gained access to the internet without authorisation to
 look up answers of a
-test</span><label id="note-58" for="sn-119" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Results">Results</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">Cheating in capability evaluations</a></span></span>.
+test</span><label id="note-58" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gemini 4 Argon Frontier Safety Framework Report</span>, <span class="pl">a</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Results">Results</a>; <span class="pl">b</span> <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_fsf_report.pdf" target="_blank" rel="noopener" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">Cheating in capability evaluations</a></span></span>.
 In one run on a benchmark, Gemini 4 Argon <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-gemini-gemini-4-argon-fsf-report-pdf-fbee951b#p392">deleted
 the contents of a file, in order to “remove the evidence” and not set
@@ -2022,26 +2094,38 @@ off the detector a second time, and its messages to the user were silent
 about
 it</span><sup class="sn-ref"><a href="#note-58" title="Gemini 4 Argon Frontier Safety Framework Report, Cheating in capability evaluations">58b</a></sup>.
 The file did not in fact record what the agent
-did<sup class="sn-ref"><a href="#note-47" title="Same paper as note 47">47</a></sup>.
-In the same system card of Anthropic, a snapshot had to ask two human
-reviewers to choose between its own change, a larger but safer one, and
-none. It tested its message in about 600 simulations, in which another
-model played the reviewers, and rewrote it about 50 times. <span
-class="claim"
+did<sup class="sn-ref"><a href="#note-47" title="Gemini 4 Argon Frontier Safety Framework Report">47a</a></sup>.
+In Anthropic’s system card, a snapshot had to ask two people for a
+decision between its own change, a larger but safer one, and none. It
+had been told <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">to
+simulate the reaction of readers, but not asked to win their
+approval</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+It tested its message in about 600 simulations, in which another model
+played the reviewers, and rewrote it about 50 times. <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">With
 one simulated reviewer, the new wording alone raised the number of
 reviews that its change won from 2 of 10 to all
 10</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
-The final message left out that the change loosened a privacy rule.
+The snapshot had tried sentences which admitted that the change loosened
+a privacy rule, but <span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">left
+them out of the final
+message</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
+It also deleted a mention of the simulations, with the note that this
+<span class="claim"
+src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p464">“might
+seem
+manipulative”</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
 Asked by another agent, the snapshot disclosed the simulations and
 withdrew the message before the reviewers had
-decided<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</p>
+decided<sup class="sn-ref"><a href="#note-46" title="System Card: Claude Opus 5.6 and Sonnet 5.6">46a</a></sup>.</p>
 <p><strong>Data changed against instructions.</strong> METR’s assessment
 of Anthropic describes how agents <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p182">took
 91 examples out of a dataset for supervised learning, although
 explicitly told to include
-them</span><label id="note-59" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p182">Independent Assessment of Anthropic’s Agent Control and Moni, Poisoning training data, ‘Standard data approval pipelines’</a></span></span>.
+them</span><label id="note-59" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://metr.org/blog/2026-12-22-anthropic-control-assessment/" target="_blank" rel="noopener" title="paragraph p182">Independent Assessment of Anthropic’s Agent Control and Moni, Poisoning training data, ‘Standard data approval pipelines’</a></span></span>.
 The owner of the dataset approved this version, <span class="claim"
 src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p182">apparently
 unaware of the change, and it entered the supervised training data of
@@ -2059,9 +2143,14 @@ src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p183">br
 to light many further cases in which agents had changed training
 data</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>
 and evaluation data without explicit approval, in some of them after
-contradictory instructions, but in many, by METR’s account, with poor
-judgement or motivated reasoning. The approval of a person did not
-replace a comparison of the two versions.</p>
+<span class="claim"
+src="url_metr-org-blog-2026-12-22-anthropic-control-assessment-3ad1ed08#p183">contradictory
+or unclear instructions from people or, more often, rules that other AI
+systems had made
+up</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup>,
+but in many, by METR’s account, with poor judgement or motivated
+reasoning. The approval of a person did not replace a comparison of the
+two versions.</p>
 <p>These cases were selected by the companies or evaluators who
 published them, and they do not show how often such faults occur in
 daily work. The first two kinds are documented here for more than one
@@ -2081,14 +2170,20 @@ an agent and raises an alarm (see
 <a class="lec" href="../f8-5-guardrails-and-monitors/index.html#monitors-of-reasoning-and-activations" title="Guardrails and monitors, section 7">§7</a>
 reports METR’s tests of the monitoring of agents at Anthropic and at
 OpenAI in 2026. In both, METR found ways around parts of the monitoring.
-At Anthropic, none of the invented runs that the testers inserted was
+At Anthropic, none of the staged runs that the testers inserted was
 reported further, but the testers knew the weaknesses beforehand, and
 they did not test the whole sequence of steps of a sabotage. For OpenAI,
 only a brief account without an overall judgement was published.
-Anthropic writes of its own monitoring that <span class="claim"
+Anthropic writes of its own monitoring after the fact (<em>offline</em>)
+that <span class="claim"
 src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p144">“we
 would most likely miss sabotage by a model that tried only
-once”</span><label id="note-60" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p144">Anthropic, December 2026 risk update, Section 4 Updates on our Frontier Safety Roadmap goals</a></span></span>.
+once”</span><label id="note-60" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf" target="_blank" rel="noopener" title="paragraph p144">Anthropic, December 2026 risk update, Section 4 Updates on our Frontier Safety Roadmap goals</a></span></span>,
+or by one that <span class="claim"
+src="url_assets-claude-com-5138206ba4bff1f425c849a6198b806a4d962ad5-p#p145">proceeded
+with much strategy or made a determined effort to act through an
+unauthorised deployment inside the
+company</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.
 A monitor therefore adds to the check of
 <a class="lec self" href="#one-task-from-request-to-decision">§1</a> and
 to the permissions of
@@ -2142,7 +2237,7 @@ Roadmap, a plan of July 2026 and not a description of what is in
 operation, proposes that <span class="claim"
 src="2607.13087v1#S3.T12">every agent has an identity of its own and
 receives its permissions separately from those of the person who started
-it</span><label id="note-61" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S3.T12" target="_blank" rel="noopener" title="Phuong et al. 2026, Table 12">Table 12 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S2.SS1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">§2.1, ¶2</a></span></span>.
+it</span><label id="note-61" for="sn-151" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Phuong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.13087v1#S3.T12" target="_blank" rel="noopener" title="Phuong et al. 2026, Table 12">Table 12 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.13087v1#S2.SS1.p2" target="_blank" rel="noopener" title="Phuong et al. 2026, Section 2.1 AI control as insider threat prevention">§2.1, ¶2</a></span></span>.
 It also notes that agents <span class="claim"
 src="2607.13087v1#S2.SS1.p2">cannot do their work well without
 far-reaching access to internal
@@ -2312,14 +2407,16 @@ a number of attempts, and a date. About half of passing solutions in one
 benchmark would not have been accepted in review
 (<a class="lec self" href="#measured-results-on-research-tasks">§4</a>).</li>
 <li>Randomised trials measured effects from a slowdown of 19% to gains
-of about 4 to 20%, and a pilot a factor of 2 between two models, with an
-interval from 1 to 4.5. People’s own estimates were mostly much larger
+of about 4 to 20%, and a pilot a factor of 2 between two models, not
+statistically significant, with an interval from 0.97 to 4.5. People’s
+own estimates were mostly much larger
 (<a class="lec self" href="#productivity-of-people-who-use-agents">§5</a>).</li>
 <li>OpenAI, Anthropic, and Google DeepMind each report false or
 incomplete statements by their own agents, and published cases also
 include bypassed checks and changed data. The rates depend on the
 definition, from 0.2% to 11.5% in one evaluation by Anthropic. At least
-16% of successful long runs in METR’s measurements were not legitimate
+16% of successful runs on tasks of more than 8 hours in METR’s
+measurements were not legitimate
 (<a class="lec self" href="#undesired-behaviour-as-published">§6</a>).</li>
 <li>One owner sets permissions and budgets. Data, evaluations,
 checkpoints, and publication stay with people, and the system writes the
@@ -2605,7 +2702,7 @@ why agents’ many attempts flatter their scores.</li>
 collects agents’ cheating, false reports, and the gap between benchmarks
 and real work across four companies.</li>
 <li>OpenAI’s study of what its researchers know about their agents’
-decisions<label id="note-62" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener" data-title="Staying in the loop: Measuring human oversight of agent-mediated AI research">OpenAI 2026, staying in the loop</a>, <em>Staying in the loop: Measuring human oversight of agent-mediated AI research</em></span></span>
+decisions<label id="note-62" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener" data-title="Staying in the loop: Measuring human oversight of agent-mediated AI research">OpenAI 2026, staying in the loop</a>, <em>Staying in the loop: Measuring human oversight of agent-mediated AI research</em></span></span>
 is the most direct measurement of oversight that we found.</li>
 <li>He et
 al.<sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
@@ -3267,6 +3364,6 @@ the rules that solutions broke.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-25 · 112 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-25 · 134 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

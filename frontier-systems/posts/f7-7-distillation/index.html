@@ -583,7 +583,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Distillation and small models</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.10. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what a small model learns from the
 probabilities of a large one, and when making a small model repays its
@@ -1929,7 +1929,8 @@ benchmarks</td>
 billion tokens</td>
 <td style="text-align: left;">the same student without the teacher, same
 tokens</td>
-<td style="text-align: left;">a small gain</td>
+<td style="text-align: left;">a small gain in a preliminary
+experiment</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Minitron: 4B cut from 15B, 100 billion
@@ -1977,20 +1978,26 @@ would have bought the student without a teacher more than twice as many
 tokens. <span class="calc">Gemma’s test with the teacher counted | For
 each token, in billions of operations: teacher reads 2 × 7 = 14, student
 trains 6 × 2 = 12 | 14 ÷ 12 = 1.17 times the student’s own training |
-Equal computation: 500 × (1 + 1.17) = 1,083 billion tokens</span> Peng
-et al. trained <span class="claim" src="2410.16215v1#S3.SS1.p1">a 1.9B
-student with GLM-4-9B as
-teacher</span><label id="note-44" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Peng et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Setup’">§3.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’">§3.1 (paragraph heading 3), ¶1</a></span></span>
+Equal computation: 500 × (1 + 1.17) = 1,083 billion tokens</span> In
+<span class="claim" src="2410.16215v1#S3.SS1.p1">a preliminary
+experiment</span><label id="note-44" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Peng et al. 2024b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Setup’">§3.1 (paragraph heading 1), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2410.16215v1#S3.SS1.SSS0.Px3.p1" target="_blank" rel="noopener" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’">§3.1 (paragraph heading 3), ¶1</a></span></span>,
+Peng et al. trained <span class="claim" src="2410.16215v1#S3.SS1.p1">a
+1.9B student with GLM-4-9B as
+teacher</span><sup class="sn-ref"><a href="#note-44" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment">44a</a></sup>
 on <span class="claim" src="2410.16215v1#S3.SS1.SSS0.Px1.p1">100 billion
 tokens</span><sup class="sn-ref"><a href="#note-44" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Setup’">44b</a></sup>,
 and the student was <span class="claim"
 src="2410.16215v1#S3.SS1.SSS0.Px3.p1">generally better, though the
 improvement was
-marginal</span><sup class="sn-ref"><a href="#note-44" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’">44c</a></sup>.</p>
+marginal</span><sup class="sn-ref"><a href="#note-44" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’">44c</a></sup>.
+The authors add that <span class="claim"
+src="2410.16215v1#S3.SS1.SSS0.Px3.p1">the settings of the distillation
+may not have been the best
+ones</span><sup class="sn-ref"><a href="#note-44" title="Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’">44c</a></sup>.</p>
 <p>The last row is the usual form of a release, and it shows less. The
 student of Apertus v1.1 with 1.5 billion parameters scored <span
 class="claim"
-src="2605.29128v2#S2.T3">56.66</span><label id="note-45" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Panferov et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.29128v2#S2.T3" target="_blank" rel="noopener" title="Panferov et al. 2026b, Table 3">Table 3 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.29128v2#S2.T4" target="_blank" rel="noopener" title="Panferov et al. 2026b, Table 4">Table 4 (§2)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.29128v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Panferov et al. 2026b, Section 2.1 Recipe, ‘Data’">§2.1 (paragraph heading 1), ¶1</a></span></span>
+src="2605.29128v2#S2.T3">56.66</span><label id="note-45" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Panferov et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.29128v2#S2.T3" target="_blank" rel="noopener" title="Panferov et al. 2026b, Table 3">Table 3 (§2)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.29128v2#S2.T4" target="_blank" rel="noopener" title="Panferov et al. 2026b, Table 4">Table 4 (§2)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2605.29128v2#S2.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Panferov et al. 2026b, Section 2.1 Recipe, ‘Data’">§2.1 (paragraph heading 1), ¶1</a></span></span>
 on the average of six base benchmarks, <span class="claim"
 src="2605.29128v2#S2.T3">Qwen3 1.7B
 57.51</span><sup class="sn-ref"><a href="#note-45" title="Panferov et al. 2026b, Table 3">45a</a></sup>,
@@ -2029,32 +2036,37 @@ released model with itself trained without the teacher.</p>
 <li><strong>Gemma 2</strong> (Google, 2024). <span class="claim"
 src="2408.00118v3#abstract">The 2B and 9B models were trained with
 distillation instead of next-token
-prediction</span><label id="note-46" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.00118v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2024a, abstract</a></span></span>,
+prediction</span><label id="note-46" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2408.00118v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Team et al. 2024a, abstract</a></span></span>,
 the 9B one <span class="claim" src="2408.00118v3#S5.p2">from a 27B
 teacher</span><sup class="sn-ref"><a href="#note-43" title="Team et al. 2024a, Section 5 Ablations">43a</a></sup>.</li>
 <li><strong>Llama 3.2 1B and 3B</strong> (Meta, 2024). Pruned, and
 trained with <span class="claim"
 src="url_ai-meta-com-blog-llama-3-2-connect-2024-vision-edge-mobile-d#p20">logits
 from the Llama 3.1 8B and 70B models in
-pretraining</span><label id="note-47" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/" target="_blank" rel="noopener" title="paragraph p20">Meta 2024, Llama 3.2 announcement, ¶20</a></span></span>.</li>
+pretraining</span><label id="note-47" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/" target="_blank" rel="noopener" title="paragraph p20">Meta 2024, Llama 3.2 announcement, ¶20</a></span></span>.</li>
 <li><strong>Nemotron Nano 2, 9B</strong> (NVIDIA, 2025). Cut from a 12B
 model and distilled <span class="claim"
 src="2508.14444v4#S4.SS3.SSS0.Px2.p1">in stages on about 120, 360, and
 2.5 billion
-tokens</span><label id="note-48" for="sn-82" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.14444v4#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2025c, Section 4.3 Retraining with Distillation, ‘Base model’">§4.3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.14444v4#S2.T5" target="_blank" rel="noopener" title="NVIDIA et al. 2025c, Table 5">Table 5 (§2)</a></span></span>.
-Against the 12B parent, MMLU fell <span class="claim"
-src="2508.14444v4#S2.T5">from 78.2 to
-74.5</span><sup class="sn-ref"><a href="#note-48" title="NVIDIA et al. 2025c, Table 5">48b</a></sup>.</li>
+tokens</span><label id="note-48" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2025c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.14444v4#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2025c, Section 4.3 Retraining with Distillation, ‘Base model’">§4.3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.14444v4#S2.T5" target="_blank" rel="noopener" title="NVIDIA et al. 2025c, Table 5">Table 5 (§2)</a></span></span>.
+The base model scored below its 12B parent on all 15 tests reported: on
+MMLU <span class="claim" src="2508.14444v4#S2.T5">74.5 against
+78.2</span><sup class="sn-ref"><a href="#note-48" title="NVIDIA et al. 2025c, Table 5">48b</a></sup>,
+on GSM8K <span class="claim" src="2508.14444v4#S2.T5">91.4 against
+91.7</span><sup class="sn-ref"><a href="#note-48" title="NVIDIA et al. 2025c, Table 5">48b</a></sup>,
+and on AIME 2024 (32 attempts) <span class="claim"
+src="2508.14444v4#S2.T5">30.0 against
+56.7</span><sup class="sn-ref"><a href="#note-48" title="NVIDIA et al. 2025c, Table 5">48b</a></sup>.</li>
 <li><strong>Ministral 3</strong> (Mistral, 2026). All models are <span
 class="claim" src="2601.08584v1#S1.p2">descendants of Mistral Small
-3.1</span><label id="note-49" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.08584v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Liu et al. 2026i, Section 1 Introduction</a></span></span>,
+3.1</span><label id="note-49" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.08584v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Liu et al. 2026i, Section 1 Introduction</a></span></span>,
 cut step by step and trained <span class="claim"
 src="2601.08584v1#S1.p1">for between 1 and 3 trillion
 tokens</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.</li>
 <li><strong>Nemotron 3.5</strong> (NVIDIA, 2026). Two existing base
 models were <span class="claim" src="2610.38095v1#S2.SS2.p1">distilled
 further for 1 trillion tokens
-each</span><label id="note-50" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S2.SS2.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 2.2 Distillation">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S2.SS2.p2" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 2.2 Distillation">§2.2, ¶2</a></span></span>,
+each</span><label id="note-50" for="sn-90" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.38095v1#S2.SS2.p1" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 2.2 Distillation">§2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.38095v1#S2.SS2.p2" target="_blank" rel="noopener" title="NVIDIA et al. 2026c, Section 2.2 Distillation">§2.2, ¶2</a></span></span>,
 the smaller one from <span class="claim"
 src="2610.38095v1#S2.SS2.p2">the 128 largest logits of the larger
 one</span><sup class="sn-ref"><a href="#note-50" title="NVIDIA et al. 2026c, Section 2.2 Distillation">50b</a></sup>.</li>
@@ -2063,7 +2075,7 @@ thirds of the experts were removed during training, and the model was
 then trained <span class="claim"
 src="url_thinkingmachines-ai-news-inkling-2-mini-663b49ab#p23">on 1
 trillion tokens distilled from a larger internal
-model</span><label id="note-51" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/inkling-2-mini/" target="_blank" rel="noopener" title="paragraph p23">Introducing Inkling 2 Mini, Pruning and healing</a></span></span>,
+model</span><label id="note-51" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/inkling-2-mini/" target="_blank" rel="noopener" title="paragraph p23">Introducing Inkling 2 Mini, Pruning and healing</a></span></span>,
 which <span class="claim"
 src="url_thinkingmachines-ai-news-inkling-2-mini-663b49ab#p23">recovered
 the performance it had before the
@@ -2085,28 +2097,35 @@ their small models.</p>
 <li><strong>Google.</strong> The report on Gemini 2.5 states that <span
 class="claim" src="2507.06261v6#S2.SS1.p3">the models of Flash size and
 below use
-distillation</span><label id="note-52" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Comanici et al. 2025, Section 2.1 Model Architecture</a></span></span>,
+distillation</span><label id="note-52" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.06261v6#S2.SS1.p3" target="_blank" rel="noopener" title="paragraph S2.SS1.p3">Comanici et al. 2025, Section 2.1 Model Architecture</a></span></span>,
 with the teacher’s distribution stored as <span class="claim"
 src="2507.06261v6#S2.SS1.p3">a sparse distribution over k
 tokens</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.
 It names neither the teacher nor the number of tokens.</li>
 <li><strong>Microsoft.</strong> The model card of MAI Code 2 Flash
-states training <span class="claim"
+states pretraining <span class="claim"
 src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p3">on
 about 25 trillion tokens with logit distillation from a larger in-house
-teacher</span><label id="note-53" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p3">MAI Code 2 and MAI Code 2 Flash, 1. Model overview</a></span></span>.</li>
+teacher</span><label id="note-53" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/MAI-Code-2-And-MAI-Code-2-Flash-Model-Card.pdf?v=3" target="_blank" rel="noopener" title="paragraph p3">MAI Code 2 and MAI Code 2 Flash, 1. Model overview</a></span></span>,
+and after it <span class="claim"
+src="url_microsoft-ai-pdf-mai-code-2-and-mai-code-2-flash-model-card-pdf-6654c946#p3">about
+26.5 trillion tokens of further training, which also lengthened the
+context</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.</li>
 <li><strong>DeepSeek.</strong> The report on DeepSeek-V4 names no larger
-teacher for the pretraining of its smaller model, V4-Flash. Its teachers
-in post-training are <span class="claim"
-src="2606.19348v1#S1.p7">specialists trained from the same base
-model</span><label id="note-54" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">DeepSeek-AI et al. 2026a, Section 1 Introduction</a></span></span>
+teacher for the pretraining of its smaller model, V4-Flash. In
+post-training, <span class="claim" src="2606.19348v1#S1.p7">specialists
+trained from the same base
+model</span><label id="note-54" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">DeepSeek-AI et al. 2026a, Section 1 Introduction</a></span></span>
+are the teachers, whose abilities are merged into one model <span
+class="claim" src="2606.19348v1#S1.p7">by on-policy
+distillation</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
 (see
 <a class="lec" href="../f6-3-rlvr/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.3">Lecture 6.3</a>
 <a class="lec" href="../f6-3-rlvr/index.html#one-run-or-several-specialists" title="RL with verifiable rewards, section 8">§8</a>).</li>
 <li><strong>OpenAI.</strong> The system card of GPT-5 names <span
 class="claim" src="url_cdn-openai-com-gpt-5-system-card-pdf#p4">a mini
-and an even smaller nano
-version</span><label id="note-55" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-5 System Card</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="GPT-5 System Card, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="GPT-5 System Card, Section 2 Model Data and Training">Section 2 Model Data and Training</a></span></span>
+and an even smaller nano version of its thinking
+model</span><label id="note-55" for="sn-100" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-5 System Card</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="GPT-5 System Card, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" title="GPT-5 System Card, Section 2 Model Data and Training">Section 2 Model Data and Training</a></span></span>
 and states that they <span class="claim"
 src="url_cdn-openai-com-gpt-5-system-card-pdf#p10">“are trained to
 reason through reinforcement
@@ -2116,7 +2135,7 @@ It does not mention distillation.</li>
 calls it <span class="claim"
 src="url_assets-anthropic-com-m-99128ddd009bdcb-claude-haiku-4-5-syst#p5">smaller
 and faster than the other recent
-models</span><label id="note-56" for="sn-96" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claude Haiku 4.5 System Card</span>, <span class="pl">a</span> <a href="https://assets.anthropic.com/m/99128ddd009bdcb/Claude-Haiku-4-5-System-Card.pdf" target="_blank" rel="noopener" title="Claude Haiku 4.5 System Card, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://assets.anthropic.com/m/99128ddd009bdcb/Claude-Haiku-4-5-System-Card.pdf" target="_blank" rel="noopener" title="Claude Haiku 4.5 System Card, Section 4.5 Reasoning faithfulness">Section 4.5 Reasoning faithfulness</a></span></span>.
+models</span><label id="note-56" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Claude Haiku 4.5 System Card</span>, <span class="pl">a</span> <a href="https://assets.anthropic.com/m/99128ddd009bdcb/Claude-Haiku-4-5-System-Card.pdf" target="_blank" rel="noopener" title="Claude Haiku 4.5 System Card, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://assets.anthropic.com/m/99128ddd009bdcb/Claude-Haiku-4-5-System-Card.pdf" target="_blank" rel="noopener" title="Claude Haiku 4.5 System Card, Section 4.5 Reasoning faithfulness">Section 4.5 Reasoning faithfulness</a></span></span>.
 It does not mention distillation, and it states that the model uses
 <span class="claim"
 src="url_assets-anthropic-com-m-99128ddd009bdcb-claude-haiku-4-5-syst#p120">some
@@ -2130,8 +2149,9 @@ they were larger.</li>
 absence of the word proves nothing. We neither call the small models of
 OpenAI and Anthropic distilled nor claim that they are not.</p>
 <div class="take">
-<p>Two of five providers describe their small models as distilled, and
-none names the teacher or the gain.</p>
+<p>Three of five providers report distillation for their small models:
+two without naming the teacher, and DeepSeek in post-training from
+specialists of the same base model. None gives the gain in numbers.</p>
 </div>
 </details>
 <h3 id="learning-from-another-companys-model">Learning from another
@@ -2141,12 +2161,12 @@ written by models offered as a service has been used to train other
 models for years. A study of the licences of training data found that
 <span class="claim" src="2310.16787v3#S4.SS0.SSS0.Px7.p1">about 12% of
 the datasets that it audited had been annotated with OpenAI’s
-models</span><label id="note-57" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.16787v3#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px7.p1">Longpre et al. 2023, Section 4 Legal Discussion, ‘LLM-generated annotations raise additional legal considerat…’</a></span></span>.
+models</span><label id="note-57" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.16787v3#S4.SS0.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph S4.SS0.SSS0.Px7.p1">Longpre et al. 2023, Section 4 Legal Discussion, ‘LLM-generated annotations raise additional legal considerat…’</a></span></span>.
 A second source of such text is the web itself. The report on
 DeepSeek-R1 states that <span class="claim"
 src="2501.12948v2#A1.SS1.p2">some web pages contain a significant number
 of answers generated by OpenAI’s
-models</span><label id="note-58" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">DeepSeek-AI 2025 (DeepSeek-R1), A.1 DeepSeek-V3</a></span></span>,
+models</span><label id="note-58" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">DeepSeek-AI 2025 (DeepSeek-R1), A.1 DeepSeek-V3</a></span></span>,
 which may reach a model indirectly. According to the same report, the
 pretraining of its base model used <span class="claim"
 src="2501.12948v2#A1.SS1.p2">only web pages and e-books, without
@@ -2161,17 +2181,20 @@ of 2023: <span class="claim"
 src="2310.16787v3#S4.SS0.SSS0.Px7.p1">outputs may not be used to develop
 models that compete with
 OpenAI</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>.
-Its authors add that it is unclear whether such terms bind <span
-class="claim" src="2310.16787v3#S3.SS1.p1">third parties who did not
-generate the data
-themselves</span><label id="note-59" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.16787v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Longpre et al. 2023, Section 3.1 Licenses in the Wild</a></span></span>.
+Its authors add that it is open how far <span class="claim"
+src="2310.16787v3#S4.SS0.SSS0.Px7.p1">OpenAI and other providers can
+enforce such
+terms</span><sup class="sn-ref"><a href="#note-57" title="Same paper as note 57">57</a></sup>
+against <span class="claim" src="2310.16787v3#S3.SS1.p1">third parties
+who did not generate the data
+themselves</span><label id="note-59" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.16787v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Longpre et al. 2023, Section 3.1 Licenses in the Wild</a></span></span>.
 Anthropic’s risk report of August 2026 defines a <em>distillation
 attack</em> as unauthorised, systematic extraction of transcripts for
 training a separate model, carried out by circumventing controls <span
 class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p887">in
-violation of our usage
-policy</span><label id="note-60" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Risk Report: August 2026</span>, <span class="pl">a</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Section 5.1.1.1 Introduction">Section 5.1.1.1 Introduction</a>; <span class="pl">b</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Claim 5.3.2: Rogue internal deployment and self-exfiltration are both likely to be mitiga…">Claim 5.3.2: Rogue internal deployment and self-exfiltration are both likely to be mitiga…</a>; <span class="pl">c</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Section 5.1 Acceleration dynamics">Section 5.1 Acceleration dynamics</a></span></span>,
+violation of its usage
+policy</span><label id="note-60" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Risk Report: August 2026</span>, <span class="pl">a</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Section 5.1.1.1 Introduction">Section 5.1.1.1 Introduction</a>; <span class="pl">b</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Claim 5.3.2: Rogue internal deployment and self-exfiltration are both likely to be mitiga…">Claim 5.3.2: Rogue internal deployment and self-exfiltration are both likely to be mitiga…</a>; <span class="pl">c</span> <a href="https://assets.claude.com/f61d49fa5596956a5dec75fea0e973bf6a6a8378.pdf" target="_blank" rel="noopener" title="Risk Report: August 2026, Section 5.1 Acceleration dynamics">Section 5.1 Acceleration dynamics</a></span></span>,
 and adds that <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p886">many
 laboratories distil their own models to create smaller, cheaper
@@ -2198,28 +2221,32 @@ from the internet, information from partners, and information that
 users, trainers, and researchers provide or
 generate</span><sup class="sn-ref"><a href="#note-55" title="GPT-5 System Card, Section 2 Model Data and Training">55b</a></sup>.
 This passage does not mention outputs of
-models<label id="note-61" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span>.
+models<label id="note-61" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://cdn.openai.com/gpt-5-system-card.pdf" target="_blank" rel="noopener" data-title="GPT-5 System Card">GPT-5 System Card</a></span></span>.
 Microsoft describes MAI-Thinking-1 as trained <span class="claim"
 src="url_microsoft-ai-wp-content-uploads-2026-06-main-20260602-2-pdf#p365">without
 distillation from third-party
-models</span><label id="note-62" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p365">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 7 Conclusion and Future Directions</a></span></span>.
+models</span><label id="note-62" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf" target="_blank" rel="noopener" title="paragraph p365">MAI-Thinking-1: Building a Hill-Climbing Machine, Section 7 Conclusion and Future Directions</a></span></span>.
 Anthropic’s system card of Claude Mythos Preview lists <span
 class="claim"
 src="url_anthropic-com-document-claude-mythos-preview-system-card-5cd8a908#p10">synthetic
 data generated by other
-models</span><label id="note-63" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p10">System Card: Claude Mythos Preview, Section 1.1.1 Training data and process</a></span></span>
+models</span><label id="note-63" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-mythos-preview-system-card" target="_blank" rel="noopener" title="paragraph p10">System Card: Claude Mythos Preview, Section 1.1.1 Training data and process</a></span></span>
 among the training data and does not say which models. Google’s model
 card of Gemini 3 Pro lists <span class="claim"
 src="url_storage-googleapis-com-deepmind-media-model-cards-gemini-3-p#p11">AI-generated
 synthetic
-data</span><label id="note-64" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf" target="_blank" rel="noopener" title="paragraph p11">Gemini 3 Pro Model Card, Model Data</a></span></span>
+data</span><label id="note-64" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf" target="_blank" rel="noopener" title="paragraph p11">Gemini 3 Pro Model Card, Model Data</a></span></span>
 in the same way.</p>
 <p><strong>Protective measures.</strong> OpenAI and Anthropic both
 describe measures against the extraction of hidden reasoning. OpenAI
 writes that it trains its models <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p493">not to
 disclose hidden
-reasoning</span><label id="note-65" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations">Section 2.2.5 Distillation Mitigations</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…">Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…</a></span></span>
+reasoning</span><label id="note-65" for="sn-120" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">GPT-6.3 Astra System Card</span>, <span class="pl">a</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations">Section 2.2.5 Distillation Mitigations</a>; <span class="pl">b</span> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="GPT-6.3 Astra System Card, Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…">Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…</a></span></span>,
+uses <span class="claim"
+src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p493">classifiers
+that look for attempts at
+extraction</span><sup class="sn-ref"><a href="#note-65" title="GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations">65a</a></sup>,
 and may <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p494">restrict
 or ban
@@ -2227,7 +2254,7 @@ accounts</span><sup class="sn-ref"><a href="#note-65" title="GPT-6.3 Astra Syste
 Anthropic writes that summarising the reasoning <span class="claim"
 src="url_anthropic-com-news-distillation-defenses-bdf3373b#p9">made the
 transcripts much less informative for
-distillers</span><label id="note-66" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Strengthening our defenses against distillation attacks</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, Simple defenses are not enough">Simple defenses are not enough</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, Our new methods">Our new methods</a>; <span class="pl">c</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, How well our new methods work">How well our new methods work</a></span></span>:
+distillers</span><label id="note-66" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Strengthening our defenses against distillation attacks</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, Simple defenses are not enough">Simple defenses are not enough</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, How well our new methods work">How well our new methods work</a>; <span class="pl">c</span> <a href="https://www.anthropic.com/news/distillation-defenses" target="_blank" rel="noopener" title="Strengthening our defenses against distillation attacks, Our new methods">Our new methods</a></span></span>:
 in its own test, a model trained on full transcripts reached <span
 class="claim"
 src="url_anthropic-com-news-distillation-defenses-bdf3373b#p9">80.4% on
@@ -2239,15 +2266,34 @@ account, the measure did not end the extraction, which <span
 class="claim"
 src="url_anthropic-com-news-distillation-defenses-bdf3373b#p10">continued
 by other
-methods</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, Simple defenses are not enough">66a</a></sup>,
-and Anthropic also <span class="claim"
+methods</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, Simple defenses are not enough">66a</a></sup>.
+On its most capable generally available models, it writes, <span
+class="claim"
+src="url_anthropic-com-news-distillation-defenses-bdf3373b#p20">later
+classifiers recognise every technique that its report of September 2026
+had
+described</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, How well our new methods work">66b</a></sup>.
+Anthropic <span class="claim"
 src="url_anthropic-com-news-distillation-defenses-bdf3373b#p19">bans
-accounts</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, Our new methods">66b</a></sup>
-and states that its measures <span class="claim"
-src="url_anthropic-com-news-distillation-defenses-bdf3373b#p23">also
-affect some legitimate
-users</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, How well our new methods work">66c</a></sup>.
-OpenAI also reports that a strong internal attacker model <span
+accounts after repeated and persistent
+attempts</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, Our new methods">66c</a></sup>.
+It also states that some developers <span class="claim"
+src="url_anthropic-com-news-distillation-defenses-bdf3373b#p23">had to
+adapt their
+software</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, How well our new methods work">66b</a></sup>,
+that the classifiers <span class="claim"
+src="url_anthropic-com-news-distillation-defenses-bdf3373b#p23">wrongly
+flag or block harmless requests in fewer than 0.1% of
+cases</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, How well our new methods work">66b</a></sup>,
+and that <span class="claim"
+src="url_anthropic-com-news-distillation-defenses-bdf3373b#p23">users
+pay for these blocked
+requests</span><sup class="sn-ref"><a href="#note-66" title="Strengthening our defenses against distillation attacks, How well our new methods work">66b</a></sup>.
+OpenAI reports that such attacks had <span class="claim"
+src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p497">low
+average success
+rates</span><sup class="sn-ref"><a href="#note-65" title="GPT-6.3 Astra System Card, Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…">65b</a></sup>
+in its own tests, but that a strong internal attacker model <span
 class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p497">still
 had some
@@ -2257,7 +2303,11 @@ trained in this way may lack the safeguards of the original. Anthropic’s
 risk report adds that such measures are also <span class="claim"
 src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p885">in
 its interest as a
-company</span><sup class="sn-ref"><a href="#note-60" title="Risk Report: August 2026, Section 5.1 Acceleration dynamics">60c</a></sup>.
+company</span><sup class="sn-ref"><a href="#note-60" title="Risk Report: August 2026, Section 5.1 Acceleration dynamics">60c</a></sup>,
+though <span class="claim"
+src="url_assets-claude-com-f61d49fa5596956a5dec75fea0e973bf6a6a8378-pdf-ea23a795#p892">less
+so for
+distillation</span><sup class="sn-ref"><a href="#note-60" title="Risk Report: August 2026, Section 5.1.1.1 Introduction">60a</a></sup>.
 Both describe campaigns of extraction, and Anthropic names the companies
 that it accuses. We hold only the accounts of the two providers and
 therefore do not repeat the names. This lecture was drafted with a model
@@ -2298,7 +2348,7 @@ prompt. The same method applies to the small model.</p>
 <div class="runex">
 <p>We give the small model the layers and heads of Llama 3 8B: <span
 class="claim" src="2407.21783v3#S3.T3">32
-layers</span><label id="note-67" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>
+layers</span><label id="note-67" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>
 with <span class="claim" src="2407.21783v3#S3.T3">8 heads for keys and
 values</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
 Its cache needs 131,072 bytes for each token, two fifths of the large
@@ -2628,7 +2678,7 @@ commercial models measured the cost of solving software issues of
 SWE-bench Verified. Claude Haiku 4.5 <span class="claim"
 src="acl_2026.emnlp-industry.82#t11">solved 69.4% at a saving of 11.7%
 per issue against Claude Sonnet 4.6, with a 95% interval from −6.3% to
-26.5%</span><label id="note-68" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified">G.1 Statistical Significance on SWE-Bench Verified</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks">G.2 Generalization Across Coding Benchmarks</a></span></span>,
+26.5%</span><label id="note-68" for="sn-137" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous</span>, <span class="pl">a</span> <a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified">G.1 Statistical Significance on SWE-Bench Verified</a>; <span class="pl">b</span> <a href="https://aclanthology.org/2026.emnlp-industry.82.pdf" target="_blank" rel="noopener" title="HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks">G.2 Generalization Across Coding Benchmarks</a></span></span>,
 although its price per output token is a third of Sonnet’s.
 GPT-5.4-mini, at a similar price per output token, <span class="claim"
 src="acl_2026.emnlp-industry.82#t11">solved the same share at a saving
@@ -2954,18 +3004,18 @@ with lower bounds.</p>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>Hinton, Vinyals, and Dean, “Distilling the Knowledge in a Neural
-Network”<label id="note-69" for="sn-129" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener" data-title="Distilling the Knowledge in a Neural Network" data-authors="Geoffrey Hinton, Oriol Vinyals, Jeff Dean">Hinton et al. 2015</a>, <em>Distilling the Knowledge in a Neural Network</em></span></span>:
+Network”<label id="note-69" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener" data-title="Distilling the Knowledge in a Neural Network" data-authors="Geoffrey Hinton, Oriol Vinyals, Jeff Dean">Hinton et al. 2015</a>, <em>Distilling the Knowledge in a Neural Network</em></span></span>:
 soft targets and the temperature in a few pages.</li>
 <li>Agarwal et al., “On-Policy Distillation of Language
-Models”<label id="note-70" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2306.13649" target="_blank" rel="noopener" data-title="On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes" data-authors="Rishabh Agarwal, Nino Vieillard, Yongchao Zhou, and 4 others">Agarwal et al. 2023</a>, <em>On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes</em></span></span>,
+Models”<label id="note-70" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2306.13649" target="_blank" rel="noopener" data-title="On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes" data-authors="Rishabh Agarwal, Nino Vieillard, Yongchao Zhou, and 4 others">Agarwal et al. 2023</a>, <em>On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes</em></span></span>,
 section 3: the losses and the texts in one framework.</li>
 <li>Busbridge et al., “Distillation Scaling
-Laws”<label id="note-71" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.08606" target="_blank" rel="noopener" data-title="Distillation Scaling Laws" data-authors="Dan Busbridge, Amitis Shidani, Floris Weers, and 3 others">Busbridge et al. 2025</a>, <em>Distillation Scaling Laws</em></span></span>,
+Laws”<label id="note-71" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.08606" target="_blank" rel="noopener" data-title="Distillation Scaling Laws" data-authors="Dan Busbridge, Amitis Shidani, Floris Weers, and 3 others">Busbridge et al. 2025</a>, <em>Distillation Scaling Laws</em></span></span>,
 section 5: when distillation is worth its computation.</li>
 <li>Muralidharan et
-al.<label id="note-72" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.14679" target="_blank" rel="noopener" data-title="Compact Language Models via Pruning and Knowledge Distillation" data-authors="Saurav Muralidharan, Sharath Turuvekere Sreenivas, Raviraj Joshi, and 6 others">Muralidharan et al. 2024</a>, <em>Compact Language Models via Pruning and Knowledge Distillation</em></span></span>
+al.<label id="note-72" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.14679" target="_blank" rel="noopener" data-title="Compact Language Models via Pruning and Knowledge Distillation" data-authors="Saurav Muralidharan, Sharath Turuvekere Sreenivas, Raviraj Joshi, and 6 others">Muralidharan et al. 2024</a>, <em>Compact Language Models via Pruning and Knowledge Distillation</em></span></span>
 and Sreenivas et
-al.<label id="note-73" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.11796" target="_blank" rel="noopener" data-title="LLM Pruning and Distillation in Practice: The Minitron Approach" data-authors="Sharath Turuvekere Sreenivas, Saurav Muralidharan, Raviraj Joshi, and 19 others">Sreenivas et al. 2024</a>, <em>LLM Pruning and Distillation in Practice: The Minitron Approach</em></span></span>:
+al.<label id="note-73" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2408.11796" target="_blank" rel="noopener" data-title="LLM Pruning and Distillation in Practice: The Minitron Approach" data-authors="Sharath Turuvekere Sreenivas, Saurav Muralidharan, Raviraj Joshi, and 19 others">Sreenivas et al. 2024</a>, <em>LLM Pruning and Distillation in Practice: The Minitron Approach</em></span></span>:
 pruning with its ablations.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f7-6-fleet-operations/index.html">← Lecture 7.6: Operating a serving fleet</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores →</a></span></nav>
@@ -3619,6 +3669,6 @@ pruning with its ablations.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.10 · 2026-12-25 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.12 · 2026-12-25 · 140 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
