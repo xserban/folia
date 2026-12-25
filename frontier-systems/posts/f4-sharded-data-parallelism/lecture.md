@@ -1,482 +1,820 @@
-# Sharded data parallelism and memory: ZeRO and FSDP, offloading and recomputation
+# Sharded data parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.21 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.23 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 60 minutes at the default depth. This lecture builds on 1.1 (memory and communication accounting), 1.2 (fabrics) and 1.3 (the software stack).*
+Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+*This lecture explains how accelerators that process different data can share one copy of the training state, what they have to exchange for it, and when this costs time. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds recomputation in layers with experts, and the movement of single pages to the host). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which counts the memory and the traffic of a step, and on 1.2 for the links. Lecture 4.2 continues with the split of single layers.*
 
 ## Introduction
 
-Data parallelism is the simplest way to train on many accelerators: every accelerator holds the whole model, processes its own share of the batch, and the accelerators average their gradients before each update. Its weakness is memory. With the Adam optimiser in mixed precision a model needs 16 bytes per parameter before a single activation is stored (lecture 1.1 §3), and plain data parallelism keeps all 16 on every accelerator. For the 70.6-billion-parameter model of the running example that is 1.13 TB per accelerator, fourteen times the 80 GB an H100 holds.
+Data parallelism is the simplest way to train a model on many accelerators. Every accelerator holds the whole model and processes its own part of the data, and all of them average their gradients before the weights are updated. Its limit is memory. Training requires about 16 bytes for each parameter (see Lecture 1.1 §3), so a model with 70 billion parameters would occupy 1.12 TB on every accelerator, whereas an H100 has 80 GB.
 
-Sharded data parallelism removes the copies. Each accelerator keeps a slice of the optimiser state, of the gradients and, at the last stage, of the weights, and gathers the rest from its peers just before it is needed. Lecture 1.1 gave the result as a memory table (the ZeRO stages) and a communication volume (1.5 times that of plain data parallelism for full sharding). This lecture opens the training step and follows the bytes through it. It asks: which collective moves which tensor at which point of the step, what the peak memory per accelerator then is, how much of the communication can be hidden behind computation, and when the other memory levers, recomputing activations, moving state or activations to host memory, and storing them in fewer bits, change the trade?
+Most of this state is replicated without need. The optimiser state is used only at the end of a step, and the weights of a layer only while that layer computes. *Sharded data parallelism* therefore divides the state over the accelerators. Each one keeps one part of every tensor, called a *shard*, and receives the rest from the others shortly before it is needed. The memory for each accelerator falls almost in proportion to their number, and the price is additional communication.
 
-**Overview.**
+This lecture follows each tensor through a training step. It asks which tensors can be divided, when they have to be exchanged, what this costs, and when it can proceed while the accelerator computes. The last answer depends on two quantities: the bandwidth that a group of accelerators reaches, which differs by a factor of up to eight with the placement of the group, and the number of tokens that an accelerator processes at once. The intermediate results of these tokens, the activations, occupy memory as well, so the lecture also treats the methods that reduce them.
 
-1.  *The step and its communication* (§1): plain data parallelism and the three ZeRO stages written as sequences of collectives, with their volumes and timing.
-2.  *Fully sharded execution* (§2): units, prefetching, resharding, and the peak memory of a rank. The condition under which the gathering is hidden.
-3.  *Hybrid sharding* (§3): sharding inside a group and replicating across groups, placed on the bandwidth tiers of a cluster.
-4.  *Variants* (§4) that cut or move the gathering traffic, and *sharding layouts* (§5) for optimisers and number formats that need whole matrices or aligned blocks.
-5.  *Activation memory and recomputation* (§6) and *offloading and lower precision* (§7).
-6.  *Evidence* (§8), then a summary, open questions and questions to check understanding.
+**Outline.** The background section recalls two operations, defines the running example, and explains which bandwidth a group reaches. §1 follows the training state through one step, and §2 derives when the gathers of the weights are hidden behind computation. §3 explains why large runs also divide the model, and §4 treats slower networks. §5 is about optimisers that need whole matrices. §6 and §7 reduce the activations and the state further. §8 orders the decisions and compares full division with split layers. How much they differ depends on the rate of the exchanges inside a server.
 
-**Running example.** The dense 70B transformer of 1.1, with the shape of Llama 3 70B: 80 layers, model dimension 8,192, feed-forward width 28,672, 64 attention heads and 8 key–value heads [Grattafiori et al. 2024, Table 3]. By our count each layer has 0.856 billion parameters and the model 70.6 billion with its input embedding and output head (our count). All numbers below use this one count, $N = 70.6$B, unless they concern a single layer. It is trained with mixed-precision Adam on H100 GPUs, eight per node. We use 1.1’s compute peak (989 TFLOP/s in BF16) and 1.2’s bandwidths per GPU in one direction: 450 GB/s over NVLink inside a node and 50 GB/s over the network between nodes. Compute runs at half the peak, $P_{\mathrm{eff}} = 494.5$ TFLOP/s, an assumption close to the 38–43% model FLOPs utilisation Llama 3 reports (1.4). Two production systems serve as contrasts: Llama 3 405B, which uses sharded data parallelism as the outermost of four parallel dimensions, and DeepSeek-V3, which shards only the optimiser state and saves memory by recomputation and by keeping an exponential moving average of its weights in host memory.
+marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-**Related lectures.** The memory table, the activation formula of Korthikanti et al., and the alpha–beta model of collectives are in 1.1 §3–§4. Fabric bandwidths are in 1.2 §4, and FSDP2 and DTensor as software, with the dispatch overhead of sharded tensors, in 1.3 §4. Tensor and sequence parallelism are 4.2, pipeline schedules 4.3, expert parallelism and its communication 4.4, and the composition of all axes on a cluster 4.5. Low-precision training recipes and the Muon optimiser belong to Part 3, and distributed checkpointing to Part 5.
+Copies of the training state are needed only for a moment. Dividing it saves memory, and each saving has to be compared with the exchange that it causes.
 
-**Notation.** As in 1.1: $N$ parameters, $p$ data-parallel ranks, $e$ bytes per element, $b, s, h, a, L, t$ for batch, sequence length, hidden size, heads, layers, and tensor-parallel degree, $\alpha$ and $\beta$ for the latency and time per byte of a collective.
+## Background: shards and the running example
 
-Added here:
+**In short.** A tensor that is distributed over a group can be present as copies, as partial sums, or as shards. A reduce-scatter turns partial sums into finished shards, and a gather turns shards into copies. If all GPUs of each server belong to the group, one copy for each server crosses the network, and all network cards of the server share the work. If the group has only one GPU in each server, each GPU has to receive everything through its own card.
 
-- $N_u$, parameters of one sharding unit (one layer in the running example)
-- $p_{\mathrm{sh}}$ and $p_{\mathrm{rep}}$, the sizes of the shard group and of the replica set in hybrid sharding ($p = p_{\mathrm{sh}}\,p_{\mathrm{rep}}$)
-- $B_{\mathrm{intra}}$, $B_{\mathrm{inter}}$, and $B_{\mathrm{host}}$, per-GPU bandwidth inside a node, between nodes and to host memory
-- $P_{\mathrm{eff}}$, the compute rate actually reached
-- $n_{\mathrm{rk}}$, tokens a rank processes per step
-- $n_{\mathrm{pf}}$, units prefetched
-- $A_{\mathrm{layer}}$, activation bytes one layer stores
-- $L_{\mathrm{seg}}$, layers per recomputation segment
+### Copies, sums, and shards
 
-From the series: $n_{\mathrm{node}}$ accelerators per node (1.1), $p_{\mathrm{pp}}$ pipeline stages (4.3), and $k_{\mathrm{acc}}$, micro-batches accumulated per step (2.4). Papers write the parameter count as $\Psi$ (ZeRO) or $W$ (FCDP) and the data-parallel degree as $N_d$, $W$, or $G$. The text translates them.
+Consider a group of accelerators that process different data. Each accelerator is a *member* of the group. Programs call it a rank. Lecture 1.5 §2 distinguished three states of a tensor in such a group: every member holds the full tensor (*replicated*), one term of a sum (*partial*), or one piece (*sharded*). The gradients after a backward pass are partial, because each member has computed them from its own data only.
 
-## Background: replicas, shards, and collectives
+Two collectives change the state. A reduce-scatter adds up the partial values and leaves each member with one finished shard of the sum. An all-gather, called *gather* in this lecture, collects the shards, so that every member holds the full tensor. In a ring, each of them is one trip, on which a member sends slightly less than the whole tensor: three quarters of it in a group of four, and 63/64 in a group of 64. An all-reduce is a reduce-scatter followed by a gather, and takes two trips.
 
-**In short.** In data parallelism every accelerator runs the same model on different examples and the accelerators then agree on one averaged gradient. Agreeing takes a collective operation, an exchange in which every accelerator sends and receives. Sharding means cutting a tensor into equal pieces and giving each accelerator one piece. Gathering means collecting the pieces so that every accelerator has the whole tensor again, for as long as it needs it.
+A reduce-scatter turns partial sums into shards, and a gather turns shards into copies. Each sends the tensor almost once.
 
-This section collects the terms the lecture uses. Readers who know 1.1 §3–§4 can skip to §1.
+### The running example
 
-**Data parallelism.** In data parallelism each of $p$ ranks (one rank is one accelerator) holds a full replica of the model and processes $1/p$ of the batch. After the backward pass each rank has its own gradient. The ranks average them, and every rank applies the same update, so the replicas stay identical. A rank may also split its share of the batch into micro-batches and add up their gradients before communicating (gradient accumulation).
+We train the model of Lecture 1.1, with 70 billion parameters in 80 layers of width 8,192. Weights and gradients are stored in 16 bits, and the optimiser is Adam. The machine consists of eight servers with eight H100s each. The 64 GPUs form one data-parallel group, so each GPU is a member of its own and no layer is split. In one step, each GPU processes 16,384 tokens, for example four sequences of 4,096. It can process them together, in a single forward and backward pass. We call this *one pass*. It can also process them in several passes, one part of the tokens after the other, and add up the gradients (§2). Unless stated otherwise, a step has one pass.
 
-**Training state.** With Adam in mixed precision, each parameter has a 2-byte BF16 weight, a 2-byte BF16 gradient, and 12 bytes of FP32 optimiser state (a master copy of the weight and Adam’s two moment estimates): 16 bytes (1.1 §3). Activations, the intermediate tensors the backward pass needs, come on top and grow with the number of tokens.
+An H100 has a peak rate of 989 TFLOP/s. For expected times we calculate with half of it, 494.5 TFLOP/s. This is an assumption, and Lecture 1.1 calculated with the full peak rate, so that its steps are shorter. Llama 3 reports 41 to 43% for its largest model with sequences of 8,192 tokens [Grattafiori et al. 2024, Table 4]. Each server has eight network cards of 50 GB/s, one for each GPU, and links of 450 GB/s between its GPUs (see Lecture 1.2 §4). In §3 the group grows to the 512 GPUs of Lecture 1.1.
 
-**Collectives.** Three collectives carry data parallelism (1.1 §4). An *all-reduce* leaves every rank with the sum of all ranks’ buffers. A *reduce-scatter* leaves every rank with $1/p$ of that sum, its *shard*. An *all-gather* is the reverse: every rank contributes a shard and receives the whole buffer. A ring all-reduce is a reduce-scatter followed by an all-gather. For a buffer of $M$ bytes over $p$ ranks, each ring all-gather or reduce-scatter sends $\frac{p-1}{p}M$ bytes per rank and takes
+The example has 70 billion parameters in 80 layers, 64 GPUs in eight whole servers, 16,384 tokens for each GPU in a step, and 494.5 TFLOP/s.
+
+### Which bandwidth counts
+
+A gather over several servers has to cross the network. How long this takes depends on how the group is distributed over the servers.
+
+**A small example.** Two servers have two GPUs each: A1 and A2 in the first, B1 and B2 in the second. Each GPU holds one of four pieces of a tensor of 8 GB, or 2 GB. At the end all four GPUs need the whole tensor. The first server lacks the two pieces of B1 and B2, 4 GB together.
+
+- *Each GPU receives its own copy.* A1 receives both pieces through its network card, and so does A2. Each card receives 4 GB, which takes 80 ms at 50 GB/s. The same bytes have entered the server twice.
+- *One copy for each server.* A1 receives only the piece of B1, and A2 only that of B2. Each then passes its piece on inside the server, where the links are nine times as fast. Each card receives 2 GB, which takes 40 ms.Two servers with two GPUs each \| The server lacks half of the tensor: 4 GB \| Own copies: 4 GB for each card ÷ 50 GB/s = 80 ms \| One copy: 2 GB for each card ÷ 50 GB/s = 40 ms, with four GPUs 1 GB and 20 ms \| Inside the server each GPU passes on its own piece and the received one, 4 GB at 450 GB/s: 8.9 ms, at the same time
+
+Each GPU still receives the 6 GB that it lacks, but 4 GB of them inside the server. With four GPUs in each server the second way takes 20 ms, and the first still 80 (Figure 1).
+
+A reduce-scatter takes the same route in the opposite direction. The GPUs of a server first add up their values, so that only one sum for each number leaves the server, and the cards share these sums. An exchange in which every GPU needs different data (an *all-to-all*, §5) has no such saving: between servers, each GPU has only the 50 GB/s of its own card [How to Scale Your Model, Ch. 12, ¶102].
+
+**Figure 1.** What enters one of two servers when a tensor of 8 GB is gathered. If each GPU receives its own copy, every network card has to carry all 4 GB that the server lacks. If one copy enters the server, the cards share it, and the GPUs exchange the pieces over the fast links. *Try:* choose one GPU in each server. Nothing can be shared, and the two ways take the same time. *Simplified:* our calculation with 50 GB/s for each card.
+
+We use two names for the extreme cases.
+
+- A **whole-server group** is a group of whole servers: it contains all GPUs of each of its servers. On H100 servers, the rated speed of the eight cards together allows about 400 GB/s for a gather or a reduce-scatter [How to Scale Your Model, Ch. 12, ¶94].
+- A **rail group** has one GPU in each server. The cards at the same position in all servers are called a rail [He et al. 2026d, III-D Zero-SM Collectives, ‘III-D 2 Hierarchical AllGather’]. Each GPU has only its own card, with 50 GB/s.
+
+**What the libraries reach.** The rate of a gather is the number of bytes that each GPU receives, over the network and inside the server, divided by the time. It can therefore exceed the 50 GB/s of a card. On H100 servers with eight such cards, gathers of 2 GiB over 4 to 32 servers reached 262 to 327 GB/s [Shteingart et al. 2026, Table 28] for each GPU. Another team measured 320 to 350 GB/s [Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch, ‘\[GPU-to-GPU Internode Communication\]…] for all-reduces over 3 to 16 servers. Small buffers are slower: with 128 MiB and 32 servers, a gather reached at most 120 GB/s [Shteingart et al. 2026, Table 28].
+
+The 64 GPUs of the example form a whole-server group. We calculate with 300 GB/s, a rounded value from the measurements on eight servers with buffers of 1 to 2 GiB, the size of one layer. For rail groups we use the 50 GB/s of the card, of which 42 to 43 [Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch, ‘\[GPU-to-GPU Internode Communication\]…] were measured between two GPUs in tests with two to four servers. With five or more, the default setting of the library reached only half of this [Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch, ‘\[GPU-to-GPU Internode Communication\]…].
+
+Count the GPUs of each server that belong to the group. Their network cards share the bytes that enter the server, so a whole-server group on H100s is about six to eight times as fast as a rail group.
+
+Measured gathers, and what the rates mean
+
+The rates follow the convention of NVIDIA’s test programs. For a gather it is the bytes that one GPU receives, divided by the time. If each GPU received its own copy, nearly all of these bytes would pass through its own card, and over 32 servers the rate could not exceed about 51 GB/s.Own copies over 32 servers \| Received by each GPU: 255/256 of the tensor, of which 248/256 come from other servers \| Limit: 50 GB/s × 255 ÷ 248 = 51.4 GB/s The measured rates are far higher for large buffers, so one copy serves several GPUs. The table lists the measurements for a gather on H100 servers with eight cards of 50 GB/s (Shteingart et al. 2026). The first value belongs to one protocol of the library NCCL, the second to another.
+
+| Buffer  | 4 servers | 8 servers | 16 servers | 32 servers |
+|:--------|----------:|----------:|-----------:|-----------:|
+| 128 MiB |  207, 267 |   90, 250 |    51, 209 |    32, 120 |
+| 512 MiB |  314, 288 |  258, 296 |   126, 292 |    92, 271 |
+| 1 GiB   |  321, 300 |  309, 293 |   217, 303 |   166, 296 |
+| 2 GiB   |  322, 307 |  327, 303 |   284, 297 |   262, 305 |
+
+With the wrong protocol, a gather of 128 MiB over 32 servers is thus almost four times slower. The values for the reduce-scatter are nearly the same.
+
+The rated values explain the upper end. In a gather over eight servers, each server lacks 7/8 of the tensor and receives it through eight cards. Inside, each GPU receives 63/64 of the tensor over links of 450 GB/s. Both take about 2.2 ms for each GB of the tensor, so that 450 GB/s in the convention of the tests is the upper bound.A gather over eight whole servers at rated speed \| Network: 7/8 ÷ (8 × 50 GB/s) = 2.19 ms for each GB of the tensor \| Inside: 63/64 ÷ 450 GB/s = 2.19 ms \| In the convention of the tests: 63/64 ÷ 2.19 ms = 450 GB/s
+
+Use a rate that was measured with buffers of the same size and with a similar number of servers.
+
+Symbols used in formulas
+
+The open text explains each quantity in words. The few formulas use the symbols of Lecture 1.1 and some new ones.
+
+| Symbol          | Meaning                                                              | In the example            |
+|:----------------|:---------------------------------------------------------------------|:--------------------------|
+| $N$, $N_u$  | parameters of the model, and of the unit that is gathered at once    | 70 billion, 0.875 billion |
+| $p$          | members of the group                                                 | 64                        |
+| $p_{\mathrm{sh}}$, $p_{\mathrm{rep}}$  | members that share one state, and number of copies of the state (§3) |                           |
+| $e$          | bytes for each number that is sent                                   | 2                         |
+| $n_{\mathrm{rk}}$          | tokens that a member processes in one pass                           | 16,384                    |
+| $P_{\mathrm{eff}}$          | compute rate that is reached                                         | 494.5 TFLOP/s             |
+| $B$          | bandwidth that the group reaches for each member                     | 300 GB/s                  |
+| $L$, $h$ | layers, width                                                        | 80, 8,192                 |
+
+Papers write $\Psi$ or $W$ for the number of parameters, and $N_d$, $G$, or $F$ for the number of members.
+
+Compare the symbols before combining formulas from two papers.
+
+## 1. One step with a divided state
+
+**In short.** Weights, gradients, and optimiser state are needed at different moments of a step. Dividing the optimiser state and the gradients saves most of the memory and sends no additional bytes, because the exchange of the gradients is only replaced by an exchange of the updated weights. Dividing the weights as well makes the memory proportional to the share of each member, but every layer then has to be gathered twice, which increases the bytes by half.
+
+Dividing a tensor is possible only if a member can do without most of it for some time.
+
+### When each tensor is needed
+
+A training step consists of a forward pass, a backward pass, and the update by the optimiser.
+
+- **Weights.** Every layer needs its weights twice, once in the forward pass and once in the backward pass. Between these two moments, and while other layers compute, they are not used.
+- **Gradients.** The gradient of a layer is created in the backward pass, starting with the last layer. It is needed again only for the update.
+- **Optimiser state.** The master copy of the weights and the two moments of Adam are used only in the update. This is 12 of the 16 bytes for each parameter.
+
+Adam treats each number by itself: the new value of a weight depends only on its own gradient and its own state. A member can therefore update one part of the weights without knowing the rest.
+
+Plain data parallelism does not use this freedom. PyTorch’s implementation, DDP, keeps a full copy of the model on each device [Zhao et al. 2023, 2.1. Model Replication] and therefore requires all parameters, gradients, and optimiser states to fit in the memory of one GPU [Zhao et al. 2023, 2.1. Model Replication]. All copies perform the same update with the same averaged gradient, so 64 members calculate the same result 64 times. The method that removes this repetition is ZeRO, short for Zero Redundancy Optimizer (Rajbhandari et al. 2019).
+
+The optimiser state is used once in a step, and the weights of a layer twice for a short time. All other copies of them are redundant.
+
+### A small example
+
+Four accelerators, A to D, train a model with 1 billion parameters in four equal layers. Weights and gradients occupy 2 GB each, and the optimiser state 12 GB. The state is 16 GB in total, or 4 GB for each layer.State of the small model \| Weights: 1 billion × 2 bytes = 2 GB, gradients the same \| Optimiser state: 1 billion × 12 bytes = 12 GB \| Sum: 2 + 2 + 12 = 16 GB, and for each of the four layers 0.5 + 0.5 + 3 = 4 GB
+
+**Full copies.** Each accelerator holds all 16 GB. In the backward pass each obtains a gradient from its own data. Take one single weight, for which the four gradients are 2, 4, 1, and 1. An all-reduce gives everyone the average, 2, and all four apply the same update. For the 2 GB of gradients the two trips of the ring send 3 GB from each accelerator.
+
+**Stage 1: the optimiser state is divided.** Accelerator A keeps the optimiser state for the first quarter of the parameters, B for the second, and so on. A needs the averaged gradient only for its own quarter, which is what a reduce-scatter delivers. It updates this part of the weights, and at the end of the step a gather gives everyone all updated weights [Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning]. The first trip of the ring thus carries gradients, and the second carries weights in their place. The traffic remains 3 GB.
+
+**Stage 2: the gradients are divided too.** As soon as the backward pass has finished a layer, its gradient is sent and added up, and each accelerator keeps only its own quarter and releases the memory of the rest [Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning]. The traffic is again 3 GB.
+
+**Stage 3: the weights are divided too.** Each accelerator now holds a quarter of every tensor, 4 GB in total. It therefore lacks three quarters of the weights of each layer, and cannot compute any layer without the other accelerators. The step therefore proceeds as follows.
+
+1.  *Forward pass, layer 1.* The accelerators gather the weights of layer 1. A holds 0.125 GB of them, receives 0.375 GB, computes, and discards what it has received [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…].
+2.  *Layers 2 to 4* follow in the same way.
+3.  *Backward pass, layer 4.* The weights of layer 4 are gathered once more [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…], because they were discarded. The backward pass produces the gradient of the layer, a reduce-scatter distributes it, and A keeps a quarter.
+4.  *Layers 3 to 1* follow in this order.
+5.  *Update.* Each accelerator updates its quarter of the weights. No further exchange is needed, because the next forward pass gathers the new weights.
+
+All weights are now sent twice and the gradients once, so there are three trips of 1.5 GB in place of two, or 4.5 GB.Bytes sent by one of four members \| One trip around the ring sends 3/4 of the buffer: 3/4 × 2 GB = 1.5 GB \| Full copies: two trips with the gradients = 3 GB \| Stages 1 and 2: one trip with the gradients and one with the new weights = 3 GB \| Stage 3: weights for the forward pass, weights for the backward pass, and gradients = 3 × 1.5 = 4.5 GB The authors of ZeRO reach the same result in general: stages 1 and 2 send exactly as much as plain data parallelism [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.1 Communication Volume with P o ​ s + g P…], and stage 3 sends 1.5 times as much [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…].
+
+| Arrangement                      | Weights | Gradients | Optimiser state | Held by each | Sent by each in a step |
+|:---------------------------------|--------:|----------:|----------------:|-------------:|-----------------------:|
+| Full copies                      |    2 GB |      2 GB |           12 GB |        16 GB |                   3 GB |
+| Stage 1: optimiser state divided |    2 GB |      2 GB |            3 GB |         7 GB |                   3 GB |
+| Stage 2: gradients divided too   |    2 GB |    0.5 GB |            3 GB |       5.5 GB |                   3 GB |
+| Stage 3: weights divided too     |  0.5 GB |    0.5 GB |            3 GB |         4 GB |                 4.5 GB |
+
+The column “held by each” gives the memory between two steps.Bytes held by one of four members \| Stage 1: 2 + 2 + 12 ÷ 4 = 7 GB \| Stage 2: 2 + 2 ÷ 4 + 12 ÷ 4 = 5.5 GB \| Stage 3: (2 + 2 + 12) ÷ 4 = 4 GB During the step, stage 2 also holds the whole gradient of the layer that is being computed, and stage 3 its whole weights as well. Figure 2 shows both.
+
+**Figure 2.** What one of four accelerators holds in the small example, tensor by tensor and layer by layer. Between two steps, dividing the optimiser state saves the most, 9 of 16 GB, and full division leaves 4 GB. *Try:* move to the backward pass of layer 3 and see which arrangements hold borrowed pieces at that moment. *Simplified:* our calculation for a model with 1 billion parameters. Activations are not shown, and one layer is gathered at a time.
+
+Dividing the optimiser state and the gradients saves memory and sends no additional bytes, if a step has one pass. Dividing the weights increases the bytes by half and places an exchange before every layer.
+
+### The large model
+
+With $p$ members, a member keeps $16/p$ bytes for each parameter under full division. The bytes that it sends hardly depend on $p$, because each trip carries $(p-1)/p$ of the tensor, which is close to all of it for any large group.
+
+**The running example.** Divided over 64 GPUs, the state of 1,120 GB leaves 17.5 GB on each, against the 80 GB of an H100. With full copies or with stage 1, a GPU would exchange 276 GB in a step, but the weights and gradients alone would not fit. Full division exchanges 413 GB. The 64 GPUs are a whole-server group, so this takes 1.4 s at 300 GB/s. At half of the peak rate, the computation of the step takes 13.9 s.The large model on 64 members \| State: 16 bytes × 70 billion = 1,120 GB, ÷ 64 = 17.5 GB \| One exchange of all weights or gradients: 63/64 × 140 GB = 137.8 GB, at 300 GB/s 0.46 s \| Two exchanges: 276 GB, 0.9 s \| Three exchanges: 413 GB, 1.4 s, and in a rail group at 50 GB/s 8.3 s \| Computation: 6 × 70 billion × 16,384 ÷ 494.5 TFLOP/s = 13.9 s
+
+If the GPU waited for the whole exchange, the step would be 10% longer. If the 64 GPUs stood in 64 different servers, the exchange would take six times as long. Whether the GPU has to wait depends on where the bytes occur in the step. With full copies, the gradient of a layer can be exchanged while the backward pass continues with the earlier layers [Zhao et al. 2023, 2.1. Model Replication], and no layer waits for it. Under full division, the exchange stands before every layer, whose computation cannot begin without the weights. §2 shows how the waiting time can still be avoided.
+
+More members reduce the memory on each, but not the bytes that each one sends. What matters for the duration is whether a layer has to wait for the exchange.
+
+Why the copies stay equal
+
+In plain data parallelism no weights are ever exchanged, and yet all copies stay identical. This follows from two properties of the average.
+
+The loss of a batch is the mean of the losses of its examples, and the gradient of a mean is the mean of the gradients. Let $n$ examples be distributed evenly over $p$ members, and let $g_r$ be the mean gradient of member $r$. Then
 
 $$
-T = (p-1)\,\alpha + \frac{p-1}{p}\,\frac{M}{B},
+\frac{1}{p}\sum_{r=1}^{p} g_r = \frac{1}{n}\sum_{i=1}^{n} \nabla\ell_i ,
 $$
 
-with $\alpha$ the latency per ring step and $B$ the bandwidth of the slowest link in the ring. An all-reduce takes twice as long. We use $\alpha = 5\ \mu$s throughout, 1.1’s illustrative value.
+which is the gradient that a single device would have computed for the whole batch. Data parallelism is therefore no approximation. It computes the gradient of the large batch in parts.
 
-**Shard, gather, reshard.** A tensor is *sharded* over a group when each rank keeps only its $1/p$ piece. Before a layer can compute, its weights must be *unsharded* by an all-gather. Afterwards the extra pieces are freed, *resharding* the weights. NCCL, NVIDIA’s collective communication library, runs these collectives on the GPU. A collective issued on a separate CUDA stream can run while kernels on the compute stream proceed.
+Every member receives the same average and starts from the same weights. If the optimiser is deterministic, all members end the step with the same weights. The rounding of a sum depends on the order of the additions, but a ring computes each sum once and copies the result, so that the copies agree in every bit.
 
-**Tiers.** In the running example a collective inside one node runs over NVLink at $B_{\mathrm{intra}} = 450$ GB/s per GPU, one across nodes over the network at $B_{\mathrm{inter}} = 50$ GB/s per GPU. A ring that spans nodes is limited by its network links. A third tier connects a GPU to its host’s memory over PCIe, at $B_{\mathrm{host}}$. We use 53 GB/s, the rate measured for one GPU’s pinned copy on a PCIe Gen5 host (§7).
+The argument requires equal shares. If the members have different numbers of examples, or of tokens that count in the loss, each mean has to be weighted by its number (see Lecture 1.5 §2).
 
-## 1. The data-parallel step and its communication
+The average of the gradients equals the gradient of the whole batch only if the members have equal shares, or if the shares are weighted.
 
-**In short.** In plain data parallelism the only exchange is at the end of the backward pass: the gradients are averaged, and this can start for the last layers while the first layers are still computing. Sharding changes what is exchanged and when. If each accelerator keeps only a slice of the optimiser state, it updates only its slice of the weights and must then send the updated weights to the others. If it keeps only a slice of the weights, it must collect each layer’s weights from the others just before computing that layer, twice per step, once going forward and once going back. The total bytes sent grow only by half, but the exchange now sits in front of every layer’s computation.
+What the ZeRO paper measured
 
-### Plain data parallelism
+The formulas of the paper cover all three stages, but its experiments do not. The authors implemented stages 1 and 2, together with methods for the remaining memory [Rajbhandari et al. 2019, Section 10 Implementation and Evaluation].
 
-PyTorch’s distributed data parallelism (DDP) maintains a model replica on each device and synchronizes gradients through collective AllReduce operations in the backward pass [Zhao et al. 2023, 2.1. Model Replication]. To save time it overlaps gradient communication with backward computation [Zhao et al. 2023, 2.1. Model Replication], and its limit is that it requires all model parameters, gradients, and optimizer states to fit in the memory of one GPU device [Zhao et al. 2023, 2.1. Model Replication]. The overlap works because gradients become final in reverse layer order: as soon as the backward pass has produced the gradients of the last layers, their all-reduce can run while the earlier layers are still being differentiated. Implementations group gradients into buckets of a few tens of megabytes so that each all-reduce is large enough to use the bandwidth well (1.1 §4). We did not read the DDP paper itself (Li et al. 2020). The description here rests on the FSDP paper’s account of it.
+- *Memory, calculated.* For a model with 7.5 billion parameters on 64 members, the three stages leave 31.4, 16.6, and 1.88 GB [Rajbhandari et al. 2019, Table 1] on each, against 120 GB with full copies [Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning].
+- *Speed, measured.* The system trained models of up to 170 billion parameters on 400 GPUs [Rajbhandari et al. 2019, Section 10.2 Speed and Model Size], in combination with a split of the layers.
+- *A trillion parameters.* The claim that this is possible on 1,024 GPUs is a division of 16 TB of state by 1,024 [Rajbhandari et al. 2019, Section 1 Extended Introduction], and was not a training run.
 
-Per step each rank sends $2\frac{p-1}{p}\,eN$ bytes, the all-reduce of the BF16 gradients. For the running example ($N = 70.6$B) over $p = 64$ ranks that is 278 GB per rank, 5.6 s at 50 GB/s. Whether those 5.6 s cost anything depends on how long the backward pass takes (§2).
+Stage 3 was measured by later systems. PaLM was trained on TPUs with each weight tensor divided over 3,072 chips, 12 ways by splitting the layers and 256 ways by full division [Chowdhery et al. 2022, Section 4 Training Infrastructure]. §2 gives the measurements of PyTorch’s implementation.
 
-#### Background: why averaging gradients keeps the replicas identical (research level)
+A paper can introduce a method and measure only a part of it, so look for the configuration behind each result.
 
-*Standard result, not read for this lecture (textbook: Goodfellow, Bengio and Courville, Deep Learning, 2016, the chapter on optimisation for training deep models, named from memory, unchecked). The numerical check is ours, in `js/math/check.mjs`.* Training minimises the mean of a loss over examples, $\mathcal{L}(w) = \frac{1}{n}\sum_i \ell_i(w)$. Differentiation is linear, so the gradient of the mean is the mean of the gradients, $\nabla\mathcal{L} = \frac{1}{n}\sum_i \nabla\ell_i$. Split the $n$ examples of a batch over $p$ ranks, $n/p$ for each. Rank $r$ computes $g_r$, the mean of the gradients of its own $n/p$ examples. Then
+## 2. Gathering the weights layer by layer
 
-$$
-\frac{1}{p}\sum_{r=1}^{p} g_r \;=\; \frac{1}{n}\sum_{i=1}^{n} \nabla\ell_i \;=\; \nabla\mathcal{L},
-$$
+**In short.** Under full division, the weights of each layer are gathered shortly before the layer computes. If the gather for the next layer starts while the current one is computing, the accelerator does not wait, provided that the computation takes longer than the gather. In the example this requires about 1,600 tokens in a pass at half of the peak rate, and about 3,200 at the full rate. The number does not depend on the size of the model, but it rises in proportion if the network is slower. If a pass has enough tokens, a step can have several passes without waiting.
 
-the gradient that one device would have computed on the whole batch. Data parallelism is therefore not an approximation of large-batch training. It is large-batch training, with the sum computed in pieces. The collective that does this is an all-reduce with the sum as its operation, followed by division by $p$ (or the division is done first, so that the summed values stay in range).
+The program determines whether the GPU waits for the weights. PyTorch’s implementation is called fully sharded data parallelism (FSDP), and the paper on it is the main source of this section.
 
-Two consequences matter for this lecture. First, every rank receives the same averaged gradient. If every rank also starts from the same weights and applies the same deterministic optimiser, every rank ends the step with the same weights, so no weights ever need to be exchanged in plain data parallelism. Floating-point addition is not associative, so the result depends on the order of the sum, but a ring or tree all-reduce computes each sum once and copies it, so the replicas stay bit-identical. Second, the argument needs equal shares. With unequal shares the plain average of the $g_r$ is wrong and each must be weighted by its number of examples. Gradient accumulation over $k_{\mathrm{acc}}$ micro-batches is the same identity applied twice: average the micro-batch gradients on each rank (or add them and divide by $k_{\mathrm{acc}}$), then average over ranks.
+### The unit of a gather
 
-We checked the identity in `js/math/check.mjs` numerically on a small squared-loss problem with 4 ranks of 5 examples: the averaged gradient equals the full-batch gradient to $2\times10^{-16}$, while a plain average of shares of 3 and 7 examples does not and the weighted average does.
+A program has to decide how much it gathers at once. FSDP breaks the model into units and gathers, uses, and discards the weights unit by unit [Zhao et al. 2023, 1. Introduction]. At any moment, only one unit is present as a whole, and the optimiser state remains divided throughout [Zhao et al. 2023, 3. System Design]. In this lecture a unit is one layer.
 
-#### Background: an all-reduce is a reduce-scatter followed by an all-gather (research level)
+A large unit occupies much memory, and small ones require many small exchanges, which use the network inefficiently. In FSDP’s test, the total time began to increase rapidly when a gather contained fewer than 33 million numbers [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’].
 
-*Ring algorithm: standard result. The classic analysis is in a paper not read for this lecture (Thakur, Rabenseifner and Gropp, “Optimization of collective communication operations in MPICH”, 2005, doi:10.1177/1094342005051521, existence confirmed by the reference lists of papers read for this series, text not read). The numbers for the running example are ours.* A survey of training infrastructure notes that the ring algorithm splits the input tensor into chunks that are transferred one by one [Duan et al. 2024, VII-A Collective Communication, ‘VII-A 1 Pre-Defined Collective Communication Algorithm’]. A ring arranges the $p$ ranks in a cycle and lets each rank send only to its successor. Cut every rank’s buffer of $M$ bytes into $p$ chunks of $M/p$ bytes. The goal of the all-reduce is that every rank holds the elementwise sum of all $p$ buffers.
+A layer of the running example has 875 million parameters, far above this limit. Its weights occupy 1.75 GB, which is small compared with 80 GB.
 
-*Reduce-scatter phase.* In each of $p-1$ steps every rank sends one chunk to its successor, which adds it to its own copy of that chunk. The chunk indices are staggered so that, at every step, each rank sends a chunk that has already collected the contributions of the ranks behind it on the ring. After $p-1$ steps chunk $r$ has visited every rank, and rank $r$ holds its complete sum. This is the reduce-scatter: each rank owns one fully summed chunk, a $1/p$ shard of the result.
+Gather one layer at a time, unless the layers are so small that the exchanges become inefficient.
 
-*All-gather phase.* In each of $p-1$ further steps every rank sends to its successor the summed chunk it received in the previous step (in the first step, the one it owns), and the successor stores it. After $p-1$ steps every rank holds all $p$ summed chunks.
+### Gathering ahead of time
 
-Each step moves $M/p$ bytes per rank over every link at the same time, so the links are all busy. One phase sends $\frac{p-1}{p}M$ bytes per rank and the two together send $2\frac{p-1}{p}M$, which approaches $2M$ as $p$ grows and never exceeds it. A scheme that sends everything to one rank, sums there and sends the result back would make that rank receive $(p-1)M$ bytes and leave the other links idle. With the latency per step $\alpha$ and the slowest link’s bandwidth $B$, the time is $2(p-1)\alpha + 2\frac{p-1}{p}\frac{M}{B}$, twice the one-phase formula of the primer.
+At 300 GB/s the gather of one layer takes 5.7 ms. Suppose that a pass contains one sequence of 4,096 tokens. The forward pass of the layer then takes 14.5 ms.One layer of the large model \| Weights: 70 billion ÷ 80 × 2 bytes = 1.75 GB \| Gather: 63/64 × 1.75 GB ÷ 300 GB/s = 5.7 ms \| Forward pass: 2 × 0.875 billion × 4,096 ÷ 494.5 TFLOP/s = 14.5 ms \| Four layers with gathers when needed: 4 × (5.7 ms + 14.5 ms) = 81 ms If the program requests the weights only when the layer needs them, the GPU waits before every layer, and the first four layers take 81 ms.
 
-For the running example the buffer is the BF16 gradient, $M = 2N = 141.2$ GB. At $p = 64$ the all-reduce sends 278 GB per rank, 5.6 s at 50 GB/s, and the latency term is $126\times 5\ \mu\mathrm{s} = 0.63$ ms, negligible. Funnelling through one rank would instead make that rank receive 8.9 TB. We simulated the ring on integer buffers for $p = 8$ (in `js/math/check.mjs`): every rank ends with the correct sums and sends $2(p-1) = 14$ chunks.
+The weights of the next layer are known to be needed, so the program can request them earlier. While layer 1 computes, the weights of layer 2 are already on their way, and they have arrived when layer 1 has finished. This is called *prefetching*. The gather is then *hidden* behind the computation, and only the first one, which has no computation before it, makes the GPU wait. The four layers take 64 ms (Figure 3).The first four layers \| One gather and four forward passes: 5.7 ms + 4 × 14.5 ms = 64 ms
 
-The decomposition is what ZeRO exploits. After the reduce-scatter phase each rank already holds the summed gradient for its own shard. A rank that updates only its shard of the weights needs nothing more, and the second phase can be postponed until the updated weights, rather than the gradients, are gathered.
+**Figure 3.** The first four layers of the forward pass on one of 64 GPUs, for a pass with 4,096 tokens. If each gather starts when its layer needs it, the GPU waits before every layer, and the four layers take 81 ms. If it starts one layer earlier, the GPU waits only once, and they take 64 ms. *Try:* reduce the pass to 1,024 tokens, or choose a network with 100 GB/s. The gathers no longer fit under the computation, and the GPU waits even if they start early. *Simplified:* our model of the schedule and not a measurement, with half of the peak rate and one exchange at a time.
 
-#### Background: bytes per parameter for Adam in mixed precision (research level)
+In a step with four such passes, 13.9 s of computation become 19.4 s without prefetching, because the GPU waits for each of the 239 exchanges of a pass (80 gathers forward, 79 backward, since the last layer can be kept, and 80 sums), and 14.0 s with it.A step with four passes \| Without prefetching: 13.9 s + 4 × 239 × 5.7 ms = 19.4 s \| With prefetching: 13.9 s + 4 × 2 × 5.7 ms = 14.0 s The *exposed* part of the communication, during which the GPU waits because no computation hides it, is reduced to the first gather and the last exchange of gradients in each pass.
 
-*Adam’s update rule and the rounding behaviour of BF16 are standard results, not read for this lecture (textbook: Goodfellow, Bengio and Courville, Deep Learning, 2016, the section on adaptive learning rates, named from memory, unchecked. For BF16, the source is not named). The byte counts for the running example and the rounding check are ours.* Adam keeps, for every parameter $w$, two running averages of the gradient $g$: a first moment $m \leftarrow \beta_1 m + (1-\beta_1) g$ and a second moment $v \leftarrow \beta_2 v + (1-\beta_2) g^2$. The weight then moves by $-\eta\,\hat m/(\sqrt{\hat v} + \epsilon_{\mathrm{A}})$, with $\hat m$ and $\hat v$ the moments corrected for their start at zero and $\eta$ the learning rate. Here $\beta_1$ and $\beta_2$ are Adam’s decay rates, not the time per byte $\beta$ of 1.1, $m$ is the first moment and not the matrix-multiply shape $m$ of 1.1, and $\epsilon_{\mathrm{A}}$ is the series’ Adam epsilon. Every parameter therefore carries two extra numbers beyond the weight and its gradient.
+In the backward pass there are two exchanges for each layer, the gather of the weights and the reduce-scatter of the gradients, and their order matters. FSDP runs them one after the other. If the gradients of a layer were sent first, they would delay the next gather and thereby the next computation [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’]. FSDP therefore requests the next weights before it sends the current gradients [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’]. For a model with 175 billion parameters this order made training about 18% faster [Zhao et al. 2023, 5.2. Model Scale].
 
-Mixed precision runs the forward and backward passes with 2-byte BF16 numbers, which are fast and small, but keeps the update in FP32. The reason is the spacing of numbers. BF16 stores 7 fraction bits, so between 1 and 2 neighbouring values are $2^{-7} \approx 0.0078$ apart (half that between 0.5 and 1). An update of $10^{-4}$ added to a weight of 1.0 rounds back to 1.0. In a small simulation (`js/math/check.mjs`), 1,000 such updates in BF16 leave the weight at 1.0, while the same 1,000 in FP32 give 1.1. The optimiser therefore holds an FP32 *master copy* of each weight, adds the updates there, and rounds to BF16 for the next forward pass.
+Request the weights of the next layer while the current one computes. If a profile shows a gap before every layer, check whether the gathers start too late.
 
-The bytes per parameter are
+### How many tokens hide a gather
 
-| Item                                | Format | Bytes |
-|:------------------------------------|:-------|------:|
-| weight used in forward and backward | BF16   |     2 |
-| gradient                            | BF16   |     2 |
-| master weight                       | FP32   |     4 |
-| first moment                        | FP32   |     4 |
-| second moment                       | FP32   |     4 |
-| total                               |        |    16 |
+Prefetching works only if the computation of a layer lasts at least as long as a gather. The gather depends on the bytes of the layer and the bandwidth, and is the same for one token as for 16,384. The computation grows with the number of tokens. There is therefore a smallest number of tokens at which the gather is hidden.
 
-of which 12 are optimiser state, the figure that the primer and the stage table of §1 use. For $N = 70.6$B parameters the total is 1,130 GB, at least 15 devices of 80 GB before any activation (14.1 times the 80 GB). Sharded over $p = 64$ ranks, it is 17.65 GB each, the 17.6 GB of the caption of the schedule figure in §2. The same 16 bytes arise in plain FP32 training ($4 + 4 + 8$), so mixed precision does not reduce the state. It buys speed and smaller activations and communication, at the cost of a second copy of the weights (all ours).
-
-### The three ZeRO stages as schedules
-
-ZeRO, the Zero Redundancy Optimizer, starts from the observation that not all model states are needed all the time [Rajbhandari et al. 2019, Section 4.1 Insights and Overview: ZeRO -DP]: a layer’s weights matter only while that layer computes. Its three stages are cumulative.
-
-*Stage 1, optimiser state.* Each data parallel process only needs to store and update 1/N_d of the optimizer states and parameters, and an all-gather at the end of each training step [Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning] gives every process the updated weights ($N_d$ is ZeRO’s symbol for $p$). The gradients are still complete on every rank, but a rank needs only the part of the averaged gradient that matches its slice of the optimiser state, so the all-reduce can become a reduce-scatter.
-
-*Stage 2, gradients.* Each layer’s gradients are reduced as each gradient of each layer becomes available during the backward propagation, only on the data parallel process responsible for updating the corresponding parameters [Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning], after which the memory is released. ZeRO notes that this is effectively a Reduce-Scatter operation [Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning], implemented with buckets.
-
-*Stage 3, weights.* Each rank keeps only its slice of the weights: before computing the forward propagation on the part of the model corresponding to a particular partition, the data parallel process responsible for that partition can broadcast the weights to all the data parallel processes [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…], and the weights are discarded after use. The parameter all-gather is thereby spread across the whole forward pass, and it is repeated in the backward pass in reverse order [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…].
-
-ZeRO’s volume analysis follows from these schedules. A ring all-reduce is a reduce-scatter plus an all-gather, so the standard data parallelism moves $2\Psi$ data per step [Rajbhandari et al. 2019, Section 7.1 Data Parallel Communication Volume], with $\Psi$ parameters. Stages 1 and 2 replace it with a reduce-scatter of the gradients and an all-gather of the updated weights, $\Psi+\Psi=2\Psi$, exactly the same as the baseline [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.1 Communication Volume with P o ​ s + g P…]. Stage 3 adds a second all-gather, for a total of $3\Psi$, 1.5x the baseline [Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ‘7.2.2 Communication Volume with P o ​ s + g +…]. In bytes sent per rank,
+It follows from two rates. In the forward pass, each parameter causes 2 operations for each token, and it is sent with 2 bytes. The computation lasts at least as long as the gather if
 
 $$
-V = c\,\frac{p-1}{p}\,e\,N,\qquad c = 2 \text{ (DDP, stages 1 and 2)},\quad c = 3 \text{ (stage 3)} .
+\text{tokens} \;\ge\; \frac{\text{bytes for each number} \times \text{compute rate}}{2 \times \text{bandwidth}} .
 $$
 
-| Stage | Kept per rank (bytes) | Forward pass | Backward pass | After the backward pass |
-|:---|:---|:---|:---|:---|
-| DDP | $16N$ | none | all-reduce of each bucket of gradients | update all weights |
-| 1 | $(4 + 12/p)\,N$ | none | reduce-scatter of each bucket | update own slice; all-gather the weights |
-| 2 | $(2 + 14/p)\,N$ | none | reduce-scatter of each bucket, then free it | update own slice; all-gather the weights |
-| 3 | $16N/p$ | all-gather each layer’s weights, free after use | all-gather each layer again; reduce-scatter its gradient | update own slice |
+For a group of $p$ members the right side is multiplied by $(p-1)/p$, which is close to 1 for a large group. The bandwidth is the one that the group reaches, about 300 GB/s for whole H100 servers. The number of parameters does not occur, because a larger layer takes proportionally longer to gather and to compute.
 
-The memory column is 1.1’s table. ZeRO’s own numbers for a 7.5B model at $N_d = 64$ are 31.4, 16.6 and 1.88 GB per device for the three stages [Rajbhandari et al. 2019, Table 1], against 120 GB with standard data parallelism [Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning].
+**The running example.** At half of the peak rate and 300 GB/s the condition gives about 1,600 tokens for each GPU and pass, and at the full peak rate 3,200.Tokens that hide a gather \| 63/64 × 2 bytes × 494.5 TFLOP/s ÷ (2 × 300 GB/s) = 1,623 tokens \| At the full peak rate: twice as many, 3,245 A single sequence of 4,096 tokens is sufficient in both cases. The authors of *How to Scale Your Model* obtain about 2,475 tokens [How to Scale Your Model, Ch. 12, ¶142], with the full peak rate and the rated 400 GB/s.
 
-**Worked numbers.** For the running example ($N = 70.6$B) at $p = 64$ the per-rank volume is 278 GB for DDP and stages 1 and 2, and 417 GB for stage 3: 5.6 s and 8.3 s at 50 GB/s (our arithmetic). The extra 50% matters less than where the bytes sit. In DDP and stages 1–2 no collective stands between two layers’ computation in the forward pass. In stage 3 every layer waits for its weights. Section 2 shows when that wait disappears.
+The backward pass has the same threshold as the forward pass, because it performs twice the computation and has two exchanges.
 
-#### What ZeRO evaluated (research level)
+Crossing the threshold has a gradual effect. Below it, only the part of an exchange that exceeds the computation is exposed, and the duration of the step is about its computation multiplied by the threshold and divided by the tokens. This holds as long as no layers are recomputed (§6 treats the other case). With 1,024 tokens in each pass, for example, a gather of the example takes 5.7 ms and the forward pass of a layer only 3.6 ms, so that the step takes about 1.6 times as long as its computation.Passes with 1,024 tokens \| Forward pass of a layer: 2 × 0.875 billion × 1,024 ÷ 494.5 TFLOP/s = 3.6 ms, gather 5.7 ms \| Both passes: the exchanges decide, and 1,623 ÷ 1,024 = 1.6
 
-The memory formulas cover all three stages, but the system ZeRO measured did not. The paper states that its implementation, ZeRO-100B, includes the $P_{os+g}$ optimizations of ZeRO-DP and ZeRO-R [Rajbhandari et al. 2019, Section 10 Implementation and Evaluation], that is, stages 1 and 2 plus the residual-memory techniques, and that parameter partitioning was left to a later release. Its throughput results, models with up to 170B parameters on 400 GPUs [Rajbhandari et al. 2019, Section 10.2 Speed and Model Size], combine stages 1–2 with Megatron-style tensor parallelism. The trillion-parameter claim is memory arithmetic: about 16 TB of model states over 1024 GPUs is 16 GB each [Rajbhandari et al. 2019, Section 1 Extended Introduction]. The measured superlinear speedup, for a 60B parameter model from 64 to 400 GPUs [Rajbhandari et al. 2019, Section 10.3 Super-Linear Scalability], comes from larger per-GPU batches as sharding frees memory, not from cheaper communication. Stage 3 was measured at scale by later systems. Among the texts read here, PaLM trained with 256-way fully sharded data parallelism on TPUs (§3), and the FSDP paper gives the most detailed public measurements (§2).
+The threshold is the bytes for each number times the compute rate, divided by twice the bandwidth of the group. On whole H100 servers it is about 1,600 tokens at half of the peak rate. It rises with the compute rate and falls with the bandwidth. With half as many tokens, the step takes about twice as long as its computation.
 
-ZeRO also handles the residual memory. Activation checkpoints can be partitioned across tensor-parallel ranks and offloaded to CPU, bringing activation memory near zero [Rajbhandari et al. 2019, Section 6.1 P a Pa : Partitioned Activation Checkpointing]. Fused communication buffers are kept at a constant size because a 32-bit fused buffer for a 3B parameter model requires 12 GB [Rajbhandari et al. 2019, Section 6.2 C B : Constant Size Buffers]. Memory is defragmented by pre-allocating contiguous memory chunks for activation checkpoints and gradients [Rajbhandari et al. 2019, Section 6.3 M D : Memory Defragmentation], since without it ZeRO’s authors observe significant memory fragmentation [Rajbhandari et al. 2019, Section 3.2 Residual Memory Consumption] with over 30% of memory still free in extreme cases.
+Derivation, and gradients in 32 bits
 
-## 2. Fully sharded execution: units, prefetching, and peak memory
-
-**In short.** A fully sharded model is cut into units, usually one transformer layer each. Before a unit computes, its weights are collected from all accelerators. After it has computed, the borrowed pieces are thrown away. If the collection for the next unit starts while the current one is computing, the accelerator never waits, provided each unit has enough work to cover the time its collection takes. That work grows with the number of tokens each accelerator processes per step, so fully sharded training hides its communication well at large batches and badly at small ones. The memory an accelerator needs is its own slice of everything plus the few units it holds whole at any moment.
-
-### Units and the order of collectives
-
-PyTorch’s fully sharded data parallelism (FSDP) breaks down a model instance into smaller units and then flattens and shards all of the parameters within each unit [Zhao et al. 2023, 1. Introduction]. It gathers a unit’s parameters on demand and discards them afterwards, so that FSDP only materializes unsharded parameters and gradients of one unit at a time [Zhao et al. 2023, 3. System Design] while the optimiser state stays sharded. The sequence per unit is the stage-3 schedule of §1. In the forward pass, before forward computation enters a layer, FSDP collects the unsharded parameters by all-gathering the shards from peer ranks [Zhao et al. 2023, 3. System Design], computes, and frees the peer shards. In the backward pass the unit is gathered again, and when the backward computation of the unit finishes, FSDP frees the peer shards and launches ReduceScatter on the gradients [Zhao et al. 2023, 3. System Design]. The reduce-scatter is launched by a hook on each unit’s gradient-accumulation function, as soon as that gradient is ready [Zhao et al. 2023, 4.3. Runtime].
-
-The parameters of a unit are packed into one flat buffer, the FlatParameter, because NCCL measurements showed that even input sizes and larger collectives [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’] make all-gather and reduce-scatter efficient: in FSDP’s benchmark with $2^{30}$ FP32 elements of total communication, the time rises rapidly once each all-gather is smaller than 33M elements [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’]. The unit size therefore trades memory against efficiency: finer units lower the peak but need more collectives per iteration [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’].
-
-### Prefetching
-
-A gathered unit is needed only when its computation starts, so its all-gather can be issued earlier. Two details make this work in FSDP. First, NCCL’s collectives synchronise with the stream that issues them, so FSDP issues AllGathers on a separate CUDA stream [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.1. Overlapping Communication and Computation’] to avoid waiting for the computation it should overlap. Second, all-gathers and reduce-scatters share one NCCL stream and run one after the other. In the backward pass, the current ReduceScatter blocks the next AllGather, which in turn blocks the next gradient computation [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’]. *Backward prefetching* issues the next AllGather before the current ReduceScatter [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.2. Backward Prefetching’], using the reverse of the forward order as the guess for the backward order. *Forward prefetching*, for static graphs with a slow CPU thread, issues the next AllGather before the current unit’s forward [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.3. Forward Prefetching’]. On GPT-175B, backward prefetching gave about 18% speedup [Zhao et al. 2023, 5.2. Model Scale].
-
-Prefetching costs memory, and a CPU thread that runs far ahead can issue many gathers at once. FSDP’s rate limiter therefore allows at most two in-flight AllGathers [Zhao et al. 2023, 3.4. Memory Management, ‘3.4.2. Rate Limiter’], the minimum that still overlaps communication with computation. Its measured effect depends on the model, up to 5X speedup for T5 but 5% overhead for DeepViT [Zhao et al. 2023, 5.3. Throttle Communications].
-
-#### Background: when communication hides behind computation (research level)
-
-*Standard scheduling argument. For data parallelism the DDP paper (Li et al., “PyTorch Distributed: experiences on accelerating data parallel training”, 2020, arXiv 2006.15704) says that The AllReduce operation on gradients can start before the local backward pass finishes [arXiv 2006.15704v1, §3.2.3, ¶1]: with gradient bucketing, the last hook will trigger an asynchronous AllReduce on that bucket [arXiv 2006.15704v1, §3.2.3, ¶1], and bucketing exists because collective communications are more efficient on large tensors [arXiv 2006.15704v1, §3.2.2, ¶1]. The paper does not analyse how the collective’s streaming multiprocessors (SMs) compete with computation, and that part, the hiding argument and the numbers are ours.* A GPU runs kernels on a compute stream and can run a collective on another stream at the same time, because the collective runs in its own kernel on a few streaming multiprocessors (SMs) while SMs drive the NVLink transfers and feed the network adapter, leaving most of the arithmetic units free for compute. The collective is not free: those SMs, and the memory bandwidth of the copies, are taken from the computation. If one operation needs the result of the other, they run one after the other and take the sum of their times. If they are independent, the step takes the longer of the two, and the shorter one is *hidden*. Communication is *exposed* only for the part that exceeds the computation it overlaps.
-
-For one unit of the running example, $N_u = N/80 = 0.8825$B parameters, a BF16 all-gather at $p = 64$ sends $\frac{63}{64}\cdot 2N_u = 1.74$ GB per rank, which takes 34.7 ms at 50 GB/s. The unit’s forward computation takes $2N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$ seconds, proportional to the tokens per rank $n_{\mathrm{rk}}$ and independent of the link. The gather time is fixed by the bytes and the link, whatever the batch. Doubling the tokens per rank therefore doubles the computation and leaves the gather unchanged, and beyond some number of tokens the gather is hidden. The next subsection derives that number.
-
-Two limits keep the picture honest. The first gather of a step has no earlier computation to hide behind, and the last reduce-scatter has no later computation. Both are exposed, which is why the schedule figure shows a small wait at each end. And a gather that is issued early holds its buffer in memory sooner, so hiding costs memory. Prefetching one unit ahead is the usual compromise.
-
-### Condition for hiding the gathers
-
-The condition for hiding follows from comparing one unit’s communication with its computation. A unit of $N_u$ parameters processing $n_{\mathrm{rk}}$ tokens takes $2N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$ in the forward pass and twice that in the backward pass. Its all-gather sends $\frac{p-1}{p}eN_u$ bytes. The gather fits under the forward computation when
+The condition compares the time of one exchange with the time of the computation that it overlaps. A unit with $N_u$ parameters takes $2N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$ in the forward pass, and its gather takes $\frac{p-1}{p}\,eN_u/B$. The first is at least as long as the second if
 
 $$
-n_{\mathrm{rk}} \;\ge\; n_{\mathrm{rk}}^{*} = \frac{p-1}{p}\,\frac{e\,P_{\mathrm{eff}}}{2\,B}.
+n_{\mathrm{rk}} \ge \frac{p-1}{p}\,\frac{e\,P_{\mathrm{eff}}}{2B} .
 $$
 
-The backward pass gives the same threshold when the reduce-scatter is in BF16, since it has twice the computation and two collectives (gather and reduce-scatter), and so does DDP’s all-reduce, which also sends twice a unit’s bytes against the backward computation. $N_u$ cancels: the threshold depends only on the ratio of compute rate to link bandwidth, the network’s counterpart of the ridge point of 1.1 §1 (our derivation, with attention FLOPs, latency and the first and last units ignored). For the running example, $n_{\mathrm{rk}}^{*} \approx 9{,}700$ tokens per rank per step at 50 GB/s and about 1,100 at 450 GB/s (our arithmetic, in `js/math/check.mjs`). With an FP32 reduce-scatter, TorchTitan’s default (below), the backward collectives send $(2+4)$ bytes per element against $2+2$, so the backward threshold rises by half, to about 14,600 tokens at 50 GB/s and 1,600 at 450 GB/s (also in `js/math/check.mjs`). Stage 3’s extra 50% of volume is spread over the forward pass, so per unit it asks for no more bandwidth than DDP. What it adds is that its gathers sit on the critical path and must be issued ahead of time.
+In the backward pass the computation is $4N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$, and the bytes are those of the weights and of the gradients. If both have 2 bytes, the ratio is the same as in the forward pass. Many programs send the gradients in 32 bits, which is the default in TorchTitan [Liang et al. 2024, Appendix A Composable 4D parallelism walkthrough], PyTorch’s reference system for training. The threshold of the backward pass is then 1.5 times as high, or about 2,400 tokens at half of the peak rate.Gradients sent in 32 bits \| Backward pass of a layer: (2 + 4) bytes ÷ 4 operations, against 2 ÷ 2 in the forward pass \| Threshold: 1.5 × 1,623 = 2,434 tokens \| Bytes of a step: 63/64 × 70 billion × (2 + 2 + 4) = 551 GB instead of 413 GB The bytes of the whole step increase by a third.
 
-**Figure 1.** One training step of the running example on one of 64 data-parallel ranks, layer by layer: computation (teal, the current layer ochre), communication on one stream (slate) and memory per rank (shaded strip). A magenta mark under the compute lane is time the rank waits for communication. At the caption state (stage 3, 16,384 tokens per rank, prefetching on, 50 GB/s between nodes) each unit’s gather takes 35 ms against 58 ms of forward computation. The step takes 14.09 s, of which 14.02 s is computation and 70 ms waiting for the first gather and the last reduce-scatter. Peak memory is 22.9 GB: 17.6 GB of sharded state plus about 5.3 GB for the unit being computed, the prefetched unit, and one unsharded gradient. *Try:* turn prefetching off (the step grows to 22.40 s, because each gather waits for the previous unit and, in the backward pass, for the previous reduce-scatter); lower the tokens per rank to 4,096 (compute 3.51 s, step 8.39 s: communication-bound); switch to DDP and stages 1 and 2. *Simplified:* our model of the schedule, not a trace; the model’s $N = 70.6$B parameters are spread over 80 equal units of 0.88B (each layer plus an 80th of the embedding and output head), and the last unit is kept after the forward pass, as in FSDP and TorchTitan; attention FLOPs and activations are left out; one collective at a time on a ring at 50 GB/s with 5 µs per step; compute at half the H100’s peak. Stages 1 and 2 draw the all-gather of the updated weights at the end of the step, as ZeRO describes it. An implementation can overlap it with the next forward pass.
+If the layers are recomputed in the backward pass (§6), its computation grows to $6N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$. Gradients in 32 bits then have the threshold of the forward pass.
 
-### Peak memory of a rank
+The derivation ignores the latency, the operations of the attention scores, which make long sequences easier to hide, and the first and the last unit of the step.
 
-FSDP states the parameter part of the peak as $O(\sum_{i}\psi_{i}/F + \max_{i}\psi_{i})$ [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.1. Full Sharding’], the sharded parameters of all units plus the largest unsharded unit, with $F$ the number of ranks sharding them. With prefetching and the unsharded gradient of the unit in the backward pass, the static and transient memory of a rank is, by our count,
+With gradients in 32 bits the backward pass is the first to become limited by the exchange.
+
+What remains visible in spite of enough tokens
+
+Four effects add time even above the threshold.
+
+**The ends of the step.** The first gather has no computation before it, and the last exchange of gradients has none after it.
+
+**Requests that run too far ahead.** Every requested layer occupies memory, so FSDP permits at most two gathers at the same time [Zhao et al. 2023, 3.4. Memory Management, ‘3.4.2. Rate Limiter’], which is the smallest number that still allows overlap. The effect of this limit depends on the model: one became up to five times faster, and another 5% slower [Zhao et al. 2023, 5.3. Throttle Communications].
+
+**The latency of large groups.** The rounds of a ring increase with the number of members. The authors of TorchTitan consider full division often sufficient as the first way of dividing a model when communication is faster than computation, for example up to about 512 GPUs, and point to the latency beyond that [Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’]. Measured on H100 servers, the latency of an all-reduce rose from 55.5 µs over 2 servers to 235 µs over 16 [Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch, ‘\[GPU-to-GPU Internode Communication\]…]. This is little beside the 5.7 ms of a gather in the example, but a large part of the time for a small layer. FSDP’s authors measured a loss of 7% in the rate of each GPU from 8 to 512 GPUs [Zhao et al. 2023, 5.4. Efficient Training for Large Models] for a model with 11 billion parameters.
+
+**Slower computation.** An exchange also uses parts of the GPU, so the computation beside it becomes slower. Lecture 1.3 §5 gives measurements. For complete steps with FSDP, a version that leaves the transfer to copy engines gained at most 3.5% [He et al. 2026d, Abstract] over an older method, in 12 configurations on 32 or 64 GPUs [He et al. 2026d, IV-D End-to-End Training]. Against the newer standard method the results were mixed [He et al. 2026d, IV-D End-to-End Training, ‘IV-D 1 FSDP Results’].
+
+Hidden communication is not free. In these tests, a transfer method that disturbs the computation less shortened the whole step by at most 3.5%. The total cost of the disturbance was not measured.
+
+### Peak memory
+
+The shares are not the only memory that full division requires. In the backward pass, three whole tensors can be present at the same time: the weights of the current layer, the weights of the next one, which have been requested ahead, and the gradient of the current layer. While the gradient of the previously computed layer is still being sent, it is a fourth. We calculate with three.
+
+In the example each of them occupies 1.75 GB. Together with the state of 17.5 GB the peak is 22.8 GB, or 24.5 GB with a fourth, before any activations.Peak memory without activations \| State: 17.5 GB \| Three whole layers in 16 bits: 3 × 1.75 GB = 5.25 GB \| Sum: 22.75 GB
+
+Add three to four whole layers to the share of the state, and then the activations.
+
+### Several passes in one step
+
+A GPU rarely processes all tokens of a step at once, because their activations do not fit.
+
+The activations of the four sequences occupy 360 GB, and those of a single sequence 90 GB.Activations of the four sequences \| 33.5 bytes × 16,384 tokens × 8,192 × 80 layers = 360 GB \| One sequence: 90 GB The program therefore processes one sequence after another and adds up the gradients (gradient accumulation, see Lecture 1.1 §3). The step has four passes with 4,096 tokens each. (Even one sequence does not fit without the methods of §6.)
+
+Since the weights are discarded each time, every pass repeats all three exchanges. They take 5.5 s in place of 1.4 s. This does not lengthen the step, because 4,096 tokens hide the exchanges of their own pass.
+
+If the tokens of a pass are too few, the repetition becomes expensive. It can be avoided if whole tensors stay in memory between the passes. If the weights stay whole, they are gathered once for all $k$ passes of a step. If the sums of the gradients stay whole, they are exchanged once, after the last pass. The table counts the exchanges in the four combinations. An exchange is one trip with all weights or all gradients.
+
+| Between the passes                         | Exchanges for $k$ passes | For $k$ = 4 | In the example | Additional memory          |
+|:-------------------------------------------|:-----------------------------|----------------:|---------------:|:---------------------------|
+| nothing stays whole                        | 3$k$                     |              12 |          5.5 s | none                       |
+| the gradients stay whole and are sent once | 2$k$ + 1                 |               9 |          4.1 s | 2 bytes for each parameter |
+| the weights stay whole                     | $k$ + 1                  |               5 |          2.3 s | 2 bytes for each parameter |
+| both stay whole                            | 2                            |               2 |          0.9 s | 4 bytes for each parameter |
+
+The times are those of the exchanges alone.Time of the exchanges for four passes \| One exchange: 137.8 GB ÷ 300 GB/s = 0.46 s \| 12, 9, 5, and 2 exchanges: 5.5, 4.1, 2.3, and 0.9 s \| Two more bytes for each parameter: 2 × 70 billion = 140 GB on each GPU The last row has the memory of stage 1, and the third that of stage 2. In the example, even 2 bytes for each parameter are 140 GB on every GPU, so only the first row is possible as long as the layers are not split. It is also sufficient there.
+
+Several passes in a step cost no time under full division if each has enough tokens to hide its own exchanges. If not, use larger passes, or keep the weights whole between them, which requires a model that is also split in another way.
+
+Measured results of FSDP and its successors
+
+The measurements of FSDP show that full division can reach a high share of the peak rate for large models, and that two implementations of the same schedule can differ by several per cent.
+
+- *Large model.* With 175 billion parameters on 128 to 512 A100s, and with the exception of 128 GPUs at a batch size of 2, where fragmented memory reduced the rate considerably, FSDP reached 173 and 186 TFLOP/s on each GPU with batch sizes of 1 and 2, or 55 and 60% of the peak rate [Zhao et al. 2023, 5.4. Efficient Training for Large Models].
+- *Small models.* With 0.6 and 2.3 billion parameters, FSDP and plain copies were equally fast [Zhao et al. 2023, 5.2. Model Scale]. Larger models did not fit with copies (Zhao et al. 2023).
+- *FSDP2.* The present version no longer packs a unit into one buffer. It divides each parameter by itself along its first dimension [Liang et al. 2024, B.1 Fully Sharded Data Parallel], which also makes smaller number formats for single tensors possible [Liang et al. 2024, B.1 Fully Sharded Data Parallel]. Against the first version, the memory was 7% lower [Liang et al. 2024, B.1 Fully Sharded Data Parallel] and the throughput 1.5% higher [Liang et al. 2024, B.1 Fully Sharded Data Parallel] for a model with 7 billion parameters. The number of GPUs is not stated (Liang et al. 2024).
+- *Several passes.* TorchTitan gathers the weights once for all passes whenever a pipeline causes several passes in a step [Liang et al. 2024, B.10 Extended Experiments Analysis: Performance and Loss Converging, ‘B.10.1 Performance’], the third row of the table above. Llama 3 divided the optimiser state and the gradients but kept the weights after the forward pass, to avoid a second gather [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’].
+- *Megatron-FSDP.* NVIDIA’s release notes report that its version 2 was 10% faster than PyTorch’s on 576 GB300 GPUs [Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM, ‘Parallelism’]. PyTorch’s version was used there through an integration that, by the same notes, had not been actively maintained [Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM, ‘Parallelism’].
+
+The schedule sets the bound, and the implementation decides about the last few per cent.
+
+## 3. Groups of limited size and split layers
+
+**In short.** Dividing one state over whole servers is simple and sufficient as long as each GPU has enough tokens. A run such as Llama 3 405B distributes a batch of limited size over so many GPUs that each would receive less than one sequence. It therefore also divides the model, for example by splitting the layers inside a server. Each data-parallel group is then a rail group, with the bandwidth of a single card for each GPU, but each GPU also holds only an eighth of the weights.
+
+### Groups of limited size
+
+The state need not be divided over all members. In *hybrid sharding*, the accelerators are partitioned into groups. Each group holds one complete state, divided over its members, and the groups are copies of one another [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’]. The two arrangements known from §1 are the extreme cases: one group with all accelerators is full division, and groups of one accelerator are full copies [Zhao et al. 2023, 3.2. Sharding Strategies]. The gradients are then exchanged in two parts. Within each group, a reduce-scatter produces the shards, and corresponding members of all groups then add up their shards [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’].
+
+**The running example on 512 GPUs.** Let each GPU still process 16,384 tokens. If groups of eight servers share one state, each GPU holds 17.5 GB, as before, and the traffic takes about 1.5 s. If all 64 servers share one state, each GPU holds only 2.2 GB, and the traffic takes 1.4 s, if the 300 GB/s, measured on up to 32 servers, also hold for 64.Two sizes of the group on 512 GPUs \| Eight servers: 1,120 GB ÷ 64 = 17.5 GB, three exchanges in the group 1.38 s, and the sums of the shards over eight groups 2 × 7/8 × 2.19 GB ÷ 50 GB/s = 0.08 s \| All 64 servers: 1,120 GB ÷ 512 = 2.2 GB, 3 × 511/512 × 140 GB ÷ 300 GB/s = 1.40 s \| One server: 1,120 GB ÷ 8 = 140 GB A single server is too small for a group, because 140 GB would remain on each GPU.
+
+The size of a group thus determines the memory and hardly changes the traffic. Smaller groups are useful if one server can hold a complete state, because the gathers then need no network, and only the two trips of the gradients remain on it (box below). They are also useful if the network has less bandwidth between distant servers than between neighbours (see Lecture 1.2 §5).
+
+Divide the state over as many whole servers as the memory requires. A smaller group is faster only if it avoids the network or a slow part of it.
+
+The saving of groups inside a server
+
+FSDP’s authors calculate a larger saving, by the number of GPUs in a server compared with full copies [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’]. Their formulas count the traffic of a ring for each GPU, and not one copy for each server. If one copy enters each server, full copies and groups inside a server both have two trips over the network, and full division has three. The saving is then a third against full division, and nothing against full copies.
+
+Check whether a formula for the traffic counts the bytes of each GPU or of each server.
+
+### Why large runs also divide the model
+
+In the example, 64 GPUs process one million tokens in a step, 256 sequences of 4,096. If the same batch were distributed over 512 GPUs, each would receive 2,048 tokens, half a sequence. Data parallelism distributes whole sequences and cannot divide one.
+
+Llama 3 405B is such a case. It was trained with 16 million tokens in a step [Grattafiori et al. 2024, Table 4], up to 16,384 GPUs, and sequences of 8,192 tokens. That is about 1,000 tokens for each GPU, or one sequence for eight GPUs.Tokens for each GPU of Llama 3 405B \| 64 × 32 × 8,192 = 16.8 million tokens in a step \| ÷ 16,384 GPUs = 1,024, or 1/8 of a sequence of 8,192 The authors of *How to Scale Your Model* point out that data parallelism alone would require at least 40 million tokens in a step [How to Scale Your Model, Ch. 12, ¶143] for this number of GPUs, if the gathers are to be hidden at the full peak rate.
+
+Such a run has to divide the model itself, so that several GPUs process the same sequence. A pipeline does this by dividing the stack of layers (see Lecture 4.3). Here we follow the split of single layers. The eight GPUs of a server divide every layer among themselves (tensor parallelism, see Lecture 1.1 §4), and each server is one member of the data-parallel group. For each position in the server there is one such group with one GPU in every server, a rail group. This changes the calculation in three ways.
+
+- *Bandwidth.* Each GPU exchanges its data over its own card, with 50 GB/s.
+- *Bytes.* Each GPU holds an eighth of every layer, 17.5 GB of weights in place of 140 GB in the example. The network of a server therefore carries about as many bytes as before.
+- *Tokens.* The eight GPUs together need about 10,000 tokens in a pass to hide a gather, or 1,200 for each, as in a whole-server group at 400 GB/s.Threshold in a rail group \| A layer split over eight GPUs: an eighth of the bytes and an eighth of the computation for each token \| 63/64 × 2 bytes × 494.5 TFLOP/s ÷ (2 × 50 GB/s) = 9,735 tokens for the eight GPUs, ÷ 8 = 1,217 A single sequence of 8,192 tokens is slightly too short for this at half of the peak rate. The weights can instead stay whole between the passes, which now costs only 17.5 GB in the example.
+
+The split has a price. It causes exchanges inside every layer, which are difficult to hide and take several seconds in this example (see Lecture 1.1 §5). Lecture 4.2 §1 treats the split in detail.
+
+If a GPU receives less than one sequence in a step, the model has to be divided as well, by splitting the layers or by a pipeline. If the GPUs of a server split the layers, the weights are exchanged in rail groups, with an eighth of the bytes for each GPU and a sixth to an eighth of the bandwidth.
+
+### Published layouts
+
+**A dense model: Llama 3 405B.** The later lectures of Part 4 use this run as their example. Each layer is split over 8 GPUs, and the stack of layers is divided into 16 stages, each on another server, a method called pipeline parallelism (see Lecture 4.3). One copy of the model thus occupies 128 GPUs. In the first configuration, 64 such copies process different data, on 8,192 GPUs together [Grattafiori et al. 2024, Table 4].
+
+Each GPU holds 405 billion ÷ 128, or 3.2 billion parameters. A step contains several passes. We assume that the weights, once gathered, stay whole until the last of them, which the report does not state. Only two exchanges then remain: one gather of the weights, and one reduce-scatter of the gradients, which Llama 3 sends in 32 bits [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. Together they are 19 GB for each GPU, which takes 0.4 s at 50 GB/s, because the 64 members stand in different servers and form a rail group. The whole step takes about 11.6 s at the reported compute rate.The data-parallel part of Llama 3 405B \| Parameters on each GPU: 405 billion ÷ (8 × 16) = 3.16 billion \| One gather in 16 bits and one exchange of gradients in 32 bits: 63/64 × 3.16 billion × (2 + 4) bytes = 18.7 GB, ÷ 50 GB/s = 0.37 s \| Tokens of a step: 64 × 32 × 8,192 = 16.8 million \| Step at 430 TFLOP/s: 6 × 405 billion × 16.8 million ÷ (8,192 × 430 TFLOP/s) = 11.6 s By this estimate, the data-parallel exchange amounts to 3% of the step, even if nothing hides it.
+
+The authors place data parallelism on the outermost level, where the network is slowest (Grattafiori et al. 2024). Lecture 4.5 §5 treats this choice.
+
+**Mixtures of experts.** In a mixture of experts the experts are distributed over the accelerators (see Lecture 4.4), so each GPU already holds only a small fraction of the weights. Dividing the weights further saves less than in a dense model, and the published runs mostly choose stage 1 or 2 (box below).
+
+Data parallelism tolerates slow links well, particularly in dense models with several passes in a step. With few passes or many experts, an outermost pipeline can be faster. Whether to divide the gradients and the weights depends on the number of passes and on the memory that is left.
+
+When an outermost pipeline is better
+
+The authors of Llama 3 place data parallelism on the outermost level, because prefetching the weights and reducing the gradients can tolerate a longer latency [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. Meta applied the same reasoning to training on 100,000 GPUs in several buildings [Li et al. 2026j, Section 2.1 Cross-Building Training Configurations]. With data parallelism as the outermost level, traffic between the buildings occurs only twice in each step [Li et al. 2026j, Section 3.1 Dense Models].
+
+The same authors describe two cases in which an outermost pipeline is better. For a dense model with 17 billion parameters, an outermost pipeline was slower with large batches, but became the faster arrangement [Li et al. 2026j, Section 3.1 Dense Models] when the batches, and with them the number of passes, were small. For mixtures of experts they consider it the better choice as the number of experts grows, because the weights cause more traffic [Li et al. 2026j, Section 1 Introduction].
+
+Few passes in a step and many experts speak against data parallelism as the outermost level.
+
+Stages chosen in six runs with experts
+
+The choice between the stages can be stated in bytes. Let the weights have 16 bits, and let the gradients be stored only in 32 bits. The state is then 18 bytes for each parameter, against 20 in Lecture 1.1 §3, where a 16-bit gradient is kept as well. With 64 members, stage 1 leaves 6.19 bytes for each parameter and stage 2 leaves 2.25.Bytes for each parameter with 64 members \| Stage 1: 2 + 4 + 12 ÷ 64 = 6.19 \| Stage 2: 2 + (4 + 12) ÷ 64 = 2.25 Against this saving stands the traffic: with $k$ passes, stage 2 has $k+1$ exchanges if the gradients are to stay divided between the passes, and stage 1 has two.
+
+| Run                                                             | Choice                                                                                                                                                                                                                                                                                                        | Reason given                                                      |
+|:----------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|
+| DeepSeek-V3 (DeepSeek-AI et al. 2024b)                          | stage 1, with a pipeline of 16 stages and experts over 64 GPUs [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework]                                                                                                                                                                                     | none                                                              |
+| MAI-Base-1 (MAI-Thinking-1: Building a Hill-Climbing Machine)   | stage 2 for pretraining, and stage 3 only in the last phase of mid-training [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases]                                                                                                                                                 | memory, with one pass in a step (for its second version)          |
+| Mistral Large 4 (Mistral Large 4)                               | stage 2 [Mistral Large 4, Section 2.3 Training]                                                                                                                                                                                                                                                               | none                                                              |
+| Kimi K3 (Team et al. 2026b)                                     | gradients divided inside a pipeline [Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ‘Pipeline ZeRO-2 gradient sharding and offlo…], with the shards in the memory of the CPU [Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ‘Pipeline ZeRO-2 gradient sharding and offlo…] | peak memory on the GPU                                            |
+| Olmo-core (Tao et al. 2026)                                     | weights kept in place between the passes [Tao et al. 2026, Section 4 Distributed Data Parallel], and only the master copy and the optimiser state divided, or 6 + 12/$D$ bytes for $D$ members [Tao et al. 2026, Figure 9]                                                                            | repeated passes                                                   |
+| EUROPA, 952 billion parameters (EUROPA 2026, 1T MoE on JUPITER) | stage 3 over 384 GPUs, without a pipeline [EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints]                                                                                                                                                                                                   | gathers are easier to hide than the exchange between experts (§7) |
+
+With a single pass in each step, stage 2 reduced the memory of the gradients of Microsoft’s MAI-Base-1 without additional communication [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.4 Co-optimizing Performance with Model Architecture]. For a later and larger version, stage 3 was tried. A profile showed that the additional gathers made the backward pass limited by communication [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.4 Co-optimizing Performance with Model Architecture], and after activations had been moved to the host, the team returned to stage 2. The developers of Olmo-core keep full or hybrid division for dense models [Tao et al. 2026, Section 4.5 DDP and FSDP Optimize Different Bottlenecks]. The runs differ in size and network, and no report compares its choice with the others at full size.
+
+Count the passes of a step before copying the stage of another run.
+
+## 4. Slower networks
+
+**In short.** On servers with eight fast cards, a gather over the network takes little longer than an exchange inside the server, so there is little to save. Many clusters have slower networks. The threshold can then rise to tens of thousands of tokens, and methods that reduce the traffic between servers become worthwhile: a second copy of the weights in each server, and weights in fewer bits.
+
+The number of tokens that hide a gather is proportional to the compute rate and inversely proportional to the bandwidth.
+
+| Network of a server with eight H100s | Tokens to hide a gather, for each GPU |
+|:-------------------------------------|--------------------------------------:|
+| eight cards of 50 GB/s, rated        |                                 1,200 |
+| the same, at the measured 300 GB/s   |                                 1,600 |
+| four cards of 50 GB/s, rated         |                                 2,400 |
+| one card of 12.5 GB/s, rated         |                                39,000 |
+
+The values hold for a whole-server group at half of the peak rate.Thresholds on four networks \| 63/64 × 494.5 TFLOP/s ÷ bandwidth: at 400 GB/s 1,217, at 300 1,623, at 200 2,434, at 12.5 38,942 tokens \| One pass at 12.5 GB/s: 413 GB ÷ 12.5 GB/s = 33 s With one slow card, no pass of the example hides its gathers, and the exchanges of a single pass take 33 s.
+
+**A second copy inside the server.** The weights do not change between the forward and the backward pass. When a layer has been gathered for the forward pass, each of the eight GPUs of a server can keep an eighth of it, and the second gather then takes place inside the server. This is one part of a system called ZeRO++: the weights are divided into a second copy, which each server holds completely [Dai et al. 2024b, Section 3 Algorithm]. The traffic between servers falls by a third [Park et al. 2026a, VI-B Communication Volume Analysis], because one of three exchanges disappears.
+
+In the example, the second copy occupies 17.5 GB on each GPU. With one card of 12.5 GB/s for each server, the exchanges of a pass between servers take 22 s in place of 33 s. With eight cards little is gained: the exchange inside the server takes about 4 ms for a layer, the gather over the network 5.7 ms, and a pass with 4,096 tokens hides either.A second copy in each server \| 140 GB ÷ 8 GPUs = 17.5 GB on each GPU \| At 12.5 GB/s: three exchanges 33 s, two exchanges 22 s \| Exchange of a layer inside the server: 7/8 × 1.75 GB = 1.53 GB, 4.1 ms at 370 GB/s \| Gather over eight cards: 5.7 ms
+
+**Fewer bits for each weight.** The weights can also be sent in 8 bits in place of 16, which halves the bytes of a gather. Whether this is possible without a loss depends on the number format of the computation (box below).
+
+First calculate the threshold with the bandwidth of your own network. Methods that save traffic between servers help if the gathers over this network are exposed.
+
+The second copy in the host memory
+
+The copy can also be kept on the host, which has more memory. The system FCDP does this: in the backward pass each GPU loads its part from the host, and the GPUs of the server exchange the parts among themselves [Park et al. 2026a, IV-C FCDP-Sched : Parameter Scheduling]. On the test cluster of the authors, loading 16 GB from the host took 0.61 s, against 0.95 s for a gather over the network [Park et al. 2026a, III-C Host Memory as Underutilized Resource].
+
+The method depends on a slow network. On that cluster, one card of 100 Gb/s served eight GPUs. The 0.95 s fit a single copy for each server, because eight own copies would take more than 5 s.A gather of 16 GB over two servers with one card \| Each server lacks 8 GB. One copy: 8 GB ÷ 12.5 GB/s = 0.64 s \| Eight own copies: 64 GB ÷ 12.5 GB/s = 5.1 s \| Measured: 0.95 s On an H100 server with eight cards of 50 GB/s, a layer of the example would take 4 ms from the host at 53 GB/s and another 4 ms for the exchange inside the server, against 5.7 ms for a gather over the network.A layer from the host memory \| Host link: 1.75 GB ÷ 8 ÷ 53 GB/s = 4.1 ms \| Exchange inside the server: 7/8 × 1.75 GB = 1.53 GB, 4.1 ms at 370 GB/s \| Gather over whole servers: 5.7 ms The copy on the host would then have no advantage.
+
+A copy on the host saves time only if the network is much slower than the links inside the server and the path to the host.
+
+Measured gains, and the networks behind them
+
+Four systems reduce or rearrange the traffic of full division. Each was measured by its authors, on one cluster, against a baseline of their choice.
+
+| System                                                             | Result                                                                                                                                                     | Setting                                                                   | To consider                                                                                                                                                                           |
+|:-------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ZeRO++ with a second copy, repaired (Dai et al. 2024b)             | 20 to 98% faster than without the copy [Dai et al. 2024b, Table 2]                                                                                         | fine-tuning of four models, with gradients sent in fewer bits in all runs | one network card of 12.5 Gb/s for a whole server [Dai et al. 2024b, Section 4.1 Experimentation setup], about 1.6 GB/s                                                                |
+| FCDP (Park et al. 2026a)                                           | up to 41% faster than stage 3 [Park et al. 2026a, V-C Maximum Batch Size Performance]                                                                      | 10 billion parameters, 32 A40 GPUs                                        | four servers [Park et al. 2026a, V-A Methodology] with a network of 100 Gb/s                                                                                                          |
+| Lins (Lins: Reducing Communication Overhead of ZeRO for Efficient) | 51% of the peak rate, against 36% with stage 1 and about 4% with stage 3 [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶81]                | 7 billion parameters on 1,024 GPUs                                        | such a model fits with stage 1, so full division over 1,024 GPUs is the wrong baseline                                                                                                |
+| HyperParallel-FSDP (Sun et al. 2026a)                              | steps 30% shorter than with PyTorch’s FSDP2 [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…] | 30 billion parameters on 16 Ascend chips                                  | prefetching was on for one side only, and the memory settings differed [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…] |
+
+Lins chooses separately for weights, gradients, and optimiser state whether each is copied, fully divided, or divided within a group [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶11]. In the larger test of HyperParallel-FSDP, with 505 billion parameters and experts, the data-parallel exchange was only 2.9% of the step, against 19.5% for the exchange between experts [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…].
+
+Before transferring a reported gain, compare the bandwidth of the test cluster with that of your own.
+
+Weights in 8 bits
+
+The gathered copy only has to be precise enough for the computation. If the model computes in 8 bits, the weights can in many cases be sent in 8 bits as well, which halves the bytes of each gather [Yan et al. 2026a, 5.2. The Impact from Reduced-Precision Training on All Three Walls, ‘5.2.2. Breaking the…] compared with 16 bits. Computation in 8 bits is usually faster, however. An H100 has twice the peak rate in this format, and if a program gains this factor, the threshold does not fall. If a model computes in 16 bits, weights sent in 8 bits lose precision. ZeRO++ offers this, and other authors who tested it disabled this option to keep the quality of the models comparable [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶29].
+
+The scaled format MXFP8 (see Lecture 3.4 §1) requires different versions of the weights for the forward and the backward pass, and sending both eliminates the advantage [Yan et al. 2026a, 5.2. The Impact from Reduced-Precision Training on All Three Walls, ‘5.2.2. Breaking the…]. Megatron Core therefore sends the weights in 16 bits when the model computes in this format, and the threshold for hiding a gather rises with the higher compute rate.
+
+Check which form of the weights the computation needs before calculating the bytes of a gather.
+
+A fault caused by early gathers
+
+The second copy of ZeRO++ led to a fault that shows a general risk of prefetching. The program copied the weights into the second copy in the background. With prefetching, the gather for the backward pass could be started while this copy was still being written, and then collected uninitialised values [Dai et al. 2024b, Section 3 Algorithm]. The losses became invalid numbers.
+
+The repair was a synchronisation between the copy and the gather [Dai et al. 2024b, Section 3 Algorithm]. The authors note that the failures depended on the hardware and the network [Dai et al. 2024b, Section 1 Introduction], so a test on another cluster can pass.
+
+Every exchange that starts early must still wait until its input has been written.
+
+## 5. Optimisers that need whole matrices
+
+**In short.** Full division cuts every weight matrix into strips. Adam updates each number by itself and is not affected, whereas the optimiser Muon needs each matrix as a whole. Either each matrix is assigned to one owner, which keeps it whole, or the strips are exchanged inside the step of the optimiser. Large runs of 2026 use both solutions. Number formats with a scale for each block of numbers require a similar adjustment.
+
+§1 used the property that Adam can update one part of the weights without the rest. FSDP’s authors point out that full division is no longer equivalent to training on one device if the optimiser depends on the whole tensor or its structure [Zhao et al. 2023, 7.2. Limitations, ‘7.2.1. Mathematical Equivalence’].
+
+### Why a strip is not enough
+
+FSDP divides a matrix along its first dimension, so that each member holds some of its rows. Muon computes its update from the whole matrix. It applies a few matrix products that bring all directions of the update to a similar strength (see Lecture 3.3 §7), and requires each complete matrix as its input [Gao et al. 2026a, Abstract]. The rows of one member do not contain this information.
+
+The simplest remedy is to gather every matrix on every member before the update. This has two disadvantages. The exchange is not hidden, because no other computation takes place at the end of the step, and all members perform the same matrix products, so the work is repeated once for each member of the group [Sun et al. 2026a, 6.1. Challenges: Matrix Semantics vs. Sharded Layouts].
+
+Check whether an optimiser treats each number by itself. If not, the way in which tensors are divided has to respect the matrices.
+
+### Two solutions
+
+**Owners of whole matrices.** The state is still divided, but along the boundaries between matrices. One member stores a matrix completely, and the others store nothing of it [Gao et al. 2026a, Section 3 Approach: Owner-Shaped ZeRO-3]. The reduce-scatter delivers the whole gradient of the matrix to its owner, which updates it without any exchange. The gather sends it to all others as before. The difficulty is balance. A layer contains only a few large matrices, and if they are assigned to many members, most of them own nothing while one sends a large matrix to all.
+
+**An exchange inside the optimiser.** The tensors stay divided into strips. At the end of the step, the members exchange strips, so that each receives some complete matrices, computes their updates, and returns the results. The exchange is additional, but each matrix is processed only once.
+
+Reports on large runs describe both. DeepSeek-V4 limits the number of members among which the state is divided, and assigns whole matrices to them so that the load is balanced [DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’]. Microsoft exchanges the strips of MAI-Base-2 and returns the updates in a second exchange [Frontier Pre-training at Microsoft AI, ¶42]. On 16,000 GPUs the whole step of Muon took 2.1% of the time of a training step, or 165 ms [Frontier Pre-training at Microsoft AI, ¶46]. In small tests, whose steps are far shorter than these 8 s, its share can be much larger.Length of a step \| 165 ms ÷ 2.1% = 7.9 s
+
+Assign whole matrices to owners if there are enough matrices for a balanced load. Otherwise exchange them inside the optimiser, and compare the time with that of a whole step.
+
+The balance of owners in the running example
+
+A layer of the shape of Llama 3 70B has seven matrices: four in attention and three in the feed-forward network. If a unit is one layer and the group has 64 members, seven members own a matrix and 57 own nothing.
+
+The largest matrix has 235 million numbers, 18 times the even share of 13.4 million.Owners of the matrices of one layer \| Largest matrix: 8,192 × 28,672 = 235 million numbers \| All seven matrices: 856 million, ÷ 64 = 13.4 million for an even share \| 235 ÷ 13.4 = 18 times Its owner has to send all of it to the others, so the gather of the layer is far slower than with strips. The authors of MatrixFSDP, a system with owners, describe the same effect in general: a unit with one large owner uses the bandwidth badly, and a balanced one matches ordinary division [Gao et al. 2026a, Section 4.2 Owner-segment communication collectives, ‘Bandwidth model’].
+
+Three remedies follow. A unit can contain more layers, the group can be smaller, as in DeepSeek-V4, or the matrices can be experts, of which a layer has hundreds. The EUROPA consortium uses the last property, so that every GPU updates its own experts without any communication [EUROPA 2026, 1T MoE on JUPITER, FlexShard: Muon without the communication].
+
+Compare the largest matrix of a unit with the even share of a member.
+
+Measurements and two further runs
+
+**MatrixFSDP** was tested on up to 64 A100 GPUs [Gao et al. 2026a, Section 5.1 Setup]. On one server, the step of the optimiser took 87 ms, against 367 ms with PyTorch’s standard version [Gao et al. 2026a, Section 5.2 Optimizer-step and end-to-end speedup]. From one to eight servers, the advantage of the optimiser step grew from 4.2 to 54.6 times, and that of the whole step from 1.37 to at most 2.15 times [Gao et al. 2026a, Section 5.5 Scaling]. The model grew with the number of GPUs. For a model with 4.3 billion parameters, its peak memory was 29% higher [Gao et al. 2026a, Section 5.4 Memory], and the authors expect a smaller gain on a single server, with many passes in a step, or with too many members for the matrices of a unit [Gao et al. 2026a, Section 7 Conclusion].
+
+**HyperParallel-FSDP** keeps the strips and assigns the computation of each matrix to one member [Sun et al. 2026a, 6.4. Shard-Domain Deduplication]. In three comparisons on 16 chips, its combined time was 5 to 16% shorter, for example 16% against MatrixFSDP [Sun et al. 2026a, Table 7]. In two of the three, the step of the optimiser itself took longer than in the other system, so the gain came from the rest of the step. Each comparison used another model and a single measured step (Sun et al. 2026a).
+
+**Kimi K3** also divides into strips. Each member fetches only the parts of the matrices that it owns [Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training, ‘P2P-based Muon orthogonalization’]. The report gives no time.
+
+**DeepSeek-V4** fills the shares of its members to equal size, which costs typically less than 10% of additional memory with at most five matrices for each member [DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’]. For its experts no limit was needed [DeepSeek-AI et al. 2026a, Section 3.4 Training Framework, ‘3.4.1 Efficient Implementation of Muon’].
+
+The gain of owners is large for the step of the optimiser and much smaller for the whole training step.
+
+Number formats with a scale for each block
+
+Formats with 8 or 4 bits often store one common scale for a small block of numbers (see Lecture 3.4 §1). If the boundary between two shards passes through a block, its scale belongs to two members. The developers of TorchTitan report that they were forced to gather the weights in 16 bits, or to send the scales in separate exchanges [PyTorch 2026, TorchTitan and TitanRL post, FlexShard].
+
+Their extension FlexShard therefore permits shards along the boundaries of blocks, and also whole matrices with one owner [PyTorch 2026, TorchTitan and TitanRL post, FlexShard]. By their own measurements on 256 H100s, aligned shards in 8 bits shortened the step of Llama 3 405B by up to 20% [PyTorch 2026, TorchTitan and TitanRL post, FlexShard], and owners shortened the step of the optimiser for DeepSeek-V3 by up to 79% [PyTorch 2026, TorchTitan and TitanRL post, FlexShard].
+
+The boundaries of the shards should follow the structure of what is stored, whether matrices or blocks of a number format.
+
+## 6. Activations and recomputation
+
+**In short.** The members of a data-parallel group divide the state, but not the activations: each has to store those of its own tokens. A single sequence of 4,096 tokens needs 90 GB in the example, more than an H100 has. Recomputing cheap operations reduces this to 60 GB at almost no cost, and storing only the input of each layer reduces it to 6.5 GB, at the price of about a third more computation. If short passes hide the gathers, recompute only as much as the memory requires.
+
+Even one sequence of the example does not fit into the memory (§2).
+
+### What remains undivided
+
+In the backward pass, a layer needs intermediate results of its forward pass. An example is a matrix product with the weights: the gradient of the weights is calculated from the *input* of the product, which cannot be recovered from anything else. The program therefore stores it (see Lecture 1.1 §3).
+
+Dividing the state does not change this. Each member sends its own tokens through all layers, and nobody else has their activations. A split of the layers would divide them (§3), but the 64 GPUs of the example have no such split.
+
+A layer of the example stores 33.5 bytes for each token and each number of the width, by our count and without the attention scores (box below), which agrees closely with the factor 34 of Lecture 1.1. A single sequence of 4,096 tokens requires 90 GB.
+
+Dividing the state over more members does not reduce the activations. They depend on the tokens that one accelerator processes in a pass.
+
+### What to compute again
+
+Activations can be discarded after the forward pass and computed again when the backward pass needs them (activation recomputation).
+
+**Cheap operations first.** A normalisation or an activation function requires few operations but produces a large result. Recomputing it costs almost nothing. In a layer of our example, the results of the two normalisations and of the product in the feed-forward network amount to 11 of the 33.5 bytes. Without them, 60 GB of the 90 GB remain for a sequence.Recomputing the cheap operations \| 11 of 33.5 bytes for each token and number of the width \| One sequence: 90 GB × 22.5 ÷ 33.5 = 60.4 GB Megatron Core states an additional computation of less than 5% [Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘4.1.4. Recomputation: Trading Compute for Memory’] for such a selection.
+
+**Whole layers.** If more memory is needed, the program stores only the input of each layer. In the backward pass it computes the layer forward once more and then backward. At any moment, the activations of only one layer exist in full.
+
+In the example, the inputs of the 80 layers occupy 5.4 GB for a sequence, and the one layer that has been rebuilt 1.1 GB, together 6.5 GB.One sequence with all layers recomputed \| Inputs of 80 layers: 2 bytes × 4,096 × 8,192 × 80 = 5.4 GB \| One layer rebuilt: 33.5 × 4,096 × 8,192 = 1.1 GB \| Sum: 6.5 GB, and for four sequences 26 GB
+
+The price is one additional forward pass. Training costs 2 operations for each parameter and token in the forward pass and 4 in the backward pass, so 2 more are a third. Korthikanti and co-authors measured one layer of a model with 22 billion parameters [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer], and found 39%.
+
+**A part of the layers.** A program can recompute some layers completely and store the others.
+
+The state and the gathered layers leave 57 GB of an H100 free. The 60 GB that remain after the cheap operations are slightly too much. If a quarter of the layers is recomputed completely, 48 GB remain, which fits (Figure 4). The additional computation is a quarter of a third, or 8%, so the step takes 15.1 s in place of 13.9 s. The GPU is occupied with 71 of its 80 GB.A quarter of the layers recomputed \| 60 layers without the cheap results: 60 × 0.75 GB = 45.3 GB \| Inputs of 20 layers: 1.3 GB, one layer rebuilt: 1.1 GB \| Sum: 47.8 GB, and with the 22.8 GB of state and gathered layers 71 GB \| Computation: 13.9 s × (1 + 1/4 × 1/3) = 15.1 s
+
+**Figure 4.** Activations of one pass with a single sequence on a GPU of the running example, against the 57 GB that the state and the gathered layers leave free. Recomputing the cheap operations is almost sufficient. If a quarter of the layers is recomputed as well, the sequence fits. *Try:* process four sequences in one pass. They fit only if whole layers are recomputed everywhere. *Simplified:* our count for a layer of the shape of Llama 3 70B in 16 bits, without the attention scores. The buffers of the software are not included.
+
+**When larger passes are worth the recomputation.** In the example, recomputing everything would permit all four sequences in one pass, but the step would take 18.6 s.One pass with four sequences and all layers recomputed \| Computation: 8 instead of 6 operations for each parameter and token = 18.6 s \| Memory: 26.0 + 22.8 = 49 GB Small passes already hide the gathers, so nothing is gained. On a slow network the result is the opposite. With one card of 12.5 GB/s for each server, the exchanges of four passes take 132 s, and those of one large pass 33 s.Passes on a slow network \| Four passes: 12 × 137.8 GB ÷ 12.5 GB/s = 132 s \| One pass: 3 × 137.8 GB ÷ 12.5 GB/s = 33 s, against 18.6 s of computation with all layers recomputed A third more computation then costs little, because most of it runs while the GPU would otherwise wait. The EUROPA consortium observed this on a network with 25 GB/s for each GPU. With longer sequences and stored layer inputs only, the throughput rose from 90 to 370 tokens per second on each GPU [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace]. §7 returns to this run (EUROPA 2026, 1T MoE on JUPITER).
+
+Recompute the cheap operations first, and then as many whole layers as the memory requires. Larger passes with more recomputation pay only if the gathers are exposed.
+
+The tensors stored by one layer, and a measured cost
+
+The count of 33.5 bytes adds up the inputs of all matrix products and of the non-linear operations. It holds for a layer with normalised inputs, attention with 8 heads for keys and values, and a gated feed-forward network of 3.5 times the width, in 16 bits and without dropout.
+
+| Stored tensor                                     | Bytes for each token and number of the width | Cheap to recompute                |
+|:--------------------------------------------------|---------------------------------------------:|:----------------------------------|
+| Inputs of the two normalisations                  |                                            4 | no, one is the input of the layer |
+| Outputs of the two normalisations                 |                                            4 | yes                               |
+| Queries, keys, and values                         |                                          2.5 | no                                |
+| Output of the attention                           |                                            2 | no                                |
+| Two inner projections of the feed-forward network |                                           14 | no                                |
+| Their product                                     |                                            7 | yes                               |
+| Sum                                               |                                         33.5 | 11                                |
+
+This count assumes that the attention scores are not stored. Methods such as FlashAttention recompute them block by block in the backward pass [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation]. Otherwise they would add another 172 GB for each sequence, at 2 bytes for each score.Attention scores \| 64 heads × 4,096 × 4,096 × 2 bytes × 80 layers = 172 GB \| The formula in Lecture 1.1 §3 counts 5 bytes for each score, because it includes dropout
+
+The factor 34 in Lecture 1.1 was derived for another layer, with dropout and a simpler feed-forward network, so the agreement is partly a coincidence.
+
+The savings that Megatron Core reports for DeepSeek-V3 on 256 GPUs show which operations matter there: 30.4 GB on each GPU for the projection in its attention, 3.8 GB for the activation function, and 8.2 GB for the normalisations [Yan et al. 2026a, Table 4]. Recomputing the attention itself is a poor choice for long texts. With 64,000 tokens it added 18% of computation and saved 9 GB [Yan et al. 2026a, 6.2. Managing Activation Memory Growth].
+
+**The 39% of Korthikanti and co-authors.** The excess over a third arises because the backward pass is shorter than its operations suggest, which they attribute to an overlap of its communication with computation [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer].
+
+Compare the bytes that an operation stores with the operations that it requires.
+
+Checkpoints at every second layer
+
+The stored inputs of layers are also called *checkpoints*, which has nothing to do with the checkpoints of a model on disk. They need not be stored for every layer. If only every second one is kept, half of the memory for the inputs is saved, but two layers have to be rebuilt at the same time.
+
+In general, let $A$ be the activations of one layer and $I$ its input. With $L$ layers and segments of $m$ layers, the memory is $I L/m + m A$. It is smallest at
 
 $$
-\text{memory} \approx \frac{16N}{p} + (1 + n_{\mathrm{pf}})\,e\,N_u + e\,N_u ,
+m = \sqrt{\frac{I L}{A}} ,
 $$
 
-with $n_{\mathrm{pf}}$ units prefetched. For the running example ($N = 70.6$B in 80 units of 0.88B) at $p = 64$ and one prefetched unit: $17.6 + 3 \times 1.76 \approx 22.9$ GB, before activations. Two units held whole cost little at this size. At 405B or with units of several layers they cost more, which is one reason units are one layer each.
+which grows with the square root of the depth. If all layers of the example are recomputed, $m$ is about 2, and the memory falls by about a quarter.Keeping the input of every second layer \| In units of tokens × width: every layer 2 × 80 + 33.5 = 193.5 \| Every second layer: 2 × 40 + 2 × 33.5 = 147, every fourth: 2 × 20 + 4 × 33.5 = 174 The computation stays the same, because every layer is recomputed once in both cases. The rule goes back to a paper of 2016 that we did not read. The ZeRO paper summarises it as a reduction to about the square root of the activations for a third more computation [Rajbhandari et al. 2019, Section 3.2 Residual Memory Consumption].
 
-### Resharding after the forward pass
+Segments of two layers save about a quarter of the remaining activations in the example.
 
-Freeing a unit’s weights after its forward pass and gathering them again for the backward pass is what makes stage 3 cost 3 rather than 2 units of volume. FSDP offers both: reshard-after-forward frees AllGathered shards from other GPUs after forward [Zhao et al. 2023, 5.4. Efficient Training for Large Models] and gathers again in the backward pass, while its alternative keeps the unsharded weights until the backward pass is done. The second option is stage 2 in memory for the weights between the passes, at stage-1 volume. Two production choices show when it pays:
+#### Recomputation in layers with experts (research level)
 
-- Llama 3’s FSDP shards optimizer states and gradients, but for model shards we do not reshard after forward computation [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], avoiding the second all-gather. Llama 3 combines data parallelism with tensor and pipeline parallelism, so each GPU holds only a fraction of the weights, and pipelining runs several micro-batches through each stage per step. Without this choice, weights would be gathered again for every micro-batch.
-- TorchTitan, PyTorch’s reference training system, keeps FSDP’s full sharding, but in its experiments with pipeline parallelism uses the ZeRO-2 variant to avoid an all-gather per microbatch [Liang et al. 2024, B.10 Extended Experiments Analysis: Performance and Loss Converging, ‘B.10.1 Performance’], and by default does not reshard the last block after forward [Liang et al. 2024, B.1 Fully Sharded Data Parallel], since the backward pass needs it at once. FSDP itself keeps the outermost unit’s parameters after forward [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.1. Overlapping Communication and Computation’] for the same reason.
+In a layer with experts, tokens are sent to other accelerators and back (see Lecture 4.4). If the recomputed region contains this exchange, it is performed again, with the same bytes [Tao et al. 2026, Section 13.2 Recomputing a Routed Block Repeats Its Communication]. The cost of full recomputation then consists of repeated computation and repeated transport.
 
-Gradient accumulation raises the same question for gradients: with communication on every micro-batch, FSDP keeps gradients sharded. Without, each rank keeps unsharded gradients [Zhao et al. 2023, 3.3. Communication Optimizations, ‘3.3.4. Gradient Accumulation’] until the last micro-batch, trading memory for fewer reduce-scatters. Llama 3 accumulates gradients in FP32 over micro-batches and reduce-scatters them in FP32 [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], which puts its per-parameter count at 20 bytes rather than 16 in the notation of 1.1.
+The developers of Olmo-core measured this for a small model with one dense layer and seven layers with experts, on four B300 GPUs [Tao et al. 2026, Table 29]. Recomputing every layer reduced the peak memory from 103 to 77 GiB and the throughput from 54.7 to 43.2 thousand tokens per second on each GPU, or by 21% [Tao et al. 2026, Figure 62]. The same tokens thus took about 27% longer. This is less than a third in spite of the repeated exchange, so the third should be read as an estimate from operations alone. The measurement does not separate the repeated computation from the repeated exchange. On more than four GPUs, or across servers, the share of the exchange can be different.
 
-The volume of §1 also depends on the number of accumulated micro-batches $k_{\mathrm{acc}}$ per step (ours, from the collectives of §1, not read in a source for this lecture). If the weights are freed after each forward pass, every micro-batch gathers them twice, $2k_{\mathrm{acc}}N$ elements. If each micro-batch’s gradient is then reduce-scattered at once and kept sharded, the step moves $3k_{\mathrm{acc}}N$ elements. If the gradient is accumulated unsharded and reduce-scattered once, it moves $(2k_{\mathrm{acc}}+1)N$, at the memory cost above. Both give ZeRO’s $3N$ (written $3\Psi$ there) at $k_{\mathrm{acc}} = 1$. The unit is also elements, not bytes. TorchTitan’s default configuration of FSDP2 (below) puts BF16 on the parameter all-gather and FP32 on the gradient reduce-scatter, so the reduce-scatter sends 4 bytes per element against the 2 bytes of the 16-byte accounting. For the running example at $p = 64$ and $k_{\mathrm{acc}} = 1$ the stage-3 volume becomes $(2 + 2 + 4)\frac{p-1}{p}N = 556$ GB instead of 417 GB (about 11.1 s at 50 GB/s). The gradient collective doubles and the communication volume of the step grows by a third. The step time grows only by about 35 ms, 0.25% of the 14.09 s step of the schedule figure in §2, the longer exposed last reduce-scatter: at 16,384 tokens per rank a unit’s backward communication (34.7 ms of gather and 69.5 ms of FP32 reduce-scatter) still fits under its 117 ms of backward computation (our arithmetic, in `js/math/check.mjs`).
+Their advice is to begin with the smallest region that meets the memory limit, if possible one without the exchange [Tao et al. 2026, Section 13.5 Choosing a Recompute Policy]. The attention of the layer, or the computation inside the experts, can be recomputed without sending a token again.
 
-### FSDP2 and measured results
+Place the boundaries of a recomputed region so that the exchange between experts lies outside.
 
-FSDP2, the version in current PyTorch, replaces the FlatParameter with per-parameter DTensors sharded on dimension 0 [Liang et al. 2024, B.1 Fully Sharded Data Parallel], a DTensor being PyTorch’s distributed tensor, which records how a tensor is split across ranks (1.3 §4). This keeps each parameter’s identity, which enables finer-grained tensor-level quantization such as Float8 [Liang et al. 2024, B.1 Fully Sharded Data Parallel]. Against FSDP1, TorchTitan reports on average 7% less GPU memory on Llama 2 7B [Liang et al. 2024, B.1 Fully Sharded Data Parallel] and an average 1.5% gain in throughput [Liang et al. 2024, B.1 Fully Sharded Data Parallel]. The GPU count is not stated (Liang et al. 2024). TorchTitan’s default configuration of FSDP2 runs the parameter all-gather and the computation in BF16, and the gradient reduce-scatter and the optimizer update in FP32 [Liang et al. 2024, Appendix A Composable 4D parallelism walkthrough], so the reduce-scatter moves twice the bytes of the BF16 schedule above.
+## 7. Host memory and fewer bits
 
-The original FSDP paper measured full sharding on large models. GPT-175B on A100 GPUs, with prefetching, rate limiting, activation checkpointing, and BF16, achieved more than 173 and 186 TFLOPS per GPU at batch size 1 and 2 [Zhao et al. 2023, 5.4. Efficient Training for Large Models], about 55% and 60% of the A100’s BF16 peak. FSDP and DDP were similar at 611M and 2.28B parameters [Zhao et al. 2023, 5.2. Model Scale], after which DDP ran out of memory. T5-11B lost 7% of per-GPU TFLOPS from 8 to 512 GPUs [Zhao et al. 2023, 5.4. Efficient Training for Large Models], which the authors attribute to communication beginning to outweigh computation. By our reading, the per-GPU batch was fixed, so the work per GPU did not grow with the cluster. TorchTitan states the scale limit in the terms of this section: fully sharded data parallelism often suffices as the first degree of parallelism while communication is faster than computation, up to about 512 GPUs; beyond that collective latency grows linearly with world size [Liang et al. 2024, Section 3.3 Scaling with TorchTitan 4D Parallelism, ‘3.3.1 Scaling with FSDP’]. The latency term $(p-1)\alpha$ is what grows: at $p = 512$ and 5 µs per step, a single ring collective spends 2.6 ms in latency, about 0.6 s per step over the roughly 240 collectives of stage 3 (our arithmetic).
+**In short.** The host has more memory than the accelerators, but the link to it is slow. The optimiser state is needed once in a step, so it can be moved there at little cost. The activations of a layer are produced faster than the link can carry them, except for the inputs of the layers, which are small. A second possibility is to store numbers in fewer bits. The moments of Adam and stored activations tolerate this, whereas the master copy of the weights usually stays in 32 bits.
 
-## 3. Hybrid sharding and placement on bandwidth tiers
+### Optimiser state on the host
 
-**In short.** Sharding over every accelerator of a large cluster saves the most memory, but every gather then crosses the slowest network. Hybrid sharding cuts the cluster into groups: inside a group the training state is sharded, across groups it is copied, and the groups only need to average one slice of the gradients per step. If a group fits inside one server, all the frequent gathering stays on the fast links inside it. The catch is memory: the group must be large enough that its slices fit. For a 70-billion-parameter model a group of one server of eight accelerators is too small: its slices are 141 GB each. A group must span several servers, and then its gathers run over the slower network. Tensor parallelism inside each server helps: with the model already split eight ways there, a shard group of eight servers fits, and the data-parallel traffic is about one second per step.
+The host is connected to a GPU by PCIe (see Lecture 1.2 §4). The measured bandwidth for one GPU is 53 GB/s, where the specification allows 63 [Tao et al. 2026, Table 32]. We calculate with 53 GB/s, but a server can provide less. In the one described in Lecture 1.2 §4, a slower link next to the CPU limits the rate to about 16 GB/s, and the transfers below would take three times as long. Every byte that is moved out has to cross the link a second time in the same step [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe].
 
-### Shard groups and replica groups
+Moving a tensor is useful if it is not needed for longer than the transfer takes. The optimiser state meets this condition best, because it is used only in the update.
 
-FSDP’s sharding factor $F$ (our $p_{\mathrm{sh}}$) is the number of ranks a parameter is sharded over: $F = 1$ is vanilla data parallelism with AllReduce, $F = W$ fully shards, and $1 < F < W$ is hybrid sharding [Zhao et al. 2023, 3.2. Sharding Strategies], with $W$ the world size, our $p$. Hybrid sharding shards parameters within sharding groups and replicates them across replication groups [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’]. The gradient reduction becomes a reduce-scatter within each sharding group followed by an all-reduce of the shards within each replication group [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’]. TorchTitan implements the same layout, HSDP, on a 2-D device mesh, with FSDP inside each group and replication across groups [Liang et al. 2024, B.2 Hybrid Sharded Data Parallel].
+On each of the 64 GPUs it occupies 13.1 GB. Moving it to the host and back takes 0.5 s, against about 15 s for the step.Optimiser state to the host and back \| 12 bytes × 70 billion ÷ 64 = 13.1 GB \| 2 × 13.1 GB ÷ 53 GB/s = 0.50 s \| Without recomputed layers: 60.4 + 22.8 − 13.1 = 70 GB, and 14.0 s + 0.5 s = 14.5 s If the transfer runs while the next step computes, the cost can be hidden. The 13 GB are more than the recomputation of a quarter of the layers saves. It could then be omitted, and even with the full 0.5 s the step would take 14.5 s in place of 15.1 s.
 
-In our notation, with a shard group of $p_{\mathrm{sh}}$ ranks and $p_{\mathrm{rep}} = p/p_{\mathrm{sh}}$ copies of it, each rank keeps $16N/p_{\mathrm{sh}}$ bytes of state and sends per step
+NVIDIA’s developers measured a similar case. For DeepSeek-V3 on 256 H100s with long sequences, moving the optimiser state cost about 2% of the throughput in the worst case [Yan et al. 2026a, 6.2. Managing Activation Memory Growth].
 
-$$
-\underbrace{3\,\frac{p_{\mathrm{sh}}-1}{p_{\mathrm{sh}}}\,eN}_{\text{gathers and reduce-scatter, inside the group}} \;+\; \underbrace{2\,\frac{p_{\mathrm{rep}}-1}{p_{\mathrm{rep}}}\,\frac{eN}{p_{\mathrm{sh}}}}_{\text{all-reduce of the gradient shard, across groups}} .
-$$
+Move first what is used once in a step. Compare the time of the transfer, there and back, with the duration of the step.
 
-FSDP’s choice for hosts of $G$ accelerators (our $n_{\mathrm{node}}$) is a group per host, so that all-gathers and reduce-scatters stay inside it. The cross-host traffic per GPU is then $2M(W-1)/(GW)$ for hybrid sharding, against $2M(W-1)/W$ for full replication and $3M(W-1)/W$ for full sharding [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’], with $M$ the model size in bytes: a factor $n_{\mathrm{node}}$ less than DDP, or $2\frac{p-1}{p}\frac{eN}{n_{\mathrm{node}}}$ in our symbols. The paper aims hybrid sharding at models large enough to cause out of memory under full replication but that underuse memory under full sharding [Zhao et al. 2023, 3.2. Sharding Strategies, ‘3.2.2. Hybrid Sharding’].
+### Activations on the host
 
-**Worked numbers.** For the running example ($N = 70.6$B) on 512 H100s with a shard group of one node ($p_{\mathrm{sh}} = 8$), the state per GPU is $16 \times 70.6/8 = 141$ GB: it does not fit. Every shard group that fits spans at least two nodes, and then its gathers run at network speed: about 8.3–8.5 s of communication per step for groups of 16 to 512 ranks, against 14.0 s of computation at 16,384 tokens per GPU (our arithmetic, Figure 2). Tensor parallelism of degree $t = 8$ inside each node changes the picture. It divides the weights each GPU holds by 8 before sharding, so a shard group of eight such tensor-parallel groups, eight nodes in all, gives $16 \times 70.6/(8 \times 8) = 17.6$ GB per GPU, and the per-step data-parallel traffic falls to about 1.0 s, all of it between nodes. A shard group that stays inside one node ($p_{\mathrm{sh}} = 1$ with $t = 8$) is no sharding at all and leaves 141 GB per GPU. Tensor parallelism brings its own traffic, on the fast links and on the critical path of every layer (4.2).
+Activations are needed again within the same step, those of the last layer almost at once. To hide their transfer, the link has to carry the activations of a layer in the time in which the layer computes.
 
-**Figure 2.** Hybrid sharding of the running example on 512 H100s (64 nodes of 8), against the shard-group size. Left: static training state per GPU, with the 80 GB line. Right: data-parallel communication per step split by tier (teal over NVLink, slate over the network), with the step’s computation as a dashed line. At the caption state ($t = 8$ tensor parallelism in each node, shard groups of 8 tensor-parallel groups spanning 8 nodes, 16,384 tokens per GPU per step) the state is 17.6 GB per GPU and the data-parallel communication about 1.0 s per step against 14.0 s of computation. *Try:* switch to no tensor parallelism and note that the only group that stays inside a node (8 ranks) needs 141 GB per GPU, while every larger group sends 8.3–8.5 s per step over the network. Increase the shard group to see memory fall while communication barely changes. *Simplified:* our arithmetic with $N = 70.6$B; the token count is per GPU, so the computation per GPU does not change with $t$; ring collectives at 450 GB/s inside a node and 50 GB/s per GPU otherwise, 5 µs per step; hierarchical collectives, tensor-parallel traffic, and activations are not shown; compute at half the H100’s peak.
+A layer of the example produces 4.5 GB in 58 ms, or 78 GB/s. The link carries 53 GB/s, so at the assumed half of the peak rate at most two thirds of the activations could be moved without delay, and at the full rate one third. The input of the layer alone is different. It has 0.27 GB, which requires only 4.6 GB/s.Activations to the host \| One layer: 4.5 GB in 58 ms = 78 GB/s \| Its input alone: 0.27 GB in 58 ms = 4.6 GB/s
 
-### Placement in production
+In practice the link is slower, because transfers in both directions at the same time slow each other down by 15 to 25% [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe].
 
-The bandwidth hierarchy decides which axis goes where. Llama 3 orders its four dimensions \[TP, CP, PP, DP\] from the innermost, and puts data parallelism outermost because it can tolerate longer network latency by asynchronously prefetching sharded model weights and reducing gradients [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. One stage of its 405B pre-training ran on 8,192 GPUs with tensor parallelism 8, pipeline parallelism 16 and data parallelism 64 [Grattafiori et al. 2024, Table 4], at 430 TFLOPs per GPU. Later stages used 16,384 GPUs (Grattafiori et al. 2024). TorchTitan’s 70B configuration is the 2D layout of the worked example, FSDP 32 times TP 8 on 256 GPUs [Liang et al. 2024, Table 3], and FSDP’s authors describe the same rule: tensor-parallel communication, which blocks subsequent computation, is kept intra-node, and FSDP communication runs inter-node [Zhao et al. 2023, 7.1. FSDP Interoperability, ‘7.1.2. Tensor Parallelism’]. PaLM, on TPUs, partitioned each weight tensor over 3072 chips using 12-way model parallelism and 256-way fully sharded data parallelism [Chowdhery et al. 2022, Section 4 Training Infrastructure].
+Large runs move a selection. Megatron Core reports 10 to 18% less memory for 1.6 to 2% of the throughput [Yan et al. 2026a, 4.1. Breaking the Memory Wall, ‘Performance’].
 
-Mixture-of-experts models shift the choice back towards stage 1. DeepSeek-V3 applies 16-way pipeline parallelism, 64-way expert parallelism spanning 8 nodes, and ZeRO-1 data parallelism [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework]. Kimi K2 uses 16-way pipeline parallelism with virtual stages, 16-way expert parallelism and ZeRO-1 data parallelism [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’]. Olmo-core’s mixture-of-experts path switches to DDP so that the rank-local partition stays resident across accumulation [Tao et al. 2026, Section 4 Distributed Data Parallel], sharding only the FP32 master weights and optimiser state, which gives $6 + 12/D$ bytes per parameter [Tao et al. 2026, Figure 9] over $D$ replicas, while dense Olmo models keep FSDP/HSDP [Tao et al. 2026, Section 4.5 DDP and FSDP Optimize Different Bottlenecks]. The reasons are those of §2: with pipeline stages and expert parallelism, each GPU already holds a small fraction of the weights and processes many micro-batches per step, so re-gathering weights per micro-batch would cost more than the memory it saves. By our reading the 6 bytes are the BF16 compute weights and FP32 gradients that every rank keeps whole. How the axes are composed and their degrees chosen is 4.5.
+Divide the bytes of a layer by its computing time and compare the result with the bandwidth of the link. Usually only a selected part can be moved without delay, such as the inputs of recomputed layers.
 
-## 4. Variants that reduce or move the gathering traffic
+### Fewer bits
 
-**In short.** Fully sharded training gathers every weight twice per step over the slowest network in the cluster. Later systems attack this in four ways: (i) send the weights in fewer bits, (ii) keep a second copy of the weights inside each server after the forward pass, so the backward pass gathers locally, (iii) park that copy in the server’s main memory instead of on the accelerator, or (iv) choose separately, for weights, gradients, and optimiser state, how widely each is split. Each saves network traffic and pays in memory, in accuracy risk, or in engineering complexity, and each has been measured on one system and one cluster.
+The training state consists of 12 bytes in 32-bit numbers and 4 in 16-bit numbers. The 32-bit master copy is required so that small updates are not lost (see Lecture 1.1 §3). The other two 32-bit numbers, the moments of Adam, are running averages, and tolerate more rounding. DeepSeek-V3 stores them in 16 bits, without an observable loss of quality [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’], while the master copy and the accumulated gradients remain in 32 bits [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’]. This saves 4 of the 12 bytes.
 
-The variants below change the stage-3 schedule of §1 at one point each. We did not read the original ZeRO++ and MiCS papers. They are described as later papers describe them, and the descriptions do not always agree.
+Store the moments and selected activations in fewer bits before touching the master copy, and test the effect on the quality.
 
-### Quantised and hierarchical gathers: ZeRO++
+Layers with experts, and large runs that use the host
 
-As summarised by Dai et al., ZeRO++ has three parts: hpZ keeps a full copy of the model within each node, qgZ quantizes gradients before the reduce-scatter, and qwZ quantizes weights before the all-gather [Dai et al. 2024b, Section 2 Background]. The hierarchical part changes the backward pass: after the forward pass of a layer, hpZ repartitions its weights into a secondary copy replicated on each node [Dai et al. 2024b, Section 3 Algorithm], so the backward all-gather stays inside the node. FCDP’s accounting gives the price: ZeRO++ keeps ZeRO-3’s global shard plus a node-level secondary replica [Park et al. 2026, VI-A Memory Allocation Analysis], $W/p + W/n_{\mathrm{node}}$ per GPU for $W$ parameters (FCDP’s symbols $G$ and $g$ are our $p$ and $n_{\mathrm{node}}$), and cuts per-iteration inter-node traffic from 3W to 2W, a 33% reduction [Park et al. 2026, VI-B Communication Volume Analysis]. For the running example on nodes of eight, the secondary copy adds $2 \times 70.6/8 = 17.6$ GB of BF16 weights per GPU, roughly doubling the 17.6 GB of sharded state, and the inter-node volume per rank falls from 417 to 278 GB per step (our arithmetic).
+**Activations of a layer with experts.** The developers of Olmo-core calculated the case of a layer with experts on the faster B300. It produced activations at 384 GB/s, six times the rate of the link [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe]. Only about a sixth could have been hidden [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe], and they decided against this method. They add that this is a calculation for their case, and no general verdict [Tao et al. 2026, Section 24.1 Reducing Costs That Repeat Across the Step].
 
-The secondary copy also introduced a fault. The copy into it is an asynchronous device-to-device memcpy, and with ZeRO prefetch the backward AllGather can be queued while the module is still being copied [Dai et al. 2024b, Section 3 Algorithm], gathering uninitialised values. The runs produced NaN parameters and losses. Dai et al.’s fix is a CUDA synchronization between the memcpy and the AllGather [Dai et al. 2024b, Section 3 Algorithm]. Their setting is deliberately constrained: full-parameter fine-tuning [Dai et al. 2024b, Section 1 Introduction] of off-the-shelf models on A100 nodes on 600 GB/s NVLink with one 12.5 Gbps Ethernet NIC per node [Dai et al. 2024b, Section 4.1 Experimentation setup]. There stock hpZ was unstable for all four tested models [Dai et al. 2024b, Table 1] (Llama 2 7B, 13B and 70B, Falcon-40B), and the corrected version, with gradient quantisation on, gave +20% to +98% over qgZ alone, within 7% of stock hpZ [Dai et al. 2024b, Table 2]. The authors note that the failures depend on the hardware and fabric setup [Dai et al. 2024b, Section 1 Introduction]. Any prefetched collective carries the same hazard: it must still wait for every write to its input.
+**Activations and state on the host.** Kimi K2 recomputes and compresses first, and then moves the remaining activations to the host while the GPU computes [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’]. Kimi K2 keeps the optimiser state on the GPU when it is divided over many servers, and moves a part of it to the host when there are only about 32 [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’]. DeepSeek-V3 keeps an average of its weights, which is not needed for training itself, in the memory of the CPU [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Exponential Moving Average in CPU’]. The authors of ZeRO kept the training state off the host in 2019, because in earlier work up to half of the training time was spent on such transfers [Rajbhandari et al. 2019, Section 2.2 Non-parallelism based approach to reduce memory, ‘2.2.2 CPU Offload’]. The results differ because of what is moved, how often, and whether the transfer overlaps with computation.
 
-### Host-memory caching: FCDP
+**Activations in 8 bits.** Kimi K2 stores the inputs of several large products in 8 bits [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’] but does not compute in 8 bits, because preliminary tests suggested a risk for the quality [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’].
 
-FCDP, Fully Cached Data Parallel, keeps the secondary copy in host memory instead. It rests on a measurement on its testbed: moving 16 GB host-to-GPU over PCIe took 0.613 s, against 0.949 s for an inter-node all-gather over 100 Gbps RDMA [Park et al. 2026, III-C Host Memory as Underutilized Resource]. In its scheduled mode, each GPU reloads its slice from host memory in the backward pass and the GPUs then perform an intra-node all-gather over NVLink [Park et al. 2026, IV-C FCDP-Sched : Parameter Scheduling], which removes the backward inter-node all-gather. A cached mode keeps a layer’s parameters on the GPU while memory utilisation is below a threshold [Park et al. 2026, IV-D FCDP-Cache : Memory Management]. GPU memory stays at ZeRO-3’s level and each node holds a full parameter copy in host memory, about 2W bytes in FP16 [Park et al. 2026, VI-A Memory Allocation Analysis]. On four nodes of eight A40 GPUs over 100 Gbps InfiniBand [Park et al. 2026, V-A Methodology], FCDP was up to 41.3% faster than ZeRO-3 at matched maximum batch size [Park et al. 2026, V-C Maximum Batch Size Performance] (GPT-10B, 32 GPUs), and ZeRO++ ran out of memory on GPT-20B with 16 GPUs and GPT-30B with 32 GPUs [Park et al. 2026, V-B Strong Scaling Performance] where FCDP did not. The testbed’s network is slow relative to its PCIe links, which is the regime FCDP targets. On H100 nodes at 50 GB/s per GPU the comparison between the network and the host link (53 GB/s, §7) is closer.
+The same link can be sufficient for one tensor and far too slow for another.
 
-### Separate sharding factors: MiCS and Lins
+All methods together: a trillion parameters on JUPITER
 
-MiCS shards within subgroups smaller than the cluster. Dai et al. describe it as AllGather confined to high-bandwidth subgroups and AllReduce between groups [Dai et al. 2024b, Section 2 Background], the hybrid sharding of §3, while FSDP’s authors describe it as a global AllReduce followed by sharding within each partition group [Zhao et al. 2023, 6. Related Work]. Lins generalises the choice: parameters, gradients and optimizer states each choose Full-Replica, Full-Sharding or Partial-Sharding [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶11], under a rule that forbids a GPU holding gradients or optimizer states unrelated to its local parameters [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶41], with the factors chosen by a profiling-based solver. For LLaMA-7B on 1024 A800 GPUs with four HDR InfiniBand NICs per node [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶72], it chose replicated weights and gradients with optimiser state sharded within a node and reported 51% MFU against 36% for ZeRO-1, 35% for MiCS and about 4% for ZeRO-3 and ZeRO++ [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶81], with ZeRO++’s quantization disabled [Lins: Reducing Communication Overhead of ZeRO for Efficient, ¶29]. A 7B model fits on one GPU with sharded optimiser state, so this is the regime where full sharding over 1,024 ranks is the wrong tool (§2–§3), and the 4% says more about that than about ZeRO-3 in its intended range.
+The EUROPA consortium described how it prepared the training of a mixture of experts with 952 billion parameters, of which 33 billion are active for each token [EUROPA 2026, 1T MoE on JUPITER, Featured projects], on the European supercomputer JUPITER. Each module joins a GPU with 96 GB to a CPU with 120 GB. The link between them carries 900 GB/s, 36 times as much as the network there [EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints]. The network offers about 25 GB/s for each GPU [EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints], half of the rate of a card in our example. We infer that each GPU gathers its experts in a rail group, because the experts differ between the four GPUs of a server.
 
-### Fewer bits per gathered weight
+**Layout.** The state is divided over 384 GPUs. The experts are distributed over the four GPUs of a server, and there is no pipeline [EUROPA 2026, 1T MoE on JUPITER, The machine and its constraints]. The exchange between experts is difficult to hide and stays on the fast links, whereas the gathers of the weights can be hidden and use the network.
 
-Sending weights in eight bits halves the all-gather volume. FSDP2’s per-parameter sharding makes this possible in PyTorch: TorchTitan applies Float8 to linear layers, composable with FSDP2, including Float8 all-gather [Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.4 Boosting throughput with mixed preci…], and Megatron Core notes that FP8/FP4 primary weights halve parameter all-gather traffic [Yan et al. 2026, 5.2. The Impact from Reduced-Precision Training on All Three Walls, ‘5.2.2. Breaking the…]. With block-scaled formats the shard boundaries matter (§5).
+**Steps.** The team reports the gains one by one. They do not form one sequence, because the length of the sequences changed as well: it began at 32,768 tokens and grew to 49,152 and then to 65,536 [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace].
 
-#### Topology-aware sharding: HyperParallel-FSDP (research level)
+| Measure                                                            | Reason                                                                                                             | Tokens per second and GPU                                                                   |
+|:-------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------|
+| Store only the inputs of the layers (§6)                           | longer sequences, which hide the gathers (§2)                                                                      | 90 to 370 [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace]                  |
+| Move these inputs to the CPU                                       | 55 GiB on each GPU [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace] did not fit beside the weights | 370 to 508 [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace]                 |
+| Compute the step of Muon on the GPU instead of the CPU             | it fell from 41.7 to 2.2 s                                                                                         | 441 to 597 [EUROPA 2026, 1T MoE on JUPITER, FlexShard: Muon without the communication]      |
+| Allocate the buffers of the gathers in the pool of the computation | peak memory from 88.1 to 74.6 GiB                                                                                  | 996 to 1,210 [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams]                    |
+| All together, with further measures                                |                                                                                                                    | about 1,300 [EUROPA 2026, 1T MoE on JUPITER, Upstreaming contributions and closing remarks] |
 
-HyperParallel-FSDP, a system for Huawei Ascend clusters whose nodes (“supernodes”) join many accelerators by a high-bandwidth fabric, changes the collectives rather than the volume. Inside a supernode it issues one collective per parameter, in which the all-gather input is each parameter’s own shard and the output lands in a persistent buffer [Sun et al. 2026, 5.1. Per-Parameter Zero-Copy Communication] of which the full parameter is a view, so nothing is copied into or out of a packed buffer, and across supernodes one fused all-reduce per unit [Sun et al. 2026, 5.2. Two-Tier HSDP: Fused Reduction without Copies] carries the replica traffic, the hybrid layout of §3. Its comparison with PyTorch FSDP2 trained Qwen3-30B-A3B over 16 accelerator dies, where mean step time fell from 3.720 s to 2.614 s (−29.7%) [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…]. The FSDP2 trace shows 451.1 ms of copy-in/copy-out work around its collectives [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…], but the two runs also differ in prefetch depth (1 vs 0) and in expandable allocator segments [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment B: 16-Die Comparison against PyTorc…]. The second comparison, a 7B-class dense model on 128 ranks, is against Megatron DDP with distributed optimizer [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment C: 128-Rank Comparison against Mega…], that is stage 1, not a fully sharded system, and gives 6,185.2 ms to 4,606.7 ms (−25.5%) [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment C: 128-Rank Comparison against Mega…], with disclosed configuration differences and one run per system [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment C: 128-Rank Comparison against Mega…]. Prefetch depth alone changes exposed communication in the schedule of §2, and the allocator setting favours the other side, so the −29.7% does not isolate the per-parameter design. In the authors’ 505B mixture-of-experts run on 768 ranks, FSDP communication is 2.9% of step time, while expert-parallel dispatch takes 19.5% [Sun et al. 2026, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…]: in that run, data-parallel gathering was not the bottleneck. Megatron’s own fully sharded implementation makes a related, smaller change, aligning shard boundaries with flattened communication buffers to avoid copies, cutting communication overhead about 10% in Llama 3 405B training [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘Zero-Copy Communication’].
+In the first row, the repeated computation did not lengthen the step, because the GPU was waiting anyway: it had been idle for most of the step [EUROPA 2026, 1T MoE on JUPITER, Activation offloading to Grace].
 
-## 5. Sharding layouts for matrix optimisers and block-scaled formats
+The third row is consistent in itself: at 65,536 tokens, the two rates correspond to steps of 149 and 110 s, and the difference is the time saved in the optimiser.Duration of a step before and after \| 65,536 tokens ÷ 441 tokens per second = 149 s \| 65,536 ÷ 597 = 110 s, or 39 s less
 
-**In short.** Fully sharded training cuts every weight matrix into horizontal strips, one per accelerator. Adam does not mind, because it updates each number on its own. Two newer ingredients do mind. The Muon optimiser transforms each weight matrix as a whole, so a strip is not enough. Low-precision formats store one scale factor per small block of numbers, so a strip boundary that runs through a block splits its scale. The 2026 answers change the layout: give each whole matrix to one owner, or cut along block boundaries, and accept a different communication pattern in exchange.
+**Memory that nobody can use.** The fourth measure repaired a loss that appeared after an upgrade of the software [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams]. PyTorch keeps a separate pool of memory for each queue of the GPU, and memory freed in one pool can be used only by the same queue [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams]. The queues for communication held 27.3 GiB, of which 6.4 were in use [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams], while the computation found no free block of 4 GiB.
 
-### Row shards and matrix optimisers
+**Strength of the evidence.** These are the consortium’s own measurements on one machine. At 1,300 tokens per second a GPU performs 256 TFLOP/s, about 26% of the peak rate of an H100, if the GPU in these modules has the same.Rate of computation on JUPITER \| 6 × 32.8 billion × 1,300 tokens per second = 256 TFLOP/s \| ÷ 989 TFLOP/s = 26% The report describes the preparation and contains no result of a complete run (EUROPA 2026, 1T MoE on JUPITER).
 
-Adam’s update is element-wise, so a rank can update its shard without knowing the rest of the matrix. FSDP’s authors already noted the exception: because the shards ignore parameter boundaries, any optimizer computation that depends on an original parameter’s unsharded value (e.g. vector norm), its tensor structure (e.g. approximate second-order optimizers), or require global states [Zhao et al. 2023, 7.2. Limitations, ‘7.2.1. Mathematical Equivalence’] is not equivalent to local training. Muon, an optimiser that orthogonalises the update of each weight matrix (treated as an optimiser in Part 3), is such a case: it orthogonalizes momentum-smoothed updates with Newton–Schulz and therefore requires each complete 2D matrix as optimizer input [Gao et al. 2026, Abstract]. Existing integrations sit at two ends: ZeRO-3 versions keep sharded memory but add matrix-wide communication after the backward pass; ZeRO-1 owner versions make updates local but keep full parameters on every rank [Gao et al. 2026, Section 1 Introduction]. Gathering every matrix on every rank also repeats the work: naive gather-then-compute repeats Newton–Schulz S times in an S-way shard group [Sun et al. 2026, 6.1. Challenges: Matrix Semantics vs. Sharded Layouts], and R times more across R replicas.
+The sequence of measures followed one question each time: does the GPU wait for the network, for memory, or for the CPU?
 
-### Owner layouts: MatrixFSDP and HyperParallel-FSDP
+#### Moving single pages instead of whole tensors (research level)
 
-MatrixFSDP changes where the matrices live after resharding: each 2D matrix lives whole on its owner rank, with empty shards elsewhere [Gao et al. 2026, Section 3 Approach: Owner-Shaped ZeRO-3], and the small non-matrix tensors of a unit are packed into one more owner role. The ordinary backward reduction then delivers each matrix’s full gradient to its owner, and the optimiser step needs no collective. The communication moves into the forward and backward passes, where the owners send their matrices to all ranks. The paper models the cost of a unit by $\gamma_B$, the largest owner’s share of the unit’s bytes relative to an even split, so that a block with one large owner can be bandwidth-poor ($\gamma$ near $W$), while balanced owners ($\gamma$ near 1) match ordinary FSDP’s leading term [Gao et al. 2026, Section 4.2 Owner-segment communication collectives, ‘Bandwidth model’]. Matrices already split by tensor parallelism are not owner-placed [Gao et al. 2026, Section 3 Approach: Owner-Shaped ZeRO-3].
+Frameworks usually move whole classes of state, such as the complete optimiser state, even if only a small part does not fit. The system TRANSIT moves only the overflow. It places all tensors in a memory that CPU and GPU share, and lets the GPU read pages on the host in place, without copying them first [Kim et al. 2026b, 4.2. Implementation and Deployment].
 
-**Worked numbers.** A layer of the running example has seven matrices: the query and output projections ($8192 \times 8192$, 67.1M parameters each), the key and value projections ($8192 \times 1024$, 8.4M each) and three feed-forward matrices ($8192 \times 28{,}672$, 234.9M each). With one layer per unit and a shard span of 64, seven ranks own a matrix and 57 own nothing in that unit. The largest owner holds 234.9M parameters against an even share of 13.4M, so $\gamma_B \approx 17.6$ (our arithmetic). Units of one layer are too small for the owner layout at this span. It needs units with many matrices or smaller spans, which matches the authors’ own statement that the gain is smaller on single-node runs, under heavy gradient accumulation, and under fixed-model strong scaling where W exceeds the number of large owner roles [Gao et al. 2026, Section 7 Conclusion].
+For Llama 3 70B on 16 H100s, TRANSIT left 26 GB for each GPU on the host, whereas three other methods moved 80, 108, and 125 GB [Kim et al. 2026b, 5.2. Memory Oversubscription Performance]. It reached 433 TFLOP/s on each GPU [Kim et al. 2026b, 5.2. Memory Oversubscription Performance], against 258, 272, and 305 [Kim et al. 2026b, 5.2. Memory Oversubscription Performance] with these methods, and 418 on 24 GPUs without any transfer. All runs used full recomputation. Part of the difference is the amount that is moved, and not only the way of moving it. In a separate test, the rate of each GPU stayed above 90% with up to half the GPUs [Kim et al. 2026b, 5.3. Scale-In Efficiency]. With larger reductions, of 60 and 75%, it fell by 18 and 25% [Kim et al. 2026b, 5.3. Scale-In Efficiency] for two models with experts.
 
-Measured on up to 64 A100-80GB GPUs over InfiniBand [Gao et al. 2026, Section 5.1 Setup], the optimiser step of a 3.2B model on one node takes 87 ms against 367 ms for stock FSDP2-Muon [Gao et al. 2026, Section 5.2 Optimizer-step and end-to-end speedup]. In weak scaling from one to eight nodes the optimizer-step speedup grows from 4.2x to 54.6x, and end-to-end speedup from 1.37x to 2.15x at its 4-node peak [Gao et al. 2026, Section 5.5 Scaling]. Memory sits between the two ends: 2.7 GB per rank against 18.5 GB for ZeRO-1 owner placement [Gao et al. 2026, Section 5.4 Memory] for a 4.3B model, but 0.6 GB per rank more than stock FSDP2-Muon, a 29% premium [Gao et al. 2026, Section 5.4 Memory].
+This answers another question than the rest of the lecture: how few accelerators are enough. A run on fewer GPUs takes longer, even if each of them works as fast as before.
 
-HyperParallel-FSDP keeps the storage layout and assigns compute instead. It first asks whether any sharding axis cuts the matrix plane [Sun et al. 2026, 6.3. Layout-Semantics-Driven Parameter Grouping]. Expert weights sharded along the expert axis are whole matrices already and are orthogonalised locally. Each cut matrix is assigned to exactly one rank of its shard group by greedy size balancing [Sun et al. 2026, 6.4. Shard-Domain Deduplication], which alone gathers and orthogonalises it. Against three alternatives on 16 Ascend NPUs it reports shorter combined stage times, 5.43% against DMuon on a 30-layer dense Qwen3-14B-Base [Sun et al. 2026, Table 7], 15.99% against MatrixFSDP on a 24-layer variant [Sun et al. 2026, Table 7] and 6.19% against FlexShard’s distributed Muon on Qwen3-30B-A3B [Sun et al. 2026, Table 7]. Each comparison uses a different model and one profiled step, and against DMuon and MatrixFSDP its own optimiser step is longer. The gain comes from the rest of the step, where MatrixFSDP’s owner traffic overlaps only 43.81% with compute, against 82.25% [Sun et al. 2026, 7.4. Layout-Driven Distributed Muon Comparison, ‘MatrixFSDP’].
+Move only what does not fit. Judge a reduction in GPUs by the time to the result as well as by the rate of each GPU.
 
-### Block-aligned shards: FlexShard
+## 8. Choosing an arrangement
 
-Block-scaled formats such as FP8 with per-block scales or NVFP4 (Part 3) store one scale per block of values. TorchTitan’s developers describe the problem with row shards: since the sharding boundaries may not necessarily align with quantization blocks [PyTorch 2026, TorchTitan and TitanRL post, FlexShard], the gathers must either run in BF16 or send the scales in separate collectives. FlexShard, their sharding layer, adds an Owned placement, in which one rank holds a whole parameter, and BlockShard, 2D tile-aligned sharding [PyTorch 2026, TorchTitan and TitanRL post, FlexShard]. Their reported gains are from a blog post: for Muon, optimizer time drops by up to 79% versus FSDP only on DeepSeek-V3 with 256 H100s [PyTorch 2026, TorchTitan and TitanRL post, FlexShard], and for FP8 weights, block-aligned FP8 parameter all-gathers improve step time by up to 20% on Llama 3 405B at 256 H100s [PyTorch 2026, TorchTitan and TitanRL post, FlexShard]. As HyperParallel-FSDP’s authors describe it, FlexShard declares a per-parameter compute layout beside the storage layout and lowers the transition onto packed all-to-all collectives [Sun et al. 2026, 6.2. Design Stance: a Local Programming Model over an Internal Global Plan].
+**In short.** The choice follows from a few calculations in a fixed order: the state on each accelerator, the activations of a sequence, and the tokens that hide a gather at the bandwidth of the group. For the example, full division over whole servers is simple. By our calculation it is faster than a split of the layers if the exchanges inside the layers are slow, and about equal if they are fast. It reaches its limits when each GPU receives fewer tokens than a sequence, when sequences are long, or when the network is slow.
 
-In all three systems the layout in which a parameter is stored, gathered and updated is chosen per parameter rather than fixed by the data-parallel wrapper. They differ on where to pay, in the optimiser step (gather per matrix), in the model path (owner broadcasts), or in all-to-all transitions between layouts, and the only comparison among them is HyperParallel-FSDP’s own, with a different model for each pair.
+### The order of the decisions
 
-## 6. Activation memory and recomputation
+1.  **Does the state fit?** Calculate 16 bytes for each parameter, or 18 to 20 with gradients in 32 bits, depending on whether a 16-bit gradient is kept as well. Divide by the number of GPUs that share the state, and add three to four whole layers.
+2.  **Do the activations of one sequence fit?** Add 34 bytes for each token, number of the width, and layer. If they do not fit, recompute the cheap operations first, and then a part of the layers.
+3.  **Which bandwidth does the group reach?** Count the GPUs of each server that belong to it, and use a measured rate.
+4.  **Are the gathers hidden?** Compare the tokens of a pass with the threshold of §2. If they are too few, use larger passes, keep the weights whole between passes, or divide the model as well.
+5.  **Is the calculation right?** Measure a step on a few servers, and identify in the profile where the GPU waits.
 
-**In short.** Sharding shrinks the model’s state, but not the activations, the intermediate results each layer keeps for the backward pass. These grow with the number of tokens, and once the state is sharded they are usually the largest item. The old rule that attention needs memory growing with the square of the sequence length no longer holds when attention is computed with FlashAttention, which never stores the attention matrix. What remains grows in proportion to the sequence length. The remaining activations can be thrown away and recomputed in the backward pass: cheap operations almost for free, whole layers at the price of one extra forward pass. In mixture-of-experts models, recomputing a layer can also repeat its communication.
+Decide in the order state, activations, bandwidth, and threshold, and then measure.
 
-#### Background: why the backward pass needs the forward pass’s tensors (research level)
+### Two arrangements for the same 64 GPUs
 
-*Chain rule and matrix-multiply gradients: standard results, not read for this lecture (textbook: Goodfellow, Bengio and Courville, Deep Learning, 2016, the section on back-propagation, named from memory, unchecked). The sizes for the running example are ours.* A layer computes $y = x\mathbf W$, with $x$ the activations arriving from the previous layer (one row per token) and $\mathbf W$ the weight matrix (bold, as in 3.3, to keep it apart from the world size $W$ of the papers and from the activation bytes $A_{\mathrm{layer}}$). Given $\partial\mathcal{L}/\partial y$ from the layer above, the backward pass needs two products,
+**Full division.** All 64 GPUs share one state. Each processes its four sequences one after another, recomputes the cheap operations and a quarter of the layers, and uses 71 GB. A step takes 15.1 s (§6).
 
-$$
-\frac{\partial\mathcal{L}}{\partial \mathbf W} = x^{\top}\,\frac{\partial\mathcal{L}}{\partial y},\qquad
-\frac{\partial\mathcal{L}}{\partial x} = \frac{\partial\mathcal{L}}{\partial y}\,\mathbf W^{\top}.
-$$
+**Split layers.** The eight GPUs of a server share every layer, as in Lecture 1.1, and the eight servers are copies of each other, with the optimiser state divided among them (stage 1). Nothing is recomputed, and a GPU requires 59 GB. The step takes 17.5 to 24.3 s, depending on the rate that the exchanges inside the layers reach.
 
-The first contains $x$, the input of the forward product. It cannot be obtained from anything the backward pass receives, so $x$ must be kept from the forward pass until this layer’s backward pass runs. The same holds for non-linear operations. The derivative of the SiLU function $x\,\sigma(x)$ is a function of $x$, so the backward pass needs its input. Hence the table below lists the *inputs* of the matrix multiplies and of the non-linear operations.
+| Share of the peak rate | Full division | Split layers   |
+|-----------------------:|--------------:|:---------------|
+|                    40% |        18.9 s | 20.9 to 27.7 s |
+|                    50% |        15.1 s | 17.5 to 24.3 s |
+|                    70% |        10.8 s | 13.6 to 20.4 s |
 
-Two properties follow. First, the number of stored values is proportional to the number of tokens processed, because $x$ has one row per token. The parameters, by contrast, have the same size whatever the batch. Second, sharding the weights, gradients and optimiser state over data-parallel ranks does not touch activations: each rank still processes its own tokens through every layer, and the activations of those tokens exist only on that rank. Among the ways of splitting the work, fewer tokens per rank (a smaller batch, or context parallelism) and tensor parallelism reduce them, the latter fully only together with sequence parallelism (4.2). Pipeline parallelism does not for its first stage (4.3). Recomputation, offloading and fewer bits are the other levers (§6 and §7).
+In the table, full division is faster at every compute rate.Steps at other compute rates \| 40% of the peak: full division 18.9 s, split layers 20.9 s at 370 GB/s to 25.7 s at 150 GB/s, and up to 27.7 s with exposed sequence parallelism \| 50% of the peak: full division 15.1 s, split layers 17.5 s at 370 GB/s to 22.3 s at 150 GB/s, and up to 24.3 s with exposed sequence parallelism \| 70% of the peak: full division 10.8 s, split layers 13.6 s at 370 GB/s to 18.4 s at 150 GB/s, and up to 20.4 s with exposed sequence parallelism Three assumptions favour it. Hidden communication is counted as free. If the computation became 6 to 33% slower during the 5.5 s of transfer, as in the test described in Lecture 1.1 §5, the step would take 0.3 to 1.4 s longer.Slower computation beside the exchanges \| Transfer in a step: 4 passes × 239 × 5.7 ms = 5.5 s \| 6% slower: 5.5 s × (1 − 1 ÷ 1.06) = 0.3 s of computation lost \| 33% slower: 5.5 s × (1 − 1 ÷ 1.33) = 1.4 s The recomputation of the cheap operations is counted as free as well, and could add up to 0.7 s (§6). With both costs, full division takes up to 17.2 s.Full division with its costs included \| Step of §6: 15.1 s \| Computation slowed by 33% during the exchanges: 1.4 s \| Cheap operations at 5% of the computation: 0.7 s \| Sum: 17.2 s Finally, the split layers are assumed to hide none of the exchanges inside a layer, although programs can overlap a part of them (see Lecture 1.3 §5).
 
-For the running example one layer stores $33.5\,sbh$ bytes (the table below). Per token that is $33.5\times 8{,}192 = 274$ kB per layer and 22 MB over 80 layers. At 8,192 tokens ($s = 8{,}192$, $b = 1$) this is 180 GB. The BF16 weights, $2N = 141$ GB, are matched by the activations of about 6,400 tokens. Beyond that many tokens per rank the activations exceed the weights. They exceed the 17.6 GB of sharded state at 64 ranks already at about 800 tokens, which is why they dominate once the state is sharded. At the 16,384 tokens per rank of the schedule figure in §2, taken as one micro-batch per step, they come to about 360 GB (our calculation, $21.95\ \mathrm{MB}\times 16{,}384$, in `js/math/check.mjs`), so the figure’s 22.9 GB peak holds only with activations left out. Keeping them within an 80 GB device needs recomputation, offloading, smaller micro-batches with gradient accumulation, or tensor and sequence parallelism.
+Full division thus keeps a clear advantage if these exchanges run at 150 GB/s, the rate measured for buffers of similar size (22.3 s). At 370 GB/s (17.5 s) the two arrangements are about equal, and only a measurement can decide.
 
-Recomputation follows from the same fact. If $x$ is not kept, the backward pass can rebuild it by running the forward pass of that layer again from the last tensor that was kept. This trades computation for memory: one extra forward pass per rebuilt layer.
+A published configuration agrees with the limit given by the sequence. In a test of Megatron-LM with sequences of 4,096 tokens, a model with 70 billion parameters had 2,048 tokens for each GPU [How to Scale Your Model, Ch. 12, ¶190], half a sequence, and was divided over 16 GPUs [How to Scale Your Model, Ch. 12, ¶191].
 
-### What a layer stores
+The calculation for split layers
 
-The backward pass of a layer needs the inputs of its matrix multiplies and of its non-linear operations. For a pre-norm layer with grouped-query attention and a SwiGLU feed-forward block, the shape of Llama 3, the stored tensors in BF16 are, in units of $sbh$ bytes for $s$ tokens, $b$ sequences and hidden size $h$ (our count):
+Each server processes its 32 sequences one after another. The computation takes 13.9 s, and the exposed part of the gradient exchange, in rail groups, 0.3 s. The exchanges inside the layers are added. With the 370 GB/s that were measured for very large buffers they take 3.3 s, and the step 17.5 s. With the 150 GB/s measured for buffers of similar size they take 8.0 s, and the step 22.3 s.The step with split layers on 64 GPUs \| State with stage 1: (4 + 12 ÷ 8) × 70 billion ÷ 8 = 48.1 GB, and activations of one sequence 11.2 GB, together 59.4 GB \| Computation: 13.9 s \| Exchange inside the layers: 8.0 s at 150 GB/s, 3.3 s at 370 GB/s \| Gradients: 2 × 7/8 × 17.5 GB ÷ 50 GB/s = 0.61 s, of which 0.29 s are hidden by the last backward pass \| Sum: 22.3 or 17.5 s \| With the further quarter of sequence parallelism, if none of it is hidden: 24.3 or 18.3 s The 59 GB presuppose sequence parallelism. If its further exchanges are not hidden, the step takes 18.3 to 24.3 s.
 
-| Stored tensor | Size | Running example ($h_{\mathrm{ff}} = 3.5h$, $n_{kv} d_{\mathrm{head}} = h/8$) |
-|:---|:---|---:|
-| inputs of the two RMSNorms | $2 \times 2\,sbh$ | 4 |
-| outputs of the two RMSNorms (inputs of the QKV and gate/up projections) | $2 \times 2\,sbh$ | 4 |
-| queries, keys, values | $2\,sbh + 2 \times 2\,sb\,n_{kv} d_{\mathrm{head}}$ | 2.5 |
-| attention output (input of the output projection) | $2\,sbh$ | 2 |
-| gate and up projections (inputs of the SwiGLU backward) | $2 \times 2\,sb\,h_{\mathrm{ff}}$ | 14 |
-| SwiGLU product (input of the down projection) | $2\,sb\,h_{\mathrm{ff}}$ | 7 |
-| total |  | 33.5 |
+Lecture 1.1 §5 obtained 15.5 s for the same split of the layers at 150 GB/s, on 512 GPUs. It calculated with the full peak rate, at which the computation takes 7.0 s, whereas we assume half of it and therefore 13.9 s.
 
-The attention matrix is missing from the table. Without an IO-aware kernel, the softmax probabilities, $a\,s^2 b$ values per layer, are stored as well: $2as^2b$ bytes without dropout, $5as^2b$ in Korthikanti et al.’s GPT layer with dropout (1.1 §3). FlashAttention’s design goal was not storing the large intermediate attention matrix for the backward pass [Dao et al. 2022, Section 1 Introduction]: by storing the output $\mathbf{O}$ and the softmax normalization statistics $(m,\ell)$, it recomputes the attention matrix in the backward pass [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation], which its authors call a form of selective gradient checkpointing [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation]. With it, activation memory is linear in $s$: 33.5 $sbh$ per layer for the running example, close to Korthikanti et al.’s 34 for a different layer (their count has dropout masks and a GeLU block of width $4h$, while ours has grouped-query attention and SwiGLU), which is a coincidence of different terms.
+The exchanges inside the layers decide the result, so measure their rate first.
 
-**Worked numbers.** At $s = 8{,}192$ and $b = 1$, $sbh = 6.7\times10^7$, so one layer stores 2.25 GB and 80 layers 180 GB. With tensor and sequence parallelism of degree $t = 8$, which split every one of these tensors (4.2 §1–§2), 22.5 GB per GPU. Storing the attention matrix would add $2as^2 = 8.6$ GB per layer and raise the total to 867 GB, or 108 GB at $t = 8$ (our arithmetic, Figure 3).
+### Where full division alone reaches its limits
 
-### Selective recomputation before and with FlashAttention
+The example suits full division, because each GPU has several whole sequences and a fast network. Four changes end this.Limits in the example \| One million tokens ÷ 512 GPUs = 2,048 \| Longest sequence: 57.2 GB ÷ 6.49 GB × 4,096 = 36,116 tokens
 
-Korthikanti et al. introduced *selective recomputation* for exactly the quadratic term: the $5as/h$ part of their formula is due to the attention core after the QKV projection: the $QK^{T}$ matrix multiply, softmax, softmax dropout and attention over V [Korthikanti et al. 2022, Section 5 Selective Activation Recomputation], operations with large outputs and few FLOPs, and recomputing them saves 70% (GPT-3) and 65% (MT-NLG) of activation memory [Korthikanti et al. 2022, Section 5 Selective Activation Recomputation]. FlashAttention performs the same recomputation inside the attention kernel. With FlashAttention, “selective recomputation” in Korthikanti et al.’s sense therefore adds nothing. What can still be recomputed cheaply are the element-wise operations: the RMSNorm outputs and the SwiGLU product, 11 of the 33.5 units in the table, at negligible FLOPs (our count). TorchTitan exposes this choice operator by operator: full AC recomputes everything in a block; op-level selective AC keeps the outputs of compute-heavy operators and recomputes the rest; layer-level selective AC applies full AC to every $x$-th block [Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.1 Navigating compute-memory trade-offs…].
+| Change                         | Consequence in the example                                                             |
+|:-------------------------------|:---------------------------------------------------------------------------------------|
+| more GPUs for the same batch   | on 512 GPUs, half a sequence for each                                                  |
+| longer sequences               | above about 36,000 tokens, a sequence no longer fits even if all layers are recomputed |
+| a slower network               | with one card of 12.5 GB/s for each server, 39,000 tokens are needed in a pass         |
+| smaller layers on many servers | gathers of 128 MiB over 32 servers reached at most 120 GB/s                            |
 
-Production systems recompute the operations with the most bytes per FLOP. DeepSeek-V3, whose attention is multi-head latent attention (MLA, which stores a compressed latent per token and expands it by up-projections; 3.2 §1), recomputes all RMSNorm operations and MLA up-projections during back-propagation [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Recomputation of RMSNorm and MLA Up-Projection’]. Kimi K2 applies recomputation to inexpensive, high-footprint stages, including LayerNorm, SwiGLU, and MLA up-projections [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Selective recomputation’], plus the MoE down-projections. Megatron Core gives per-GPU savings for DeepSeek-V3 on 256 GPUs: MLA up-projection 30.4 GB, SwiGLU 3.8 GB, LayerNorm 8.2 GB [Yan et al. 2026, Table 4], at under 5% extra compute [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘4.1.4. Recomputation: Trading Compute for Memory’]. At a 64K-token sequence, by contrast, recomputing attention adds about 18% compute for 9 GB [Yan et al. 2026, 6.2. Managing Activation Memory Growth]. At the other end, Llama 3, by freeing unused stage inputs and outputs early, pre-trains at 8K sequence length without activation checkpointing [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], with tensor parallelism of 8 dividing the activations as in the worked numbers.
+The first is the case of Llama 3 (§3). Lecture 4.5 §1 shows how several methods are combined.
 
-### Full recomputation and checkpoint spacing
+If each GPU receives at least one whole sequence that fits into its memory, begin with full division over whole servers. Otherwise divide the model as well, by splitting the layers or by a pipeline. If only the gathers are exposed, first compare the remedies of step 4.
 
-Full recomputation keeps only each layer’s input, $2sbhL$ bytes for single-layer groups [Korthikanti et al. 2022, Section 5 Selective Activation Recomputation], and rebuilds one layer’s activations at a time in the backward pass: 13.0 GB for the running example at $s = 8{,}192$ and $t = 1$, 1.6 GB at $t = 8$ (our arithmetic). The price is one extra forward pass, $2N$ of the $6N$ FLOPs per token, so about 33% more computation. Korthikanti et al. measured 39% on one transformer layer of their 22B model [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer] and explain the excess: it comes from an optimization that overlaps all-reduce with the weight-gradient computation [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer], which recomputation disturbs. Megatron Core gives about 33% extra compute for full-layer recomputation, and more for mixture-of-experts layers because it repeats the expert-parallel all-to-all [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘4.1.4. Recomputation: Trading Compute for Memory’].
+## 9. Summary
 
-Checkpoints need not sit at every layer. Keeping the input of every $L_{\mathrm{seg}}$-th layer and rebuilding segments of $L_{\mathrm{seg}}$ layers costs $2sbh\,L/L_{\mathrm{seg}}$ bytes for the checkpoints plus one segment’s activations, $L_{\mathrm{seg}}A_{\mathrm{layer}}$, with $A_{\mathrm{layer}}$ the bytes one layer stores. The sum is smallest at $L_{\mathrm{seg}}^{*} = \sqrt{2sbh\,L/A_{\mathrm{layer}}}$, where both terms grow as $\sqrt{L}$ (our derivation). This is the square-root rule of Chen et al. (2016, a paper we did not read), which ZeRO summarises as reducing activation memory by approximately the square root of the total activations at the expense of 33% re-computation overhead [Rajbhandari et al. 2019, Section 3.2 Residual Memory Consumption]. For the running example $A_{\mathrm{layer}} = 33.5\,sbh$, so $L_{\mathrm{seg}}^{*} \approx 2$: two-layer segments need 147 $sbh$ against 194 $sbh$ for one-layer segments (our arithmetic). The saving is modest because one transformer layer already holds many times more activation than its input.
+**In short.** Sharded data parallelism removes copies of the training state and replaces them with exchanges. It loses little time if each pass contains enough tokens to hide most of the exchange, and recomputation makes room for their activations.
 
-**Figure 3.** Activation memory per GPU of the running example (80 layers, Llama 3 70B shape, BF16) by stored tensor, for four policies, against the 80 GB line. Below each bar the extra FLOPs. At the caption state ($s = 8{,}192$, one sequence, tensor and sequence parallelism $t = 8$): 108 GB with the attention matrix stored, 22.5 GB with FlashAttention, 15.1 GB when the norms and the SwiGLU product are also recomputed, and 1.6 GB with full recomputation at 33% more FLOPs. *Try:* raise $s$ and see the attention-matrix bar grow quadratically while the others grow linearly. Set $t = 1$ to see that without tensor parallelism even FlashAttention’s 180 GB at $s = 8{,}192$ needs recomputation. *Simplified:* our count of stored tensors (no dropout, no fused-kernel savings, logits and embedding not included, no pipeline effects). “+0%” for recomputing element-wise operations means negligible, not zero.
+Dividing the optimiser state and the gradients causes no additional traffic if a step has one pass. Dividing the weights as well increases the bytes by half. They are hidden only if the next layer is gathered while the current one computes, and if a pass has enough tokens.
 
-With pipeline parallelism the per-layer numbers multiply: under the one-forward-one-backward schedule each of $p_{\mathrm{pp}}$ stages has $L/p_{\mathrm{pp}}$ layers, so the first stage stores $p_{\mathrm{pp}} \times L/p_{\mathrm{pp}} = L$ layers of activations whatever the number of stages [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.3 Pipeline Parallelism’]. Pipeline schedules that change this are 4.3 §4.
+The bandwidth depends on the placement of the group. In a whole-server group, one copy enters each server and all its network cards share the work. In a rail group, each GPU has only its own card. On H100 servers with eight cards, full division over whole servers is simple, and by our calculation a single sequence of 4,096 tokens hides its exchanges. Compared with split layers it is clearly faster only if the exchanges inside the layers are slow, and otherwise about equal. If a GPU receives less than one sequence, the model is divided as well. If the layers are split inside a server, the weights are exchanged in rail groups. The activations are not divided, and are reduced mainly by recomputation.
 
-#### Recomputation in mixture-of-experts layers (research level)
+| Observation                                                 | Likely cause                                                      | First check                                                             |
+|:------------------------------------------------------------|:------------------------------------------------------------------|:------------------------------------------------------------------------|
+| The GPU is idle before every layer, by about the same time  | gathers start when they are needed                                | is prefetching on, and in which order do the exchanges run?             |
+| Gaps in spite of prefetching                                | too few tokens in a pass, or a gather far below the expected rate | tokens against the threshold of §2, and the measured rate of the gather |
+| Out of memory in the backward pass, although the state fits | activations, or units that are too large                          | the sum of state, three units, and activations                          |
+| The step of the optimiser grows with the number of servers  | matrices are gathered in the optimiser                            | which optimiser, and how its matrices are divided                       |
 
-A routed layer sends tokens to experts on other GPUs and back (4.4). If the recomputed region contains that exchange, recomputation repeats it. Olmo-core’s MoE study states this directly: the checkpointed region contains the router, dispatch, expert compute and combine [Tao et al. 2026, Section 13.2 Recomputing a Routed Block Repeats Its Communication], and the re-executed dispatch moves the same rows to the same experts again, so the memory–time trade counts repeated transport as well as FLOPs [Tao et al. 2026, Section 13.2 Recomputing a Routed Block Repeats Its Communication]. Their advice is to start from the smallest region that meets the memory budget, preferably one that excludes expert-parallel transport [Tao et al. 2026, Section 13.5 Choosing a Recompute Policy]. On four B300 GPUs with expert parallelism of 4, for a model of one dense and seven MoE blocks [Tao et al. 2026, Table 29], recomputing every block drops throughput from 54.68K to 43.22K tokens/s/GPU and peak memory from 103.03 to 76.90 GiB [Tao et al. 2026, Figure 62], all of the saving on activations, since persistent state is 62.21 GiB in both modes [Tao et al. 2026, Figure 62]. The paper measures the total cost. It does not separate how much of the 21% comes from the repeated exchange.
+**Numbers worth remembering.** Full division leaves 16 bytes for each parameter, divided by the number of members. A gather of 1 GB or more over whole H100 servers reaches about 300 GB/s for each GPU, and over a rail group at most 50. At 300 GB/s it is hidden from about 1,600 tokens in a pass at half of the peak rate, and from 3,200 at the full rate. Recomputing whole layers costs about a third more computation.
 
-Storing activations in fewer bits is the alternative that repeats nothing: Olmo-core’s MXFP8 activation saving shrinks saved tensors without repeating forward work [Tao et al. 2026, Section 13.5 Choosing a Recompute Policy]. Section 7 takes up this and the other remaining lever, moving activations off the accelerator.
+First calculate what each accelerator has to hold, then what it has to send, and last whether it has enough computation to hide the sending.
 
-## 7. Offloading and lower precision as memory levers
+## 10. Open questions
 
-**In short.** A server has far more ordinary memory than its accelerators have, often terabytes, but it is reached over a link many times slower than the accelerator’s own memory. Moving data there pays off for data that is needed rarely, such as optimiser state, which is touched once per step, and much less for activations, which are produced and consumed within a fraction of a second. The other lever is to store numbers in fewer bits: optimiser state and saved activations can be kept in 16 or 8 bits where the weights’ master copy stays in 32.
+**In short.** We found no comparison of the arrangements under equal conditions. It is also open how matrices should be divided for new optimisers.
 
-### The host link
+- **A comparison under equal conditions.** We found no study that compares all these arrangements on one model and cluster with equal batches. The closest one ran Llama 3 70B with full division, with split layers, and with a pipeline [Kim et al. 2026b, 5.3. Scale-In Efficiency], but with global batches of 240, 48, and 30 sequences [Kim et al. 2026b, Table 1]. It shows the rates only in a figure (Kim et al. 2026b).
+- **The best way to divide matrices.** Owners of whole matrices and an exchange inside the optimiser are both in use in large runs. Which one is preferable depends on the size of the units, the group, and the optimiser, which our sources do not vary together.
 
-The link between a GPU and its host is PCIe. Olmo-core’s study gives PCIe Gen5 x16 at 63 GB/s by specification and 53 GB/s measured for a pinned copy from one GPU alone on a Gen5 host [Tao et al. 2026, Table 32], about the same as the 50 GB/s network link per GPU of the running example. Two properties make the host link harder to use than its rate suggests. Every offloaded byte crosses the host link twice per step [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe], out and back, and bidirectional copies lose another 15–25% [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe]. Host memory is a second limit: for Olmo-core’s mixture-of-experts block on B300 GPUs, offloading all activations as fast as they are produced would mean that a node’s eight GPUs push about 3 TB/s into host memory, more than a two-socket host can absorb [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe]. At the link rate of 53 GB/s, eight GPUs push about 0.4 TB/s (our arithmetic). The eight GPUs of a node share one host.
+Memory and bytes can be calculated. The best choice for a given cluster still has to be measured.
 
-### Offloading optimiser state
+## 11. Check yourself
 
-The optimiser state is read and written once per step, after the backward pass. With stage-3 sharding over 64 ranks, the running example’s 12 bytes per parameter are $12 \times 70.6\times10^9/64 = 13.2$ GB per GPU. Moving them to the host and back takes $2 \times 13.2/53 \approx 0.50$ s, against 14.0 s of computation per step at 16,384 tokens per rank (our arithmetic with $N = 70.6$B, at the measured single-GPU rate). If the transfer is overlapped with the next step’s forward pass, or if the host updates the state itself and only gradients and weights cross the link (4 bytes per parameter of the shard, 4.4 GB), the cost can be hidden. Megatron Core reports a comparable trade for DeepSeek-V3, which it trains with a distributed optimiser under pipeline and expert parallelism rather than stage 3: state offloading saves 15–20 GB of GPU memory at 0.1–0.2 s per iteration [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘State Offloading’], with a worst-case overhead of about 2% on 256 H100 GPUs at around 50% MFU and sequences of 16K or more [Yan et al. 2026, 6.2. Managing Activation Memory Growth]. Kimi K2 shards optimiser state to negligible size when there are many nodes, and offloads part of it to CPU with few nodes, such as 32 [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.2 Parallelism for Model Scaling’]. DeepSeek-V3 keeps its exponential moving average of the weights, a copy used only for evaluation, in CPU memory, updated asynchronously after each training step [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘Exponential Moving Average in CPU’].
+**In short.** Seven questions apply the main ideas to other cases.
 
-ZeRO took the opposite position in 2019: it does not store model states in CPU memory [Rajbhandari et al. 2019, Section 2.2 Non-parallelism based approach to reduce memory, ‘2.2.2 CPU Offload’], citing prior offloading work that spent up to 50% of training time on GPU–CPU–GPU transfers. Its successors ZeRO-Offload and ZeRO-Infinity move state to host memory and NVMe. We did not read their papers. TRANSIT’s authors characterise them as systems that offload whole data classes such as parameters or optimizer states [Kim et al. 2026b, 6. Related Work] and run the optimizer update on host CPU cores [Kim et al. 2026b, 5.2. Memory Oversubscription Performance].
-
-### Offloading activations
-
-Activations are the harder case: they are produced during the forward pass and needed again within the same step. To hide an offload, the link must carry each layer’s activations in the time that layer computes. For a layer of $N_u$ parameters that stores $A_{\mathrm{layer}}$ bytes per $sbh$, the required bandwidth is
-
-$$
-B_{\mathrm{host}}^{\mathrm{req}} = \frac{A_{\mathrm{layer}}\,sbh}{2N_u\,sb/P_{\mathrm{eff}}} = \frac{A_{\mathrm{layer}}\,h\,P_{\mathrm{eff}}}{2N_u},
-$$
-
-independent of the sequence length, the batch, and the tensor-parallel degree, which divides both numerator and denominator (our derivation, counting only the matrix-multiply FLOPs, so that attention FLOPs, which grow with $s$, lengthen the layer and lower the requirement at long sequences). For the running example with FlashAttention, $33.5 \times 8192 \times 494.5\ \text{TFLOP/s} / (2 \times 0.856\times10^9) \approx 79$ GB/s per GPU, against 53 GB/s measured: about two thirds of the activations could be offloaded in the forward pass, before the bidirectional and shared-host losses above (our arithmetic). Olmo-core made the same calculation for a mixture-of-experts block on B300 GPUs and found a worse ratio: a routed block produces its 3.96 GB of candidate activations in 10.3 ms (384 GB/s) against a 63 GB/s link [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe], so about one sixth could be offloaded, saving under a fifth of what per-block recompute removes [Tao et al. 2026, Section 15.1 CPU Activation Offload Was Limited by PCIe], and they did not adopt it. The authors present this as a bandwidth budget for the stated workload and link [Tao et al. 2026, Section 24.1 Reducing Costs That Repeat Across the Step]. Faster accelerators raise $P_{\mathrm{eff}}$ and with it the requirement.
-
-Two production systems do offload activations, selectively. Kimi K2 offloads all remaining activations to CPU RAM by a copy engine overlapped with compute and communication [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘Activation CPU offload’], after recomputation and FP8 storage, on H800 nodes with 2 TB of RAM and 8 GPUs [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘2.4.1 Compute Cluster’]. Megatron Core’s fine-grained offloading cuts memory by 10–18% at 1.6–2% throughput cost [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘Performance’]. Both first reduce the offloaded volume, by recomputation and FP8 storage, and overlap the copies with computation. Neither reports how close to the link limit it runs.
-
-#### Page-level offloading: TRANSIT (research level)
-
-TRANSIT takes the offloading decision away from the framework. It aims at *scale-in*, running a distributed training job on fewer GPUs than its memory requirements would otherwise dictate [Kim et al. 2026b, 1. Introduction]. Every allocation is made in CUDA unified memory, and after a warm-up TRANSIT calls cudaMemAdvise with cudaMemAdviseSetAccessedBy per region, keeping pages mapped in the GPU page tables wherever they reside [Kim et al. 2026b, 4.2. Implementation and Deployment], so pages left in host memory are read in place over PCIe rather than migrated on each fault. Only the overflow leaves the GPU: in the main comparison the framework baselines offload whole classes of training state (80, 108 and 125 GB per GPU), whereas TRANSIT spills only the 26 GB overflow [Kim et al. 2026b, 5.2. Memory Oversubscription Performance].
-
-The results need their settings. All runs use TorchTitan with full activation checkpointing [Kim et al. 2026b, 5.1. Experimental Setup]. Llama 3 70B on 16 GPUs in two nodes of eight H100s [Kim et al. 2026b, Table 2] reached 433 TFLOPS per GPU, where the 24-GPU baseline without offloading reaches 418 [Kim et al. 2026b, 5.2. Memory Oversubscription Performance], and the framework offloads on the same 16 GPUs reached 258, 272 and 305 TFLOPS per GPU for TorchTitan-Offload, ZeRO-Offload and ZeRO-Infinity, so TRANSIT is 68%, 59% and 42% faster per GPU [Kim et al. 2026b, 5.2. Memory Oversubscription Performance]. A separate sweep on another cluster of 4-GPU nodes keeps over 90% of baseline per-GPU throughput with up to half the GPUs [Kim et al. 2026b, 5.3. Scale-In Efficiency], and the cluster-level traffic reduction is from a trace-driven simulation that cuts node allocations of eligible multi-node jobs by 25–50% [Kim et al. 2026b, 5.6. Cluster-level Simulation], assuming unchanged per-GPU throughput [Kim et al. 2026b, 5.6. Cluster-level Simulation]. Under aggressive scale-in throughput falls by 18% (Qwen3-30B-A3B) and 25% (Llama4-Scout) when the GPU count is cut by 60% and 75% [Kim et al. 2026b, 5.3. Scale-In Efficiency]. The comparison is one system’s. The framework baselines move far more bytes, so part of the gap measures what is offloaded rather than how.
-
-### Fewer bits for state and activations
-
-Mixed precision keeps 12 of the 16 bytes per parameter in FP32. Two of them, the Adam moments, tolerate less. DeepSeek-V3 adopts the BF16 data format instead of FP32 for the AdamW moments [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’], while the master weights and gradients remain in FP32 [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Optimizer States’]. Megatron Core gives the effect as bytes per parameter per data-parallel rank falling from $6+12/d$ to $6+8/d$ [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘Precision-Aware Optimizer’] under its distributed optimiser. COAT goes to FP8: both moments are quantized per group, stored in FP8 with a BF16 scale per group [Xi et al. 2024, Section 3 Preliminaries, ‘Optimizer Update Rule’], after a dynamic range expansion, and under FSDP or ZeRO-3 the quantization statistics need no synchronisation [Xi et al. 2024, Section 3 Preliminaries, ‘Optimizer Update Rule’], since each GPU owns its shard. For Llama 2 7B on two GPUs, FP8 optimizer states cut optimizer memory from 26.2 to 6.4 GB [Xi et al. 2024, Table 11].
-
-Saved activations can be stored in FP8 while the computation stays in BF16. DeepSeek-V3 caches the activations saved for the backward pass of linear layers in FP8 [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘Low-Precision Activation’]. Kimi K2 stores inputs of MoE up-projections and SwiGLU as FP8-E4M3 in 1×128 tiles with FP32 scales [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’], and uses FP8 for storage only, not computation [Kimi Team 2025 (Kimi K2), Section 2.4 Training Infrastructure, ‘FP8 storage for insensitive activations’]. Megatron Core estimates about 16 GB saved, roughly 12% of 131 GB of activations [Yan et al. 2026, 4.1. Breaking the Memory Wall, ‘4.1.3. Reduced-Precision Training: FP8/FP4 for Activation…] for DeepSeek-V3. COAT measures per-layer activation memory of 22.66U in BF16, 18.33U with TransformerEngine and 13.33U with COAT, 1.69× ideal and 1.65× achieved [Xi et al. 2024, Table 2], in units U of batch × sequence × hidden × 2 bytes. Training entirely in FP8 or NVFP4, with its effect on accuracy, is Part 3.
-
-## 8. Evidence
-
-**In short.** The basic accounting of sharded training, what each stage keeps and sends, is settled and can be checked with arithmetic. The measured gains of newer systems are not comparable with each other: each was measured by its own authors, on one cluster, against a baseline of their choosing, often with other settings changed at the same time.
-
-The table collects the results quoted in §1–§7, grouped by question. Each number is quoted with its source in the section named. “Single system” means one paper measuring its own system.
-
-| Question | Result | Setting | Baseline | Kind of evidence | § |
-|:---|:---|:---|:---|:---|:---|
-| State per rank, by stage | 31.4 / 16.6 / 1.88 GB | 7.5B, 64-way data parallelism | 120 GB without sharding | arithmetic in the ZeRO paper | 1 |
-| Volume of full sharding | 1.5× | ring collectives | DDP | derivation (ZeRO, FSDP) | 1 |
-| Full sharding at scale | over 173 and 186 TFLOPS per GPU | GPT-175B, 128–512 A100, batch 1 and 2 | none (A100 peak 312) | measured, FSDP paper | 2 |
-| Backward prefetching | about 18% faster | GPT-175B | no prefetching | measured, FSDP paper | 2 |
-| Rate limiter | up to 5× faster; 5% slower | T5; DeepViT | no limiter | measured, FSDP paper | 2 |
-| FSDP2 against FSDP1 | 7% less memory, 1.5% faster | Llama 2 7B, GPU count not stated | FSDP1 | measured, averages | 2 |
-| Hybrid sharding of ZeRO++ (hpZ), fixed | +27% (70B), +98% (Falcon-40B) | A100, one 12.5 Gbps NIC per node | qgZ alone | measured, single study | 4 |
-| FCDP | up to 41.3% faster | GPT-10B, 32 A40, 100 Gbps | ZeRO-3 at matched batch | single system | 4 |
-| Lins | 51% MFU | LLaMA-7B, 1,024 A800 | ZeRO-1 36%, MiCS 35%, ZeRO-3 about 4% | single system | 4 |
-| HyperParallel-FSDP | −29.7% step time | Qwen3-30B-A3B, 16 Ascend dies | PyTorch FSDP2, prefetch depth and allocator differ | single system, 53-step window, one trace | 4 |
-| HyperParallel-FSDP | −25.5% step time | 7B-class dense, 128 ranks | Megatron DDP with distributed optimiser | single system, one run | 4 |
-| MatrixFSDP | optimiser step 4.2× to 54.6× faster; end to end up to 2.15× | 1 to 8 nodes of A100, weak scaling | FSDP2-Muon | single system | 5 |
-| FlexShard | optimiser time up to −79%; step time up to −20% with FP8 gathers | DeepSeek-V3 and Llama 3 405B, 256 H100 | FSDP only | vendor blog post | 5 |
-| Selective recomputation (GPT layer) | 70% and 65% less activation memory | GPT-3, MT-NLG | storing all activations | measured, Korthikanti et al. | 6 |
-| Full recomputation | 39% overhead per layer | one layer of a 22B model | no recomputation | measured, Korthikanti et al. | 6 |
-| Recomputing every block of an MoE model | −20.95% throughput, −26.13 GiB peak | 4 B300, EP 4, one dense and seven MoE blocks | no recomputation | measured, Olmo-core | 6 |
-| Optimiser-state offload | 15–20 GB saved at 0.1–0.2 s per iteration | DeepSeek-V3, 256 H100 | no offload | measured, Megatron Core | 7 |
-| Activation offload | 10–18% less memory at 1.6–2% throughput | Megatron Core MoE configurations | no offload | measured | 7 |
-| TRANSIT | +68/59/42% per-GPU throughput | Llama 3 70B, 16 H100 | TorchTitan-Offload, ZeRO-Offload, ZeRO-Infinity on 16 GPUs | single system | 7 |
-| FP8 optimiser state (COAT) | 26.2 → 6.4 GB optimiser memory | Llama 2 7B, 2 GPUs | BF16 | single system | 7 |
-
-**Reading the table.** Three patterns hold across the rows. First, the accounting rows (stages, volumes) are derivations that any implementation must satisfy. The systems rows are measurements of one implementation each. Second, almost every systems result moves communication to a faster tier (hybrid sharding, hpZ, FCDP, HyperParallel-FSDP) or removes bytes (quantised gathers, owner layouts). The size of the gain then depends mostly on how slow the slowest tier of the test cluster was, which ranges from one 12.5 Gbps card per node (Dai et al.) to four HDR InfiniBand cards per node of eight (Lins). Third, several comparisons change more than one thing at once: HyperParallel-FSDP’s prefetch depth, TRANSIT’s baselines that offload three to five times as many bytes, Lins’s baselines run far outside their intended range.
-
-**Missing experiments.** No study compares DDP with a distributed optimiser, FSDP2, hybrid sharding, ZeRO++, and a host-cached variant on one cluster and model. No published measurement separates the time a recomputed mixture-of-experts block spends repeating its all-to-all. The 2026 layout systems (§5) have been compared only by one of them. The memory and time accounting in this lecture’s figures is our model and has not been compared with traces.
-
-## Summary and defaults
-
-- **What sharding trades.** Stage 1 shards the 12 bytes of optimiser state, stage 2 also the 2 bytes of gradients, stage 3 also the 2 bytes of weights. Stages 1 and 2 send what DDP sends ($2\frac{p-1}{p}eN$ per rank). Stage 3 sends 1.5 times as much and puts an all-gather in front of every layer in both passes (§1).
-- **Condition for hiding the communication.** With prefetching, each layer’s communication fits under its computation when the tokens per rank per step exceed a threshold set by the ratio of compute rate to link bandwidth. With the FP32 reduce-scatter of the defaults below, the backward pass binds, at about 14,600 tokens at 50 GB/s and 1,600 at 450 GB/s for an H100 at half its peak. With a BF16 reduce-scatter the forward gathers and the backward pass share the threshold $\frac{p-1}{p}\,eP_{\mathrm{eff}}/(2B)$, about 9,700 at 50 GB/s and 1,100 at 450 GB/s. DDP has no forward collective, and its backward all-reduce has the BF16 threshold. It does not depend on the layer size (§2, our derivation).
-- **Peak memory** of a fully sharded rank is its $16N/p$ share plus a few unsharded units: about 5 GB for one-layer units of the running example with one unit prefetched (§2).
-- **Hybrid sharding** keeps the frequent gathers inside a group and sends only an all-reduce of a gradient shard between groups. A group must be large enough for $16N/(t\,p_{\mathrm{sh}})$ to fit. For 70B on H100s that takes tensor parallelism inside the node or a group spanning nodes (§3).
-- **Defaults, as used in the systems read here.** Dense models up to some hundreds of GPUs: FSDP2 with one transformer layer per unit, prefetching, BF16 gathers, and FP32 reduce-scatter, the last layer not resharded. Larger dense runs: fully or hybrid-sharded data parallelism as the outermost axis around tensor and pipeline parallelism, with parameters kept after the forward pass when pipelining (Llama 3, TorchTitan). Mixture-of-experts runs with pipeline and expert parallelism: stage 1 with a distributed optimiser (DeepSeek-V3, Kimi K2, Olmo-core).
-- **When to deviate.** Slow inter-node links favour hierarchical gathers or host caching (§4). Matrix optimisers and block-scaled formats need owner or block-aligned layouts (§5).
-- **Activations.** With FlashAttention, activation memory is linear in sequence length (33.5 $sbh$ per layer for the running example, our count). Recompute the cheap element-wise operations first, then whole layers at one extra forward pass. In mixture-of-experts layers keep the all-to-all outside the recomputed region (§6).
-- **Offloading** pays for state touched once per step (optimiser state, weight averages). Activation offload is limited by the host link to a fraction of the activations, which production systems reduce first by recomputation and FP8 storage and then overlap with computation (§7). Lower-precision moments and FP8 activation storage are used in production alongside recomputation.
-
-## Open questions
-
-- **A common benchmark.** How do DDP with a distributed optimiser, FSDP2, hybrid sharding, ZeRO++, and host-cached variants compare on one model, one cluster, and one batch size? Each paper read here measures its own system against a baseline of its choosing (§8).
-- **Layouts per parameter.** Owner placement, block-aligned shards, and gather-then-compute pay for whole-matrix optimisers in different parts of the step (§5). Which wins depends on unit size, shard span and optimiser cost. No study yet varies these together.
-- **The cost of repeated communication in recomputation.** For mixture-of-experts layers, how much of the overhead of recomputing a routed block is the repeated all-to-all, and how should recomputation boundaries be chosen when expert parallelism crosses nodes (§6)?
-- **Host memory as a tier.** As accelerators get faster, the bandwidth needed to hide activation offload grows in proportion (§7). Do faster host links or memory pooled across a rack change which state belongs off the accelerator?
-- **Sharding and low precision together.** FP8 or FP4 gathers halve or quarter the traffic of §1. How far can master weights and optimiser state go below FP32 without affecting training, and at what scale has this been shown (Part 3)?
-
-## Check yourself
-
-1.  Sixty-four accelerators train with plain data parallelism. What fraction of the memory they spend on optimiser state is redundant, and which ZeRO stage removes it?
-2.  For the running example over 64 ranks, how many bytes does each rank send per step under DDP and under ZeRO stage 3, and how long does each take at 50 GB/s? Why is the stage-3 schedule harder to hide even though its extra volume is only 50%?
-3.  Derive the number of tokens per rank above which a fully sharded layer’s all-gather fits under its forward computation. Why does the layer’s parameter count cancel, and what is the threshold at 50 GB/s and at 450 GB/s?
-4.  With one transformer layer per unit and one unit prefetched, what is the peak static and transient memory per rank of the running example at 64 ranks? What changes if units are ten layers each?
-5.  Why can the running example not use hybrid sharding with one node per shard group, and what shard group fits once tensor parallelism of 8 runs inside each node? How much data-parallel traffic does it send per step?
-6.  Why does Korthikanti et al.’s $5as/h$ term not apply to a model trained with FlashAttention, and what remains per layer for the running example? What does “selective recomputation” still save?
-7.  Can Adam’s optimiser state of the running example at stage 3 over 64 ranks be moved to host memory and back each step without slowing it down? Can all of its activations?
-8.  Which part of ZeRO++ removes inter-node traffic from the backward all-gather, what does it cost in memory for the running example, and what fault did a later study find in it?
-9.  Why can Muon not update a dim-0 shard of a weight matrix? Why does an owner layout with one-layer units and a shard span of 64 balance poorly for the running example?
-10. HyperParallel-FSDP reports −29.7% step time against PyTorch FSDP2. Name three things the comparison does not control.
+1.  **Explain.** Why does dividing the optimiser state cause no additional traffic, whereas dividing the weights does?
+2.  **Estimate.** Four servers with four GPUs each gather a tensor of 16 GB. Each GPU has a network card of 50 GB/s, and the links inside a server are much faster. How long does the gather take if every GPU receives its own copy, and how long if one copy enters each server? What changes if the group contains only one GPU of each server?
+3.  **Estimate.** New accelerators reach 2.5 times the compute rate, but the network and the links stay the same. How many tokens in a pass are now required to hide the gathers of the running example, if the programs again reach half of the peak rate? Is one sequence still sufficient?
+4.  **Diagnose.** A team trains the model of the example with full division on eight servers whose eight GPUs share one network card of 12.5 GB/s. A step has four passes of 4,096 tokens. Prefetching is on, but the GPUs are idle for most of the time. Name the cause and two remedies.
+5.  **Diagnose.** Training with Adam runs well. After a change to Muon, the step becomes much longer, and the additional time grows with the number of servers. What do you examine?
+6.  **Decide.** A run with experts changes from eight passes in a step to one. Why does stage 2 become more attractive, and what does it save for each parameter with weights in 16 bits, gradients in 32 bits, and 64 members?
+7.  **Decide.** A paper reports that a second copy of the weights in each server makes training 98% faster. The authors measured it on servers whose eight GPUs share one network card of 12.5 Gb/s, that is, 1.6 GB/s for the whole server. What do you check before adopting it on H100 servers with eight cards of 50 GB/s?
 
 Answers
 
-1.  63/64 of it: every rank holds an identical copy. Stage 1 shards the optimiser state, leaving $12N/64$ per rank.
-2.  With $N = 70.6$B, $eN = 141$ GB: $2\cdot\frac{63}{64}\cdot 141 = 278$ GB and $3\cdot\frac{63}{64}\cdot 141 = 417$ GB per rank. About 5.6 s and 8.3 s. DDP’s all-reduce only has to finish by the end of the step and runs behind the backward pass, while stage 3 needs each layer’s weights before that layer can start, in both passes, so its gathers must be issued ahead of time (prefetching) to be hidden.
-3.  Forward time $2N_u n_{\mathrm{rk}}/P_{\mathrm{eff}}$ against gather time $\frac{p-1}{p}eN_u/B$ gives $n_{\mathrm{rk}} \ge \frac{p-1}{p}\,eP_{\mathrm{eff}}/(2B)$. Both terms are proportional to $N_u$. At $P_{\mathrm{eff}} = 494.5$ TFLOP/s and $p = 64$: about 9,700 tokens at 50 GB/s and 1,100 at 450 GB/s (the backward pass with an FP32 reduce-scatter needs about 14,600 and 1,600).
-4.  $16N/p \approx 17.6$ GB plus the unit being computed, the prefetched unit, and one unsharded gradient, $3\times 1.76$ GB with units of $N/80 = 0.88$B, about 22.9 GB in all. With ten-layer units each unsharded unit is 17.6 GB, so the transient part grows to about 53 GB.
-5.  A shard group of 8 GPUs leaves $16\times 70.6/8 = 141$ GB per GPU. With tensor parallelism of 8 inside the node, a shard group confined to the node is a single rank and shards nothing (141 GB again). Each GPU holds one eighth of the weights before sharding, so a shard group of 8 tensor-parallel groups, 64 GPUs across 8 nodes, gives 17.6 GB per GPU. Its data-parallel traffic is about 1.0 s per step over the network, against 14.0 s of computation at 16,384 tokens per GPU.
-6.  FlashAttention never stores the $s\times s$ attention matrix. It stores the output and softmax statistics and recomputes the matrix in the backward pass, which is Korthikanti et al.’s selective recomputation done inside the kernel. About 33.5 $sbh$ bytes per layer remain (our count). Recomputing the RMSNorm outputs and the SwiGLU product still saves about 11 of the 33.5 units at negligible FLOPs.
-7.  The optimiser state is 13.2 GB per GPU. Out and back at 53 GB/s takes about 0.5 s against about 14.0 s of computation at 16,384 tokens per rank, so yes if overlapped (and if the host is not shared too heavily). Activations would need about 79 GB/s per GPU to be offloaded as fast as the forward pass produces them. At 53 GB/s only about two thirds can be, before bidirectional and shared-host losses.
-8.  hpZ, the secondary partition within each node. It keeps an extra $1/n_{\mathrm{node}}$ of the weights per GPU, 17.6 GB of BF16 weights for the running example on nodes of 8. Dai et al. found a race: the asynchronous copy into the secondary partition could still be running when a prefetched all-gather read it, producing NaN losses. A synchronisation fixed it.
-9.  Muon orthogonalises each whole matrix with Newton–Schulz iterations, so it needs the complete matrix, not a slice. One layer has seven matrices for 64 ranks. The largest (234.9M parameters) is 17.6 times an even share of the layer (13.4M), so one owner’s transfer dominates the unit’s communication.
-10. Prefetch depth (1 against 0), allocator settings (expandable segments on the PyTorch side only), and the platform (16 Ascend dies, one model, one profiled trace). The trace attributes the gain to removed copies but no ablation isolates it.
+1.  With full copies, the ring takes two trips with the gradients. In stage 1, the first trip still carries gradients, and the second carries updated weights instead. If the weights are divided, they are discarded after use, so they have to be gathered in the forward and in the backward pass, which makes three trips.
+2.  Each server lacks 3/4 of the tensor, or 12 GB. If every GPU receives its own copy, each card carries 12 GB, which takes 240 ms. If one copy enters the server, the four cards share the 12 GB, and the gather takes 60 ms. With one GPU in each server nothing can be shared, so it takes 240 ms.
+3.  The threshold is proportional to the compute rate, so it rises from about 1,600 to about 4,100 tokens. A sequence of 4,096 tokens is just at the threshold and leaves no margin.
+4.  The threshold is proportional to the bytes and inversely proportional to the bandwidth. At 12.5 GB/s for each server it is about 39,000 tokens, ten times as many as a pass contains, and every pass repeats all three exchanges. Remedies are fewer and larger passes with recomputed layers, a second copy of the weights in each server, or a split of the layers inside each server, after which the weights can stay whole between the passes.
+5.  Muon needs whole matrices. Examine whether every member gathers every matrix at the end of the step, whether the same matrix is processed several times, and whether owners or an exchange inside the optimiser are available.
+6.  With eight passes, stage 2 has nine exchanges if the gradients stay divided, and stage 1 has two. With one pass both have two. Stage 1 holds 2 + 4 + 12 ÷ 64 = 6.19 bytes for each parameter and stage 2 holds 2 + 16 ÷ 64 = 2.25, so stage 2 saves 3.94 bytes.
+7.  The bandwidth of the test cluster: a server had 1.6 GB/s there and has 400 GB/s here. At this rate a gather over the network is about as fast as the exchange inside the server, so little can be gained. Also the baseline, whether your gathers are hidden already, and whether the memory for the second copy, 2 bytes for each parameter divided by eight, is available.
+
+## 12. Limits of the evidence
+
+**In short.** The bytes that each arrangement holds and sends follow from its definition. The times are our own estimates with an assumed compute rate, and the reported gains of systems come from their developers.
+
+- **Calculated times.** All step times of the 70B model are our calculations. They assume half of the peak rate, equal layers, and one exchange at a time, and have not been compared with a measured step. They omit the attention scores, data loading, and waiting for slow members. §2 and §8 show how the results change with the compute rate.
+- **The rate of a gather.** The 300 GB/s were measured in tests that did nothing else, with a protocol set by hand [Shteingart et al. 2026, Section 5 Evaluation protocol, ‘Data and replay’], with eight cards of 400 Gb/s for each server, and at most 32 servers. During training the exchange shares the GPU and the network with other work. For rail groups we use the rated 50 GB/s, although the default setting of the library reached less than half of it (Background).
+- **Slower computation beside an exchange.** The estimates treat hidden communication as free. Its total cost is not known from our sources.
+- **Interested authors.** Almost every measurement of a system was published by its developers, with a baseline of their choice.
+
+Statements without a source, such as those on averages and on the order of decisions, are general knowledge or our own summary.
+
+Transfer the accounting to other models without change, and measure the times again.
+
+Table of evidence
+
+The main measured results are listed with their setting and source. “Developers” means that the authors measured their own system.
+
+| Result                                                                                | Setting                                     | Kind of evidence                                          |
+|:--------------------------------------------------------------------------------------|:--------------------------------------------|:----------------------------------------------------------|
+| 173 and 186 TFLOP/s on each GPU with full division                                    | 175 billion parameters, 128 to 512 A100s    | developers (Zhao et al. 2023)                             |
+| Prefetching in the backward pass: about 18% faster                                    | 175 billion parameters                      | developers (Zhao et al. 2023)                             |
+| 7% less for each GPU from 8 to 512 GPUs                                               | 11 billion parameters                       | developers (Zhao et al. 2023)                             |
+| Second copy in each server: 20 to 98% faster                                          | fine-tuning, 12.5 Gb/s for a server         | one study, another group (Dai et al. 2024b)               |
+| Copy on the host: up to 41% faster                                                    | 10 billion parameters, 32 A40 GPUs          | developers (Park et al. 2026a)                            |
+| Muon: 2.1% of the step                                                                | 16,000 GPUs                                 | operator’s report (Frontier Pre-training at Microsoft AI) |
+| Recomputing a whole layer: 39% longer                                                 | one layer, 22 billion parameters            | authors of the method (Korthikanti et al. 2022)           |
+| Recomputing all layers with experts: 21% less throughput                              | small model, four B300 GPUs                 | developers (Tao et al. 2026)                              |
+| Optimiser state on the host: about 2% in the worst case                               | DeepSeek-V3, 256 H100s                      | developers (Yan et al. 2026a)                             |
+| Part of the activations on the host: 10 to 18% less memory, 1.6 to 2% less throughput | models with experts                         | developers (Yan et al. 2026a)                             |
+| All measures together: 90 to about 1,300 tokens per second                            | 952 billion parameters, 384 GPUs for a copy | operator’s report (EUROPA 2026, 1T MoE on JUPITER)        |
+
+None of these results compares two arrangements on the same model and cluster under equal conditions by an independent group.
 
 ## Further reading
 
-- Rajbhandari et al., *ZeRO* (Rajbhandari et al. 2019): the stage definitions, the communication analysis of §7 of the paper and the residual-memory techniques. Read with its §10 in mind, which evaluates stages 1–2 only.
-- Zhao et al., *PyTorch FSDP* (Zhao et al. 2023): the most detailed public account of the fully sharded schedule, including why prefetch order, streams, and the rate limiter matter.
-- Liang et al., *TorchTitan* (Liang et al. 2024): FSDP2, HSDP, and activation checkpointing as used in current PyTorch, with configurations for Llama 3.1 8B to 405B.
-- Korthikanti et al., *Reducing Activation Recomputation in Large Transformer Models* (Korthikanti et al. 2022): the activation accounting and selective recomputation, the basis of §6.
-- Tao et al., *Olmo-core MoE* (Tao et al. 2026), its sections on recomputation and activation offload: a worked bandwidth budget for offloading and a measured recomputation trade-off in mixture-of-experts layers.
-- Gao et al., *MatrixFSDP* (Gao et al. 2026): a short treatment of why matrix optimisers and parameter sharding conflict, with a bandwidth model for owner layouts.
+- Rajbhandari et al., *ZeRO* (2019): the three stages and the calculation of their traffic (Rajbhandari et al. 2019).
+- Zhao et al., *PyTorch FSDP* (2023): the most detailed description of a program that gathers layer by layer (Zhao et al. 2023).
+- Korthikanti et al., *Reducing Activation Recomputation in Large Transformer Models* (2022): what a layer stores, and what can be computed again (Korthikanti et al. 2022).
+- Tao et al., *Olmo-core* (2026): a worked calculation for moving activations to the host, and measurements of recomputation with experts (Tao et al. 2026).
+- EUROPA consortium, *Training a 1T-Parameter MoE* (2026): one team’s sequence of measures on a slow network (EUROPA 2026, 1T MoE on JUPITER).
 
 ## References
 
@@ -484,18 +822,28 @@ Answers
 - Dai et al. 2024b. Enhancing Stability for Large Language Models Training in Constrained Bandwidth Networks. https://arxiv.org/abs/2407.01614
 - Dao et al. 2022. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. https://arxiv.org/abs/2205.14135
 - DeepSeek-AI et al. 2024b. DeepSeek-V3 Technical Report. https://arxiv.org/abs/2412.19437
-- Duan et al. 2024. Efficient Training of Large Language Models on Distributed Infrastructures: A Survey. https://arxiv.org/abs/2407.20018
-- Gao et al. 2026. MatrixFSDP: communication-free matrix optimizers under ZeRO-3 parameter sharding. https://arxiv.org/abs/2607.05895
+- DeepSeek-AI et al. 2026a. DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence. https://arxiv.org/abs/2606.19348
+- EUROPA 2026, 1T MoE on JUPITER. Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan. https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/
+- Frontier Pre-training at Microsoft AI. Frontier Pre-training at Microsoft AI. https://microsoft.ai/news/frontier-pre-training-at-microsoft-ai/
+- Gao et al. 2026a. MatrixFSDP: communication-free matrix optimizers under ZeRO-3 parameter sharding. https://arxiv.org/abs/2607.05895
 - Grattafiori et al. 2024. The Llama 3 Herd of Models. https://arxiv.org/abs/2407.21783
+- He et al. 2026d. Zero-SM NCCL: A Systematic Guide to Designing and Deploying SM-Free GPU Communication. https://arxiv.org/abs/2611.18075
+- How to Scale Your Model, Ch. 12. How to Scale Your Model: How to Think About GPUs. https://jax-ml.github.io/scaling-book/gpus
+- Hugging Face, Smol Training Playbook. The Smol Training Playbook: The Secrets to Building World-Class LLMs. https://huggingfacetb-smol-training-playbook.hf.space/
 - Kim et al. 2026b. TRANSIT: Transparent Scale-in for Multi-Node LLM Training. https://arxiv.org/abs/2610.07593
 - Kimi Team 2025 (Kimi K2). Kimi K2: Open Agentic Intelligence. https://arxiv.org/abs/2507.20534
 - Korthikanti et al. 2022. Reducing Activation Recomputation in Large Transformer Models. https://arxiv.org/abs/2205.05198
+- Li et al. 2026j. ScaleAcross Explorer: Exploring Communication Optimization for Scale-Across AI Model Training. https://arxiv.org/abs/2605.24326
 - Liang et al. 2024. TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training. https://arxiv.org/abs/2410.06511
-- Park et al. 2026. FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training. https://arxiv.org/abs/2602.06499
+- MAI-Thinking-1: Building a Hill-Climbing Machine. MAI-Thinking-1: Building a Hill-Climbing Machine. https://microsoft.ai/wp-content/uploads/2026/06/main_20260602_2.pdf
+- Mistral Large 4. Mistral Large 4. https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf
+- Park et al. 2026a. FCDP: Fully Cached Data Parallel for Communication-Avoiding Large-Scale Training. https://arxiv.org/abs/2602.06499
 - PyTorch 2026, TorchTitan and TitanRL post. TorchTitan Update: New SOTA Models, Performance at Scale, TitanRL. https://pytorch.org/blog/torchtitan-update-new-sota-models-performance-at-scale-titanrl/
 - Rajbhandari et al. 2019. ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. https://arxiv.org/abs/1910.02054
-- Sun et al. 2026. HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods. https://arxiv.org/abs/2609.21594
+- Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM. Release NVIDIA Megatron Core 0.21.0 · NVIDIA/Megatron-LM. https://github.com/NVIDIA/Megatron-LM/releases/tag/core_v0.21.0
+- Shteingart et al. 2026. NCCL-BOT: Closing the Loop on NCCL's Cost Model with Online Bandits. https://arxiv.org/abs/2611.11303
+- Sun et al. 2026a. HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods. https://arxiv.org/abs/2609.21594
 - Tao et al. 2026. Supercharging Olmo-core for Efficient and Scalable MoE Training. https://arxiv.org/abs/2611.18956
-- Xi et al. 2024. COAT: Compressing Optimizer states and Activation for Memory-Efficient FP8 Training. https://arxiv.org/abs/2410.19313
-- Yan et al. 2026. Scalable Training of Mixture-of-Experts Models with Megatron Core. https://arxiv.org/abs/2603.07685
+- Team et al. 2026b. Kimi K3: Open Frontier Intelligence. https://arxiv.org/abs/2607.24653
+- Yan et al. 2026a. Scalable Training of Mixture-of-Experts Models with Megatron Core. https://arxiv.org/abs/2603.07685
 - Zhao et al. 2023. PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel. https://arxiv.org/abs/2304.11277

@@ -1,435 +1,670 @@
-# Checkpointing and effective training time: from Young–Daly to in-memory and replicated checkpoints
+# Checkpointing
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.15 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Wan et al. 2024, Section 2.1 LFM development], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 45 minutes at the default depth. The lecture uses the notation of 1.1 and 1.4 and builds on 1.4 §3 (effective training time) and 4.1 (sharded training state).*
+Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+*This lecture explains how a training job saves its state, so that an interruption destroys only a few minutes of work. It follows one small checkpoint from the copy to the restart, determines how often a job should save, and shows how training can continue during the writing. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, derivations, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4 §3 (effective training time), 4.1 (which server holds which part of the state), and 5.1 (how often a job is interrupted).*
 
 ## Introduction
 
-A synchronous training job on thousands of accelerators advances only while all of them work. When one fails, the job stops, a replacement is found, and every accelerator resumes from the last saved copy of the training state, a *checkpoint*. Two kinds of time are lost. Saving a checkpoint can pause training, and that cost recurs at every save. Resuming from a checkpoint repeats the work done since it was saved, and that cost recurs at every failure. Saving often makes the first loss large and the second small. Saving rarely does the opposite.
+The training of Llama 3 405B was interrupted 419 times unexpectedly in 54 days [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], which is once in 3.1 hours. After an interruption, the memory of the GPUs is lost, and the job has to continue from data that was stored before.
 
-This lecture asks three questions. What checkpoint interval minimises the total loss, for a given failure rate and checkpoint cost? How do that interval and the effective training time ratio (ETTR, the share of wall-clock time spent on useful training; 1.4 §3) change when the part of a checkpoint that pauses training shrinks toward zero? And which designs get it there: asynchronous checkpoints written in the background, checkpoints kept in the memory of other machines, a shadow copy of the model updated from the gradient stream, sparse checkpoints for mixture-of-experts models, and checkpoints that can be reloaded into a different parallel layout?
+This data is the checkpoint. It contains everything that the job needs to continue as if it had not stopped. The job saves one at regular intervals, and after an interruption it loads the last one and repeats the steps that came after it.
 
-**Running example.** Llama 3 405B was pre-trained on up to 16,384 H100 GPUs. From its reported interruption count, 1.4 §3 derives a mean time between interruptions of about 3.1 hours (186 minutes) for the whole job. That figure, the model’s 405 billion parameters and its step time of a few seconds carry through every section. ByteDance’s production stack is the second case: ByteCheckpoint measured saving and loading a 405-billion-parameter model on 8,960 GPUs, and ByteRobust keeps per-step checkpoints in host memory.
+A checkpoint costs time in three ways. Training may have to stop while the state is saved, which this lecture calls the *stall*. The steps since the last checkpoint are repeated. In addition, the restart itself takes time. If a job saves more often, it repeats less, but it stalls more often.
 
-**Overview.** The background section defines what a checkpoint contains and the quantities of the model. §1 derives the optimal interval (Young–Daly) and the loss at that interval. §2 extends the model to checkpoints that do not stop training, and §3 covers asynchronous checkpoints. §4 covers checkpoints kept in the memory of peer machines and where their copies should live, and §5 the replication of the gradient stream and sparse checkpoints for mixture-of-experts models. §6 covers resharding, which loads a checkpoint into a different parallel layout, and §7 how silent errors change the interval. §8 collects the evidence with its settings. A summary with defaults, open questions, questions to check yourself, further reading, and the trail of sources follow.
+Two further questions are easily overlooked. The first is whether a checkpoint can be used at all. Thousands of servers write their parts of it, and any of them can fail during the writing. The second is how long the writing takes until all parts are safe, since a failure before that moment makes the checkpoint worthless.
 
-**Related lectures.** 1.4 §3 defines ETTR and goodput and gives the first-order loss model this lecture starts from. 1.1 §3 counts the bytes of training state, and 4.1 shows how that state is sharded across accelerators. Failure rates, their causes, and their growth with job size are the subject of 5.1. Detecting failures, finding the faulty machine, and restarting quickly (the restart time that this lecture takes as a parameter) are the subject of 5.3, and silent data corruption of 5.4. Deterministic, elastic data order after a restart is treated in 2.4 §7, checkpointing in reinforcement-learning systems in Part 6, and failover in serving in Part 7.
+The large example is the same as in Lecture 5.1: Llama 3 405B on 16,384 GPUs, or 2,048 servers with eight GPUs each. Before it, we follow a small invented job on four servers, in which every step of a checkpoint can be calculated by hand.
 
-## Background: training state, failures, and the cost of a checkpoint
+**Outline.** The background determines what a checkpoint contains and how large it is. §1 follows one small checkpoint from the copy to the restart, with a failure in the middle. §2 explains how often a job should save, and §3 how training can continue during the writing. §4 describes the writing at full size, and §5 copies in the memory of other servers. §6 loads a checkpoint into a job of another shape, and §7 discusses which checkpoints to keep. §8 combines everything in a policy for one job. A summary, open questions, and exercises follow (§9 to §11), and §12 discusses how reliable the numbers are.
 
-**In short.** A checkpoint is a copy of everything needed to continue training exactly where it stopped: the weights, the optimiser’s state, and the position of the data loader and random number generators. For a 405-billion-parameter model it is about 6.5 terabytes. When any accelerator of a synchronous job fails, the whole job stops and later resumes from the last complete checkpoint. A job with many accelerators fails often because each of them can fail. With the failure rate of Llama 3’s run, a 16,384-GPU job is interrupted about every three hours. Writing a checkpoint has two parts: copying the state out of accelerator memory, during which training must not change it, and writing that copy somewhere safe, which can happen while training continues.
+marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-This section collects the terms and quantities the rest of the lecture uses. Readers who know them can skip to §1.
+A checkpoint limits how much work an interruption destroys. Its cost consists of the stall, the repeated steps, and the loading of the state during the restart.
 
-### What a checkpoint contains
+## Background: the content and size of a checkpoint
 
-A checkpoint must let the job continue as if nothing had happened. ByteCheckpoint’s description, written for large foundation models (LFMs), lists two kinds of state. GPU states are learnable parameters in the LFM model and optimizer information (e.g., the float32 precision replica of the model and its momentum and variance in Adam) [Wan et al. 2024, Section 2.1 LFM development], and CPU states include dataloader module, Random Number Generator (RNG) state, global training step number, and learning-rate scheduler [Wan et al. 2024, Section 2.1 LFM development]. The GPU state is large and sharded across accelerators (4.1). The CPU state is small but easy to forget, and without it a resumed run would see different data or different random numbers. Where the data loader resumes, and whether it can resume on a different number of accelerators, is the subject of 2.4 §7.
+**In short.** A checkpoint of a training run contains the weights, the state of the optimiser, and a few small values such as the position in the data. It needs 12 to 14 bytes for each parameter, about seven times as much as the weights in 16 bits. For Llama 3 405B we calculate 5.7 TB.
 
-With mixed precision and Adam, the training state is about 16 bytes per parameter (1.1 §3): BF16 weights and gradients, and FP32 master weights and two moments. Gradients need not be saved, because a checkpoint is taken between steps, but the order of magnitude does not change. For Llama 3 405B, $405 \times 10^9 \times 16 \approx 6.5$ TB, or about 0.40 GB per GPU when the state is spread over 16,384 GPUs without duplicates (our arithmetic). Llama 3’s report gives the range it saw: checkpointing saves each GPU’s model state, ranging from 1 MB to 4 GB per GPU [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’].
+A training job can continue only if it finds the same state again. This state has a large and a small part.
 
-### Failures of a synchronous job
+The large part is in the memory of the GPUs. It consists of the weights and the state of the optimiser, for example a copy of the weights in 32 bits and two running averages in Adam [Wan et al. 2024, Section 2.1 LFM development]. The two averages, called the *moments*, summarise the gradients of earlier steps. Without them, the optimiser would start again without its history, and the run would continue differently from an uninterrupted one.
 
-A failure that stops a process, such as a crashed GPU or a lost machine, is a fail-stop error. Errors that let the process continue with wrong values are silent and are treated in §7 and 5.4. In a synchronous job, a single GPU failure may require a restart of the entire job [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. The job therefore fails whenever any of its accelerators does: the application is struck by failures at a rate which is $p$ times higher than that of each enrolled processor [Benoit et al., Young/Daly overview, Section 2.1 Background]. In Benoit et al.’s words, the parallel application can be viewed as a sequential one, executing on a single processor, very fast but very unreliable too [Benoit et al., Young/Daly overview, Section 2.5 Loosely-Coupled Applications].
+The small part is in the memory of the hosts. It includes the position in the data, the states of the random number generators, the step number, and the learning-rate schedule [Wan et al. 2024, Section 2.1 LFM development]. Without the position in the data, the job would see some documents twice (see Lecture 2.4 §7).
 
-In the notation of 1.4, a job of $G$ accelerators, each causing $\lambda$ interruptions per hour, is interrupted on average every $T_{\mathrm{int}} = 1/(G\lambda)$, its MTBF (mean time between failures). For Llama 3 405B, 1.4 §3 obtains $\lambda \approx 2.0 \times 10^{-5}$ per GPU-hour and $T_{\mathrm{int}} \approx 186$ min at $G = 16{,}384$. Whether $\lambda$ is constant, and why it is what it is, are questions for 5.1. Here $T_{\mathrm{int}}$ is an input.
+**The size for Llama 3 405B.** We assume the common form of training in mixed precision. For each parameter, the optimiser state contains three values of 4 bytes: the copy of the weight in 32 bits and the two moments. The weights in 16 bits add 2 bytes. Together these are 14 bytes for each parameter, and 5.7 TB for 405 billion parameters.Size of a checkpoint of Llama 3 405B \| Optimiser state: 405 billion × 3 values × 4 bytes = 4.86 TB \| Weights in 16 bits: 405 billion × 2 bytes = 0.81 TB \| Together 5.67 TB, or 14 bytes for each parameter \| With the gradients, another 2 bytes: 6.48 TB
 
-### Checkpoint, restart, and their costs
+The same model needs 6.5 TB of GPU memory in Lecture 1.1, because the gradients are counted there as well. Between two steps the gradients are not needed, since the next step calculates new ones. They are therefore not part of a checkpoint.
 
-The standard protocol in high-performance computing is *coordinated* checkpointing: all participating nodes take a checkpoint simultaneously. This is the standard coordinated checkpointing protocol [Benoit et al., Young/Daly overview, Section 2.1 Background]. After a failure, the platform is unavailable during a downtime $D$, which is the time to enroll a spare processor that will replace the faulty processor [Benoit et al., Young/Daly overview, Section 2.1 Background], followed by reading the checkpoint file from stable storage (recovery of duration $R$) [Benoit et al., Young/Daly overview, Section 2.1 Background]. This lecture writes $T_{\mathrm{rs}}$ (1.4) for the whole restart, downtime, and recovery together, and $T_{\mathrm{ld}}$ for the loading part when it matters.
+The weights in 16 bits could also be omitted, because they can be recalculated from the copy in 32 bits. Then 12 bytes for each parameter, or 4.9 TB, are sufficient. Reported sizes are between about 13 and 15 bytes.Bytes for each parameter \| Benchmark: 5.29 TB ÷ 405 billion = 13.1 \| Solar Open: 1,295 GB ÷ 102 billion = 12.7 \| Beam: 7.7 TB ÷ 501.3 billion = 15.4 Table 1 shows them. The benchmark names its parts for a smaller model: 90 of 105 GB are optimiser state [MLCommons 2025, MLPerf Storage v2.0, Checkpointing Workload in v2.0], which is the same share as our 12 of 14 bytes. The two reports on training runs do not list what they count, so their differences cannot be explained from outside.
 
-Writing a checkpoint has two steps. The D2H step snapshots the GPU memory and the H2S step realizes the final persistence [Li et al. 2025 (APSys), Section 1 Introduction]: a device-to-host copy, and a host-to-storage write. The first must see a consistent state, so performing checkpointing necessitates a temporary halting of computing streams to ensure the consistency of the checkpointed model states [Li et al. 2025 (APSys), Section 1 Introduction], at least until the state has been copied. We therefore separate two times:
+| Checkpoint                                                   |                                              Parameters |                                                                                                                  Size | Bytes per parameter |
+|:-------------------------------------------------------------|--------------------------------------------------------:|----------------------------------------------------------------------------------------------------------------------:|--------------------:|
+| Llama 3 405B, our calculation                                |                                             405 billion |                                                                                                                5.7 TB |                  14 |
+| Model of the same size in the storage benchmark of MLCommons |                                             405 billion |                                         5.29 TB [MLCommons 2025, MLPerf Storage v2.0, Checkpointing Workload in v2.0] |                13.1 |
+| Solar Open (Upstage)                                         | 102 billion [Kang et al. 2026a, Section 1.1 Background] | 1.3 TB [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.4 Checkpoint…] |                12.7 |
+| Beam (Reflection AI)                                         | 501 billion [Team et al. 2026c, Section 1 Introduction] |                            7.7 TB [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’] |                15.4 |
 
-- the **stall** $T_{\mathrm{ckpt}}$, the time a checkpoint stops training (1.4’s symbol), and
-- the **save time** $T_{\mathrm{save}} \ge T_{\mathrm{ckpt}}$, from the start of a checkpoint until it can be restored from.
+Table 1. Sizes of training checkpoints. The last column is our calculation.
 
-A blocking checkpoint has $T_{\mathrm{save}} = T_{\mathrm{ckpt}}$. The designs of §3–§5 shrink $T_{\mathrm{ckpt}}$, and some of them also shorten $T_{\mathrm{save}}$ by keeping the copy in memory instead of on remote storage.
+A checkpoint is divided over the servers, because each GPU holds only its part of the state (see Lecture 4.1 §1 and §3).
 
-The step time sets a lower limit on the interval, since a checkpoint between two optimiser steps captures one state. In Llama 3’s 16,384-GPU configuration, 16 sequences of 8,192 tokens per data-parallel group, 128 groups, 400 TFLOPs per GPU [Grattafiori et al. 2024, Table 4] give $6 \times 405 \times 10^9 \times 16.8 \times 10^6$ FLOPs per step at $16{,}384 \times 400$ TFLOP/s, a step of about 6.2 s (our arithmetic, attention FLOPs excluded).
+On average, each of the 2,048 servers holds 2.8 GB, and each GPU 346 MB.Share of one server and one GPU \| 5.67 TB ÷ 2,048 servers = 2.77 GB \| 5.67 TB ÷ 16,384 GPUs = 346 MB In reality the parts are unequal, and the report on Llama 3 states between 1 MB and 4 GB for each GPU [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’].
 
-### Notation
+A copy of the model for evaluation or for users is a different object. It needs only the weights. Lecture 0.2 §4 follows a checkpoint from the trainer to its evaluation, where the optimiser state is discarded. This lecture is about the checkpoint from which training continues.
 
-| Symbol | Meaning | In the papers |
-|:---|:---|:---|
-| $G$, $\lambda$ | accelerators in the job; interruptions per accelerator per hour (1.4) | $p$, $1/\mu_{\mathrm{ind}}$ (Benoit et al.); $N_{\mathrm{nodes}}$, $r_f$ per node (Kokolis et al.) |
-| $T_{\mathrm{int}} = 1/(G\lambda)$ | mean time between interruptions of the job (1.4) | $\mu$ (Benoit et al.); $(N_{\mathrm{nodes}}r_f)^{-1}$, MTTF (Kokolis et al.); MTBF |
-| $\tau$ | checkpoint interval, start to start (1.4) | $W$ (+$C$) (Benoit et al.); $\Delta t_{cp} + w_{cp}$ (Kokolis et al., whose $\Delta t_{cp} = \tau - T_{\mathrm{ckpt}}$); $1/f$ (GEMINI) |
-| $T_{\mathrm{ckpt}}$ | stall per checkpoint (1.4) | $C$ (Benoit et al.); $w_{cp}$ (Kokolis et al.); blocking time |
-| $T_{\mathrm{save}}$ | start of a checkpoint until it can be restored from | $t_{ckpt}$ (GEMINI); end-to-end save time |
-| $T_{\mathrm{rs}}$, $T_{\mathrm{ld}}$ | restart after an interruption (1.4); its checkpoint-loading part | $D + R$ (Benoit et al.); $u_0$ (Kokolis et al.); $t_{rtvl}$ (GEMINI) |
-| $T_{\mathrm w} = T_{\mathrm{save}} - T_{\mathrm{ckpt}}$ | background write of a checkpoint (§2, a symbol local to this lecture, as in 1.4 §3, and not 5.1’s training window) | none |
-| $T_{\mathrm{step}}$ | one training step | iteration time |
-| $T_{\mathrm{sil}}$, $T_{\mathrm{ver}}$ | mean time between silent errors of the job; one verification (§7) | $\mu_{\mathrm{silent}}$, $V$ (Benoit et al.) |
-| $n_{\mathrm{mach}}$, $n_{\mathrm{cp}}$, $k_{\mathrm{f}}$, $p_{\mathrm{mem}}$ | machines; copies of each checkpoint; machines failing together; probability of restoring from memory (§4) | $N$, $m$, $k$ (GEMINI) |
+A training checkpoint needs about 14 bytes for each parameter, or 1 TB for 70 billion parameters. When you compare sizes, first determine what was counted.
 
-## 1. The checkpoint interval: Young–Daly
+## 1. One checkpoint, from the copy to the restart
 
-**In short.** Checkpointing often wastes time saving. Checkpointing rarely wastes time redoing work after each failure. The best interval balances the two, and at that interval they are equal. It grows with the square root of the time between failures and with the square root of the checkpoint’s cost. For Llama 3 405B on 16,384 GPUs, with a checkpoint that stops training for half a minute, the best interval is about 14 minutes and about a tenth of the wall-clock time is lost. Doubling the job halves the time between failures, so the best interval shrinks and the lost share grows. At 131,072 GPUs the same settings lose more than 40% of the time.
+**In short.** A checkpoint consists of many files, written by many servers that do not finish at the same time. It is valid only when all files are complete, and a small marker, written last, records this. If the job fails before the marker is written, the restart ignores the incomplete checkpoint and uses the previous one. The marker shows that the checkpoint is complete, but not that its content is correct.
 
-### Two sources of waste
+We follow one checkpoint of a small invented job. Every number in this section is chosen so that it can be calculated by hand. The larger systems of the later sections work according to the same steps.
 
-Benoit et al. state the trade-off that the interval must settle: taking too many checkpoints leads to high overhead, especially when there are few failures while taking too few checkpoints leads to a large re-execution time after each failure [Benoit et al., Young/Daly overview, Thomas Herault]. Their derivation counts *waste*, the fraction of time during which the application is not performing useful computations [Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula]. One minus the waste is the ETTR of 1.4 §3. We follow it in the series’ notation.
+### Copy, write, and commit
 
-Take a checkpoint every $\tau$ and let each one stop training for $T_{\mathrm{ckpt}}$. The first source of waste is the stalls, $T_{\mathrm{ckpt}}/\tau$ of the time, whether or not anything fails. The second comes from failures, one every $T_{\mathrm{int}}$ on average. Each costs a restart $T_{\mathrm{rs}}$ and the work since the last checkpoint. Failures arrive at random times, and on average again, the failure strikes in the middle of the segment [Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula], so the lost work is $\tau/2$. Adding the two,
+A model with 2 billion parameters is trained on four servers. One step takes one second, and the job saves every 300 steps. A checkpoint has a size of 28 GB, and each server holds 7 GB of it. The state after step 2,700 has already been saved completely. Now step 3,000 has finished, and the next checkpoint begins.
+
+**1. Copy.** Each server copies its 7 GB from the memory of the GPUs to the memory of the host. This takes one second. During the copy, training has to wait, because the next step would change the weights while they are read. The copy is called a *snapshot*, since it shows the state at one moment.
+
+**2. Write.** After the copy, training continues with step 3,001. In the background, each server writes its snapshot to the common storage system, as a file in a new folder with the name `step-3000`. Three of the servers write 0.5 GB per second and finish after 15 seconds, counted from the start of the copy. The fourth is slower and finishes after 21 seconds.
+
+**3. Commit.** One of the servers, the *coordinator*, waits until all four report that their file is complete. It then writes a small list of the files with their sizes, the manifest, and an empty file with the name `complete`. This takes another second. The last step is called the *commit*, because from this moment on the checkpoint counts.The checkpoint of the small model \| 2 billion parameters × 14 bytes = 28 GB, or 7 GB on each of four servers \| Servers 1 to 3: 1 s + 7 GB ÷ 0.5 GB/s = 15 s \| Server 4: 1 s + 7 GB ÷ 0.35 GB/s = 21 s \| Commit: 21 s + 1 s = 22 s
+
+The folder now contains six files:
+
+``` text
+step-3000/
+  server-1.data    7 GB
+  server-2.data    7 GB
+  server-3.data    7 GB
+  server-4.data    7 GB
+  manifest         names and sizes of the four files, and which part of the model each contains
+  complete         empty, written last
+```
+
+Two durations have to be distinguished. The stall is one second. The time until the checkpoint is safe is 22 seconds. During these 22 seconds, the job is still protected only by the checkpoint of step 2,700.
+
+A checkpoint is copied, written, and committed, in this order. It counts only from the commit on, and the slowest server determines when this is.
+
+### A failure in the middle
+
+Suppose that server 2 fails 18 seconds after the start of the copy. The first three files are complete, including that of server 2. The fourth file contains only 6 of its 7 GB, and the manifest and the marker do not exist.
+
+The job stops, server 2 is replaced, and all servers start again. The program now looks for a checkpoint. It finds two folders, `step-2700` and `step-3000`. The newer one contains no file `complete`, so the program ignores it and loads step 2,700. The job repeats 317 steps: the 300 steps up to step 3,000, and the 17 steps since then.Work lost by a failure after 18 seconds \| Server 4 has written 17 s × 0.35 GB/s = 5.95 GB of 7 GB \| Steps since step 2,700: 300 + 17 = 317
+
+The program does not have to examine the large files in order to decide. It could not decide easily from the files alone: the folder contains four files with the correct names, and a file that ends too early looks like any other in a list. The absence of the marker is sufficient, because the marker is written only after everything else. The conditions for this are discussed below.
+
+The time of the failure determines the result, as Figure 1 shows.
+
+- **Before the commit,** the new checkpoint is lost, even if all four files are complete. The job then repeats the 300 steps before step 3,000 as well. This costs time, but no wrong state is loaded.
+- **After the commit,** the job loads step 3,000 and repeats only the steps since then.
+
+**Figure 1.** A failure before the commit makes the whole checkpoint worthless, even if three of its four files are complete. The short first part of each bar is the copy, during which training stands still. *Try:* move the failure from 18 to 21.5 seconds, when all files are complete, and then to 23 seconds. *Simplified:* one invented job, with steps of one second and constant writing rates.
+
+Two rules follow from the example.
+
+**Never overwrite the last valid checkpoint.** Suppose that the job always wrote into the same four files. After 18 seconds, the first three files would contain step 3,000, and the fourth would contain partly step 3,000 and partly step 2,700. No valid checkpoint would exist any more. If every file had the expected size, the program might even load this mixture without an error, and training would continue from a state that never existed. For this reason, each checkpoint has a new folder, and an old one is deleted only after a newer one has been committed.
+
+**Write the marker last, and remove it first.** If a checkpoint is deleted, its files disappear one after another. A failure during the deletion would leave a folder that is incomplete but still has its marker. The training program OLMo-core therefore removes the metadata file first, to invalidate the checkpoint [OLMo-core, checkpointer callback, ¶33].
+
+How real systems commit
+
+The systems use different files for the marker, but the same order.
+
+- **PyTorch.** Its library for distributed checkpoints first lets all ranks write. The coordinator then writes the metadata and marks the checkpoint as successful [PyTorch 2.16 distributed checkpoint, Additional resources]. A folder without the metadata file is not a complete checkpoint.
+- **Orbax,** a library for JAX. The example folders in its documentation contain a marker with the name `commit_success.txt`. Each process writes to its own subdirectory [Orbax documentation, checkpoint format, PyTree Checkpoints], and a final pass merges the metadata when all have finished [Orbax documentation, checkpoint format, PyTree Checkpoints].
+- **ByteCheckpoint,** the system of ByteDance. The authors state the reason directly: “the failure of any single worker can corrupt the entire checkpoint” [Wan et al. 2024, Appendix B Efficient Integrity Guarantee]. All workers therefore wait for each other at a *barrier* before the checkpoint counts (Wan et al. 2024).
+
+A renamed folder can serve the same purpose. The files are written under a temporary name, and the folder receives its final name at the end. This works only if the storage system renames a folder in a single operation. A parallel file system usually does, but in many object stores a renamed folder is a copy of every object, and a separate marker is safer. This paragraph is general knowledge and has no source here.
+
+The form of the marker differs between systems. In all of them, the checkpoint counts only after every process has finished its part.
+
+A program recognises an incomplete checkpoint by the missing marker, and falls back to the previous one. This requires that the previous one was not overwritten.
+
+### When the marker can be trusted
+
+The marker proves that a checkpoint is complete only under three conditions.
+
+**A reported file is durable.** When a program has written a file, the data may still be only in the memory of the server. If the server fails now, they are lost, although the file was reported. A server may therefore report its file only when the data would survive its own failure.
+
+**The marker does not become visible before the files.** Some storage systems show new files to other machines with a delay, and not always in the order in which they were written. A program that sees the marker must also see every file written before it. These two conditions are general knowledge without a source here.
+
+**The folder is empty at the beginning.** Our example violates this condition. The repeated job reaches step 3,000 again after 300 steps, and the folder `step-3000` still exists from the first attempt. It contains three complete files and one with 6 of its 7 GB. Suppose that the job now runs on only three servers and writes three new files, each with a third of the state. The old `server-4.data` remains. If the restart later reads every file in the folder, it combines two attempts, although the marker of the second one is correct.
+
+The safest remedy is a new name for the second attempt, because a process of the first one may still write into the old folder. In addition, the restart reads only the files that the manifest lists. The file writer of PyTorch, for example, assumes an empty or new folder [PyTorch 2.16 distributed checkpoint, Additional resources].
+
+A marker can be trusted if every reported file is durable, if nobody sees the marker before the files, and if no files of an earlier attempt are in the folder.
+
+### What the marker does not guarantee
+
+The marker records that all servers reported a complete file. Three kinds of errors remain possible.
+
+**The stored file differs from the written one.** A disk or a transfer can change data. A *checksum* detects this. It is a short number calculated from the content of a file, and if it is stored in the manifest, the restart can calculate it again and compare.
+
+**The state was already wrong when it was copied.** A faulty chip may have computed wrong weights before the save. The files are then complete, the checksums agree, and the content is still wrong. Lecture 5.4 describes how such errors are found, and §7 explains why older checkpoints are kept for this case.
+
+**Something is missing that nobody listed.** If a program does not save the position in the data, no check of the files reveals it. Only a comparison does: a test job is stopped, restarted from its checkpoint, and compared with a job that was not stopped. The loss of the next steps has to agree. The developers of ByteCheckpoint, the checkpoint system of ByteDance, show weaker evidence of the same kind. In a production run that was resumed with the same division, the loss before and after the restart was exactly the same [Wan et al. 2024, Section 6.3 Correctness Verification]. Lecture 1.4 §6 explains when results can be expected to agree in every bit. The test job should be stopped during a write, and not only between two of them.
+
+Under the three conditions, the marker proves that a checkpoint is complete. Checksums detect changed files, and only a test restart shows that nothing is missing.
+
+## 2. How often to save
+
+**In short.** If a job saves often, it loses time in stalls, and if it saves rarely, it repeats more work after each interruption. The loss is smallest when both parts are equal. The best interval depends on the duration of the stall and on the time between interruptions. An interval that is twice too long or too short increases this loss by only a quarter.
+
+The checkpoint of §1 stalled training for one second and was made every five minutes. This section determines whether five minutes was a good choice.
+
+### The best interval
+
+Lecture 1.4 §3 has introduced the three losses of an interrupted job: the stalls, the repeated work, and the restarts. The restarts do not depend on the interval, but the other two do.
+
+A checkpoint is made once in each interval, so the share of the stalls is the stall divided by the interval. An interruption happens on average in the middle of an interval, so the repeated work is half an interval for each interruption. The sum is smallest where both shares are equal. This gives the best interval, which is named after Young and Daly:
 
 $$
-1 - \mathrm{ETTR} \;\approx\; \underbrace{\frac{T_{\mathrm{ckpt}}}{\tau}}_{\text{stalls}} \;+\; \underbrace{\frac{\tau}{2\,T_{\mathrm{int}}}}_{\text{lost work}} \;+\; \underbrace{\frac{T_{\mathrm{rs}}}{T_{\mathrm{int}}}}_{\text{restarts}} ,
+\text{best interval} \;=\; \sqrt{2 \times \text{stall} \times \text{time between interruptions}}
 $$
 
-which is the first-order model of 1.4 §3. The approximation holds when the interval is long against the other times: Benoit et al. assume that $W$ must be an order of magnitude higher than the fault-tolerance parameters $D$, $C$, $R$ [Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula], and the interval must also be short against $T_{\mathrm{int}}$, so that two failures rarely fall into one interval.
+**The small job.** Assume that it is interrupted every two hours. With a stall of one second, the best interval is two minutes. The job then loses 0.8% to stalls and 0.8% to repeated work.Best interval of the small job \| √(2 × 1 s × 7,200 s) = 120 s \| Lost to stalls: 1 ÷ 120 = 0.8% \| Lost to repeated work: 60 ÷ 7,200 = 0.8% The five minutes of §1 were too long.
 
-#### Background: waste, ETTR, and goodput as this lecture uses them (research level)
+**The large job.** Llama 3 405B is interrupted every 186 minutes. As in Lecture 1.4 we assume that a checkpoint stalls training for half a minute. The best interval is then 13.6 minutes, and stalls and repeated work each cost 3.7% of the time.Best interval of the large job \| √(2 × 0.5 min × 186 min) = 13.6 min \| Stalls: 0.5 ÷ 13.6 = 3.7% \| Repeated work: 6.8 ÷ 186 = 3.7%
 
-*Series definitions (1.4 §3), restated here. Not a literature result.*
+The formula contains a square root. If the stall becomes four times shorter, the best interval is only halved, and so is the sum of stalls and repeated work. The same applies to the number of interruptions. A job on four times as many GPUs, with four times as many interruptions, should save twice as often.
 
-Wall-clock time is split into productive time and everything else. **Productive time** is the time spent on training steps whose results end up in the model that is finally saved. Time spent on steps that are later redone after a failure is not productive, even though the GPUs were busy. The **effective training time ratio** (ETTR) is productive time divided by wall-clock time, and the **waste** of §1 is one minus the ETTR. **Goodput** is the same idea measured in useful work per second instead of as a fraction of time, so a job at ETTR 0.9 has 90% of the goodput it would have if nothing ever failed and no checkpoint ever stopped it, at an unchanged step time. These quantities are not the same as the model FLOPs utilisation of 1.1, which asks how well the accelerators are used while they are computing. A job can have high utilisation and low ETTR, for instance when it spends hours redoing work.
+Figure 2 shows the losses against the interval. It uses the exact form of Lecture 1.4 §3, which remains valid when interruptions are so frequent that the simple shares cannot be added any more. Its best interval for the large job is therefore 13.3 minutes instead of 13.6.
 
-#### Background: exponential failures and the lost work of one failure (research level)
+**Figure 2.** Stalls dominate on the left and repeated work on the right, while the restarts cost the same at every interval. *Try:* choose the larger job, and then the design in which training continues during the write (§3). *Simplified:* interruptions occur at random with a constant rate. The restart is assumed to take five minutes, and the times of the designs were measured on other jobs.
 
-*The memoryless property and the failure rate $p\lambda$ of $p$ processors are read in Benoit et al. (held text). The remaining statements are standard probability, for instance Ross, Introduction to Probability Models (textbook, unverified: no catalogue or DOI record found). The numbers marked ours are checked in the lecture’s own code (`js/check-captions.mjs`).*
+The derivation in symbols
 
-If the gaps between failures are independent and exponentially distributed with mean $T_{\mathrm{int}}$, a failure is equally likely to occur in any short interval, whatever has happened before: the distribution is memoryless [Benoit et al., Young/Daly overview, Section 2.3 Accuracy]. The probability of at least one failure in a period of length $\tau$ is $1 - e^{-\tau/T_{\mathrm{int}}}$. For small $\tau/T_{\mathrm{int}}$ this is close to $\tau/T_{\mathrm{int}}$. Failures arrive at rate $1/T_{\mathrm{int}}$, so the loss per unit time is the loss per failure divided by $T_{\mathrm{int}}$, which is why the failure terms of §1 are written as a time divided by $T_{\mathrm{int}}$. With $\tau = 13.6$ min and $T_{\mathrm{int}} = 186$ min the probability of at least one failure is 7.1% and of two or more 0.25% (ours), so two failures in one period are rare.
-
-Given that exactly one failure falls in a period $[0, \tau]$, its position is uniform, because under a Poisson process the arrival time of a single event in a fixed window has a flat distribution. The work lost is the time from the last checkpoint to the failure, so its expectation is $\tau/2$. Conditioning more carefully on a failure occurring somewhere in the period, with the exponential density, gives a mean of $T_{\mathrm{int}} - \tau\,e^{-\tau/T_{\mathrm{int}}}/(1 - e^{-\tau/T_{\mathrm{int}}})$. At the numbers above this is 6.72 min against $\tau/2 = 6.80$ min, a difference of 1.2% (ours).
-
-### The optimal interval
-
-The restart term does not depend on $\tau$. Setting the derivative of the other two to zero, $-T_{\mathrm{ckpt}}/\tau^2 + 1/(2T_{\mathrm{int}}) = 0$, gives
+Let $C$ be the stall, $\tau$ the interval, $M$ the mean time between interruptions, and $R$ the restart. The share of lost time is approximately
 
 $$
-\tau^* = \sqrt{2\,T_{\mathrm{int}}\,T_{\mathrm{ckpt}}} ,
+\text{loss}(\tau) \;\approx\; \frac{C}{\tau} + \frac{\tau}{2M} + \frac{R}{M} .
 $$
 
-the Young–Daly interval. In Benoit et al.’s words, the optimal checkpointing period is (approximately) given by the Young/Daly formula as [Benoit et al., Young/Daly overview, Thomas Herault] $\sqrt{2\mu C}$, where $\mu$ is the application MTBF (Mean Time Between Failures) and $C$ is the checkpoint duration [Benoit et al., Young/Daly overview, Thomas Herault]. Kokolis et al. derive the same result for Meta’s research clusters, $\Delta t_{cp}^{*}=\sqrt{2w_{cp}/(N_{\mathrm{nodes}}r_{f})}$ [Kokolis et al. 2024, -A Derivations of Expected ETTR], with the write cost $w_{cp}$ and the job’s failure rate $N_{\mathrm{nodes}}r_f$.
+The first term decreases with $\tau$, and the second increases. The derivative $-C/\tau^2 + 1/(2M)$ is zero at $\tau=\sqrt{2CM}$. There both terms have the value $\sqrt{C/(2M)}$.
 
-At $\tau^*$ the two terms are equal, $T_{\mathrm{ckpt}}/\tau^* = \tau^*/(2T_{\mathrm{int}})$: both sources of waste, failure-free and failure-induced, should be balanced in the optimal solution [Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula]. Their sum is the smallest loss that checkpointing alone can reach,
+The derivation assumes that all three terms are small. Benoit et al. assume an interval about ten times longer than the stall and the restart [Benoit et al., Young/Daly overview, Section 2.2 The Young/Daly Formula]. For the job on 16,384 GPUs, the interval is less than three times the restart. The sum and the exact form nevertheless agree within half a point, because both times are short compared with the 186 minutes between interruptions. For 131,072 GPUs with one interruption in 23 minutes, the sum gives a loss of 42% at the interval of 4.8 minutes, and the exact form 35%. The sum is too high for two reasons. It applies the share of the stalls to the whole time, and not only to the time in which the job trains, which gives 10% instead of 7%. It also charges a full restart and half an interval for every interruption, even for one that occurs during a restart.
+
+The square root follows from two losses, one that decreases with the interval and one that increases. The formula requires that the time between interruptions is long compared with the interval and the restart.
+
+The best interval is the square root of twice the stall times the time between interruptions. At this interval, stalls and repeated work cost the same.
+
+### An interval that is not the best
+
+In practice, the rate of the interruptions is known only roughly before a run starts (see Lecture 5.1). This matters less than it may seem, because the loss changes slowly near its minimum. An interval of half or of twice the best one increases the sum of stalls and repeated work by a quarter. At three times the best interval, it increases by two thirds.Cost of an interval that is not the best \| Stalls and repeated work at r times the best interval, compared with the best: (r + 1/r) ÷ 2 \| r = 2 or r = 1/2: 1.25 \| r = 3: 1.67
+
+A measured example is the training of Solar Open, a model of the company Upstage, on 60 servers [Kang et al. 2026a, Section 1.1 Background] with 480 GPUs, reported by the operators of the cluster and their partners. In the first phase, a save took 18 seconds and the interval was 133.5 minutes, whereas 44.9 minutes would have been the best [Kang et al. 2026a, Table 11]. The interval was three times too long. According to the formula, this increases the loss by two thirds, from 1.3% to 2.2%.Loss in the first phase \| 133.5 min ÷ 44.9 min = 3.0 times the best interval \| Expected: (2.97 + 1 ÷ 2.97) ÷ 2 = 1.65 times the lowest loss \| Lowest loss: 2 × 18 s ÷ 44.9 min = 1.34% \| Reported: 2.20% ÷ 1.34% = 1.65 The report states the same 2.2%, because it uses the same formula.
+
+A measurement supports the second part of the loss. In 23 interruptions, the job lost 0.98 hours on average since the last checkpoint [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘Measured lost tim…]. The intervals were between 81 and 199 minutes, so half an interval is 41 to 100 minutes, and the measured mean lies in this range. The agreement is only approximate evidence, because the count also contains stops by the operators shortly after a checkpoint [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.2 Failure Cos…]. The 18 seconds are less certain. They were estimated from the writes to the storage system [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘Interval optimiza…], so they measure the writing. The report observes that a save pauses the GPUs [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.1 Training I/…], but not for how long. We infer that the stall may be shorter than 18 seconds, and then the best interval would be shorter as well.
+
+In the last phase, the team saved every 81.5 minutes, and the calculated cost of 1.82% was close to the lowest possible 1.72% [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.2 Failure Cos…].
+
+Two conclusions follow. It is not worthwhile to determine the interval exactly. On the other hand, the interval should be calculated again whenever the job, the stall, or the rate changes considerably, because an interval can be wrong by a factor of three, as in this example.
+
+When the interval is uncertain, a longer one within this flat region puts less load on the storage system. Benoit et al. make the same observation: a small increase in lost time can reduce the data written considerably [Benoit et al., Young/Daly overview, Section 2.4 Extensions].
+
+**Interruptions in bursts.** The formula assumes a constant rate, but interruptions often come in bursts (see Lecture 5.1 §6), and a fixed interval may then not be the best one [Zhu et al. 2025c, 4.3. Determining Checkpoint Intervals]. Suppose that the large job is interrupted every 30 minutes for a day, instead of every 186. With this time, the formula recommends saving every 5.5 minutes instead of every 13.6.Best interval during the burst \| √(2 × 0.5 min × 30 min) = 5.5 min A team can therefore calculate the interval from the most recent interruptions during a burst, and return to the longer one when the cause has been removed. A shorter interval limits only the repeated work. Finding the cause remains the more important step.
+
+Research: when the formula is not exact
+
+The formula assumes that an interruption is equally likely at every moment. Besides bursts, three deviations are known.
+
+- **Interruptions are more frequent at the beginning.** Many components fail early or not at all. For such Weibull distributions, saving at a constant interval is not optimal [Benoit et al., Young/Daly overview, Section 2.3 Accuracy]. How far the formula is from the optimum is not known in general, but it seems good enough in many cases [Benoit et al., Young/Daly overview, Section 2.3 Accuracy].
+- **The rate is unknown.** It then has to be learnt during the run [Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF]. A simple rule adjusts the interval so that the time spent on checkpoints equals the expected time of repeated work [Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF].
+- **The job is short.** The formula assumes that an interruption almost certainly happens during the job [Frank et al. (IPDPS), I. INTRODUCTION]. A job that ends after a few hours may never be interrupted, and should save less often. By taking this into account, one study saved up to 40% of the checkpoints [Frank et al. (IPDPS), Improving checkpointing intervals by considering individual job failure probabilities] for single jobs.
+
+If failures are caused by the writing itself, for example by an overloaded file system, the assumption of independence fails [Kokolis et al. 2024, -A Derivations of Expected ETTR], and saving more often may increase the number of interruptions.
+
+The formula is a good first estimate for long jobs with a stable rate. For a short job, or for failures caused by the writing, it recommends too many checkpoints.
+
+An interval within a factor of two of the best one costs little. Calculate it again when the stall, the size of the job, or the rate changes.
+
+## 3. Saving while training continues
+
+**In short.** Training has to stop only while the state is copied, and not while it is written to storage. With this separation and several smaller changes, NVIDIA reports a stall of less than one second instead of about 60. The writing in the background is not free: until it is finished, the job is protected only by the previous checkpoint. Once the stall is short, the restart is the largest remaining loss.
+
+In a simple program, training waits until the checkpoint is stored. By the formula of §2, such a long stall means that the job saves rarely and repeats much work.
+
+### Shortening the stall
+
+The state must not change while it is copied. After the copy, the writing uses the snapshot in host memory, and training can continue. A checkpoint of this kind is called *asynchronous*, and one for which training waits until the end is called *synchronous* or *blocking*.
+
+The training of Nemotron 3 Ultra shows how much this and further changes can achieve. NVIDIA describes them for the stage of reinforcement learning. We group them into three steps.
+
+1.  With synchronous saving, training stood still for about 60 seconds at each checkpoint [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’].
+2.  The state was copied to host memory and written in the background. This reduced the stall to 6 to 8 seconds [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’].
+3.  Five further changes reduced it to less than one second [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’] together. The copy to the host overlaps with transfers between the GPUs, and the processes that write are kept running [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’] instead of being started for each save. The commit was moved to the background, and the plan of who writes what is calculated once [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’]. Finally, each rank saves only its own part of the optimiser state [NVIDIA et al. 2026b, Section 3.6 Infrastructure, ‘Checkpoint Save Blocking’]. The effect of each single change is not reported.
+
+Even the copy can overlap with training. The weights and the state of the optimiser do not change during the forward and the backward pass, but only in the optimiser step at the end [Maurya et al. 2024, 1. Introduction, ‘Key Insights and Contributions’]. The copy can therefore take place while the next gradients are calculated. The program must only ensure that it is finished before the optimiser step begins. In Beam, a fence before the optimiser step ensures this [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’]. If the copy is not finished in time, training waits at the fence, and this waiting is the remaining stall.
+
+Only the copy requires a state that does not change. Move the writing, the commit, and the planning to the background, and let the copy overlap with the forward and backward pass.
+
+### What the background write still costs
+
+An asynchronous checkpoint can have almost no stall and still take a minute to write. The formula of §2 contains only the stall. With a stall of zero, it would recommend saving continuously, which cannot be correct.
+
+The missing part is the time until the commit. Suppose that a write takes 51 seconds. If the job is interrupted, the last committed checkpoint shows the state at least 51 seconds ago. On average, each interruption therefore destroys 51 seconds of work more than with an immediate write. The interval does not change this amount.
+
+The time of the background write thus reduces the effective training time as much as a restart that is longer by the same time. An approximate form of this statement is known. To estimate the loss for each failure, the developers of ByteCheckpoint add the time of the save, the time of the loading, and half an interval [Wan et al. 2024, Appendix C Average ETTR Calculation]. The authors of GEMINI, a research system for copies in host memory, use the same estimate [Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training].
+
+Our own derivation in the box shows that the two times are exactly equivalent, even if interruptions are frequent. It has two conditions: interruptions occur at a constant rate, and each of them destroys an unfinished write. Two practical rules follow.
+
+- A faster write is worth as much as a restart that is faster by the same number of seconds.
+- The best interval is still determined by the stall. But a new checkpoint should begin only after the previous one is committed. The time of the write is therefore the shortest useful interval.
+
+For the job with 419 interruptions in 54 days, a write of 51 seconds costs about six hours in total, or 0.5% of the time.What the background write costs \| 51 s × 419 interruptions = 5.9 h of 54 days, or 0.5% \| In general: 51 s ÷ 186 min = 0.5%
+
+There are two further costs. The background write uses the network and the processors of the hosts, which can slow down the training steps. In addition, a failure of the training program must not destroy a snapshot that is already in host memory. In Beam, a separate service performs the writing, so a snapshot can be stored completely even if the training job has crashed [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’]. This helps against a crash of the program, but not against the loss of the server.
+
+Measure the stall and the time until the commit separately. The stall is paid at every checkpoint, and the time until the commit at every interruption.
+
+### Three designs compared
+
+What would the improvements change for Llama 3 405B? We compare three designs, each at its best interval. The times come from jobs of different size: those of the background write from 8,960 GPUs, and those of the copies in host memory from models with 70 and 256 billion parameters. In addition, we assume a restart of five minutes, and the same save times and the same rate for each GPU in both jobs. The result shows what a shorter stall and a shorter write would change. It is not a prediction, and it does not rank the systems.
+
+1.  **Blocking.** Training stalls for 0.5 minutes, as assumed so far.
+2.  **In the background.** For a model of the same size on 8,960 GPUs, ByteDance reports a stall of 0.59 seconds and 51 seconds until the checkpoint was saved [Wan et al. 2024, Table 8].
+3.  **In host memory.** Each server keeps its state in its own memory and in that of another server, as described in §5. We assume a stall of 0.02 seconds, within the 0.01 to 0.04 seconds measured with ByteRobust, another system of ByteDance [Wan et al. 2025, Table 8], and one training step of about 6 seconds until the copy is complete.
+
+|                                              | Best interval | Training | Stalls | Repeated work | Restarts |
+|:---------------------------------------------|--------------:|---------:|-------:|--------------:|---------:|
+| **16,384 GPUs,** one interruption in 186 min |               |          |        |               |          |
+| Blocking                                     |        13 min |      90% |   3.4% |          3.6% |     2.7% |
+| In the background                            |       1.9 min |      96% |   0.5% |          0.9% |     2.7% |
+| In host memory                               |          21 s |      97% |   0.1% |          0.1% |     2.7% |
+| **131,072 GPUs,** one interruption in 23 min |               |          |        |               |          |
+| Blocking                                     |       4.5 min |      65% |   7.2% |          8.4% |    19.4% |
+| In the background                            |          50 s |      75% |   0.9% |          4.3% |    19.4% |
+| In host memory                               |           7 s |      80% |   0.2% |          0.6% |    19.4% |
+
+Table 2. Share of the time spent in training and in each loss, our calculation with a restart of five minutes. The time of the background write is counted as repeated work. A slowdown of the training steps by the background work is not included. At 131,072 GPUs, the interval of 50 seconds is set by the duration of the write, because only one write runs at a time. The formula of §2 would give 41 seconds.
+
+At 16,384 GPUs, the change from blocking to background writing gains about 5.5 points, and the change to host memory another 1.2 points.Best interval and loss for the three designs \| Exact form of Lecture 1.4 §3, with the write added to the restart, searched over all intervals that are at least as long as one write \| 16,384 GPUs, one interruption in 186 min: 13.3 min and 90.4%, 1.9 min and 95.9%, and 21 s and 97.1% \| 131,072 GPUs, one interruption in 23 min: 4.5 min and 65.0%, 50 s and 75.4%, and 7 s and 79.8% After the first change, the restart costs more than stalls and repeated work together.
+
+At 131,072 GPUs, the restart costs 19% in every design, because it happens about eight times as often. Even a checkpoint without any cost could not reach more than about 81%. With a restart of one minute instead of five, the three designs reach 77%, 90%, and 95%.The same with a restart of one minute \| 16,384 GPUs: 92.3%, 98.0%, 99.2% \| 131,072 GPUs: 77.2%, 89.6%, 94.8%
+
+A report of Meta allows a comparison. In a job on 32,000 GPUs, only about 3% to 5% of the time was lost [Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs] by returning to checkpoints. With blocking checkpoints and Meta’s own rate of interruptions, we calculate 11% for this job (see Lecture 1.4 §3). With background writes as in Table 2, also with a restart of five minutes, we obtain about 5%, the upper end of the reported range. With ten minutes, it would be 8%.The job of Meta with background writes \| 32,768 GPUs, assumed 8 in a server: 4,096 servers × 2.3 ÷ 1,000 = 9.4 interruptions a day, or one in 153 min \| Exact form with a stall of 0.59 s, a write of 50 s, and a restart of 5 min: at the best interval, 95% training, so 5% is lost \| Of this, restarts 3.2%, stalls and repeated work 1.6% The design of the checkpoints may therefore explain a part of the difference. The paper does not state the stall, the interval, or the restart of this job, so this remains our inference. The order of the losses is more reliable than their size.
+
+The order of the improvements depends on the size. At 16,384 GPUs, the long stall should be removed first, and then a faster restart gains more than a still faster checkpoint. At 131,072 GPUs, a restart of one minute gains more than the background write, 12 points against 10. Lecture 5.3 explains what a restart consists of.
+
+The calculation in symbols
+
+Let $\tau$ be the training time between two checkpoints, $C$ the stall, $W$ the time of the background write, $R$ the restart, and $M$ the mean time between interruptions. Lecture 1.4 §3 states the effective training time without a background write. With it, we obtain
 
 $$
-1 - \mathrm{ETTR}(\tau^*) \;\approx\; \sqrt{\frac{2\,T_{\mathrm{ckpt}}}{T_{\mathrm{int}}}} \;+\; \frac{T_{\mathrm{rs}}}{T_{\mathrm{int}}} .
+E = \frac{\tau\, e^{-W/M}}{M\, e^{R/M}\left(e^{(\tau+C)/M}-1\right)} = \frac{\tau}{M\, e^{(R+W)/M}\left(e^{(\tau+C)/M}-1\right)} .
 $$
 
-Two consequences follow. First, the loss falls only with the square root of the checkpoint cost: a checkpoint four times cheaper halves the first term. Second, since $T_{\mathrm{int}} = 1/(G\lambda)$, the first term grows as $\sqrt{G}$ and the restart term as $G$. A job twice as large has an optimal interval $\sqrt2$ times shorter, loses $\sqrt2$ times more to checkpoints and redone work, and twice as much to restarts.
+**Derivation.** After a restart, the job runs for a random time that is exponentially distributed with mean $M$. The checkpoint with number $k$ is committed if this time is at least $k(\tau+C)+W$, which has the probability $e^{-(k(\tau+C)+W)/M}$. The sum over all $k$ is the expected number of committed checkpoints, $e^{-W/M}/(e^{(\tau+C)/M}-1)$, and each of them secures the training time $\tau$. The mean time from one successful restart to the next, including restarts that are themselves interrupted, is $M\,e^{R/M}$. The quotient is $E$.
 
-The optimum is flat. At an interval $\tau$ the first two terms sum to $\tfrac12\big(\tau/\tau^* + \tau^*/\tau\big)$ times their minimum, so an interval twice or half the optimum costs 25% more of that part, not twice as much (our arithmetic). Benoit et al. cite a study in which longer periods, chosen to relieve shared storage, showed that a decrease in the I/O requirement can be achieved with only a small increase in waste [Benoit et al., Young/Daly overview, Section 2.4 Extensions].
+$R$ and $W$ appear only as a sum, and neither influences the best $\tau$. The formula assumes that a crash destroys the unfinished write. If two writes may not overlap, $W$ must also not be longer than the interval. A simulation in `calcs.py` agrees within 0.2 points for five cases.
 
-### Worked numbers: Llama 3 405B
+If a service completes the write in spite of a crash, as in Beam, the additional loss is smaller.
 
-The Llama 3 report gives neither its checkpoint interval nor its checkpoint and restart times. With the illustrative values of 1.4 §3, a checkpoint that blocks training for $T_{\mathrm{ckpt}} = 0.5$ min and a restart of $T_{\mathrm{rs}} = 5$ min, at $T_{\mathrm{int}} = 186$ min (our arithmetic throughout):
+Under the two conditions, the time of the background write and the time of the restart have the same effect on the effective training time.
+
+Measured stalls and save times
+
+| System                                        | Setting                                                                                      |                                                                   Stall |                                                                                                                           Until saved |
+|:----------------------------------------------|:---------------------------------------------------------------------------------------------|------------------------------------------------------------------------:|--------------------------------------------------------------------------------------------------------------------------------------:|
+| ByteCheckpoint (Wan et al. 2024)              | text model, 405 billion parameters, 8,960 GPUs                                               |                                                                  0.59 s |                                                                                                                                  51 s |
+| Earlier system at ByteDance (Wan et al. 2024) | model with 175 billion parameters, 4,096 GPUs                                                |                                                              not stated |                                                                   200 s [Wan et al. 2024, Section 2.3 LFM Checkpointing Requirements] |
+| LongCat-Flash (Team et al. 2025f)             | pretraining on tens of thousands of accelerators [Team et al. 2025f, Section 1 Introduction] | 2 to 4 s [Team et al. 2025f, Section 5.4 Reliability and Observability] |                                                                                                                            not stated |
+| Nemotron 3 Ultra (NVIDIA et al. 2026b)        | reinforcement learning                                                                       |                                                               below 1 s |                                                                                                                            not stated |
+| Solar Open (Kang et al. 2026a)                | three phases, 480 GPUs                                                                       |                                                            not measured | 18 to 32 s, estimated [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.2 Failure Cos…] |
+
+The authors of DataStates-LLM measured checkpoints up to 48 times faster [Maurya et al. 2024, Abstract] than with synchronous saving, on at most 512 GPUs [Maurya et al. 2024, 6.1. Experimental Setup, ‘Software’]. Compared with systems that were already asynchronous, the advantage was between 1.8 and 4.7 times, and for a smaller model the advantage over synchronous saving was only 2.8 times [Maurya et al. 2024, 6.4. Performance Results, ‘Fixed LLM Model Size with Increasing Data Parallelism’]. In another test, with the smaller of two models, the rate at which checkpoints were written decreased when checkpoints became more frequent, because the storage could not keep up [Maurya et al. 2024, 6.4. Performance Results, ‘Increasing Checkpointing Frequency’].
+
+A factor of improvement has no meaning without the system it was compared with. Compare the stall and the time until saved, in seconds.
+
+Compare the cost of the stall with that of the restart, and reduce the larger one first. As soon as checkpoints are cheap, the restart limits the effective training time.
+
+## 4. Writing and reading at full size
+
+**In short.** At full size, thousands of servers write their parts at the same moment. Copies of the same part should be written only once, and the work should be spread evenly, because the slowest server decides when the checkpoint is committed. The storage system has to accept a short burst, and its average load says little. Small parts, such as the state of the data loader, can delay the checkpoint more than the weights.
+
+In §1, four servers wrote to one storage system, and the slowest of them determined the end. With 2,048 servers this is the normal case, because in such a large group some server is always slow.
+
+### Who writes which part
+
+Large jobs train several copies of the model in parallel, each on different data (data parallelism, see Lecture 4.1). The weights are identical in all copies [Wan et al. 2024, Section 4.1 Optimized Plan Generation]. If every server saved everything that it holds, the same weights would be stored many times. The servers therefore agree on a plan that assigns each part to exactly one writer.
+
+In the simplest plan, the first copy of the model writes all weights. ByteCheckpoint’s authors found that this distributes the work unevenly [Wan et al. 2024, Section 4.1 Optimized Plan Generation], since the servers of the first copy write much and the others little. A better plan gives a similar number of bytes to each server. The same applies to the state of the optimiser, if it is divided over the copies (see Lecture 4.1 §3).
+
+In the ideal case, each of the 2,048 servers writes 2.8 GB. If the checkpoint is to be stored after 51 seconds, as in the measured system of §3, a server needs only 54 MB per second, which a single disk can deliver. The storage system, however, has to accept 111 GB per second from all servers together.
+
+Write each part once, and give every server a similar number of bytes. One overloaded writer delays the commit for all.
+
+### All servers write at once
+
+The writes are not spread over time. A storage system receives nothing for minutes, and then data from all servers within the same second. Meta describes this for Llama 3 as a major challenge: the bursts saturate the storage network for short periods [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’].
+
+In the calculation above, a save requires 111 GB per second. With a save every 13.6 minutes, as for blocking checkpoints, the average is only 7 GB per second, and a storage system chosen by it would be 16 times too slow for the burst. Even with the 1.9 minutes of §3, the average of 50 GB per second is less than half of what is required.Rate of one save \| 5.67 TB ÷ 51 s = 111 GB/s \| For each of 2,048 servers: 2.77 GB ÷ 51 s = 54 MB/s \| Blocking design, average over 13.6 min: 7 GB/s, and 111 ÷ 7 = 16 \| Background design, average over 1.9 min: 50 GB/s, and 111 ÷ 50 = 2.2 Lecture 5.5 explains how a storage system is sized. The one for Llama 3 delivered 2 TB per second continuously and up to 7 TB per second [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’]. At 2 TB per second, this checkpoint would be written in about three seconds.
+
+The peak rate of the storage system is not a sufficient criterion either. On the cluster of Solar Open, the checkpoints were written with only 16% of the maximum rate, averaged over 30 seconds [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘Bandwidth utiliza…]. The true peak may have been higher, because a save hardly lasted longer than one such sample. Nevertheless, a single request took about two seconds, and it spent 93% of this time waiting in a queue [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.5 NFS/RPC Req…]. The authors explain the queue by large requests that many servers send at the same time [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.5 NFS/RPC Req…]. Their data cannot show where on the path from the server to the disk the queue forms [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘Bandwidth utiliza…].
+
+A small test may not reveal such an effect. On the same cluster, a different storage problem appeared at the full 60 servers and not in tests with two to four [Kang et al. 2026a, Abstract]. It concerned the reading at the start of a job. A team should therefore measure one save and one restart at full size before the run begins.
+
+A storage system for checkpoints has to handle a short burst from all servers. Test it at full size, because a test with a few servers may not reveal its limits.
+
+### Small parts that delay everything
+
+A checkpoint is committed when its last part is complete, and the last part is not always the largest.
+
+**The data loader.** In a training job at ByteDance with long multimodal inputs, saving the state of the data loader took between 6 and 20 minutes, and the slowest rank delayed the whole job [Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’]. After the state was prepared in advance and copied in the background, about 0.8 seconds [Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’] remained.
+
+**The plan.** The calculation of who writes what took 62 seconds for a model with 405 billion parameters on 8,960 GPUs [Wan et al. 2024, Section 4.1 Optimized Plan Generation]. This is longer than the entire write. The plan changes only if the job is divided differently, so it can be calculated once and stored.
+
+**The agreement.** On about 10,000 GPUs, the final waiting of all workers for each other took about 20 seconds each time [Wan et al. 2024, Appendix B Efficient Integrity Guarantee]. It can also take place in the background.
+
+In all three cases, the delay did not come from writing the weights. A measurement of the bytes per second would not have shown the cause. It is found if the program records the duration of each part separately: the plan, the copy, the write, the data loader, and the commit.
+
+Loading the checkpoint again
+
+At a restart, all servers read at the same time, and they read more than was written. The weights were stored once, but every copy of the model needs them. In the system of §3, saving took 51 seconds and loading 129 seconds [Wan et al. 2024, Table 8]. On the cluster of Solar Open, a restart needed about half an hour to load the checkpoint and the training data [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.3 Restart Loa…].
+
+Lecture 0.2 §5 calculates such a restart. A common remedy is described there: a few servers read the data and distribute them over the fast network of the job. In Beam, a subset of the ranks reads the checkpoint and sends it to the others [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.6 Trainer Recovery and Restart Optimization’].
+
+The load of a restart is a burst of reading, and it is larger than the burst of writing. It belongs to the duration of the restart, and not to the stall.
+
+Record the time of each part of a save. The largest part is not always the slowest.
+
+## 5. Copies in the memory of other servers
+
+**In short.** A checkpoint can be kept in the memory of the servers themselves, with a second copy in another server. This is much faster than a remote storage system, and it is sufficient for a restart after the failure of a single server. The copy must be in a server that does not fail for the same reason as the first. Checkpoints in the storage system remain necessary, but they can be made less often.
+
+The background write of §3 took 51 seconds, because the data went to a remote storage system. With copies in the memory of other servers, a checkpoint can be complete within about one training step.
+
+### Host memory as the first store
+
+After the copy of §1, the snapshot is already in the memory of the host. If only the training program crashes, it can be loaded again from there. If the server fails, however, this copy is lost. The system therefore also sends the snapshot to the memory of a second server. Now the state survives the loss of any single server.
+
+**Is there enough memory?** A server holds its own part of 2.8 GB and the copy of another server. The last complete checkpoint has to be kept while the next one is written, so the space is needed twice, in total about 11 GB.Host memory for the copies \| Own part and one copy of another server: 2 × 2.77 GB = 5.5 GB \| Twice, because the last complete one is kept while the next is written: 11 GB Servers of this kind typically have hundreds of gigabytes of host memory or more, so this is a small part.
+
+**Is it fast enough?** Each GPU sends 346 MB. Over a link of 50 GB per second, this takes 7 ms, compared with a training step of about 6 seconds.Time to send a copy \| 346 MB for each GPU ÷ 50 GB/s = 7 ms \| 50 GB/s is a link of 400 Gbit/s The real time is longer, because the copy to the host and the traffic of the training step use the same resources. The calculation shows only that the network is not the limit.
+
+Training uses the network in bursts, with pauses between them. The systems send the copies during these pauses [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing], so that the training steps are hardly slowed down.
+
+Such a checkpoint also needs a commit. The restart may use only a step for which all servers have a complete copy. If one server had received step 3,000 only partly, all servers must return to the step before. Therefore the previous checkpoint is kept until the new one is complete everywhere.
+
+A copy in the memory of another server is complete within about one step and survives the loss of a single server. It is lost when both servers fail.
+
+### Which servers hold the copies
+
+If two servers fail at the same time, the checkpoint is lost only if one of them holds the copy of the other. The choice of the partner therefore matters.
+
+For independent failures, the chance is small. In a job with 16 servers that form eight pairs, a second failed server is the partner of the first in 1 of 15 cases. The checkpoint survives in 93.3% of the cases [Wang et al. 2023 (GEMINI), Challenge \#1], as the authors of GEMINI calculate. In a larger job, the chance is even better.
+
+But failures at the same time are often not independent. Servers in the same rack share the power supply and the network switch, and they can fail together, although rarely [Han et al. 2026, 1. Introduction]. If the partner is in the same rack, both copies are then lost with certainty. A group of machines that can fail for one common reason is called a *failure domain*, and the two copies have to be in different ones.Chance that both copies are lost \| Partner of a failed server: 1 of the 15 others = 6.7% \| In a rack of four: 1 of the 3 others = 33% Figure 3 shows the difference.
+
+**Figure 3.** Two failed servers rarely destroy both copies, but a failed rack always does if the partners are in the same rack. *Try:* let a whole rack fail, and then change the place of the copies to another rack. *Simplified:* 16 servers in four racks, and all servers that fail do so at the same moment.
+
+The software can create a failure domain as well. After a fault, the operators may not know which server caused it, and remove a whole group that computed together [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing]. ByteRobust therefore places the copies outside this group [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing]. Their memory would otherwise be removed together with the servers, although it was intact.
+
+Place the second copy where it does not share a rack, a power supply, or a decision to remove servers with the first.
+
+### What remains for the storage system
+
+Copies in host memory do not replace the storage system, for three reasons.
+
+- **The whole job can disappear.** A power failure, or a planned stop, ends all servers at the same time.
+- **Older states are needed.** Host memory contains only the last one or two checkpoints. If an error is found after a day, they are useless (§7).
+- **Others need the checkpoint.** Evaluation and later stages of training read it from the storage system (see Lecture 0.2 §4).
+
+GEMINI therefore uses host memory only for the restart after a failure, and the storage system for all other purposes [Wang et al. 2023 (GEMINI), Section 2.3 The Opportunity and Challenges]. The storage system then receives a checkpoint every hour, for example, instead of every few minutes.
+
+At 16,384 GPUs, Table 2 showed a gain of only about one point compared with a good background write. The effort is more worthwhile for larger jobs, for slow storage systems, and if the restart also becomes faster because the state is loaded from host memory.
+
+Two systems and their measurements
+
+**GEMINI** (2023) was tested with 16 servers of eight A100 GPUs. For a model with 100 billion parameters, a step took 62 seconds and a checkpoint less than 3 seconds [Wang et al. 2023 (GEMINI), Failure recovery in large model training]. The checkpoint could therefore be made at every step. The authors state that recovery was more than 13 times faster without a loss of training throughput [Wang et al. 2023 (GEMINI), Section 1 Introduction]. The comparison was made with checkpoints in a remote storage system.
+
+**ByteRobust** (2025) is used in production at ByteDance. With a checkpoint at every step, training lost less than 0.9% of its throughput [Wan et al. 2025, 1. Introduction]. With the blocking save of Megatron-LM at every step, only about 40% of the throughput remained [Wan et al. 2025, Table 8]. Saving at every step is unsuitable for a blocking design, so the comparison shows the cost of a single save rather than the gain in a real job.
+
+**Copies on three levels.** TierCheck keeps the most recent state in the memory of the server itself, a copy in the memory of a neighbour, and another in the remote storage for the failure of a whole rack [Han et al. 2026, 1. Introduction]. It was tested with 16 GPUs [Han et al. 2026, 5.1. Experimental Setup].
+
+One company has measured checkpoints at every step on a production cluster. The published speed-ups depend on what they are compared with.
+
+Research: sending or storing less
+
+Four proposals reduce the amount of data. None of them has been reported from a large production run in the sources read here.
+
+- **Calculate the state a second time.** If a server outside the job receives the same gradients, it can perform the same optimiser steps and always has the current state. All information for a checkpoint is already in the network as gradients [Bhardwaj et al. (Checkmate), Abstract], as the authors of Checkmate write. It was tested with 12 training servers [Bhardwaj et al. (Checkmate), Section 1 Introduction], and jobs with a divided optimiser state remain future work [Bhardwaj et al. (Checkmate), Section 8 Discussion].
+- **Save a part of the experts at each step.** In a model with a mixture of experts, MoEvement saves a different group of experts in each step [Gandhi and Kozyrakis 2024, Abstract], and calculates the missing steps again after a failure. The results for thousands of GPUs come from a simulator [Gandhi and Kozyrakis 2024, Section 5.4 MoEvement Scalability].
+- **Predict the lost state.** CPSR estimates the state before the failure from earlier checkpoints, and relies on training to correct the error by itself [Wang et al. (CPSR), Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training]. The continued run is then no longer the same as an uninterrupted one.
+- **Save the whole process.** CRIUgpu saves the state of the CPU and the GPU together [Stoyanov et al. 2025, Introduction] without any change to the program, on a single server [Stoyanov et al. 2025, Multi-GPU Checkpoints].
+
+These methods reduce the cost of a checkpoint further. According to §3, this gains little as long as the restart dominates.
+
+Use host memory for the frequent checkpoints that serve a fast restart, and the storage system for the rarer ones that have to survive everything else.
+
+## 6. Loading into another layout
+
+**In short.** After an interruption, a job may continue on a different number of GPUs. Its checkpoint then has to be divided in another way. This is possible if the manifest states, for each stored piece, to which part of the whole tensor it belongs. The state of the data loader and the random numbers have to be divided again as well.
+
+A job does not always restart in the same form. Broken servers are removed, or the number of available GPUs changes [Wan et al. 2024, Section 1 Introduction]. The next stage of training often uses fewer GPUs as well. Changing the division of a checkpoint is called resharding.
+
+**An example.** A matrix of weights has 12 columns. Four GPUs hold three columns each, and each writes them into its own file. After an interruption, only three GPUs are available, and each has to hold four columns.
+
+| New GPU | Needs columns | Reads from file 1 (1 to 3) | File 2 (4 to 6) | File 3 (7 to 9) | File 4 (10 to 12) |
+|:--------|:--------------|:---------------------------|:----------------|:----------------|:------------------|
+| 1       | 1 to 4        | 1, 2, 3                    | 4               |                 |                   |
+| 2       | 5 to 8        |                            | 5, 6            | 7, 8            |                   |
+| 3       | 9 to 12       |                            |                 | 9               | 10, 11, 12        |
+
+Table 3. Three GPUs load a matrix that four GPUs have saved.
+
+If the files contained only numbers and the rule “file 1 belongs to GPU 1”, the new job could not use them. It needs a description of the whole. For each piece, the manifest therefore records the name of the matrix, the full size, and the position of the piece in it. Then each new GPU can calculate which parts of which files it needs, and reads only those.
+
+In such a checkpoint, the stored form does not depend on the division of the job that wrote it [Wan et al. 2024, Section 1 Introduction]. No separate conversion is necessary. The library of PyTorch also divides the state anew while it is loaded [PyTorch 2.16 distributed checkpoint, Distributed Checkpoint - torch.distributed.checkpoint]. Lecture 0.2 §3 describes the formats and the conversions that remain between different programs.
+
+Two smaller parts of the state need attention. The data loaders of four GPUs have read four parts of the data, and three loaders have to continue so that no document is lost and none is read twice [Wan et al. 2024, Section 3.3 Checkpoint Resharding Workflow]. The states of the random number generators cannot be divided in a meaningful way. A job that continues with another number of GPUs is therefore a valid continuation, but usually not the same in every bit (see Lecture 1.4 §6).
+
+Loading in another division can take much longer. In one test with ByteCheckpoint, it took 84 seconds in the same division and 116 in another [Wan et al. 2024, Table 4], but in a second test 72 and 401 seconds [Wan et al. 2024, Table 4]. For the weights and the optimiser state alone, the second test took only 49 and 62 seconds [Wan et al. 2024, Table 4]. We infer that the state of the data loader caused most of the delay. If a job is to continue on fewer servers automatically, this case has to be tested and its duration included in the plan.
+
+Store with each piece its position in the whole tensor. Then a checkpoint can be loaded by a job of any size, and the size of the job may change after an interruption.
+
+## 7. Which checkpoints to keep
+
+**In short.** For a normal restart, the newest checkpoint is sufficient. If an error is discovered late, the newest checkpoints already contain it, and an older one is needed. Keeping everything would require tens of petabytes for a large run. A job should therefore keep the last few checkpoints and, in addition, a sparse series of older ones.
+
+Up to now, only the last committed checkpoint was needed. This is correct as long as every interruption is noticed immediately.
+
+Some errors are noticed late. A chip may compute wrong values without a message, or a mistake in the data may become visible only when the loss rises. All checkpoints between the error and its discovery then contain its effects. The job has to return to a checkpoint from before the error, and to repeat everything since then. Lecture 5.4 explains how the last correct checkpoint is found. Here the question is only whether it still exists.
+
+**Keeping everything is too expensive.** With a checkpoint every 15 minutes, the 54 days of Llama 3 would produce 5,184 checkpoints of 5.7 TB, or 29 PB in total.Storage if every checkpoint is kept \| 54 days × 24 h × 4 an hour = 5,184 checkpoints \| × 5.67 TB = 29.4 PB \| With one every 1.9 min: 232 PB This is about an eighth of the 240 PB of storage [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’] that Meta reports for this training. With an interval of 1.9 minutes, as in §3, the checkpoints would need almost the whole storage.
+
+**Two kinds of checkpoints.** The job could keep only the last three and one for each day. After 54 days, these are 57 checkpoints with 323 TB, about 1% of the full amount.Storage with two kinds of checkpoints \| The last three, and one a day for 54 days: 57 checkpoints \| 57 × 5.67 TB = 323 TB, or 1.1% of 29.4 PB
+
+The two kinds have different purposes. The last three serve the restart. More than one is useful, because the newest might be unreadable. The daily ones serve the late discovery of an error. With one checkpoint each day, the job loses at most one additional day compared with an ideal choice.
+
+OLMo-core contains this distinction as a setting. *Permanent* checkpoints are saved at a fixed interval and kept. *Ephemeral* ones, saved more often, “are removed each time a new checkpoint is saved” [OLMo-core, checkpointer callback, ¶14].
+
+Other teams keep more. At ByteDance, all checkpoints must be preserved, so that later results can be traced [Wan et al. 2024, Section 5.1 Storage Support]. Older ones are moved from fast SSDs to cheaper hard disks [Wan et al. 2024, Section 5.1 Storage Support]. On the cluster of Solar Open, 523 checkpoints were counted in 55 days [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.1 Training I/…], and the used storage grew from 450 to 963 TB [Kang et al. 2026a, Table 12].
+
+The daily checkpoints also need a record of what was known about them: the step, the loss, and the results of the tests that were passed. Without this, someone who looks for the last correct state has to load and test one after the other.
+
+Research: the best interval with errors found late
+
+Suppose that a check is performed just before each checkpoint, and that it finds every wrong state. Then each saved checkpoint is known to be correct [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors].
+
+An interruption destroys on average half an interval. A silent error, however, is found only at the end of the interval [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors], so it destroys the whole interval. Let $C$ now be the time of the checkpoint and the check together, $a$ the rate of interruptions, and $b$ the rate of silent errors. The loss and the best interval are
 
 $$
-\tau^* = \sqrt{2 \times 186 \times 0.5} = 13.6 \text{ min}, \qquad 1 - \mathrm{ETTR} \approx \underbrace{0.037}_{\text{stalls}} + \underbrace{0.037}_{\text{lost work}} + \underbrace{0.027}_{\text{restarts}} = 0.10 .
+\frac{C}{\tau} + \frac{a\,\tau}{2} + b\,\tau , \qquad \tau = \sqrt{\frac{2C}{a+2b}} .
 $$
 
-The job is productive about 90% of the time. At 131,072 GPUs, eight times as many, $T_{\mathrm{int}} = 23$ min, $\tau^* = 4.8$ min and the loss is $0.104 + 0.104 + 0.216 = 0.42$: ETTR 58%, with no interval doing better. These are first-order values, and at 131,072 GPUs the model is strained, since a restart plus half an interval is no longer short against $T_{\mathrm{int}}$. Kokolis et al.’s fuller expression (their eq. 10, see below) gives 90.3% and 62.0% at the same intervals.
+If both occur equally often, the best interval is 58% of the usual one.Interval with errors found late \| Interruptions: rate a. Silent errors: rate b, found by a check before each checkpoint \| Loss: C/τ + a·τ/2 + b·τ, smallest at τ = √(2C ÷ (a + 2b)) \| With b = a: √(1/3) = 58% of the usual interval In practice, no check finds every error, and the rate of silent errors is hardly known (see Lecture 5.4). The formula therefore shows a direction and not a value: silent errors justify shorter intervals only if they are checked for at every checkpoint.
 
-**Figure 1.** Share of wall-clock time lost against the checkpoint interval (log scale) for a synchronous job interrupted at Llama 3’s rate, split into checkpoint stalls, redone work, and restarts, computed by the lecture’s first-order model. In the default state (16,384 GPUs, a blocking 0.5-min checkpoint, 5-min restarts) the job is interrupted every 186 min, the best interval is 13.6 min and ETTR is 90.0%, with stalls and redone work equal at 3.7% each. *Try:* raise the job to 131,072 GPUs: the best interval falls to 4.8 min and ETTR to 57.7%. Switch the checkpoint to asynchronous (ByteCheckpoint’s measured 0.59-s stall and 51-s save for a 405B model, §3): the best interval at 16,384 GPUs is 1.9 min and ETTR 95.8%. At 131,072 GPUs the save time, not Young–Daly’s 41 s, sets the interval at 51 s (grey region). Switch to in memory (a 0.02-s stall, a save within one 6.2-s step): the best interval is 21 s, about every third step, and ETTR 97.1%. Restarts take 2.7 of the 2.9 points lost. At the Mechanism level, lower the restart time to 1 min and ETTR reaches 99.2%. *Simplified:* constant per-GPU failure rate, every interruption restarts the whole job, first-order loss. Restart and blocking-checkpoint times are illustrative.
+With a check before each checkpoint, a silent error counts twice as much as an interruption. Without a check, a shorter interval does not help against it.
 
-#### Kokolis et al.’s expected ETTR (research level)
+Keep the last few checkpoints for the restart, and a sparse series of older ones for errors that are found late.
 
-Kokolis et al. derive the expected ETTR of a job run from the same three sources of unproductive time: catching up from last saved checkpoint: Re-training between the most recent checkpoint and a job interruption. 2. Restart overhead: all initialization tasks that need to be performed after a restart that wouldn’t otherwise be needed. 3. Checkpoint overhead: The time checkpointing adds to job runtime. [Kokolis et al. 2024, II-D Metrics] They add queueing time, which matters on shared clusters. For long-running, high priority jobs, where $u_{0}+q+\Delta t_{cp}/2\ll R$, and in the presence of small queue time [Kokolis et al. 2024, -A Derivations of Expected ETTR] their result is their eq. 10. Their interval $\Delta t_{cp}$ is the training time between checkpoints, each write adding $w_{cp}$, so $\Delta t_{cp} = \tau - T_{\mathrm{ckpt}}$ and $1 + w_{cp}/\Delta t_{cp} = \tau/(\tau - T_{\mathrm{ckpt}})$. In our notation,
+## 8. A checkpoint policy for one job
 
-$$
-\mathrm{ETTR} \approx \Big(1 - \frac{T_{\mathrm{rs}} + (\tau - T_{\mathrm{ckpt}})/2}{T_{\mathrm{int}}}\Big)\Big(1 - \frac{T_{\mathrm{ckpt}}}{\tau}\Big) ,
-$$
+**In short.** A policy states what is saved, how often, where, how long it is kept, and what is tested before the run. It follows from the size of the state, the measured stall and save time, and the expected number of interruptions. During the run, the measured loss is compared with the plan. If a job loses much more than half an interval for each interruption, the planned interval does not explain the loss.
 
-whose first-order expansion is the sum above. For their full expression (eq. 8), which keeps the queue time and a finite run length, we can find the checkpoint interval that maximizes ETTR which involves solving for zeros of a cubic polynomial and in general depends on all parameters [Kokolis et al. 2024, -A Derivations of Expected ETTR]. For the simplified form above, setting the derivative to zero gives a quadratic, $\tau^2 = 2(T_{\mathrm{int}} - T_{\mathrm{rs}})T_{\mathrm{ckpt}} + T_{\mathrm{ckpt}}^2$, whose positive root tends to $\tau^*$ when $T_{\mathrm{ckpt}}$ and $T_{\mathrm{rs}}$ are small against $T_{\mathrm{int}}$ (our derivation). Under Young and Daly’s assumptions both reduce to $\tau^*$. Compared with Monte Carlo simulation, even for large, long-running hypothetical jobs (e.g., 8k GPUs), we find that the approximation above is accurate to within $\sim$ 5% [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters]. The authors also warn about one assumption: half an interval of lost work presumes that failures are unrelated to checkpoints, and if there are e.g. filesystem-related issues where correlations are expected between checkpoint writes and failures [Kokolis et al. 2024, -A Derivations of Expected ETTR], the expected loss approaches a full interval.
+The following example applies all sections to the job that Lecture 5.1 §8 plans. Its circumstances are invented, and the rate of interruptions is the measured one of Llama 3.
 
-#### How exact the formula is (research level)
+### From the state to the policy
 
-The derivation above is a first-order argument. Its status depends on the failure distribution. If failures arrive as a Poisson process (exponentially distributed gaps, an exponential distribution), the job behaves as a single processor of fault rate [Benoit et al., Young/Daly overview, Section 2.3 Accuracy] $G\lambda$, the optimal strategy is periodic, and its exact period is given by the Lambert W function: but comfortingly, a first-order approximation of $W_{\mathrm{opt}}$ is $W_{\mathrm{YD}}$, the value given by the Young/Daly formula [Benoit et al., Young/Daly overview, Section 2.3 Accuracy].
+A team trains a model with 70 billion parameters for 30 days on 4,096 GPUs, or 512 servers. Its storage system gives the job 20 GB per second.
 
-Real failures are not memoryless. The most accurate probability distributions modeling processor failures are LogNormal \[33\] and Weibull \[52, 53, 60, 61\] instead of Exponential [Benoit et al., Young/Daly overview, Section 2.3 Accuracy], and for a Weibull distribution with decreasing hazard, Weibull distributions with a shape parameter smaller than 1 experience infant mortality; for those distributions, it is known that periodic checkpointing is not optimal [Benoit et al., Young/Daly overview, Section 2.3 Accuracy]. Using the Young–Daly period with the long-run MTBF remains a heuristic: it is unknown how this approach is close to the optimal but it seems good enough in many scenarios [Benoit et al., Young/Daly overview, Section 2.3 Accuracy]. Whether accelerator fleets show infant mortality, after repairs and replacements, is a question for 5.1.
+**1. Size and time of the write.** The checkpoint has a size of 980 GB, or 1.9 GB for each server. The write takes 49 seconds.Size, share, and duration of the write \| 70 billion × 14 bytes = 980 GB \| 980 GB ÷ 512 servers = 1.9 GB \| 980 GB ÷ 20 GB/s = 49 s In a test at full size, the stall was 2 seconds.
 
-Two further inputs are often unknown. When the MTBF is unknown, there is no other solution than to learn the value of [Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF] it by trial and error, and one heuristic adjusts the period so that the aggregate checkpointing cost always equals the expected rework cost after failure recovery [Benoit et al., Young/Daly overview, Section 4.1 UnknownMTBF], which is the balance condition above applied online. When jobs share storage, the checkpoint cost changes with load: if two jobs checkpoint together, the checkpoint time of each application is doubled [Benoit et al., Young/Daly overview, Section 4.2 Unknown Checkpoint Time (Due to Contention)] and the optimal interval grows by $\sqrt2$.
+**2. Interval.** With 20 interruptions for each million GPU-hours, one is expected every 12 hours. The best interval is then 7 minutes.Best interval for the plan \| 1 million ÷ (20 × 4,096 GPUs) = 12.2 h between interruptions \| √(2 × 2 s × 43,945 s) = 419 s, or 7 min The team chooses 10 minutes, because this reduces the data written by almost a third and costs almost nothing.
 
-Finally, the formula assumes that a failure is nearly certain during the job. Frank et al. note that Young’s and Daly’s cost functions with the assumption that failures nearly certainly happen within the runtime of a job, which holds for very long running and big jobs [Frank et al. (IPDPS), I. INTRODUCTION]. On four HPC systems many jobs had only a medium chance of failing, and an interval computed for that case gave up to 40% checkpoint savings for individual jobs [Frank et al. (IPDPS), Improving checkpointing intervals by considering individual job failure probabilities] in trace-driven simulation. A frontier pre-training run is the other extreme, with hundreds of failures, but short fine-tuning and evaluation jobs on the same cluster are not.
+**3. Expected loss.** At 10 minutes, stalls, repeated work, and the background write cost together about 1.1% of the time, as at 7 minutes. At 30 minutes they would cost twice as much.Loss for three intervals: stalls, repeated work, and write \| 7 min: 0.48% + 0.48% + 0.11% = 1.1% \| 10 min: 0.33% + 0.68% + 0.11% = 1.1% \| 30 min: 0.11% + 2.05% + 0.11% = 2.3% \| Restart of 10 min: 10 ÷ 732 = 1.4% The restart, planned with 10 minutes, costs another 1.4%. An even better checkpoint would therefore gain at most one per cent.
 
-## 2. Effective training time when the stall shrinks
+**4. Place.** All checkpoints go to the storage system. Copies in host memory are not worthwhile here, because a write of 49 seconds is already short compared with 12 hours. A job of ten times the size would have to decide this again.
 
-**In short.** If saving a checkpoint did not stop training at all, the formula of §1 would say: checkpoint continuously. Two things stop that. A checkpoint that is still being written cannot be restored from, so a failure during the write falls back to the previous one. And there is no point in saving more than once per training step. With a stall of under a second and a write of under a minute, measured for a 405-billion-parameter model, the best interval for Llama 3’s run drops to about two minutes and the lost share to about 4%. With checkpoints held in memory it is under 3%, and almost all of what remains is the restart. Beyond this point, faster restarts (5.3) matter more than faster checkpoints.
+**5. What is kept.** The last three checkpoints, and one of each day. This requires 32 TB.Storage for the plan \| Every 10 min: 144 a day × 0.98 TB = 141 TB written each day \| Kept: 3 + 30 checkpoints = 32 TB
 
-### Overlap and the limit of free checkpoints
+**6. Tests before the run.** The team stops a test job during a write and verifies that the restart ignores the incomplete checkpoint and loads the previous one. It compares the loss after the restart with that of an uninterrupted job, and it loads one checkpoint on fewer servers.
 
-Benoit et al. extend the model with a factor for overlap (their $\alpha$, local to this paragraph, as are their $\mu$ and $C$), from $\alpha = 0$ when checkpoints are blocking (no overlap), and $\alpha = 1$ when execution can progress with no penalty while a checkpoint is taken (full overlap) [Benoit et al., Young/Daly overview, Section 2.4 Extensions]. The optimal period becomes $\sqrt{2\mu(1-\alpha)C}$. In our terms, only the stall $T_{\mathrm{ckpt}} = (1-\alpha)C$ enters. At full overlap the period is zero, which means that one should checkpoint all the time if checkpointing is free! [Benoit et al., Young/Daly overview, Section 2.4 Extensions]. Kokolis et al. reach the same direction from the data: for a job of up to two thirds of Meta’s RSC-1 cluster, good ETTR needs checkpoint write overhead needs to be under a minute $\mathcal{O}(10\mathrm{s})$, achievable with asynchronous checkpoint writing strategies \[61\], though note that our analytical model was created with a classical checkpoint strategy in mind [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters]. For about 12,000 GPUs, checkpoint write time overhead needs to be on the order of $\sim$ 10 seconds or failure rate needs to dramatically improve from 6.50 to $\sim$ 1 [Kokolis et al. 2024, III Understanding Lay of the Land of Large-Scale ML Training Clusters] failures per thousand node-days.
+**7. Monitoring.** For each save, the job records the stall, the time until the commit, and the slowest server. A message is sent if no checkpoint has been committed for 20 minutes. This matters because training continues without visible change when the background write fails.
 
-Their caveat matters. A checkpoint that stalls for a second may take a minute to reach storage, and the classical model has no place for that minute. Two constraints replace “checkpoint all the time”.
+In the second week, the time until the commit rises from 49 seconds to 4 minutes, while the stall remains at 2 seconds. Other jobs have started to use the same storage. The team estimates the effect before it acts. Each interruption now costs 191 seconds more, which is 0.4% of the time.Effect of the slower store \| 980 GB ÷ 240 s = 4.1 GB/s instead of 20 GB/s \| 191 s more for each interruption ÷ 732 min = 0.4% This is acceptable. But the write now occupies 40% of the interval, and if it became longer than 10 minutes, the next checkpoint would have to wait. The team reserves a part of the storage rate for the job, and leaves the interval as it is.
 
-### What a background save still costs
+Calculate the size, the save time, the interval, and the loss, in this order. Then test a failure during a write, and monitor the time since the last commit.
 
-First, a checkpoint is useful only once it can be restored from. GEMINI measures recovery cost as the sum of the time spent on the lost training process before a failure and the time for retrieving the latest checkpoint during a failure recovery [Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training], and the worst case is that a failure occurs right before the completion of a checkpoint [Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training]: the job then falls back to the previous checkpoint and loses a full interval plus the save in flight. Write $T_{\mathrm w} = T_{\mathrm{save}} - T_{\mathrm{ckpt}}$ for the time the checkpoint is written in the background (a symbol local to this section, as in 1.4 §3, and not the training window $T_{\mathrm w}$ of 5.1). Averaged over a uniform failure time, it adds $T_{\mathrm w}$ to the lost work of each failure, which becomes $\tau/2 + T_{\mathrm w}$. To see this, start a period of length $\tau$ with the stall. The state is copied during the first $T_{\mathrm{ckpt}}$, which does not change it, and the checkpoint can be restored from at $T_{\mathrm{save}}$. A failure at time $t$ after $T_{\mathrm{save}}$ loses the $t - T_{\mathrm{ckpt}}$ trained since the copy. A failure before $T_{\mathrm{save}}$ falls back to the previous checkpoint and loses a further $\tau$. With $t$ uniform over the period, at most one failure in it, and $T_{\mathrm{save}} \le \tau$, the expected loss is $\tau/2 - T_{\mathrm{ckpt}} + \tau \cdot T_{\mathrm{save}}/\tau = \tau/2 + T_{\mathrm w}$ (ours). For a blocking checkpoint $T_{\mathrm w} = 0$ and the $\tau/2$ of §1 remains. To first order, the failure term becomes $(T_{\mathrm{rs}} + \tau/2 + T_{\mathrm w})/T_{\mathrm{int}}$. ByteCheckpoint’s authors make the same point: although checkpointing overlaps with training, its rapid completion allows more intermediate checkpoints to be stored before a failure occurs, enabling resumption from more recent states and improving ETTR [Wan et al. 2024, Section 2.3 LFM Checkpointing Requirements].
+### When the interval does not explain the loss
 
-Second, the interval has a floor. One checkpoint cannot start until its previous checkpoint completes, and there is no need to have multiple checkpoints within one iteration as the model states are updated once every iteration. [Wang et al. 2023 (GEMINI), Section 2.1 Failure Recovery inModel Training] Kokolis et al. note the same limit: in practice there is often a maximum checkpointing frequency determined by e.g. step size time ( $\mathcal{O}(10s)$ for SOTA LLM training) [Kokolis et al. 2024, -A Derivations of Expected ETTR].
+The report on Beam shows how a comparison of the plan with the run is used. The model was trained for 21.9 days, and the job was restarted 103 times [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. It saved a checkpoint every 250 steps [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’], which we calculate as about every 13 minutes. If this interval applied to the whole run, an interruption should destroy 6 to 7 minutes of work on average.
 
-The extended model is therefore
+In fact, 12.0% of the time was lost in steps that were later discarded [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. This corresponds to 37 minutes for each restart, almost six times the expected value.Lost progress of Beam \| Steps: 23.8 trillion tokens ÷ (178.53 billion ÷ 3,547) = 473,000 \| Seconds for each step: 77.0% × 21.9 days ÷ 473,000 = 3.1 s, so 250 steps take 13 min \| 12.0% × 21.9 days = 63 h, ÷ 103 recoveries = 37 min for each At this interval, saving more often could have avoided only a small part of the loss.
 
-$$
-1 - \mathrm{ETTR} \;\approx\; \frac{T_{\mathrm{ckpt}}}{\tau} + \frac{T_{\mathrm{rs}} + \tau/2 + T_{\mathrm w}}{T_{\mathrm{int}}}, \qquad \tau \ge \max(T_{\mathrm{step}},\, T_{\mathrm{save}}),
-$$
+What explains the rest? Two explanations are possible. The checkpoints may at first have been further apart, because their frequency was adjusted among other repairs before the last fifth of the steps [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. Or the job sometimes returned further than to the last checkpoint. The team also reports nine *rewinds* [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. The term is not defined, and we understand it as a deliberate return to an older checkpoint. If the nine rewinds explain the entire remainder, each of them discarded about six hours.If the nine rewinds explain the rest \| 63 h − 103 × 6.4 min = 52 h \| ÷ 9 = 5.8 h for each rewind This is our inference. The report gives neither the distribution of the losses nor the earlier interval.
 
-with optimum $\tau^* = \max\big(\sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}},\, T_{\mathrm{step}},\, T_{\mathrm{save}}\big)$, since the loss is convex in $\tau$. The stall still sets the Young–Daly term. The save time adds a constant per failure and a floor. The restart is untouched. Here $T_{\mathrm w} = T_{\mathrm{save}} - T_{\mathrm{ckpt}}$ is the background write of the first part of this section, and $\tau$ is the full period including the stall. The write enters the failure term only as $T_{\mathrm w}/T_{\mathrm{int}}$. At Llama 3’s $T_{\mathrm{int}} = 186$ min on 16,384 GPUs, a background write of 3 min (1.4 §3’s illustrative value) adds $3/186 = 1.6\%$ of the time, the same figure as in Lecture 1.4 §3 (ours, checked in the lecture’s own code, `js/check-captions.mjs`). With $T_{\mathrm{ckpt}} = 0.5$ min the save time is $T_{\mathrm{save}} = 3.5$ min, and the floor $\tau \ge T_{\mathrm{save}}$ is satisfied, not binding, at the Young–Daly period of §1, 13.6 min.
+For the successor Beam 2.0, the team made training repeatable, so that a suspicious step could be calculated again. The lost progress fell to 2.3%, without any rewind [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. Several things were changed at once, so the effect of each is not known.
 
-#### Background: expectation over a uniform failure time (research level)
+In any job, divide the lost progress by the number of interruptions. If the result is about half an interval plus the time until the commit, checkpointing works as planned. If it is much larger, look for checkpoints that failed to commit, for a longer interval than planned, and for errors that were found late.
 
-*Ours: the derivation is given step by step. It uses only the mean of a uniform variable. Checked in the lecture’s own code (`js/check-captions.mjs`).*
+Checkpoints in reported runs
 
-If a quantity $L(t)$ depends on the time $t$ at which a failure falls inside a period of length $\tau$, and every instant is equally likely, its expectation is the average $\frac{1}{\tau}\int_0^\tau L(t)\,dt$. The average of $t$ itself is $\tau/2$, the usual lost work, and the lost work since the copy is $t - T_{\mathrm{ckpt}}$, with average $\tau/2 - T_{\mathrm{ckpt}}$. A term that is $\tau$ for $t < T_{\mathrm{save}}$ and $0$ afterwards has average $\tau \cdot T_{\mathrm{save}}/\tau = T_{\mathrm{save}}$, the probability of landing in the first $T_{\mathrm{save}}$ times its size. The two averages add, to first order, to $\tau/2 - T_{\mathrm{ckpt}} + T_{\mathrm{save}} = \tau/2 + T_{\mathrm w}$. For a 15-min period, a 0.5-min stall, and a 3-min write this is $7.5 + 3.0 = 10.5$ min, and the lecture’s code (`js/check-captions.mjs`) checks the same value by summation.
+| Run                                               | Checkpoint                                                                                                                            | Interruptions and restart                                                                                                                                                                                  | Result                                                                                           |
+|:--------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------|
+| LongCat-Flash (Team et al. 2025f)                 | asynchronous, stall 2 to 4 s [Team et al. 2025f, Section 5.4 Reliability and Observability]                                           | 20 faults, restart below 10 min [Team et al. 2025f, Section 5.4 Reliability and Observability]                                                                                                             | 98.48% of the time                                                                               |
+| Beam (Team et al. 2026c)                          | every 250 steps, 7.7 TB, cost called “negligible” [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.3 Asynchronous Checkpointing’] | 103 restarts, median 9.7 min [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]                                                                                      | 77.0% of the time [Team et al. 2026c, Table 26]                                                  |
+| Beam 2.0 (Reflection 2026, Beam 2.0 post)         | not stated                                                                                                                            | 195 stops of the job [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], median restart 6.3 min [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring] | 92.4% of the time [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring] |
+| Job on 32,000 GPUs at Meta (Salpekar et al. 2026) | not stated                                                                                                                            | 2.3 interruptions for 1,000 servers and day [Salpekar et al. 2026, Section 2.2 Hardware Reliability]                                                                                                       | 95 to 97% of the time [Salpekar et al. 2026, Section 2.2 Hardware Reliability]                   |
 
-#### Background: a convex loss with a lower bound on the interval (research level)
+The last column is defined differently in each report, so the rows cannot be ranked. The values of LongCat allow an estimate. The run took at most 30 days [Team et al. 2025f, Section 1 Introduction]. The missing 1.52% are then at most 33 minutes for each of the 20 faults.Loss of LongCat-Flash for each fault \| 30 days × 24 h × 1.52% = 10.9 h \| 10.9 h ÷ 20 faults = 33 min This includes the restart and the repeated work.
 
-*Ours: the argument is given in full. It uses only calculus of one variable, for which a standard reference on convex functions is Boyd and Vandenberghe, Convex Optimization (unverified: no catalogue or DOI record found).*
+No report in the table gives the stall, the time until the commit, the interval, and the restart together. Ask for all four when you compare two systems.
 
-The extended model of this section is a function of $\tau$ of the form $f(\tau) = a/\tau + b\tau + c$ with $a, b > 0$. It is convex for $\tau > 0$, since $f''(\tau) = 2a/\tau^3 > 0$, so it has one minimum, at $\sqrt{a/b}$, falls to the left of it, and rises to the right. When $\tau$ may not go below a floor $\tau_{\min}$ (the step time or the save time), two cases exist. If the unconstrained minimum is above the floor, the floor is not active and the optimum is unchanged. If the minimum is below the floor, the function is increasing everywhere on the allowed range, so the best value is at the floor itself. The constrained optimum is therefore $\max(\sqrt{a/b},\, \tau_{\min})$, and with several floors the largest one applies. For $a = 0$, the case of a free checkpoint ($T_{\mathrm{ckpt}} = 0$), the function is increasing and the floor is again the optimum.
+If the lost progress is much larger than half an interval for each interruption, first verify that the planned interval was kept. Then look for returns to older checkpoints, which a shorter interval would not prevent.
 
-### Worked numbers: three designs for Llama 3 405B
+## 9. Summary
 
-Keep $T_{\mathrm{int}} = 186$ min and $T_{\mathrm{rs}} = 5$ min from §1 (our arithmetic throughout; Figure 1 computes the same values).
+**In short.** A checkpoint is copied, written, and committed. Its stall is paid at every save, and the time until the commit at every interruption. The best interval follows from the stall and the time between interruptions. When saving has become cheap, the restart limits the job.
 
-- **Blocking, 0.5 min** (§1): $\tau^* = 13.6$ min, loss $0.037 + 0.037 + 0.027 = 0.10$.
-- **Asynchronous, measured.** ByteCheckpoint’s production run of a 405-billion-parameter model on 8,960 GPUs recorded Text Transformer 405B Megatron-LM, 8960 GPUs, tensor-, data- and pipeline-parallel degrees (TP, DP, PP) 8, 70 and 16: blocking time 0.59 s, save 51.06 s, load 129.49 s [Wan et al. 2024, Table 8]. With $T_{\mathrm{ckpt}} = 0.59$ s and $T_{\mathrm{save}} = 51$ s: $\tau^* = \sqrt{2 \times 186 \times 0.0098} = 1.9$ min, above the 51-s floor. Loss $= 0.005$ (stalls) $+ 0.010$ (redone work, including the save in flight) $+ 0.027$ (restarts) $= 0.042$, ETTR 95.8%.
-- **In memory.** ByteRobust measured blocking times of 0.01–0.04 s per checkpoint (§4). Take 0.02 s, a save that completes within one 6.2-s step. Young–Daly gives $\tau^* = 21$ s, about every three steps, not every step. Loss $0.0009 + 0.0015 + 0.0269 = 0.029$, ETTR 97.1%.
+**What the example has shown.** We calculated the checkpoint of Llama 3 405B with 5.7 TB. If training stalls for half a minute at each save, the best interval is 13.6 minutes, and the job trains for 90% of the time. Writing in the background raises this to about 96%, and copies in host memory to 97%. For a job eight times as large, the same steps lead from 65% to 75% and 80%, because the restart, which we assume to take five minutes, costs 19% in each case.
 
-The restart now dominates: 2.7 of the 2.9 points lost. Lowering $T_{\mathrm{rs}}$ to 1 min, which needs the loading part $T_{\mathrm{ld}}$ to come from memory and the replacement machine to be ready (5.3), brings ETTR to 99.2%. The same holds at larger scale. At 131,072 GPUs ($T_{\mathrm{int}} = 23$ min), in-memory checkpoints with 5-min restarts give 77.5%, of which restarts take 21.6 points. With 1-min restarts, 94.7%. For the asynchronous design at that scale, the 51-s save, not Young–Daly’s 41 s, sets the interval.
+**What to remember.**
 
-These values show where each design moves the loss. They are not measurements of any run. The checkpoint numbers come from ByteCheckpoint’s and ByteRobust’s own clusters, applied to Llama 3’s failure rate, and the restart time is illustrative. ByteRobust reports that, with remote checkpoints, the time cost of failover operations is often more than 10 minutes for the large model training at the scale of 10,000 GPUs [Wan et al. 2025, 2.3. Challenges to Achieve High ETTR]. That figure is not comparable with our $T_{\mathrm{rs}}$: ByteRobust’s failover covers rescheduling machines, rebuilding the pod environment, reloading the latest checkpoint from the remote storage (Wan et al., 2025), and recomputing the lost training progress [Wan et al. 2025, 2.3. Challenges to Achieve High ETTR], so it includes the redone work that our model counts separately.
+1.  A training checkpoint needs about 14 bytes for each parameter, that is, 1 TB for 70 billion.
+2.  A checkpoint is valid only after the commit. The marker is written last, into a new or emptied folder, and the previous checkpoint is never overwritten.
+3.  The best interval is √(2 × stall × time between interruptions). An error of a factor of two costs little.
+4.  By our calculation, the time until the commit costs as much as a restart that is longer by the same time.
+5.  The slowest server decides when a checkpoint is complete. Test the save at full size.
+6.  A second copy belongs in a place that does not fail together with the first.
+7.  A complete checkpoint can still be wrong. Keep older ones, and test the restart.
 
-#### What the ETTR budget implies (research level)
+**What will last.** The order of copy, write, and commit, the square root in the interval, and the separation of the stall from the time until the commit do not depend on a chip or a program. The measured seconds, the sizes of the storage systems, and the names of the programs will soon be out of date.
 
-The extended model separates three levers. The stall $T_{\mathrm{ckpt}}$ sets the Young–Daly term $\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}$. Below a second it is under 1% at Llama 3’s scale. The save time $T_{\mathrm{save}}$ adds $T_{\mathrm{save}} - T_{\mathrm{ckpt}}$ to each failure, a share $(T_{\mathrm{save}} - T_{\mathrm{ckpt}})/T_{\mathrm{int}}$ of the time, about $T_{\mathrm{save}}/T_{\mathrm{int}}$ when the stall is short, and bounds the interval. A minute costs about half a point at 16,384 GPUs and over four at 131,072. The restart $T_{\mathrm{rs}}$ costs $T_{\mathrm{rs}}/T_{\mathrm{int}}$ and grows linearly with $G$. In our reading, the published systems have pushed the first two levers close to their floor for dense models, and the open problem at the next scale is the restart and the loading part of it. The systems of §4 attack both by keeping the checkpoint in memory near the replacement machine. [proposed view of the module's authors]
-
-## 3. Asynchronous checkpoints
-
-**In short.** An asynchronous checkpoint splits the save in two. A quick copy from accelerator memory to the host’s memory needs a consistent state. The slow write from host memory to storage can run while training continues. Copying while the weights are not changing, during the forward and backward passes, hides even the first part. Production systems that do this report stalls under a second for a 405-billion-parameter model on about 9,000 GPUs. The write itself still takes about a minute, the storage must absorb bursts from every machine at once, and host memory must hold the copy until it is written.
-
-### Snapshot and persist
-
-The two steps of the background section are now run at different times. CheckFreq, an early system for this (not retrieved here), pipelines the snapshot (copying state to local CPU memory) and persist (flushing to durable storage) phases [Gandhi and Kozyrakis 2024, Section 1 Introduction], as its successors describe it. Training waits only for the snapshot. The persist runs in the background and determines $T_{\mathrm{save}}$.
-
-The snapshot can itself be hidden. DataStates-LLM starts from the observation that the model parameters and optimizer state remain immutable for extended periods of time during an iteration (i.e., during the forward pass and backward pass) and are updated in bulk at specific points [Maurya et al. 2024, 1. Introduction, ‘Key Insights and Contributions’]. Its *lazy* copy therefore runs during those passes: we can copy the model state (parameters, optimizer state) during the forward and backward pass from the GPU to the host memory without blocking the training iteration [Maurya et al. 2024, 1. Introduction, ‘Key Insights and Contributions’]. Only the optimiser step must wait until the copy has finished.
-
-The cost moves to the host. If the asynchronous flushes of the checkpointing data from the host memory to the lower-level storage tiers, e.g., node-local NVMe storage and parallel file systems (PFS), are not fast enough to keep up with the device-to-host lazy copies, this will eventually become a bottleneck [Maurya et al. 2024, 1. Introduction, ‘Limitations of the Proposed Approach’]. In the terms of §2, a checkpoint cannot start until the previous persist has finished, so $T_{\mathrm{save}}$ bounds the interval from below, and host memory must hold at least one full copy of the machine’s state while it is written.
-
-#### Background: sharded checkpoints and storage bandwidth (research level)
-
-*Ours: elementary arithmetic on a 405B model, with the timings of ByteCheckpoint. The state sizes, the per-GPU and per-machine shares, and the bandwidths are checked in the lecture’s own code (`js/check-captions.mjs`). The assumption about ByteCheckpoint’s state size is not a computed figure.*
-
-In a sharded checkpoint every accelerator (or every machine) writes the part of the state it holds, in parallel with all the others, instead of gathering everything on one process. When each replicated part (for instance the weights held by every data-parallel replica) is written by one rank only, the total written equals the size of the state. When those writes are also balanced across ranks, as ByteCheckpoint does with a separate balancing step (Wan et al. 2024), each of the $G$ writers handles about $1/G$ of it. For the state of about 6.5 TB (the primer, an upper estimate, about 5.7 TB at 14 bytes per parameter without gradients) and $G = 16{,}384$ GPUs, each GPU writes about 0.40 GB on average, and a machine of eight GPUs about 3.2 GB (ours). At 5.7 TB these are about 0.35 GB and 2.8 GB.
-
-Storage must absorb the sum of all writers. If the whole state has to reach storage within a time $T$, the aggregate bandwidth is at least the state size divided by $T$. For ByteCheckpoint’s 51-s save of its 405B model on 8,960 GPUs (above), which is a different job from the 16,384-GPU state above, and assuming that its model has about the same state as Llama 3 405B (the paper gives no size), 6.5 TB needs about 127 GB/s, and for a write spread over a 60-s window about 108 GB/s (ours). With 5.7 TB these are about 111 and 95 GB/s. Loading is the same relation in reverse: the 129-s load needs at least about 50 GB/s of aggregate read bandwidth (about 44 GB/s at 5.7 TB). These are averages. All machines start writing at the same moment, so the peak demand on the file system is higher, and what limits the time is the slowest writer, not the average one. Where a shard lives in memory or on storage is what the replication designs of §4 change.
-
-### Measured stalls and save times
-
-The published systems differ in model, scale, storage, and baseline, and their speedups are against different references (§8). Read in that light:
-
-- **DataStates-LLM** was evaluated, by its abstract, at scales of up to 180 GPUs [Maurya et al. 2024, Abstract], while its setup section states that we use up to 128 nodes (512 GPUs) [Maurya et al. 2024, 6.1. Experimental Setup, ‘Software’]. It reports up to 48 $\times$ faster checkpointing and 2.2 $\times$ faster end-to-end [Maurya et al. 2024, Abstract] training than other checkpointing approaches. The 48× is for a 30B model against DeepSpeed’s default synchronous checkpoint, and against an asynchronous checkpointer and TorchSnapshot the same experiment gives 4.12 $\times$ and 4.7 $\times$ [Maurya et al. 2024, 6.4. Performance Results, ‘Fixed LLM Model Size with Increasing Data Parallelism’]. The conclusion gives the end-to-end gain as 1.3 $\times$ to 2.2 $\times$ [Maurya et al. 2024, 7. Conclusions], and the paper also reports at least 3 $\times$ higher checkpointing throughput for the 7B model and 4.2 $\times$ higher checkpointing throughput for the 13B model [Maurya et al. 2024, 6.4. Performance Results, ‘Increasing Checkpointing Frequency’]. For the 7B model the throughput fell with frequency due to the bottleneck of slow checkpoint flushes to the disk [Maurya et al. 2024, 6.4. Performance Results, ‘Increasing Checkpointing Frequency’], the host-side limit just described.
-- **ByteCheckpoint** is ByteDance’s production system. Before it, the average end-to-end time required to save checkpoints of a GPT 175B model, trained on 4096 GPUs, to HDFS (the Hadoop distributed file system) can be 200 seconds. This duration substantially exceeds the time required for a single training iteration. [Wan et al. 2024, Section 2.3 LFM Checkpointing Requirements] Against PyTorch’s and Megatron’s distributed checkpointing, both of which already support asynchronous checkpointing and load-time checkpoint resharding [Wan et al. 2024, Section 6.1 Checkpointing Efficiency], it reports an average reduction of 54.20 $\times$ [Wan et al. 2024, Abstract] in stalls, the mean of four per-configuration ratios ranging from 13.06 $\times$ to 161.50 $\times$ [Wan et al. 2024, Section 6.1 Checkpointing Efficiency], and improvements of up to 9.96 $\times$ and 8.80 $\times$ [Wan et al. 2024, Abstract] in saving and loading time. These comparisons ran on 32 and 128 A100 GPUs (a 4B video model) and 2,400 and 4,800 H800 GPUs (a 70B text model), and we compare I/O performance with these baselines only for GPU states [Wan et al. 2024, Section 6.1 Checkpointing Efficiency], since neither baseline saves the data loader. In production, average checkpoint stalls under 600ms, even at the largest scale with 8,960 GPUs [Wan et al. 2024, Section 6.4 Checkpointing in Real LFM Production]. The 405B run of §2 had a 0.59-s stall, a 51-s save, and a 129-s load.
-
-ByteCheckpoint’s text says that end-to-end checkpointings were completed efficiently, typically within a few seconds [Wan et al. 2024, Section 6.4 Checkpointing in Real LFM Production], while its table lists 20 s and 51 s for the two production runs. We use the table.
-
-#### Storage bursts (research level)
-
-A coordinated checkpoint asks every machine to write at the same moment. Llama 3’s storage fabric supports a sustainable throughput of 2 TB/s and a peak throughput of 7 TB/s [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], and still a major challenge is supporting the highly bursty checkpoint writes that saturate the storage fabric for short durations [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’]. The team aimed to minimize GPU pause time during checkpointing and increase checkpoint frequency to reduce the amount of lost work after a recovery [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’]. At the sustained rate, the 6.5 TB of state estimated in the background section would take about 3.2 s if every byte were written once and the fabric served this job alone (our arithmetic). The measured 51 s of §2 shows how far a production save is from that bound. A pause of the whole job has a further cost that the ETTR model omits: all GPUs waiting for checkpointing or collective communications to finish, or the startup or shutdown of the entire training job [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] cause power swings across the data centre on the order of tens of megawatts [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…].
-
-Faster storage is one answer. DeepSeek’s 3FS file system is often quoted for its throughput: on a 180-node cluster, each node with two 200 Gb/s InfiniBand ports and sixteen 14 TiB SSDs, DeepSeek reports aggregate reads of about 6.6 TiB/s while training jobs were running [XCyberNow, GPU parallel file systems, DeepSeek 3FS (Fire-Flyer File System)], according to a secondary page. The figure is for reads, not checkpoint writes, and we have not read the primary source.
-
-A second answer is to write from the accelerator to storage directly, without the host. Li et al. examined GPUDirect Storage (GDS) for checkpoints and found that the bandwidth of in-production storage devices lags behind the bandwidth expected by GDS in checkpointing. We argue that CPU-centric checkpointing remains indispensable in the foreseeable future [Li et al. 2025 (APSys), Abstract]. The third answer, which most recent systems take, is to stop treating remote storage as the place a failed job restarts from (§4).
-
-## 4. In-memory checkpoints on peer machines
-
-**In short.** The host memory of a GPU server is several times larger than its GPU memory and can hold a checkpoint. The network between training machines is much faster than the path to remote storage. Keeping the latest checkpoint in host memory makes saving cheap and reloading fast. But a machine that fails may take its memory with it, so each checkpoint needs copies on other machines, and those machines should not be ones likely to fail at the same time: not in the same group of machines that a fault takes out together, and not in the same rack. Remote storage remains as a slower fallback and for checkpoints kept for other purposes.
-
-### GEMINI: checkpoints in host memory
-
-GEMINI (SOSP 2023) checkpoints to CPU memory of the host machines with much larger aggregated bandwidth [Wang et al. 2023 (GEMINI), Abstract] than remote storage. Its starting point is the cost of remote checkpoints, which GEMINI illustrates with two separate examples. Runs checkpoint rarely, for instance every three hours in BLOOM training [Wang et al. 2023 (GEMINI), Section 2.2 Limitations of Existing Solutions], to reduce the required storage capacity [Wang et al. 2023 (GEMINI), Section 2.2 Limitations of Existing Solutions]. And the bandwidth of remote storage limits how often they could checkpoint: it takes 42 minutes to checkpoint the model states of MT-NLG \[68\] to the remote persistent storage when the bandwidth is 20Gbps [Wang et al. 2023 (GEMINI), Section 2.2 Limitations of Existing Solutions]. The design names its two problems: First, the availability of checkpoints in CPU memory cannot be guaranteed when failures occur. Second, since the communication traffic for training and checkpointing share the same network, checkpoint traffic can interfere with training traffic and harm training throughput. [Wang et al. 2023 (GEMINI), Abstract]
-
-The second problem is solved by scheduling: a traffic scheduling algorithm that pipelines checkpoint traffic and interleaves it with training traffic [Wang et al. 2023 (GEMINI), Section 3.1 Checkpoint CreationModule]. In the evaluation, per-iteration checkpoints left iteration times unchanged because the network idle time during training is adequate to accommodate the checkpoint traffic [Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency]. The first problem is solved by replication and placement, below. Remote storage keeps a role: GEMINI only stores the checkpoints for failure recovery in CPU memory, while storing checkpoints for other purposes in remote persistent storage. [Wang et al. 2023 (GEMINI), Section 2.3 The Opportunity and Challenges]
-
-### Where the copies live
-
-Each machine keeps a local copy of its own checkpoint and sends $n_{\mathrm{cp}} - 1$ further copies to other machines. GEMINI compares two placements of $n_{\mathrm{mach}}$ machines and $n_{\mathrm{cp}}$ copies (its $N$ and $m$):
-
-- **Group placement.** The machines form $n_{\mathrm{mach}}/n_{\mathrm{cp}}$ groups and each group has $m$ machines. During training, each machine broadcasts its checkpoints to the $m - 1$ machines in the same group [Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory]. A group’s checkpoints are lost only if all of its machines fail together.
-- **Ring placement.** Each machine writes the checkpoints from GPU memory to its local CPU memory and also sends checkpoints to the consecutive $m - 1$ machines in the ring [Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory]. Any $n_{\mathrm{cp}}$ consecutive failed machines lose the checkpoint of the first of them.
-
-If fewer than $n_{\mathrm{cp}}$ machines fail, every checkpoint survives: Gemini can always recover training from CPU memory. [Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency] If $k_{\mathrm{f}}$ machines fail together and every set of $k_{\mathrm{f}}$ is equally likely, the probability that every checkpoint survives under group placement is, for $k_{\mathrm{f}} < 2n_{\mathrm{cp}}$ (so that at most one group can be lost),
-
-$$
-p_{\mathrm{mem}} = 1 - \frac{n_{\mathrm{mach}}}{n_{\mathrm{cp}}}\,\binom{n_{\mathrm{mach}} - n_{\mathrm{cp}}}{k_{\mathrm{f}} - n_{\mathrm{cp}}} \Big/ \binom{n_{\mathrm{mach}}}{k_{\mathrm{f}}}
-$$
-
-(our derivation). For 16 machines, two copies and two failures this is $1 - 8/120 = 93.3\%$, the paper’s value: when the number of machines $N$ is 16, the number of replicas $m$ is 2, and the failure machine $k$ is 2, the probability is 93.3% and it increases with [Wang et al. 2023 (GEMINI), Challenge \#1] $N$. Ring placement loses a checkpoint for each of the 16 adjacent pairs, $1 - 16/120 = 86.7\%$. GEMINI proves that the mixed placement strategy (equals group placement strategy) is the optimal placement strategy [Wang et al. 2023 (GEMINI), Section 4 Checkpoint Placement to CPUMemory] when $n_{\mathrm{mach}}$ is a multiple of $n_{\mathrm{cp}}$. On 4 machines, the probability that training has to fetch remote persistent storage for failure recovery with the group placement strategy is 50% lower than that with the ring placement strategy [Wang et al. 2023 (GEMINI), Challenge \#1].
-
-The probabilities assume independent failures. Failures are often not independent: a top-of-rack switch or a power feed takes several neighbouring machines at once. TierCheck’s authors note that modern data centers also experience rack failures where multiple nodes within the same rack are unavailable simultaneously, albeit rarely [Han et al. 2026, 1. Introduction]. If the groups are formed of neighbouring machines, one rack can hold a whole group. Figure 2 lets the reader fail machines and compares the placements for failures anywhere and for failures inside one rack.
-
-**Figure 2.** Where the copies of in-memory checkpoints live, and whether the job can restore from memory after several machines fail together. Drawn for machines in racks of four, counted exactly over all failure sets by the lecture’s code. In the default state (16 machines, two copies, group placement of neighbours) machines 5 and 6 have failed: they form one group, so their checkpoints are lost from memory and the job falls back to remote storage. Over all pairs of failed machines, group placement restores from memory with probability 93.3% (GEMINI’s value) and ring placement 86.7%. If both failed machines are in the same rack, group placement of neighbours restores 66.7% of the time and ring placement 50.0%, while a group placement strided across racks, whose two copies sit in different racks, always does. *Try:* click machines to fail and restore them. Switch to four copies. Fail a whole rack. *Simplified:* failures of whole machines only, a fixed rack size of four, no fallback timing.
-
-### ByteRobust: per-step backups outside the failure domain
-
-ByteRobust, ByteDance’s fault-tolerance system, takes the same approach in production: it advocates in-memory checkpointing by saving and backing up checkpoints on both local and peer machines [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing], in host memory and local SSDs. Avoiding remote storage also avoids its failures. For its remote store, the Hadoop distributed file system (HDFS), ByteDance counted 1104 HDFS errors [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing] in its three-month failure table. The backup is scheduled into idle time: ByteRobust exploits the idle communication cycles in each training step, i.e., during forward and backward computations [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing], and the optimizer step of GPU computation waits for the completion of saving each rank’s own checkpoints to ensure data integrity. [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing] A dual buffer in host memory holds two successive states, and failure recovery is implemented by selecting the latest available checkpoints based on D2H and serialization completion status. [Wan et al. 2025, 7. Implementation]
-
-Its placement answers a failure mode specific to its recovery policy. When ByteRobust cannot pinpoint a fault it evicts generously (5.3): an entire parallel group can be evicted for prompt training restarts [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing]. A backup inside that group would go with it, so each rank backs up its sharded optimizer states outside of its 3D parallel groups [Wan et al. 2025, 6.3. Over-Eviction-Aware Checkpointing], sharing no tensor-, pipeline- or data-parallel group with its backup partner. The design rule is the one Figure 2 shows for racks: copies belong in a different failure domain from the original, where a failure domain is whatever set of machines is lost together, by hardware or by policy.
-
-The measured cost is small. With the checkpointing frequency is set to one iteration [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.2. Near Zero-Overhead Checkpointing’] on mixture-of-experts models of 70B and 256B parameters with ZeRO-1, ByteRobust’s save blocked training for 0.01–0.04 s per step. For the 256B model on 512 machines of 16 GPUs, with throughput given as model FLOPs utilisation (MFU): Megatron save 13.02 s blocking at 43.07% of the MFU without checkpoints; memory save 0.22 s at 95.90%; ByteRobust save 0.01 s at 99.71% [Wan et al. 2025, Table 8]. Overall, it limits MFU loss to just 0.71% [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.2. Near Zero-Overhead Checkpointing’], and the introduction states every-step checkpointing with less than 0.9% overhead [Wan et al. 2025, 1. Introduction]. “Memory save” in this comparison is ByteRobust’s implementation of GEMINI-style checkpoints, measured on ByteRobust’s cluster.
-
-#### GEMINI’s measurements and tiered designs (research level)
-
-GEMINI was evaluated with ZeRO-3 \[62\] on various large deep learning models using both Amazon EC2 p4d.24xlarge (NVIDIA A100 GPUs) and p3dn.24xlarge (NVIDIA V100 GPUs) instances [Wang et al. 2023 (GEMINI), Section 1 Introduction], mostly on 16 instances of 8 A100s. There, the iteration time of GPT-2 100B with 16 p4d.24xlarge is 62 seconds, but the checkpoint time with Gemini is less than 3 seconds. [Wang et al. 2023 (GEMINI), Failure recovery in large model training] Against remote-storage baselines, Gemini reduces the checkpoint retrieval time by up to 250× and improves the checkpoint frequency by up to 8×. As a result, Gemini achieves a faster failure recovery by more than 13× without incurring overhead on training throughput. [Wang et al. 2023 (GEMINI), Section 1 Introduction] When no machine needs replacing, as after a software failure, the checkpoints are already at the local CPU memory. [Wang et al. 2023 (GEMINI), Section 7.2 Training Efficiency] The design targets static and synchronous training with fixed computation resources [Wang et al. 2023 (GEMINI), Section 1 Introduction]. A job that shrinks after a failure needs the resharding of §6.
-
-TierCheck, one 2026 preprint, makes the tiers explicit: Tier-1 (local volatile memory), which retains local checkpoints for fast recovery, Tier-2 (neighbor volatile memory), which asynchronously replicates checkpoints to a peer node for tolerating single-node failures, and Tier-3 (remote persistent storage), which durably migrates checkpoints to a remote backend for tolerating rack failures [Han et al. 2026, 1. Introduction], and keeps only lightweight differential checkpoints in local and peer memory for fast localized recovery, while asynchronously migrating heavyweight base checkpoints to remote persistent storage [Han et al. 2026, Abstract]. Its motivation is the same trade as GEMINI’s: in-memory systems (e.g., Gemini (Wang et al., 2023)) prioritize fast recovery by saving snapshots in CPU memory, but are vulnerable to node crashes [Han et al. 2026, 1. Introduction]. It was evaluated on a 16-GPU testbed [Han et al. 2026, 5.1. Experimental Setup], where per-iteration snapshots of a 40B model cost only a 10.7-15.1% overhead, outperforming state-of-the-art baselines by 52.3-60.8% (Gemini), 56.9-70.4% (DataStates-LLM), and 68.2-82.7% (CheckFreq) [Han et al. 2026, 5.2. Macrobenchmarks]. That overhead is an order of magnitude above ByteRobust’s 0.71% for per-step checkpoints. The clusters, models, and baselines differ, and neither paper measures the other’s system.
-
-## 5. Replicating gradients and sparse checkpoints
-
-**In short.** Two further ideas reduce what must be copied. In plain data-parallel training, every step already sends all gradients over the network. A separate set of CPU machines can receive a copy of them and apply the same optimiser update to their own copy of the model, which is then always one step behind at most. Mixture-of-experts models have so much state that even in-memory checkpoints of all of it each step slow training down. Saving a different subset of experts at each step, and rebuilding a full checkpoint from these pieces after a failure, keeps the cost low. Both ideas are newer and tested on small clusters or in simulation.
-
-### Checkmate: gradient replication to shadow nodes
-
-Checkmate’s key insight is that in data-parallel training, all information necessary to create a checkpoint already exists in the network as gradients [Bhardwaj et al. (Checkmate), Abstract]. It rests on determinism: model updates are deterministic: given a model state at time [Bhardwaj et al. (Checkmate), Section 1 Introduction] $t$ and its gradients, the optimiser step gives the state at $t+1$, on GPUs or anywhere else. Checkmate therefore replicates reduced gradients directly at programmable switches and multicasts them to shadow nodes [Bhardwaj et al. (Checkmate), Section 1 Introduction], CPU machines that run the optimiser on their own copy of the model and optimiser state. The training GPUs never stop: the stall is zero and the checkpoint is at most one step old. In the terms of §2, $T_{\mathrm{ckpt}} = 0$ and $T_{\mathrm{save}}$ is about one step.
-
-On a 16-node testbed, comprising 12 training nodes equipped with NVIDIA A100 80 GB GPUs and 4 CPU-based shadow nodes, connected by 100 Gbps network interface cards (NICs) [Bhardwaj et al. (Checkmate), Section 1 Introduction], Checkmate achieves 5 to 34.5× more frequent checkpointing compared to state-of-the-art checkpointing systems, resulting in 80% to 97.1% reduction in repeated work per failure. At the same checkpointing frequency, Checkmate delivers 1.3× to 6.5× throughput compared to other systems. [Bhardwaj et al. (Checkmate), Abstract] The vision and GPT models were trained with plain data parallelism, while each LLaMA DP replica is split 2-way via pipeline parallelism [Bhardwaj et al. (Checkmate), Section 6.1 Experimental Setup], DP meaning data-parallel. The baselines were asynchronous PyTorch distributed checkpointing, CheckFreq, and GEMINI, and none wrote to remote storage: we set up in-memory nullfs \[1\] across all systems to prevent persistent storage writing from becoming a bottleneck [Bhardwaj et al. (Checkmate), Section 6.2 Comparison with Other Systems]. Checkmate’s motivating measurement shows how expensive per-step copies are without it: for GPT3-XL on four nodes, with 1.77-s iterations, synchronous checkpointing performs the worst, causing a 9.5× slowdown by stalling training during the entire checkpoint. Asynchronous checkpointing hides some of this time by overlaying the start of the checkpoint with training, but ultimately must still copy and persist the same total volume of data, causing a slowdown of 8.45×. [Bhardwaj et al. (Checkmate), Section 3.2 Limitations of Existing Solutions]
-
-The large-scale result is a simulation. At 16K GPU scale, Checkmate saves 70,000 GPU hours over a 54-day run, even with a failure rate at 0.5% of Meta’s reported value [Bhardwaj et al. (Checkmate), Section 1 Introduction], where the rate is $10^{-6}$ failures per GPU-hour (0.5% of Meta’s observed rate) [Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale]. The same paper takes Meta’s rate to be $2.0\times10^{-5}$ failures per GPU-hour [Bhardwaj et al. (Checkmate), Section 6.7 GPU Savings at Scale], of which $10^{-6}$ is 5%, not 0.5% (our arithmetic). The inconsistency is in the source. The paper also gives the cost of the alternative it replaces: with Llama 3 405B on 16,384 GPUs, a single failure requires repeating 4,096 GPU-hours of computation on average when checkpointing every 30 minutes [Bhardwaj et al. (Checkmate), Section 3.1 Need for Per-Iteration Checkpointing], which is $16{,}384 \times 0.25$ h, half an interval on every GPU.
-
-The idea depends on seeing the full gradient on the wire, which plain data parallelism provides with its all-reduce. Sharded data parallelism (FSDP and ZeRO, 4.1) does not: FSDP \[58\] and ZeRO \[45\] replace the AllReduce with a ReduceScatter for gradients and an AllGather for model parameters, which appears to be incompatible with Checkmate [Bhardwaj et al. (Checkmate), Section 8 Discussion]. The authors sketch an extension and state that fully adapting Checkmate to support FSDP and ZeRO requires a comprehensive evaluation of the trade-offs, which we leave as future work. [Bhardwaj et al. (Checkmate), Section 8 Discussion] Frontier runs shard their optimiser state (4.1), so the approach is not yet available to them as published.
-
-### MoEvement: sparse checkpoints for mixture-of-experts models
-
-A mixture-of-experts model has many more parameters than a dense model of the same step time, and its checkpoint grows accordingly. MoEvement’s authors observe that MoE models expand training state by an order of magnitude without increasing iteration times [Gandhi and Kozyrakis 2024, Section 1 Introduction], so that checkpointing every iteration for DeepSeek-16.4B/64E slows training by $2.5\times$ under Gemini [Gandhi and Kozyrakis 2024, Section 1 Introduction]. Checkpointing less often moves the cost into recovery. In the paper’s introductory figure, Gemini’s ETTR peaks at $0.93$ (2-hour MTBF) but is limited to at most $0.79$ at 30-minute MTBF, plunging further to $0.47$ at 10-minute MTBF [Gandhi and Kozyrakis 2024, Section 1 Introduction], MTBF being the mean time between failures. The measurements on its 96-GPU testbed are milder: for DeepSeek-MoE, Gemini’s measured ETTR is 0.910 at a 2-hour MTBF and 0.728 at a 10-minute MTBF [Gandhi and Kozyrakis 2024, Table 3].
-
-MoEvement’s answer is sparse checkpointing, which incrementally snapshots subsets of experts across iterations to reduce overhead [Gandhi and Kozyrakis 2024, Abstract]. A naive version, saving a rotating subset of experts, breaks synchronous training: after recovery, experts without recent checkpoints revert to stale parameters, causing token loss and violating synchronous training semantics [Gandhi and Kozyrakis 2024, Section 1 Introduction]. MoEvement avoids this with two mechanisms. Each sparse checkpoint stores full FP32 state for a subset of operators and FP16 state for the rest [Gandhi and Kozyrakis 2024, Section 1 Introduction], and during recovery operators are incrementally restored from FP16 to FP32, with iterations recomputed as needed until a consistent dense checkpoint is reconstructed [Gandhi and Kozyrakis 2024, Section 1 Introduction]. And where existing checkpointing techniques roll back all workers, faulty or not, to a common checkpoint [Gandhi and Kozyrakis 2024, Section 1 Introduction], MoEvement logs activations and gradients at pipeline-stage boundaries so that only the affected data-parallel group rolls back to its most recent sparse checkpoint [Gandhi and Kozyrakis 2024, Section 1 Introduction].
-
-The reported result is that MoEvement reduces checkpointing overhead by up to $4\times$ and recovery overhead by up to $31\times$ compared to state-of-the-art approaches, sustaining ETTR $\geq 0.94$ even under frequent failures (MTBF as low as 10 minutes) [Gandhi and Kozyrakis 2024, Abstract]. The 4× is against MoC-System, a sparse-checkpoint baseline, and the recovery gain is up to $31\times$ and $17\times$ relative to CheckFreq \[56\] and Gemini \[82\], respectively [Gandhi and Kozyrakis 2024, Section 1 Introduction]. Measurements ran on 12 Standard_NC96ads_A100_v4 nodes [Gandhi and Kozyrakis 2024, Section 5.1 Experimental Setup] (96 A100s) and on 128 H100s for low-precision training, with models up to 16.4B parameters. The ETTR of at least 0.94 holds there. For larger clusters, due to the unavailability of a cluster with thousands of GPUs, we built a simulator [Gandhi and Kozyrakis 2024, Section 5.4 MoEvement Scalability], validated against the measurements within 1.47% and run up to 16384 GPUs, 64 stages per pipeline, 32 pipelines [Gandhi and Kozyrakis 2024, Section 5.4 MoEvement Scalability]. At that scale the simulated ETTR is lower: on the 671B model, MoEvement achieves ETTR of $0.86$ under 10-minute MTBF, compared to Gemini’s $0.55$ [Gandhi and Kozyrakis 2024, Section 5.4 MoEvement Scalability].
-
-#### Predicting instead of recomputing, and transparent checkpoints (research level)
-
-Two further designs change what recovery does rather than what is saved. CPSR replaces the recomputation of lost steps with a prediction: it features a lightweight predictor, fed by routine checkpoints, to predict training state prior to a failure [Wang et al. (CPSR), Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training], relying on training to absorb the error, since the prediction error exhibits as a minor perturbation that can be self-corrected by the training process itself [Wang et al. (CPSR), Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training]. It reduces the recovery cost by 41.66% on average compared with state-of-the-art approaches [Wang et al. (CPSR), Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training] on two platforms, four servers with Intel XEON 6330 CPUs×2 and NVIDIA A30 GPU (24GB)×2 each, and one server with Intel XEON 8480+ CPU×2 and NVIDIA H100 GPU (80GB)×8 [Wang et al. (CPSR), B. Experimental Setup]. The resumed run is not the run that would have happened without the failure, which matters wherever reproducibility does (2.4 §7, 1.4 §6).
-
-At the other extreme, CRIUgpu saves the whole process, CPU and GPU state together, without application changes: it does not require interception of device API calls, and enables unified system-level snapshots that contain both CPU and GPU state [Stoyanov et al. 2025, Introduction], completely eliminating steady-state performance overheads [Stoyanov et al. 2025, Abstract]. A transparent snapshot saves everything, including state an application-level checkpoint would skip, and freezes the process while it does. Its experiments ran on single servers with one to four GPUs, and CRIUgpu supports applications running on a single-node with multiple GPUs [Stoyanov et al. 2025, Multi-GPU Checkpoints]. It suits preemption and migration of smaller jobs more than per-step checkpoints of a frontier run.
-
-## 6. Resharding: resuming in a different layout
-
-**In short.** A checkpoint of a sharded model is a set of pieces, each belonging to one accelerator of one parallel layout. After a failure the job may not get the same number of machines back, or the team may want to change the layout. Later, evaluation and post-training load the same checkpoint on far fewer accelerators. Resharding is loading a checkpoint into a layout different from the one that saved it. Systems that store each piece with a description of where it belongs in the full tensor can do this at load time.
-
-### Causes of layout changes
-
-Sharded state (4.1) belongs to a layout: tensor-, pipeline- and data-parallel degrees and the way 4.1’s schemes split parameters and optimiser state over them. ByteCheckpoint’s authors list why a job’s layout changes in production. In pre-training, variations in parallelism occur when problematic machines are removed, the available GPU quota fluctuates [Wan et al. 2024, Section 1 Introduction]. More specifically, GPU quota allocated for a training job of a large foundation model (LFM) can vary due to the removal of faulty machines \[25, 22\], adding new machines released from completed tasks, or running on tidal resources [Wan et al. 2024, Section 2.2 Checkpoint Resharding Scenarios]. Long-context phases change the layout too, and post-training and evaluation load pre-training checkpoints on fewer accelerators. Resharding transforms saved distributed checkpoints so they can be correctly loaded into a new parallelism configuration that differs from the one used for their creation. [Wan et al. 2024, Section 1 Introduction]
-
-For fault tolerance the case that matters is the first: when a failed machine cannot be replaced at once, the job can continue on fewer machines rather than wait. Whether that is worth doing depends on the restart path of 5.3. The checkpoint must at least allow it.
-
-### A layout-free representation
-
-The approach is to describe every saved piece by its place in the full tensor rather than by the rank that wrote it. In ByteCheckpoint, the checkpoint representation is decoupled from the specific parallelism adopted during training, enabling efficient load-time checkpoint resharding [Wan et al. 2024, Section 1 Introduction]: we separate each tensor shard’s metadata from its numerical values and consolidate all the metadata into one global file [Wan et al. 2024, Section 1 Introduction]. At load time, each rank of the new layout reads the metadata, works out which saved pieces overlap the slices it needs, and reads only those. The open-source baselines, PyTorch’s distributed checkpoint (DCP) and Megatron’s distributed checkpoint, take the same approach, and ByteCheckpoint is built upon DCP \[58\] [Wan et al. 2024, Section 6 Evaluation]. Their documentation was not retrieved for this lecture.
-
-The bookkeeping has a cost at scale. Planning the saving procedure for a 405B transformer model distributed across 8960 GPUs requires 62 seconds [Wan et al. 2024, Section 4.1 Optimized Plan Generation], longer than the save itself. Because the plan does not change within a run, we introduce plan metadata caching, transforming the planning into a one-time cost. [Wan et al. 2024, Section 4.1 Optimized Plan Generation] Correctness can be checked directly: after a restart without a layout change on a 175B production model, the normalized loss before and after resuming are exactly the same [Wan et al. 2024, Section 6.3 Correctness Verification]. After a layout change, bit-for-bit equality is not expected, since the order of floating-point reductions changes (1.4 §6).
-
-The rest of the training state must also survive the change. Data-loader and random-number state belong to ranks too. A resumed job that reads different data or draws different dropout masks is a different run. 2.4 §7 describes a data loader whose order is defined independently of the number of accelerators. ByteCheckpoint saves and reshards the data-loader state too, but its comparison with the two baselines covers the GPU states only, since neither baseline handles the data loader. For those states it reports end-to-end ETTR improvements ranging from 1.16 $\times$ to 1.29 $\times$ [Wan et al. 2024, Section 6.1 Checkpointing Efficiency], computed with its own formula, which charges one failure, a save, and a load to every checkpoint interval of 100 steps (our reading of its Appendix C). With the full training state, data loader included, the same table gives on 2,400 GPUs a 0.50-s stall, a 20.55-s save, a 72.35-s load, a 401.21-s load with resharding and an ETTR of 28.80% [Wan et al. 2024, Table 4], below the baseline’s 34.61% for GPU states alone.
-
-## 7. Checkpoints and silent errors
-
-**In short.** Everything so far assumed that a failure is noticed at once. Some errors are not: a faulty accelerator returns wrong numbers and training continues. If such an error is noticed only later, the checkpoints saved in between contain it, and restoring from the latest one does not help. A check before each checkpoint, that the state is still correct, restores the guarantee. Because a silent error is found only at the next check, it costs the whole interval rather than half of it, and the best interval changes accordingly. How often such errors occur, and how to check for them, is the subject of 5.4.
-
-### Corrupted checkpoints
-
-A silent error, or silent data corruption, leaves the process running with wrong values (1.4 §5). Checkpoint and restart assume that errors are detected when they occur. Benoit et al. spell out what happens otherwise: if the error struck before the last checkpoint, and is detected after that checkpoint, then the checkpoint is corrupted and cannot be used to restore the application [Benoit et al., Young/Daly overview, Section 5.1 Background]. Keeping older checkpoints is not enough, because one would not know how to identify the last valid one. Some verification mechanism, or detector, must be enforced [Benoit et al., Young/Daly overview, Section 5.1 Background]. The remedy is a *verified* checkpoint: the idea is to perform a verification just before taking each checkpoint [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors], of cost $T_{\mathrm{ver}}$, so that every saved checkpoint is known to be correct.
-
-### The interval for silent errors
-
-Two things change in the waste argument of §1. First, if a silent error strikes, it is always detected only at the end of the period, when the verification reveals the error; on the contrary, a fail-stop error strikes in the middle of the period on average and is detected immediately [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors]: the lost work is a full interval, not half. Second, there is no downtime for silent errors because the processor can continue its execution after a silent error and need not be replaced [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors], although in practice the faulty accelerator must still be found (5.4). As with failures, the MTBE (mean time between silent errors) scales linearly with the size of the application, just as the MTBF does [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors]: the mean time between silent errors of the job, $T_{\mathrm{sil}}$, falls as $1/G$.
-
-With silent errors alone, the waste is $(T_{\mathrm{ver}} + T_{\mathrm{ckpt}})/\tau + \tau/T_{\mathrm{sil}}$, and because a silent error is always detected only at the end of the period, when the verification reveals the error, the formula will be different [Benoit et al., Young/Daly overview, Section 5.2 Optimal Period for Silent Errors] from Young–Daly with a verified checkpoint’s cost:
-
-$$
-\tau^*_{\mathrm{sil}} = \sqrt{T_{\mathrm{sil}}\,(T_{\mathrm{ver}} + T_{\mathrm{ckpt}})} ,
-$$
-
-without the factor 2 (our derivation from their waste terms). With both kinds of error the lost-work term is $\tau\,\big(\tfrac{1}{2T_{\mathrm{int}}} + \tfrac{1}{T_{\mathrm{sil}}}\big)$ and
-
-$$
-\tau^* = \sqrt{\frac{T_{\mathrm{ver}} + T_{\mathrm{ckpt}}}{1/(2T_{\mathrm{int}}) + 1/T_{\mathrm{sil}}}} ,
-$$
-
-which reduces to Young–Daly when silent errors vanish and verification is free, and to the silent formula without fail-stop errors. The general case uses the harmonic mean of [Benoit et al., Young/Daly overview, Section 5.3 Extensions] the two mean times between errors, $T_{\mathrm{int}}$ and $T_{\mathrm{sil}}$, weighted by how much of an interval each kind of error loses (half for fail-stop, all for silent).
-
-#### Verification at the cost of a check (research level)
-
-The formula is general, and the choice of $T_{\mathrm{ver}}$ is where the systems differ. Benoit et al. survey verification by replication, which doubles the work, and by application-specific checks such as algorithm-based checksums, which are cheap but catch only some errors. When verification is much cheaper than a checkpoint, it is useful to insert some intermediate verifications within the period to detect silent errors early on [Benoit et al., Young/Daly overview, Section 5.3 Extensions], so that an error found mid-interval costs only part of it.
-
-For training, a natural verification is a check on the step itself: a non-finite loss or gradient norm, or a comparison of a recomputed result. A silent error that produces plausible values passes such checks, and then the “verified” checkpoint is corrupted after all. The formula assumes a detector that catches every error, and a detector with recall below one leaves a residual risk that grows with the number of checkpoints kept without re-verification. In our reading, frontier runs should keep a few older checkpoints on durable storage, spaced further apart than the in-memory ones, as a fallback when corruption is discovered late. We found no published measurement of how often this fallback is used. [proposed view of the module's authors] The rates of silent errors in accelerator fleets, the detectors in production, and their recall are treated in 5.4.
-
-## 8. Evidence
-
-**In short.** Each checkpointing system reports its own speedup against its own baseline, on its own cluster, and most on fewer than 200 GPUs. Only ByteDance’s two systems report measurements on thousands of GPUs, ByteCheckpoint’s from production runs. The large-scale numbers of the other systems come from simulation. The numbers in the table cannot be ranked against each other.
-
-| System | Reported result | Setting | Baseline | Source |
-|:---|:---|:---|:---|:---|
-| Young–Daly | $\tau^* = \sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}}$; first order of the exact optimum for exponential failures | model |  | (Benoit et al., Young/Daly overview) |
-| Expected ETTR (Kokolis et al.) | within about 5% of Monte Carlo | model; Meta research clusters, jobs up to 8k GPUs | Monte Carlo | (Kokolis et al. 2024) |
-| DataStates-LLM | up to 48× faster checkpoints (30B; 4.12× and 4.7× against the asynchronous baselines), 1.3–2.2× end-to-end; 3× and 4.2× throughput (7B, 13B) | up to 512 GPUs (abstract: 180) | DeepSpeed synchronous (the 48×), an asynchronous checkpointer, TorchSnapshot | (Maurya et al. 2024) |
-| ByteCheckpoint | stalls 54.20× shorter on average (13.06–161.50× over four configurations); save up to 9.96×, load up to 8.80× faster (GPU states only); 405B in production: 0.59 s stall, 51 s save, 129 s load | comparisons on 32 and 128 A100s and 2,400 and 4,800 H800s; production timings up to 8,960 H800s, without a baseline | PyTorch DCP, Megatron distributed checkpoint | (Wan et al. 2024) |
-| GEMINI | recovery more than 13× faster; retrieval up to 250×; frequency up to 8×; no throughput overhead | 16 × 8 A100 (and V100), ZeRO-3, models to 100B | remote-storage checkpointing | (Wang et al. 2023 (GEMINI)) |
-| ByteRobust (checkpointing) | 0.01–0.04 s blocking per step; MFU (model FLOPs utilisation) loss 0.71%; under 0.9% overhead | benchmarks on its training cluster, MoE 70B and 256B, ZeRO-1, up to 1,024 × 16 L20 GPUs [Wan et al. 2025, 8. Evaluation] | Megatron save; GEMINI-style memory save | (Wan et al. 2025) |
-| TierCheck | 10.7–15.1% overhead at per-iteration snapshots; 52.3–82.7% better than baselines | 16 GPUs, 40B (one 2026 preprint) | GEMINI, DataStates-LLM, CheckFreq | (Han et al. 2026) |
-| Checkmate | per-iteration checkpoints at no-checkpoint throughput; 1.3–6.5× at equal frequency; 70,000 GPU-hours simulated | 12 A100 nodes + 4 CPU nodes; data parallel, and data plus pipeline parallel for LLaMA (no FSDP or ZeRO); simulation at 16K GPUs | PyTorch asynchronous checkpoint, CheckFreq, GEMINI, all to in-memory storage | (Bhardwaj et al. (Checkmate)) |
-| MoEvement | checkpoint overhead up to 4× lower, recovery up to 31× faster; ETTR ≥ 0.94 at 10-min MTBF on the testbeds, 0.86 simulated for 671B on 16,384 GPUs | 96 A100s and 128 H100s, models to 16.4B; simulator to 16,384 GPUs | MoC-System; CheckFreq, GEMINI | (Gandhi and Kozyrakis 2024) |
-| CPSR | recovery cost 41.66% lower on average | A30 and H100 servers | recomputation-based recovery | (Wang et al. (CPSR)) |
-
-**Comparability.** Three differences make the rows incomparable. The baselines differ: ByteCheckpoint’s are asynchronous systems with resharding, GEMINI’s write to remote storage with a blocking serialisation, DataStates-LLM’s 48× is against a synchronous write, Checkmate’s are asynchronous and in-memory systems, and MoEvement’s 4× is against another sparse scheme. The metrics differ: stall time, end-to-end save time, recovery time, throughput at a fixed frequency, MFU loss, and ETTR under an assumed MTBF each measure a different term of §2’s model. And the scales differ by two orders of magnitude, with checkpoint size per GPU, storage bandwidth, and network idle time all depending on scale.
-
-**What is missing.** No retrieved study compares asynchronous, in-memory, and gradient-replication designs on the same model and cluster. No frontier pre-training report states its checkpoint interval, stall, save, and restart times together, so the worked numbers of §1 and §2 combine one operator’s failure rate with another’s checkpoint costs. The claim that checkpointing consumes 12–43% of training time circulates widely. Its primary source was not identified (1.4 §3 reports the same gap). The classical papers (Young 1974, Daly 2006), CheckFreq, and the documentation of PyTorch’s and Megatron’s distributed checkpoints were not retrieved.
-
-## 9. Summary and defaults
-
-**In short.** The best checkpoint interval balances time spent saving against work redone after failures, and the loss at that interval grows with the square root of the job’s size. Making the save not stop training shrinks the interval to minutes or seconds. What then remains is the save that is still in flight when a failure strikes, half a step, and above all the restart. In-memory checkpoints with copies outside the failure domain make both saving and reloading fast. Remote storage stays as a fallback.
-
-| Design | Stall $T_{\mathrm{ckpt}}$ | Save $T_{\mathrm{save}}$ | Best interval | Loss terms that remain | Limits |
-|:---|:---|:---|:---|:---|:---|
-| Blocking, remote storage | whole write | $= T_{\mathrm{ckpt}}$ | $\sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}}$ | all three | storage bandwidth; bursts |
-| Asynchronous (snapshot, persist) | device-to-host copy, or less | persist time | $\max(\sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}}, T_{\mathrm{save}})$ | save in flight, restart | host memory; persist must keep up |
-| In memory, peer copies | near zero | about one step | $\max(\sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}}, T_{\mathrm{step}})$ | restart | correlated failures; placement |
-| Gradient replication | zero | one step | every step | restart | full gradient on the wire (not FSDP/ZeRO as published) |
-| Sparse (MoE) | small | several steps per full state | every step | conversion and local recomputation | MoE only |
-
-Loss model: $1 - \mathrm{ETTR} \approx T_{\mathrm{ckpt}}/\tau + \big(\tau/2 + T_{\mathrm{save}} - T_{\mathrm{ckpt}} + T_{\mathrm{rs}}\big)/T_{\mathrm{int}}$ with $\tau \ge \max(T_{\mathrm{step}}, T_{\mathrm{save}})$. At the Young–Daly optimum the first two terms equal $\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}$. With silent errors, $\tau^*_{\mathrm{sil}} = \sqrt{T_{\mathrm{sil}}(T_{\mathrm{ver}} + T_{\mathrm{ckpt}})}$.
-
-**Defaults for a first estimate.**
-
-1.  Compute $T_{\mathrm{int}} = 1/(G\lambda)$ for the job (1.4 §3, 5.1), then $\tau^*$ and the three loss terms. For Llama 3’s rate on 16,384 GPUs and a 0.5-min blocking checkpoint, $\tau^* \approx 14$ min and ETTR about 0.90.
-2.  Measure the stall and the save time separately. Report both, with the interval. The stall sets the Young–Daly term, the save time a floor and a per-failure cost.
-3.  Do not checkpoint more often than the model says. The optimum is flat (twice or half the interval costs 25% more of that part), and the step time and save time bound it from below.
-4.  When the stall is below a second, look at the restart: at 16,384 GPUs a 5-min restart costs 2.7% of the time, more than checkpoints and lost work together.
-5.  Keep in-memory copies outside the failure domain of the original, defined by what the hardware and the recovery policy remove together (a rack, a parallel group). Keep a durable copy on remote storage less often.
-6.  Make checkpoints reloadable into another layout, and save the data-loader and random-number state with them.
+Four numbers describe the checkpoints of a job: the size, the stall, the time until the commit, and the interval. Together with the restart, they determine how much time is lost.
 
 ## 10. Open questions
 
-1.  **Checkpoint parameters of frontier runs.** No retrieved report of a frontier pre-training run states its checkpoint interval, stall, save time, and restart time together with its failure rate. The worked numbers of this lecture combine Llama 3’s failure rate with ByteDance’s checkpoint costs.
-2.  **Failure distributions and the interval.** The Young–Daly interval is a first-order result for memoryless failures. If accelerator fleets show infant mortality after repairs, or failures cluster in time (5.1), how far from optimal is a fixed interval, and does an adaptive one help at per-minute intervals?
-3.  **Correlated failures and placement.** In-memory placements are analysed for independent machine failures. How often do rack, switch, or power failures take several machines, and how should copies be placed against them and against eviction policies at the same time?
-4.  **Checkpoints and silent errors.** Verified checkpoints assume a detector that catches every error. With detectors of partial recall (5.4), how many older checkpoints should be kept, how far apart, and on which tier?
-5.  **Gradient replication with sharded optimisers.** Checkmate’s approach needs the full gradient on the network. Whether it can be extended to FSDP and ZeRO, where frontier runs keep their optimiser state, is open.
+**In short.** Four questions remain open in the sources read here. They concern the complete costs of one very large run, the frequency of unusable checkpoints, the benefit of host memory at full size, and the interval for errors that nobody has noticed.
+
+- **What does checkpointing cost in one very large run?** No report states the interval, the stall, the time until the commit, and the restart together. The comparison in §3 therefore combines several systems. *An answer would be* a table with these four values and the number of interruptions for one run.
+- **How often is a checkpoint incomplete or unreadable?** All systems protect themselves against this case, and none of the sources read here states how often it happens. *An answer would be* a count over a year, with the cause.
+- **When are copies in host memory better than a good background write?** Two sources read here do compare them, on small clusters: the authors of TierCheck with 16 GPUs [Han et al. 2026, 5.1. Experimental Setup], and those of Checkmate with 12 training servers [Bhardwaj et al. (Checkmate), Section 1 Introduction]. Both groups use them as baselines for a third design of their own. *An answer would be* a test on the same large job with the same failures.
+- **How often should a job save against errors that are found late?** The formula in §7 requires the rate of silent errors and a check that finds them. Neither is known well (see Lecture 5.4). *An answer would be* the time between occurrence and discovery for a large number of such errors.
+
+The best interval for a constant rate is known. What is missing are complete measurements from large runs.
 
 ## 11. Check yourself
 
-1.  A job doubles in size at the same per-GPU failure rate. Does the best checkpoint interval get shorter or longer, and by how much? What happens to the share of time lost to checkpoints and redone work, and to restarts?
-2.  Llama 3 405B on 16,384 GPUs, $T_{\mathrm{int}} = 186$ min, a blocking checkpoint of 0.5 min and a 5-min restart: compute $\tau^*$ and the first-order ETTR. Why does an interval of 30 min cost little more?
-3.  ByteCheckpoint saved a 405B model with a 0.59-s stall and a 51-s end-to-end save. With the same failure rate and restart, what is the best interval and the ETTR? Which term now dominates, and what would reduce it?
-4.  Sixteen machines keep in-memory checkpoints with two copies each. Two machines fail together. What is the probability that the job restores from memory under group placement and under ring placement? What changes if the two failed machines are always in the same rack of four, and how should the copies be placed then?
-5.  Why does the optimal interval for silent errors lack the factor 2 of Young–Daly, and what must happen before each checkpoint for the formula to hold?
+**In short.** Eight questions, two for each of four abilities: explain, estimate, diagnose, and decide. All of them can be answered from the open text.
+
+**Explain.**
+
+1.  A folder contains all files of a checkpoint with the correct names, and no marker. Why must the program not use it, although it might be complete?
+2.  A checkpoint has a stall of zero and is written in the background for two minutes. What does it still cost, and when?
+
+**Estimate.**
+
+3.  A model with 8 billion parameters is trained on 1,024 GPUs. Assume 20 interruptions for each million GPU-hours and a stall of 3 seconds. How large is a checkpoint, what is the best interval, and what share of the time do stalls and repeated work cost?
+4.  A checkpoint of a model with 1,000 billion parameters has to be written in the background to a storage system that accepts 300 GB per second. How long does this take? What is the shortest useful interval?
+
+**Diagnose.**
+
+5.  After a restart, a job loads its newest checkpoint without an error message. The loss is much higher than before the interruption. Name two possible causes and a test for each.
+6.  The stall is 1 second, the storage system is hardly loaded, and the time until the commit has risen from 50 seconds to 10 minutes. Where do you look first?
+
+**Decide.**
+
+7.  A job is interrupted once a day, and its restart takes 40 minutes. The checkpoint stalls it for 5 seconds. A colleague proposes a month of work to reduce the stall to 0.1 seconds. What do you recommend?
+8.  The storage budget allows 40 checkpoints for a run of 60 days. Which ones do you keep?
 
 Answers
 
-1.  Shorter, by $\sqrt 2$: $T_{\mathrm{int}}$ halves and $\tau^* = \sqrt{2T_{\mathrm{int}}T_{\mathrm{ckpt}}}$. The checkpoint-and-redone-work share $\sqrt{2T_{\mathrm{ckpt}}/T_{\mathrm{int}}}$ grows by $\sqrt 2$. The restart share $T_{\mathrm{rs}}/T_{\mathrm{int}}$ doubles.
-2.  $\tau^* = \sqrt{2 \times 186 \times 0.5} = 13.6$ min. Loss $0.5/13.6 + 13.6/372 + 5/186 = 0.037 + 0.037 + 0.027 = 0.10$, ETTR about 0.90. At 30 min, about $2.2\tau^*$, the first two terms are $\frac12(2.2 + 1/2.2) = 1.33$ times their minimum: $0.017 + 0.081 = 0.097$ instead of 0.073, ETTR about 0.88 (the optimum is flat).
-3.  $\tau^* = \sqrt{2 \times 186 \times 0.0098} \approx 1.9$ min, above the 51-s save. Loss $\approx 0.005 + 0.010 + 0.027 = 0.042$, ETTR about 0.96. The restart dominates. Faster loading (from memory) and a ready replacement (5.3) reduce it.
-4.  Group: $1 - 8/120 = 93.3\%$. Ring: $1 - 16/120 = 86.7\%$. If the failed pair is always in one rack (6 pairs in each of 4 racks, 24 pairs), group placement of neighbours loses a group for 8 of them and restores 66.7% of the time, and ring placement loses a checkpoint for the 12 consecutive pairs and restores 50%. Placing the copies of each group in different racks restores every time.
-5.  A fail-stop error is detected at once, on average half-way through an interval, so half an interval is lost. A silent error is detected only by the verification at the end of the interval, so the whole interval is lost. A verification must precede each checkpoint so that every saved checkpoint is correct. Otherwise the latest checkpoint may already contain the error.
+1.  The program cannot know whether every server finished its write. A file can be too short or still contain old data, although its name is correct. Only the marker, written after all servers have reported, shows that the checkpoint is complete (§1).
+2.  It costs time at each interruption, and not at each save. Until the commit, only the previous checkpoint can be used, so each interruption destroys on average two minutes of work more. By our calculation, the effect is the same as that of a restart that is two minutes longer (§3).
+3.  The size is 8 billion × 14 bytes = 112 GB. One interruption is expected every 1 million ÷ (20 × 1,024) = 49 hours. The best interval is √(2 × 3 s × 176,000 s) = about 1,030 s, or 17 minutes. Stalls and repeated work cost about 0.3% each, together 0.6% (§2).
+4.  The size is 14 TB, and 14,000 GB ÷ 300 GB per second = 47 seconds. A new checkpoint should not begin before the previous one is committed, so the shortest useful interval is also about 47 seconds (§3, §4).
+5.  Several causes are possible. The files may be a mixture of two steps, because an old checkpoint was overwritten, which a comparison of the checksums or of the step number stored in each file shows. A part of the state may be missing, such as the moments of the optimiser, which a comparison with an uninterrupted job shows. The saved state may also have been wrong already, which loading an older checkpoint shows (§1, §7).
+6.  Look at the small parts and the slowest server: the state of the data loader, the plan, and the waiting at the commit. Compare the duration of each part and of each server. The bytes per second of the storage system do not show such a cause (§4).
+7.  Reject the proposal. The best interval is √(2 × 5 s × 86,400 s) = 930 s, or about 15 minutes, and stalls and repeated work together cost about 1.1%. The restart costs 40 minutes a day, or 2.8%. A month of work on the restart can gain more (§2, §3).
+8.  The last three or four serve the restart. The others are distributed over the run, for example one every two days, which gives 30 checkpoints for 60 days. A few remain for special moments, such as the end of a stage of training. The answer depends on how late errors are usually found (§7).
 
-## 12. Further reading
+## 12. Limits of the evidence
 
-- Benoit et al., “Checkpointing à la Young/Daly: an overview” (Benoit et al., Young/Daly overview): the derivation of §1, its accuracy for non-exponential failures, I/O contention and the silent-error formulas of §7, in nine pages.
-- Kokolis et al., “Revisiting reliability in large-scale machine learning research clusters” (Kokolis et al. 2024), §3 and Appendix A: the expected ETTR with queueing and its comparison with Meta’s job data.
-- Wang et al., “Gemini: fast failure recovery in distributed training with in-memory checkpoints” (Wang et al. 2023 (GEMINI)), §4–§5: placement of in-memory copies and the scheduling of checkpoint traffic (§4 here).
-- Wan et al., “ByteCheckpoint” (Wan et al. 2024): a production checkpointing system with load-time resharding, and the measured stall, save, and load times of a 405B model on 8,960 GPUs (§3, §6).
-- Bhardwaj et al., “Checkmate” (Bhardwaj et al. (Checkmate)) and Gandhi and Kozyrakis, “Sparse checkpointing for fast and reliable MoE training” (Gandhi and Kozyrakis 2024): two different ways to make per-step checkpoints cheap (§5).
+**In short.** Most measurements were published by those who developed or operated the systems. The stall, the save time, and the failure rate in our comparison come from different jobs. The calculated shares therefore show an order of magnitude. The order of the improvements is more reliable than the single numbers.
+
+**What is well supported.** The order of copy, write, and commit is documented by several independent programs. The formula for the interval is a classical result, and our extension of the exact form by the background write agrees with our simulation. That a short stall is possible in large jobs is reported by four developers, each for its own system: ByteDance, NVIDIA (for reinforcement learning), Meituan (LongCat-Flash), and Reflection AI (Beam, without a value in seconds).
+
+**What is uncertain.**
+
+- *The measured speed-ups.* The authors compare their systems with others that they configured themselves, and in some cases with a save at every step, which is unsuitable for a blocking design. We therefore report seconds where possible.
+- *The comparison of the three designs.* It combines the interruptions of Llama 3, the save times of two systems of ByteDance, and assumed values for the blocking stall and the restart. For 131,072 GPUs, it also assumes that the rate for each GPU remains the same.
+- *Copies in host memory.* The calculation assumes that both copies are never lost together. Each loss would add a return to an older checkpoint.
+- *The size of the checkpoint.* It is calculated with the common optimiser Adam and values of 32 bits. Other optimisers or fewer bits change it.
+
+**What may be missing from the reports.** Teams describe checkpoints that work. Lost or damaged checkpoints are hardly mentioned, and their absence from the reports does not show that they are rare.
+
+Table of evidence
+
+| Result                                                          | Source                     | Kind of source                             | Year         |
+|:----------------------------------------------------------------|:---------------------------|:-------------------------------------------|:-------------|
+| Content of a checkpoint, plan, balance, save and load times     | ByteCheckpoint (ByteDance) | paper                                      | 2024         |
+| Interruptions and storage of Llama 3                            | Llama 3                    | technical report                           | 2024         |
+| Interval, storage queue, and lost time on a cluster of 504 GPUs | Kang et al.                | technical report by operators and partners | 2026         |
+| Three steps to a shorter stall                                  | Nemotron 3 Ultra           | technical report                           | 2026         |
+| Fence, separate service, restarts, lost progress                | Beam, Beam 2.0             | technical report, company post             | 2026         |
+| State that does not change within a step                        | DataStates-LLM             | paper                                      | 2024         |
+| Copies in host memory                                           | GEMINI, ByteRobust         | papers                                     | 2023, 2025   |
+| State of the data loader                                        | MegaScale-Omni (ByteDance) | paper                                      | 2026         |
+| Interval and silent errors                                      | Benoit et al.              | overview paper                             | 2022         |
+| Order of the commit                                             | PyTorch, Orbax, OLMo-core  | documentation, source code                 | read in 2026 |
+| Size of a checkpoint in a benchmark                             | MLCommons                  | post                                       | 2025         |
+
+Table 4. Main sources by kind.
+
+Trust the mechanisms and the order of the losses more than a single percentage. Measure the four numbers on your own cluster.
+
+## Further reading
+
+- Benoit et al., *Checkpointing à la Young/Daly: an overview*: the best interval, its derivation, and its limits, in a few pages (Benoit et al., Young/Daly overview).
+- Wan et al., *ByteCheckpoint* (2024): how a production system plans, writes, and loads a checkpoint, with measurements up to 8,960 GPUs (Wan et al. 2024).
+- Wang et al., *GEMINI* (2023): copies in the memory of other servers, and where to place them (Wang et al. 2023 (GEMINI)).
+- Kang et al. (2026): the path of a checkpoint to the storage system, measured over 55 days on one cluster (Kang et al. 2026a).
+- Reflection, *Beam* (2026), the sections on checkpoints and recovery: how one team organised its saves and restarts (Team et al. 2026c).
 
 ## References
 
@@ -439,12 +674,22 @@ Answers
 - Gandhi and Kozyrakis 2024. Sparse Checkpointing for Fast and Reliable MoE Training. https://arxiv.org/abs/2412.15411
 - Grattafiori et al. 2024. The Llama 3 Herd of Models. https://arxiv.org/abs/2407.21783
 - Han et al. 2026. TierCheck: Tiered Checkpointing for Fault Tolerance in Large Language Model Training. https://arxiv.org/abs/2605.17821
+- Kang et al. 2026a. From Detection to Recovery: Operational Analysis on LLM Pre-training with 504 GPUs. https://arxiv.org/abs/2605.09370
 - Kokolis et al. 2024. Revisiting Reliability in Large-Scale Machine Learning Research Clusters. https://arxiv.org/abs/2410.21680
-- Li et al. 2025 (APSys). Indispensable CPU-centric Checkpointing for GPUs. https://jzzzli.github.io/assets/papers/checkpoint-apsys25.pdf
 - Maurya et al. 2024. DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models. https://arxiv.org/abs/2406.10707
+- MLCommons 2025, MLPerf Storage v2.0. Announcing the MLPerf Storage v2.0 Checkpointing Workload. https://mlcommons.org/2025/08/storage-2-checkpointing/
+- NVIDIA et al. 2026b. Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning. https://arxiv.org/abs/2606.15007
+- OLMo-core, checkpointer callback. allenai/OLMo-core: src/olmo_core/train/callbacks/checkpointer.py. https://github.com/allenai/OLMo-core/blob/main/src/olmo_core/train/callbacks/checkpointer.py
+- Orbax documentation, checkpoint format. Checkpoint Format Guide. https://orbax.readthedocs.io/en/stable/guides/checkpoint/checkpoint_format.html
+- PyTorch 2.16 distributed checkpoint. Distributed Checkpoint - torch.distributed.checkpoint. https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html
+- Reflection 2026, Beam 2.0 post. Pretraining Beam 2.0. https://reflection.ai/blog/pretraining-beam2
+- Salpekar et al. 2026. Training LLMs with Fault Tolerant HSDP on 100,000 GPUs. https://arxiv.org/abs/2602.00277
 - Stoyanov et al. 2025. CRIUgpu: Transparent Checkpointing of GPU-Accelerated Workloads. https://arxiv.org/abs/2502.16631
+- Team et al. 2025f. LongCat-Flash Technical Report. https://arxiv.org/abs/2509.01322
+- Team et al. 2026c. Beam Model Technical Report. https://arxiv.org/abs/2611.26358
 - Wan et al. 2024. ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development. https://arxiv.org/abs/2407.20143
 - Wan et al. 2025. Robust LLM Training Infrastructure at ByteDance. https://arxiv.org/abs/2509.16293
 - Wang et al. (CPSR). Rehabilitating over Recomputing: A Novel Failure Recovery Method for Large Model Training. https://cis.temple.edu/~wu/research/publications/Publication_files/CPSR.pdf
 - Wang et al. 2023 (GEMINI). Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints. https://www.cs.rice.edu/~eugeneng/papers/SOSP23.pdf
-- XCyberNow, GPU parallel file systems. GPU Parallel File Systems Explained: Lustre vs WEKA vs VAST vs 3FS. https://xcybernow.com/gpu-parallel-file-systems-explained/
+- Xue et al. 2026 (MegaScale-Omni). MegaScale-Omni: A Hyper-Scale, Workload-Resilient System for MultiModal LLM Training in Production. https://arxiv.org/abs/2605.08962
+- Zhu et al. 2025c. Understanding the Landscape of Ampere GPU Memory Errors. https://arxiv.org/abs/2508.03513
