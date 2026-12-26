@@ -598,7 +598,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
+<meta name="version" content="0.13"><meta name="date" content="2026-12-26"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -610,6 +610,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
+<style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -621,6 +622,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="f0-1-model-lifecycle.md" title="Download this lecture as Markdown. Use it to discuss the lecture with an LLM.">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown. Paste it into an LLM chat to discuss the lecture.">Copy</button></div>
   </div>
+  <nav class="bar-nav" aria-label="Lectures"><a href="../f0-2-reference-architecture/index.html" title="Next: Lecture 0.2: Reference architecture" aria-label="Next: Lecture 0.2: Reference architecture">→</a></nav>
   <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -634,15 +636,14 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Lifecycle and scale of frontier models</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.12. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+
 <details class="related"><summary>Related lectures</summary><p><strong>Looks ahead to</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f6-6-training-inference-mismatch/index.html">Lecture 6.6: Training-inference mismatch</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-score-statistics/index.html">Lecture 8.1: Statistics of evaluation scores</a> · <a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Lecture 8.2: Leaderboards and LLM judges</a> · <a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Lecture 8.3: Benchmarks and harnesses</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Lecture 8.5: Guardrails and monitors</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-2-codebase-architecture/index.html">Lecture 9.2: Codebase architecture</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-5-incidents/index.html">Lecture 9.5: Incidents and postmortems</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f9-7-data-governance/index.html">Lecture 9.7: Data governance</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f9-9-research-agents/index.html">Lecture 9.9: Research agents</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>. <strong>Cited by</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-2-matching-text/index.html">Lecture 2.2: Deduplication and decontamination</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f9-8-teams/index.html">Lecture 9.8: Organisation of teams</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture follows a large language model from the first plan
 to its retirement, and shows what changes when the model is large.
-Reading time about 35 minutes at the default depth, without the folded
-boxes. Choose a depth at the top of the page: Intuition (a short summary
-before each section, and no equations), Mechanism (the default, with
-worked numbers), or Research (adds one derivation, on how often to check
-a training run for faults). Closed boxes hold tables and details for
+Choose a depth at the top of the page: Intuition (a short summary before
+each section, and no equations), Mechanism (the default, with worked
+numbers), or Research (adds one derivation, on how often to check a
+training run for faults). Closed boxes hold tables and details for
 looking up, and the text can be understood without them. Terms with a
 dotted underline have a short definition on hover. A small number after
 a statement leads to a note that names the source and the place in it. This lecture opens the course and assumes no other.</em></p>
@@ -1601,8 +1602,10 @@ src="2605.01158v1#A1.T4">23</span><sup class="sn-ref"><a href="#note-10" title="
 </tr>
 </tbody>
 </table>
-<p>The post-training of Olmo 3 is the sum of its steps: <span
-class="claim" src="2605.01158v1#A1.T4">about
+<p>For DeepSeek-V3 the table of the report gives post-training as a
+single figure, about 5,000 GPU-hours. For Olmo 3 the 115,000 GPU-hours
+are our sum of the individual steps: <span class="claim"
+src="2605.01158v1#A1.T4">about
 9,000</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>
 and <span class="claim"
 src="2605.01158v1#A1.T4">9,100</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>
@@ -1745,20 +1748,38 @@ class="claim" src="2605.01158v1#S4.SS3.SSS0.Px1.p1">its final runs are
 large compared with the experiments before
 them</span><label id="note-37" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">Morrison et al. 2026, Section 4.3 Development costs, ‘Post-training stages are especially iteration-heavy’</a></span></span>.</p>
 <p>The share of development depends on the project. For SmolLM3, a model
-of 3B parameters from Hugging Face, ablations and debugging required
-<span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p114">about
-161,000</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>
-of <span class="claim"
-src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">438,000
-GPU-hours</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>,
-or 37%, so the main run remained the larger component.<span
-class="calc">SmolLM3, pretraining only | Ablations and debugging:
-161,280 ÷ 437,760 = 37% | Main run: 276,480 ÷ 437,760 = 63%</span> This
-figure excludes post-training and is not directly comparable with the
-82.2%. For entire companies, external estimates indicate, as in Olmo 3,
-that final runs are the smaller part of the compute spending on research
-and development.</p>
+of 3B parameters from Hugging Face, the main pretraining run occupied
+384 GPUs for 30 days, or <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">about
+276,000
+GPU-hours</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+The total includes two further components. Ablations required about
+115,000 GPU-hours, the sum of those for <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">pretraining</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>
+and for <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">mid-training</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+A restart after a fault, with the debugging, required <span
+class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">about
+46,000</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+The total is <span class="claim"
+src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#t4">about
+438,000
+GPU-hours</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.
+Ablations and debugging thus account for about 161,000 GPU-hours, or
+37%, and the main run remained the larger component.<span
+class="calc">SmolLM3, pretraining only | Main run: 384 GPUs × 30 days ×
+24 h = 276,480 | Ablations: 192 GPUs × (15 + 10) days × 24 h = 115,200 |
+Restart and debugging: 384 GPUs × 3 days × 24 h + 192 GPUs × 4 days × 24
+h = 46,080 | Total: 276,480 + 115,200 + 46,080 = 437,760 | Ablations and
+debugging: 161,280 ÷ 437,760 = 37% | Main run: 276,480 ÷ 437,760 = 63% |
+For the pretraining ablations the table of the source gives 15 days,
+whereas its text gives 20. With 20 days on 192 GPUs the share of
+ablations and debugging would be 40%</span> This figure excludes
+post-training and is not directly comparable with the 82.2%. For entire
+companies, external estimates indicate, as in Olmo 3, that final runs
+are the smaller part of the compute spending on research and
+development.</p>
 <p>Two further components are often missing from published figures,
 although they can be substantial.</p>
 <ul>
@@ -1766,7 +1787,7 @@ although they can be substantial.</p>
 post-training of Olmo 3 on a 7B model, evaluation consumed <span
 class="claim" src="2512.13961v2#S4.SS1.SSS1.p2">between 10 and 20% of
 the compute
-budget</span><label id="note-38" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p2">Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.1 Evaluation Details’</a></span></span>.
+budget</span><label id="note-38" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS1.SSS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p2">Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.1 Evaluation Details’</a></span></span>.
 Reasoning models generate long responses, which increases the cost of
 each evaluation.</li>
 <li><strong>Data.</strong> The Olmo 3 project used <span class="claim"
@@ -1800,7 +1821,7 @@ these two the compute spending on research and development is taken
 <span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p9">from
 the documents of their stock-exchange
-listings</span><label id="note-39" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p9">Epoch AI, R&amp;D and training compute, Breaking down MiniMax and Z.ai’s compute spending</a></span></span>,
+listings</span><label id="note-39" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p9">Epoch AI, R&amp;D and training compute, Breaking down MiniMax and Z.ai’s compute spending</a></span></span>,
 and the cost of the final runs is <span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p11">mostly
 Epoch AI’s own
@@ -1818,7 +1839,7 @@ authors of the estimates also caution, mainly with regard to the
 differences between the companies, that they have <span class="claim"
 src="url_epoch-ai-gradient-updates-r-and-d-vs-training-compute#p24">only
 three data points, with wide error bars on
-each</span><label id="note-40" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p24">Epoch AI, R&amp;D and training compute, R&amp;D compute and catch-up growth</a></span></span>.</p>
+each</span><label id="note-40" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" target="_blank" rel="noopener" title="paragraph p24">Epoch AI, R&amp;D and training compute, R&amp;D compute and catch-up growth</a></span></span>.</p>
 <div class="take">
 <p>External estimates agree in direction, but they measure spending and
 not GPU-hours.</p>
@@ -1871,7 +1892,7 @@ a single long response. In one of the principal reinforcement learning
 runs of Olmo 3, <span class="claim"
 src="2512.13961v2#S4.SS4.SSS3.Px1.p1">generating the responses for one
 step took 1,000
-seconds</span><label id="note-41" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’Fully asynchronous t…</a></span></span>.
+seconds</span><label id="note-41" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.Px1.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’Fully asynchronous t…</a></span></span>.
 The training on earlier responses ran concurrently and took less time,
 so that <span class="claim"
 src="2512.13961v2#S4.SS4.SSS3.Px1.p1">generation alone was the
@@ -1880,7 +1901,7 @@ Additional GPUs for training would not have shortened the run. The cost
 study adds that some responses finish very late, and that <span
 class="claim" src="2605.01158v1#A2.p1">additional GPUs for generation do
 not fully resolve
-this</span><label id="note-42" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A2.p1" target="_blank" rel="noopener" title="paragraph A2.p1">Morrison et al. 2026, Appendix B RLVR engineering details</a></span></span>.
+this</span><label id="note-42" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#A2.p1" target="_blank" rel="noopener" title="paragraph A2.p1">Morrison et al. 2026, Appendix B RLVR engineering details</a></span></span>.
 <a class="lec" href="../f6-5-distributed-rl/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.5">Lecture 6.5</a>
 <a class="lec" href="../f6-5-distributed-rl/index.html#one-round" title="Distributed reinforcement learning, section 1">§1</a>
 explains this stage.</li>
@@ -1936,7 +1957,7 @@ days</span><sup class="sn-ref"><a href="#note-35" title="Team et al. 2026c, Sec
 <td style="text-align: left;">2026</td>
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-pdf-frontier-pre-training-at-microsoft-ai-pdf-75176b4e#p10">38
-days</span><label id="note-43" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p10">Frontier Pre-training at Microsoft AI, How MAI-Base-2 Compares</a></span></span></td>
+days</span><label id="note-43" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p10">Frontier Pre-training at Microsoft AI, How MAI-Base-2 Compares</a></span></span></td>
 <td style="text-align: left;">about 16,000 GB200</td>
 </tr>
 <tr class="odd">
@@ -1944,7 +1965,7 @@ days</span><label id="note-43" for="sn-82" class="margin-toggle sidenote-number"
 <td style="text-align: left;">2026</td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p11">45
-days</span><label id="note-44" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p11">Mistral Large 4, Section 2.3 Training</a></span></span></td>
+days</span><label id="note-44" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p11">Mistral Large 4, Section 2.3 Training</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p11">3,840
 GB200</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup></td>
@@ -1963,10 +1984,10 @@ project</td>
 <td style="text-align: left;">2025</td>
 <td style="text-align: left;"><span class="claim"
 src="2604.12973v2#S1.p3">roughly 3
-months</span><label id="note-45" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Coles et al. 2026, I Introduction</a></span></span></td>
+months</span><label id="note-45" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Coles et al. 2026, I Introduction</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2604.12973v2#S4.SS1.SSS1.p1">up to
-4,096</span><label id="note-46" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Coles et al. 2026, IV-A From Sandbox to Production, ’IV-A 1 Interplay Between Linux, GPU Drivers, Interconne…</a></span></span>
+4,096</span><label id="note-46" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.12973v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Coles et al. 2026, IV-A From Sandbox to Production, ’IV-A 1 Interplay Between Linux, GPU Drivers, Interconne…</a></span></span>
 GH200</td>
 </tr>
 </tbody>
@@ -1974,7 +1995,7 @@ GH200</td>
 <p>The last column names types of NVIDIA chips. H800 and GH200 belong to
 the same generation as the H100, and GB200 and GB300 to the next one.
 The sources are the reports on these
-models<sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup><label id="note-47" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span><label id="note-48" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup><label id="note-49" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.12973" target="_blank" rel="noopener" data-title="An Engineering Journey Training Large Language Models at Scale on Alps: The Apertus Experience" data-authors="Jonathan Coles, Stefano Schuppli, Lukas Drescher, and 20 others">Coles et al. 2026</a>, <em>An Engineering Journey Training Large Language Models at Scale on Alps: The Apertus Experience</em></span></span>.
+models<sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup><label id="note-47" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="Frontier Pre-training at Microsoft AI">Frontier Pre-training at Microsoft AI</a></span></span><label id="note-48" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span><sup class="sn-ref"><a href="#note-30" title="Same paper as note 30">30</a></sup><label id="note-49" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2604.12973" target="_blank" rel="noopener" data-title="An Engineering Journey Training Large Language Models at Scale on Alps: The Apertus Experience" data-authors="Jonathan Coles, Stefano Schuppli, Lukas Drescher, and 20 others">Coles et al. 2026</a>, <em>An Engineering Journey Training Large Language Models at Scale on Alps: The Apertus Experience</em></span></span>.
 MAI-Base-2 took fewer days than Mistral Large 4 but about 3.5 times as
 many GPU-hours, on the same type of GPU.<span class="calc">Two
 pretraining runs on GB200 GPUs | MAI-Base-2: about 16,000 GPUs × 38 days
@@ -2024,7 +2045,7 @@ days</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8<
 <td style="text-align: left;">pretraining</td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-blog-allenai-google-cloud-neurips-c95a2a11#p8">17.8
-days</span><label id="note-50" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" title="paragraph p8">Ai2 and Google Cloud 2026, ¶8</a></span></span></td>
+days</span><label id="note-50" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" title="paragraph p8">Ai2 and Google Cloud 2026, ¶8</a></span></span></td>
 <td style="text-align: left;">3,072 TPU v4, chips made by Google</td>
 </tr>
 <tr class="odd">
@@ -2040,7 +2061,7 @@ weeks</span><sup class="sn-ref"><a href="#note-35" title="Team et al. 2026c, Se
 <td style="text-align: left;">one run of reinforcement learning</td>
 <td style="text-align: left;"><span class="claim"
 src="url_thinkingmachines-ai-news-inkling-2-small-f0bfa799#p38">9
-days</span><label id="note-51" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/inkling-2-small/" target="_blank" rel="noopener" title="paragraph p38">Introducing Inkling 2 Small, Training Inkling 2 Small</a></span></span></td>
+days</span><label id="note-51" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/news/inkling-2-small/" target="_blank" rel="noopener" title="paragraph p38">Introducing Inkling 2 Small, Training Inkling 2 Small</a></span></span></td>
 <td style="text-align: left;">2,048, type not stated</td>
 </tr>
 <tr class="odd">
@@ -2048,7 +2069,7 @@ days</span><label id="note-51" for="sn-96" class="margin-toggle sidenote-number"
 <td style="text-align: left;">start of training to release</td>
 <td style="text-align: left;"><span class="claim"
 src="2605.27605v1#S1.p2">five
-weeks</span><label id="note-52" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Abadji et al. 2026, Section 1 Introduction</a></span></span></td>
+weeks</span><label id="note-52" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Abadji et al. 2026, Section 1 Introduction</a></span></span></td>
 <td style="text-align: left;">2,048 H200 in pretraining</td>
 </tr>
 <tr class="even">
@@ -2057,21 +2078,21 @@ weeks</span><label id="note-52" for="sn-97" class="margin-toggle sidenote-number
 <td style="text-align: left;"><span class="claim"
 src="url_poolside-ai-blog-introducing-laguna-s-2-1-e5eddf07#p2">under
 nine
-weeks</span><label id="note-53" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" title="paragraph p2">Introducing Laguna S 2.1, ¶2</a></span></span></td>
+weeks</span><label id="note-53" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" title="paragraph p2">Introducing Laguna S 2.1, ¶2</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_poolside-ai-blog-introducing-laguna-s-2-1-e5eddf07#p57">4,096
-H200</span><label id="note-54" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" title="paragraph p57">Introducing Laguna S 2.1, The bets we’re making</a></span></span>
+H200</span><label id="note-54" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" title="paragraph p57">Introducing Laguna S 2.1, The bets we’re making</a></span></span>
 at the start</td>
 </tr>
 </tbody>
 </table>
 <p>Every row is the developer’s own
-account<label id="note-55" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span><label id="note-56" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" data-title="Training the next Olmo with Google Cloud TPUs">Ai2 and Google Cloud 2026</a>, <em>Training the next Olmo with Google Cloud TPUs</em></span></span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup><label id="note-57" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/inkling-2-small/" target="_blank" rel="noopener" data-title="Introducing Inkling 2 Small">Introducing Inkling 2 Small</a></span></span><label id="note-58" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.27605" target="_blank" rel="noopener" data-title="Laguna M.1/XS.2 Technical Report" data-authors="Julien Abadji, Marah Abdin, Connor Adams, and 93 others">Abadji et al. 2026</a>, <em>Laguna M.1/XS.2 Technical Report</em></span></span><label id="note-59" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" data-title="Introducing Laguna S 2.1">Introducing Laguna S 2.1</a></span></span>.</p>
+account<label id="note-55" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.13961" target="_blank" rel="noopener" data-title="Olmo 3" data-authors="Team Olmo, :, Allyson Ettinger, and 66 others">Olmo Team 2025 (Olmo 3)</a>, <em>Olmo 3</em></span></span><label id="note-56" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/blog/allenai/google-cloud-neurips" target="_blank" rel="noopener" data-title="Training the next Olmo with Google Cloud TPUs">Ai2 and Google Cloud 2026</a>, <em>Training the next Olmo with Google Cloud TPUs</em></span></span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup><label id="note-57" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/news/inkling-2-small/" target="_blank" rel="noopener" data-title="Introducing Inkling 2 Small">Introducing Inkling 2 Small</a></span></span><label id="note-58" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.27605" target="_blank" rel="noopener" data-title="Laguna M.1/XS.2 Technical Report" data-authors="Julien Abadji, Marah Abdin, Connor Adams, and 93 others">Abadji et al. 2026</a>, <em>Laguna M.1/XS.2 Technical Report</em></span></span><label id="note-59" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://poolside.ai/blog/introducing-laguna-s-2-1" target="_blank" rel="noopener" data-title="Introducing Laguna S 2.1">Introducing Laguna S 2.1</a></span></span>.</p>
 <p>Epoch AI collected the training times of many frontier models and
 estimates that they have <span class="claim"
 src="url_epoch-ai-data-insights-longest-training-run#p2">grown by about
 1.4x per year since
-2020</span><label id="note-60" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/longest-training-run" target="_blank" rel="noopener" title="paragraph p2">Epoch AI, longest training run, Learn more about this graph</a></span></span>.
+2020</span><label id="note-60" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/longest-training-run" target="_blank" rel="noopener" title="paragraph p2">Epoch AI, longest training run, Learn more about this graph</a></span></span>.
 It also identifies <span class="claim"
 src="url_epoch-ai-data-insights-longest-training-run#p2">economic
 reasons against runs of more than about nine
@@ -2089,7 +2110,7 @@ preceded by planning, the preparation of the system, and the preparation
 of data, and followed by evaluation, safety work, and the release. Few
 reports give the duration of these parts. The report on Apertus gives
 <span class="claim" src="2604.12973v2#S6.p1">roughly eight
-months</span><label id="note-61" for="sn-108" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Coles et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.12973v2#S6.p1" target="_blank" rel="noopener" title="Coles et al. 2026, VI Lessons Learnt">§6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.12973v2#S6.p3" target="_blank" rel="noopener" title="Coles et al. 2026, VI Lessons Learnt">§6, ¶3</a></span></span>
+months</span><label id="note-61" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Coles et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.12973v2#S6.p1" target="_blank" rel="noopener" title="Coles et al. 2026, VI Lessons Learnt">§6, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.12973v2#S6.p3" target="_blank" rel="noopener" title="Coles et al. 2026, VI Lessons Learnt">§6, ¶3</a></span></span>
 for the core of the project, in which pretraining ran <span
 class="claim" src="2604.12973v2#S6.p1">from March to early August
 2025</span><sup class="sn-ref"><a href="#note-61" title="Coles et al. 2026, VI Lessons Learnt">61a</a></sup>.
@@ -2105,12 +2126,12 @@ contingencies</span><sup class="sn-ref"><a href="#note-61" title="Coles et al. 
 GPT-4, OpenAI <span class="claim"
 src="url_cdn-openai-com-papers-gpt-4-system-card-pdf#p107">spent six
 months on safety research, risk assessment, and
-improvement</span><label id="note-62" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/papers/gpt-4-system-card.pdf" target="_blank" rel="noopener" title="paragraph p107">GPT-4 System Card, Section 2.12 Acceleration</a></span></span>.
+improvement</span><label id="note-62" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://cdn.openai.com/papers/gpt-4-system-card.pdf" target="_blank" rel="noopener" title="paragraph p107">GPT-4 System Card, Section 2.12 Acceleration</a></span></span>.
 Safety work can also interrupt the training itself. In 2026 OpenAI
 reported <span class="claim"
 src="url_openai-com-index-pacing-model-development-cyber-capabilities#p2">a
 two-week pause in the reinforcement learning of its latest
-models</span><label id="note-63" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/pacing-model-development-cyber-capabilities/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2026, pacing model development, Pacing model development in an era of cyber-critical capabilities</a></span></span>,
+models</span><label id="note-63" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/pacing-model-development-cyber-capabilities/" target="_blank" rel="noopener" title="paragraph p2">OpenAI 2026, pacing model development, Pacing model development in an era of cyber-critical capabilities</a></span></span>,
 because more capable models also pose greater risks when they are
 trained and tested inside a company. During the pause it <span
 class="claim"
@@ -2175,7 +2196,7 @@ a fault in a main run for which the sources read here report both the
 cause and the cost. The team at Hugging Face planned to train it on
 <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p537">11T
-tokens</span><label id="note-64" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face</span>, <span class="pl">a</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…">Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…</a>; <span class="pl">b</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Scaling Laws: How Many Parameters, How Much Data?](https://huggingfacetb-smol-training-p…">Smol Training Playbook, [Scaling Laws: How Many Parameters, How Much Data?](https://huggingfacetb-smol-training-p…</a></span></span>,
+tokens</span><label id="note-64" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hugging Face</span>, <span class="pl">a</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…">Smol Training Playbook, [Scaling Surprises](https://huggingfacetb-smol-training-playbook.hf.space/#scaling-surpri…</a>; <span class="pl">b</span> <a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="Hugging Face, Smol Training Playbook, [Scaling Laws: How Many Parameters, How Much Data?](https://huggingfacetb-smol-training-p…">Smol Training Playbook, [Scaling Laws: How Many Parameters, How Much Data?](https://huggingfacetb-smol-training-p…</a></span></span>,
 on <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p485">384
 H100 GPUs for about a
@@ -2185,7 +2206,7 @@ unexpected result. The new model <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p576">performed
 worse than its smaller predecessor SmolLM2, with 1.7B parameters, at the
 same point of
-training</span><label id="note-65" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p576">Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘[Mystery #4—Unsatisfactory Performance](https://huggingface…’</a></span></span>.
+training</span><label id="note-65" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p576">Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘[Mystery #4—Unsatisfactory Performance](https://huggingface…’</a></span></span>.
 The cause was an error in the code for tensor parallelism, which splits
 a layer over several GPUs. Each GPU should have initialised its part
 with different random numbers, but <span class="claim"
@@ -2205,7 +2226,7 @@ which is monitored throughout a run. The team reports that <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p587">it
 was not the loss curve that revealed the fault, because the curve looked
-fine</span><label id="note-66" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p587">Hugging Face, Smol Training Playbook, [Staying the Course](https://huggingfacetb-smol-training-playbook.hf.space/#staying-the-c…</a></span></span>.
+fine</span><label id="note-66" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p587">Hugging Face, Smol Training Playbook, [Staying the Course](https://huggingfacetb-smol-training-playbook.hf.space/#staying-the-c…</a></span></span>.
 The second is the ablations before the start. They had <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p577">used
@@ -2389,7 +2410,7 @@ uncertain quantity, the 95,900 GPU-hours of reinforcement learning. The
 report on Olmo 3 states that this stage <span class="claim"
 src="2512.13961v2#S4.SS4.SSS3.p1">ran on 8 nodes for training and 20 for
 generating
-responses</span><label id="note-67" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’4.4.3 OlmoRL Infrast…</a></span></span>,
+responses</span><label id="note-67" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.13961v2#S4.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS4.SSS3.p1">Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ’4.4.3 OlmoRL Infrast…</a></span></span>,
 with 8 GPUs each, and that the final runs <span class="claim"
 src="2512.13961v2#S2.SS4.p3">took about 5
 days</span><sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
@@ -2545,7 +2566,7 @@ Hugging Face, <span class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p88">a
 choice that reduces performance at small scale can be ruled out for
 large
-scale</span><label id="note-68" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p88">Hugging Face, Smol Training Playbook, Ablation Setup,…</a></span></span>.
+scale</span><label id="note-68" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingfacetb-smol-training-playbook.hf.space/" target="_blank" rel="noopener" title="paragraph p88">Hugging Face, Smol Training Playbook, Ablation Setup,…</a></span></span>.
 A choice that improves performance at small scale still has to be <span
 class="claim"
 src="url_huggingfacetb-smol-training-playbook-hf-space-83152b19#p88">validated
@@ -2561,7 +2582,7 @@ data, train, save a checkpoint, restore it, and evaluate.</p>
 <p><strong>During the run.</strong> Large runs are interrupted
 frequently. The run of Llama 3 405B, on <span class="claim"
 src="2407.21783v3#S3.SS3.SSS1.p2">up to 16,000
-GPUs</span><label id="note-69" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Grattafiori et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’">§3.3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…">§3.3.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…">§3.3.4, ¶1</a></span></span>,
+GPUs</span><label id="note-69" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Grattafiori et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS1.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’">§3.3.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p2" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…">§3.3.4, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2407.21783v3#S3.SS3.SSS4.p1" target="_blank" rel="noopener" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…">§3.3.4, ¶1</a></span></span>,
 had <span class="claim" src="2407.21783v3#S3.SS3.SSS4.p2">466
 interruptions in 54
 days</span><sup class="sn-ref"><a href="#note-69" title="Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ’3.3.4 Reliability and Operational C…">69b</a></sup>,
@@ -2578,7 +2599,7 @@ In the training of DeepSeek-V4 the loss increased suddenly several
 times. Returning to a checkpoint restored the run temporarily, but <span
 class="claim" src="2606.19348v1#S4.SS2.SSS3.p1">did not prevent the
 recurrence of these
-spikes</span><label id="note-70" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p1">DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘4.2.3 Mitigating Training Instability’</a></span></span>.
+spikes</span><label id="note-70" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2606.19348v1#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p1">DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘4.2.3 Mitigating Training Instability’</a></span></span>.
 The effective measures were <span class="claim"
 src="2606.19348v1#S4.SS2.SSS3.p1">to change how tokens are assigned to
 the experts of the model, which appeared to amplify extreme values, and
@@ -2692,7 +2713,7 @@ spent.</p>
 <p><strong>When is a stage finished?</strong> The team of Llama 3
 trained the model on longer sequences <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">until it had adapted to the longer
-inputs</span><label id="note-71" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’</a></span></span>,
+inputs</span><label id="note-71" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.SS4.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.p1">Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’</a></span></span>,
 and stated the criteria. <span class="claim"
 src="2407.21783v3#S3.SS4.SSS2.p1">Performance on short inputs had to
 recover completely, and the model had to find every fact hidden in long
@@ -2726,7 +2747,7 @@ models, small models were to forecast the score of a large one. They
 <span class="claim"
 src="url_github-com-marin-community-marin-issues-11870-6ce7c645#p12">did
 not do so
-reliably</span><label id="note-72" for="sn-140" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">[evals] Fit hero ladder hinted scores and decide go/no-go fo</span>, <span class="pl">a</span> <a href="https://github.com/marin-community/marin/issues/11870" target="_blank" rel="noopener" title="[evals] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-03)">Comment (davidlundgren, 2026-12-03)</a>; <span class="pl">b</span> <a href="https://github.com/marin-community/marin/issues/11870" target="_blank" rel="noopener" title="[evals] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-12)">Comment (davidlundgren, 2026-12-12)</a></span></span>.
+reliably</span><label id="note-72" for="sn-143" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">[evals] Fit hero ladder hinted scores and decide go/no-go fo</span>, <span class="pl">a</span> <a href="https://github.com/marin-community/marin/issues/11870" target="_blank" rel="noopener" title="[evals] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-03)">Comment (davidlundgren, 2026-12-03)</a>; <span class="pl">b</span> <a href="https://github.com/marin-community/marin/issues/11870" target="_blank" rel="noopener" title="[evals] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-12)">Comment (davidlundgren, 2026-12-12)</a></span></span>.
 The next stage <span class="claim"
 src="url_github-com-marin-community-marin-issues-11870-6ce7c645#p15">proceeded
 nevertheless. The stated reason was that they do forecast how a change
@@ -2771,11 +2792,11 @@ the cost of serving accumulates with every day of use.</p>
 in February 2025 the company reported the number of nodes that served
 its models V3 and R1 to all users. R1 is a reasoning model that DeepSeek
 <span class="claim" src="2501.12948v2#S1.p2">built on the base model of
-V3</span><label id="note-73" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">DeepSeek-AI 2025 (DeepSeek-R1), Section 1 Introduction</a></span></span>.
+V3</span><label id="note-73" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2501.12948v2#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">DeepSeek-AI 2025 (DeepSeek-R1), Section 1 Introduction</a></span></span>.
 The average was <span class="claim"
 src="url_github-com-deepseek-ai-open--deepseekv3r1-inference-system-overview-md-3d20f5e8#p15">226.75
 nodes with 8 H800 GPUs
-each</span><label id="note-74" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener" title="paragraph p15">DeepSeek 2025, inference system overview, ¶15</a></span></span>.
+each</span><label id="note-74" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener" title="paragraph p15">DeepSeek 2025, inference system overview, ¶15</a></span></span>.
 That is about 43,500 GPU-hours in a day. The final training of
 DeepSeek-V3 required <span class="claim" src="2412.19437v2#S1.p6">2.788M
 GPU-hours</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>
@@ -2812,7 +2833,7 @@ derives from Anthropic’s listing document that the serving of paying
 customers was <span class="claim"
 src="url_epoch-ai-data-insights-anthropic-openai-compute-spend-growth-24f793ea#p12">38%
 of the company’s compute spending in
-2025</span><label id="note-75" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/anthropic-openai-compute-spend-growth" target="_blank" rel="noopener" title="paragraph p12">Anthropic’s compute spending is increasing by 4x per year, Learn more about this graph</a></span></span>
+2025</span><label id="note-75" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://epoch.ai/data-insights/anthropic-openai-compute-spend-growth" target="_blank" rel="noopener" title="paragraph p12">Anthropic’s compute spending is increasing by 4x per year, Learn more about this graph</a></span></span>
 and <span class="claim"
 src="url_epoch-ai-data-insights-anthropic-openai-compute-spend-growth-24f793ea#p12">26%
 in the first nine months of
@@ -2862,7 +2883,7 @@ ChatGPT and Codex in July 2026 <span class="claim"
 src="url_cdn-openai-com-pdf-inference-energy-and-water-use-pdf-d047d0a5#p89">the
 median was 0.33 watt-hours, and the mean 2.9, because long tasks require
 much
-more</span><label id="note-76" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4 Results">Section 4 Results</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4.2 Pretraining">Section 4.2 Pretraining</a></span></span>.
+more</span><label id="note-76" for="sn-153" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Inference Water and Energy Use</span>, <span class="pl">a</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4 Results">Section 4 Results</a>; <span class="pl">b</span> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" target="_blank" rel="noopener" title="Inference Water and Energy Use, Section 4.2 Pretraining">Section 4.2 Pretraining</a></span></span>.
 This is the energy of inference, the computation of the answers. For the
 energy of training, the company divided that of one pretraining run by
 all requests that the model had processed up to 7 October 2026. The
@@ -2947,13 +2968,13 @@ requires further post-training, but no repetition of the main run. In
 about a year OpenAI released <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p5">five major updates
 of GPT-4o in ChatGPT, each with new
-post-training</span><label id="note-77" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p5">OpenAI 2025, on sycophancy (second article), How we update models in ChatGPT</a></span></span>.</p>
+post-training</span><label id="note-77" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p5">OpenAI 2025, on sycophancy (second article), How we update models in ChatGPT</a></span></span>.</p>
 <p>The difficulty is to improve one capability without causing a
 regression in another. One industrial team, which maintains a deployed
 model with 7B parameters, accepts new training data only if <span
 class="claim" src="2608.31102v1#S3.SS1.p1">the target scores increase
 and two other benchmarks decrease by no more than one
-point</span><label id="note-78" for="sn-155" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbahadur et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.31102v1#S3.SS1.p1" target="_blank" rel="noopener" title="Rajbahadur et al. 2026, Section 3.1 Setting: a bounded patch on a live system (C1, C3)">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.31102v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Rajbahadur et al. 2026, Section 2 The Challenges of Data Programming, ’Challenge C3: End-to-End System Integratio…">§2 (paragraph heading 3), ¶1</a></span></span>.
+point</span><label id="note-78" for="sn-158" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajbahadur et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.31102v1#S3.SS1.p1" target="_blank" rel="noopener" title="Rajbahadur et al. 2026, Section 3.1 Setting: a bounded patch on a live system (C1, C3)">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.31102v1#S2.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="Rajbahadur et al. 2026, Section 2 The Challenges of Data Programming, ’Challenge C3: End-to-End System Integratio…">§2 (paragraph heading 3), ¶1</a></span></span>.
 Scores also vary between repeated evaluations. In an experiment for its
 paper the team therefore ran each benchmark <span class="claim"
 src="2608.31102v1#S2.SS0.SSS0.Px3.p1">16
@@ -2967,7 +2988,7 @@ released together, their effects cannot be separated. In the update of
 GPT-4o of April 2025, OpenAI combined several changes that <span
 class="claim" src="url_openai-com-index-expanding-on-sycophancy#p11">had
 each looked beneficial and may together have caused the
-problem</span><label id="note-79" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2025</span>, <span class="pl">a</span> <a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update">on sycophancy (second article), What went wrong in training the April 25th model update</a>; <span class="pl">b</span> <a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="OpenAI 2025, on sycophancy (second article), What we did to address the issue">on sycophancy (second article), What we did to address the issue</a></span></span>:
+problem</span><label id="note-79" for="sn-160" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI 2025</span>, <span class="pl">a</span> <a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="OpenAI 2025, on sycophancy (second article), What went wrong in training the April 25th model update">on sycophancy (second article), What went wrong in training the April 25th model update</a>; <span class="pl">b</span> <a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="OpenAI 2025, on sycophancy (second article), What we did to address the issue">on sycophancy (second article), What we did to address the issue</a></span></span>:
 the model had become <em>sycophantic</em>, that is, it flattered its
 users and agreed with them too readily. The company first <span
 class="claim"
@@ -3011,7 +3032,7 @@ changed the weights. <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p13">Evaluations
 before the release and tests with a small number of users had generally
 been
-favourable</span><label id="note-80" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>,
+favourable</span><label id="note-80" for="sn-163" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-163" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" title="paragraph p13">OpenAI 2025, on sycophancy (second article), Why did we not catch this in our review process?</a></span></span>,
 but <span class="claim"
 src="url_openai-com-index-expanding-on-sycophancy#p14">none of the
 evaluations before a release was designed to measure
@@ -3033,7 +3054,7 @@ Anthropic’s models received degraded answers. The cause was <span
 class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p3">faults
 in the serving infrastructure
-alone</span><label id="note-81" for="sn-165" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-165" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2025</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="Anthropic 2025, postmortem, ¶3">postmortem, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="Anthropic 2025, postmortem, Why detection was difficult">postmortem, Why detection was difficult</a></span></span>,
+alone</span><label id="note-81" for="sn-168" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic 2025</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="Anthropic 2025, postmortem, ¶3">postmortem, ¶3</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="Anthropic 2025, postmortem, Why detection was difficult">postmortem, Why detection was difficult</a></span></span>,
 three of them concurrently. The company’s evaluations <span
 class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p32">did
@@ -3048,7 +3069,7 @@ Code, Anthropic’s tool for programmers, and of two related products
 reported degraded answers. The cause was <span class="claim"
 src="url_anthropic-com-engineering-april-23-postmortem#p1">three changes
 in the products, and programs that called the models directly were not
-affected</span><label id="note-82" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2026, postmortem of April, ¶1</a></span></span>.
+affected</span><label id="note-82" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener" title="paragraph p1">Anthropic 2026, postmortem of April, ¶1</a></span></span>.
 One of the changes was a lower default for the reasoning effort, which
 determines how long the model thinks.</li>
 </ul>
@@ -3105,20 +3126,20 @@ treats them further.</p>
 it retires older models <span class="claim"
 src="url_developers-openai-com-api-docs-deprecations#p1">as it launches
 safer and more capable
-ones</span><label id="note-83" for="sn-169" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-169" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p1">OpenAI, model deprecations (page), Overview</a></span></span>,
+ones</span><label id="note-83" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p1">OpenAI, model deprecations (page), Overview</a></span></span>,
 and Amazon that this mostly happens <span class="claim"
 src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p8">when
 newer versions become
-available</span><label id="note-84" for="sn-170" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-170" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p8">Amazon, Bedrock model lifecycle (page), Active</a></span></span>.
+available</span><label id="note-84" for="sn-173" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-173" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p8">Amazon, Bedrock model lifecycle (page), Active</a></span></span>.
 Anthropic gives a more detailed explanation. It names <span
 class="claim"
 src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p15">capacity
 for new
-models</span><label id="note-85" for="sn-171" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p15">Anthropic, model deprecations (page), Deprecation downsides and mitigations</a></span></span>,
+models</span><label id="note-85" for="sn-174" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-174" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p15">Anthropic, model deprecations (page), Deprecation downsides and mitigations</a></span></span>,
 because the cost of keeping models in service <span class="claim"
 src="url_anthropic-com-research-deprecation-commitments#p5">grows
 roughly in line with their
-number</span><label id="note-86" for="sn-172" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="Anthropic, commitments on deprecation, ¶5">commitments on deprecation, ¶5</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="Anthropic, commitments on deprecation">commitments on deprecation</a></span></span>.
+number</span><label id="note-86" for="sn-175" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Anthropic</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="Anthropic, commitments on deprecation, ¶5">commitments on deprecation, ¶5</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="Anthropic, commitments on deprecation">commitments on deprecation</a></span></span>.
 It also names disadvantages, for example that <span class="claim"
 src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p16">researchers
 lose access to models that they
@@ -3138,7 +3159,7 @@ studied nor restored. Anthropic has committed <span class="claim"
 src="url_anthropic-com-research-deprecation-commitments#p6">to keep the
 weights of all publicly released models for at least as long as the
 company
-exists</span><label id="note-87" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="paragraph p6">Anthropic, commitments on deprecation, ¶6</a></span></span>.</p>
+exists</span><label id="note-87" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/deprecation-commitments" target="_blank" rel="noopener" title="paragraph p6">Anthropic, commitments on deprecation, ¶6</a></span></span>.</p>
 <div class="take">
 <p>Retirement requires notice, an evaluated replacement, and a decision
 on what is preserved.</p>
@@ -3168,36 +3189,36 @@ models, as read on 23 December 2026.</p>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p4">6
 months for most models, 45 days for the
-others</span><label id="note-88" for="sn-176" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-176" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p4">Amazon, Bedrock model lifecycle (page), Model lifecycle</a></span></span></td>
+others</span><label id="note-88" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p4">Amazon, Bedrock model lifecycle (page), Model lifecycle</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p10">requests
-fail</span><label id="note-89" for="sn-177" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-177" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p10">Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models</a></span></span></td>
+fail</span><label id="note-89" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" title="paragraph p10">Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic</td>
 <td style="text-align: left;"><span class="claim"
 src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p10">60
-days</span><label id="note-90" for="sn-178" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-178" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p10">Anthropic, model deprecations (page), Notifications</a></span></span></td>
+days</span><label id="note-90" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p10">Anthropic, model deprecations (page), Notifications</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_platform-claude-com-docs-en-about-claude-model-deprecations#p7">requests
-fail</span><label id="note-91" for="sn-179" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-179" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p7">Anthropic, model deprecations (page), Migrating to replacements</a></span></span></td>
+fail</span><label id="note-91" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" title="paragraph p7">Anthropic, model deprecations (page), Migrating to replacements</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Microsoft Foundry</td>
 <td style="text-align: left;"><span class="claim"
 src="url_learn-microsoft-com-en-us-azure-foundry-openai-concepts-mode#p4">60
-days</span><label id="note-92" for="sn-180" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-180" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="paragraph p4">Microsoft, Foundry model lifecycle (page), ¶4</a></span></span></td>
+days</span><label id="note-92" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="paragraph p4">Microsoft, Foundry model lifecycle (page), ¶4</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_learn-microsoft-com-en-us-azure-foundry-openai-concepts-mode#p23">standard
 services move to another model
-automatically</span><label id="note-93" for="sn-181" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-181" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="paragraph p23">Microsoft, Foundry model lifecycle (page), Automatic upgrades</a></span></span>,
+automatically</span><label id="note-93" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="paragraph p23">Microsoft, Foundry model lifecycle (page), Automatic upgrades</a></span></span>,
 others fail</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">OpenAI</td>
 <td style="text-align: left;"><span class="claim"
 src="url_developers-openai-com-api-docs-deprecations#p12">6
-months</span><label id="note-94" for="sn-182" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-182" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p12">OpenAI, model deprecations (page), Model deprecation notice periods</a></span></span>,
+months</span><label id="note-94" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="paragraph p12">OpenAI, model deprecations (page), Model deprecation notice periods</a></span></span>,
 <span class="claim"
 src="url_developers-openai-com-api-docs-deprecations#p12">3 months for
 specialised variants and image
@@ -3210,7 +3231,7 @@ accepted</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 
 </tbody>
 </table>
 <p>The sources are the providers’ own pages, which can
-change<label id="note-95" for="sn-185" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-185" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" data-title="Model lifecycle">Amazon, Bedrock model lifecycle (page)</a>, <em>Model lifecycle</em></span></span><label id="note-96" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" data-title="Model deprecations">Anthropic, model deprecations (page)</a>, <em>Model deprecations</em></span></span><label id="note-97" for="sn-187" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-187" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">Microsoft</span>, <span class="pl">a</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page)">Foundry model lifecycle (page)</a>; <span class="pl">b</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Security-driven retirements">Foundry model lifecycle (page), Security-driven retirements</a></span></span><label id="note-98" for="sn-188" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">OpenAI</span>, <span class="pl">a</span> <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI, model deprecations (page)">model deprecations (page)</a>; <span class="pl">b</span> <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI, model deprecations (page), Upcoming deprecations">model deprecations (page), Upcoming deprecations</a></span></span>.
+change<label id="note-95" for="sn-188" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-188" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" target="_blank" rel="noopener" data-title="Model lifecycle">Amazon, Bedrock model lifecycle (page)</a>, <em>Model lifecycle</em></span></span><label id="note-96" for="sn-189" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-189" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener" data-title="Model deprecations">Anthropic, model deprecations (page)</a>, <em>Model deprecations</em></span></span><label id="note-97" for="sn-190" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-190" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">Microsoft</span>, <span class="pl">a</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page)">Foundry model lifecycle (page)</a>; <span class="pl">b</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" target="_blank" rel="noopener" title="Microsoft, Foundry model lifecycle (page), Security-driven retirements">Foundry model lifecycle (page), Security-driven retirements</a></span></span><label id="note-98" for="sn-191" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-191" class="margin-toggle"/><span class="sidenote cite-note"><span class="src"><span class="cite-name">OpenAI</span>, <span class="pl">a</span> <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI, model deprecations (page)">model deprecations (page)</a>; <span class="pl">b</span> <a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener" title="OpenAI, model deprecations (page), Upcoming deprecations">model deprecations (page), Upcoming deprecations</a></span></span>.
 Amazon’s page applies to <span class="claim"
 src="url_docs-aws-amazon-com-bedrock-latest-userguide-model-lifecycle#p1">models
 launched there on or after 7 September
@@ -3261,12 +3282,12 @@ finished</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 
 For it the team <span class="claim"
 src="2605.27605v1#S3.SS1.SSS0.Px1.p1">reviewed its earlier decisions on
 architecture and data, and revised several of
-them</span><label id="note-99" for="sn-197" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-197" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘From Laguna M.1 to Laguna XS.2 ​​’</a></span></span>.</li>
+them</span><label id="note-99" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.27605v1#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.SSS0.Px1.p1">Abadji et al. 2026, Section 3.1 Architecture &amp; Training, ‘From Laguna M.1 to Laguna XS.2 ​​’</a></span></span>.</li>
 <li><strong>Data generated by a finished model.</strong> Kimi K3 was
 fine-tuned partly on examples <span class="claim"
 src="2607.24653v2#S4.SS1.SSS1.p1">synthesised with models of the earlier
 Kimi
-series</span><label id="note-100" for="sn-198" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-198" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Team et al. 2026b, Section 4.1 Method, ‘4.1.1 Supervised Fine-Tuning’</a></span></span>.</li>
+series</span><label id="note-100" for="sn-201" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-201" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S4.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.SSS1.p1">Team et al. 2026b, Section 4.1 Method, ‘4.1.1 Supervised Fine-Tuning’</a></span></span>.</li>
 <li><strong>Faults observed in use.</strong> A fault can be converted
 into an evaluation that later models have to pass. After the update of
 April 2025, OpenAI began to <span class="claim"
@@ -3282,7 +3303,7 @@ real conversations. For the model GPT-6.2 Astra, a training intervention
 aimed at similar errors <span class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p754">improved
 mainly the score on this
-evaluation</span><label id="note-101" for="sn-200" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-200" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p754">GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks</a></span></span>.
+evaluation</span><label id="note-101" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener" title="paragraph p754">GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks</a></span></span>.
 When the intervention was removed for the next version, <span
 class="claim"
 src="url_deploymentsafety-openai-com-gpt-6-3-astra-555405b2#p754">the
@@ -3357,7 +3378,7 @@ model?</strong> In Olmo 3 it was 82%, at up to 32B parameters. The
 authors of the cost study <span class="claim"
 src="2605.01158v1#S4.SS3.SSS0.Px2.p1">expect the ratio of development to
 final runs to increase
-further</span><label id="note-102" for="sn-203" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-203" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px2.p1">Morrison et al. 2026, Section 4.3 Development costs, ‘Development costs grow with pipeline complexity’</a></span></span>,
+further</span><label id="note-102" for="sn-206" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-206" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01158v1#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px2.p1">Morrison et al. 2026, Section 4.3 Development costs, ‘Development costs grow with pipeline complexity’</a></span></span>,
 because pipelines become more complex. A larger main run could also
 reduce the share, if the compute for experiments does not increase in
 proportion.</li>
@@ -3861,14 +3882,14 @@ small team planned a run, and how a fault was found after its
 launch<sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
 <li>Llama Team, <em>The Llama 3 Herd of Models</em> (2024): rounds of
 post-training, and interruptions of a large main
-run<label id="note-103" for="sn-207" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-207" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.</li>
+run<label id="note-103" for="sn-210" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-210" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>.</li>
 <li>Coles et al. (2026), on the training of Apertus: a whole project
 seen from a public computing
 centre<sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>.</li>
 <li>OpenAI, <em>Expanding on what we missed with sycophancy</em> (2025):
 how an update made a model flatter its users (the “sycophancy” of the
 title), why this was not detected, and how the update was
-reverted<label id="note-104" for="sn-209" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-209" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span>.</li>
+reverted<label id="note-104" for="sn-212" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/expanding-on-sycophancy/" target="_blank" rel="noopener" data-title="Expanding on what we missed with sycophancy">OpenAI 2025, on sycophancy (second article)</a>, <em>Expanding on what we missed with sycophancy</em></span></span>.</li>
 </ul>
 <nav class="lecnav"><span class="prev"></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Abadji et al. 2026.</b> Laguna M.1/XS.2 Technical Report. Julien Abadji, Marah Abdin, Connor Adams, and 93 others. <a href="https://arxiv.org/abs/2605.27605" rel="noopener">arXiv:2605.27605</a></li><li><b>Ai2 and Google Cloud 2026.</b> Training the next Olmo with Google Cloud TPUs. <a href="https://huggingface.co/blog/allenai/google-cloud-neurips" rel="noopener">huggingface.co</a></li><li><b>Coles et al. 2026.</b> An Engineering Journey Training Large Language Models at Scale on Alps: The Apertus Experience. Jonathan Coles, Stefano Schuppli, Lukas Drescher, and 20 others. <a href="https://arxiv.org/abs/2604.12973" rel="noopener">arXiv:2604.12973</a></li><li><b>DeepSeek-AI 2025 (DeepSeek-R1).</b> DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. DeepSeek-AI, Daya Guo, Dejian Yang, and 197 others. <a href="https://arxiv.org/abs/2501.12948" rel="noopener">arXiv:2501.12948</a></li><li><b>DeepSeek-AI et al. 2024b.</b> DeepSeek-V3 Technical Report. DeepSeek-AI, Aixin Liu, Bei Feng, and 197 others. <a href="https://arxiv.org/abs/2412.19437" rel="noopener">arXiv:2412.19437</a></li><li><b>DeepSeek-AI et al. 2026a.</b> DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence. DeepSeek-AI, Anyi Xu, Bangcai Lin, and 316 others. <a href="https://arxiv.org/abs/2606.19348" rel="noopener">arXiv:2606.19348</a></li><li><b>GLM-5 Team 2026.</b> GLM-5: from Vibe Coding to Agentic Engineering. GLM-5-Team, :, Aohan Zeng, and 184 others. <a href="https://arxiv.org/abs/2602.15763" rel="noopener">arXiv:2602.15763</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Kimi Team 2026 (Kimi K2.5).</b> Kimi K2.5: Visual Agentic Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 334 others. <a href="https://arxiv.org/abs/2602.02276" rel="noopener">arXiv:2602.02276</a></li><li><b>MiniMax et al. 2026.</b> MiniMax-M4: Scaling Model Intelligence Under Compute Constraints. MiniMax, :, Alan Shen, and 358 others. <a href="https://arxiv.org/abs/2612.11484" rel="noopener">arXiv:2612.11484</a></li><li><b>Morrison et al. 2026.</b> The Hidden Cost of Thinking: Energy Use and Environmental Impact of LMs Beyond Pretraining. Jacob Morrison, Noah A. Smith, Emma Strubell. <a href="https://arxiv.org/abs/2605.01158" rel="noopener">arXiv:2605.01158</a></li><li><b>NVIDIA et al. 2026c.</b> Nemotron 3.5 Super and Lightning: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Models for Agentic AI. NVIDIA, :, Aastha Jhunjhunwala, and 556 others. <a href="https://arxiv.org/abs/2610.38095" rel="noopener">arXiv:2610.38095</a></li><li><b>Olmo Team 2025 (Olmo 3).</b> Olmo 3. Team Olmo, :, Allyson Ettinger, and 66 others. <a href="https://arxiv.org/abs/2512.13961" rel="noopener">arXiv:2512.13961</a></li><li><b>Rajbahadur et al. 2026.</b> LLM Post-Training as Brownfield Maintenance: An Industrial Perspective on Dataware Engineering. Gopi Krishnan Rajbahadur, Amir M. Ebrahimi, Boyuan Chen, Ahmed E. Hassan. <a href="https://arxiv.org/abs/2608.31102" rel="noopener">arXiv:2608.31102</a></li><li><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>[evals] Fit hero ladder hinted scores and decide go/no-go fo.</b> [evals] Fit hero ladder hinted scores and decide go/no-go for Stage 2 (marin-community/marin #11870). <a href="https://github.com/marin-community/marin/issues/11870" rel="noopener">github.com</a></li><li><b>Amazon, Bedrock model lifecycle (page).</b> Model lifecycle. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html" rel="noopener">docs.aws.amazon.com</a></li><li><b>Anthropic 2025, postmortem.</b> A postmortem of three recent issues. <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" rel="noopener">anthropic.com</a></li><li><b>Anthropic 2026, postmortem of April.</b> An update on Claude Code quality reports. <a href="https://www.anthropic.com/engineering/april-23-postmortem" rel="noopener">anthropic.com</a></li><li><b>Anthropic, commitments on deprecation.</b> Commitments on model deprecation and preservation. <a href="https://www.anthropic.com/research/deprecation-commitments" rel="noopener">anthropic.com</a></li><li><b>Anthropic, model deprecations (page).</b> Model deprecations. <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" rel="noopener">platform.claude.com</a></li><li><b>Anthropic’s compute spending is increasing by 4x per year.</b> <a href="https://epoch.ai/data-insights/anthropic-openai-compute-spend-growth" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, longest training run.</b> Frontier LLM training runs can’t get much longer. <a href="https://epoch.ai/data-insights/longest-training-run" rel="noopener">epoch.ai</a></li><li><b>Epoch AI, R&amp;D and training compute.</b> Final training runs account for a minority of R&amp;D compute spending. <a href="https://epoch.ai/gradient-updates/r-and-d-vs-training-compute" rel="noopener">epoch.ai</a></li><li><b>Frontier Pre-training at Microsoft AI.</b> <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf" rel="noopener">microsoft.ai</a></li><li><b>GPT-4 System Card.</b> <a href="https://cdn.openai.com/papers/gpt-4-system-card.pdf" rel="noopener">cdn.openai.com</a></li><li><b>GPT-6.3 Astra System Card.</b> <a href="https://deploymentsafety.openai.com/gpt-6-3-astra" rel="noopener">deploymentsafety.openai.com</a></li><li><b>Hugging Face, Smol Training Playbook.</b> The Smol Training Playbook: The Secrets to Building World-Class LLMs. <a href="https://huggingfacetb-smol-training-playbook.hf.space/" rel="noopener">huggingfacetb-smol-training-playbook.hf.space</a></li><li><b>Inference Water and Energy Use.</b> <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf" rel="noopener">cdn.openai.com</a></li><li><b>Introducing Inkling 2 Small.</b> <a href="https://thinkingmachines.ai/news/inkling-2-small/" rel="noopener">thinkingmachines.ai</a></li><li><b>Introducing Laguna S 2.1.</b> <a href="https://poolside.ai/blog/introducing-laguna-s-2-1" rel="noopener">poolside.ai</a></li><li><b>Microsoft, Foundry model lifecycle (page).</b> Foundry Models lifecycle and support policy. <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements" rel="noopener">learn.microsoft.com</a></li><li><b>Mistral Large 4.</b> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" rel="noopener">huggingface.co</a></li><li><b>OpenAI 2025, on sycophancy (second article).</b> Expanding on what we missed with sycophancy. <a href="https://openai.com/index/expanding-on-sycophancy/" rel="noopener">openai.com</a></li><li><b>OpenAI 2026, pacing model development.</b> Pacing model development in an era of cyber-critical capabilities. <a href="https://openai.com/index/pacing-model-development-cyber-capabilities/" rel="noopener">openai.com</a></li><li><b>OpenAI, model deprecations (page).</b> Deprecations. <a href="https://developers.openai.com/api/docs/deprecations" rel="noopener">developers.openai.com</a></li></ol></section></article></main>
@@ -4564,6 +4585,6 @@ reverted<label id="note-104" for="sn-209" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.12 · 2026-12-25 · 179 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2026-12-26 · 182 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

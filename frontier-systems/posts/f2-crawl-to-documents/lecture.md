@@ -1,9 +1,9 @@
 # From web crawl to documents
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds newer methods of selecting documents). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2, 2.3, and 2.4 continue it.*
+*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds newer methods of selecting documents). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2, 2.3, and 2.4 continue it.*
 
 ## Introduction
 

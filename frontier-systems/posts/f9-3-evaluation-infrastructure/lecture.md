@@ -1,9 +1,9 @@
 # Evaluation infrastructure and continuous integration
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.12 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.13 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
+*This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
 
 ## Introduction
 
@@ -57,7 +57,7 @@ The mark prevents a common fault. Without it, a service can read a checkpoint th
 
 A program extracts the weights, 2 GB in a 16-bit format, and leaves the state of the optimiser behind. After three minutes in the queue a GPU is free. It loads the model and generates the answers to 1,000 questions of school mathematics in a little under two minutes.Time to answer the questions \| Assumptions: 500 tokens per answer, 5,000 tokens per second from one GPU \| 1,000 × 500 ÷ 5,000 = 100 seconds Prompt, template, temperature, and the largest length of an answer are those with which M was evaluated.
 
-For a large model the same steps take longer and change their proportions, because the checkpoint consists of many parts that have to be read, merged, and divided anew for the machines of the evaluation. Lecture 0.2 §4 follows such a case at ByteDance, where one cycle took 4 hours and 16 minutes and more than half of this was data transfer.
+For a large model the same steps take longer and change their proportions, because the checkpoint consists of many parts that have to be read, merged, and divided anew for the machines of the evaluation. Lecture 0.2 §5 follows such a case at ByteDance, where one cycle took 4 hours and 16 minutes and more than half of this was data transfer.
 
 ### Graded
 

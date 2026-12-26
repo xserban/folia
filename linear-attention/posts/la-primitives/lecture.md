@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · Version 0.21 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, Table 5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 30 minutes. One head throughout. Vectors are columns.*
+*One head throughout. Vectors are columns.*
 
 ## Introduction
 
@@ -121,26 +121,26 @@ With a map such as elu + 1 this is a change of model, not an approximation of so
 
 **Cost at image resolutions.** Per head and per layer, softmax attention costs about $4N^2 d$ floating-point operations (FLOPs) for the scores and the weighted sum, and linear attention about $4 N d^2$ (with $d_k = d_v = d$). The count is ours: a product of an $a \times b$ and a $b \times c$ matrix takes $abc$ multiplications and as many additions, $2abc$ FLOPs, so $\mathbf{Q}\mathbf{K}^\top$ and the weighted sum cost $2N^2d$ each, and $\phi(\mathbf{K})^\top\mathbf{V}$ and the reads $2Nd^2$ each. The ratio is $N/d$, so the two are equal at $N \approx d$, and linear attention is cheaper by a factor $N/d$ beyond that (for plain linear attention; Section 6 gives the crossover for the delta-rule kernels). With $d = 64$ (these sizes are illustrative):
 
-| Input | Patch / stride | Tokens $N$ | Softmax / linear cost |
-|----|----|----|----|
-| 224 × 224 image | 16 | 14 × 14 = 196 | 3× |
-| 1024 × 1024 image | 16 | 64 × 64 = 4,096 | 64× |
-| 1024 × 1024 image, dense features | 4 | 256 × 256 = 65,536 | 1,024× |
-| 128³ volume | 8³ | 16³ = 4,096 | 64× |
-| 512 × 512 × 300 CT volume | 16³ | 32 × 32 × 19 = 19,456 | 304× |
+| Input                             | Patch / stride | Tokens $N$        | Softmax / linear cost |
+|-----------------------------------|----------------|-----------------------|-----------------------|
+| 224 × 224 image                   | 16             | 14 × 14 = 196         | 3×                    |
+| 1024 × 1024 image                 | 16             | 64 × 64 = 4,096       | 64×                   |
+| 1024 × 1024 image, dense features | 4              | 256 × 256 = 65,536    | 1,024×                |
+| 128³ volume                       | 8³             | 16³ = 4,096           | 64×                   |
+| 512 × 512 × 300 CT volume         | 16³            | 32 × 32 × 19 = 19,456 | 304×                  |
 
 At ImageNet resolution the difference is small, and a well-optimised softmax kernel may well be faster in practice. The gap opens at the resolutions used for dense prediction and for volumes: at 65,536 tokens, one softmax head in one layer already computes $65{,}536^2 \approx 4.3 \times 10^9$ scores.
 
 **Memory and reach.** Operation counts do not show memory. The table below adds, per head and per layer, the largest intermediate result each form holds and what one token sees in one layer (ours: $d_k = d_v = d$, a window of $W \times W$ patches, chunks of $C$ tokens, and scalar decay for the chunked form of Section 3f).
 
-| Form | FLOPs | Largest intermediate | Each token sees |
-|----|----|----|----|
-| Softmax, table stored | $4N^2d$ | $N \times N$ score table | all tokens |
-| Softmax, FlashAttention | $4N^2d$ | nothing larger than the $N \times d$ inputs | all tokens |
-| Windowed softmax, as in Swin | $4NW^2d$ | a $W^2 \times W^2$ table per window, $NW^2$ scores in all | its window |
-| Linear, non-causal | $4Nd^2$ | the $d \times d$ summary | all tokens |
-| Linear, recurrent (causal, at inference) | $4Nd^2$ | the $d \times d$ state | itself and earlier tokens |
-| Linear, chunked (causal) | $4Nd^2 + 4NCd$ | $N/C$ chunk states of $d \times d$ and a $C \times C$ table per chunk | itself and earlier tokens |
+| Form                                     | FLOPs   | Largest intermediate                                          | Each token sees           |
+|------------------------------------------|---------|---------------------------------------------------------------|---------------------------|
+| Softmax, table stored                    | $4N^2d$ | $N \times N$ score table                                           | all tokens                |
+| Softmax, FlashAttention                  | $4N^2d$ | nothing larger than the $N \times d$ inputs                        | all tokens                |
+| Windowed softmax, as in Swin             | $4NW^2d$ | a $W^2 \times W^2$ table per window, $NW^2$ scores in all             | its window                |
+| Linear, non-causal                       | $4Nd^2$ | the $d \times d$ summary                                           | all tokens                |
+| Linear, recurrent (causal, at inference) | $4Nd^2$ | the $d \times d$ state                                             | itself and earlier tokens |
+| Linear, chunked (causal)                 | $4Nd^2 + 4NCd$ | $N/C$ chunk states of $d \times d$ and a $C \times C$ table per chunk | itself and earlier tokens |
 
 **Figure 3.** Cost calculator. Choose an input and a head dimension. The plot shows the operation count of both kinds of attention against $N$ on log axes, with the crossover at $N \approx d$. Notice how far to the right of the crossover high-resolution images and volumes sit. These are operation counts, not running times: the time also depends on memory traffic and on how well each method uses the GPU.
 
@@ -204,14 +204,14 @@ where
 
 Each primitive is a choice of $\mathbf{D}_t$, $\bm{e}_t$, and $\bm{z}_t$:
 
-| Primitive | Decay $\mathbf{D}_t$ | Erase $\bm{e}_t$ | Write $\bm{z}_t$ | Update |
-|----|----|----|----|----|
-| Linear attention | $\mathbf{I}$ | $\bm{0}$ | $\bm{v}_t$ | $\mathbf{S}_{t-1} + \bm{v}_t\bm{k}_t^\top$ |
-| Mamba-2 | $\alpha_t \mathbf{I}$ | $\bm{0}$ | $\bm{v}_t$ | $\alpha_t\mathbf{S}_{t-1} + \bm{v}_t\bm{k}_t^\top$ |
-| DeltaNet | $\mathbf{I}$ | $\beta_t\bm{k}_t$ | $\beta_t\bm{v}_t$ | $\mathbf{S}_{t-1}(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
-| Gated DeltaNet | $\alpha_t \mathbf{I}$ | $\beta_t\bm{k}_t$ | $\beta_t\bm{v}_t$ | $\alpha_t\mathbf{S}_{t-1}(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
-| Kimi Delta Attention (KDA) | $\mathrm{Diag}(\bm{a}_t)$ | $\beta_t\bm{k}_t$ | $\beta_t\bm{v}_t$ | $\mathbf{S}_{t-1}\mathrm{Diag}(\bm{a}_t)(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
-| Gated DeltaNet-2 | $\mathrm{Diag}(\bm{a}_t)$ | $\bm{b}_t\odot\bm{k}_t$ | $\bm{w}_t\odot\bm{v}_t$ | $\mathbf{S}_{t-1}\mathrm{Diag}(\bm{a}_t)(\mathbf{I}-(\bm{b}_t\odot\bm{k}_t)\bm{k}_t^\top) + (\bm{w}_t\odot\bm{v}_t)\bm{k}_t^\top$ |
+| Primitive                  | Decay $\mathbf{D}_t$ | Erase $\bm{e}_t$ | Write $\bm{z}_t$ | Update   |
+|----------------------------|----------------|----------------|----------------|----------|
+| Linear attention           | $\mathbf{I}$       | $\bm{0}$       | $\bm{v}_t$       | $\mathbf{S}_{t-1} + \bm{v}_t\bm{k}_t^\top$ |
+| Mamba-2                    | $\alpha_t \mathbf{I}$       | $\bm{0}$       | $\bm{v}_t$       | $\alpha_t\mathbf{S}_{t-1} + \bm{v}_t\bm{k}_t^\top$ |
+| DeltaNet                   | $\mathbf{I}$       | $\beta_t\bm{k}_t$       | $\beta_t\bm{v}_t$       | $\mathbf{S}_{t-1}(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
+| Gated DeltaNet             | $\alpha_t \mathbf{I}$       | $\beta_t\bm{k}_t$       | $\beta_t\bm{v}_t$       | $\alpha_t\mathbf{S}_{t-1}(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
+| Kimi Delta Attention (KDA) | $\mathrm{Diag}(\bm{a}_t)$       | $\beta_t\bm{k}_t$       | $\beta_t\bm{v}_t$       | $\mathbf{S}_{t-1}\mathrm{Diag}(\bm{a}_t)(\mathbf{I}-\beta_t\bm{k}_t\bm{k}_t^\top) + \beta_t\bm{v}_t\bm{k}_t^\top$ |
+| Gated DeltaNet-2           | $\mathrm{Diag}(\bm{a}_t)$       | $\bm{b}_t\odot\bm{k}_t$       | $\bm{w}_t\odot\bm{v}_t$       | $\mathbf{S}_{t-1}\mathrm{Diag}(\bm{a}_t)(\mathbf{I}-(\bm{b}_t\odot\bm{k}_t)\bm{k}_t^\top) + (\bm{w}_t\odot\bm{v}_t)\bm{k}_t^\top$ |
 
 *Table 1. The family as one update, in this module’s notation ($\mathbf{S} \in \mathbb{R}^{d_v \times d_k}$). Rows 2–6 follow the unification table of Gated DeltaNet-2 (Gated DeltaNet-2, 2026), transposed. The first row is Section 2’s update. All gates are computed from the current token: $\alpha_t \in (0,1]$, $\beta_t \in [0,1]$, $\bm{a}_t \in (0,1]^{d_k}$, $\bm{b}_t \in [0,1]^{d_k}$, $\bm{w}_t \in [0,1]^{d_v}$.*
 
@@ -333,7 +333,7 @@ which is Eq. 3 with the values replaced by $\mathbf{U} - \mathbf{P}\mathbf{S}^\t
 
 **A listing.** The code below is ours, for one head. `chunked_decay` follows the four steps of Mamba-2’s reference `ssd` code (decay mask inside each chunk, the state each chunk writes, the recurrence over chunk states, and the read of the incoming state), and `chunked_delta` implements the WY form above. With L2-normalised queries and keys ($N = 256$, $d_k = 16$, $d_v = 8$, chunks of 16 and 64), both agree with the token loop `recurrent` to within an absolute error of $10^{-14}$ in double precision and $5 \times 10^{-6}$ in single precision.
 
-``` python
+``` sourceCode
 import torch
 
 def recurrent(q, k, v, log_a, beta=None):
@@ -471,27 +471,27 @@ The table collects the main results, grouped by setting. It is not a ranking: th
 
 **Vision**
 
-| Paper | Setting | Compared | Result |
-|----|----|----|----|
-| MILA | Swin-T with linear attention, ImageNet-1K | \+ forget gate | top-1 77.6 → 78.4, throughput 1152 → 743 img/s [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences] |
-| MILA | same | forget gate replaced by positional encoding | LePE 81.6 at 1074 img/s, CPE 81.7 at 1099 img/s [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences; Han et al. 2024, Table 2] |
-| MILA | ImageNet-1K, comparison table | Swin-T (windowed softmax attention), for reference | 81.3 top-1 [Han et al. 2024, Table 3] |
-| MILA | ADE20K, UperNet (FLOPs at 512 × 2048) | MILA-B | 51.9 single-scale mIoU [Han et al. 2024, Table 5] |
-| Mamba2D | ADE20K, UperNet | M2D-T (2 Mamba2D + 2 attention stages) against VMamba-T | 48.9 against 47.9 single-scale mIoU, at roughly half the FLOPs [Mamba2D, 2024, Section 4.4 Semantic Segmentation] |
-| Mamba2D | COCO detection, M2D-N | one scan direction against two | 41.8 against 42.8 box AP, at the same throughput [Mamba2D, 2024, Section 5.3 Scan Direction Strategies] |
-| Mamba2D | M2D-N, 2048 × 2048 input, RTX 5090 | 2 Mamba2D + 2 attention stages against all attention | 22.5 [Mamba2D, 2024, Table 6] against 6.0 img/s [Mamba2D, 2024, Table 6] |
-| MHLA | DeiT-T, ImageNet-1K | linear / softmax / MHLA | 69.8 / 72.2 / 75.8 top-1, all at 5.7M parameters and 1.1G FLOPs [MHLA, 2026, Table 2] |
-| MHLA | DeiT-S, ImageNet-1K | MHLA | 81.0 top-1, against 79.8 for softmax and 77.6 for linear attention [MHLA, 2026, Table 2] |
-| MHLA | video generation, 31,500 tokens | all linear / MHLA / FlashAttention | VBench 58.24 / 82.62 / 83.31 [MHLA, 2026, Section 5.3 Video Generation] |
+| Paper   | Setting                                   | Compared                                                | Result                                                                                                                                         |
+|---------|-------------------------------------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| MILA    | Swin-T with linear attention, ImageNet-1K | \+ forget gate                                          | top-1 77.6 → 78.4, throughput 1152 → 743 img/s [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences]                            |
+| MILA    | same                                      | forget gate replaced by positional encoding             | LePE 81.6 at 1074 img/s, CPE 81.7 at 1099 img/s [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences; Han et al. 2024, Table 2] |
+| MILA    | ImageNet-1K, comparison table             | Swin-T (windowed softmax attention), for reference      | 81.3 top-1 [Han et al. 2024, Table 3]                                                                                                          |
+| MILA    | ADE20K, UperNet (FLOPs at 512 × 2048)     | MILA-B                                                  | 51.9 single-scale mIoU [Han et al. 2024, Table 5]                                                                                              |
+| Mamba2D | ADE20K, UperNet                           | M2D-T (2 Mamba2D + 2 attention stages) against VMamba-T | 48.9 against 47.9 single-scale mIoU, at roughly half the FLOPs [Mamba2D, 2024, Section 4.4 Semantic Segmentation]                              |
+| Mamba2D | COCO detection, M2D-N                     | one scan direction against two                          | 41.8 against 42.8 box AP, at the same throughput [Mamba2D, 2024, Section 5.3 Scan Direction Strategies]                                        |
+| Mamba2D | M2D-N, 2048 × 2048 input, RTX 5090        | 2 Mamba2D + 2 attention stages against all attention    | 22.5 [Mamba2D, 2024, Table 6] against 6.0 img/s [Mamba2D, 2024, Table 6]                                                                       |
+| MHLA    | DeiT-T, ImageNet-1K                       | linear / softmax / MHLA                                 | 69.8 / 72.2 / 75.8 top-1, all at 5.7M parameters and 1.1G FLOPs [MHLA, 2026, Table 2]                                                          |
+| MHLA    | DeiT-S, ImageNet-1K                       | MHLA                                                    | 81.0 top-1, against 79.8 for softmax and 77.6 for linear attention [MHLA, 2026, Table 2]                                                       |
+| MHLA    | video generation, 31,500 tokens           | all linear / MHLA / FlashAttention                      | VBench 58.24 / 82.62 / 83.31 [MHLA, 2026, Section 5.3 Video Generation]                                                                        |
 
 **Language and synthetic recall** (causal 1D sequences, not vision, perplexity lower-is-better)
 
-| Paper | Setting | Compared | Result |
-|----|----|----|----|
-| Gated DeltaNet | S-NIAH-1 at 8K, 1.3B models | DeltaNet / Mamba2 / Gated DeltaNet | 98.8 / 30.4 / 91.8 [Yang et al. 2024, Table 2] |
-| GDN-2 | S-NIAH-2 at 8K, recurrent-only 1.3B models trained at 4K | GDN-2 / Gated DeltaNet / KDA / Mamba-2 | 39.2 / 32.0 / 30.6 / 21.0 [Gated DeltaNet-2, 2026, Table 3; Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’] |
-| Mamba-2 | 350M hybrid, Pile | share of attention layers | about 10% attention best: 8.26 against 8.60 perplexity for pure Mamba-2 [Dao and Gu 2024, Section 9.2 Language Modeling, ‘9.2.3 Hybrid Models: Combining SSD Layer with MLP and Att…; Dao and Gu 2024, Table 2] |
-| Kimi Linear | KDA:MLA ratio, 16 layers | 0:1 (all MLA) to 15:1 | 3:1 best, validation perplexity 5.65 [Kimi Team 2025, Table 1; Kimi Team 2025, Section 5.2 Ablation on Key Components of Kimi Linear] |
+| Paper          | Setting                                                  | Compared                               | Result                                                                                                                                                                                                          |
+|----------------|----------------------------------------------------------|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Gated DeltaNet | S-NIAH-1 at 8K, 1.3B models                              | DeltaNet / Mamba2 / Gated DeltaNet     | 98.8 / 30.4 / 91.8 [Yang et al. 2024, Table 2]                                                                                                                                                                  |
+| GDN-2          | S-NIAH-2 at 8K, recurrent-only 1.3B models trained at 4K | GDN-2 / Gated DeltaNet / KDA / Mamba-2 | 39.2 / 32.0 / 30.6 / 21.0 [Gated DeltaNet-2, 2026, Table 3; Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’]                                                                                             |
+| Mamba-2        | 350M hybrid, Pile                                        | share of attention layers              | about 10% attention best: 8.26 against 8.60 perplexity for pure Mamba-2 [Dao and Gu 2024, Section 9.2 Language Modeling, ‘9.2.3 Hybrid Models: Combining SSD Layer with MLP and Att…; Dao and Gu 2024, Table 2] |
+| Kimi Linear    | KDA:MLA ratio, 16 layers                                 | 0:1 (all MLA) to 15:1                  | 3:1 best, validation perplexity 5.65 [Kimi Team 2025, Table 1; Kimi Team 2025, Section 5.2 Ablation on Key Components of Kimi Linear]                                                                           |
 
 Three patterns run through the table. First, in vision the gains come from where and how a token gathers information, through positional encodings, 2D recurrences, and token blocks. In MILA’s implementation the decay, computed as a recurrent scan, cut throughput from 1152 to 743 images per second [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences], and positional encodings did better. Second, the delta-rule family improves recall on 1D sequences, but has no vision results in the papers read. Third, hybrids that keep some full softmax attention did better than the pure models they were compared with: about one layer in ten in Mamba-2’s language-model ablation [Dao and Gu 2024, Table 2], one in four in Kimi Linear (compared there with all-attention and with sparser hybrids, not with an all-KDA model), and the later two of four stages in Mamba2D’s backbone [Mamba2D, 2024, Section 5.1 Stage-wise Token Mixer Selection]. In MHLA’s video experiments, replacing 2/3 of the layers with MHLA [MHLA, 2026, Section 5.3 Video Generation] scored above both the all-MHLA model and the original, at a latency of 103 s against 81 s for all-MHLA and 166 s for the original [MHLA, 2026, Section 5.3 Video Generation]. Hybrids with local attention behave differently on long retrieval: in GDN-2’s experiments, with a sliding-window attention layer of 2K tokens after each recurrent layer, at 8K tokens on S-NIAH-1 the hybrid GDN-2 scores 27.4 [Gated DeltaNet-2, 2026, Table 3] against 97.8 for the recurrent-only model [Gated DeltaNet-2, 2026, Table 3]. At 4K tokens the hybrid does better than the recurrent-only model on S-NIAH-3 and MK-NIAH-1 but worse on S-NIAH-1 and S-NIAH-2: it scores 55.2, 57.9, 55.6, and 48.0 [Gated DeltaNet-2, 2026, Table 3] against 100.0, 93.0, 31.8, and 37.8 [Gated DeltaNet-2, 2026, Table 3], on S-NIAH-1, S-NIAH-2, S-NIAH-3, and MK-NIAH-1 in that order.
 

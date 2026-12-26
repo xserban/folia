@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.20 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hamamci et al. 2024b, CT-CLIP for zero-shot multi-abnormality detection], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. This lecture follows P1.1 (CT preprocessing), whose shapes it reuses: 160³-voxel crops, 8³ patches, 8,000 tokens.*
+*This lecture follows P1.1 (CT preprocessing), whose shapes it reuses: 160³-voxel crops, 8³ patches, 8,000 tokens.*
 
 ## Introduction
 
@@ -346,27 +346,27 @@ The organ-level papers differ in backbone, data, and evaluation, so their number
 
 ### Published recipes: objectives, data, batch, and compute
 
-| Encoder | Objective(s) | Pretraining data | Batch | Compute stated | Source |
-|:---|:---|:---|:---|:---|:---|
-| CT-CLIP | CLIP (CT-ViT, CXR-Bert) | CT-RATE (about 50k volumes, 21k patients) | not stated | 4 × 80 GB A100, hours not stated | (Hamamci et al. 2024b) |
-| Merlin | InfoNCE on reports + binary cross-entropy (BCE) on 1,692 phenotypes | 15,331 abdominal CTs | 18 | one A6000 | (Blankemeier et al. 2024) |
-| COLIPRI | CLIP + OSL + report generation + MAE | CT-RATE + NLST | 8 or 16 | one node, 4 × 80 GB A100 | (Wald et al. 2025b) |
-| HLIP | CLIP with hierarchical attention; 25% patch dropout on brain/head data, none on CT-RATE | 220k brain MRI, 240k head CT; CT-RATE | 256; 512 | 8 L40; 4 A40 \< 6 h | (Zhao et al. 2025a) |
-| Pillar-0 | asymmetric CLIP, frozen Qwen3-8B | 155,292 exams (CT and MRI) | 256 effective | not in our card | (Agrawal et al. 2025b) |
-| ECT-CLIP | CLIP, cached text negatives, UMLS false-negative removal | CT-RATE | 1 image per micro-batch | one RTX 4090 | (ECT-CLIP (EMNLP 2026)) |
-| fVLM | anatomy-level CLIP + co-teaching | MedVL-CT69K training split, 64,476 patients (272,124 CTs in the whole dataset) | 48 | 4 A100, 20 epochs | (Shui et al. 2025) |
-| OCP-CT | supervised abnormality pretraining, then CLIP + organ pattern tokens + soft targets + label losses | CT-RATE | not in our card | not in our card | (You and Chu 2026) |
-| ConQuer | CLIP + 102 concept queries, frozen Qwen3-8B | 74k pairs (CT-RATE, INSPECT, Merlin) | 48 | 8 H100, 120k steps | (Khlaut et al. 2026a) |
-| ORGANIC-3D | COLIPRI backbone + organ queries + erasure and mirror losses | CT-RATE + Merlin training splits | 4 per GPU (16) | 4 H100, 22 h | (Liu et al. 2026b) |
-| SPECTRE | DINOv3 (no Gram) → SigLIP | public CT, thorax-heavy | 1,536 → 144 | 24 B200 | (Claessens et al. 2025) |
-| VoxForge | DINOv3 with Gram anchoring, MRI → CT | 235K public volumes | 1,024 / 512 crops per step | 64 H200 × 216 h | (Anirudh and Thiagarajan 2026) |
-| VoxelFM | DINO + iBOT + KoLeo | \> 137,000 public CT studies | not in our card | not in our card | (Moreno-Aguado et al. 2026) |
-| TAP-CT | DINOv2 (6 models: 2D, 2.5D, 3D) | 105K in-house CT volumes | 2048 | 6,280 H100 h for all six; 3,648 for B-3D | (Veenboer et al. 2025) |
-| Curia / Curia-2 | 2D DINOv2; SigReg instead of KoLeo | \> 200M CT and MRI images | not in our card | not in our card | (Dancette et al. 2025) (Saporta et al. 2026) |
-| FlexiCT | DINOv3 2D → 3D → report alignment with OSL (iBOT kept throughout) | 266,227 public CT volumes | 1,600 / 400 / 1,024 by phase | 16 B200 | (Li et al. 2026a) |
-| nnFoundation | MAE (CNN and ViT) | 630k public volumes (comparison); 2.1M CT, MRI, PET volumes (final) | not in our card | 400 A100 h per method (comparison); about 12,500 A100 h (final ViT) | (Harsy et al. 2026) |
-| CT-FM | intra-sample SimCLR | 148,000 IDC CTs | not in our card | not in our card | (Pai et al. 2025) |
-| VoCo | position prediction | 160K CT volumes | not in our card | not in our card | (Wu et al. 2024b) |
+| Encoder         | Objective(s)                                                                                       | Pretraining data                                                               | Batch                        | Compute stated                                                      | Source                                       |
+|:----------------|:---------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------|:-----------------------------|:--------------------------------------------------------------------|:---------------------------------------------|
+| CT-CLIP         | CLIP (CT-ViT, CXR-Bert)                                                                            | CT-RATE (about 50k volumes, 21k patients)                                      | not stated                   | 4 × 80 GB A100, hours not stated                                    | (Hamamci et al. 2024b)                       |
+| Merlin          | InfoNCE on reports + binary cross-entropy (BCE) on 1,692 phenotypes                                | 15,331 abdominal CTs                                                           | 18                           | one A6000                                                           | (Blankemeier et al. 2024)                    |
+| COLIPRI         | CLIP + OSL + report generation + MAE                                                               | CT-RATE + NLST                                                                 | 8 or 16                      | one node, 4 × 80 GB A100                                            | (Wald et al. 2025b)                          |
+| HLIP            | CLIP with hierarchical attention; 25% patch dropout on brain/head data, none on CT-RATE            | 220k brain MRI, 240k head CT; CT-RATE                                          | 256; 512                     | 8 L40; 4 A40 \< 6 h                                                 | (Zhao et al. 2025a)                          |
+| Pillar-0        | asymmetric CLIP, frozen Qwen3-8B                                                                   | 155,292 exams (CT and MRI)                                                     | 256 effective                | not in our card                                                     | (Agrawal et al. 2025b)                       |
+| ECT-CLIP        | CLIP, cached text negatives, UMLS false-negative removal                                           | CT-RATE                                                                        | 1 image per micro-batch      | one RTX 4090                                                        | (ECT-CLIP (EMNLP 2026))                      |
+| fVLM            | anatomy-level CLIP + co-teaching                                                                   | MedVL-CT69K training split, 64,476 patients (272,124 CTs in the whole dataset) | 48                           | 4 A100, 20 epochs                                                   | (Shui et al. 2025)                           |
+| OCP-CT          | supervised abnormality pretraining, then CLIP + organ pattern tokens + soft targets + label losses | CT-RATE                                                                        | not in our card              | not in our card                                                     | (You and Chu 2026)                           |
+| ConQuer         | CLIP + 102 concept queries, frozen Qwen3-8B                                                        | 74k pairs (CT-RATE, INSPECT, Merlin)                                           | 48                           | 8 H100, 120k steps                                                  | (Khlaut et al. 2026a)                        |
+| ORGANIC-3D      | COLIPRI backbone + organ queries + erasure and mirror losses                                       | CT-RATE + Merlin training splits                                               | 4 per GPU (16)               | 4 H100, 22 h                                                        | (Liu et al. 2026b)                           |
+| SPECTRE         | DINOv3 (no Gram) → SigLIP                                                                          | public CT, thorax-heavy                                                        | 1,536 → 144                  | 24 B200                                                             | (Claessens et al. 2025)                      |
+| VoxForge        | DINOv3 with Gram anchoring, MRI → CT                                                               | 235K public volumes                                                            | 1,024 / 512 crops per step   | 64 H200 × 216 h                                                     | (Anirudh and Thiagarajan 2026)               |
+| VoxelFM         | DINO + iBOT + KoLeo                                                                                | \> 137,000 public CT studies                                                   | not in our card              | not in our card                                                     | (Moreno-Aguado et al. 2026)                  |
+| TAP-CT          | DINOv2 (6 models: 2D, 2.5D, 3D)                                                                    | 105K in-house CT volumes                                                       | 2048                         | 6,280 H100 h for all six; 3,648 for B-3D                            | (Veenboer et al. 2025)                       |
+| Curia / Curia-2 | 2D DINOv2; SigReg instead of KoLeo                                                                 | \> 200M CT and MRI images                                                      | not in our card              | not in our card                                                     | (Dancette et al. 2025) (Saporta et al. 2026) |
+| FlexiCT         | DINOv3 2D → 3D → report alignment with OSL (iBOT kept throughout)                                  | 266,227 public CT volumes                                                      | 1,600 / 400 / 1,024 by phase | 16 B200                                                             | (Li et al. 2026a)                            |
+| nnFoundation    | MAE (CNN and ViT)                                                                                  | 630k public volumes (comparison); 2.1M CT, MRI, PET volumes (final)            | not in our card              | 400 A100 h per method (comparison); about 12,500 A100 h (final ViT) | (Harsy et al. 2026)                          |
+| CT-FM           | intra-sample SimCLR                                                                                | 148,000 IDC CTs                                                                | not in our card              | not in our card                                                     | (Pai et al. 2025)                            |
+| VoCo            | position prediction                                                                                | 160K CT volumes                                                                | not in our card              | not in our card                                                     | (Wu et al. 2024b)                            |
 
 “Not in our card” means the reading card for that paper does not record the value; the paper may state it. The axes vary together: no two rows differ in the objective alone.
 

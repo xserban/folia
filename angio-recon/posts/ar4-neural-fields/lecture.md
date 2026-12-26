@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/angio-recon/posts/ar4-neural-fields/ · Version 0.8 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zha et al. 2022, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1 and ar2.*
+*Hover to see the passage they rest on. This lecture builds on ar1 and ar2.*
 
 ## Introduction
 
@@ -120,12 +120,12 @@ NAF replaced the Fourier encoding by a hash grid. Its encoder produces much smal
 
 The comparison below uses 50 projections with 3% noise in the range of 180° [Zha et al. 2022, Section 3.1 Experimental settings, ‘Data’], simulated with TIGRE [Zha et al. 2022, Section 3.1 Experimental settings, ‘Data’], an open GPU toolbox for cone-beam projection (ar7), from public CT volumes, plus one real acquisition, a silicon aortic phantom with GE C-arm Medical System [Zha et al. 2022, Section 3.1 Experimental settings, ‘Data’] with 50 of its projections used [Zha et al. 2022, Section 3.1 Experimental settings, ‘Data’]. The baselines are FDK, the filtered back-projection for cone beams, and SART, an iterative algebraic method (both ar2). The numbers are the paper’s own.
 
-| Method | Abdomen, PSNR/SSIM | Aortic phantom, PSNR/SSIM |
-|----|----|----|
-| FDK | 22.39/.59 [Zha et al. 2022, Table 2] | 12.11/.21 [Zha et al. 2022, Table 2] |
-| SART | 31.38/.92 [Zha et al. 2022, Table 2] | 27.31/.77 [Zha et al. 2022, Table 2] |
+| Method                | Abdomen, PSNR/SSIM                   | Aortic phantom, PSNR/SSIM            |
+|-----------------------|--------------------------------------|--------------------------------------|
+| FDK                   | 22.39/.59 [Zha et al. 2022, Table 2] | 12.11/.21 [Zha et al. 2022, Table 2] |
+| SART                  | 31.38/.92 [Zha et al. 2022, Table 2] | 27.31/.77 [Zha et al. 2022, Table 2] |
 | IntraTomo3D (Fourier) | 30.43/.90 [Zha et al. 2022, Table 2] | 29.38/.82 [Zha et al. 2022, Table 2] |
-| NAF (hash grid) | 34.45/.95 [Zha et al. 2022, Table 2] | 30.34/.88 [Zha et al. 2022, Table 2] |
+| NAF (hash grid)       | 34.45/.95 [Zha et al. 2022, Table 2] | 30.34/.88 [Zha et al. 2022, Table 2] |
 
 NAF and baselines at 50 views: simulated over 180° for the abdomen, from −103° to 93° [Zha et al. 2022, Section 3.1 Experimental settings, ‘Data’] on the C-arm for the aortic phantom.
 
@@ -171,11 +171,11 @@ $$ where $\lambda_{\text{ray}}=7.5$ and $\lambda_{\text{bin}}=2$ are weighting f
 
 NeCA++ evaluates on 40 ImageCAS cases, 40 ASOCA cases [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Datasets and Angle Configuration’], and 100 synthetic right coronary arteries [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Datasets and Angle Configuration’], where 2D X-ray projections are generated from 3D volumes using TIGRE [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Datasets and Angle Configuration’], at a grid of $80\times 80\times 80$ [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’]. The supervised DeepCA (ar3) was fine-tuned: 75% of the data are used for fine-tuning and the remaining 25% for testing [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’], on right coronary arteries only [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’], so its row covers a different, smaller set of test cases. All numbers are from the NeCA++ paper, which also ran the baselines.
 
-| ImageCAS, Dice | Orthogonal (90°) | Large (63°) | Medium (48°) | Small (28°) |
-|----|----|----|----|----|
-| NeCA | 0.966 [Meng et al. 2026, Table 1] | 0.569 [Meng et al. 2026, Table 1] | 0.688 [Meng et al. 2026, Table 1] | 0.568 [Meng et al. 2026, Table 1] |
-| NeCA++ | 0.909 [Meng et al. 2026, Table 1] | 0.917 [Meng et al. 2026, Table 1] | 0.842 [Meng et al. 2026, Table 1] | 0.777 [Meng et al. 2026, Table 1] |
-| NerT-CA (dynamic, §4) | 0.582 [Meng et al. 2026, Table 1] | 0.581 [Meng et al. 2026, Table 1] | 0.537 [Meng et al. 2026, Table 1] | 0.451 [Meng et al. 2026, Table 1] |
+| ImageCAS, Dice                | Orthogonal (90°)                  | Large (63°)                       | Medium (48°)                      | Small (28°)                       |
+|-------------------------------|-----------------------------------|-----------------------------------|-----------------------------------|-----------------------------------|
+| NeCA                          | 0.966 [Meng et al. 2026, Table 1] | 0.569 [Meng et al. 2026, Table 1] | 0.688 [Meng et al. 2026, Table 1] | 0.568 [Meng et al. 2026, Table 1] |
+| NeCA++                        | 0.909 [Meng et al. 2026, Table 1] | 0.917 [Meng et al. 2026, Table 1] | 0.842 [Meng et al. 2026, Table 1] | 0.777 [Meng et al. 2026, Table 1] |
+| NerT-CA (dynamic, §4)         | 0.582 [Meng et al. 2026, Table 1] | 0.581 [Meng et al. 2026, Table 1] | 0.537 [Meng et al. 2026, Table 1] | 0.451 [Meng et al. 2026, Table 1] |
 | DeepCA (supervised, RCA only) | 0.582 [Meng et al. 2026, Table 1] | 0.593 [Meng et al. 2026, Table 1] | 0.593 [Meng et al. 2026, Table 1] | 0.628 [Meng et al. 2026, Table 1] |
 
 Dice on ImageCAS by angular setting. The angles between central rays are ours, for the right coronary settings (Meng et al. 2026). DeepCA’s own paper reports, on its own simulated test set and geometry, an overlap with a 1 mm tolerance, Ot(1), of 64.21% [Wang et al. 2024 (DeepCA), Table 1], a measure that is equivalent to the Dice score when $d=0$ [Wang et al. 2024 (DeepCA), Section 4.3 Metrics] (ar3).
@@ -233,12 +233,12 @@ TiAVox was tested on eight patients [Zhou et al. 2023, Section 3.1 Data and expe
 
 VPAL is the larger study: 30 real-world patient cases acquired from two independent clinical centers [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.1 Dataset’], with source-to-object and source-to-detector distances of 750 $\mathrm{mm}$ and 1200 $\mathrm{mm}$ [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.1 Dataset’]. The reference is the scanner’s own reconstruction from all 133 views, and these volumes are not fully accurate and have imperfections [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.1 Dataset’]. Voxel values could not be compared directly, so the authors adopt a more reliable surface mesh-based evaluation [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.4 Evaluation Metrics’], by the Chamfer distance and the 95th-percentile Hausdorff distance (HD95), and the dynamic methods are evaluated on the time-averaged reconstructions [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.4 Evaluation Metrics’]. At 30 views in the first centre:
 
-| Method | Chamfer distance (mm) | HD95 (mm) | PSNR of held-out views (dB) |
-|----|----|----|----|
-| FDK | 30.26 ± 4.95 [Liu et al. 2024a, Table 4] | 87.66 ± 11.02 [Liu et al. 2024a, Table 4] | – |
-| NAF | 7.40 ± 2.65 [Liu et al. 2024a, Table 4] | 31.85 ± 18.90 [Liu et al. 2024a, Table 4] | 28.37 ± 0.98 [Liu et al. 2024a, Table 4] |
-| TiAVox | 1.99 ± 0.67 [Liu et al. 2024a, Table 4] | 5.00 ± 3.34 [Liu et al. 2024a, Table 4] | 32.24 ± 1.27 [Liu et al. 2024a, Table 4] |
-| VPAL | 1.30 ± 0.15 [Liu et al. 2024a, Table 4] | 2.55 ± 0.90 [Liu et al. 2024a, Table 4] | 33.71 ± 1.38 [Liu et al. 2024a, Table 4] |
+| Method | Chamfer distance (mm)                    | HD95 (mm)                                 | PSNR of held-out views (dB)              |
+|--------|------------------------------------------|-------------------------------------------|------------------------------------------|
+| FDK    | 30.26 ± 4.95 [Liu et al. 2024a, Table 4] | 87.66 ± 11.02 [Liu et al. 2024a, Table 4] | –                                        |
+| NAF    | 7.40 ± 2.65 [Liu et al. 2024a, Table 4]  | 31.85 ± 18.90 [Liu et al. 2024a, Table 4] | 28.37 ± 0.98 [Liu et al. 2024a, Table 4] |
+| TiAVox | 1.99 ± 0.67 [Liu et al. 2024a, Table 4]  | 5.00 ± 3.34 [Liu et al. 2024a, Table 4]   | 32.24 ± 1.27 [Liu et al. 2024a, Table 4] |
+| VPAL   | 1.30 ± 0.15 [Liu et al. 2024a, Table 4]  | 2.55 ± 0.90 [Liu et al. 2024a, Table 4]   | 33.71 ± 1.38 [Liu et al. 2024a, Table 4] |
 
 30 views, Wuhan Union Hospital cases [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.1 Dataset’], against the scanner’s 133-view reconstruction. All numbers are from the VPAL paper, which ran the baselines (Liu et al. 2024a). A rerun by the 4DRGS authors on their own 15 patient cases [Liu et al. 2024c, Section 4.1 Experimental Settings] gives VPAL a Chamfer distance of 1.79 mm [Liu et al. 2024c, Table 2] at 30 views (ar5).
 
@@ -250,12 +250,12 @@ Both coronary methods were tested on digital phantoms of coronary angiography (C
 
 The Dice score (DSC) is not a 3D overlap: this DSC score is computed by thresholding the maximum intensity projection of the predicted attenuation values [Maas et al. 2025, Section 3 Experimental Setup], on held-out 2D views, averaged over 40 views (four validation views at each of ten time steps) [Maas et al. 2025, Section 3 Experimental Setup]. All numbers below are from the NerT-CA paper, which ran all methods.
 
-| Phantom, views | NeRF-CA DSC | NerT-CA DSC | SAX-NeRF DSC (static) |
-|----|----|----|----|
-| XCAT, 3 | 0.41 [Maas et al. 2025, Table 1] | 0.75 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
-| XCAT, 4 | 0.76 [Maas et al. 2025, Table 1] | 0.84 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
-| MAGIX, 3 | 0.82 [Maas et al. 2025, Table 1] | 0.88 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
-| MAGIX, 4 | 0.81 [Maas et al. 2025, Table 1] | 0.90 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
+| Phantom, views | NeRF-CA DSC                      | NerT-CA DSC                      | SAX-NeRF DSC (static)            |
+|----------------|----------------------------------|----------------------------------|----------------------------------|
+| XCAT, 3        | 0.41 [Maas et al. 2025, Table 1] | 0.75 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
+| XCAT, 4        | 0.76 [Maas et al. 2025, Table 1] | 0.84 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
+| MAGIX, 3       | 0.82 [Maas et al. 2025, Table 1] | 0.88 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
+| MAGIX, 4       | 0.81 [Maas et al. 2025, Table 1] | 0.90 [Maas et al. 2025, Table 1] | 0.00 [Maas et al. 2025, Table 1] |
 
 Masked vessel Dice on maximum intensity projections of held-out views (Maas et al. 2025).
 

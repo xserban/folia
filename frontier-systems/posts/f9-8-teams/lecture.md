@@ -1,9 +1,9 @@
 # Organisation of teams
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-8-teams/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-8-teams/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Amershi et al. 2019 (Microsoft), C. ML Modularity], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains which work has to be done to build and run a model, how it can be divided among people, and what each division costs. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 (the stages of a model) and continues the example of 9.1 and 9.5. Lecture 9.2 treats the review of code, 9.4 the decision to release, and 9.9 agents that take part in the work.*
+*This lecture explains which work has to be done to build and run a model, how it can be divided among people, and what each division costs. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 (the stages of a model) and continues the example of 9.1 and 9.5. Lecture 9.2 treats the review of code, 9.4 the decision to release, and 9.9 agents that take part in the work.*
 
 ## Introduction
 
@@ -29,7 +29,7 @@ A division of work decides which matters can be settled inside a group and which
 
 A *group* in this lecture is a part of the team with a common task. Most sources call it a team. Its remit is the set of matters for which it is responsible and which it may decide. The *owner* of a matter is the one person or group in whose remit it lies. An owner need not do all of the work, but answers the question whether it is done.
 
-A group can be formed around a *stage* in the life of a model, such as pretraining or evaluation (see Lecture 0.1 §1), or around a *component* of the technical system, such as the training program or the server (see Lecture 0.2 §1). One component serves several stages, so the two divisions differ.
+A group can be formed around a *stage* in the life of a model, such as pretraining or evaluation (see Lecture 0.1 §1), or around a *component* of the technical system, such as the training program or the server (see Lecture 0.2 §2). One component serves several stages, so the two divisions differ.
 
 ### Handoff
 
@@ -120,7 +120,7 @@ Each of the three divisions leaves some decisions without an owner, in particula
 
 ### Why a model is harder to divide than a program
 
-Software can be divided along interfaces. If the interface states what a part accepts and returns, two groups can change their parts independently (see Lecture 0.2 §2). In software engineering, separate modules are therefore often assigned to separate teams [Amershi et al. 2019 (Microsoft), C. ML Modularity]. An old observation, known as Conway’s law, says that the structure of a system comes to resemble the structure of the organisation that builds it.
+Software can be divided along interfaces. If the interface states what a part accepts and returns, two groups can change their parts independently (see Lecture 0.2 §4). In software engineering, separate modules are therefore often assigned to separate teams [Amershi et al. 2019 (Microsoft), C. ML Modularity]. An old observation, known as Conway’s law, says that the structure of a system comes to resemble the structure of the organisation that builds it.
 
 Models resist this. Researchers at Microsoft observed in 2019, for products with several models, that “even if separate teams built each model, they would have to collaborate closely” [Amershi et al. 2019 (Microsoft), C. ML Modularity], because the results of one affect the training of another. We think that the same holds for the groups that shape one large model. A report on post-training data describes the difficulty: a local change can have non-local effects on the behaviour as a whole [Rajbahadur et al. 2026, Section 1 Introduction]. More examples of programming may lower the score in mathematics, and this appears only in the trained model. No interface between the two groups could have stated it.
 

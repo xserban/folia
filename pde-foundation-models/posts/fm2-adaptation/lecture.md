@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.17 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Elhadidy et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 55 minutes at the default depth. This lecture builds on fm1.*
+*This lecture builds on fm1.*
 
 ## Introduction
 
@@ -88,14 +88,14 @@ $$
 
 where $L_{\text{lab}}$ compares predictions with labels of the new setting, the physics terms are the residuals of the new equation $\mathcal N[\,\cdot\,;\xi_{\text{new}}]$ (with $\xi_{\text{new}}$ its coefficients and other parameters) and its boundary and initial conditions, and $L_{\text{rep}}$ is the loss on stored samples of earlier tasks. Each of regimes 3 to 5 names $\phi$ and which of the coefficients $\lambda$ are non-zero. Regimes 1 and 2 train nothing at the new setting: they change the model’s input or the inference procedure, and the weights stay at their pretraining values. Regime 6 does not use $L(\phi)$ but minimises a teacher-matching loss (§6).
 
-| Regime | Trainable set $\phi$ at the new setting | Supervising signal | Labels of the new setting | Forgetting risk | Example |
-|:---|:---|:---|:---|:---|:---|
-| 1\. Conditioning, prompts | none | the setting $c$ enters as an input | none | none | CardioMM (§4) |
-| 2\. Data consistency | none | measurements $y$ through the forward operator $\mathcal M$ | none | none | CardioMM (§4) |
-| 3\. Physics-informed fine-tuning | all of $\theta_0$, or adapters | $\lambda_{\text{phys}} > 0$, $\lambda_{\text{lab}} = 0$ or small | 0 to a few | yes, if shared weights move | Poseidon, PI-MFM, UPAO (§2) |
-| 4\. PEFT and added layers | added parameters, $\theta_0$ frozen | $\lambda_{\text{lab}} > 0$ | a few | none, if the task is known | SLE-FNO, LoRA (§3) |
-| 5\. Full fine-tuning, replay | all of $\theta_0$ | $\lambda_{\text{lab}} > 0$, $\lambda_{\text{rep}} \ge 0$ | a few to many | highest | naive fine-tuning, replay (§5) |
-| 6\. Distillation | a new student $\phi_S$, teacher frozen | the teacher’s outputs | teacher-labelled | not applicable | TREX (§6) |
+| Regime                           | Trainable set $\phi$ at the new setting | Supervising signal                                        | Labels of the new setting | Forgetting risk             | Example                        |
+|:---------------------------------|:-----------------------------------------|:----------------------------------------------------------|:--------------------------|:----------------------------|:-------------------------------|
+| 1\. Conditioning, prompts        | none                                     | the setting $c$ enters as an input                    | none                      | none                        | CardioMM (§4)                  |
+| 2\. Data consistency             | none                                     | measurements $y$ through the forward operator $\mathcal M$ | none                      | none                        | CardioMM (§4)                  |
+| 3\. Physics-informed fine-tuning | all of $\theta_0$, or adapters              | $\lambda_{\text{phys}} > 0$, $\lambda_{\text{lab}} = 0$ or small                                 | 0 to a few                | yes, if shared weights move | Poseidon, PI-MFM, UPAO (§2)    |
+| 4\. PEFT and added layers        | added parameters, $\theta_0$ frozen         | $\lambda_{\text{lab}} > 0$                                                   | a few                     | none, if the task is known  | SLE-FNO, LoRA (§3)             |
+| 5\. Full fine-tuning, replay     | all of $\theta_0$                           | $\lambda_{\text{lab}} > 0$, $\lambda_{\text{rep}} \ge 0$                                          | a few to many             | highest                     | naive fine-tuning, replay (§5) |
+| 6\. Distillation                 | a new student $\phi_S$, teacher frozen    | the teacher’s outputs                                     | teacher-labelled          | not applicable              | TREX (§6)                      |
 
 The rows are ordered by the trainable set, with one exception: regime 3 is defined by its signal, a residual instead of labels, and can train all of $\theta_0$ (as regime 5 does) or only adapters (as regime 4 does). The regimes combine. UPAO trains low-rank adapters (regime 4) under a residual loss (regime 3), and replay is a version of full fine-tuning. Hypernetwork personalisation (pn2 §6), which generates task-specific weights from a description of the task, would be a seventh regime between 1 and 4.
 
@@ -356,12 +356,12 @@ If old and new data may both be kept, they can be trained on together. On real a
 Replay with weight $\gamma$ minimises $(1-\gamma)\,L_B + \gamma\,L_A$. With squared error in $\ln\tau_w$ and $x$ uniform, the two losses are $(w+2)^2$ and $(w+3)^2$ times the same constant, so the minimiser is $w = -2-\gamma$ (ours).
 
 | Replay weight $\gamma$ | Slope $w$ | Error on B | Error on A | Accuracy on B | Accuracy on A | Average |
-|:---|:---|---:|---:|---:|---:|---:|
-| 0 (naive fine-tuning) | $-2$ | 0% | 41.8% | 1.000 | 0.778 | 0.889 |
-| 0.1 | $-2.1$ | 5.2% | 38.6% | 0.969 | 0.793 | 0.881 |
-| 0.25 | $-2.25$ | 13.6% | 33.5% | 0.922 | 0.818 | 0.870 |
-| 0.5 | $-2.5$ | 29.3% | 23.9% | 0.839 | 0.866 | 0.853 |
-| 1 (no update) | $-3$ | 68.3% | 0% | 0.664 | 1.000 | 0.832 |
+|:-----------------------|:---------------|-----------:|-----------:|--------------:|--------------:|--------:|
+| 0 (naive fine-tuning)  | $-2$       |         0% |      41.8% |         1.000 |         0.778 |   0.889 |
+| 0.1                    | $-2.1$       |       5.2% |      38.6% |         0.969 |         0.793 |   0.881 |
+| 0.25                   | $-2.25$       |      13.6% |      33.5% |         0.922 |         0.818 |   0.870 |
+| 0.5                    | $-2.5$       |      29.3% |      23.9% |         0.839 |         0.866 |   0.853 |
+| 1 (no update)          | $-3$       |      68.3% |         0% |         0.664 |         1.000 |   0.832 |
 
 Naive fine-tuning forgets $1 - 0.778 = 0.222$ of task A. Replay moves accuracy from B to A, and in this toy never raises the average above naive fine-tuning: one weight has no room for two regimes, and every choice of it is a compromise. The added weight of §3 and the conditioned model of §4 reach 1.000 on both tasks. In the anchor replay does help (0.824 against 0.473), as it does for Walrus, because a network with millions of weights has room for both tasks if it is reminded of the old one. Replay cannot fix a model whose inputs do not distinguish two tasks that need different answers.
 
@@ -418,15 +418,15 @@ The backbone uses 4 Fourier layers with 64 hidden channels, lifting and projecti
 
 ### Results after the last stage
 
-| Method | A | B | C | D | Average | Mean forgetting |
-|:---|---:|---:|---:|---:|---:|---:|
-| SLE-FNO | 0.985 | 0.898 ± 0.024 | 0.789 ± 0.050 | 0.830 ± 0.022 | 0.876 | 0 |
-| LoRA | 0.985 | 0.894 ± 0.062 | 0.784 ± 0.045 | 0.838 ± 0.033 | 0.875 | 0 |
-| PiggyBack | 0.985 | 0.891 ± 0.028 | 0.781 ± 0.083 | 0.832 ± 0.021 | 0.872 | 0 |
-| Replay (K-means) | 0.841 ± 0.008 | 0.854 ± 0.046 | 0.740 ± 0.027 | 0.860 ± 0.037 | 0.824 | 0.077 |
-| Replay (reservoir) | 0.837 ± 0.006 | 0.830 ± 0.078 | 0.724 ± 0.089 | 0.862 ± 0.036 | 0.813 | 0.086 |
-| EWC | 0.756 ± 0.011 | 0.794 ± 0.047 | 0.750 ± 0.089 | 0.785 ± 0.020 | 0.771 | 0.114 |
-| Naive fine-tuning | 0.572 ± 0.018 | 0.265 ± 0.079 | 0.192 ± 0.103 | 0.864 ± 0.032 | 0.473 | 0.542 |
+| Method             |             A |             B |             C |             D | Average | Mean forgetting |
+|:-------------------|--------------:|--------------:|--------------:|--------------:|--------:|----------------:|
+| SLE-FNO            |         0.985 | 0.898 ± 0.024 | 0.789 ± 0.050 | 0.830 ± 0.022 |   0.876 |               0 |
+| LoRA               |         0.985 | 0.894 ± 0.062 | 0.784 ± 0.045 | 0.838 ± 0.033 |   0.875 |               0 |
+| PiggyBack          |         0.985 | 0.891 ± 0.028 | 0.781 ± 0.083 | 0.832 ± 0.021 |   0.872 |               0 |
+| Replay (K-means)   | 0.841 ± 0.008 | 0.854 ± 0.046 | 0.740 ± 0.027 | 0.860 ± 0.037 |   0.824 |           0.077 |
+| Replay (reservoir) | 0.837 ± 0.006 | 0.830 ± 0.078 | 0.724 ± 0.089 | 0.862 ± 0.036 |   0.813 |           0.086 |
+| EWC                | 0.756 ± 0.011 | 0.794 ± 0.047 | 0.750 ± 0.089 | 0.785 ± 0.020 |   0.771 |           0.114 |
+| Naive fine-tuning  | 0.572 ± 0.018 | 0.265 ± 0.079 | 0.192 ± 0.103 | 0.864 ± 0.032 |   0.473 |           0.542 |
 
 The rows are from the paper’s Tables 2 and 3: SLE-FNO’s [Elhadidy et al. 2026, Table 2], LoRA’s [Elhadidy et al. 2026, Table 2], PiggyBack’s [Elhadidy et al. 2026, Table 2], K-means replay’s [Elhadidy et al. 2026, Table 2], reservoir replay’s [Elhadidy et al. 2026, Table 2], and naive fine-tuning’s [Elhadidy et al. 2026, Table 2] final rows, with forgetting from §5. LwF, OGD, and GEM end at 0.565, 0.553, and 0.630 (§5).
 
@@ -457,23 +457,23 @@ Our additions: two test samples per split for tasks B to D, and a single-domain 
 
 Status: *supported* (the paper’s numbers show it in the setting stated), *partly supported* (shown, with a caveat that limits the reading), and *ours* (our own computation). The numbers are in the sections named.
 
-| Claim | Setting | Baseline | Result | Status |
-|:---|:---|:---|:---|:---|
-| Freezing the backbone and adding a task-specific part removes forgetting (§3, §7) (Elhadidy et al. 2026) | 2D TAWSS from concentration, FNO 2.41M, 4 tasks, 8 labels per new task, 10 runs, 2 test samples per split | naive fine-tuning, 8 continual-learning methods | mean forgetting 0 against 0.542; average 0.876 against 0.473 | supported |
-| SLE-FNO outperforms LoRA and PiggyBack (§7) (Elhadidy et al. 2026) | as above | LoRA, PiggyBack | 0.876, 0.875, 0.872; LoRA higher on D | partly supported: not separable within the spread |
-| A router can supply the task identity (§4) (Elhadidy et al. 2026) | as above, KPCA per task | task given | 456 of 460 correct; D at 80%, average 0.876 to 0.863 | supported, 10 runs; all errors are newest-task (D) samples sent to A, whose KPCA model is fitted on the largest dataset |
-| Physics-informed fine-tuning replaces most labels (§2) (Medvedev et al. 2026) | 2D Poisson, Poseidon-T 21M | data-driven fine-tuning | 1 label plus residual against 32 labels | partly supported: crossing points from curves, no error table |
-| Unseen equation families can be adapted without labels (§2) (Zhu et al. 2025a) | 1D time-dependent families, 3 held out | training from scratch | about 1% error against several per cent | partly supported: 1D only; pretraining used labels |
-| Pretraining helps label-free transfer across physics (§2) (Herle et al. 2026) | optical waveguides, Poseidon-L, Maxwell constraints | random initialisation | 14.3% and 20.5% against 32.4% and 30.4% | partly supported: two seeds per arm; a compact U-Net control had lower field error in one seed, and the authors call superiority unestablished |
-| Residual adaptation of LoRA modules approaches supervised LoRA (§2, §3) (Song et al. 2026) | 2D benchmarks, 182M backbone | supervised LoRA; scratch | within 2.5× on 7 of 8; 0.0060 against 0.3920 on TG 2D | supported for the same backbone; the paper’s 9.9× headline is across backbones; its adapter is about 4% better than standard LoRA on the same backbone (§2) |
-| LoRA on large operators recovers most of fine-tuning (§3) (Rautela et al. 2025) (Zhang et al. 2025c) | MORPH-FM-L, attention; large FNO variants | fully fine-tuned smaller model; adapters | matches the 126M model; markedly worse than adapters on Fourier layers | partly supported: depends on architecture and comparison |
-| A physical adapter improves few-shot transfer (§3) (Hassan et al. 2026) | coastal flood, 12 backbones | the same backbones without it | lower RMSE at every K ≥ 1 | supported for K ≥ 1; reversed at K = 0 |
-| Fine-tuning a foundation model on a new flow degrades its pretraining datasets fast (§5) (Mian et al. 2026) | Walrus-1.3B, Phase I fine-tuning on simulated cylinder flow | the pretrained model | one-step error up to 35× after 20 epochs | supported, one model, one flow, one seed per configuration |
-| 1% replay of the earlier task recovers most of its loss during real-data fine-tuning (§5) (Mian et al. 2026) | Walrus-1.3B, Phase II on PIV, replay of Phase I simulations (not of the pretraining corpus) | no replay | rollout NRMSE 0.377 to below 0.13, over 65% of the loss recovered | supported for the Phase I task only, one seed per configuration |
-| Joint training beats sequential fine-tuning (§5) (Rautela et al. 2026) | 4 RealPDEBench systems, MORPH trained from scratch at 2 sizes, fixed 1:1 mix | best non-joint protocol | 24 of 24 wins, bRMSE 49.1% lower on average | supported on balanced metrics; no pretrained model |
-| A small student can match its teacher (§6) (Musekamp et al. 2026) (Sănduleac et al. 2026) | Poseidon-L into TFNO; GridFM | the teacher; the student without distillation | matches or surpasses in the low-data settings; up to 48% lower error | supported in the settings tested |
-| Text conditioning improves zero-shot reconstruction at unseen centres (§4) (Wang et al. 2025c) | cardiac MRI, 4 external centres, retrospective undersampling | PromptMR, CardioSM | highest PSNR at all 4; +0.28 to +0.63 dB over CardioSM, +0.57 to +1.29 dB over PromptMR | supported zero-shot for the text (CardioSM gap); data consistency is shared by all learned baselines and not tested alone; one centre’s k-space is synthetic |
-| The toy’s numbers (§1 to §5) | Poiseuille wall shear, one weight |  | exact | ours |
+| Claim                                                                                                        | Setting                                                                                                   | Baseline                                        | Result                                                                                  | Status                                                                                                                                                       |
+|:-------------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|:------------------------------------------------|:----------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Freezing the backbone and adding a task-specific part removes forgetting (§3, §7) (Elhadidy et al. 2026)     | 2D TAWSS from concentration, FNO 2.41M, 4 tasks, 8 labels per new task, 10 runs, 2 test samples per split | naive fine-tuning, 8 continual-learning methods | mean forgetting 0 against 0.542; average 0.876 against 0.473                            | supported                                                                                                                                                    |
+| SLE-FNO outperforms LoRA and PiggyBack (§7) (Elhadidy et al. 2026)                                           | as above                                                                                                  | LoRA, PiggyBack                                 | 0.876, 0.875, 0.872; LoRA higher on D                                                   | partly supported: not separable within the spread                                                                                                            |
+| A router can supply the task identity (§4) (Elhadidy et al. 2026)                                            | as above, KPCA per task                                                                                   | task given                                      | 456 of 460 correct; D at 80%, average 0.876 to 0.863                                    | supported, 10 runs; all errors are newest-task (D) samples sent to A, whose KPCA model is fitted on the largest dataset                                      |
+| Physics-informed fine-tuning replaces most labels (§2) (Medvedev et al. 2026)                                | 2D Poisson, Poseidon-T 21M                                                                                | data-driven fine-tuning                         | 1 label plus residual against 32 labels                                                 | partly supported: crossing points from curves, no error table                                                                                                |
+| Unseen equation families can be adapted without labels (§2) (Zhu et al. 2025a)                               | 1D time-dependent families, 3 held out                                                                    | training from scratch                           | about 1% error against several per cent                                                 | partly supported: 1D only; pretraining used labels                                                                                                           |
+| Pretraining helps label-free transfer across physics (§2) (Herle et al. 2026)                                | optical waveguides, Poseidon-L, Maxwell constraints                                                       | random initialisation                           | 14.3% and 20.5% against 32.4% and 30.4%                                                 | partly supported: two seeds per arm; a compact U-Net control had lower field error in one seed, and the authors call superiority unestablished               |
+| Residual adaptation of LoRA modules approaches supervised LoRA (§2, §3) (Song et al. 2026)                   | 2D benchmarks, 182M backbone                                                                              | supervised LoRA; scratch                        | within 2.5× on 7 of 8; 0.0060 against 0.3920 on TG 2D                                   | supported for the same backbone; the paper’s 9.9× headline is across backbones; its adapter is about 4% better than standard LoRA on the same backbone (§2)  |
+| LoRA on large operators recovers most of fine-tuning (§3) (Rautela et al. 2025) (Zhang et al. 2025c)         | MORPH-FM-L, attention; large FNO variants                                                                 | fully fine-tuned smaller model; adapters        | matches the 126M model; markedly worse than adapters on Fourier layers                  | partly supported: depends on architecture and comparison                                                                                                     |
+| A physical adapter improves few-shot transfer (§3) (Hassan et al. 2026)                                      | coastal flood, 12 backbones                                                                               | the same backbones without it                   | lower RMSE at every K ≥ 1                                                               | supported for K ≥ 1; reversed at K = 0                                                                                                                       |
+| Fine-tuning a foundation model on a new flow degrades its pretraining datasets fast (§5) (Mian et al. 2026)  | Walrus-1.3B, Phase I fine-tuning on simulated cylinder flow                                               | the pretrained model                            | one-step error up to 35× after 20 epochs                                                | supported, one model, one flow, one seed per configuration                                                                                                   |
+| 1% replay of the earlier task recovers most of its loss during real-data fine-tuning (§5) (Mian et al. 2026) | Walrus-1.3B, Phase II on PIV, replay of Phase I simulations (not of the pretraining corpus)               | no replay                                       | rollout NRMSE 0.377 to below 0.13, over 65% of the loss recovered                       | supported for the Phase I task only, one seed per configuration                                                                                              |
+| Joint training beats sequential fine-tuning (§5) (Rautela et al. 2026)                                       | 4 RealPDEBench systems, MORPH trained from scratch at 2 sizes, fixed 1:1 mix                              | best non-joint protocol                         | 24 of 24 wins, bRMSE 49.1% lower on average                                             | supported on balanced metrics; no pretrained model                                                                                                           |
+| A small student can match its teacher (§6) (Musekamp et al. 2026) (Sănduleac et al. 2026)                    | Poseidon-L into TFNO; GridFM                                                                              | the teacher; the student without distillation   | matches or surpasses in the low-data settings; up to 48% lower error                    | supported in the settings tested                                                                                                                             |
+| Text conditioning improves zero-shot reconstruction at unseen centres (§4) (Wang et al. 2025c)               | cardiac MRI, 4 external centres, retrospective undersampling                                              | PromptMR, CardioSM                              | highest PSNR at all 4; +0.28 to +0.63 dB over CardioSM, +0.57 to +1.29 dB over PromptMR | supported zero-shot for the text (CardioSM gap); data consistency is shared by all learned baselines and not tested alone; one centre’s k-space is synthetic |
+| The toy’s numbers (§1 to §5)                                                                                 | Poiseuille wall shear, one weight                                                                         |                                                 | exact                                                                                   | ours                                                                                                                                                         |
 
 **Missing experiments.**
 

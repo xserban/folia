@@ -1,15 +1,15 @@
 # The training platform
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a training platform assigns servers to jobs, shares them between teams, stores their data, and tests them before use. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the price of storage, separate networks, and benchmarks). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.2 (the components of a stack), 5.1 (failures), 5.2 (checkpoints), and 5.3 (recovery).*
+*This lecture explains how a training platform assigns servers to jobs, shares them between teams, stores their data, and tests them before use. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the price of storage, separate networks, and benchmarks). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.2 (the components of a stack), 5.1 (failures), 5.2 (checkpoints), and 5.3 (recovery).*
 
 ## Introduction
 
 A researcher who trains a model on one server needs a free server. A job on 2,048 servers needs 2,048 of them at the same moment, connected in a suitable way, tested beforehand, and joined to a storage system that all of them can use at once. On a shared cluster, other teams want the same servers. The system that settles these questions is the *training platform*. It decides which job runs where and when, it provides the storage, and it admits only servers that have passed their tests.
 
-Lecture 0.2 introduced two of its parts, the scheduler and the storage system, as the components that all work of a laboratory shares (see Lecture 0.2 §1). It described what they exchange with the other components. The present lecture examines how they decide, and what their decisions cost. The previous lectures of Part 5 began with a job that was already running. Here the time before a job, between jobs, and after a failure is the subject.
+Lecture 0.2 introduced two of its parts, the scheduler and the storage system, as components that all work on a cluster shares (see Lecture 0.2 §2). It described what they exchange with the other components. The present lecture examines how they decide, and what their decisions cost. The previous lectures of Part 5 began with a job that was already running. Here the time before a job, between jobs, and after a failure is the subject.
 
 **Running examples.** The first is a job of our own invention on a cluster of 16 servers. It is small enough that every decision can be followed by hand. The second is the running example of Part 5, a job of the size of Llama 3 405B with 16,384 GPUs in 2,048 servers. Here it is placed on a hypothetical cluster of 2,304 servers, an eighth more than it needs.
 
@@ -133,7 +133,7 @@ What happens if a scheduler assigns servers one by one? Consider two jobs that e
 
 OpenAI described exactly this case for Kubernetes in 2021: with two experiments that each request the whole cluster, only half of the pods of each might be placed, and neither could make progress [OpenAI, Kubernetes at 7,500 nodes, Gang scheduling].
 
-The remedy is the rule that Lecture 0.2 §1 introduced as gang scheduling. The scheduler searches for places for all members of the job and assigns none of them until there are enough for all. The rule prevents the deadlock, but it does not make servers free.
+The remedy is the rule that Lecture 0.2 §2 introduced as gang scheduling. The scheduler searches for places for all members of the job and assigns none of them until there are enough for all. The rule prevents the deadlock, but it does not make servers free.
 
 Assign the servers of a synchronous job as one group. A part of the group is of no use to the job, and it is lost to all others.
 
@@ -350,7 +350,7 @@ Charge every protected hour to the share of a team. If the highest priority cost
 
 **In short.** Text for training is read slowly, media are read fast, and checkpoints are written in short bursts. The bursts determine the storage system, because they can exceed its average load many times. When several jobs share a store, their bursts can coincide.
 
-The storage system is the second component that all jobs share. Lecture 0.2 §4 and §5 treated it from the side of a single object: how a checkpoint travels to its reader, and what a restart asks of the store when every server reads at the same moment. Lecture 5.2 §4 treated the writing of one checkpoint. For a platform the question is how fast a store must be for all jobs together.
+The storage system is the second component that all jobs share. Lecture 0.2 §5 and §6 treated it from the side of a single object: how a checkpoint travels to its reader, and what a restart asks of the store when every server reads at the same moment. Lecture 5.2 §4 treated the writing of one checkpoint. For a platform the question is how fast a store must be for all jobs together.
 
 ### Three loads
 
@@ -360,7 +360,7 @@ A training job places three loads on the store, and they differ by orders of mag
 
 **Writing checkpoints.** The training state of a large model has several terabytes, and all servers write their parts at the same moment. Between two checkpoints, the job writes nothing.
 
-**Reading a checkpoint at a restart.** Here all servers read at once and wait for the slowest. If each of them fetches its own copy from the store, the load is many times the size of the checkpoint. If one copy is read and passed on, it is one checkpoint (see Lecture 0.2 §5).
+**Reading a checkpoint at a restart.** Here all servers read at once and wait for the slowest. If each of them fetches its own copy from the store, the load is many times the size of the checkpoint. If one copy is read and passed on, it is one checkpoint (see Lecture 0.2 §6).
 
 Estimate the three loads separately. For a text model, the checkpoints and the restarts determine the storage system, and not the training data.
 

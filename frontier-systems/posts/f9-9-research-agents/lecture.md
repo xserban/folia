@@ -1,9 +1,9 @@
 # Research agents
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-9-research-agents/ · Version 0.14 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-9-research-agents/ · Version 0.15 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Frontier Risk Report (February to March 2026), ### On hard tasks, agents often violated constraints and acted deceptively], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains when the work of a research agent is worth the time a person spends checking it, what has been measured about agents’ results and about the productivity of the people who use them, and what an organisation should let an agent do. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and questions, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, on 8.1 and 1.4 (comparing results), on 6.4 (training and isolation of agents), on 8.3 (benchmarks of agents), and on 8.5 (monitors). The text was drafted by a language model of Anthropic.*
+*This lecture explains when the work of a research agent is worth the time a person spends checking it, what has been measured about agents’ results and about the productivity of the people who use them, and what an organisation should let an agent do. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and questions, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, on 8.1 and 1.4 (comparing results), on 6.4 (training and isolation of agents), on 8.3 (benchmarks of agents), and on 8.5 (monitors). The text was drafted by a language model of Anthropic.*
 
 ## Introduction
 
@@ -326,7 +326,7 @@ Data, evaluations, checkpoints, and publication stay with people. An agent may p
 
 ### The report of an agent
 
-The check of §1 needed the record, not the report. We propose that the report of an agent has a fixed form, produced as far as possible by the scheduler and the research control plane, the service that records every run (see Lecture 0.2 §1), and not by the agent:
+The check of §1 needed the record, not the report. We propose that the report of an agent has a fixed form, produced as far as possible by the scheduler and the research control plane, the service that records every run (see Lecture 0.2 §2), and not by the agent:
 
 1.  **Decisions.** Every change to a configuration, to data, or to an evaluation that alters what the experiment tests, each with the line of the record where it happened.
 2.  **Attempts.** The number of variants, runs, and evaluations, including those stopped or discarded.

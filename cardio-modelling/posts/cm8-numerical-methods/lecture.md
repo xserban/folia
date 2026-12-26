@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. The lecture assumes cm1 and, for §4, the activation models of cm6. Readers without a course in numerical analysis should first read §S2 of M1 (weak form) and §§S1 to S3 of M2 (discretisation, time stepping, linear systems). cm5 helps with §§2, 3, and 7.*
+*Hover to see the passage they rest on. The lecture assumes cm1 and, for §4, the activation models of cm6. Readers without a course in numerical analysis should first read §S2 of M1 (weak form) and §§S1 to S3 of M2 (discretisation, time stepping, linear systems). cm5 helps with §§2, 3, and 7.*
 
 ## Introduction
 
@@ -11,14 +11,14 @@ The equations of blood flow and of electrical activation in the heart have no ge
 
 Two running examples supply the numbers. For flow, they are the ascending aorta and the common carotid artery of an illustrative adult at rest, as in cm1. For tissue, it is a benchmark block of ventricular muscle on which eleven codes were compared.
 
-| Quantity | Value | Origin |
-|----|----|----|
-| Diameter, ascending aorta and common carotid | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] and 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | At rest, adopted by a survey from one study each (cm1) (Williamson et al. 2024) |
-| Peak speed $U$, aorta and carotid | 0.32–0.71 and 0.23–0.30 m/s | Ours, from surveyed Reynolds numbers (cm1) |
-| Kinematic viscosity $\nu$ of blood | $3.30\times10^{-6}$ m²/s | From 3.5 mPa·s and 1060 kg/m³, assumed (cm1) |
-| Pulse wave speed $c$ | about 5 m/s [Westerhof et al. 2020, Pulse Wave Velocity] | At 20 years, from the carotid to the femoral artery, secondary source (Westerhof et al. 2020). For the carotid itself cm3 finds 6 to 8 m/s |
-| Heart rate | 1.2 Hz, one beat in 833 ms | Our choice |
-| Tissue block | 20 × 7 × 3 mm [Niederer et al. 2011, Table 3] | Benchmark definition (Niederer et al. 2011) |
+| Quantity                                     | Value                                                                                                                                   | Origin                                                                                                                                     |
+|----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Diameter, ascending aorta and common carotid | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] and 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | At rest, adopted by a survey from one study each (cm1) (Williamson et al. 2024)                                                            |
+| Peak speed $U$, aorta and carotid         | 0.32–0.71 and 0.23–0.30 m/s                                                                                                             | Ours, from surveyed Reynolds numbers (cm1)                                                                                                 |
+| Kinematic viscosity $\nu$ of blood          | $3.30\times10^{-6}$ m²/s                                                                                                                             | From 3.5 mPa·s and 1060 kg/m³, assumed (cm1)                                                                                               |
+| Pulse wave speed $c$                      | about 5 m/s [Westerhof et al. 2020, Pulse Wave Velocity]                                                                                | At 20 years, from the carotid to the femoral artery, secondary source (Westerhof et al. 2020). For the carotid itself cm3 finds 6 to 8 m/s |
+| Heart rate                                   | 1.2 Hz, one beat in 833 ms                                                                                                              | Our choice                                                                                                                                 |
+| Tissue block                                 | 20 × 7 × 3 mm [Niederer et al. 2011, Table 3]                                                                                           | Benchmark definition (Niederer et al. 2011)                                                                                                |
 
 Four difficulties follow from these numbers. Blood moves fast against its viscosity, so transport dominates diffusion on every affordable mesh. Blood is incompressible, so the pressure has no equation of its own. The electrical front in tissue is thinner than a millimetre and rises in about a millisecond. The pressure wave in an artery runs much faster than the blood.
 
@@ -109,10 +109,10 @@ Figure 2 shows the pressure when a small stabilising term is added, so that the 
 $$ The minimum runs over nonzero pressures with mean zero. The two norms are the root-mean-square sizes of the velocity gradient and of the pressure. In words, every pressure pattern must be felt by some velocity, and not arbitrarily weakly on fine meshes. The condition excludes equal-order continuous elements [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…]. It can be computed on a small grid:
 
 | Cells per side | Equal order: patterns not felt (without the constant) | Equal order: weakest pattern that is felt | Quadratic velocity: weakest pattern |
-|----|----|----|----|
-| 4 | 7 | 0.19 | 0.47 |
-| 8 | 7 | 0.11 | 0.46 |
-| 12 | 7 | 0.07 | 0.46 |
+|----------------|-------------------------------------------------------|-------------------------------------------|-------------------------------------|
+| 4              | 7                                                     | 0.19                                      | 0.47                                |
+| 8              | 7                                                     | 0.11                                      | 0.46                                |
+| 12             | 7                                                     | 0.07                                      | 0.46                                |
 
 Discrete inf-sup values $b$ in the square cavity (ours).
 
@@ -159,10 +159,10 @@ Figure 3 shows the result for a channel 8 mm high, the diameter of the carotid, 
 **Figure 3.** The splitting error of the pressure is largest at the walls and is much smaller when the old pressure is kept in the first step (teal) than when it is left out (magenta). Each point shows the largest error over one cycle, after the start has died away. *Try:* shorten the time step from 8 to 0.5 ms and compare how fast the two curves flatten. One wavelength of a prescribed oscillating flow between two walls, without an outlet and without the transport term. Other flows give errors of other sizes.
 
 | Time step | Wall shear stress error, pressure left out | Pressure kept | Error of the time step itself |
-|----|----|----|----|
-| 8 ms | 10.6% | 0.7% | 3.4% |
-| 4 ms | 5.4% | 0.2% | 1.7% |
-| 1 ms | 1.4% | 0.01% | 0.4% |
+|-----------|--------------------------------------------|---------------|-------------------------------|
+| 8 ms      | 10.6%                                      | 0.7%          | 3.4%                          |
+| 4 ms      | 5.4%                                       | 0.2%          | 1.7%                          |
+| 1 ms      | 1.4%                                       | 0.01%         | 0.4%                          |
 
 Largest errors over one cycle in the closed channel, as a share of the amplitude of the wall shear stress (ours). The wall shear stress is taken from the intermediate velocity, which sticks to the wall.
 
@@ -293,13 +293,13 @@ $$ where $\mathbf A$ collects inertia, transport, and viscosity, and $\mathbf B$
 **Small example.** The matrices of the stable pair of §2 are small enough to try. The load is the moving side of the cavity. The table counts the rounds needed to reduce the residual by a factor of $10^6$.
 
 | Unknowns | Steady, none | Steady, viscous | Short step, none | Short step, viscous | Short step, inertial | Short step, both |
-|----|----|----|----|----|----|----|
-| 123 | 68 | 9 | 92 | 11 | 3 | 3 |
-| 291 | 172 | 9 | 180 | 18 | 3 | 3 |
-| 531 | 246 | 9 | 243 | 25 | 3 | 3 |
-| 843 | 323 | 9 | 303 | 31 | 3 | 3 |
+|----------|--------------|-----------------|------------------|---------------------|----------------------|------------------|
+| 123      | 68           | 9               | 92               | 11                  | 3                    | 3                |
+| 291      | 172          | 9               | 180              | 18                  | 3                    | 3                |
+| 531      | 246          | 9               | 243              | 25                  | 3                    | 3                |
+| 843      | 323          | 9               | 303              | 31                  | 3                    | 3                |
 
-GMRES rounds in the square cavity without transport, by approximation of the pressure block (ours). “Short step” is 1 ms in a cavity of 10 mm with the viscosity of blood. Other loads give other counts. {style="width:100%;"}
+GMRES rounds in the square cavity without transport, by approximation of the pressure block (ours). “Short step” is 1 ms in a cavity of 10 mm with the viscosity of blood. Other loads give other counts.
 
 Without help the rounds grow with the number of unknowns. The other columns use a block preconditioner. A preconditioner turns the system into one whose matrix is closer to the identity. The first row of the system gives $\mathbf u = \mathbf A^{-1}(\mathbf f - \mathbf B^\top\mathbf p)$. Inserted in the second row, this leaves an equation for the pressure alone, $\mathbf B\mathbf A^{-1}\mathbf B^\top\mathbf p = \mathbf B\mathbf A^{-1}\mathbf f$. Its matrix $\mathbf S = \mathbf B\mathbf A^{-1}\mathbf B^\top$ is, up to the sign, the Schur complement. The preconditioner replaces $\mathbf S$ by something cheap.
 
@@ -331,13 +331,13 @@ For monodomain activation the system matrix is the mass matrix plus $\Delta t$ t
 
 A core-hour is one processor core used for one hour. The table converts reported runs (our conversion): a whole-heart model (Zingaro et al. 2023b), two test cases of a flow solver (Africa et al. 2023), and a typical figure for activation (Pezzuto et al. 2017).
 
-| Run | Size and step | Cores | Wall time as reported | Core-hours per beat (ours) |
-|----|----|----|----|----|
-| Whole heart, electromechanics | 451,250 unknowns (310,505 [Zingaro et al. 2023b, Table 1] electrical and 140,745 [Zingaro et al. 2023b, Table 1] mechanical), 0.05 and 1 ms | 240 | 1 h 20 min per beat [Zingaro et al. 2023b, Section 4.1 Computational setup] | 320 |
-| Whole heart, blood flow | 2,608,816 unknowns [Zingaro et al. 2023b, Table 1], 0.1 ms | 480 [Zingaro et al. 2023b, Section 4.1 Computational setup] | 56 h per beat | 26,880 |
-| Aorta with rigid walls, healthy child of 11 years | 2.9 million tetrahedra, 1 ms | 92 [Africa et al. 2023, Section 4.3 Application to a vascular case (Test III)] | 6.3 h for 3 beats | 193 |
-| Left atrium with moving walls | 2.4 million tetrahedra, 0.5 ms | 240 [Africa et al. 2023, Section 4.4 Application to a cardiac case (Test IV)] | about 22 h for 3 beats | 1,760 |
-| One beat, bidomain, typical | not stated | not stated | about a million core-seconds [Pezzuto et al. 2017, 1. Introduction] | about 280 |
+| Run                                               | Size and step                                                                                                                               | Cores                                                                          | Wall time as reported                                                       | Core-hours per beat (ours) |
+|---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------|----------------------------|
+| Whole heart, electromechanics                     | 451,250 unknowns (310,505 [Zingaro et al. 2023b, Table 1] electrical and 140,745 [Zingaro et al. 2023b, Table 1] mechanical), 0.05 and 1 ms | 240                                                                            | 1 h 20 min per beat [Zingaro et al. 2023b, Section 4.1 Computational setup] | 320                        |
+| Whole heart, blood flow                           | 2,608,816 unknowns [Zingaro et al. 2023b, Table 1], 0.1 ms                                                                                  | 480 [Zingaro et al. 2023b, Section 4.1 Computational setup]                    | 56 h per beat                                                               | 26,880                     |
+| Aorta with rigid walls, healthy child of 11 years | 2.9 million tetrahedra, 1 ms                                                                                                                | 92 [Africa et al. 2023, Section 4.3 Application to a vascular case (Test III)] | 6.3 h for 3 beats                                                           | 193                        |
+| Left atrium with moving walls                     | 2.4 million tetrahedra, 0.5 ms                                                                                                              | 240 [Africa et al. 2023, Section 4.4 Application to a cardiac case (Test IV)]  | about 22 h for 3 beats                                                      | 1,760                      |
+| One beat, bidomain, typical                       | not stated                                                                                                                                  | not stated                                                                     | about a million core-seconds [Pezzuto et al. 2017, 1. Introduction]         | about 280                  |
 
 Reported runs, one heartbeat each. The last row is a remark without a source, in a paper that proposes a faster method.
 
@@ -381,16 +381,16 @@ The aortic run is described as three beats of 0.95 s with a final time of 3.8 s,
 
 The table is a selection. It lists what the sources read for this lecture state, with their dates. If a function is not listed, the source does not mention it, which does not mean that it is missing.
 
-| Software | Covers | Numerical choices stated | Date of the sources |
-|----|----|----|----|
-| SimVascular with svMultiPhysics | Images to flow, moving walls [SimVascular website (read 2026-12), ¶8], electrophysiology | Tetrahedra, hexahedra, and wedges, SUPG and PSPG, generalised-α time stepping | Website, December 2026. Table, 2023. Review, 2025 |
-| lifex with lifex-cfd | Cardiac function [lifex website (read 2026-12), ¶2]: flow, electrophysiology, fibres, tissue mechanics [Brown et al. 2025, Section 7 Numerical formulations] | SUPG–PSPG or multiscale terms, backward differences of order 1–3, SIMPLE-type preconditioner | Papers, 2023 and 2024. Review, 2025. Website, December 2026 |
-| openCARP | Single cell to organ [openCARP website (read 2026-12), ¶1], electrophysiology | Operator splitting, exponential gate updates | Manual, 2021. Website, December 2026 |
-| fenicsx-beat | Monodomain electrophysiology, in Python [Finsberg 2025, Summary] | Finite elements of FEniCSx | Paper, October 2025 |
-| Chaste | Cardiac module in a library for computational biology | Finite elements on tetrahedra [Niederer et al. 2011, Table 4], consistent mass matrix, no operator splitting [Niederer et al. 2011, 6. Discussion] | Benchmark, 2011. Review, 2025 |
-| FEBio | General biomechanics, vascular flow [Africa et al. 2023, Section 1 Introduction], also used for the heart | Three-field elements against locking (2012), direct and iterative solvers [Africa et al. 2023, Table 1] and generalised-α time stepping (2023) | Paper, 2012. Table, 2023. Review, 2025 |
-| Oasis | Blood flow | Splitting of velocity and pressure [Africa et al. 2023, Table 1] | Table, 2023 |
-| Ambit | Multiphysics, on the Python-based FEniCS | SIMPLE-type block preconditioners | Paper, 2024. Review, 2025 |
+| Software                        | Covers                                                                                                                                                       | Numerical choices stated                                                                                                                           | Date of the sources                                         |
+|---------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| SimVascular with svMultiPhysics | Images to flow, moving walls [SimVascular website (read 2026-12), ¶8], electrophysiology                                                                     | Tetrahedra, hexahedra, and wedges, SUPG and PSPG, generalised-α time stepping                                                                      | Website, December 2026. Table, 2023. Review, 2025           |
+| lifex with lifex-cfd            | Cardiac function [lifex website (read 2026-12), ¶2]: flow, electrophysiology, fibres, tissue mechanics [Brown et al. 2025, Section 7 Numerical formulations] | SUPG–PSPG or multiscale terms, backward differences of order 1–3, SIMPLE-type preconditioner                                                       | Papers, 2023 and 2024. Review, 2025. Website, December 2026 |
+| openCARP                        | Single cell to organ [openCARP website (read 2026-12), ¶1], electrophysiology                                                                                | Operator splitting, exponential gate updates                                                                                                       | Manual, 2021. Website, December 2026                        |
+| fenicsx-beat                    | Monodomain electrophysiology, in Python [Finsberg 2025, Summary]                                                                                             | Finite elements of FEniCSx                                                                                                                         | Paper, October 2025                                         |
+| Chaste                          | Cardiac module in a library for computational biology                                                                                                        | Finite elements on tetrahedra [Niederer et al. 2011, Table 4], consistent mass matrix, no operator splitting [Niederer et al. 2011, 6. Discussion] | Benchmark, 2011. Review, 2025                               |
+| FEBio                           | General biomechanics, vascular flow [Africa et al. 2023, Section 1 Introduction], also used for the heart                                                    | Three-field elements against locking (2012), direct and iterative solvers [Africa et al. 2023, Table 1] and generalised-α time stepping (2023)     | Paper, 2012. Table, 2023. Review, 2025                      |
+| Oasis                           | Blood flow                                                                                                                                                   | Splitting of velocity and pressure [Africa et al. 2023, Table 1]                                                                                   | Table, 2023                                                 |
+| Ambit                           | Multiphysics, on the Python-based FEniCS                                                                                                                     | SIMPLE-type block preconditioners                                                                                                                  | Paper, 2024. Review, 2025                                   |
 
 Open-source software as described in the sources read for this lecture. Entries that rest on sources from 2011 to 2023 may be out of date.
 
@@ -406,16 +406,16 @@ The comparison table of 2023 is in the lifex-cfd paper (Africa et al. 2023), so 
 
 **In short.** Each difficulty has a standard answer, and each answer has a cost that should be checked. The table pairs them.
 
-| Difficulty | Number that signals it | Method | Price | Check |
-|----|----|----|----|----|
-| Transport dominates diffusion (§1) | $\mathrm{Pe}_h = Uh/2\nu$ above 1 | SUPG, multiscale terms, second-order upwind | Numerical diffusion, a parameter | Wall shear stress on two meshes |
-| Pressure patterns not felt by the velocity (§2) | Inf-sup value $b$ near 0, or falling with $h$ | Stable pair, or PSPG | More unknowns, or a parameter | Plot the pressure at the nodes |
-| Splitting of velocity and pressure (§3) | $\sqrt{\nu\Delta t}$ against the first cell | Keep the old pressure, repeat the steps, correct the update at outlets | Error at walls, and at outlets an error that the step does not remove | Halve the step. Repeat the two steps, which tests the shear stress and not the outlet pressure |
-| Thin activation front (§4) | Width of the front / $h$ | Fine mesh, or an eikonal model | Unknowns | Speed across the fibres |
-| Explicit diffusion (§4) | $\Delta t$ against $h^2/2\sum D$ | Implicit diffusion | One linear system per step | Front position at two steps |
-| Fast gates (§4) | $\Delta t$/time constant above 1 | Exponential update | First order in time | Upstroke at two steps |
-| Fast pressure wave (§5) | $\mathrm{Co} = (c+U)\Delta t/h$ above 1 | Second-order explicit scheme | Steps set by the smallest cell | Height of a travelling pulse |
-| Large saddle-point system (§6) | Rounds per step against mesh | Block preconditioner with an inertial and a viscous part | Work per round | Rounds on two meshes |
+| Difficulty                                      | Number that signals it                                  | Method                                                                 | Price                                                                 | Check                                                                                          |
+|-------------------------------------------------|---------------------------------------------------------|------------------------------------------------------------------------|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| Transport dominates diffusion (§1)              | $\mathrm{Pe}_h = Uh/2\nu$ above 1                                        | SUPG, multiscale terms, second-order upwind                            | Numerical diffusion, a parameter                                      | Wall shear stress on two meshes                                                                |
+| Pressure patterns not felt by the velocity (§2) | Inf-sup value $b$ near 0, or falling with $h$ | Stable pair, or PSPG                                                   | More unknowns, or a parameter                                         | Plot the pressure at the nodes                                                                 |
+| Splitting of velocity and pressure (§3)         | $\sqrt{\nu\Delta t}$ against the first cell                         | Keep the old pressure, repeat the steps, correct the update at outlets | Error at walls, and at outlets an error that the step does not remove | Halve the step. Repeat the two steps, which tests the shear stress and not the outlet pressure |
+| Thin activation front (§4)                      | Width of the front / $h$                           | Fine mesh, or an eikonal model                                         | Unknowns                                                              | Speed across the fibres                                                                        |
+| Explicit diffusion (§4)                         | $\Delta t$ against $h^2/2\sum D$                               | Implicit diffusion                                                     | One linear system per step                                            | Front position at two steps                                                                    |
+| Fast gates (§4)                                 | $\Delta t$/time constant above 1                          | Exponential update                                                     | First order in time                                                   | Upstroke at two steps                                                                          |
+| Fast pressure wave (§5)                         | $\mathrm{Co} = (c+U)\Delta t/h$ above 1                                        | Second-order explicit scheme                                           | Steps set by the smallest cell                                        | Height of a travelling pulse                                                                   |
+| Large saddle-point system (§6)                  | Rounds per step against mesh                            | Block preconditioner with an inertial and a viscous part               | Work per round                                                        | Rounds on two meshes                                                                           |
 
 The signals describe the model problems of §§1–6, which also give worked values. They are not limits for other problems.
 

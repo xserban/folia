@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.17 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026b, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. Numbers marked “our derivation” are computed by us, in the figure code or a separate script, from a synthetic model or from illustrative organ volumes, not taken from a paper.*
+*Numbers marked “our derivation” are computed by us, in the figure code or a separate script, from a synthetic model or from illustrative organ volumes, not taken from a paper.*
 
 ## Introduction
 
@@ -93,10 +93,10 @@ Side errors are the clearest region-level error, because the finding is right an
 
 Under a global representation, the running example’s three sentences fail in different ways:
 
-| Sentence | What the global vector can carry | Likely failure |
-|----|----|----|
-| 6 mm nodule, right lower lobe | weak evidence that a nodule exists somewhere | missed (signal diluted), or written with the wrong side or size |
-| small left pleural effusion | presence of effusion | side or size filled in from typical reports |
+| Sentence                       | What the global vector can carry                                                               | Likely failure                                                                        |
+|--------------------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| 6 mm nodule, right lower lobe  | weak evidence that a nodule exists somewhere                                                   | missed (signal diluted), or written with the wrong side or size                       |
+| small left pleural effusion    | presence of effusion                                                                           | side or size filled in from typical reports                                           |
 | coronary artery calcifications | presence of calcification, or only cues that predict it (age, emphysema, aortic calcification) | written correctly from co-occurring cues, without dependence on the coronary arteries |
 
 The third row is the one that accuracy metrics cannot detect: the sentence is correct, so it raises every score in P1.3, but it would also be written for a patient of the same age whose coronary arteries are clean. §4 builds the tests that tell these cases apart.
@@ -163,15 +163,15 @@ A region token helps only if the language model can tell what region it stands f
 
 ### Inputs to the language model by design
 
-| Design | Example | Visual tokens for the LLM | Mask at test time | Organ identity |
-|----|----|----|----|----|
-| Global vector | CT-CLIP embeddings in AdaRAG-CT (with 4 organ vectors from ViSD-Boost) | 5 vectors | not stated in AdaRAG-CT; yes for the ViSD-Boost vectors, per ORGANIC-3D’s description of ViSD-Boost | separate projector per vector |
-| Grid cells | grid-average baseline (P2.1) | e.g. 216 | no | position (P2.2) |
-| Mask-guided local features | Reg2RG | global 32 + texture and geometry per region | yes (SAT) | predicted region name |
-| Organ mask, one token per region | MedRegion-CT | slice tokens + 6 region tokens | yes (pseudo-masks) | `<region>` markers |
-| Mask-selected token sets | OmniCT | global tokens + $L_c$ tokens of the question’s target organ | yes (TotalSegmentator) | organ chosen per question |
-| Learned anatomy queries | ORGANIC-3D | 144 | no (masks only in a training loss) | fixed order |
-| Routed attention | FORA | all patch tokens for the classifier; 512 latent + focus tokens + zoomed views for the writer | yes, soft (classifier) | the finding’s route |
+| Design                           | Example                                                                | Visual tokens for the LLM                                                                    | Mask at test time                                                                                   | Organ identity                |
+|----------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|-------------------------------|
+| Global vector                    | CT-CLIP embeddings in AdaRAG-CT (with 4 organ vectors from ViSD-Boost) | 5 vectors                                                                                    | not stated in AdaRAG-CT; yes for the ViSD-Boost vectors, per ORGANIC-3D’s description of ViSD-Boost | separate projector per vector |
+| Grid cells                       | grid-average baseline (P2.1)                                           | e.g. 216                                                                                     | no                                                                                                  | position (P2.2)               |
+| Mask-guided local features       | Reg2RG                                                                 | global 32 + texture and geometry per region                                                  | yes (SAT)                                                                                           | predicted region name         |
+| Organ mask, one token per region | MedRegion-CT                                                           | slice tokens + 6 region tokens                                                               | yes (pseudo-masks)                                                                                  | `<region>` markers            |
+| Mask-selected token sets         | OmniCT                                                                 | global tokens + $L_c$ tokens of the question’s target organ                                | yes (TotalSegmentator)                                                                              | organ chosen per question     |
+| Learned anatomy queries          | ORGANIC-3D                                                             | 144                                                                                          | no (masks only in a training loss)                                                                  | fixed order                   |
+| Routed attention                 | FORA                                                                   | all patch tokens for the classifier; 512 latent + focus tokens + zoomed views for the writer | yes, soft (classifier)                                                                              | the finding’s route           |
 
 AdaRAG-CT’s input is a mixed case: each scan is represented by K = 5 embeddings, one global max-pooled CT-CLIP embedding and four ViSD-Boost organ embeddings [Liang et al. 2026a, Section 4.1 Base Model], and each has its own 2-layer projector [Liang et al. 2026a, Section 4.1 Base Model]. Its organ vectors are region tokens of the simplest kind, one per organ, with identity carried by which projector they pass through.
 
@@ -297,16 +297,16 @@ Localisation is not dependence. FORA’s authors state that their evidence decom
 
 For the three sentences of the running example, the tests above combine as follows.
 
-| Test | Nodule (right lower lobe) | Effusion (left) | Coronary calcification |
-|----|----|----|----|
-| Image removal | should disappear | should disappear | may survive (prior); compare with base rate |
-| Patient swap (IA-F1) | counts only if the other patient lacks it | same | likely matches many patients; IA-F1 discounts it |
-| Matched pair | pairs differing only in nodule | pairs differing only in effusion | pairs differing only in calcification, same emphysema status |
-| Organ erasure (target / control) | right lung / liver | left pleural space (not one of MedRegion-CT’s six regions; poorly separated from lung where it is a class) / liver | heart (excluded if defined by size; calcification is not) / liver |
-| Lobe erasure (LL) | right lower lobe should drop most | not applicable | not applicable |
-| Laterality swap | “left lower lobe” should score lower | “right pleural effusion” should score lower | not applicable |
-| Occlusion map | drop at the nodule | drop over the left base | drop over the coronary arteries, not the lungs |
-| Localisation vs chance | needs a nodule annotation; chance ≈ 0.004% in the right lung, 0.002% in both lungs | needs an effusion annotation | needs coronary annotations |
+| Test                             | Nodule (right lower lobe)                                                          | Effusion (left)                                                                                                    | Coronary calcification                                            |
+|----------------------------------|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| Image removal                    | should disappear                                                                   | should disappear                                                                                                   | may survive (prior); compare with base rate                       |
+| Patient swap (IA-F1)             | counts only if the other patient lacks it                                          | same                                                                                                               | likely matches many patients; IA-F1 discounts it                  |
+| Matched pair                     | pairs differing only in nodule                                                     | pairs differing only in effusion                                                                                   | pairs differing only in calcification, same emphysema status      |
+| Organ erasure (target / control) | right lung / liver                                                                 | left pleural space (not one of MedRegion-CT’s six regions; poorly separated from lung where it is a class) / liver | heart (excluded if defined by size; calcification is not) / liver |
+| Lobe erasure (LL)                | right lower lobe should drop most                                                  | not applicable                                                                                                     | not applicable                                                    |
+| Laterality swap                  | “left lower lobe” should score lower                                               | “right pleural effusion” should score lower                                                                        | not applicable                                                    |
+| Occlusion map                    | drop at the nodule                                                                 | drop over the left base                                                                                            | drop over the coronary arteries, not the lungs                    |
+| Localisation vs chance           | needs a nodule annotation; chance ≈ 0.004% in the right lung, 0.002% in both lungs | needs an effusion annotation                                                                                       | needs coronary annotations                                        |
 
 The liver serves as the control in every row for simplicity. It touches the diaphragm under the right lung and under the heart, so for the nodule and the calcification a more distant organ would be a cleaner control. The effusion row exposes a gap. The pleural space is not one of MedRegion-CT’s six regions. Where it is a class (Reg2RG, via SAT) it is poorly separated from the lung (§2). Whether ORGANIC-3D’s 16 organ groups include it is not stated in the text we have. Organ erasure for the effusion must therefore either erase the lung and pleura together or rely on a region whose boundary is uncertain. The calcification row is the main target of these tests: it is the sentence most likely to be correct without image dependence, and only the matched-pair, erasure, and occlusion tests can show it.
 
@@ -344,12 +344,12 @@ The training setup is small: LoRA of rank 32, a learning rate of 2 × 10⁻⁴, 
 
 The VLM ablation adds the terms one at a time. Plain fine-tuning gives answer AUROC 82.1 / 81.3 (CT-RATE / Merlin) and OE 9.0 / 9.4; adding the attention loss gives 85.8 / 86.8 and 15.5 / 15.1; adding the dependence loss gives 86.4 / 87.3 and 21.4 / 23.6; and answer-first reports give 86.3 / 87.6 and 28.1 / 22.2 [Liu et al. 2026b, Table 4], with OE computed on P(Yes) for the VLM [Liu et al. 2026b, Table 4].
 
-| VLM training | Answer AUROC (CT-RATE / Merlin) | Report F1 | Matched-pair (MP) AUROC | Organ-erasure (OE) ΔAUROC |
-|----|----|----|----|----|
-| plain fine-tuning | 82.1 / 81.3 | 22.6 / 2.1 | 76.1 / 80.5 | 9.0 / 9.4 |
-| \+ answer-attention loss | 85.8 / 86.8 | 27.4 / 12.1 | 80.4 / 85.3 | 15.5 / 15.1 |
-| \+ dependence loss | 86.4 / 87.3 | 19.8 / 10.9 | 82.1 / 86.5 | 21.4 / 23.6 |
-| \+ answer-first reports (final) | 86.3 / 87.6 | 56.8 / 37.7 | 82.8 / 86.0 | 28.1 / 22.2 |
+| VLM training                    | Answer AUROC (CT-RATE / Merlin) | Report F1   | Matched-pair (MP) AUROC | Organ-erasure (OE) ΔAUROC |
+|---------------------------------|---------------------------------|-------------|-------------------------|---------------------------|
+| plain fine-tuning               | 82.1 / 81.3                     | 22.6 / 2.1  | 76.1 / 80.5             | 9.0 / 9.4                 |
+| \+ answer-attention loss        | 85.8 / 86.8                     | 27.4 / 12.1 | 80.4 / 85.3             | 15.5 / 15.1               |
+| \+ dependence loss              | 86.4 / 87.3                     | 19.8 / 10.9 | 82.1 / 86.5             | 21.4 / 23.6               |
+| \+ answer-first reports (final) | 86.3 / 87.6                     | 56.8 / 37.7 | 82.8 / 86.0             | 28.1 / 22.2               |
 
 The table shows three things. First, the attention loss raised accuracy, not only dependence: the answer-attention loss raises answer AUROC from 82.1 and 81.3 to 85.8 and 86.8 [Liu et al. 2026b, Section 4.5 Ablation studies, ‘Each post-training component broadens VLM capability’]. Second, the dependence loss lowered CT-RATE report F1 from 27.4 to 19.8. It was the answer-first format, in which the report first lists the findings then writes the text, that brought report F1 to 56.8. Third, the final OE on Merlin (22.2) is slightly below the previous row (23.6). The rows are single runs, so differences of a point or two are within what a second seed might show.
 
@@ -417,15 +417,15 @@ AdaRAG-CT’s diagnosis (§1) and its remedy point in different directions. The 
 
 ### The systems
 
-| System | Visual interface to the LLM | LLM | Main benchmark and headline metric | Dependence measured? |
-|----|----|----|----|----|
-| ORGANIC-3D VLM | 144 anatomy-query tokens in fixed order, frozen encoder | Qwen3.5-4B + LoRA | CT-RATE, Merlin, ReXGroundingCT: answer AUROC 86.3 / 87.6 / 79.5; report F1 56.8 (CT-RATE) | yes: matched-pair (MP) AUROC, organ-erasure hit rate (OEH), image-attributable F1 (IA-F1) |
-| FORA | 512 latent tokens + focus tokens + concept plan (text) | Gemma-4-31B + LoRA | own test set and CT-RATE: report macro recall; localisation hit rate | localisation vs chance; no edits |
-| MedRegion-CT | slice tokens + 6 region tokens + lesion attributes (text) | LLaMA-3.1-8B + LoRA | RadGenome (structured, 1,551 scans): GREEN 0.4555 | no image edits (mask perturbation only) |
-| Reg2RG | global + texture and geometry per region (10 regions) | LLaMA2-7B | RadGenome-ChestCT: clinical F1 0.253 | no |
-| OmniCT | global tokens + tokens of the question’s target organ | Qwen2.5 (7B default) | slice and volume VQA benchmarks: 3D average 66.15 | whole-image only: mismatched and noise images |
-| AdaRAG-CT | 5 vectors (global + 4 organs) + retrieved sentences (text) | Llama-3.1-8B / 3.3-70B | CT-RATE validation: support-weighted clinical F1 0.480 (8B) | no |
-| AMOS-MM study | volume + mask embedded separately | 2B–14B | AMOS-MM validation (400): GREEN 0.372 with masks | no |
+| System         | Visual interface to the LLM                                | LLM                    | Main benchmark and headline metric                                                         | Dependence measured?                                                                      |
+|----------------|------------------------------------------------------------|------------------------|--------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| ORGANIC-3D VLM | 144 anatomy-query tokens in fixed order, frozen encoder    | Qwen3.5-4B + LoRA      | CT-RATE, Merlin, ReXGroundingCT: answer AUROC 86.3 / 87.6 / 79.5; report F1 56.8 (CT-RATE) | yes: matched-pair (MP) AUROC, organ-erasure hit rate (OEH), image-attributable F1 (IA-F1) |
+| FORA           | 512 latent tokens + focus tokens + concept plan (text)     | Gemma-4-31B + LoRA     | own test set and CT-RATE: report macro recall; localisation hit rate                       | localisation vs chance; no edits                                                          |
+| MedRegion-CT   | slice tokens + 6 region tokens + lesion attributes (text)  | LLaMA-3.1-8B + LoRA    | RadGenome (structured, 1,551 scans): GREEN 0.4555                                          | no image edits (mask perturbation only)                                                   |
+| Reg2RG         | global + texture and geometry per region (10 regions)      | LLaMA2-7B              | RadGenome-ChestCT: clinical F1 0.253                                                       | no                                                                                        |
+| OmniCT         | global tokens + tokens of the question’s target organ      | Qwen2.5 (7B default)   | slice and volume VQA benchmarks: 3D average 66.15                                          | whole-image only: mismatched and noise images                                             |
+| AdaRAG-CT      | 5 vectors (global + 4 organs) + retrieved sentences (text) | Llama-3.1-8B / 3.3-70B | CT-RATE validation: support-weighted clinical F1 0.480 (8B)                                | no                                                                                        |
+| AMOS-MM study  | volume + mask embedded separately                          | 2B–14B                 | AMOS-MM validation (400): GREEN 0.372 with masks                                           | no                                                                                        |
 
 ORGANIC-3D’s VLM is level with NV-Reason-CT on CT-RATE (AUROC 86.3 each) [Liu et al. 2026b, Section 4.4 VLMs, ‘Accurate VQA with far less training data’], a model trained on about 550K instructions from 70,111 CT scans [Liu et al. 2026b, Section 4.4 VLMs, ‘Accurate VQA with far less training data’]. NV-Reason-CT’s own paper counts the 70,111 as image inputs and does not equate them with distinct scans (P3.2). MedRegion-CT’s GREEN of 0.4555 [Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs, ‘Quantitative Results’] is on a structured version of RadGenome built by its authors, with all baselines fine-tuned on that structured dataset [Kyung et al. 2025b, Section 4.2 Comparison with State-of-the-Art 3D MLLMs]. AdaRAG-CT’s baseline numbers are taken from the original publications [Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’], so its comparison table mixes evaluation pipelines. Reg2RG ran its baselines itself, with LLaMA2-7B as the decoder and 32 visual tokens for all methods [Chen et al. 2024g, IV-B Implementation Details and Baselines]. That is the cleanest within-paper comparison of a region design, and it says nothing about dependence.
 
@@ -445,17 +445,17 @@ The OEH numbers come from the authors of one of the compared models, with an edi
 
 The tests of §4 and the caveats above suggest what a paper should report before claiming that its reports depend on the image. For each number: the dataset and split, the number of scans and of findings tested, and an interval.
 
-| Item | What to report |
-|----|----|
-| Image removal | accuracy or report F1 with no image, next to the sighted value |
-| Patient swap | IA-F1, or the F1 of each report against another patient’s reference |
-| Matched pairs | MP AUROC, the number of pairs per finding, and which labels were matched |
+| Item          | What to report                                                                                                           |
+|---------------|--------------------------------------------------------------------------------------------------------------------------|
+| Image removal | accuracy or report F1 with no image, next to the sighted value                                                           |
+| Patient swap  | IA-F1, or the F1 of each report against another patient’s reference                                                      |
+| Matched pairs | MP AUROC, the number of pairs per finding, and which labels were matched                                                 |
 | Organ erasure | target and control results separately, then their difference, for both AUROC and withdrawal; the fill; findings excluded |
-| Unseen edits | the same with an edit type not used in training |
-| Laterality | side-swap accuracy for findings with a side |
-| Localisation | hit rate with its chance level, per lesion type and size |
-| Text channels | report dependence on each text input, by editing it with the image fixed |
-| Segmenter | name and version, class mapping, failure rate on the findings tested, a random-region control |
+| Unseen edits  | the same with an edit type not used in training                                                                          |
+| Laterality    | side-swap accuracy for findings with a side                                                                              |
+| Localisation  | hit rate with its chance level, per lesion type and size                                                                 |
+| Text channels | report dependence on each text input, by editing it with the image fixed                                                 |
+| Segmenter     | name and version, class mapping, failure rate on the findings tested, a random-region control                            |
 
 ORGANIC-3D reports the patient-swap, matched-pair, and organ-erasure rows, laterality for its encoders, and unseen fills in a supplement. FORA reports the localisation row. MedRegion-CT checks its segmenter on micro-nodules and perturbs its masks. OmniCT runs a random-region control and the image-mismatch and noise tests. None reports the text-channel row.
 

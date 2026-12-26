@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/angio-recon/posts/ar6-generative-kinetics/ · Version 0.8 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wang et al. 2026, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 33 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1 (null space) and ar3, and uses the metrics of ar7.*
+*Hover to see the passage they rest on. This lecture builds on ar1 (null space) and ar3, and uses the metrics of ar7.*
 
 ## Introduction
 
@@ -175,18 +175,18 @@ Proposition 1 of the paper assumes the velocity is Lipschitz in $x$ and $t$ and 
 
 The experiments are 2D, on simulated parallel-beam projections of two CT datasets, the AAPM low-dose CT data and the lung task of the Medical Segmentation Decathlon, with one test patient per dataset (details at the research depth). The paper’s ± values, omitted from the table, therefore describe the spread over slices of one patient, not over patients.
 
-| Dataset, 40 views | Method | PSNR (dB) | SSIM | Data fit | NFE | Time (s) |
-|----|----|----|----|----|----|----|
-| AAPM | DPS | 30.05 [Shi et al. 2026, Table 1] | 0.795 [Shi et al. 2026, Table 1] | 261.35 [Shi et al. 2026, Table 1] | 1000 [Shi et al. 2026, Table 1] | 142.16 [Shi et al. 2026, Table 1] |
-| AAPM | ADMM-TV | 31.94 [Shi et al. 2026, Table 1] | 0.836 [Shi et al. 2026, Table 1] | 22.11 [Shi et al. 2026, Table 1] | – | 9.85 [Shi et al. 2026, Table 1] |
-| AAPM | DDS | 31.06 [Shi et al. 2026, Table 1] | 0.834 [Shi et al. 2026, Table 1] | 19.09 [Shi et al. 2026, Table 1] | 50 [Shi et al. 2026, Table 1] | 3.83 [Shi et al. 2026, Table 1] |
-| AAPM | FMCT | 31.63 [Shi et al. 2026, Table 1] | 0.810 [Shi et al. 2026, Table 1] | 60.57 [Shi et al. 2026, Table 1] | 25 [Shi et al. 2026, Table 1] | 1.92 [Shi et al. 2026, Table 1] |
-| AAPM | EFMCT | 31.52 [Shi et al. 2026, Table 1] | 0.832 [Shi et al. 2026, Table 1] | 182.80 [Shi et al. 2026, Table 1] | 7 [Shi et al. 2026, Table 1] | 0.83 [Shi et al. 2026, Table 1] |
-| Decathlon | DDS | 37.66 [Shi et al. 2026, Table 1] | 0.923 [Shi et al. 2026, Table 1] | 15.10 [Shi et al. 2026, Table 1] | 100 [Shi et al. 2026, Table 1] | 7.65 [Shi et al. 2026, Table 1] |
-| Decathlon | FMCT | 37.65 [Shi et al. 2026, Table 1] | 0.912 [Shi et al. 2026, Table 1] | 334.44 [Shi et al. 2026, Table 1] | 50 [Shi et al. 2026, Table 1] | 4.09 [Shi et al. 2026, Table 1] |
-| Decathlon | EFMCT | 37.56 [Shi et al. 2026, Table 1] | 0.940 [Shi et al. 2026, Table 1] | 621.99 [Shi et al. 2026, Table 1] | 11 [Shi et al. 2026, Table 1] | 1.72 [Shi et al. 2026, Table 1] |
+| Dataset, 40 views | Method  | PSNR (dB)                        | SSIM                             | Data fit                          | NFE                             | Time (s)                          |
+|-------------------|---------|----------------------------------|----------------------------------|-----------------------------------|---------------------------------|-----------------------------------|
+| AAPM              | DPS     | 30.05 [Shi et al. 2026, Table 1] | 0.795 [Shi et al. 2026, Table 1] | 261.35 [Shi et al. 2026, Table 1] | 1000 [Shi et al. 2026, Table 1] | 142.16 [Shi et al. 2026, Table 1] |
+| AAPM              | ADMM-TV | 31.94 [Shi et al. 2026, Table 1] | 0.836 [Shi et al. 2026, Table 1] | 22.11 [Shi et al. 2026, Table 1]  | –                               | 9.85 [Shi et al. 2026, Table 1]   |
+| AAPM              | DDS     | 31.06 [Shi et al. 2026, Table 1] | 0.834 [Shi et al. 2026, Table 1] | 19.09 [Shi et al. 2026, Table 1]  | 50 [Shi et al. 2026, Table 1]   | 3.83 [Shi et al. 2026, Table 1]   |
+| AAPM              | FMCT    | 31.63 [Shi et al. 2026, Table 1] | 0.810 [Shi et al. 2026, Table 1] | 60.57 [Shi et al. 2026, Table 1]  | 25 [Shi et al. 2026, Table 1]   | 1.92 [Shi et al. 2026, Table 1]   |
+| AAPM              | EFMCT   | 31.52 [Shi et al. 2026, Table 1] | 0.832 [Shi et al. 2026, Table 1] | 182.80 [Shi et al. 2026, Table 1] | 7 [Shi et al. 2026, Table 1]    | 0.83 [Shi et al. 2026, Table 1]   |
+| Decathlon         | DDS     | 37.66 [Shi et al. 2026, Table 1] | 0.923 [Shi et al. 2026, Table 1] | 15.10 [Shi et al. 2026, Table 1]  | 100 [Shi et al. 2026, Table 1]  | 7.65 [Shi et al. 2026, Table 1]   |
+| Decathlon         | FMCT    | 37.65 [Shi et al. 2026, Table 1] | 0.912 [Shi et al. 2026, Table 1] | 334.44 [Shi et al. 2026, Table 1] | 50 [Shi et al. 2026, Table 1]   | 4.09 [Shi et al. 2026, Table 1]   |
+| Decathlon         | EFMCT   | 37.56 [Shi et al. 2026, Table 1] | 0.940 [Shi et al. 2026, Table 1] | 621.99 [Shi et al. 2026, Table 1] | 11 [Shi et al. 2026, Table 1]   | 1.72 [Shi et al. 2026, Table 1]   |
 
-Selected rows of Table 1 of the EFMCT paper, 40 views, means only. PSNR is the peak signal-to-noise ratio, SSIM the structural similarity index, ADMM-TV a classical total-variation solver (ADMM, the alternating direction method of multipliers). Data fit is the measurement residual, lower is better. Times on an RTX 4090 [Shi et al. 2026, Table 1]. {style="width:100%;"}
+Selected rows of Table 1 of the EFMCT paper, 40 views, means only. PSNR is the peak signal-to-noise ratio, SSIM the structural similarity index, ADMM-TV a classical total-variation solver (ADMM, the alternating direction method of multipliers). Data fit is the measurement residual, lower is better. Times on an RTX 4090 [Shi et al. 2026, Table 1].
 
 The speed gains are large: on AAPM, EFMCT takes 0.83 s against 142.16 s for 1000-step DPS, 171 times faster, and against the fastest diffusion baseline, DDS, it is 4.6 times faster on AAPM and 4.4 times on Decathlon (ours, from the table). Quality is close: EFMCT is within 0.5 dB of the best PSNR in each of the four settings of the paper’s Table 1, 20 and 40 views on both datasets (ours), and EFMCT has the highest SSIM on Decathlon. The cost is the data fit. ADMM-TV and DDS achieve the best and second-best data fidelity [Shi et al. 2026, Section 3 Results], and EFMCT’s residual is 9.6 times that of DDS on 40-view AAPM and 41 times on 40-view Decathlon (ours). The paper does not explain the larger residual. A larger residual means the reconstruction fits the measurements less well, a measurement-space matter (§4).
 
@@ -272,14 +272,14 @@ For a single path length the noise amplification is $1/\sin\theta$, 1.60 at 39 d
 
 #### Results table and the closest comparisons (research level)
 
-| Input | Method | O-Dice, internal | DOA, internal | O-Dice, external | DOA, external |
-|----|----|----|----|----|----|
-| One run | X-Strata | 0.641 [Wen et al. 2026, Table 1] | 0.528 [Wen et al. 2026, Table 1] | 0.552 [Wen et al. 2026, Table 1] | 0.496 [Wen et al. 2026, Table 1] |
-| Two runs | C2RV, projected | 0.679 [Wen et al. 2026, Table 1] | 0.662 [Wen et al. 2026, Table 1] | 0.630 [Wen et al. 2026, Table 1] | 0.626 [Wen et al. 2026, Table 1] |
-| Two runs | Moment-anchored centreline stereo | – | 0.691 [Wen et al. 2026, Table 1] | – | 0.652 [Wen et al. 2026, Table 1] |
-| Two runs | X-Strata | 0.693 [Wen et al. 2026, Table 1] | 0.703 [Wen et al. 2026, Table 1] | 0.641 [Wen et al. 2026, Table 1] | 0.659 [Wen et al. 2026, Table 1] |
+| Input    | Method                            | O-Dice, internal                 | DOA, internal                    | O-Dice, external                 | DOA, external                    |
+|----------|-----------------------------------|----------------------------------|----------------------------------|----------------------------------|----------------------------------|
+| One run  | X-Strata                          | 0.641 [Wen et al. 2026, Table 1] | 0.528 [Wen et al. 2026, Table 1] | 0.552 [Wen et al. 2026, Table 1] | 0.496 [Wen et al. 2026, Table 1] |
+| Two runs | C2RV, projected                   | 0.679 [Wen et al. 2026, Table 1] | 0.662 [Wen et al. 2026, Table 1] | 0.630 [Wen et al. 2026, Table 1] | 0.626 [Wen et al. 2026, Table 1] |
+| Two runs | Moment-anchored centreline stereo | –                                | 0.691 [Wen et al. 2026, Table 1] | –                                | 0.652 [Wen et al. 2026, Table 1] |
+| Two runs | X-Strata                          | 0.693 [Wen et al. 2026, Table 1] | 0.703 [Wen et al. 2026, Table 1] | 0.641 [Wen et al. 2026, Table 1] | 0.659 [Wen et al. 2026, Table 1] |
 
-Selected rows of Table 1 of the X-Strata paper. Internal: centres A and B, 98 patients. External: centre C, 122 patients (Wen et al. 2026). {style="width:100%;"}
+Selected rows of Table 1 of the X-Strata paper. Internal: centres A and B, 98 patients. External: centre C, 122 patients (Wen et al. 2026).
 
 The network encodes each frame with DINOv2 ViT-B/14 and LoRA [Wen et al. 2026, Section 4.1 Encoding a cine run and a view pair], that is, with a self-supervised image encoder adapted by low-rank adaptation (LoRA) of its weights. DINOv2 was pretrained to give features that work across image distributions and tasks without finetuning [Oquab et al. 2023, Abstract]. Separate streams compare frames within a run and positions across runs, which keeps a change in bolus timing from serving as a cross-view correspondence [Wen et al. 2026, Section 4.1 Encoding a cine run and a view pair].
 
@@ -295,15 +295,15 @@ The order probabilities are scored for calibration by the expected calibration e
 
 **In short.** None of the studies in this lecture tests a 3D coronary reconstruction from real patient angiograms against a 3D reference. The coronary prior is tested on simulated projections. The fast flow samplers are tested on 2D CT slices, not on angiography. The kinetics method is tested on real patients, but in 2D, and only on patients who also had a 3D scan.
 
-| Study | Data | Views | Reference | Patients or cases | Comparisons |
-|----|----|----|----|----|----|
-| Coronary diffusion prior | Simulated from coronary CT angiography, 128³ | 2, 4, 8 over 180° [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement] | Source tree | 50 evaluation trees | Own baselines, same pipeline |
-| FMCT and EFMCT | AAPM and Decathlon lung CT, 2D slices, parallel beam | 20, 40 | Full-view image | One test patient per dataset | Baselines rerun by the authors |
-| LUCID (§3, research depth) | AAPM CT, 2D slices, fan beam, no noise | 40, 60, 80 [Duan et al. 2026, Table in III Experiments] of 720 [Duan et al. 2026, III-A Experimental Setup, ‘III-A 1 Datasets’] | Full-view image | One test patient | Baselines rerun by the authors |
-| X-Strata | Clinical cine DSA, three centres, one vendor | 1 or 2 runs | Registered 3D-RA | 98 internal, 122 external | 14 baselines [Wen et al. 2026, Abstract], paired intervals |
-| DiffuX2CT (§1, research depth) | CT with digitally reconstructed radiographs (DRR) as X-rays: lumbar spine, chest, spine, and pelvis | 2 orthogonal | CT | 37 test (LumbarV) [Liu et al. 2024b, Section 4.1 Datasets], plus 101 [Liu et al. 2024b, Section 4.1 Datasets], 102 [Liu et al. 2024b, Section 4.1 Datasets], and 50 [Liu et al. 2024b, Section 4.1 Datasets] test on three public sets | Baselines by the authors |
+| Study                          | Data                                                                                                | Views                                                                                                                           | Reference        | Patients or cases                                                                                                                                                                                                                      | Comparisons                                                |
+|--------------------------------|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| Coronary diffusion prior       | Simulated from coronary CT angiography, 128³                                                        | 2, 4, 8 over 180° [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement]                                | Source tree      | 50 evaluation trees                                                                                                                                                                                                                    | Own baselines, same pipeline                               |
+| FMCT and EFMCT                 | AAPM and Decathlon lung CT, 2D slices, parallel beam                                                | 20, 40                                                                                                                          | Full-view image  | One test patient per dataset                                                                                                                                                                                                           | Baselines rerun by the authors                             |
+| LUCID (§3, research depth)     | AAPM CT, 2D slices, fan beam, no noise                                                              | 40, 60, 80 [Duan et al. 2026, Table in III Experiments] of 720 [Duan et al. 2026, III-A Experimental Setup, ‘III-A 1 Datasets’] | Full-view image  | One test patient                                                                                                                                                                                                                       | Baselines rerun by the authors                             |
+| X-Strata                       | Clinical cine DSA, three centres, one vendor                                                        | 1 or 2 runs                                                                                                                     | Registered 3D-RA | 98 internal, 122 external                                                                                                                                                                                                              | 14 baselines [Wen et al. 2026, Abstract], paired intervals |
+| DiffuX2CT (§1, research depth) | CT with digitally reconstructed radiographs (DRR) as X-rays: lumbar spine, chest, spine, and pelvis | 2 orthogonal                                                                                                                    | CT               | 37 test (LumbarV) [Liu et al. 2024b, Section 4.1 Datasets], plus 101 [Liu et al. 2024b, Section 4.1 Datasets], 102 [Liu et al. 2024b, Section 4.1 Datasets], and 50 [Liu et al. 2024b, Section 4.1 Datasets] test on three public sets | Baselines by the authors                                   |
 
-Scope of the evaluations cited in this lecture, read from the papers. {style="width:100%;"}
+Scope of the evaluations cited in this lecture, read from the papers.
 
 Four consequences follow. First, numbers from different papers are not comparable even when the dataset name and view count match: the two DPS results at 40 AAPM views, 30.05 dB in the EFMCT paper and 32.25 dB in the LUCID paper, differ by 2.20 dB, more than the spread of all methods other than FBP in that setting of the EFMCT paper (1.94 dB) and more than LUCID’s lead over the next method in its own 40-view column (1.90 dB) (ours, §3 at the research depth). Second, the CT benchmarks score image fidelity on soft tissue and bone, while vessels are scored on thin structures by Dice and clDice (ar7), so the speed and data-fit trade-off of the samplers is untested on vessels. Third, the one clinical study supports its own endpoints, overlap Dice and depth order on 2D runs, and makes no claim of patient benefit. The authors state that extending X-Strata to patients with only 2D angiography and relating recovered kinetics to residual-filling grades require a separate clinical reference [Wen et al. 2026, Section 6 Discussion, ‘Kinetics and clinical use’]. Fourth, for parametric imaging maps (PIMs) of contrast timing from DSA, a phantom study warned early that one PIM cannot be treated as a standalone diagnosis tool [Ionita et al. 2014, 4. Discussions], because the timing parameters move with the injection. The coronary study’s conclusion keeps the same limit: clinical validation remains necessary [Wang et al. 2026, Abstract].
 

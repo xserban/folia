@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.25 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [De Florio et al. 2024, Section 2 The CVSim-6 cardiovascular model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 55 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn1 and pn2.*
+*Hover to see the passage they rest on. This lecture builds on pn1 and pn2.*
 
 ## Introduction
 
@@ -234,14 +234,14 @@ The settings are modest. All methods use a network with 2 hidden layers of width
 
 The one-dimensional inverse problem has an unknown reaction rate $k$ with exact value 0.7. 32 sensors for $f$ are placed equidistantly [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…], plus two boundary sensors and 6 interior sensors for $u$ to help identify $k$ [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…], at noise scales 0.01 and 0.1. Table 1 of the paper gives:
 
-| Noise |  | HMC | VI | Dropout 1% | Dropout 5% |
-|----|----|----|----|----|----|
-| 0.01 | mean | 0.705 [Yang et al. 2020, Table 1] | 0.708 | 0.714 | 0.669 |
-|  | sd | 5.75 × 10⁻³ [Yang et al. 2020, Table 1] | 4.01 × 10⁻³ | 4.38 × 10⁻³ | 2.02 × 10⁻² |
-| 0.1 | mean | 0.665 [Yang et al. 2020, Table 1] | 0.775 | 0.746 | 0.633 |
-|  | sd | 5.63 × 10⁻² [Yang et al. 2020, Table 1] | 3.58 × 10⁻² | 6.51 × 10⁻³ | 6.45 × 10⁻³ |
+| Noise |      | HMC                                     | VI          | Dropout 1%  | Dropout 5%  |
+|-------|------|-----------------------------------------|-------------|-------------|-------------|
+| 0.01  | mean | 0.705 [Yang et al. 2020, Table 1]       | 0.708       | 0.714       | 0.669       |
+|       | sd   | 5.75 × 10⁻³ [Yang et al. 2020, Table 1] | 4.01 × 10⁻³ | 4.38 × 10⁻³ | 2.02 × 10⁻² |
+| 0.1   | mean | 0.665 [Yang et al. 2020, Table 1]       | 0.775       | 0.746       | 0.633       |
+|       | sd   | 5.63 × 10⁻² [Yang et al. 2020, Table 1] | 3.58 × 10⁻² | 6.51 × 10⁻³ | 6.45 × 10⁻³ |
 
-Estimates of the reaction rate $k$ (exact 0.7) in the one-dimensional inverse diffusion–reaction problem, by method and noise scale; Yang et al., Table 1. {style="width:100%;"}
+Estimates of the reaction rate $k$ (exact 0.7) in the one-dimensional inverse diffusion–reaction problem, by method and noise scale; Yang et al., Table 1.
 
 - For HMC, the predicted means of $k$ using HMC are quite accurate, with error less than one standard deviation, and the standard deviation increases with the noise scale [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…].
 - For VI, the errors are larger than for HMC, although bounded by two standard deviations [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…]. At noise 0.1 the error 0.075 is 2.09 standard deviations by our arithmetic, so the bound holds only approximately (see the trail).
@@ -293,11 +293,11 @@ The Laplace approximation also gives an approximation of the evidence $p(D)$ in 
 
 Psaros et al. compare these methods on the same problems (Psaros et al. 2022). On cost, for the function-approximation problem and 50 leapfrog steps HMC costs, indicatively, 4 to 5 times more than standard training [Psaros et al. 2022, Section 6.6 Performance versus cost], Laplace costs slightly more than standard training [Psaros et al. 2022, Section 6.6 Performance versus cost], and a deep ensemble costs the same as standard training if run in parallel or $M$ times more if run serially [Psaros et al. 2022, Section 6.6 Performance versus cost]. One of their timing tables reads, in CPU seconds:
 
-| Method | HMC | Langevin dynamics | Mean-field VI | MC dropout | Laplace | Deep ensemble (10, serial) | Snapshot ensemble | SWAG |
-|----|----|----|----|----|----|----|----|----|
-| CPU (s) | 131.5 [Psaros et al. 2022, Table 14] | 44.4 | 19.5 | 41.7 | 60.3 | 359.8 | 31.9 | 36.6 |
+| Method  | HMC                                  | Langevin dynamics | Mean-field VI | MC dropout | Laplace | Deep ensemble (10, serial) | Snapshot ensemble | SWAG |
+|---------|--------------------------------------|-------------------|---------------|------------|---------|----------------------------|-------------------|------|
+| CPU (s) | 131.5 [Psaros et al. 2022, Table 14] | 44.4              | 19.5          | 41.7       | 60.3    | 359.8                      | 31.9              | 36.6 |
 
-CPU time of eight uncertainty methods on one function-approximation problem; Psaros et al., Table 14. The deep-ensemble time is the total for $M = 10$ trainings performed serially [Psaros et al. 2022, Table 14], and the table is not intended for comparison between CPU and GPU [Psaros et al. 2022, Table 14]. {style="width:100%;"}
+CPU time of eight uncertainty methods on one function-approximation problem; Psaros et al., Table 14. The deep-ensemble time is the total for $M = 10$ trainings performed serially [Psaros et al. 2022, Table 14], and the table is not intended for comparison between CPU and GPU [Psaros et al. 2022, Table 14].
 
 On quality, the most expensive methods, HMC and deep ensembles, are expected to perform best [Psaros et al. 2022, Section 6.6 Performance versus cost], and their performance can be enhanced significantly if the prior of HMC is learned or the hyperparameters of the ensemble are tuned [Psaros et al. 2022, Section 6.6 Performance versus cost]. The cheaper ones, with the exception of Laplace, are less calibrated than HMC and deep ensembles, and their epistemic uncertainties do not increase consistently with increasing noise and decreasing dataset size [Psaros et al. 2022, Section 6.6 Performance versus cost]. The authors found that Laplace, mean-field VI, and snapshot ensembles provide a good trade-off between performance and cost [Psaros et al. 2022, Section 6.6 Performance versus cost]. For dropout they add that there are cases in which MC dropout performs much better than HMC on the metrics used, although it may give over-confident predictions, especially out of distribution [Psaros et al. 2022, Section 7.2 Findings]. A good score on one metric does not make an interval honest (§6).
 
@@ -307,12 +307,12 @@ MC X-TFC is an ensemble. Multiple instances are trained independently on synthet
 
 That spread depends on the range of the random weights. On the test problem the hidden weights are drawn from $\mathcal U[-B, B]$ with either $B = 1$ or $B = 15$ [De Florio et al. 2024, Section 4.1 Decomposition of total uncertainty], and a larger $B$ results in larger epistemic (and total) uncertainty [De Florio et al. 2024, Section 4.1 Decomposition of total uncertainty]. The appendix confirms that the predicted epistemic uncertainty is sensitive to the scale of the randomly initialised weights and biases [De Florio et al. 2024, Appendix C Ablation study of MC X-TFC in quantifying epistemic uncertainty for the harmon…]. The estimates of the rate $k$ (exact 1) show it:
 
-| Method | Estimate of $k$ | Wall time (s) |
-|----|----|----|
-| MC X-TFC, $B = 1$ | 0.9840 ± 0.0536 [De Florio et al. 2024, Table 2] | 17.12 |
-| MC X-TFC, $B = 15$ | 0.9765 ± 0.0747 [De Florio et al. 2024, Table 2] | 5.42 |
-| Ensemble of 10 PINNs | 0.9313 ± 0.0317 [De Florio et al. 2024, Table 2] | 55.28 |
-| B-PINN (HMC) | 0.9595 ± 0.0354 [De Florio et al. 2024, Table 2] | 28.29 |
+| Method               | Estimate of $k$                             | Wall time (s) |
+|----------------------|--------------------------------------------------|---------------|
+| MC X-TFC, $B = 1$   | 0.9840 ± 0.0536 [De Florio et al. 2024, Table 2] | 17.12         |
+| MC X-TFC, $B = 15$   | 0.9765 ± 0.0747 [De Florio et al. 2024, Table 2] | 5.42          |
+| Ensemble of 10 PINNs | 0.9313 ± 0.0317 [De Florio et al. 2024, Table 2] | 55.28         |
+| B-PINN (HMC)         | 0.9595 ± 0.0354 [De Florio et al. 2024, Table 2] | 28.29         |
 
 Estimates of $k$ on the anchor’s test problem (exact value 1), mean ± standard deviation; De Florio et al., Table 2. MC X-TFC with the wider weight range is both wider and faster.
 
@@ -342,12 +342,12 @@ Moya et al. compare three variants (Moya et al. 2024).
 
 The authors add that there is no evidence that the heuristic uncertainty $\sigma$ of B- and Prob-DeepONet is strongly correlated with the quantiles of the target distribution [Moya et al. 2024, Section 3.2 Conformal Quantile DeepONet Regression].
 
-| Variant | What it outputs | How it is trained | Cost at prediction | Coverage before calibration, nominal 95% |
-|----|----|----|----|----|
-| B-DeepONet | weight samples, with a Gaussian fitted to their outputs | replica-exchange Langevin sampling | $M$ forward passes | not reported in the tables |
-| Prob-DeepONet | mean and $\log\sigma$ | Gaussian negative log-likelihood | one pass | pendulum 3.80% [Moya et al. 2024, Table 3], diffusion–reaction 8.99% [Moya et al. 2024, Table 4], Burgers 7.84% [Moya et al. 2024, Table 5] |
-| Quantile-DeepONet | quantiles at $\alpha/2$ and $1-\alpha/2$ | pinball loss | one pass | pendulum 55.31% [Moya et al. 2024, Table 3], diffusion–reaction 83.09% [Moya et al. 2024, Table 4], Burgers 72.91% [Moya et al. 2024, Table 5] |
-| U-DeepONet | $M$ outputs | deep ensemble | $M$ passes | not reported |
+| Variant           | What it outputs                                         | How it is trained                  | Cost at prediction      | Coverage before calibration, nominal 95%                                                                                                       |
+|-------------------|---------------------------------------------------------|------------------------------------|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| B-DeepONet        | weight samples, with a Gaussian fitted to their outputs | replica-exchange Langevin sampling | $M$ forward passes | not reported in the tables                                                                                                                     |
+| Prob-DeepONet     | mean and $\log\sigma$                                       | Gaussian negative log-likelihood   | one pass                | pendulum 3.80% [Moya et al. 2024, Table 3], diffusion–reaction 8.99% [Moya et al. 2024, Table 4], Burgers 7.84% [Moya et al. 2024, Table 5]    |
+| Quantile-DeepONet | quantiles at $\alpha/2$ and $1-\alpha/2$                      | pinball loss                       | one pass                | pendulum 55.31% [Moya et al. 2024, Table 3], diffusion–reaction 83.09% [Moya et al. 2024, Table 4], Burgers 72.91% [Moya et al. 2024, Table 5] |
+| U-DeepONet        | $M$ outputs                                        | deep ensemble                      | $M$ passes         | not reported                                                                                                                                   |
 
 Uncertainty for DeepONets. Coverage is the average fraction of test points inside the interval, over 100 test trajectories at $\alpha = 0.05$ [Moya et al. 2024, Table 3]; Moya et al., Tables 3 to 5. U-DeepONet is from Psaros et al.
 
@@ -456,11 +456,11 @@ Barber et al. derive a related bound for weighted conformal methods, in which th
 **The toy, worked.** Calibrate on standardised residuals $Z \sim N(0, 1)$ and score $|Z|$, so $\hat q \to 1.645$ for a 90% interval. On a new cohort the residuals are scaled by a factor $c$, for stiffer arteries or a noisier device. The coverage becomes $P(|cZ| \le 1.645) = 2\Phi(1.645/c) - 1$ (all ours):
 
 | Shift factor $c$ | Coverage | Total-variation distance | Lower bound $0.9 - d_{\mathrm{TV}}$ |
-|----|----|----|----|
-| 1.5 | 0.727 | 0.194 | 0.706 |
-| 1.8 | 0.639 | 0.277 | 0.623 |
-| 2 | 0.589 | 0.323 | 0.577 |
-| 3 | 0.417 | 0.484 | 0.416 |
+|-----------------------|----------|--------------------------|----------------------|
+| 1.5                   | 0.727    | 0.194                    | 0.706                |
+| 1.8                   | 0.639    | 0.277                    | 0.623                |
+| 2                     | 0.589    | 0.323                    | 0.577                |
+| 3                     | 0.417    | 0.484                    | 0.416                |
 
 Coverage of a 90% conformal interval when the residuals of a new cohort are $c$ times larger than at calibration, with the total-variation distance between the two distributions of $|Z|$ and the resulting lower bound. All values ours.
 
@@ -490,21 +490,21 @@ A pair of figures, 97.76% and 59.3%, is sometimes quoted as conformal coverage c
 
 The table lists the main result of each study with its setting and our assessment. “Coverage checked” means the paper counts how often its intervals contain a known truth.
 
-| Study | Setting | Method and baseline | Reported result | Coverage checked | Assessment |
-|:---|:---|:---|:---|:---|:---|
-| De Florio et al. 2024 (anchor) | CVSim-6, synthetic, 2% Gaussian noise, six scenarios, and a one-equation test problem | MC X-TFC, against an ensemble of PINNs and a B-PINN on the test problem | SD about 3.0 and 0.5 mmHg (§1). Uncertainty doubles with a second parameter (§2). Test-problem $k = 0.9840 \pm 0.0536$ (§4) | no, 5–95% regions shown | clear decomposition and ablation. Healthy synthetic data only. Width depends on the weight range $B$ |
-| Yang et al. 2020 (B-PINN) | 1D and 2D diffusion–reaction inverse, 1D linear and nonlinear Poisson, 2D Allen–Cahn, noise 0.01 and 0.1 | HMC, VI, dropout, against a plain PINN | 1D: HMC $0.665 \pm 0.0563$ against PINN 0.591 at noise 0.1 (§3) | informally (errors within two SD) | HMC reliable on small problems. VI and dropout unreliable. Data up to a few hundred points |
-| Psaros et al. 2022 | function approximation, PDEs, operators, many methods | HMC, Langevin dynamics, MFVI, MC dropout, Laplace, ensembles, SWAG | Laplace, MFVI, snapshot ensembles a good trade-off. Dropout may be over-confident out of distribution (§4) | calibration plots | broad comparison, few problems per setting |
-| Graczyk and Witkowski 2023 | PINN loss weights by evidence | Laplace evidence | weights tuned without sampling (§4) | no | shallow or moderate networks only |
-| Moya et al. 2024 | pendulum, diffusion–reaction, Burgers, 100 test trajectories | B-, Prob-, Quantile-DeepONet, then split conformal | Prob 3.80% to 94.69%, Quantile 55.31% to 95.86% at nominal 95% (pendulum) (§5, §7) | yes | strong for the stated i.i.d. point-level setting |
-| Podina et al. 2024 | logistic ODE, Buckley–Leverett, inverse $\beta$ | split conformal on PINNs | coverage converges to the exact value over 10,000 splits, uniform width where the fit is poor (§7) | yes | small problems, random-split guarantee |
-| Yu et al. 2025 | 1D Poisson, 2D Allen–Cahn, 3D Helmholtz | geometric and latent distance, dropout, VI, HMC, then conformal | before 0.42 to 1.00, after 0.94 to 0.97 at nominal 0.95 (Allen–Cahn) (§6, §7) | yes | calibration works, widths grow |
-| Conformalized quantum DeepONet ensembles 2026 | antiderivative operator | function-level conformal | bound 88.24%, observed 92.13% at 0.46% error (§7) | yes | function-level unit, no author list in the version read |
-| Zhu et al. 2026b | LLM configuration shift (non-PDE) | TV and KS bounds | coverage $\ge 1 - \alpha - d$ (§8) | yes | theory holds under stated independence, the setting is not physics-informed |
-| Lee 2026 | supply-chain classification, COVID-19 split (non-PDE) | split conformal | drops from under 1% to over 70% under the same shift (§8) | yes | shows heterogeneity of shift, not a PDE result |
-| Osman et al. 2026 | wearable Windkessel PINN, 6 + 23 participants | physics residual as an uncertainty flag | three residual clusters with different errors (introduction, §8) | no | real data, a flag and not an interval, middle of the pressure range set aside by design |
+| Study                                         | Setting                                                                                                  | Method and baseline                                                     | Reported result                                                                                              | Coverage checked                  | Assessment                                                                                                |
+|:----------------------------------------------|:---------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------|:----------------------------------|:----------------------------------------------------------------------------------------------------------|
+| De Florio et al. 2024 (anchor)                | CVSim-6, synthetic, 2% Gaussian noise, six scenarios, and a one-equation test problem                    | MC X-TFC, against an ensemble of PINNs and a B-PINN on the test problem | SD about 3.0 and 0.5 mmHg (§1). Uncertainty doubles with a second parameter (§2). Test-problem $k = 0.9840 \pm 0.0536$ (§4) | no, 5–95% regions shown           | clear decomposition and ablation. Healthy synthetic data only. Width depends on the weight range $B$ |
+| Yang et al. 2020 (B-PINN)                     | 1D and 2D diffusion–reaction inverse, 1D linear and nonlinear Poisson, 2D Allen–Cahn, noise 0.01 and 0.1 | HMC, VI, dropout, against a plain PINN                                  | 1D: HMC $0.665 \pm 0.0563$ against PINN 0.591 at noise 0.1 (§3)                                                        | informally (errors within two SD) | HMC reliable on small problems. VI and dropout unreliable. Data up to a few hundred points                |
+| Psaros et al. 2022                            | function approximation, PDEs, operators, many methods                                                    | HMC, Langevin dynamics, MFVI, MC dropout, Laplace, ensembles, SWAG      | Laplace, MFVI, snapshot ensembles a good trade-off. Dropout may be over-confident out of distribution (§4)   | calibration plots                 | broad comparison, few problems per setting                                                                |
+| Graczyk and Witkowski 2023                    | PINN loss weights by evidence                                                                            | Laplace evidence                                                        | weights tuned without sampling (§4)                                                                          | no                                | shallow or moderate networks only                                                                         |
+| Moya et al. 2024                              | pendulum, diffusion–reaction, Burgers, 100 test trajectories                                             | B-, Prob-, Quantile-DeepONet, then split conformal                      | Prob 3.80% to 94.69%, Quantile 55.31% to 95.86% at nominal 95% (pendulum) (§5, §7)                           | yes                               | strong for the stated i.i.d. point-level setting                                                          |
+| Podina et al. 2024                            | logistic ODE, Buckley–Leverett, inverse $\beta$                                                         | split conformal on PINNs                                                | coverage converges to the exact value over 10,000 splits, uniform width where the fit is poor (§7)           | yes                               | small problems, random-split guarantee                                                                    |
+| Yu et al. 2025                                | 1D Poisson, 2D Allen–Cahn, 3D Helmholtz                                                                  | geometric and latent distance, dropout, VI, HMC, then conformal         | before 0.42 to 1.00, after 0.94 to 0.97 at nominal 0.95 (Allen–Cahn) (§6, §7)                                | yes                               | calibration works, widths grow                                                                            |
+| Conformalized quantum DeepONet ensembles 2026 | antiderivative operator                                                                                  | function-level conformal                                                | bound 88.24%, observed 92.13% at 0.46% error (§7)                                                            | yes                               | function-level unit, no author list in the version read                                                   |
+| Zhu et al. 2026b                              | LLM configuration shift (non-PDE)                                                                        | TV and KS bounds                                                        | coverage $\ge 1 - \alpha - d$ (§8)                                                                                       | yes                               | theory holds under stated independence, the setting is not physics-informed                               |
+| Lee 2026                                      | supply-chain classification, COVID-19 split (non-PDE)                                                    | split conformal                                                         | drops from under 1% to over 70% under the same shift (§8)                                                    | yes                               | shows heterogeneity of shift, not a PDE result                                                            |
+| Osman et al. 2026                             | wearable Windkessel PINN, 6 + 23 participants                                                            | physics residual as an uncertainty flag                                 | three residual clusters with different errors (introduction, §8)                                             | no                                | real data, a flag and not an interval, middle of the pressure range set aside by design                   |
 
-Evidence by study. Section numbers point to where each result is discussed. {style="width:100%;"}
+Evidence by study. Section numbers point to where each result is discussed.
 
 **Missing experiments.**
 
@@ -517,16 +517,16 @@ Evidence by study. Section numbers point to where each result is discussed. {sty
 
 **In short.** Check first whether the data can determine the parameters at all. Then say which kind of uncertainty an interval represents: noise, limited knowledge, or a wrong model. Use sampling or an ensemble when affordable and a Laplace approximation otherwise, but do not trust any of them without checking coverage on cases with a known answer. For a guarantee, calibrate with conformal prediction on cases drawn like the intended patients, and say for which patients the guarantee holds.
 
-| Question | Tool | What it gives | What it assumes | Section |
-|:---|:---|:---|:---|:---|
-| Can the data determine the parameter at all? | structural analysis, extra measurement | identifiable combinations | noise-free data, correct model | §2 |
-| How precisely? | Fisher information, profile likelihood | local SD, possibly asymmetric 95% interval | Gaussian noise of known size, near-linearity for Fisher | §2 |
-| How uncertain is the fitted model? | HMC, deep ensemble, Laplace, MFVI (evidence on MFVI conflicts) | epistemic spread | prior and likelihood correct, for ensembles also the initialisation choices | §3, §4 |
-| Is the noise model right? | aleatoric term in the predictive variance | total spread | the stated noise level | §1, §6 |
-| Is the model right? | learned discrepancy | model-form spread | the discrepancy is identifiable beside the parameters | §1 |
-| Are the intervals honest? | coverage, calibration plot, rescaling | observed against stated level | cases with known truth, like the intended ones | §6 |
-| Can coverage be guaranteed? | split conformal prediction | $\ge 1-\alpha$, on average | exchangeable calibration and test cases, model fitted without the calibration and test cases | §7 |
-| What if the cohort differs? | TV or KS bound, weighted or adaptive conformal | a lower bound, corrected coverage | labels or a likelihood ratio on the new cohort, or a labelled stream | §8 |
+| Question                                     | Tool                                                           | What it gives                              | What it assumes                                                                              | Section |
+|:---------------------------------------------|:---------------------------------------------------------------|:-------------------------------------------|:---------------------------------------------------------------------------------------------|:--------|
+| Can the data determine the parameter at all? | structural analysis, extra measurement                         | identifiable combinations                  | noise-free data, correct model                                                               | §2      |
+| How precisely?                               | Fisher information, profile likelihood                         | local SD, possibly asymmetric 95% interval | Gaussian noise of known size, near-linearity for Fisher                                      | §2      |
+| How uncertain is the fitted model?           | HMC, deep ensemble, Laplace, MFVI (evidence on MFVI conflicts) | epistemic spread                           | prior and likelihood correct, for ensembles also the initialisation choices                  | §3, §4  |
+| Is the noise model right?                    | aleatoric term in the predictive variance                      | total spread                               | the stated noise level                                                                       | §1, §6  |
+| Is the model right?                          | learned discrepancy                                            | model-form spread                          | the discrepancy is identifiable beside the parameters                                        | §1      |
+| Are the intervals honest?                    | coverage, calibration plot, rescaling                          | observed against stated level              | cases with known truth, like the intended ones                                               | §6      |
+| Can coverage be guaranteed?                  | split conformal prediction                                     | $\ge 1-\alpha$, on average                       | exchangeable calibration and test cases, model fitted without the calibration and test cases | §7      |
+| What if the cohort differs?                  | TV or KS bound, weighted or adaptive conformal                 | a lower bound, corrected coverage          | labels or a likelihood ratio on the new cohort, or a labelled stream                         | §8      |
 
 Defaults by question.
 

@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.11 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. This lecture builds on ar1.*
+*This lecture builds on ar1.*
 
 ## Introduction
 
@@ -85,14 +85,14 @@ A second family skips explicit matching. Each view is first turned into a map th
 
 A study of cerebral angiography measured this on synthetic data (Frisken et al. 2025). The vessel models come from magnetic resonance angiograms (MRA) of 61 healthy adults [Frisken et al. 2025, Data, ‘Synthetic DSA’], and the projections use SDD 1000 mm and 0.25 mm pixels, values described as typical of clinical systems [Frisken et al. 2025, Data, ‘Synthetic DSA’] and close to the geometry of ar1. Table 2 reports one right internal carotid artery (RICA) circulation reconstructed from 2, 4, 8, and 16 views [Frisken et al. 2025, Synthetic DSA]. With two views, the reconstruction suffers from severe ghosting [Frisken et al. 2025, Reconstructing 3D vesselness volumes from biplanar DSA]. The study then adds constraints for two views. Each pixel of an annotated image stores the distance to the nearest centreline, the vessel radius, the contrast arrival time, and the projected contrast velocity [Frisken et al. 2025, Data, ‘Synthetic DSA’], and the reconstruction reduces the vesselness where the back-projected radius, arrival time, or shared velocity component of the two views differ by more than a threshold [Frisken et al. 2025, Reconstructing 3D vesselness volumes from biplanar DSA].
 
-| Reconstruction (one RICA circulation, synthetic) | Accuracy | Sensitivity | Specificity | clDice |
-|----|----|----|----|----|
-| 2 views, no constraints (paper’s Table 1) | 0.820 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00598 | 0.820 | 0.0520 |
-| 4 views, no constraints (paper’s Table 1) | 0.946 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00519 | 0.946 | 0.154 |
-| 8 views, no constraints (paper’s Table 1) | 0.977 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00501 | 0.977 | 0.303 |
-| 16 views, no constraints (paper’s Table 1) | 0.984 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00500 | 0.984 | 0.383 |
-| 2 views, no constraints (paper’s Table 2) | 0.841 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00584 | 0.841 | 0.0583 |
-| 2 views, combined constraints (paper’s Table 2) | 0.995 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00226 | 0.998 | 0.488 |
+| Reconstruction (one RICA circulation, synthetic) | Accuracy                                              | Sensitivity | Specificity | clDice |
+|--------------------------------------------------|-------------------------------------------------------|-------------|-------------|--------|
+| 2 views, no constraints (paper’s Table 1)        | 0.820 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00598     | 0.820       | 0.0520 |
+| 4 views, no constraints (paper’s Table 1)        | 0.946 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00519     | 0.946       | 0.154  |
+| 8 views, no constraints (paper’s Table 1)        | 0.977 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00501     | 0.977       | 0.303  |
+| 16 views, no constraints (paper’s Table 1)       | 0.984 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00500     | 0.984       | 0.383  |
+| 2 views, no constraints (paper’s Table 2)        | 0.841 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00584     | 0.841       | 0.0583 |
+| 2 views, combined constraints (paper’s Table 2)  | 0.995 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00226     | 0.998       | 0.488  |
 
 *Table 2. Constrained two-view reconstruction against unconstrained reconstruction from 2 to 16 views, one synthetic right internal carotid circulation, the paper’s own method and numbers. Accuracy, specificity, and clDice are higher with constraints than with 16 views, while sensitivity decreases, which shows as gaps along vessels [Frisken et al. 2025, Synthetic DSA, ‘Table 1’].*
 
@@ -144,12 +144,12 @@ The four methods differ in the term $\mathcal R$ they minimise and in how strict
 \min_{\mathbf x}\ \mathcal R(\mathbf x) \quad\text{subject to}\quad \|A\mathbf x - \mathbf y\|_2 \le \varepsilon,\quad \mathbf x \ge 0 .
 $$
 
-| Method | $\mathcal R(\mathbf x)$ | Data | What it adds |
-|----|----|----|----|
-| FBP / FDK | none (closed-form inversion, not an optimisation) | used once | speed, no parameters |
-| SART | none, the starting point and the iteration decide | $\varepsilon \to 0$ by iteration | positivity, any geometry |
-| ASD-POCS | $\mathrm{TV}(\mathbf x)$ | $\varepsilon > 0$ | few edges |
-| PICCS | $\kappa\,\mathrm{TV}(\mathbf x - \mathbf x_P) + (1-\kappa)\,\mathrm{TV}(\mathbf x)$ | $\varepsilon = 0$ | a prior image |
+| Method    | $\mathcal R(\mathbf x)$                                           | Data                 | What it adds             |
+|-----------|---------------------------------------------------|----------------------|--------------------------|
+| FBP / FDK | none (closed-form inversion, not an optimisation) | used once            | speed, no parameters     |
+| SART      | none, the starting point and the iteration decide | $\varepsilon \to 0$ by iteration | positivity, any geometry |
+| ASD-POCS  | $\mathrm{TV}(\mathbf x)$                                           | $\varepsilon > 0$              | few edges                |
+| PICCS     | $\kappa\,\mathrm{TV}(\mathbf x - \mathbf x_P) + (1-\kappa)\,\mathrm{TV}(\mathbf x)$                                           | $\varepsilon = 0$              | a prior image            |
 
 *Table 3. The four reconstruction methods in one constrained form. For PICCS the paper states only the data equation as the constraint.*
 
@@ -202,10 +202,10 @@ DeepDRR models the physics in more detail. Its authors point out that ray tracin
 
 DiffDRR is written in a framework with automatic differentiation, so the derivative of every pixel with respect to the pose comes from the same code that renders the image. The gradients it obtains this way are within 0.05 ± 0.01 of those computed via forward finite differences [Gopalakrishnan and Golland 2022, Section 3.1 Performance Analysis, ‘Results’], and are cheaper to compute, 35.1 ms against 400.5 ms [Gopalakrishnan and Golland 2022, Section 3.1 Performance Analysis, ‘Results’], a ratio of 11.4 (ours).
 
-| Renderer | Physics | Pose gradients | Reported time |
-|----|----|----|----|
-| Siddon DRR (DiffDRR) | line integral, one energy, no scatter | automatic differentiation | 35.1 ms for a gradient (paper’s benchmark) |
-| DeepDRR | materials, energy spectrum, learned scatter, noise | not discussed | 2.0 s per 615 × 479 image [Unberath et al. 2018, Section 3.1 Framework Validation] |
+| Renderer             | Physics                                            | Pose gradients            | Reported time                                                                      |
+|----------------------|----------------------------------------------------|---------------------------|------------------------------------------------------------------------------------|
+| Siddon DRR (DiffDRR) | line integral, one energy, no scatter              | automatic differentiation | 35.1 ms for a gradient (paper’s benchmark)                                         |
+| DeepDRR              | materials, energy spectrum, learned scatter, noise | not discussed             | 2.0 s per 615 × 479 image [Unberath et al. 2018, Section 3.1 Framework Validation] |
 
 *Table 5. Two ways to render a radiograph from CT, with each paper’s own timing. The hardware and image sizes differ, so the times are not comparable with each other.*
 
@@ -278,13 +278,13 @@ DiffPose supplies the start with a network. Before the procedure, a pose-regress
 
 The target registration error (mTRE) is the mean distance between anatomical landmarks placed with the true pose and with the estimated pose. DiffPose counts a registration with mTRE of at most 1 mm as a success and reports the sub-millimetre success rate [Gopalakrishnan et al. 2023, Section 4.4 Landmark-Based Evaluation] (SMSR). DeepFluoro, the main dataset, has six CTs and 366 X-rays [Gopalakrishnan et al. 2023, Section 5.1 Datasets] of the pelvis from six cadavers [Gopalakrishnan et al. 2023, Section 5.1 Datasets]. On the cerebral Ljubljana data, with two 2D X-rays and one 3D volume per patient [Gopalakrishnan et al. 2023, Section 5.1 Datasets] for 10 patients, DiffPose reached 85% SMSR [Gopalakrishnan et al. 2023, Section 5.3 Results], against 25% for DiffDRR started from a posterior-anterior pose [Gopalakrishnan et al. 2023, Section 5.3 Results].
 
-| Method on DeepFluoro (paper’s own comparison) | SMSR |
-|----|----|
-| xReg, intensity-based | 20% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffDRR with mNCC | 37% [Gopalakrishnan et al. 2023, Table 1] |
+| Method on DeepFluoro (paper’s own comparison)            | SMSR                                      |
+|----------------------------------------------------------|-------------------------------------------|
+| xReg, intensity-based                                    | 20% [Gopalakrishnan et al. 2023, Table 1] |
+| DiffDRR with mNCC                                        | 37% [Gopalakrishnan et al. 2023, Table 1] |
 | PnP with regulariser, landmark-based, combined with xReg | 69% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffPose | 87% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffPose without test-time optimisation | 1% [Gopalakrishnan et al. 2023, Table 2] |
+| DiffPose                                                 | 87% [Gopalakrishnan et al. 2023, Table 1] |
+| DiffPose without test-time optimisation                  | 1% [Gopalakrishnan et al. 2023, Table 2]  |
 
 *Table 6. Sub-millimetre success rate on DeepFluoro (6 cadavers, 366 pelvic X-rays, one view per registration), DiffPose’s Tables 1 and 2, with mTRE computed on the detector (see the details below).*
 
@@ -306,11 +306,11 @@ $$ This reduces the number of optimisable parameters from the order of voxels in
 
 On DeepFluoro, PolyPose used two X-rays capturing the left and right femurs [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup], taken from a limited viewing angle of about 30 degrees [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup], and evaluated on the X-rays not used to estimate the deformation [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup].
 
-| Method (DeepFluoro, 2 views, viewing range ~30°) | Femur L Dice / HD95 | Femur R Dice / HD95 | Folds |
-|----|----|----|----|
-| PolyPose | 0.98 / 1.48 [Gopalakrishnan et al. 2025a, Table 1] | 0.98 / 1.56 | 0.00% |
-| Dense displacement field | 0.97 / 3.29 [Gopalakrishnan et al. 2025a, Table 1] | 0.96 / 3.43 | 0.44% |
-| Rigid (xvr) | 0.96 / 4.03 [Gopalakrishnan et al. 2025a, Table 1] | 0.94 / 6.51 | 0.00% |
+| Method (DeepFluoro, 2 views, viewing range ~30°) | Femur L Dice / HD95                                | Femur R Dice / HD95 | Folds |
+|--------------------------------------------------|----------------------------------------------------|---------------------|-------|
+| PolyPose                                         | 0.98 / 1.48 [Gopalakrishnan et al. 2025a, Table 1] | 0.98 / 1.56         | 0.00% |
+| Dense displacement field                         | 0.97 / 3.29 [Gopalakrishnan et al. 2025a, Table 1] | 0.96 / 3.43         | 0.44% |
+| Rigid (xvr)                                      | 0.96 / 4.03 [Gopalakrishnan et al. 2025a, Table 1] | 0.94 / 6.51         | 0.00% |
 
 *Table 7. Deformable 2D/3D registration of the femurs from two views, PolyPose’s Table 1, means, the paper’s own comparison. HD95 is the 95th-percentile Hausdorff distance between 2D segmentations on held-out X-rays. The paper does not state the unit of HD95.*
 
@@ -330,18 +330,18 @@ In a clinical series, xvr used no fine-tuning at all. A patient-agnostic pose ne
 
 ## 7. Reported results
 
-| Result | Data | Views | Metric | Value | Source |
-|----|----|----|----|----|----|
-| Constrained two-view reconstruction | one synthetic cerebral circulation (MRA models of healthy adults) | 2 | clDice | 0.488, against 0.383 with 16 unconstrained views | paper’s own, §2 |
-| Motion compensation of gated C-arm CT | 6 clinical cardiac datasets | rotational run | artefact reduction / sharpness | 13 ± 6% / 25 ± 12% | paper’s own abstract, §2 |
-| PICCS | one swine, gated cardiac CT | 20 per heartbeat | agreement of contrast curves | qualitative, excellent agreement with fully sampled FBP [Chen et al. 2008, Abstract] | paper’s own, §3 |
-| FBP, SART, and TV on six discs | 40 × 40 toy, without and with noise | 4 to 40 | RMSE / Dice | e.g. 6 views, no noise: 0.237, 0.077, 0.068 RMSE | ours, §3 |
-| DiffDRR gradient descent | synthetic DRR targets | 1 | converged starts | 745 of 1,000 | paper’s own, §6 |
-| DiffPose | DeepFluoro, 6 cadavers, 366 X-rays | 1 | SMSR, mTRE on the detector | 87% | paper’s own, §6 |
-| DiffPose | Ljubljana, 10 patients, 20 X-rays [Gopalakrishnan et al. 2023, Section 5.3 Results] | 1 | SMSR, mTRE on the detector | 85% | paper’s own, §6 |
-| xvr | DeepFluoro | 1 | SMSR, mTRE in 3D | 40.9% (fine-tuned), 41.4% (de novo) | paper’s own, §6 |
-| xvr | Ljubljana | 1 | median mTRE in 3D / SMSR | 1.4 mm / 35% | paper’s own, §6 |
-| PolyPose | DeepFluoro, femurs | 2, viewing range about 30° | Dice / HD95 on held-out views | 0.98 / 1.48 (left femur, unit not stated) | paper’s own, §6 |
+| Result                                | Data                                                                                | Views                      | Metric                         | Value                                                                                | Source                   |
+|---------------------------------------|-------------------------------------------------------------------------------------|----------------------------|--------------------------------|--------------------------------------------------------------------------------------|--------------------------|
+| Constrained two-view reconstruction   | one synthetic cerebral circulation (MRA models of healthy adults)                   | 2                          | clDice                         | 0.488, against 0.383 with 16 unconstrained views                                     | paper’s own, §2          |
+| Motion compensation of gated C-arm CT | 6 clinical cardiac datasets                                                         | rotational run             | artefact reduction / sharpness | 13 ± 6% / 25 ± 12%                                                                   | paper’s own abstract, §2 |
+| PICCS                                 | one swine, gated cardiac CT                                                         | 20 per heartbeat           | agreement of contrast curves   | qualitative, excellent agreement with fully sampled FBP [Chen et al. 2008, Abstract] | paper’s own, §3          |
+| FBP, SART, and TV on six discs        | 40 × 40 toy, without and with noise                                                 | 4 to 40                    | RMSE / Dice                    | e.g. 6 views, no noise: 0.237, 0.077, 0.068 RMSE                                     | ours, §3                 |
+| DiffDRR gradient descent              | synthetic DRR targets                                                               | 1                          | converged starts               | 745 of 1,000                                                                         | paper’s own, §6          |
+| DiffPose                              | DeepFluoro, 6 cadavers, 366 X-rays                                                  | 1                          | SMSR, mTRE on the detector     | 87%                                                                                  | paper’s own, §6          |
+| DiffPose                              | Ljubljana, 10 patients, 20 X-rays [Gopalakrishnan et al. 2023, Section 5.3 Results] | 1                          | SMSR, mTRE on the detector     | 85%                                                                                  | paper’s own, §6          |
+| xvr                                   | DeepFluoro                                                                          | 1                          | SMSR, mTRE in 3D               | 40.9% (fine-tuned), 41.4% (de novo)                                                  | paper’s own, §6          |
+| xvr                                   | Ljubljana                                                                           | 1                          | median mTRE in 3D / SMSR       | 1.4 mm / 35%                                                                         | paper’s own, §6          |
+| PolyPose                              | DeepFluoro, femurs                                                                  | 2, viewing range about 30° | Dice / HD95 on held-out views  | 0.98 / 1.48 (left femur, unit not stated)                                            | paper’s own, §6          |
 
 *Table 8. Reported results used in this lecture, with data, number of views, and metric. Rows with different metrics or datasets are not comparable with each other. The PICCS row is described in its paper, validated on one swine [Chen et al. 2008, Abstract].*
 

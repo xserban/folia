@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p1-3-benchmarks/ · Version 0.21 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Moreno-Aguado et al. 2026, Table 1], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed in the figure code or the lecture’s simulation script from a synthetic score model, not taken from a paper.*
+*Numbers marked “our derivation” are computed in the figure code or the lecture’s simulation script from a synthetic score model, not taken from a paper.*
 
 ## Introduction
 
@@ -172,13 +172,13 @@ A generative model’s evaluation also depends on its training. NV-Reason-CT’s
 
 The four protocols answer different questions, and a fair comparison holds the protocol fixed.
 
-| Protocol | Labels of the benchmark used | What it measures | Typical CT-RATE AUROC range in the papers |
-|----|----|----|----|
-| Zero-shot prompting | none | image–text alignment for the prompt wording | 0.59–0.82 |
-| Linear probe | training labels | linearly readable information in pooled features | 0.76–0.86 |
-| Multi-probe / attention probe | training labels (+ validation for selection) | information readable by a small non-linear head | 0.57–0.87 |
-| Fine-tuning | training labels | adaptability of the encoder to the task | 0.75–0.76 (CT-CLIP’s label-supervised variants); 0.86 for COLIPRI-FT, trained further on public image–report data and scored zero-shot |
-| Generated Yes/No | training labels if seen in instruction tuning | the full system’s behaviour | 0.87, one model (needs a probability-scoring mode) |
+| Protocol                      | Labels of the benchmark used                  | What it measures                                 | Typical CT-RATE AUROC range in the papers                                                                                              |
+|-------------------------------|-----------------------------------------------|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Zero-shot prompting           | none                                          | image–text alignment for the prompt wording      | 0.59–0.82                                                                                                                              |
+| Linear probe                  | training labels                               | linearly readable information in pooled features | 0.76–0.86                                                                                                                              |
+| Multi-probe / attention probe | training labels (+ validation for selection)  | information readable by a small non-linear head  | 0.57–0.87                                                                                                                              |
+| Fine-tuning                   | training labels                               | adaptability of the encoder to the task          | 0.75–0.76 (CT-CLIP’s label-supervised variants); 0.86 for COLIPRI-FT, trained further on public image–report data and scored zero-shot |
+| Generated Yes/No              | training labels if seen in instruction tuning | the full system’s behaviour                      | 0.87, one model (needs a probability-scoring mode)                                                                                     |
 
 The ranges are read off the rows of Figure 1 and §7, and they overlap: a protocol does not fix a level. CT-CLIP’s 0.574 under VoxelFM’s Q-Former probe is lower than its own zero-shot result, and COLIPRI’s authors found the same direction with CT-CLIP performing worse under their probe, possibly from a configuration issue [Wald et al. 2025b, Section 5.1 Classification probes]. A probe needs a re-implementation of the encoder’s preprocessing (window, voxel spacing, orientation, and crop, P1.1), and a pipeline that feeds an encoder inputs unlike those it was trained on will understate it. NV-Reason-CT states the trade-off of its own re-evaluations: keeping each model’s native preprocessing and text encoder is needed for a faithful reproduction but prevents isolating architecture [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’].
 
@@ -334,37 +334,37 @@ NV-Reason-CT’s own comparison table is described by its authors as a protocol-
 
 The columns: *Protocol*, as in §2 (ZS zero-shot, probe, FT fine-tuned, gen. generated answers). *CT-RATE labels* says whether finding labels of CT-RATE’s training split were used anywhere in training the scorer. *Cohort*: 3,039 or 3,002 reconstructions, or 1,564 studies. *Labels*: 18, or the 16 of fVLM’s convention. *Threshold and F1*: “pos at 0.5” is positive-class macro-F1 at a fixed 0.5. “w at corner” is the macro of weighted F1 at the ROC corner.
 
-| Model | Protocol | CT-RATE labels | Cohort | Labels | AUROC | F1 (kind) | Source |
-|----|----|----|----|----|----|----|----|
-| CT-CLIP | ZS, prompt 7 | no | original | 18 | 0.731 | 0.707 (w at corner) | CT-RATE paper, via (Myronenko et al. 2026) |
-| CT-CLIP | ZS, prompt 7 | no | 3,002 | 18 | 0.733 | 0.398 (pos at 0.5) | (Myronenko et al. 2026) |
-| CT-CLIP | ZS | no | not stated | 16 | 0.704 | 0.691 (w) | (Shui et al. 2025) |
-| CT-CLIP | ZS | no | 3,002 | 18 | 0.732 | – | (Liu et al. 2026b) |
-| Merlin | ZS, “is present” / “No …” pair | no | 3,002 | 18 | 0.662 | 0.358 (pos at 0.5) | (Myronenko et al. 2026) |
-| Merlin | ZS | no | 3,002 | 18 | 0.589 | – | (Liu et al. 2026b) |
-| COLIPRI-CRM | ZS, short prompts | no | 3,002 | 18 | 0.816 | 0.472 (pos at 0.5) | (Myronenko et al. 2026) |
-| COLIPRI | ZS | no | 3,002 | 18 | 0.822 | – | (Liu et al. 2026b) |
-| COLIPRI-CRM | ZS, short prompts | no | official validation | 16 | 0.798 | – | (Wald et al. 2025b) |
-| Jolia | ZS, 8 prompts, \[CLS\] | no | 3,002 | 18 | 0.699 | 0.359 (pos at 0.5) | (Myronenko et al. 2026) |
-| Jolia | ZS, short prompts | no | 1,564 | 18 | 0.735 | – | Jolia, via (Myronenko et al. 2026) |
-| Jolia | ZS, short prompts | no | 3,002 | 18 | 0.753 | – | (Liu et al. 2026b) |
-| Jolia | ZS, long prompts | no | 3,002 | 18 | 0.810 | – | (Liu et al. 2026b) |
-| CT-CLIP | Q-Former probe | yes | 3,039 | 18 | 0.574 | 0.276 (pos at 0.5) | (Moreno-Aguado et al. 2026) |
-| Merlin | Q-Former probe | yes | 3,039 | 18 | 0.798 | 0.496 (pos at 0.5) | (Moreno-Aguado et al. 2026) |
-| VoxelFM | Q-Former probe | yes | 3,039 | 18 | 0.870 | 0.581 (pos at 0.5) | (Moreno-Aguado et al. 2026) |
-| Pillar-0 | linear probe | yes | 3,039 | 18 | 0.861 | 0.544 (pos) | a later probing study of Pillar-0 features, via (Myronenko et al. 2026) |
-| CT-CLIP | linear probe | yes | 1,564 | 18 | 0.763 | – | (Khlaut et al. 2026a) |
-| Merlin | linear probe | yes | 1,564 | 18 | 0.766 | – | (Khlaut et al. 2026a) |
-| COLIPRI | linear probe | yes | 1,564 | 18 | 0.832 | – | (Khlaut et al. 2026a) |
-| Jolia | linear probe | yes | 1,564 | 18 | 0.864 | – | (Khlaut et al. 2026a) |
-| CT-CLIP | multi-probe | yes | official validation | 18 | 0.612 | – | (Wald et al. 2025b) |
-| Merlin | multi-probe | yes | official validation | 18 | 0.826 | – | (Wald et al. 2025b) |
-| COLIPRI-CM | multi-probe | yes | official validation | 18 | 0.862 | – | (Wald et al. 2025b) |
-| CT-CLIP VocabFine | FT | yes | 3,002 | 18 | 0.758 | 0.266 (pos at 0.5) | (Myronenko et al. 2026) |
-| COLIPRI-FT | ZS after further training on public CT-RATE + Merlin data | not stated | 3,002 | 18 | 0.864 | – | (Liu et al. 2026b) |
-| CT-SSG | trained classifier, 5-fold | yes | 3,039 | 18 | 0.836 | 0.572 (pos) | via (Myronenko et al. 2026) |
-| Rad-VL-JEPA | predictor on finding labels | yes | official validation | 18 | 0.859 | 0.583 (pos, train-fitted) | (Wang et al. 2026d) |
-| NV-Reason-CT | gen. Yes/No; logit mode for AUROC | yes (binary QA) | 3,002 | 18 | 0.871 | 0.614 (pos, generated) | (Myronenko et al. 2026) |
+| Model             | Protocol                                                  | CT-RATE labels  | Cohort              | Labels | AUROC | F1 (kind)                 | Source                                                                  |
+|-------------------|-----------------------------------------------------------|-----------------|---------------------|--------|-------|---------------------------|-------------------------------------------------------------------------|
+| CT-CLIP           | ZS, prompt 7                                              | no              | original            | 18     | 0.731 | 0.707 (w at corner)       | CT-RATE paper, via (Myronenko et al. 2026)                              |
+| CT-CLIP           | ZS, prompt 7                                              | no              | 3,002               | 18     | 0.733 | 0.398 (pos at 0.5)        | (Myronenko et al. 2026)                                                 |
+| CT-CLIP           | ZS                                                        | no              | not stated          | 16     | 0.704 | 0.691 (w)                 | (Shui et al. 2025)                                                      |
+| CT-CLIP           | ZS                                                        | no              | 3,002               | 18     | 0.732 | –                         | (Liu et al. 2026b)                                                      |
+| Merlin            | ZS, “is present” / “No …” pair                            | no              | 3,002               | 18     | 0.662 | 0.358 (pos at 0.5)        | (Myronenko et al. 2026)                                                 |
+| Merlin            | ZS                                                        | no              | 3,002               | 18     | 0.589 | –                         | (Liu et al. 2026b)                                                      |
+| COLIPRI-CRM       | ZS, short prompts                                         | no              | 3,002               | 18     | 0.816 | 0.472 (pos at 0.5)        | (Myronenko et al. 2026)                                                 |
+| COLIPRI           | ZS                                                        | no              | 3,002               | 18     | 0.822 | –                         | (Liu et al. 2026b)                                                      |
+| COLIPRI-CRM       | ZS, short prompts                                         | no              | official validation | 16     | 0.798 | –                         | (Wald et al. 2025b)                                                     |
+| Jolia             | ZS, 8 prompts, \[CLS\]                                    | no              | 3,002               | 18     | 0.699 | 0.359 (pos at 0.5)        | (Myronenko et al. 2026)                                                 |
+| Jolia             | ZS, short prompts                                         | no              | 1,564               | 18     | 0.735 | –                         | Jolia, via (Myronenko et al. 2026)                                      |
+| Jolia             | ZS, short prompts                                         | no              | 3,002               | 18     | 0.753 | –                         | (Liu et al. 2026b)                                                      |
+| Jolia             | ZS, long prompts                                          | no              | 3,002               | 18     | 0.810 | –                         | (Liu et al. 2026b)                                                      |
+| CT-CLIP           | Q-Former probe                                            | yes             | 3,039               | 18     | 0.574 | 0.276 (pos at 0.5)        | (Moreno-Aguado et al. 2026)                                             |
+| Merlin            | Q-Former probe                                            | yes             | 3,039               | 18     | 0.798 | 0.496 (pos at 0.5)        | (Moreno-Aguado et al. 2026)                                             |
+| VoxelFM           | Q-Former probe                                            | yes             | 3,039               | 18     | 0.870 | 0.581 (pos at 0.5)        | (Moreno-Aguado et al. 2026)                                             |
+| Pillar-0          | linear probe                                              | yes             | 3,039               | 18     | 0.861 | 0.544 (pos)               | a later probing study of Pillar-0 features, via (Myronenko et al. 2026) |
+| CT-CLIP           | linear probe                                              | yes             | 1,564               | 18     | 0.763 | –                         | (Khlaut et al. 2026a)                                                   |
+| Merlin            | linear probe                                              | yes             | 1,564               | 18     | 0.766 | –                         | (Khlaut et al. 2026a)                                                   |
+| COLIPRI           | linear probe                                              | yes             | 1,564               | 18     | 0.832 | –                         | (Khlaut et al. 2026a)                                                   |
+| Jolia             | linear probe                                              | yes             | 1,564               | 18     | 0.864 | –                         | (Khlaut et al. 2026a)                                                   |
+| CT-CLIP           | multi-probe                                               | yes             | official validation | 18     | 0.612 | –                         | (Wald et al. 2025b)                                                     |
+| Merlin            | multi-probe                                               | yes             | official validation | 18     | 0.826 | –                         | (Wald et al. 2025b)                                                     |
+| COLIPRI-CM        | multi-probe                                               | yes             | official validation | 18     | 0.862 | –                         | (Wald et al. 2025b)                                                     |
+| CT-CLIP VocabFine | FT                                                        | yes             | 3,002               | 18     | 0.758 | 0.266 (pos at 0.5)        | (Myronenko et al. 2026)                                                 |
+| COLIPRI-FT        | ZS after further training on public CT-RATE + Merlin data | not stated      | 3,002               | 18     | 0.864 | –                         | (Liu et al. 2026b)                                                      |
+| CT-SSG            | trained classifier, 5-fold                                | yes             | 3,039               | 18     | 0.836 | 0.572 (pos)               | via (Myronenko et al. 2026)                                             |
+| Rad-VL-JEPA       | predictor on finding labels                               | yes             | official validation | 18     | 0.859 | 0.583 (pos, train-fitted) | (Wang et al. 2026d)                                                     |
+| NV-Reason-CT      | gen. Yes/No; logit mode for AUROC                         | yes (binary QA) | 3,002               | 18     | 0.871 | 0.614 (pos, generated)    | (Myronenko et al. 2026)                                                 |
 
 The rows’ sources, in the order of the table:
 
@@ -394,18 +394,18 @@ The Pillar-0 row is a supervised classifier on frozen features [Myronenko et al.
 
 RAD-ChestCT is the external test: no model in the table reports training on it. The scanner, hospital, and report style differ, so it measures transfer. Values are macro-AUROC on the public 3,630 volumes (HLIP’s text, as read here, does not give its count).
 
-| Model | Protocol | Labels | AUROC | Source |
-|----|----|----|----|----|
-| CT-CLIP | ZS | 16 (fVLM mapping) | 0.632 | (Shui et al. 2025) |
-| CT-CLIP | ZS | ORGANIC mapping | 0.625 | (Liu et al. 2026b) |
-| Merlin | ZS | ORGANIC mapping | 0.607 | (Liu et al. 2026b) |
-| fVLM | ZS | 16 (fVLM mapping) | 0.680 | (Shui et al. 2025) |
-| HLIP | ZS | 14 targets (fVLM/HLIP mapping) | 0.723 | (Zhao et al. 2025a) |
-| Jolia | ZS, short / long prompts | ORGANIC mapping | 0.666 / 0.709 | (Liu et al. 2026b) |
-| COLIPRI | ZS | ORGANIC mapping | 0.748 | (Liu et al. 2026b) |
-| COLIPRI-CM | multi-probe (CT-RATE labels) | 16 | 0.762 | (Wald et al. 2025b) |
-| Pillar-0 | probe (CT-RATE labels) | 16 (harmonised) | 0.796 | via (Sun et al. 2026) (Myronenko et al. 2026) |
-| NV-Reason-CT | direct Yes/No (CT-RATE labels) | 16 (harmonised) | 0.796 | (Myronenko et al. 2026) |
+| Model        | Protocol                       | Labels                         | AUROC         | Source                                        |
+|--------------|--------------------------------|--------------------------------|---------------|-----------------------------------------------|
+| CT-CLIP      | ZS                             | 16 (fVLM mapping)              | 0.632         | (Shui et al. 2025)                            |
+| CT-CLIP      | ZS                             | ORGANIC mapping                | 0.625         | (Liu et al. 2026b)                            |
+| Merlin       | ZS                             | ORGANIC mapping                | 0.607         | (Liu et al. 2026b)                            |
+| fVLM         | ZS                             | 16 (fVLM mapping)              | 0.680         | (Shui et al. 2025)                            |
+| HLIP         | ZS                             | 14 targets (fVLM/HLIP mapping) | 0.723         | (Zhao et al. 2025a)                           |
+| Jolia        | ZS, short / long prompts       | ORGANIC mapping                | 0.666 / 0.709 | (Liu et al. 2026b)                            |
+| COLIPRI      | ZS                             | ORGANIC mapping                | 0.748         | (Liu et al. 2026b)                            |
+| COLIPRI-CM   | multi-probe (CT-RATE labels)   | 16                             | 0.762         | (Wald et al. 2025b)                           |
+| Pillar-0     | probe (CT-RATE labels)         | 16 (harmonised)                | 0.796         | via (Sun et al. 2026) (Myronenko et al. 2026) |
+| NV-Reason-CT | direct Yes/No (CT-RATE labels) | 16 (harmonised)                | 0.796         | (Myronenko et al. 2026)                       |
 
 Sources: fVLM’s external row [Shui et al. 2025, Table 2], HLIP’s [Zhao et al. 2025a, Table 2], ORGANIC-3D’s RAD column for CT-CLIP [Liu et al. 2026b, Table 1], Merlin [Liu et al. 2026b, Table 1], Jolia [Liu et al. 2026b, Table 1] and COLIPRI [Liu et al. 2026b, Table 1], COLIPRI-CM’s probe [Wald et al. 2025b, Table 1], Pillar-0 [Sun et al. 2026, Table 1], and NV-Reason-CT’s direct classification [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’]. Two cautions apply. The label mappings differ: the common one excludes mosaic attenuation and merges the two calcification labels [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation], while some studies use alternative 16-label mappings [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation], and HLIP’s table, which follows fVLM’s setup, maps 15 CT-RATE labels onto 14 targets (§1), so the sources do not agree on how many targets fVLM’s mapping has. The “16” of the fVLM rows is fVLM’s own count. Pillar-0’s probe uses the common 16-label harmonisation [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’]. And the drop from CT-RATE to RAD-ChestCT differs by model: within ORGANIC-3D’s one protocol, CT-CLIP loses 10.7 points, COLIPRI 7.4, and Jolia 8.7 (short prompts, 10.1 with long prompts), while Merlin, low on CT-RATE, gains 1.8. Across the other rows the drops run from 5.4 (HLIP) to 10.0 (COLIPRI-CM’s probe) (our arithmetic). The ranking on CT-RATE is therefore not the ranking on new data.
 
@@ -413,19 +413,19 @@ Sources: fVLM’s external row [Shui et al. 2025, Table 2], HLIP’s [Zhao et al
 
 On the Merlin benchmark the encoder Merlin is in distribution and the chest encoders are out of distribution, so the comparison favours Merlin by construction.
 
-| Model | Protocol | Labels | Metric | Value | Source |
-|----|----|----|----|----|----|
-| Merlin | ZS, own prompts | 30, balanced, internal split | F1 | 0.741 | (Blankemeier et al. 2024) |
-| NV-Reason-CT | gen. Yes/No, test-tuned prompt | 30, balanced, released split | F1 | 0.753 | (Myronenko et al. 2026) |
-| Merlin | linear probe | 30 | AUROC | 0.829 | (Khlaut et al. 2026a) |
-| Jolia | linear probe | 30 | AUROC | 0.836 | (Khlaut et al. 2026a) |
-| CT-CLIP | linear probe | 30 | AUROC | 0.649 | (Khlaut et al. 2026a) |
-| Merlin | Q-Former probe | 30 | AUROC | 0.810 | (Moreno-Aguado et al. 2026) |
-| VoxelFM | Q-Former probe | 30 | AUROC | 0.797 | (Moreno-Aguado et al. 2026) |
-| Merlin | RATE linear probe | 202 RATE findings | AUROC | 0.806 | (Agrawal et al. 2025b) |
-| Pillar-0 | RATE linear probe | 202 RATE findings | AUROC | 0.822 | (Agrawal et al. 2025b) |
-| Merlin | ZS | re-extracted labels / released labels | AUROC | 0.603 / 0.643 | (Liu et al. 2026b) |
-| Jolia | ZS, long prompts | re-extracted / released | AUROC | 0.791 / 0.817 | (Liu et al. 2026b) |
+| Model        | Protocol                       | Labels                                | Metric | Value         | Source                      |
+|--------------|--------------------------------|---------------------------------------|--------|---------------|-----------------------------|
+| Merlin       | ZS, own prompts                | 30, balanced, internal split          | F1     | 0.741         | (Blankemeier et al. 2024)   |
+| NV-Reason-CT | gen. Yes/No, test-tuned prompt | 30, balanced, released split          | F1     | 0.753         | (Myronenko et al. 2026)     |
+| Merlin       | linear probe                   | 30                                    | AUROC  | 0.829         | (Khlaut et al. 2026a)       |
+| Jolia        | linear probe                   | 30                                    | AUROC  | 0.836         | (Khlaut et al. 2026a)       |
+| CT-CLIP      | linear probe                   | 30                                    | AUROC  | 0.649         | (Khlaut et al. 2026a)       |
+| Merlin       | Q-Former probe                 | 30                                    | AUROC  | 0.810         | (Moreno-Aguado et al. 2026) |
+| VoxelFM      | Q-Former probe                 | 30                                    | AUROC  | 0.797         | (Moreno-Aguado et al. 2026) |
+| Merlin       | RATE linear probe              | 202 RATE findings                     | AUROC  | 0.806         | (Agrawal et al. 2025b)      |
+| Pillar-0     | RATE linear probe              | 202 RATE findings                     | AUROC  | 0.822         | (Agrawal et al. 2025b)      |
+| Merlin       | ZS                             | re-extracted labels / released labels | AUROC  | 0.603 / 0.643 | (Liu et al. 2026b)          |
+| Jolia        | ZS, long prompts               | re-extracted / released               | AUROC  | 0.791 / 0.817 | (Liu et al. 2026b)          |
 
 Sources:
 

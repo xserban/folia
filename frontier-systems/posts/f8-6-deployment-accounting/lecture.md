@@ -1,9 +1,9 @@
 # Cost and energy of a deployment
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.20 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [AI FinOps Overview: Managing AI Cost and Usage, t5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a deployed model costs, in money and in energy, and which records the law requires. **Its section on the law (§6) is not legal advice, and no lawyer has reviewed it.** Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text, since this lecture has no separate research parts). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture uses the example of Lecture 8.1 and assumes that you know what a prompt cache is (see Lecture 7.2). It does not give legal advice.*
+*This lecture explains what a deployed model costs, in money and in energy, and which records the law requires. **Its section on the law (§6) is not legal advice, and no lawyer has reviewed it.** Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text, since this lecture has no separate research parts). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture uses the example of Lecture 8.1 and assumes that you know what a prompt cache is (see Lecture 7.2). It does not give legal advice.*
 
 ## Introduction
 

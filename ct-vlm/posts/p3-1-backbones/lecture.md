@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p3-1-backbones/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 55 minutes at the default depth. This lecture opens Phase 3 of the series. It uses the shapes of Phase 1 and the interfaces of Phase 2 (P2.1 projectors, P2.2 position, P2.4 cost), and sits beside P3.2 (adaptation regimes) and P3.3 (failure modes on the language side).*
+*This lecture opens Phase 3 of the series. It uses the shapes of Phase 1 and the interfaces of Phase 2 (P2.1 projectors, P2.2 position, P2.4 cost), and sits beside P3.2 (adaptation regimes) and P3.3 (failure modes on the language side).*
 
 ## Introduction
 
@@ -72,16 +72,16 @@ A backbone’s context length is the longest sequence it is built to handle, eit
 
 ### Backbones of published CT systems
 
-| System | Language model(s) | How the backbone is trained in the CT work | Source |
-|:---|:---|:---|:---|
-| NV-Reason-CT | Qwen3.5-4B | end-to-end supervised fine-tuning (SFT) of encoder, projector, and language model (LM), then reinforcement learning with group relative policy optimisation (GRPO) | (Myronenko et al. 2026) |
-| MedGemma 1.5 4B | Gemma 3 4B | continued pretraining of the decoder (encoder frozen), then Gemma 3 post-training recipes with added medical data | (Sellergren et al. 2026) |
-| CT-CHAT | Llama 3.1 8B and 70B; Vicuna 13B and Mistral 7B in the ablation | projector and LoRA low-rank adapters (rank 128) | (Hamamci et al. 2024b) |
-| AdaRAG-CT | Llama-3.1-8B, Llama-3.3-70B | projector, then LoRA | (Liang et al. 2026a) |
-| M3D-LaMed | LLaMA-2-7B | projector, then LoRA | (Bai et al. 2024) |
-| AMOS-MM design-space study | Gemma 2B, Qwen2.5 3B, Phi-3 mini and medium, Mistral 7B, Llama 3.1 8B | frozen in the large language model (LLM) comparison | (Baharoon et al. 2025) |
-| Resolution Meets Reduction (RMR) | Qwen3-1.7B, Qwen3-VL-2B and 4B, Phi-4-mini, Gemma-3-4B | projector, LoRA (r = 32) | (Suprijadi et al. 2026) |
-| Hulu-Med | Qwen2.5-7B, Qwen3-14B, Qwen2.5-32B | three stages on 16.7M samples: alignment (LLM frozen), continual pretraining, instruction tuning | (Jiang et al. 2025) |
+| System                           | Language model(s)                                                     | How the backbone is trained in the CT work                                                                                                                         | Source                   |
+|:---------------------------------|:----------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------------|
+| NV-Reason-CT                     | Qwen3.5-4B                                                            | end-to-end supervised fine-tuning (SFT) of encoder, projector, and language model (LM), then reinforcement learning with group relative policy optimisation (GRPO) | (Myronenko et al. 2026)  |
+| MedGemma 1.5 4B                  | Gemma 3 4B                                                            | continued pretraining of the decoder (encoder frozen), then Gemma 3 post-training recipes with added medical data                                                  | (Sellergren et al. 2026) |
+| CT-CHAT                          | Llama 3.1 8B and 70B; Vicuna 13B and Mistral 7B in the ablation       | projector and LoRA low-rank adapters (rank 128)                                                                                                                    | (Hamamci et al. 2024b)   |
+| AdaRAG-CT                        | Llama-3.1-8B, Llama-3.3-70B                                           | projector, then LoRA                                                                                                                                               | (Liang et al. 2026a)     |
+| M3D-LaMed                        | LLaMA-2-7B                                                            | projector, then LoRA                                                                                                                                               | (Bai et al. 2024)        |
+| AMOS-MM design-space study       | Gemma 2B, Qwen2.5 3B, Phi-3 mini and medium, Mistral 7B, Llama 3.1 8B | frozen in the large language model (LLM) comparison                                                                                                                | (Baharoon et al. 2025)   |
+| Resolution Meets Reduction (RMR) | Qwen3-1.7B, Qwen3-VL-2B and 4B, Phi-4-mini, Gemma-3-4B                | projector, LoRA (r = 32)                                                                                                                                           | (Suprijadi et al. 2026)  |
+| Hulu-Med                         | Qwen2.5-7B, Qwen3-14B, Qwen2.5-32B                                    | three stages on 16.7M samples: alignment (LLM frozen), continual pretraining, instruction tuning                                                                   | (Jiang et al. 2025)      |
 
 The rows rest on the reading cards:
 
@@ -96,14 +96,14 @@ How much of the backbone to train is the subject of P3.2.
 
 ### Vocabulary, attention, and context by family
 
-| Backbone | Vocabulary | Tokeniser | Attention layout | Context |
-|:---|---:|:---|:---|:---|
-| Phi-3-mini | 32,064 | Llama-2 tokeniser | full attention | 4K (128K variant) |
-| Llama 3.1 8B / 70B | 128,000 | tiktoken-based byte-pair encoding (BPE) | full attention, GQA (8 key–value (KV) heads) | 128K |
-| Qwen3 (dense) | 151,669 | byte-level BPE | full attention, GQA | 32K (128K with YaRN for 4B and larger) |
-| Phi-4-mini | 200,064 | o200k_base (tiktoken) | full attention, GQA | 128K |
-| Qwen3.5-4B | 248,320 | (Qwen tokeniser) | 3 Gated DeltaNet : 1 gated attention | 262,144 |
-| Gemma 3 | 262,144 | SentencePiece, byte-level | 5 local (1,024 tokens) : 1 global, GQA | 128K |
+| Backbone           | Vocabulary | Tokeniser                               | Attention layout                             | Context                                |
+|:-------------------|-----------:|:----------------------------------------|:---------------------------------------------|:---------------------------------------|
+| Phi-3-mini         |     32,064 | Llama-2 tokeniser                       | full attention                               | 4K (128K variant)                      |
+| Llama 3.1 8B / 70B |    128,000 | tiktoken-based byte-pair encoding (BPE) | full attention, GQA (8 key–value (KV) heads) | 128K                                   |
+| Qwen3 (dense)      |    151,669 | byte-level BPE                          | full attention, GQA                          | 32K (128K with YaRN for 4B and larger) |
+| Phi-4-mini         |    200,064 | o200k_base (tiktoken)                   | full attention, GQA                          | 128K                                   |
+| Qwen3.5-4B         |    248,320 | (Qwen tokeniser)                        | 3 Gated DeltaNet : 1 gated attention         | 262,144                                |
+| Gemma 3            |    262,144 | SentencePiece, byte-level               | 5 local (1,024 tokens) : 1 global, GQA       | 128K                                   |
 
 The sources:
 
@@ -322,23 +322,23 @@ Two lighter changes are common. Systems add a few special tokens: CT-CHAT adds f
 
 ### Comparisons in which the language model is the variable
 
-| Study | What is varied | Setting | Effect |
-|:---|:---|:---|:---|
-| AMOS-MM | 6 backbones, 2B–14B | frozen large language model (LLM), M3D projector (token count not given); 400 test cases; GREEN (0–1) | 0.341–0.370; Gemma 2B → Phi-3 medium 14B: +0.011 |
-| RMR | 5 backbones, 1.7B–4B | LoRA r = 32; 1,728 or 2,048 visual tokens; CT-RATE and Merlin; validation macro F1, mean of three seeds | spread 2.2–5.3 F1 (encoders: 15.0 and 16.1) |
-| RMR | Qwen3-1.7B vs Qwen3-VL-2B | same as above | VL better in 4/4 settings: +0.6 to +0.8 (CT-RATE), +2.5 to +4.1 (Merlin); no gap reaches two standard errors |
-| RMR | Gemma-3-4B, transferred learning rates | Merlin, Primus | collapse to 20.5 F1 (other backbones 44.2–49.5) |
-| AdaRAG-CT | Llama 8B vs 70B | 5 visual embeddings, LoRA; CT-RATE validation; support-weighted Clinical F1 | 0.455 → 0.405 (with retrieval 0.480 → 0.426); Llama 3.1 vs 3.3; retrieval-stage batch sizes 16 and 32 |
-| CT-CHAT | 4 backbones incl. Llama 8B and 70B | 256 pooled tokens, LoRA r = 128 | “minimal impact”; 70B chosen; published lexical scores within 0.004; AdaRAG-CT’s re-evaluation: Clinical F1 0.224 → 0.161 |
+| Study     | What is varied                         | Setting                                                                                                 | Effect                                                                                                                    |
+|:----------|:---------------------------------------|:--------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------|
+| AMOS-MM   | 6 backbones, 2B–14B                    | frozen large language model (LLM), M3D projector (token count not given); 400 test cases; GREEN (0–1)   | 0.341–0.370; Gemma 2B → Phi-3 medium 14B: +0.011                                                                          |
+| RMR       | 5 backbones, 1.7B–4B                   | LoRA r = 32; 1,728 or 2,048 visual tokens; CT-RATE and Merlin; validation macro F1, mean of three seeds | spread 2.2–5.3 F1 (encoders: 15.0 and 16.1)                                                                               |
+| RMR       | Qwen3-1.7B vs Qwen3-VL-2B              | same as above                                                                                           | VL better in 4/4 settings: +0.6 to +0.8 (CT-RATE), +2.5 to +4.1 (Merlin); no gap reaches two standard errors              |
+| RMR       | Gemma-3-4B, transferred learning rates | Merlin, Primus                                                                                          | collapse to 20.5 F1 (other backbones 44.2–49.5)                                                                           |
+| AdaRAG-CT | Llama 8B vs 70B                        | 5 visual embeddings, LoRA; CT-RATE validation; support-weighted Clinical F1                             | 0.455 → 0.405 (with retrieval 0.480 → 0.426); Llama 3.1 vs 3.3; retrieval-stage batch sizes 16 and 32                     |
+| CT-CHAT   | 4 backbones incl. Llama 8B and 70B     | 256 pooled tokens, LoRA r = 128                                                                         | “minimal impact”; 70B chosen; published lexical scores within 0.004; AdaRAG-CT’s re-evaluation: Clinical F1 0.224 → 0.161 |
 
 ### Closest evidence for the other questions
 
-| Question | Study | Setting | Effect |
-|:---|:---|:---|:---|
-| thinking vs direct | RadVLM-GRPO | chest X-ray, Qwen3-VL-8B, GRPO | GREEN 21.9 vs 18.5 (no RL), 25.8 vs 24.7 (RL), 32.7 vs 32.9 (RadVLM+RL) |
-| thinking budget | m1 | medical text question answering (QA) | gains up to about 4K thinking tokens, then decline |
-| tokeniser | Warr et al. | 8-layer language model (LM), findings → conclusion; CT-RATE and MIMIC-CXR macro F1 | from scratch: 0.477 specific vs 0.402 general; after PubMed pretraining: 0.564 vs 0.568 (MIMIC-CXR: 0.521 vs 0.417) |
-| local:global ratio | Gemma 3 | text-only perplexity | minimal impact |
+| Question           | Study       | Setting                                                                            | Effect                                                                                                              |
+|:-------------------|:------------|:-----------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------|
+| thinking vs direct | RadVLM-GRPO | chest X-ray, Qwen3-VL-8B, GRPO                                                     | GREEN 21.9 vs 18.5 (no RL), 25.8 vs 24.7 (RL), 32.7 vs 32.9 (RadVLM+RL)                                             |
+| thinking budget    | m1          | medical text question answering (QA)                                               | gains up to about 4K thinking tokens, then decline                                                                  |
+| tokeniser          | Warr et al. | 8-layer language model (LM), findings → conclusion; CT-RATE and MIMIC-CXR macro F1 | from scratch: 0.477 specific vs 0.402 general; after PubMed pretraining: 0.564 vs 0.568 (MIMIC-CXR: 0.521 vs 0.417) |
+| local:global ratio | Gemma 3     | text-only perplexity                                                               | minimal impact                                                                                                      |
 
 All numbers are those quoted with their sources in §2–§6.
 

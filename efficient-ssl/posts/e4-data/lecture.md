@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e4-data/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Abbas et al. 2023, Section 4.2 Extreme semantic redundancy at web-scale], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 65 minutes at the default depth. This lecture builds on Lecture 1 (the units of compute and the amortisation of a one-time cost) and assumes training with a loss and minibatch gradient descent.*
+*This lecture builds on Lecture 1 (the units of compute and the amortisation of a one-time cost) and assumes training with a loss and minibatch gradient descent.*
 
 ## Introduction
 
@@ -95,20 +95,20 @@ DINOv3 (Siméoni et al. 2025) applies this method at scale. From an initial data
 
 DINOv3’s ablation compares the parts, using a shorter schedule of 200k iterations instead of 1M iterations [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Ablation’]. It reports ImageNet-1k k-NN and linear-probe accuracy, ObjectNet, iNaturalist 2021, and Paris retrieval:
 
-| Training data (DINOv3 ablation, 200k iterations) | IN-1k k-NN | IN-1k linear | ObjectNet | iNat2021 | Paris retrieval |
-|----|----|----|----|----|----|
-| Raw pool | 80.1 [Siméoni et al. 2025, Table 1] | 84.8 | 70.3 | 70.1 | 63.3 |
-| Clustering (balanced sampling) only | 79.4 [Siméoni et al. 2025, Table 1] | 85.4 | 72.3 | 81.3 | 85.2 |
-| Retrieval only | 84.0 [Siméoni et al. 2025, Table 1] | 86.7 | 70.7 | 86.0 | 82.7 |
-| Full mix (clustering + retrieval + public datasets) | 84.6 [Siméoni et al. 2025, Table 1] | 87.2 | 72.8 | 87.0 | 85.9 |
+| Training data (DINOv3 ablation, 200k iterations)    | IN-1k k-NN                          | IN-1k linear | ObjectNet | iNat2021 | Paris retrieval |
+|-----------------------------------------------------|-------------------------------------|--------------|-----------|----------|-----------------|
+| Raw pool                                            | 80.1 [Siméoni et al. 2025, Table 1] | 84.8         | 70.3      | 70.1     | 63.3            |
+| Clustering (balanced sampling) only                 | 79.4 [Siméoni et al. 2025, Table 1] | 85.4         | 72.3      | 81.3     | 85.2            |
+| Retrieval only                                      | 84.0 [Siméoni et al. 2025, Table 1] | 86.7         | 70.7      | 86.0     | 82.7            |
+| Full mix (clustering + retrieval + public datasets) | 84.6 [Siméoni et al. 2025, Table 1] | 87.2         | 72.8      | 87.0     | 85.9            |
 
 The rise from 80.1 to 84.6 in k-NN accuracy belongs to the full mix. Clustering alone lowers ImageNet k-NN accuracy by 0.7 points (80.1 to 79.4) but raises ImageNet linear-probe accuracy by 0.6 (84.8 to 85.4) and ObjectNet by 2.0 (70.3 to 72.3), and it raises iNaturalist and Paris retrieval by 11.2 and 21.9 points. Of the two parts, retrieval, which is steered towards curated benchmarks, does more for ImageNet under both probes (84.0 and 86.7 against 79.4 and 85.4, our arithmetic). In the authors’ words, no single curation technique works best across all benchmarks [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Ablation’]. As for DINOv2, the comparison is at equal iterations. The paper’s table labels the full mix “LVD-1689M (ours)”, while its text gives that name to the clustered part.
 
-| Curation result | Objective, model | Data and schedule | Metric | Outcome |
-|----|----|----|----|----|
-| SemDeDup (Abbas et al. 2023) | CLIP (image–text), ViT-B/16 | LAION-440M; 50% kept, 50% of iterations | zero-shot IN top-1 | 68.74 → 68.27 |
-| DINOv2 curation (Oquab et al. 2023) | DINOv2 (self-supervised), ViT-g/14 | uncurated 142M vs LVD-142M, equal iterations | IN-1k linear | 83.3 → 85.8 |
-| DINOv3 curation (Siméoni et al. 2025) | DINOv3 (self-supervised) | raw pool vs full mix, 200k iterations | IN-1k k-NN / linear | 80.1 → 84.6 / 84.8 → 87.2 (clustering alone 79.4 / 85.4) |
+| Curation result                       | Objective, model                   | Data and schedule                            | Metric              | Outcome                                                  |
+|---------------------------------------|------------------------------------|----------------------------------------------|---------------------|----------------------------------------------------------|
+| SemDeDup (Abbas et al. 2023)          | CLIP (image–text), ViT-B/16        | LAION-440M; 50% kept, 50% of iterations      | zero-shot IN top-1  | 68.74 → 68.27                                            |
+| DINOv2 curation (Oquab et al. 2023)   | DINOv2 (self-supervised), ViT-g/14 | uncurated 142M vs LVD-142M, equal iterations | IN-1k linear        | 83.3 → 85.8                                              |
+| DINOv3 curation (Siméoni et al. 2025) | DINOv3 (self-supervised)           | raw pool vs full mix, 200k iterations        | IN-1k k-NN / linear | 80.1 → 84.6 / 84.8 → 87.2 (clustering alone 79.4 / 85.4) |
 
 #### Web-SSL: data composition and text filtering (research level)
 
@@ -190,13 +190,13 @@ $$
 
 The learnability score is RHO-LOSS’s reducible loss, with the IL model as reference. Five constructed points show how the three rules differ (our numbers, two of five selected for display. RHO-LOSS selects one in ten):
 
-| Point | Situation | Training loss $L$ | IL | Hard: $L$ | Easy: $-\mathrm{IL}$ | Learnability: $L - \mathrm{IL}$ |
-|----|----|----|----|----|----|----|
-| 1 | already learnt | 0.05 | 0.10 | 0.05 | −0.10 | −0.05 |
-| 2 | wrong label | 4.0 | 3.9 | 4.0 | −3.9 | 0.10 |
-| 3 | learnable, not yet learnt | 2.0 | 0.3 | 2.0 | −0.3 | 1.70 |
-| 4 | outlier | 3.0 | 2.5 | 3.0 | −2.5 | 0.50 |
-| 5 | partly learnt | 0.8 | 0.2 | 0.8 | −0.2 | 0.60 |
+| Point | Situation                 | Training loss $L$ | IL   | Hard: $L$ | Easy: $-\mathrm{IL}$ | Learnability: $L - \mathrm{IL}$ |
+|-------|---------------------------|-----------------------|------|---------------|---------------|-----------------------|
+| 1     | already learnt            | 0.05                  | 0.10 | 0.05          | −0.10         | −0.05                 |
+| 2     | wrong label               | 4.0                   | 3.9  | 4.0           | −3.9          | 0.10                  |
+| 3     | learnable, not yet learnt | 2.0                   | 0.3  | 2.0           | −0.3          | 1.70                  |
+| 4     | outlier                   | 3.0                   | 2.5  | 3.0           | −2.5          | 0.50                  |
+| 5     | partly learnt             | 0.8                   | 0.2  | 0.8           | −0.2          | 0.60                  |
 
 Hard-learner selection takes points 2 and 4, the wrong label and the outlier. Easy-reference selection takes points 1 and 5, including the point that is already learnt. Learnability takes points 3 and 5, the two points with something left to learn.
 
@@ -318,13 +318,13 @@ SRe2L’s published results use SL+KD, and the audit places RDED among the large
 
 Qin et al. had already shown that the main factor explaining the performance of state-of-the-art distillation methods is not the specific techniques used to generate synthetic data but rather the use of soft labels [Qin et al. 2024, Abstract]. Dey et al. measured this systematically on ImageNet-1K with ResNet-18, with full dataset numbers reported with the same compute used for the IPC setting [Dey et al. 2026, Table 1]. Same compute means the same number of sample passes: the audit’s example is the same compute budget as the downstream task (e.g. 200 epochs of IPC 50 set) [Dey et al. 2026, Section 5 Proposed Method], $200 \times 50{,}000 = 10^7$ passes or about 7.8 epochs of the full 1.28 million images (ours). The student is trained for 200 epochs [Dey et al. 2026, Table 4] on ImageNet-1K in both label regimes. Their Table 1, at IPC 10 / 50 / 100:
 
-| Subset (ResNet-18, ImageNet-1K) | HL | SL | SL+KD |
-|----|----|----|----|
-| SRe2L | 2.82 / 9.79 / 14.89 [Dey et al. 2026, Table 1] | 14.14 / 27.64 / 37.33 | 30.94 / 52.58 / 61.38 |
-| RDED | 14.34 / 38.49 / 44.36 [Dey et al. 2026, Table 1] | 19.27 / 38.78 / 44.91 | 32.10 / 54.42 / 58.61 |
-| Random real images | 5.10 / 28.52 / 40.89 [Dey et al. 2026, Table 1] | 19.96 / 48.49 / 55.65 | 28.82 / 58.10 / 62.87 |
-| EL2N-Best coreset | 10.33 / 38.06 / 47.18 [Dey et al. 2026, Table 1] | 22.82 / 48.76 / 56.05 | 33.62 / 59.16 / 63.32 |
-| Full data, same compute | 41.86 / 62.50 / 65.91 [Dey et al. 2026, Table 1] | 41.86 / 62.50 / 65.91 | 41.86 / 62.50 / 65.91 |
+| Subset (ResNet-18, ImageNet-1K) | HL                                               | SL                    | SL+KD                 |
+|---------------------------------|--------------------------------------------------|-----------------------|-----------------------|
+| SRe2L                           | 2.82 / 9.79 / 14.89 [Dey et al. 2026, Table 1]   | 14.14 / 27.64 / 37.33 | 30.94 / 52.58 / 61.38 |
+| RDED                            | 14.34 / 38.49 / 44.36 [Dey et al. 2026, Table 1] | 19.27 / 38.78 / 44.91 | 32.10 / 54.42 / 58.61 |
+| Random real images              | 5.10 / 28.52 / 40.89 [Dey et al. 2026, Table 1]  | 19.96 / 48.49 / 55.65 | 28.82 / 58.10 / 62.87 |
+| EL2N-Best coreset               | 10.33 / 38.06 / 47.18 [Dey et al. 2026, Table 1] | 22.82 / 48.76 / 56.05 | 33.62 / 59.16 / 63.32 |
+| Full data, same compute         | 41.86 / 62.50 / 65.91 [Dey et al. 2026, Table 1] | 41.86 / 62.50 / 65.91 | 41.86 / 62.50 / 65.91 |
 
 Under hard labels, random real images beat SRe2L by a factor of 28.52 / 9.79 = 2.9 at IPC 50, 2.7 at IPC 100, and 1.8 at IPC 10 (our arithmetic). Under SL+KD the differences shrink to a few points, and performance further approaches near-optimal levels relative to the full dataset, regardless of subset size or quality, for a given compute budget [Dey et al. 2026, Abstract]: the accuracy measures the teacher and the compute, not the images. Of five large-scale distillation methods tested with hard labels, only RDED reliably outperforms random baselines on ImageNet-1K, but can still lag behind strong coreset methods due to its over-reliance on easy sample patches [Dey et al. 2026, Abstract].
 
@@ -366,20 +366,20 @@ SynCLR generates the captions as well, from a language generation model, a text-
 
 ### Comparison of the synthetic-data families
 
-| Family | Generator | What defines a class or a positive pair | Objective |
-|----|----|----|----|
-| FDSL (FractalDB, ExFractalDB, RCDB, VisualAtom) | a formula with random parameters | a parameter set is a class; perturbed renderings are its instances | supervised classification (FDSML: metric learning) |
-| StableRep | Stable Diffusion with real captions | images generated from the same caption are positives | multi-positive contrastive |
-| SynCLR | Llama-2 captions from concept names, then Stable Diffusion | images generated from the same synthetic caption are positives | multi-positive contrastive + EMA teacher + iBOT masked tokens |
+| Family                                          | Generator                                                  | What defines a class or a positive pair                            | Objective                                                     |
+|-------------------------------------------------|------------------------------------------------------------|--------------------------------------------------------------------|---------------------------------------------------------------|
+| FDSL (FractalDB, ExFractalDB, RCDB, VisualAtom) | a formula with random parameters                           | a parameter set is a class; perturbed renderings are its instances | supervised classification (FDSML: metric learning)            |
+| StableRep                                       | Stable Diffusion with real captions                        | images generated from the same caption are positives               | multi-positive contrastive                                    |
+| SynCLR                                          | Llama-2 captions from concept names, then Stable Diffusion | images generated from the same synthetic caption are positives     | multi-positive contrastive + EMA teacher + iBOT masked tokens |
 
-| Synthetic-data result | Model | Pretraining data size | Evaluation | Score |
-|----|----|----|----|----|
-| ExFractalDB-21k | ViT-B | 21M images | IN-1k fine-tune 224² / 384² | 82.7 / 83.8 |
-| VisualAtom-21k | ViT-B | 21M images | IN-1k fine-tune 384² | 83.7 |
-| ImageNet-21k (real, for reference) | ViT-B | 14M images | IN-1k fine-tune 224² / 384² | 81.8 / 83.0 |
-| JFT-300M (real, for reference) | ViT-B | 300M images | IN-1k fine-tune 384² | 84.1 (84.2 in the VisualAtom paper) |
-| FSVGP (VG-FractalDB-1k) | ViT-B, Mask R-CNN | 1/21 of VisualAtom-21k | COCO detection AP, fine-tuned | 47.9 (MAE 50.5) |
-| SynCLR | ViT-B / ViT-L | 600M generated images | IN-1k linear probe (frozen) | 80.7 / 83.0 |
+| Synthetic-data result              | Model             | Pretraining data size  | Evaluation                    | Score                               |
+|------------------------------------|-------------------|------------------------|-------------------------------|-------------------------------------|
+| ExFractalDB-21k                    | ViT-B             | 21M images             | IN-1k fine-tune 224² / 384²   | 82.7 / 83.8                         |
+| VisualAtom-21k                     | ViT-B             | 21M images             | IN-1k fine-tune 384²          | 83.7                                |
+| ImageNet-21k (real, for reference) | ViT-B             | 14M images             | IN-1k fine-tune 224² / 384²   | 81.8 / 83.0                         |
+| JFT-300M (real, for reference)     | ViT-B             | 300M images            | IN-1k fine-tune 384²          | 84.1 (84.2 in the VisualAtom paper) |
+| FSVGP (VG-FractalDB-1k)            | ViT-B, Mask R-CNN | 1/21 of VisualAtom-21k | COCO detection AP, fine-tuned | 47.9 (MAE 50.5)                     |
+| SynCLR                             | ViT-B / ViT-L     | 600M generated images  | IN-1k linear probe (frozen)   | 80.7 / 83.0                         |
 
 ## 7. Reported results
 
@@ -387,17 +387,17 @@ SynCLR generates the captions as well, from a language generation model, a text-
 
 ### Main results and their units
 
-| Method | Setting (objective, model, data) | Unit of the saving | Selection cost counted | Presupposes | SSL vision evidence |
-|----|----|----|----|----|----|
-| SemDeDup | CLIP ViT-B/16, LAION-440M | data and iterations at equal zero-shot accuracy (50%, −0.47 points) | yes, as GPU-hours (under 1%); embeddings not listed | an embedding model (CLIP) | no |
-| DINOv2 curation | DINOv2 ViT-g/14, 142M images | none: accuracy at equal iterations | not as a fraction of training | an embedding model; curated seed sets | yes (quality, not cost) |
-| DINOv3 balanced sampling + retrieval | DINOv3, 17B-image pool | none: accuracy at 200k iterations | no | an embedding model; curated seed sets | yes (quality, not cost) |
-| RHO-LOSS | supervised ResNet-50 (plus four architectures in the average), Clothing-1M | epochs of small-batch steps (2 against at most 50 for ResNet-50, so at most 25×; 18× averaged over five architectures); FLOPs (2.7×, ResNet-50) | in the FLOP figure only | a holdout set and an IL model | no |
-| JEST / Flexi-JEST | SigLIP image–text, WebLI | iterations (13×); FLOPs (JEST++ 4×, Flexi-JEST 9.9×) | per-step scoring, through the iteration cost α with cached reference scores; training the reference model and caching its embeddings not counted | a reference model trained on curated data | no |
-| InfoBatch | supervised and MAE, ImageNet-1K | prune ratio, which the paper calls “overall cost”, at equal accuracy (19–40%) | overhead reported, negligible | nothing beyond the run’s own losses | one run (MAE, 24.8%) |
-| Dataset distillation (SRe2L, RDED, CA2D) | supervised ResNet-18, ImageNet-1K | images per class | no (teacher training not counted) | a pretrained classifier teacher | no |
-| Formula-driven (ExFractalDB, VisualAtom, FSVGP) | supervised on synthetic classes, ViT-B | images (21M vs 300M) | rendering cost not reported | none | no (supervised on formula-defined classes; related case, evaluated by fine-tuning; FSVGP’s linear probing is below MAE’s) |
-| SynCLR | multi-positive contrastive + iBOT, ViT-B/L | none: compared with real-data methods | no (generator and LLM not counted) | a text-to-image model and an LLM | yes (synthetic images, 600M) |
+| Method                                          | Setting (objective, model, data)                                           | Unit of the saving                                                                                                                              | Selection cost counted                                                                                                                           | Presupposes                               | SSL vision evidence                                                                                                       |
+|-------------------------------------------------|----------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| SemDeDup                                        | CLIP ViT-B/16, LAION-440M                                                  | data and iterations at equal zero-shot accuracy (50%, −0.47 points)                                                                             | yes, as GPU-hours (under 1%); embeddings not listed                                                                                              | an embedding model (CLIP)                 | no                                                                                                                        |
+| DINOv2 curation                                 | DINOv2 ViT-g/14, 142M images                                               | none: accuracy at equal iterations                                                                                                              | not as a fraction of training                                                                                                                    | an embedding model; curated seed sets     | yes (quality, not cost)                                                                                                   |
+| DINOv3 balanced sampling + retrieval            | DINOv3, 17B-image pool                                                     | none: accuracy at 200k iterations                                                                                                               | no                                                                                                                                               | an embedding model; curated seed sets     | yes (quality, not cost)                                                                                                   |
+| RHO-LOSS                                        | supervised ResNet-50 (plus four architectures in the average), Clothing-1M | epochs of small-batch steps (2 against at most 50 for ResNet-50, so at most 25×; 18× averaged over five architectures); FLOPs (2.7×, ResNet-50) | in the FLOP figure only                                                                                                                          | a holdout set and an IL model             | no                                                                                                                        |
+| JEST / Flexi-JEST                               | SigLIP image–text, WebLI                                                   | iterations (13×); FLOPs (JEST++ 4×, Flexi-JEST 9.9×)                                                                                            | per-step scoring, through the iteration cost α with cached reference scores; training the reference model and caching its embeddings not counted | a reference model trained on curated data | no                                                                                                                        |
+| InfoBatch                                       | supervised and MAE, ImageNet-1K                                            | prune ratio, which the paper calls “overall cost”, at equal accuracy (19–40%)                                                                   | overhead reported, negligible                                                                                                                    | nothing beyond the run’s own losses       | one run (MAE, 24.8%)                                                                                                      |
+| Dataset distillation (SRe2L, RDED, CA2D)        | supervised ResNet-18, ImageNet-1K                                          | images per class                                                                                                                                | no (teacher training not counted)                                                                                                                | a pretrained classifier teacher           | no                                                                                                                        |
+| Formula-driven (ExFractalDB, VisualAtom, FSVGP) | supervised on synthetic classes, ViT-B                                     | images (21M vs 300M)                                                                                                                            | rendering cost not reported                                                                                                                      | none                                      | no (supervised on formula-defined classes; related case, evaluated by fine-tuning; FSVGP’s linear probing is below MAE’s) |
+| SynCLR                                          | multi-positive contrastive + iBOT, ViT-B/L                                 | none: compared with real-data methods                                                                                                           | no (generator and LLM not counted)                                                                                                               | a text-to-image model and an LLM          | yes (synthetic images, 600M)                                                                                              |
 
 ### Comparability
 

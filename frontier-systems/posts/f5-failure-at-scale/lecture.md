@@ -1,15 +1,15 @@
 # Failures at scale
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-failure-at-scale/ · Version 0.21 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-failure-at-scale/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 45 minutes at the default depth, without the folded boxes. Closed boxes contain tables and details, and the text can be understood without them. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4. Lectures 5.2 and 5.3 continue with checkpoints and with recovery.*
+*Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds errors in other parts of the GPU, and failures whose rate changes with time). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4. Lectures 5.2 and 5.3 continue with checkpoints and with recovery.*
 
 ## Introduction
 
 A single server in a large cluster is a reliable machine. In the training of Llama 3 405B, there was one interruption for about every nine months of operation of a server with eight GPUs. The run used about 2,000 such servers, and it was interrupted almost eight times a day. This lecture explains how both statements can be true, how the frequency of failures is measured and used, and which faults cause them.
 
-Lecture 0.1 §1 introduced the observation that interruptions become more frequent with the size of a job, and Lecture 1.4 §3 calculated how much training time they cost. Both took the frequency as given. Here it is the subject, because three decisions depend on it: how often the state of the training is saved (see Lecture 5.2), how much effort is spent on a fast recovery (see Lecture 5.3), and how many spare servers and days a plan has to include (see Lectures 5.5 and 5.6). An estimate that is wrong by a factor of three affects all of them.
+Lecture 0.2 §3 followed a single failure, constructed as an example, through the systems of a stack. Lecture 0.1 §1 introduced the observation that interruptions become more frequent with the size of a job, and Lecture 1.4 §3 calculated how much training time they cost. Both took the frequency as given. Here it is the subject, because three decisions depend on it: how often the state of the training is saved (see Lecture 5.2), how much effort is spent on a fast recovery (see Lecture 5.3), and how many spare servers and days a plan has to include (see Lectures 5.5 and 5.6). An estimate that is wrong by a factor of three affects all of them.
 
 **Running example.** Meta trained Llama 3 405B on up to 16,384 H100 GPUs in 2,048 servers. Its report counts the interruptions of 54 days: 466 in total, of which 47 were planned and 419 unexpected [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. It also assigns a cause to each of the 419. This run is the example of the whole of Part 5. Other fleets appear where they show something that this run does not.
 

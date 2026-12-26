@@ -569,7 +569,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
+<meta name="version" content="0.23"><meta name="date" content="2026-12-26"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -581,6 +581,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
+<style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -592,6 +593,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="f5-2-checkpointing.md" title="Download this lecture as Markdown. Use it to discuss the lecture with an LLM.">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown. Paste it into an LLM chat to discuss the lecture.">Copy</button></div>
   </div>
+  <nav class="bar-nav" aria-label="Lectures"><a href="../f5-failure-at-scale/index.html" title="Previous: Lecture 5.1: Failures at scale" aria-label="Previous: Lecture 5.1: Failures at scale">←</a><a href="../f5-3-detection-recovery/index.html" title="Next: Lecture 5.3: Failure detection and recovery" aria-label="Next: Lecture 5.3: Failure detection and recovery">→</a></nav>
   <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -605,21 +607,19 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Checkpointing</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.22. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
+
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f5-failure-at-scale/index.html">Lecture 5.1: Failures at scale</a> · <a class="lec" href="../f5-3-detection-recovery/index.html">Lecture 5.3: Failure detection and recovery</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-5-training-platform/index.html">Lecture 5.5: The training platform</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f9-1-research-infrastructure/index.html">Lecture 9.1: Research infrastructure</a> · <a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Lecture 9.3: Evaluation infrastructure</a> · <a class="lec" href="../f9-6-securing-weights/index.html">Lecture 9.6: Security of weights</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains how a training job saves its state, so that
 an interruption destroys only a few minutes of work. It follows one
 small checkpoint from the copy to the restart, determines how often a
 job should save, and shows how training can continue during the writing.
-Reading time about 45 minutes at the default depth, without the folded
-boxes. Choose a depth at the top of the page: Intuition (a short summary
-before each section, and no equations), Mechanism (the default, with
-worked numbers), or Research (nothing is added in this lecture). Closed
-boxes hold tables, derivations, and details for looking up, and the text
-can be understood without them. Terms with a dotted underline have a
-short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture
-builds on 1.4
-<a class="lec self" href="#saving-while-training-continues">§3</a>
+Choose a depth at the top of the page: Intuition (a short summary before
+each section, and no equations), Mechanism (the default, with worked
+numbers), or Research (nothing is added in this lecture). Closed boxes
+hold tables, derivations, and details for looking up, and the text can
+be understood without them. Terms with a dotted underline have a short
+definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on
+1.4 <a class="lec self" href="#saving-while-training-continues">§3</a>
 (effective training time), 4.1 (which server holds which part of the
 state), and 5.1 (how often a job is interrupted).</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -821,7 +821,7 @@ GPU</span><label id="note-8" for="sn-10" class="margin-toggle sidenote-number"><
 <p>A copy of the model for evaluation or for users is a different
 object. It needs only the weights.
 <a class="lec" href="../f0-2-reference-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.2">Lecture 0.2</a>
-<a class="lec" href="../f0-2-reference-architecture/index.html#one-checkpoint-through-the-stack" title="Reference architecture, section 4">§4</a>
+<a class="lec" href="../f0-2-reference-architecture/index.html#one-interface-in-depth-from-the-trainer-to-the-evaluation" title="Reference architecture, section 5">§5</a>
 follows a checkpoint from the trainer to its evaluation, where the
 optimiser state is discarded. This lecture is about the checkpoint from
 which training continues.</p>
@@ -1914,7 +1914,7 @@ src="2605.09370v5#S4.SS2.SSS3.p1">about half an hour to load the
 checkpoint and the training
 data</span><label id="note-46" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09370v5#S4.SS2.SSS3.p1" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS3.p1">Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ’4.2.3 Restart Loa…</a></span></span>.</p>
 <p><a class="lec" href="../f0-2-reference-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.2">Lecture 0.2</a>
-<a class="lec" href="../f0-2-reference-architecture/index.html#what-changes-with-size" title="Reference architecture, section 5">§5</a>
+<a class="lec" href="../f0-2-reference-architecture/index.html#what-changes-with-scale" title="Reference architecture, section 6">§6</a>
 calculates such a restart. A common remedy is described there: a few
 servers read the data and distribute them over the fast network of the
 job. In Beam, <span class="claim" src="2611.26358v1#S6.SS7.SSS6.p2">a
@@ -2048,7 +2048,7 @@ are useless
 <li><strong>Others need the checkpoint.</strong> Evaluation and later
 stages of training read it from the storage system (see
 <a class="lec" href="../f0-2-reference-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.2">Lecture 0.2</a>
-<a class="lec" href="../f0-2-reference-architecture/index.html#one-checkpoint-through-the-stack" title="Reference architecture, section 4">§4</a>).</li>
+<a class="lec" href="../f0-2-reference-architecture/index.html#what-passes-between-the-systems" title="Reference architecture, section 4">§4</a>).</li>
 </ul>
 <p>GEMINI therefore uses host memory <span class="claim"
 src="url_cs-rice-edu-eugeneng-papers-sosp23-pdf#p36">only for the
@@ -2243,9 +2243,10 @@ src="url_docs-pytorch-org-docs-2-16-distributed-checkpoint-html-60ae97e5#p2">div
 the state anew while it is
 loaded</span><label id="note-62" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html" target="_blank" rel="noopener" title="paragraph p2">PyTorch 2.16 distributed checkpoint, Distributed Checkpoint - torch.distributed.checkpoint</a></span></span>.
 <a class="lec" href="../f0-2-reference-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.2">Lecture 0.2</a>
-<a class="lec" href="../f0-2-reference-architecture/index.html#what-passes-between-the-components" title="Reference architecture, section 3">§3</a>
-describes the formats and the conversions that remain between different
-programs.</p>
+<a class="lec" href="../f0-2-reference-architecture/index.html#what-passes-between-the-systems" title="Reference architecture, section 4">§4</a>
+describes the formats, and
+<a class="lec self" href="#which-checkpoints-to-keep">§7</a> there the
+conversions that remain between different programs.</p>
 <p>Two smaller parts of the state need attention. The data loaders of
 four GPUs have read four parts of the data, and three loaders have to
 continue so that <span class="claim" src="2407.20143v4#S3.SS3.p8">no
@@ -3657,6 +3658,6 @@ restarts<sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71<
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.22 · 2026-12-25 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.23 · 2026-12-26 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

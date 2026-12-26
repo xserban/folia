@@ -1,15 +1,15 @@
 # The software stack
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-3-software-stack/ · Version 0.26 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-3-software-stack/ · Version 0.27 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows a line of Python through the levels of software that translate it for the chip. It shows where overhead arises on the way, and how to identify the level that limits performance. Reading time about 35 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (adds a formula for the execution time of a queue). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lectures 1.1 and 1.2.*
+*This lecture follows a line of Python through the levels of software that translate it for the chip. It shows where overhead arises on the way, and how to identify the level that limits performance. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (adds a formula for the execution time of a queue). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lectures 1.1 and 1.2.*
 
 ## Introduction
 
 A language model can be written in a few hundred lines of Python, but an accelerator cannot execute Python. Several levels of software translate the program step by step into instructions that the chip can execute.
 
-Lecture 1.1 estimates the minimum time of a step, and Lecture 1.2 describes the machine that executes it. Lecture 0.2 shows where these levels stand among the systems of a laboratory. This lecture explains the function of each level in between, where overhead arises, and how to identify the level that limits performance.
+Lecture 1.1 estimates the minimum time of a step, and Lecture 1.2 describes the machine that executes it. Lecture 0.2 shows where these levels stand among the systems of a stack. This lecture explains the function of each level in between, where overhead arises, and how to identify the level that limits performance.
 
 This matters for two reasons. First, the loss can be large although every component works correctly. In one measured case, the same model on the same machine generated its answers twice as fast after a change in the software alone (§2). Second, the remedy depends on the level. Faster kernels, the programs that run on the chip, do not help a chip that is idle because its next task has not arrived.
 

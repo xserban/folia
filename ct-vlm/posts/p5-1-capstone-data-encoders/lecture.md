@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p5-1-capstone-data-encoders/ · Version 0.17 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [ibrahimhamamci/CT-RATE, Terms and Conditions for Using the CT-RATE Dataset], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. This is the first of three capstone lectures, which turn the series into fourteen design decisions; it covers decisions 1–5 (data and licences, input geometry, intensity and cropping, encoder topology, visual pretraining). It assumes P1.1 (Hounsfield units, windows, spacing and patches) and draws on P1.2, P1.3, P2.1, P2.2 and P2.3; P5.2 covers decisions 6–10 and P5.3 decisions 11–14.*
+*This is the first of three capstone lectures, which turn the series into fourteen design decisions; it covers decisions 1–5 (data and licences, input geometry, intensity and cropping, encoder topology, visual pretraining). It assumes P1.1 (Hounsfield units, windows, spacing and patches) and draws on P1.2, P1.3, P2.1, P2.2 and P2.3; P5.2 covers decisions 6–10 and P5.3 decisions 11–14.*
 
 ## Introduction
 
@@ -137,14 +137,14 @@ For the running contract, 2 mm voxels hold 8 mm³ each, so the nodule fills $33.
 
 These counts assume that the source reconstruction is no coarser than the target grid. CT-RATE’s slice thickness ranges from 0.035 to 6 mm, with a mean of 1.231 mm [Hamamci et al. 2024b, Creating the CT-RATE dataset], so resampling some of its volumes to 1 mm adds voxels, not detail (P1.1 §4–§5).
 
-| Contract | Spacing (mm; slice × in-plane × in-plane) | Patch (voxels; same order) | Patch (mm) | Voxels per 4 mm nodule | Occupancy of one patch | Tokens | FP32 input |
-|----|----|----|----|----|----|----|----|
-| M3D (3D ViT) | not stated (resized) | 4 × 16 × 16 | depends on scan | – | – | 2,048 | 8.0 MiB |
-| NV-Reason-CT | 2 × 2 × 2 | 8³ | 16³ | 4.2 | 0.82% | 13,824 | 27.0 MiB |
-| CT-CLIP | 1.5 × 0.75 × 0.75 | 10 × 20 × 20 | 15³ | 39.7 | 0.99% | 13,824 | 210.9 MiB |
-| Primus-4B in RmR (CT-RATE) | 1 × 1 × 1 | 8³ | 8³ | 33.5 | 6.5% | 55,296 | 108 MiB |
-| VoxelFM (as used by LightAlign) | 1 × 1 × 1 | 14³ | 14³ | 33.5 | 1.2% | – | – |
-| Pillar-0, chest | not stated | 4 × 8 × 8 (axis order our reading) | – | – | – | 65,536 | 64 MiB per channel |
+| Contract                        | Spacing (mm; slice × in-plane × in-plane) | Patch (voxels; same order)         | Patch (mm)      | Voxels per 4 mm nodule | Occupancy of one patch | Tokens | FP32 input         |
+|---------------------------------|-------------------------------------------|------------------------------------|-----------------|------------------------|------------------------|--------|--------------------|
+| M3D (3D ViT)                    | not stated (resized)                      | 4 × 16 × 16                        | depends on scan | –                      | –                      | 2,048  | 8.0 MiB            |
+| NV-Reason-CT                    | 2 × 2 × 2                                 | 8³                                 | 16³             | 4.2                    | 0.82%                  | 13,824 | 27.0 MiB           |
+| CT-CLIP                         | 1.5 × 0.75 × 0.75                         | 10 × 20 × 20                       | 15³             | 39.7                   | 0.99%                  | 13,824 | 210.9 MiB          |
+| Primus-4B in RmR (CT-RATE)      | 1 × 1 × 1                                 | 8³                                 | 8³              | 33.5                   | 6.5%                   | 55,296 | 108 MiB            |
+| VoxelFM (as used by LightAlign) | 1 × 1 × 1                                 | 14³                                | 14³             | 33.5                   | 1.2%                   | –      | –                  |
+| Pillar-0, chest                 | not stated                                | 4 × 8 × 8 (axis order our reading) | –               | –                      | –                      | 65,536 | 64 MiB per channel |
 
 The sources: M3D resizes and crops every volume to 32 × 256 × 256 voxels [Bai et al. 2024, Section 6.1 Implementation Details], with 4 × 16 × 16 patches giving 2,048 tokens [Bai et al. 2024, Section 6.1 Implementation Details], and states no spacing, so the physical size of a voxel varies from scan to scan. NV-Reason-CT resamples to 2 mm isotropic spacing with trilinear interpolation [Myronenko et al. 2026, Section 3.3 Volumetric preprocessing], so that its 192³ input is a 384 mm cube [Myronenko et al. 2026, Section 3.3 Volumetric preprocessing], cut into non-overlapping 8³-voxel patches [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], and keeps all 13,824 tokens in the projector [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface]. CT-RATE resamples to 0.75 mm in-plane and 1.5 mm between slices [Hamamci et al. 2024b, Creating the CT-RATE dataset] and crops or pads to 480 × 480 × 240 voxels [Hamamci et al. 2024b, Creating the CT-RATE dataset], and CT-CLIP’s encoder divides volumes into 20 × 20 × 10-voxel patches [Hamamci et al. 2024b, Developing the CT-CLIP model]; both sizes are written in-plane first, as in the source, while the table lists the slice axis first (10 × 20 × 20). In the Resolution Meets Reduction study (RmR), which compares encoders, projectors and input regimes in one report generator, Primus-4B is resampled to 1 mm as four 192³ blocks on CT-RATE [Suprijadi et al. 2026, Table 1] (“4B” there means four blocks, not four billion parameters; “Primus-1B” is the one-block setting). LightAlign feeds VoxelFM 1 mm isotropic volumes [Sun et al. 2026, Appendix A Notation, data, and evaluation, ‘Feature extraction’], and VoxelFM’s ViT uses 14³-voxel patches [Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy, ‘4.2.1 Model Architecture’]. Pillar-0 uses 256³ inputs with 8 × 8 × 4 patches for chest CT (64k tokens) and 384³ with 6³ patches for abdomen–pelvis CT (256k tokens) [Agrawal et al. 2025b, Table 7] (we read the patch as height × width × depth, after the table’s “HWD” resolution header; the paper gives the patch no axis order), while its only spacing statement is that its preprocessing framework supports isotropic resampling [Agrawal et al. 2025b, A.6 RAVE: Unified, Efficient Radiology Data Processing].
 
@@ -353,13 +353,13 @@ For NV-Reason-CT’s stack the five decisions read as follows. Decision 1: train
 
 ### Strength of the evidence behind each default
 
-| Decision | Default | Strength of evidence | Main gap |
-|----|----|----|----|
-| 1\. Licences and splits | Intended use first; permitted stack; patient-disjoint splits with the test-set version named | rests on licence texts, not experiments | performance cost of a commercial-safe stack |
-| 2\. Spacing, patch, field of view | Keep the encoder’s pretraining contract | one strong study (fixed budget) and one small study (larger input) | spacing ablation in a chest CT VLM |
-| 3\. Intensity and cropping | Encoder’s own mapping; crop to the reported region at a fixed budget (resized encoders; at a fixed spacing the crop only saves tokens) | one strong study (crop); one study on abdominal CT (windows) | what the crop removes |
-| 4\. Encoder topology | Choose among pretrained encoders by screening, not by topology | one strong study (released encoders); one study (matched architectures) | 2D against 3D at matched pretraining |
-| 5\. Pretraining | Do not pretrain; screen with a position-aware probe; if pretraining, short sentences plus an image objective | one strong study (screening); two ablations agree (short sentences, zero-shot) | recipes at matched compute |
+| Decision                          | Default                                                                                                                                | Strength of evidence                                                           | Main gap                                    |
+|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|---------------------------------------------|
+| 1\. Licences and splits           | Intended use first; permitted stack; patient-disjoint splits with the test-set version named                                           | rests on licence texts, not experiments                                        | performance cost of a commercial-safe stack |
+| 2\. Spacing, patch, field of view | Keep the encoder’s pretraining contract                                                                                                | one strong study (fixed budget) and one small study (larger input)             | spacing ablation in a chest CT VLM          |
+| 3\. Intensity and cropping        | Encoder’s own mapping; crop to the reported region at a fixed budget (resized encoders; at a fixed spacing the crop only saves tokens) | one strong study (crop); one study on abdominal CT (windows)                   | what the crop removes                       |
+| 4\. Encoder topology              | Choose among pretrained encoders by screening, not by topology                                                                         | one strong study (released encoders); one study (matched architectures)        | 2D against 3D at matched pretraining        |
+| 5\. Pretraining                   | Do not pretrain; screen with a position-aware probe; if pretraining, short sentences plus an image objective                           | one strong study (screening); two ablations agree (short sentences, zero-shot) | recipes at matched compute                  |
 
 The grades are those of the Background section: *consistent* (several controlled studies agree), *one strong study* (a controlled comparison in one setting), *studies disagree*, and *not yet studied*, qualified in the table where a single term would overstate.
 

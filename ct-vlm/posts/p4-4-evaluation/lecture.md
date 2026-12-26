@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Maye-Lasserre et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. Numbers marked “our derivation” or “our arithmetic” are computed from a stated model or from published counts, not taken from a paper.*
+*Numbers marked “our derivation” or “our arithmetic” are computed from a stated model or from published counts, not taken from a paper.*
 
 ## Introduction
 
@@ -105,15 +105,15 @@ The CT and 3D literature shows both. Med3DVLM’s authors report that their mode
 
 CT-FineBench gives the most direct CT test. Its authors built two variants of CT-RATE reference reports with a language model: rewrites with different phrasing, sentence structures and synonyms, strictly preserving all clinical facts [Yuan et al. 2026a, Section 5.2 Main Results on Baseline Models, ‘Paraphrased Report’] (CT-RATE-pos), and “near-perfect” but factually incorrect reports made by introducing fine-grained clinical errors into the references [Yuan et al. 2026a, Section 5.2 Main Results on Baseline Models, ‘Adversarial Report’] (CT-RATE-neg), limited to attribute errors such as location or size [Yuan et al. 2026a, Section 5.2 Main Results on Baseline Models, ‘Adversarial Report’]. A metric that measures correctness should score the paraphrases higher.
 
-| Metric (CT-FineBench, Table 3) | Paraphrase (pos) | Inserted errors (neg) | CT-CHAT output |
-|----|----|----|----|
-| BLEU-2 | 28.0 [Yuan et al. 2026a, Table 3] | 70.0 [Yuan et al. 2026a, Table 3] | 29.0 [Yuan et al. 2026a, Table 3] |
-| ROUGE-L | 34.3 | 75.3 | 35.6 |
-| BERTScore | 89.5 | 95.0 | 87.5 |
-| RadGraph | 22.2 | 42.9 | 21.5 |
-| RaTEScore | 77.3 | 76.2 | 65.2 |
-| GREEN | 56.1 | 19.2 | 35.8 |
-| CT-FineBench | 74.5 | 39.1 | 15.8 |
+| Metric (CT-FineBench, Table 3) | Paraphrase (pos)                  | Inserted errors (neg)             | CT-CHAT output                    |
+|--------------------------------|-----------------------------------|-----------------------------------|-----------------------------------|
+| BLEU-2                         | 28.0 [Yuan et al. 2026a, Table 3] | 70.0 [Yuan et al. 2026a, Table 3] | 29.0 [Yuan et al. 2026a, Table 3] |
+| ROUGE-L                        | 34.3                              | 75.3                              | 35.6                              |
+| BERTScore                      | 89.5                              | 95.0                              | 87.5                              |
+| RadGraph                       | 22.2                              | 42.9                              | 21.5                              |
+| RaTEScore                      | 77.3                              | 76.2                              | 65.2                              |
+| GREEN                          | 56.1                              | 19.2                              | 35.8                              |
+| CT-FineBench                   | 74.5                              | 39.1                              | 15.8                              |
 
 BLEU-2, ROUGE-L, BERTScore, and RadGraph F1 all score the error-injected reports higher than the faithful paraphrases (Yuan et al. 2026a). RaTEScore barely separates them. GREEN and the authors’ own question-answering score separate them in the right direction. The test is partly built to favour metrics that read facts: the paraphrases change wording and the errors do not, so word overlap is at its least informative, but a metric of correctness has to handle exactly that case.
 
@@ -258,14 +258,14 @@ The RadEval authors summarise the practical limits of GPT-based judges as high c
 
 ReXVal’s design (§Background) gives 200 metric-oracle reports [Yu et al. 2023 (RadCliQ, Patterns), Composite metric RadCliQ] for 50 studies, each with six radiologists’ error counts. Yu and colleagues correlated metric scores with the number of radiologist-reported errors, using Kendall’s tau b [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists]. Later papers report correlations on the same dataset:
 
-| Metric | Yu et al. 2023 | GREEN paper (Table 6) | AtomiMed (Table 2) |
-|----|----|----|----|
-| BLEU | 0.462 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.35 [Ostmeier et al. 2024, Table 6] | 0.383 (BLEU-4) [Wang et al. 2026c, Table 2] |
-| BERTScore | 0.511 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.49 [Ostmeier et al. 2024, Table 6] | 0.521 [Wang et al. 2026c, Table 2] |
-| RadGraph F1 | 0.515 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.57 [Ostmeier et al. 2024, Table 6] | 0.585 [Wang et al. 2026c, Table 2] |
-| ROUGE-L | not reported | 0.56 [Ostmeier et al. 2024, Table 6] | 0.570 [Wang et al. 2026c, Table 2] |
-| GREEN | — | 0.63 [Ostmeier et al. 2024, Table 6] | 0.626 [Wang et al. 2026c, Table 2] |
-| RaTEScore | — | — | 0.520 [Wang et al. 2026c, Table 2] |
+| Metric      | Yu et al. 2023                                                                                   | GREEN paper (Table 6)                | AtomiMed (Table 2)                          |
+|-------------|--------------------------------------------------------------------------------------------------|--------------------------------------|---------------------------------------------|
+| BLEU        | 0.462 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.35 [Ostmeier et al. 2024, Table 6] | 0.383 (BLEU-4) [Wang et al. 2026c, Table 2] |
+| BERTScore   | 0.511 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.49 [Ostmeier et al. 2024, Table 6] | 0.521 [Wang et al. 2026c, Table 2]          |
+| RadGraph F1 | 0.515 [Yu et al. 2023 (RadCliQ, Patterns), Alignment between automated metrics and radiologists] | 0.57 [Ostmeier et al. 2024, Table 6] | 0.585 [Wang et al. 2026c, Table 2]          |
+| ROUGE-L     | not reported                                                                                     | 0.56 [Ostmeier et al. 2024, Table 6] | 0.570 [Wang et al. 2026c, Table 2]          |
+| GREEN       | —                                                                                                | 0.63 [Ostmeier et al. 2024, Table 6] | 0.626 [Wang et al. 2026c, Table 2]          |
+| RaTEScore   | —                                                                                                | —                                    | 0.520 [Wang et al. 2026c, Table 2]          |
 
 Yu’s column is τ_b against total errors (significant and insignificant). The GREEN paper’s Table 6 is also against total errors, with 95% intervals. AtomiMed does not say which errors it uses. BLEU moves from 0.35 to 0.46 across papers, more than the gap between many metrics in any one column. Part of the cause is visible in the methods: Yu and colleagues computed BLEU-2 [Yu et al. 2023 (RadCliQ, Patterns), Textual-based and natural language generation performance metrics] with a BERTScore based on distilroberta-base, AtomiMed reports BLEU-4, and GREEN’s Table 6 states neither the BLEU order nor the RadGraph variant. Sentence against corpus computation and different BERTScore models and RadGraph variants (§1) may account for the rest. The RaTEScore paper reports 0.527 on ReXVal [Zhao et al. 2024, Section 4.2 Results in ReXVal dataset], but with a type-weight matrix fine-tuned on its own long-report training set [Zhao et al. 2024, Section 4.2 Results in ReXVal dataset]. AtomiMed reports 0.520 without stating which type-weight matrix it used.
 
@@ -285,10 +285,10 @@ where $C_b$, $D_b$, $n_{0,b}$, $t_{x,b}$, and $t_{y,b}$ are the τ_b counts of t
 
 The RadEval authors report both. Their expert set has 208 studies, each with exactly three annotated candidate reports [Xu et al. 2025a, Section 6 RadEval Expert Dataset, ‘Dataset’], written by three report generators, and they compute a pooled τ_b against total significant errors that ignores study grouping, and a blocked within-study τ_b with block-bootstrap confidence intervals [Xu et al. 2025a, Section 6 RadEval Expert Dataset, ‘Methods’]. Here negative values mean agreement (higher score, fewer errors):
 
-| Metric | Pooled τ_b | Within-study τ_b |
-|----|----|----|
-| GREEN | −0.183 [Xu et al. 2025a, Table 2] | −0.195 [Xu et al. 2025a, Table 2] |
-| BLEU | +0.034, not significant [Xu et al. 2025a, Table 2] | −0.153 [Xu et al. 2025a, Table 2] |
+| Metric | Pooled τ_b                                         | Within-study τ_b                  |
+|--------|----------------------------------------------------|-----------------------------------|
+| GREEN  | −0.183 [Xu et al. 2025a, Table 2]                  | −0.195 [Xu et al. 2025a, Table 2] |
+| BLEU   | +0.034, not significant [Xu et al. 2025a, Table 2] | −0.153 [Xu et al. 2025a, Table 2] |
 
 The table lists further metrics: SRR-BERT (a label metric with 55 findings), RadCliQ (Yu et al.’s regression of four metrics onto error counts), RadEvalBERTScore (BERTScore with an encoder the RadEval authors trained on radiology text), and CheXbert (label similarity from a chest X-ray report labeller). Pooled, GREEN, SRR-BERT, RadCliQ and RadEvalBERTScore show meaningful negative correlations, ROUGE, BERTScore, RadGraph and BLEU are not significant, and CheXbert is misaligned [Xu et al. 2025a, Section 6 RadEval Expert Dataset, ‘Results’]. Within studies, GREEN, BERTScore and BLEU are top for total significant errors, and no metric tracks total insignificant errors [Xu et al. 2025a, Section 6 RadEval Expert Dataset, ‘Results’]. GREEN’s magnitudes are about 0.2, about 30% of its 0.63 on ReXVal (our arithmetic). BLEU’s pooled value is indistinguishable from 0, and the other aligned pooled values are 0.08 to 0.13 in magnitude [Xu et al. 2025a, Table 2]. The candidates are generator outputs of similar quality for the same scans, which is harder to rank than metric-oracle reports from other patients. The blocked calculation leaves 159 of 208 blocks for GREEN and 89 for BLEU, so the two rows do not use the same studies. The paper gives only the counts. Our inference from them is that studies in which either the metric’s scores or the error counts are all tied are excluded. If so, dropping the studies where BLEU ties on all three candidates also removes cases where BLEU failed to separate them. (Figure 3 instead sums concordant and discordant pairs over all within-study pairs, and the paper does not state how its blocks are combined.) Its intervals come from a block bootstrap, which resamples whole studies because the three reports of one study are not independent (P1.3). This is still chest X-ray data: RadEval’s authors note that current evaluations focus primarily on English chest X-ray reports from US institutions [Xu et al. 2025a, Limitations].
 
@@ -298,8 +298,8 @@ Two studies compare standard report metrics with expert ratings of CT reports.
 
 **CT-FineBench’s human study.** The authors randomly sampled 100 generated reports from CT-RATE (generated by CT-CHAT) and Merlin (generated by Merlin); two experts independently rated the factual accuracy of each report on a 10-point scale relative to the ground-truth report [Yuan et al. 2026a, Section 5.3 Correlation Result]. Kendall correlations with the experts’ ratings on CT-RATE:
 
-| BLEU-2 | ROUGE-L | BERTScore | RadGraph | RaTEScore | GREEN | CT-FineBench |
-|----|----|----|----|----|----|----|
+| BLEU-2                             | ROUGE-L                            | BERTScore                          | RadGraph                           | RaTEScore                          | GREEN                              | CT-FineBench                       |
+|------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|------------------------------------|
 | 0.353 [Yuan et al. 2026a, Table 4] | 0.115 [Yuan et al. 2026a, Table 4] | 0.262 [Yuan et al. 2026a, Table 4] | 0.137 [Yuan et al. 2026a, Table 4] | 0.320 [Yuan et al. 2026a, Table 4] | 0.063 [Yuan et al. 2026a, Table 4] | 0.378 [Yuan et al. 2026a, Table 4] |
 
 On Merlin’s reports GREEN reaches 0.179 and CT-FineBench 0.306 (Yuan et al. 2026a). The best metric, the authors’ own, reaches 0.38. BLEU-2 is second. GREEN is lowest. All 100 reports come from one model, so this is a within-model comparison across patients, closer to the pooled than to the within-study design. The final human score is the average of the two annotators’ ratings [Yuan et al. 2026a, Section 5.3 Correlation Result]. The study does not report agreement between the two experts, nor whether its τ is τ_a or τ_b. With 100 reports, the standard deviation of τ under no association is about 0.07 (our derivation, at the end of this section), so GREEN’s 0.063 is less than one standard deviation from 0 and cannot be told apart from it. The averaged ratings have ties, which change this little: between about 0.066 and 0.076 in our simulation, depending on the ties and on whether τ_a or τ_b is used. This test concerns τ = 0; it does not test whether two metrics on the same 100 reports, such as 0.378 and 0.353, differ.
@@ -338,17 +338,17 @@ For $n = 100$, this is $410/89{,}100 = 0.0046$, a standard deviation of 0.068. F
 
 In the table, VQA is visual question answering and LLM a large language model.
 
-| Benchmark | Task | Correct answer comes from | Scale |
-|----|----|----|----|
-| CT-RATE, Merlin (P1.3) | report generation | radiologist reports | CT-RATE validation: 1,564 studies |
-| M3D-VQA (M3D-Bench) | VQA | LLM-generated question–answer pairs from diagnostic reports [Bai et al. 2024, Section 3.2 Instruction-Response Pair Data, ‘3.2.1 VQA Data’] | 8 tasks in M3D-Bench [Bai et al. 2024, Section 5 Evaluation and Benchmark] |
-| DeepTumorVQA | staged VQA with tools | annotations and measurements | 476K questions, 42 subtypes, 9,262 volumes [Chen et al. 2026a, Abstract] |
-| ActiveCTR-Bench | VQA and agentic reasoning | masks for localisation and measurement; CT-RATE labels, reports and masks for the other five tasks [Qian et al. 2026 (ACTOR), A.1 Benchmark Setup] | 7 tasks, 7,112 items [Qian et al. 2026 (ACTOR), Abstract] |
-| CT-FineBench | attribute QA on reports | language-model (LLM) questions from reference reports | 44,268 QA pairs from 6,646 reports [Yuan et al. 2026a, Section 4.2 Benchmark Statistics] |
-| OmniMRG-Bench | attribute QA on reports | LLM decomposition of reports | over 178K QA pairs [Wang et al. 2026c, Section 2.3 OmniMRG-Bench] |
-| MedErr-CT | error detection and correction | edited reports | six error categories, three task levels [Kyung et al. 2025a, Abstract] |
-| ReXGroundingCT | finding segmentation from text | manual 3D masks | 3,142 non-contrast chest CTs from CT-RATE [Baharoon et al. 2025, Abstract] |
-| BIMCV-R | text–volume retrieval | paired reports | 8,069 CT volumes with reports [Chen et al. 2024a, Abstract] |
+| Benchmark              | Task                           | Correct answer comes from                                                                                                                          | Scale                                                                                    |
+|------------------------|--------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| CT-RATE, Merlin (P1.3) | report generation              | radiologist reports                                                                                                                                | CT-RATE validation: 1,564 studies                                                        |
+| M3D-VQA (M3D-Bench)    | VQA                            | LLM-generated question–answer pairs from diagnostic reports [Bai et al. 2024, Section 3.2 Instruction-Response Pair Data, ‘3.2.1 VQA Data’]        | 8 tasks in M3D-Bench [Bai et al. 2024, Section 5 Evaluation and Benchmark]               |
+| DeepTumorVQA           | staged VQA with tools          | annotations and measurements                                                                                                                       | 476K questions, 42 subtypes, 9,262 volumes [Chen et al. 2026a, Abstract]                 |
+| ActiveCTR-Bench        | VQA and agentic reasoning      | masks for localisation and measurement; CT-RATE labels, reports and masks for the other five tasks [Qian et al. 2026 (ACTOR), A.1 Benchmark Setup] | 7 tasks, 7,112 items [Qian et al. 2026 (ACTOR), Abstract]                                |
+| CT-FineBench           | attribute QA on reports        | language-model (LLM) questions from reference reports                                                                                              | 44,268 QA pairs from 6,646 reports [Yuan et al. 2026a, Section 4.2 Benchmark Statistics] |
+| OmniMRG-Bench          | attribute QA on reports        | LLM decomposition of reports                                                                                                                       | over 178K QA pairs [Wang et al. 2026c, Section 2.3 OmniMRG-Bench]                        |
+| MedErr-CT              | error detection and correction | edited reports                                                                                                                                     | six error categories, three task levels [Kyung et al. 2025a, Abstract]                   |
+| ReXGroundingCT         | finding segmentation from text | manual 3D masks                                                                                                                                    | 3,142 non-contrast chest CTs from CT-RATE [Baharoon et al. 2025, Abstract]               |
+| BIMCV-R                | text–volume retrieval          | paired reports                                                                                                                                     | 8,069 CT volumes with reports [Chen et al. 2024a, Abstract]                              |
 
 Most rows derive the answer from report text. A question generated from the report “small left pleural effusion” can ask for the side and the size, but not the volume in millilitres, and if the radiologist did not mention a finding, no question is asked about it. ActiveCTR-Bench’s authors make the point about the field: existing benchmarks predominantly derive ground truth from report text and focus on perception-level tasks [Qian et al. 2026 (ACTOR), Section 2 RelatedWork].
 

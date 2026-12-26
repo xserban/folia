@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/angio-recon/posts/ar3-supervised-unrolled/ · Version 0.10 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wang et al. 2024 (DeepCA), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 34 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on ar1 and ar2.*
+*Hover to see the passage they rest on. This lecture builds on ar1 and ar2.*
 
 ## Introduction
 
@@ -13,14 +13,14 @@ All methods here are trained on pairs of projections and volumes, almost all of 
 
 Two cases serve as running examples.
 
-|  | Coronary case | Cerebral case |
-|----|----|----|
-| Vessels | Right coronary artery (RCA) | Intracranial arteries |
-| Views | Two, not simultaneous [Wang et al. 2024 (DeepCA), Section 1 Introduction] | Two, simultaneous [Cafaro et al. 2024, Section 2.1 Disambiguating Reconstructor] |
-| Dataset | 879 segmented RCA trees from CT angiography, 75% for training [Wang et al. 2024 (DeepCA), Section 4.1 Datasets] | MR angiograms of healthy subjects, 680 split into 1360 hemispheres [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing], 1,029 for training and 257 for validation [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing] |
-| Source to isocentre (SOD) | 745 to 785 mm (first view), second view within 3 mm of the first [Wang et al. 2024 (DeepCA), Table 3] | not stated in the paper |
-| Source to detector (SDD) | 970 to 1010 mm (first view), 1050 to 1070 mm (second) [Wang et al. 2024 (DeepCA), Table 3] | not stated in the paper |
-| Method followed | DeepCA (Wang et al. 2024 (DeepCA)) | Cafaro et al. (Cafaro et al. 2024) |
+|                           | Coronary case                                                                                                   | Cerebral case                                                                                                                                                                                                                         |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Vessels                   | Right coronary artery (RCA)                                                                                     | Intracranial arteries                                                                                                                                                                                                                 |
+| Views                     | Two, not simultaneous [Wang et al. 2024 (DeepCA), Section 1 Introduction]                                       | Two, simultaneous [Cafaro et al. 2024, Section 2.1 Disambiguating Reconstructor]                                                                                                                                                      |
+| Dataset                   | 879 segmented RCA trees from CT angiography, 75% for training [Wang et al. 2024 (DeepCA), Section 4.1 Datasets] | MR angiograms of healthy subjects, 680 split into 1360 hemispheres [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing], 1,029 for training and 257 for validation [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing] |
+| Source to isocentre (SOD) | 745 to 785 mm (first view), second view within 3 mm of the first [Wang et al. 2024 (DeepCA), Table 3]           | not stated in the paper                                                                                                                                                                                                               |
+| Source to detector (SDD)  | 970 to 1010 mm (first view), 1050 to 1070 mm (second) [Wang et al. 2024 (DeepCA), Table 3]                      | not stated in the paper                                                                                                                                                                                                               |
+| Method followed           | DeepCA (Wang et al. 2024 (DeepCA))                                                                              | Cafaro et al. (Cafaro et al. 2024)                                                                                                                                                                                                    |
 
 The coronary case is DeepCA’s simulation of invasive coronary angiography (ICA), trained on coronary CT angiography (CCTA). DeepCA focuses on the RCA because it undergoes more compressive strain and more motion than other coronary vessels [Wang et al. 2024 (DeepCA), Section 1 Introduction]. Its two views are taken at different moments, so the heart and the patient may have moved between them. The geometry values in the table are the ranges over which DeepCA samples its simulated views. The midpoints of the first-view ranges, 765 mm and 990 mm, are the series geometry of ar1 and are used for the worked numbers of this lecture. The lecture uses ar1’s names for them, source-to-isocentre distance (SOD) and source-to-detector distance (SDD), where DeepCA writes DSO and DSD. The cerebral case is a biplane system, in which two source and detector pairs image at the same moment, and the views are simulated from MR angiograms (MRA) because paired MRA and digital subtraction angiography (DSA) datasets are lacking [Cafaro et al. 2024, Section 4 Conclusion and Future Work].
 
@@ -115,12 +115,12 @@ The network output is a voxel-wise probability, which is then refined. The proce
 
 On 70 test cases [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing], the paper reports Dice, clDice, and a balanced Hausdorff distance (HD):
 
-| Method | Dice | clDice | HD |
-|----|----|----|----|
-| Voxel-grid optimisation without prior | 0.22 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.16 | 1.81 |
-| Denoiser, reimplemented by the authors | 0.34 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.28 | 1.94 |
-| Network only (coarse) | 0.77 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.75 | 0.42 |
-| Network and refinement | 0.80 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.78 | 0.34 |
+| Method                                 | Dice                                                          | clDice | HD   |
+|----------------------------------------|---------------------------------------------------------------|--------|------|
+| Voxel-grid optimisation without prior  | 0.22 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.16   | 1.81 |
+| Denoiser, reimplemented by the authors | 0.34 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.28   | 1.94 |
+| Network only (coarse)                  | 0.77 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.75   | 0.42 |
+| Network and refinement                 | 0.80 [Cafaro et al. 2024, Section 3.3 Results and Discussion] | 0.78   | 0.34 |
 
 Most of the gain over the baselines comes from the network, and the refinement adds 0.03 Dice and 0.03 clDice (ours, from the rows). The limits are stated by the authors: the method is restricted to vessels with diameters larger than 1-2mm [Cafaro et al. 2024, Section 4 Conclusion and Future Work], and the views are synthetic digital subtraction angiograms (DSA) generated from automatically segmented MRA images [Cafaro et al. 2024, Section 4 Conclusion and Future Work].
 
@@ -198,12 +198,12 @@ The paper tests two 2D problems, a low-dose problem with 1000 angles and a spars
 
 The low-dose test uses CT images of 10 patients, 9 for training and 1 for evaluation [Adler and Öktem 2017, IV-A Test cases, ‘Human phantoms’]. The ellipse problem has 182 detector pixels [Adler and Öktem 2017, IV-A Test cases, ‘Ellipse phantoms’]. On the human-phantom test:
 
-| Method, human-phantom test | PSNR (dB) |
-|----|----|
-| Filtered back-projection | 33.65 [Adler and Öktem 2017, Table in V Results] |
-| Total variation | 37.48 [Adler and Öktem 2017, Table in V Results] |
-| Filtered back-projection and U-Net | 41.92 |
-| Learned primal-dual, linear model | 44.11 |
+| Method, human-phantom test         | PSNR (dB)                                        |
+|------------------------------------|--------------------------------------------------|
+| Filtered back-projection           | 33.65 [Adler and Öktem 2017, Table in V Results] |
+| Total variation                    | 37.48 [Adler and Öktem 2017, Table in V Results] |
+| Filtered back-projection and U-Net | 41.92                                            |
+| Learned primal-dual, linear model  | 44.11                                            |
 
 #### Intermediate iterates, network size, and training cost (research level)
 
@@ -305,12 +305,12 @@ Iyer et al. stress the high sensitivity of vessel resistance to the reconstructe
 
 Among the supervised methods of this lecture, PPCAR-Net reports the only table that runs several two-view coronary methods on one dataset with one protocol: all methods use the same view subsets and evaluation protocol [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction]. The NeCA++ paper does the same for neural fields fitted per patient, with DeepCA as its supervised comparison (ar4). PPCAR-Net evaluates one, two, and four input views [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction]. Its data are simulated projections of trees starting from the 1,000 source cases [Ren et al. 2026, A.1 Dataset and Target-Construction Details] of the public ImageCAS collection (Zeng et al. 2022), with a different geometry from DeepCA’s, a source-to-detector distance of 0.90 m, and a source-to-isocentre distance of 0.75 m [Ren et al. 2026, A.1 Dataset and Target-Construction Details, ‘Source, detector, and projection’]. On the 75-case test split of the right coronary artery (RCA) [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction] with two views, where the Chamfer distance is measured between the predicted and reference centreline point sets [Ren et al. 2026, Section 3.6 Evaluation Metrics], not between volumes as in DeepCA’s paper:
 
-| Method | Dice | clDice | Chamfer (mm) | Connected components |
-|----|----|----|----|----|
-| 3DGR-CAR | 37.32 [Ren et al. 2026, Table 2] | 39.47 | 7.72 | 159.62 |
-| DeepCA, rerun | 63.49 [Ren et al. 2026, Table 2] | 78.00 | 3.78 | 4.41 |
-| PPCAR-Net, refined | 66.92 [Ren et al. 2026, Table 2] | 80.62 | 3.16 | 1.054 |
-| AutoCAR | 68.76 [Ren et al. 2026, Table 2] | 79.13 | 3.24 | 3.35 |
+| Method             | Dice                             | clDice | Chamfer (mm) | Connected components |
+|--------------------|----------------------------------|--------|--------------|----------------------|
+| 3DGR-CAR           | 37.32 [Ren et al. 2026, Table 2] | 39.47  | 7.72         | 159.62               |
+| DeepCA, rerun      | 63.49 [Ren et al. 2026, Table 2] | 78.00  | 3.78         | 4.41                 |
+| PPCAR-Net, refined | 66.92 [Ren et al. 2026, Table 2] | 80.62  | 3.16         | 1.054                |
+| AutoCAR            | 68.76 [Ren et al. 2026, Table 2] | 79.13  | 3.24         | 3.35                 |
 
 Three points qualify the table. First, DeepCA’s 63.49 and 3DGR-CAR’s 37.32 are reruns. DeepCA’s own Ot(1) of 64.21 (§3) and 3DGR-CAR’s own Dice, reported on its own split and geometry (ar5), are not the same measurements. Second, the advantage of the vessel code is clearest in connectivity, about one connected component per tree against 3.35 for AutoCAR and 4.41 for DeepCA, while Dice favours AutoCAR. On the left coronary tree, DeepCA achieves the highest Dice and clDice [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction], 56.56 and 71.20 [Ren et al. 2026, Table 3] against 49.45 and 61.30 [Ren et al. 2026, Table 3] for PPCAR-Net. Third, the radius result is stated with care by the authors: the refinement recovers a visible narrowing, which indicates sensitivity to visible narrowing, rather than clinical stenosis detection [Ren et al. 2026, Section 4.4 Qualitative Reconstruction and Transfer to Real X-ray Angiography], and such models cannot reliably identify a specific stenosis that is concealed by overlap or foreshortening in every available view [Ren et al. 2026, Section 5 Discussion and Conclusion]. On real angiograms the paper shows one qualitative example, which does not constitute systematic clinical validation [Ren et al. 2026, Section 5 Discussion and Conclusion].
 
@@ -326,17 +326,17 @@ A third representation stores, for each point in space, the signed distance to t
 
 **In short.** Each method has been tested in its own setting, mostly on simulated images, and few have been compared on the same data. The table lists what each paper measured, on what, and how many views it used. Numbers from different rows cannot be compared.
 
-| Method | Placement of $A$ | Data for the main numbers | Views | Real images | Comparison basis |
-|----|----|----|----|----|----|
-| X2CT-GAN (§2) | lifting, parallel | chest CT, simulated radiographs | 2, simultaneous | qualitative | own baselines |
-| PerX2CT (§2) | lifting, perspective | chest CT, simulated radiographs | 2, simultaneous | qualitative | X2CT-GAN rerun |
-| Cafaro et al. (§3) | backprojection, then refinement against the projections | brain MR angiography, projections simulated from binary 3D segmentations | 2, simultaneous | none | Denoiser reimplemented |
-| DeepCA (§3) | backprojection of masks | coronary CT angiography, simulated motion | 2, sequential | 8 patients, 2D overlap | own baselines |
-| Learned primal-dual (§4) | unrolled, 10 iterations | 2D ellipses and 2D CT phantoms | 30 (ellipses), 1000 (phantoms) | none | own baselines |
-| LIRE, LIRE+, LIRE++ (§5) | unrolled, reversible | thorax, head and neck, and pelvic cone-beam CT | 400 to 720 (LIRE++ trained on 432 to 944) | LIRE++: planning CT reference | U-Net and earlier LIRE |
-| 3DAngioNet (§6) | explicit mesh, rendered | 489 coronary segments, 15% for testing | 2 | yes, against commercial software | mesh baselines given its initialisation |
-| Iyer et al. (§6) | explicit centreline and radius, no geometry | 5000 synthetic trees, 500 for validation | 2 to 3 | none | projection-based method |
-| PPCAR-Net (§6) | explicit spline code, unrolled refinement | ImageCAS trees, simulated | 1, 2, or 4 | one qualitative case | three earlier methods rerun on one protocol |
+| Method                   | Placement of $A$                                   | Data for the main numbers                                                | Views                                     | Real images                      | Comparison basis                            |
+|--------------------------|---------------------------------------------------------|--------------------------------------------------------------------------|-------------------------------------------|----------------------------------|---------------------------------------------|
+| X2CT-GAN (§2)            | lifting, parallel                                       | chest CT, simulated radiographs                                          | 2, simultaneous                           | qualitative                      | own baselines                               |
+| PerX2CT (§2)             | lifting, perspective                                    | chest CT, simulated radiographs                                          | 2, simultaneous                           | qualitative                      | X2CT-GAN rerun                              |
+| Cafaro et al. (§3)       | backprojection, then refinement against the projections | brain MR angiography, projections simulated from binary 3D segmentations | 2, simultaneous                           | none                             | Denoiser reimplemented                      |
+| DeepCA (§3)              | backprojection of masks                                 | coronary CT angiography, simulated motion                                | 2, sequential                             | 8 patients, 2D overlap           | own baselines                               |
+| Learned primal-dual (§4) | unrolled, 10 iterations                                 | 2D ellipses and 2D CT phantoms                                           | 30 (ellipses), 1000 (phantoms)            | none                             | own baselines                               |
+| LIRE, LIRE+, LIRE++ (§5) | unrolled, reversible                                    | thorax, head and neck, and pelvic cone-beam CT                           | 400 to 720 (LIRE++ trained on 432 to 944) | LIRE++: planning CT reference    | U-Net and earlier LIRE                      |
+| 3DAngioNet (§6)          | explicit mesh, rendered                                 | 489 coronary segments, 15% for testing                                   | 2                                         | yes, against commercial software | mesh baselines given its initialisation     |
+| Iyer et al. (§6)         | explicit centreline and radius, no geometry             | 5000 synthetic trees, 500 for validation                                 | 2 to 3                                    | none                             | projection-based method                     |
+| PPCAR-Net (§6)           | explicit spline code, unrolled refinement               | ImageCAS trees, simulated                                                | 1, 2, or 4                                | one qualitative case             | three earlier methods rerun on one protocol |
 
 Three gaps stand out.
 

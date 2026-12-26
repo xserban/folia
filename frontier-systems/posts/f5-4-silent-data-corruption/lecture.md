@@ -1,9 +1,9 @@
 # Silent data corruption
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/ · Version 0.18 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a chip can calculate wrongly without any message, how such an error spreads through training, and how it is found. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (adds which units of a GPU fail, and the exact comparison of two runs). Closed boxes hold details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.4 §6 (correct and reproducible results), 5.1 (failure rates), and 5.3 (recovery after a failure).*
+*This lecture explains how a chip can calculate wrongly without any message, how such an error spreads through training, and how it is found. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (adds which units of a GPU fail, and the exact comparison of two runs). Closed boxes hold details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.4 §6 (correct and reproducible results), 5.1 (failure rates), and 5.3 (recovery after a failure).*
 
 ## Introduction
 

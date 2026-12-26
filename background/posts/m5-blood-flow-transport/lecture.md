@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 28 minutes. The introduction may be added in later versions.*
+*The introduction may be added in later versions.*
 
 ## Reader’s guide
 
@@ -334,12 +334,12 @@ $$ S3’s Stokes equations with a drag term (t1’s Navier–Stokes–Brinkman f
 
 ### Lecture symbols
 
-| Source | Writes | Here |
-|----|----|----|
-| pn4 | $\mathbf v$ for the velocity | $\mathbf u$ (S1) |
-| pn2 | $\alpha R$ | Wo, on the radius (S3) |
-| pn1 | $\Pi = dp/dx$ | $G = -\partial p/\partial x$ (S4) |
-| t3, Arzani et al., Raissi et al. | $D$, $\nu$, or $\kappa$ for a diffusivity; Pec | $D_c$; Pe (S5) |
+| Source                           | Writes                                                 | Here                   |
+|----------------------------------|--------------------------------------------------------|------------------------|
+| pn4                              | $\mathbf v$ for the velocity                              | $\mathbf u$ (S1)          |
+| pn2                              | $\alpha R$                                               | Wo, on the radius (S3) |
+| pn1                              | $\Pi = dp/dx$                                               | $G = -\partial p/\partial x$ (S4)          |
+| t3, Arzani et al., Raissi et al. | $D$, $\nu$, or $\kappa$ for a diffusivity; Pec | $D_c$; Pe (S5)      |
 
 ### Residuals, the pressure gauge and zero divergence
 

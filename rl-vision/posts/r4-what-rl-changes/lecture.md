@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/rl-vision/posts/r4-what-rl-changes/ · Version 0.15 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. This lecture builds on the three earlier lectures of this series (diffusion and flow models as policies; repairs and likelihood-free control; beyond diffusion), and on P4.2 (reinforcement learning for report generation) for reward hacking in text; a background section covers the reinforcement learning it needs.*
+*This lecture builds on the three earlier lectures of this series (diffusion and flow models as policies; repairs and likelihood-free control; beyond diffusion), and on P4.2 (reinforcement learning for report generation) for reward hacking in text; a background section covers the reinforcement learning it needs.*
 
 ## Introduction
 
@@ -125,14 +125,14 @@ Figure 2 builds the Goodhart shape from a single, deliberately simple mechanism,
 
 r1 §6 sorts rewards for image and video generators by source. For hacking, what matters is what each source cannot see. The table lists the documented exploits discussed in §2. The evidence for each row is given there.
 
-| Reward source | Examples | Sees | Documented exploit |
-|:---|:---|:---|:---|
-| Learned preference model | PickScore, HPS (Human Preference Score), ImageReward | what annotators preferred among images like those they rated | over-saturated colour, one style for every prompt |
-| Detector program | GenEval reward, GroundingDINO | boxes, class labels, counts, colours of boxes | simple, object-centred scenes; layouts that suit the detector |
-| Vision–language judge or reader | LLaVA answers, OCR, VLM verdicts | what the model can name and read | numbers written into the image; larger, bolder text |
-| Image statistic | JPEG file size | one number computed from pixels | high-frequency noise |
-| Reference preservation | pixel distance to an input image | similarity to the input | copying the input unchanged |
-| Preference, detector, and multimodal large language model (MLLM) alignment rewards (as tested by Hong et al.) |  |  | structural artefacts: distorted objects, duplicated limbs |
+| Reward source                                                                                                 | Examples                                             | Sees                                                         | Documented exploit                                            |
+|:--------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------|:-------------------------------------------------------------|:--------------------------------------------------------------|
+| Learned preference model                                                                                      | PickScore, HPS (Human Preference Score), ImageReward | what annotators preferred among images like those they rated | over-saturated colour, one style for every prompt             |
+| Detector program                                                                                              | GenEval reward, GroundingDINO                        | boxes, class labels, counts, colours of boxes                | simple, object-centred scenes; layouts that suit the detector |
+| Vision–language judge or reader                                                                               | LLaVA answers, OCR, VLM verdicts                     | what the model can name and read                             | numbers written into the image; larger, bolder text           |
+| Image statistic                                                                                               | JPEG file size                                       | one number computed from pixels                              | high-frequency noise                                          |
+| Reference preservation                                                                                        | pixel distance to an input image                     | similarity to the input                                      | copying the input unchanged                                   |
+| Preference, detector, and multimodal large language model (MLLM) alignment rewards (as tested by Hong et al.) |                                                      |                                                              | structural artefacts: distorted objects, duplicated limbs     |
 
 The text-size exploits of vision–language readers and the reference-preservation row come from the Krea 3 technical report, a company report that is not peer reviewed.
 
@@ -156,14 +156,14 @@ Two further sources appear elsewhere in this series. Discriminators trained to s
 
 **Structural artefacts.** Hong et al. found geometric failures in all their runs: geometric distortions (e.g., physically implausible or distorted tennis rackets), object duplication or fragmentation (e.g., duplicated limbs or overlapping object outlines), and even blending between different entities (e.g., a human body merged with a bear head) [Hong et al. 2026, Section 3.3 Training Dynamics and Reward Hacking Behaviors, ‘Universal reward failure: st…]. These structural failures arise consistently under every reward configuration (HPS, GDino, ORM, and HPS + GDino), revealing a shared systematic blind spot in current reward designs [Hong et al. 2026, Section 3.3 Training Dynamics and Reward Hacking Behaviors, ‘Universal reward failure: st…]. They tested the rewards directly on curated pairs of images, one with and one without an artefact (202 pairs, the sum of each row below), and found that none of the existing reward models consistently penalise images with clear structural issues [Hong et al. 2026, Section 4 Mitigating Reward Hacking via Artifact-Aware Reward Design]:
 
-| Reward | Prefers the artefact-free image | Tie | Prefers the artefact | Accuracy |
-|:---|---:|---:|---:|---:|
-| HPS | 108 | 0 | 94 | 0.53 [Hong et al. 2026, Table 2] |
-| Aesthetic score | 84 | 0 | 118 | 0.42 [Hong et al. 2026, Table 2] |
-| ImageReward | 133 | 7 | 62 | 0.68 [Hong et al. 2026, Table 2] |
-| GroundingDINO | 46 | 143 | 13 | 0.58 [Hong et al. 2026, Table 2] |
-| Outcome reward model | 39 | 149 | 14 | 0.56 [Hong et al. 2026, Table 2] |
-| ArtifactReward (the authors’) | 161 | 2 | 39 | 0.80 [Hong et al. 2026, Table 2] |
+| Reward                        | Prefers the artefact-free image | Tie | Prefers the artefact |                         Accuracy |
+|:------------------------------|--------------------------------:|----:|---------------------:|---------------------------------:|
+| HPS                           |                             108 |   0 |                   94 | 0.53 [Hong et al. 2026, Table 2] |
+| Aesthetic score               |                              84 |   0 |                  118 | 0.42 [Hong et al. 2026, Table 2] |
+| ImageReward                   |                             133 |   7 |                   62 | 0.68 [Hong et al. 2026, Table 2] |
+| GroundingDINO                 |                              46 | 143 |                   13 | 0.58 [Hong et al. 2026, Table 2] |
+| Outcome reward model          |                              39 | 149 |                   14 | 0.56 [Hong et al. 2026, Table 2] |
+| ArtifactReward (the authors’) |                             161 |   2 |                   39 | 0.80 [Hong et al. 2026, Table 2] |
 
 The table shows selected rows; the paper also lists the image-quality scorer MANIQA at 0.39 [Hong et al. 2026, Table 2], DeQA at 0.51 [Hong et al. 2026, Table 2], and the quality-and-alignment reward model UnifiedReward at 0.65 with 92 ties [Hong et al. 2026, Table 2]. A tie counts as half. An accuracy below 0.5 prefers the flawed image more often than not. GDino, ORM and UnifiedReward, in particular, frequently produce identical scores across pairs [Hong et al. 2026, Section 4 Mitigating Reward Hacking via Artifact-Aware Reward Design]. For these alignment rewards this is consistent with checking whether the requested content is present rather than how it is drawn. ArtifactReward is a prompted model rather than a trained one. Using Qwen2.5-VL-7B-Instruct as the backbone [Hong et al. 2026, Section 4.1 ArtifactReward: Complementary Reward via Automatic Prompt Optimization], the authors leverage automatic prompt optimisation (APO) [Hong et al. 2026, Section 4.1 ArtifactReward: Complementary Reward via Automatic Prompt Optimization] to find an instruction, and at inference the model is prompted with the optimised instruction [Hong et al. 2026, Section 4.1 ArtifactReward: Complementary Reward via Automatic Prompt Optimization]. Its accuracy was measured on the authors’ own curated pairs.
 
@@ -229,16 +229,16 @@ The test prompts are the 553 GenEval prompts, none of which is among Flow-GRPO�
 
 ### Results by skill
 
-| Skill | Prompts | Base pass@1 | Base pass@32 | RL pass@1 | RL pass@32 | $k^\star$ | Label |
-|:---|---:|---:|---:|---:|---:|---:|:---|
-| Single object | 80 | 0.84 | 1.00 | 0.98 | 1.00 | 4 [Zhang and Liu 2026, Table 2] | sharpened |
-| Two objects | 99 | 0.50 | 0.99 | 0.95 | 0.99 | 10 [Zhang and Liu 2026, Table 2] | sharpened |
-| Counting | 80 | 0.55 | 0.99 | 0.94 | 1.00 | 8 [Zhang and Liu 2026, Table 2] | sharpened |
-| Colours | 94 | 0.71 | 0.96 | 0.89 | 0.97 | 5 [Zhang and Liu 2026, Table 2] | sharpened |
-| Position | 100 | 0.16 | 0.69 | 0.94 | 1.00 | \> 32 [Zhang and Liu 2026, Table 2] | unlocked |
-| Attribute binding | 100 | 0.37 | 0.90 | 0.79 | 0.98 | 8 [Zhang and Liu 2026, Table 2] | mixed |
-| All | 553 | 0.51 | 0.92 | 0.91 | 0.99 | 31 [Zhang and Liu 2026, Table 2] | mixed |
-| Text rendering (separate checkpoint) | 200 | 0.19 | 0.79 | 0.64 | 0.97 | 12 [Zhang and Liu 2026, Table 3] | mixed |
+| Skill                                | Prompts | Base pass@1 | Base pass@32 | RL pass@1 | RL pass@32 |                            $k^\star$ | Label     |
+|:-------------------------------------|--------:|------------:|-------------:|----------:|-----------:|------------------------------------:|:----------|
+| Single object                        |      80 |        0.84 |         1.00 |      0.98 |       1.00 |     4 [Zhang and Liu 2026, Table 2] | sharpened |
+| Two objects                          |      99 |        0.50 |         0.99 |      0.95 |       0.99 |    10 [Zhang and Liu 2026, Table 2] | sharpened |
+| Counting                             |      80 |        0.55 |         0.99 |      0.94 |       1.00 |     8 [Zhang and Liu 2026, Table 2] | sharpened |
+| Colours                              |      94 |        0.71 |         0.96 |      0.89 |       0.97 |     5 [Zhang and Liu 2026, Table 2] | sharpened |
+| Position                             |     100 |        0.16 |         0.69 |      0.94 |       1.00 | \> 32 [Zhang and Liu 2026, Table 2] | unlocked  |
+| Attribute binding                    |     100 |        0.37 |         0.90 |      0.79 |       0.98 |     8 [Zhang and Liu 2026, Table 2] | mixed     |
+| All                                  |     553 |        0.51 |         0.92 |      0.91 |       0.99 |    31 [Zhang and Liu 2026, Table 2] | mixed     |
+| Text rendering (separate checkpoint) |     200 |        0.19 |         0.79 |      0.64 |       0.97 |    12 [Zhang and Liu 2026, Table 3] | mixed     |
 
 **Sharpened skills.** For single objects, two objects, counting and colours the post-trained model’s pass@1 (0.98, 0.95, 0.94, 0.89) is what the base model reaches with 4, 10, 8 and 5 samples, and pass@32 moves by at most 0.013 [Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’]. The authors attach a caveat that bounds what this shows: the base model already covers 347 of their 353 prompts, so the anatomy measures the price of the gain here, not a limit on what RL can do [Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’]. Sharpening is the only label available on a skill without headroom. These four skills do not test whether RL could have expanded them. Counting shows that sharpening transfers across prompts: its 29% share of the training samples revisits only 160 prompts, yet pass@1 on held-out counting prompts rises from 0.55 to 0.94, the base model’s pass@8 [Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’]. The colour failures that remain are systematic: on every seed the model commits to a reading the judge rejects [Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’], for example “a purple bear” is drawn as a purple toy, which the detector files under teddy bear [Zhang and Liu 2026, Section 4 Anatomy of a GenEval Gain, ‘Four skills sharpen’].
 
@@ -313,14 +313,14 @@ A comparison between a trained model and a search depends on who scores the resu
 
 The authors’ recommendation: a comparison between a trained model and a search method should use a judge of a different kind from both the reward and the picker, or check the selected images by hand [Bhatnagar 2026, Section 6.1 Why the judges disagree]. The same caution applies to every number in §3, which used the reward’s own detector.
 
-| Human check | All prompts (398) | Without a position (319) | Position (79) |
-|:---|---:|---:|---:|
-| VLM picker, $N=16$, first check | −5.5 [Bhatnagar 2026, Table 3] | +2.2 | −36.7 |
-| VLM picker, $N=16$, second check | −6.5 [Bhatnagar 2026, Table 3] | +1.6 | −39.2 |
-| 38B VLM picker, $N=16$ | −2.3 [Bhatnagar 2026, Table 3] | +5.6 | −34.2 |
-| Perfect picker, $N=8$ | −9.3 [Bhatnagar 2026, Table 3] | +0.3 | −48.1 |
-| Perfect picker, $N=32$ | −4.8 [Bhatnagar 2026, Table 3] | +4.1 | −40.5 |
-| A person, $N=8$ | 0.0 [Bhatnagar 2026, Table 3] | +10.0 | −40.5 |
+| Human check                        |              All prompts (398) | Without a position (319) | Position (79) |
+|:-----------------------------------|-------------------------------:|-------------------------:|--------------:|
+| VLM picker, $N=16$, first check  | −5.5 [Bhatnagar 2026, Table 3] |                     +2.2 |         −36.7 |
+| VLM picker, $N=16$, second check | −6.5 [Bhatnagar 2026, Table 3] |                     +1.6 |         −39.2 |
+| 38B VLM picker, $N=16$           | −2.3 [Bhatnagar 2026, Table 3] |                     +5.6 |         −34.2 |
+| Perfect picker, $N=8$           | −9.3 [Bhatnagar 2026, Table 3] |                     +0.3 |         −48.1 |
+| Perfect picker, $N=32$           | −4.8 [Bhatnagar 2026, Table 3] |                     +4.1 |         −40.5 |
+| A person, $N=8$                 |  0.0 [Bhatnagar 2026, Table 3] |                    +10.0 |         −40.5 |
 
 Values are the picked base image minus one RL image, in points, as judged by people. Negative means RL is better. The rows are not independent repetitions [Bhatnagar 2026, Section 5.3 The gap by prompt type, ‘All human checks side by side’]: they share prompts and, in part, images.
 
@@ -378,16 +378,16 @@ Two ways of choosing the vectors are compared. The mean-difference vectors $\mat
 
 ### Recovery of the RL gain by a constant shift
 
-| Base model | RL method | Reward | $\mathbf s_{\text{mean}}$ (% of RL gain) | $\mathbf s_{\text{fit}}$ (% of RL gain) |
-|:---|:---|:---|---:|---:|
-| SD3.5-M | Flow-GRPO | PickScore | 61.0 | 90.8 [Meral et al. 2026, Table 1] |
-| SD3.5-M | Flow-GRPO, no KL | PickScore | 70.8 | 95.2 [Meral et al. 2026, Table 1] |
-| SD3.5-M | Flow-GRPO | OCR | 21.5 | 94.4 [Meral et al. 2026, Table 1] |
-| SD3.5-M | Flow-GRPO | GenEval | 12.2 | 95.9 [Meral et al. 2026, Table 1] |
-| FLUX.1-dev | Flow-GRPO | PickScore | 64.7 | 90.0 [Meral et al. 2026, Table 1] |
-| FLUX.1-dev | DanceGRPO (full fine-tune) | HPSv2.1 | 79.0 | 96.3 [Meral et al. 2026, Table 1] |
-| Wan2.1-1.3B (video) | GRPO | HPSv3 | 59.3 | 111.9 [Meral et al. 2026, Table 1] |
-| Wan2.2-5B (video) | RLVR | rule score | 60.8 | 89.8 [Meral et al. 2026, Table 1] |
+| Base model          | RL method                  | Reward     | $\mathbf s_{\text{mean}}$ (% of RL gain) |            $\mathbf s_{\text{fit}}$ (% of RL gain) |
+|:--------------------|:---------------------------|:-----------|------------------------:|-----------------------------------:|
+| SD3.5-M             | Flow-GRPO                  | PickScore  |                    61.0 |  90.8 [Meral et al. 2026, Table 1] |
+| SD3.5-M             | Flow-GRPO, no KL           | PickScore  |                    70.8 |  95.2 [Meral et al. 2026, Table 1] |
+| SD3.5-M             | Flow-GRPO                  | OCR        |                    21.5 |  94.4 [Meral et al. 2026, Table 1] |
+| SD3.5-M             | Flow-GRPO                  | GenEval    |                    12.2 |  95.9 [Meral et al. 2026, Table 1] |
+| FLUX.1-dev          | Flow-GRPO                  | PickScore  |                    64.7 |  90.0 [Meral et al. 2026, Table 1] |
+| FLUX.1-dev          | DanceGRPO (full fine-tune) | HPSv2.1    |                    79.0 |  96.3 [Meral et al. 2026, Table 1] |
+| Wan2.1-1.3B (video) | GRPO                       | HPSv3      |                    59.3 | 111.9 [Meral et al. 2026, Table 1] |
+| Wan2.2-5B (video)   | RLVR                       | rule score |                    60.8 |  89.8 [Meral et al. 2026, Table 1] |
 
 Gains are raw reward points over the base model, and shares are of the RL-tuned model’s gain [Meral et al. 2026, Table 1]: (steered − base)/(RL − base), so a share above 100% means that the vectors gain more than RL. In summary, steering vectors recover 90.0% to 96.3% of the reward gain of each of the six RL-tuned image models on the test sets [Meral et al. 2026, Section 4.2 Velocity matching works on all eight RL-tuned models]. The fitted vectors always beat the averaged ones, by most on OCR and GenEval; on OCR, the gain lies off the averaged direction [Meral et al. 2026, Section 4.3 Fitting finds the change that averaging misses]. Video is thin evidence: of the six public RL-tuned video models we evaluated, only these two gain on the evaluated reward with a 95% interval above zero [Meral et al. 2026, Section 4.1 Setup].
 
@@ -438,15 +438,15 @@ A contrast with supervised fine-tuning supports the reading that RL changes some
 
 ### Claims and their support
 
-| Claim | Evidence | Setting | Limits |
-|:---|:---|:---|:---|
-| Every reward family studied can be exploited | Hong et al.; DDPO; Flow-GRPO no-KL runs; Krea report (§2) | Janus-Pro (autoregressive); SD 1.4 [Black et al. 2023, Section 6.1 Algorithm Comparisons] (DDPO); SD3.5-M; a production editing model | Mostly qualitative; reward sensitivity to artefacts tested on the authors’ curated pairs |
-| Training without a KL penalty lowers held-out scores below the base model | Flow-GRPO (with and without KL at equal GenEval), GARDO, GRPO-Guard (no KL runs only) (§2, Figure 3) | SD3.5-M, GenEval reward | Different held-out metrics per paper; single runs; only Flow-GRPO compares at equal training reward |
-| The KL penalty prevents hacking and is not early stopping | Flow-GRPO’s own claim | SD3.5-M | Contradicted in a language-model setting (Gao et al.); one KL run still loses held-out score with longer training (DiffusionNFT, GARDO Tab. 3) |
-| Four GenEval skills sharpen ($k^\star$ 4 to 10) | Skill-wise preprint (§3) | Public checkpoint, strict GenEval rule, reward’s own detector | Base model already covers 347 of 353 prompts on these skills, so expansion could not be observed |
-| Spatial relations unlock | Skill-wise and best-of-N preprints (§3, §4) | Same checkpoint; two different judges and human checks | Relations also have the largest training share; confounded with headroom |
-| One RL image is worth about 7.5 base images with a perfect picker | Best-of-N preprint (§4) | 398 GenEval-template prompts; both automatic judges | Real pickers reach less; judges disagree with people by about 5 points in opposite directions |
-| Constant vectors reproduce 90 to 96% of six image models’ gains | Steering preprint (§5) | Eight public policy-gradient checkpoints | Sufficiency, not necessity; video on two models |
+| Claim                                                                     | Evidence                                                                                             | Setting                                                                                                                               | Limits                                                                                                                                         |
+|:--------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------|
+| Every reward family studied can be exploited                              | Hong et al.; DDPO; Flow-GRPO no-KL runs; Krea report (§2)                                            | Janus-Pro (autoregressive); SD 1.4 [Black et al. 2023, Section 6.1 Algorithm Comparisons] (DDPO); SD3.5-M; a production editing model | Mostly qualitative; reward sensitivity to artefacts tested on the authors’ curated pairs                                                       |
+| Training without a KL penalty lowers held-out scores below the base model | Flow-GRPO (with and without KL at equal GenEval), GARDO, GRPO-Guard (no KL runs only) (§2, Figure 3) | SD3.5-M, GenEval reward                                                                                                               | Different held-out metrics per paper; single runs; only Flow-GRPO compares at equal training reward                                            |
+| The KL penalty prevents hacking and is not early stopping                 | Flow-GRPO’s own claim                                                                                | SD3.5-M                                                                                                                               | Contradicted in a language-model setting (Gao et al.); one KL run still loses held-out score with longer training (DiffusionNFT, GARDO Tab. 3) |
+| Four GenEval skills sharpen ($k^\star$ 4 to 10)                            | Skill-wise preprint (§3)                                                                             | Public checkpoint, strict GenEval rule, reward’s own detector                                                                         | Base model already covers 347 of 353 prompts on these skills, so expansion could not be observed                                               |
+| Spatial relations unlock                                                  | Skill-wise and best-of-N preprints (§3, §4)                                                          | Same checkpoint; two different judges and human checks                                                                                | Relations also have the largest training share; confounded with headroom                                                                       |
+| One RL image is worth about 7.5 base images with a perfect picker         | Best-of-N preprint (§4)                                                                              | 398 GenEval-template prompts; both automatic judges                                                                                   | Real pickers reach less; judges disagree with people by about 5 points in opposite directions                                                  |
+| Constant vectors reproduce 90 to 96% of six image models’ gains           | Steering preprint (§5)                                                                               | Eight public policy-gradient checkpoints                                                                                              | Sufficiency, not necessity; video on two models                                                                                                |
 
 ### The three November 2026 preprints
 

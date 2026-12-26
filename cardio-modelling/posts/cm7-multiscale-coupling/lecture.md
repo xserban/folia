@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 40 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1 and cm2. cm3 (waves), cm5 (outlets and added mass), and cm6 (muscle) are helpful.*
+*Hover to see the passage they rest on. This lecture builds on cm1 and cm2. cm3 (waves), cm5 (outlets and added mass), and cm6 (muscle) are helpful.*
 
 ## Introduction
 
@@ -13,14 +13,14 @@ This lecture asks how models of different dimension and different physics are jo
 
 The running example is the illustrative adult at rest of cm1 and cm2.
 
-| Quantity | Value | Origin |
-|----|----|----|
-| Heart rate, period | 1.2 Hz, 0.833 s | cm1 |
-| Flow into the ascending aorta | 70 mL in 0.30 s, half sine, peak 367 mL/s | cm2, idealised |
-| Ascending aorta | 32 mm, pulse wave speed 5 m/s | cm1. The speed is a round value, measured between the carotid and the femoral artery and reported second-hand (cm3) |
-| Segment resolved in three dimensions | 5 cm long | Our choice |
-| Arterial resistance and compliance | 0.95 mmHg·s/mL distal, 0.05 proximal, 1.5 mL/mmHg | cm2 |
-| Left ventricle | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] and 0.06 mmHg/mL [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024) |
+| Quantity                             | Value                                                                                                                                                                                                                                                   | Origin                                                                                                                      |
+|--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| Heart rate, period                   | 1.2 Hz, 0.833 s                                                                                                                                                                                                                                         | cm1                                                                                                                         |
+| Flow into the ascending aorta        | 70 mL in 0.30 s, half sine, peak 367 mL/s                                                                                                                                                                                                               | cm2, idealised                                                                                                              |
+| Ascending aorta                      | 32 mm, pulse wave speed 5 m/s                                                                                                                                                                                                                           | cm1. The speed is a round value, measured between the carotid and the femoral artery and reported second-hand (cm3)         |
+| Segment resolved in three dimensions | 5 cm long                                                                                                                                                                                                                                               | Our choice                                                                                                                  |
+| Arterial resistance and compliance   | 0.95 mmHg·s/mL distal, 0.05 proximal, 1.5 mL/mmHg                                                                                                                                                                                                       | cm2                                                                                                                         |
+| Left ventricle                       | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] and 0.06 mmHg/mL [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024) |
 
 **Overview.** §1 states what is exchanged at an interface and what is lost there. §2 treats the exchange in time, with an example that fails above a certain time step. §3 compares zero-dimensional, one-dimensional, and closed-loop surroundings for a three-dimensional region. §4 connects a ventricle to a closed circulation and asks when the result is periodic. §5 assembles the whole heart, and §6 adds the fast regulation of pressure. §7 and §8 ask how a wall adapts to a lasting load and whether the adaptation ends, and §9 lists parameter values.
 
@@ -203,13 +203,13 @@ $$
 p_{\mathrm{out}}(t) = \underbrace{Z\,Q(t)}_{\text{immediate}} + \underbrace{p_{\mathrm{past}}(t)}_{\text{history of the same cut}} + \underbrace{p_{\mathrm{others}}(t)}_{\text{other cuts and the heart}} .
 $$
 
-| Surroundings | $Z$ | $p_{\mathrm{past}}$ | $p_{\mathrm{others}}$ | What it adds |
-|----|----|----|----|----|
-| Given pressure | 0 | 0 | Prescribed | Nothing |
-| Resistance | $R$ | 0 | 0 | Distribution of the mean flow |
-| Windkessel | $Z_c$ | Pressure of the compliance | 0 | Pulse pressure, diastolic decay |
-| 1D vessel | $Z_c$ | Waves that return later | 0 | Reflections at the right time |
-| Closed circuit | $Z_c$ | Compartment pressures | Heart, other outlets, veins | Response of the heart |
+| Surroundings   | $Z$ | $p_{\mathrm{past}}$                    | $p_{\mathrm{others}}$                     | What it adds                    |
+|----------------|---------|----------------------------|-----------------------------|---------------------------------|
+| Given pressure | 0       | 0                          | Prescribed                  | Nothing                         |
+| Resistance     | $R$ | 0                          | 0                           | Distribution of the mean flow   |
+| Windkessel     | $Z_c$ | Pressure of the compliance | 0                           | Pulse pressure, diastolic decay |
+| 1D vessel      | $Z_c$ | Waves that return later    | 0                           | Reflections at the right time   |
+| Closed circuit | $Z_c$ | Compartment pressures      | Heart, other outlets, veins | Response of the heart           |
 
 Models around a 3D region in one common form (ours, for small disturbances in the 1D row).
 
@@ -257,12 +257,12 @@ With them the left ventricle fills to 138 mL and ejects 73 mL, an ejection fract
 
 Preload is the filling of the ventricle before it contracts, often expressed as the pressure in the atrium [Walley 2016, Classic ventricular function curves]. Afterload is the load against which it ejects. Output rises with preload [Walley 2016, Classic ventricular function curves], and a higher afterload lowers the whole curve [Walley 2016, Modified ventricular function curves]. In a closed loop neither is an input. Both follow from the blood volume, the resistances, the compliances, and the contraction.
 
-| Change | Filled volume (mL) | Emptied volume (mL) | Stroke volume (mL) | Mean pressure (mmHg) |
-|----|----|----|----|----|
-| Reference | 138.4 | 65.0 | 73.3 | 94.2 |
-| Stressed blood volume +10% | 151.2 | 70.6 | 80.6 | 103.6 |
-| Distal resistance +50% | 138.9 | 76.0 | 62.9 | 116.7 |
-| Maximal elastance −50% | 168.2 | 107.0 | 61.2 | 78.9 |
+| Change                     | Filled volume (mL) | Emptied volume (mL) | Stroke volume (mL) | Mean pressure (mmHg) |
+|----------------------------|--------------------|---------------------|--------------------|----------------------|
+| Reference                  | 138.4              | 65.0                | 73.3               | 94.2                 |
+| Stressed blood volume +10% | 151.2              | 70.6                | 80.6               | 103.6                |
+| Distal resistance +50%     | 138.9              | 76.0                | 62.9               | 116.7                |
+| Maximal elastance −50%     | 168.2              | 107.0               | 61.2               | 78.9                 |
 
 Periodic states of the six-volume loop, without regulation (ours). The *stressed* volume is the part of the blood that stretches the vessels. Its reference value is 670 mL. All pressures, and all volumes above $V_0$, scale in proportion to it, as the second row shows.
 
@@ -272,11 +272,11 @@ With 50% more resistance the stroke volume falls by 10.5 mL. In the six-volume l
 
 These differences of volume do not separate causes. A ventricle that fills less also empties to a smaller volume, and this hides a part of what the higher load does. The effects can be separated by a computation: raise the resistance, and add blood until the old filling is restored.
 
-| Loop | Change of stroke volume | Higher load at the old filling | Reduced filling |
-|----|----|----|----|
-| Six volumes | −10.5 | −10.7 | +0.2 |
-| One ventricle, venous compliance 11 | −16.1 | −10.2 | −5.9 |
-| One ventricle, venous compliance 30, same stroke volume at the start | −14.3 | −10.2 | −4.1 |
+| Loop                                                                 | Change of stroke volume | Higher load at the old filling | Reduced filling |
+|----------------------------------------------------------------------|-------------------------|--------------------------------|-----------------|
+| Six volumes                                                          | −10.5                   | −10.7                          | +0.2            |
+| One ventricle, venous compliance 11                                  | −16.1                   | −10.2                          | −5.9            |
+| One ventricle, venous compliance 30, same stroke volume at the start | −14.3                   | −10.2                          | −4.1            |
 
 Effect of 50% more distal resistance in mL, split in two steps (ours). In the opposite order the second row reads −9.2 and −6.9, with the same ranking.
 
@@ -304,12 +304,12 @@ Two published whole-heart simulations stop after 5 [Salvador et al. 2023, Append
 
 #### Beats to the periodic state (research level)
 
-| Simulation | Beats or time |
-|----|----|
-| Idealised aortic bifurcation with a stenosis, constant outlet pressure | 2 cycles until periodic, in a run of 10 cycles [Vignon-Clementel et al. 2006, 3. Results] |
-| The same with an impedance outlet | About 6 cycles [Vignon-Clementel et al. 2006, 3. Results] |
-| Whole heart, anatomy of one patient with heart failure | 5 beats, “near-to-steady-state” [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver] |
-| Whole heart, average healthy geometry, muscle and circuit only | 20 beats, the last one reported [Zingaro et al. 2023b, Section 4.1 Computational setup] |
+| Simulation                                                             | Beats or time                                                                                                              |
+|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| Idealised aortic bifurcation with a stenosis, constant outlet pressure | 2 cycles until periodic, in a run of 10 cycles [Vignon-Clementel et al. 2006, 3. Results]                                  |
+| The same with an impedance outlet                                      | About 6 cycles [Vignon-Clementel et al. 2006, 3. Results]                                                                  |
+| Whole heart, anatomy of one patient with heart failure                 | 5 beats, “near-to-steady-state” [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver] |
+| Whole heart, average healthy geometry, muscle and circuit only         | 20 beats, the last one reported [Zingaro et al. 2023b, Section 4.1 Computational setup]                                    |
 
 Transients in four simulations (Vignon-Clementel et al. 2006) (Salvador et al. 2023) (Zingaro et al. 2023b).
 
@@ -335,11 +335,11 @@ The sum of the six volumes is the same before and after a beat, so $(1, \dots, 1
 
 The parts form a chain. Electrical activation starts the active stress (cm6), the stress deforms the wall, the wall moves the blood, and the blood pressure loads the wall. The circuit closes the last step. The decision concerns which of these effects also act backwards.
 
-| Coupling | Passed on | Returned | Used when |
-|----|----|----|----|
-| Wall and circuit | Volume of each chamber | One pressure per chamber | Pump function, pressure–volume loops |
-| Wall to blood, one-way | Motion of the inner surface | Nothing | Flow patterns at a known motion |
-| Wall and blood, two-way | Velocity of the surface | Traction at every point | Valves, filling, local loads (cm5) |
+| Coupling                | Passed on                   | Returned                 | Used when                            |
+|-------------------------|-----------------------------|--------------------------|--------------------------------------|
+| Wall and circuit        | Volume of each chamber      | One pressure per chamber | Pump function, pressure–volume loops |
+| Wall to blood, one-way  | Motion of the inner surface | Nothing                  | Flow patterns at a known motion      |
+| Wall and blood, two-way | Velocity of the surface     | Traction at every point  | Valves, filling, local loads (cm5)   |
 
 Levels of coupling between muscle and blood. Each row needs the circuit at its inlets and outlets. Here *one-way* refers to wall and blood. In cm6 it refers to electrical activation and deformation.
 
@@ -361,17 +361,17 @@ The model of the woman with heart failure solves for the chamber pressures in on
 
 The table gives all quantities listed in the study of the repaired heart defect. It shows the right ventricle before the correction [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and 15 months later [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and the left ventricle before [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and later [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’].
 
-| Quantity | Right: before | Right: model | Right: later | Left: before | Left: model | Left: later |
-|----|----|----|----|----|----|----|
-| Filled volume (mL) | 192.3 | 161.1 | 134 | 99.7 | 120.2 | 105.5 |
-| Emptied volume (mL) | 116.3 | 113.9 | 84.9 | 59.3 | **74.4** | **50.5** |
-| Stroke volume (mL) | 76.0 | 47.2 | 49.1 | 40.4 | 45.8 | 55 |
-| Ejection fraction (%) | 39.5 | 29.3 | 37.3 | 40.5 | **38.1** | **52.1** |
-| Forward volume (mL) | 32.9 | 47.0 | 48.1 | 39.1 | 45.6 | 52 |
-| Backward volume (mL) | 43.1 | 0.2 | 1 | 1.3 | **0.2** | **3** |
-| Backward share (%) | 56.7 | 0.42 | 2 | 3.2 | **0.44** | **5.4** |
+| Quantity              | Right: before | Right: model | Right: later | Left: before | Left: model | Left: later |
+|-----------------------|---------------|--------------|--------------|--------------|-------------|-------------|
+| Filled volume (mL)    | 192.3         | 161.1        | 134          | 99.7         | 120.2       | 105.5       |
+| Emptied volume (mL)   | 116.3         | 113.9        | 84.9         | 59.3         | **74.4**    | **50.5**    |
+| Stroke volume (mL)    | 76.0          | 47.2         | 49.1         | 40.4         | 45.8        | 55          |
+| Ejection fraction (%) | 39.5          | 29.3         | 37.3         | 40.5         | **38.1**    | **52.1**    |
+| Forward volume (mL)   | 32.9          | 47.0         | 48.1         | 39.1         | 45.6        | 52          |
+| Backward volume (mL)  | 43.1          | 0.2          | 1            | 1.3          | **0.2**     | **3**       |
+| Backward share (%)    | 56.7          | 0.42         | 2            | 3.2          | **0.44**    | **5.4**     |
 
-Removal of a leak of the pulmonary valve in one patient: measured before, predicted by the model, and measured 15 months later. Bold: model and patient moved in opposite directions. The version read here lost the units and explains no abbreviations. The volumes of the text are in mL, and the last three rows are read as flow through the outlet valve, because forward and backward volume add up to the stroke volume. The later ejection fraction on the right does not follow from its volumes, which give 36.6% (ours). {style="width:100%;"}
+Removal of a leak of the pulmonary valve in one patient: measured before, predicted by the model, and measured 15 months later. Bold: model and patient moved in opposite directions. The version read here lost the units and explains no abbreviations. The volumes of the text are in mL, and the last three rows are read as flow through the outlet valve, because forward and backward volume add up to the stroke volume. The later ejection fraction on the right does not follow from its volumes, which give 36.6% (ours).
 
 ## 6. Fast regulation of the pressure
 
@@ -385,12 +385,12 @@ $$
 
 Published models are richer. One version converts the pressure to nerve activity through S-shaped functions and adds pure delays. Its description is based on experiments on dogs [Tlałka et al. 2024, Background]. We take four time constants from it and choose the gains.
 
-| Regulated parameter | $\tau_\theta$ | Gain $G_\theta$ (ours) |
-|----|----|----|
-| Heart period | 2 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | −1.5 |
-| Distal resistance | 6 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | 1.5 |
-| Maximal elastance | 8 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | 1.0 |
-| Stressed venous volume | 20 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | 0.4 of the total |
+| Regulated parameter    | $\tau_\theta$                                                                                  | Gain $G_\theta$ (ours) |
+|------------------------|-------------------------------------------------------------------------------------------|----------------------|
+| Heart period           | 2 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | −1.5                 |
+| Distal resistance      | 6 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | 1.5                  |
+| Maximal elastance      | 8 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | 1.0                  |
+| Stressed venous volume | 20 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | 0.4 of the total     |
 
 Simplified reflex of the example (Tlałka et al. 2024). The source regulates the *unstressed* venous volume. At fixed total volume a fall of one is an equal rise of the other. Its pure delays of 0.2 to 5 s [Tlałka et al. 2024, Background] and a faster nervous path for the heart period (1.5 s) [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] are left out here.
 
@@ -426,11 +426,11 @@ $$
 
 The first says that mass is gained while the stress is too high, at a rate set by the gain $k_\sigma$. The second describes renewal. Old fibres are removed after a mean life $T$, and new ones are laid down at the preferred stretch. In a wall held at fixed length, a share $\mathrm ds/T$ of the fibres is replaced in each interval. The mean deviation $\ln\lambda_e$ from the preferred stretch then decays at the rate $1/T$, so that $\mathrm d\ln\lambda_r/\mathrm ds = \ln\lambda_e/T$. With the stiffness of the fibre relative to its stress, $\beta = \mathrm d\ln\sigma/\mathrm d\ln\lambda_e$, this deviation is $(\sigma - \sigma_h)/(\beta\sigma_h)$ near the target, which gives the second equation (our linearised form).
 
-| Family | Mass | Natural length | Consequence |
-|----|----|----|----|
-| Kinematic growth | Grows by a rule, with a chosen direction | Changes only if the rule includes growth along the fibres | The shape follows the rule. With growth across the fibres only, the original radius returns |
-| Constrained mixture, homogenised | First equation, for each constituent | Second equation, averaged over all deposits | Fading memory |
-| Constrained mixture, classical | Deposits and removal at every past time | One for every deposit | Full history is stored |
+| Family                           | Mass                                     | Natural length                                            | Consequence                                                                                 |
+|----------------------------------|------------------------------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| Kinematic growth                 | Grows by a rule, with a chosen direction | Changes only if the rule includes growth along the fibres | The shape follows the rule. With growth across the fibres only, the original radius returns |
+| Constrained mixture, homogenised | First equation, for each constituent     | Second equation, averaged over all deposits               | Fading memory                                                                               |
+| Constrained mixture, classical   | Deposits and removal at every past time  | One for every deposit                                     | Full history is stored                                                                      |
 
 Model families in the notation of this section (ours).
 
@@ -506,12 +506,12 @@ The threshold for the sphere is $k_\sigma T = 3/26.1 = 0.115$, and 0.077 for the
 
 A published study followed an idealised left ventricle [Gebauer et al. 2022, Section 3 Numerical examples] with muscle fibres, collagen, and elastin under raised systolic pressure. Its dimensions come from images of one healthy woman of 33 [Gebauer et al. 2022, Section 3 Numerical examples], and all its results are simulated. A higher gain extended the range of pressures with a stable end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. This is the trend of the condition above. The limits themselves do not agree.
 
-| $k_\sigma T$ | Pressure (mmHg) | Study | Our sphere |
-|----|----|----|----|
-| 0.05 | 135 | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | No end |
-| 0.1 | 140 | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | No end |
-| 0.1 | 180 | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | No end |
-| 0.2 | 225 | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | End |
+| $k_\sigma T$ | Pressure (mmHg) | Study                                                                 | Our sphere |
+|----------|-----------------|-----------------------------------------------------------------------|------------|
+| 0.05     | 135             | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]    | No end     |
+| 0.1      | 140             | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]    | No end     |
+| 0.1      | 180             | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | No end     |
+| 0.2      | 225             | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | End        |
 
 Does growth end after a rise from 120 mmHg? Study (Gebauer et al. 2022) against the sphere (ours). *No end* means for the sphere that the radius passes eight times its first value.
 
@@ -584,19 +584,19 @@ The condition contains only the product $k_\sigma T$. The duration contains $T$ 
 
 Values marked “ours” were chosen so that the loop gives a plausible resting state. They are not measurements. The segment and the arteries are given in §2 and the introduction, and the time constants and gains of the reflex in §6.
 
-| Quantity | Value | Origin and population |
-|----|----|----|
-| Left ventricle: $E_{\max}$, $E_{\min}$ | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], 0.06 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] mmHg/mL | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024) |
-| Pulmonary arterial compliance | 4.50 mL/mmHg [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Given by the source without a reference (Tlałka et al. 2024) |
-| Right ventricle: $E_{\max}$, $E_{\min}$ | 0.6, 0.04 mmHg/mL | Ours |
-| Pulmonary resistance | 0.10 mmHg·s/mL | Ours |
-| Venous compliances, systemic and pulmonary | 30, 10 mL/mmHg | Ours |
-| Open valves | 0.01 mmHg·s/mL each, plus 0.005 (tricuspid) and 0.01 (pulmonary) of inflow and outflow tracts | Ours |
-| Stressed blood volume, $V_0$ | 670 mL, 10 mL per ventricle | Ours |
-| Collagen: exponent, preferred stretch | 11.2 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 1.062 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example] | Copied by the source [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example] from a vascular model, for a tissue patch |
-| Mean life, gain | 15 days [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 0.1 per mean life [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example] | As above (Gebauer et al. 2024). The gain of 0.2 in §7 is ours |
-| Renewal of collagen, healthy heart | 0.6% per day [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’] | Quoted through a modelling study, species not stated there (Gebauer et al. 2022) |
-| Renewal of heart muscle cells, healthy adult | Below 1% per year [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’] | Quoted through the same study (Gebauer et al. 2022) |
+| Quantity                                     | Value                                                                                                                                                                                                                                                | Origin and population                                                                                                         |
+|----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Left ventricle: $E_{\max}$, $E_{\min}$           | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], 0.06 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] mmHg/mL | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024)   |
+| Pulmonary arterial compliance                | 4.50 mL/mmHg [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…]                                                                                                                        | Given by the source without a reference (Tlałka et al. 2024)                                                                  |
+| Right ventricle: $E_{\max}$, $E_{\min}$          | 0.6, 0.04 mmHg/mL                                                                                                                                                                                                                                    | Ours                                                                                                                          |
+| Pulmonary resistance                         | 0.10 mmHg·s/mL                                                                                                                                                                                                                                       | Ours                                                                                                                          |
+| Venous compliances, systemic and pulmonary   | 30, 10 mL/mmHg                                                                                                                                                                                                                                       | Ours                                                                                                                          |
+| Open valves                                  | 0.01 mmHg·s/mL each, plus 0.005 (tricuspid) and 0.01 (pulmonary) of inflow and outflow tracts                                                                                                                                                        | Ours                                                                                                                          |
+| Stressed blood volume, $V_0$              | 670 mL, 10 mL per ventricle                                                                                                                                                                                                                          | Ours                                                                                                                          |
+| Collagen: exponent, preferred stretch        | 11.2 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 1.062 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example]                                                                                                            | Copied by the source [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example] from a vascular model, for a tissue patch |
+| Mean life, gain                              | 15 days [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 0.1 per mean life [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example]                                                                                             | As above (Gebauer et al. 2024). The gain of 0.2 in §7 is ours                                                                 |
+| Renewal of collagen, healthy heart           | 0.6% per day [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’]                                                                                                                                                                | Quoted through a modelling study, species not stated there (Gebauer et al. 2022)                                              |
+| Renewal of heart muscle cells, healthy adult | Below 1% per year [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’]                                                                                                                                                           | Quoted through the same study (Gebauer et al. 2022)                                                                           |
 
 Parameters of the examples.
 

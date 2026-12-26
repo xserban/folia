@@ -3,21 +3,21 @@
 Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 14 minutes. The introduction may be added in later versions.*
+*The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections | Pointer |
-|----|----|----|
-| t1 | S1-S6 | margination stays in t1 §6 |
-| t2 | S3, S4 | Jeffery orbits stay in t2 |
-| t3 | S2-S4 | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4) |
-| t4 | S3 | mass-action enzyme kinetics (S3) |
-| t5 | S2, S3, S5 | activated protein C (S2), thrombin burst (S3) |
-| t9 | S2-S5 |  |
-| t6 | S1, S5, S6 | left atrial appendage (S1) |
-| t7 | S1-S6 | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, drug targets (S6) |
-| t8 | S1 |  |
+| Lecture | Sections   | Pointer                                                                              |
+|---------|------------|--------------------------------------------------------------------------------------|
+| t1      | S1-S6      | margination stays in t1 §6                                                           |
+| t2      | S3, S4     | Jeffery orbits stay in t2                                                            |
+| t3      | S2-S4      | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4)                 |
+| t4      | S3         | mass-action enzyme kinetics (S3)                                                     |
+| t5      | S2, S3, S5 | activated protein C (S2), thrombin burst (S3)                                        |
+| t9      | S2-S5      |                                                                                      |
+| t6      | S1, S5, S6 | left atrial appendage (S1)                                                           |
+| t7      | S1-S6      | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, drug targets (S6) |
+| t8      | S1         |                                                                                      |
 
 Surrogates in t2 §3 and t9 §4 take S3’s curve descriptors.
 
@@ -232,11 +232,11 @@ A clot shrinks and expels serum (plasma without its clotting factors), which is 
 
 The simplest rules are thresholds. In t7 §1’s venous model a mesh cell next to injury or clot may become clot, in the two-dimensional runs when thrombin exceeds 10 nM and the strain rate (the solver’s scalar, the shear rate in simple shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the cell’s porosity is lowered gradually from 1 to 0.5 (t7’s values). Resistance to flow needs a permeability (M5 S6). Platelet models deposit platelets at activation- and shear-dependent rates (t1 §6, t3 §5). Yesudasan and Averett add three spatial families to S3’s well-mixed ODE models:
 
-| Family | Clot represented by | Lectures |
-|----|----|----|
-| Continuum | concentrations, a porous region resisting flow (M5 S6) | t7 §1, t1 §7 |
-| Discrete | particles, fibrin as bead–spring chains | t1 §6, §7, t2 |
-| Multiscale | continuum flow and chemistry coupled to discrete platelets | t1 §7 |
+| Family     | Clot represented by                                        | Lectures      |
+|------------|------------------------------------------------------------|---------------|
+| Continuum  | concentrations, a porous region resisting flow (M5 S6)     | t7 §1, t1 §7  |
+| Discrete   | particles, fibrin as bead–spring chains                    | t1 §6, §7, t2 |
+| Multiscale | continuum flow and chemistry coupled to discrete platelets | t1 §7         |
 
 **References for this section.**
 
@@ -263,14 +263,14 @@ Plasmin digestion of fibrin cross-linked by factor XIIIa (S5) releases D-dimer. 
 
 ### Drug targets
 
-| Drug | Acts on |
-|----|----|
-| Anticoagulants: heparins | boost antithrombin (S2) |
-| warfarin | vitamin-K-dependent factors II, VII, IX, and X (S2) |
-| direct inhibitors: dabigatran | thrombin |
-| rivaroxaban | factor Xa |
-| Antiplatelet drugs: aspirin, P2Y12 blockers | thromboxane A₂ synthesis, ADP receptor (S4) |
-| Thrombolytics: tPA | plasminogen activation |
+| Drug                                        | Acts on                                             |
+|---------------------------------------------|-----------------------------------------------------|
+| Anticoagulants: heparins                    | boost antithrombin (S2)                             |
+| warfarin                                    | vitamin-K-dependent factors II, VII, IX, and X (S2) |
+| direct inhibitors: dabigatran               | thrombin                                            |
+| rivaroxaban                                 | factor Xa                                           |
+| Antiplatelet drugs: aspirin, P2Y12 blockers | thromboxane A₂ synthesis, ADP receptor (S4)         |
+| Thrombolytics: tPA                          | plasminogen activation                              |
 
 Sources: Palta et al., OpenStax.
 

@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/angio-recon/posts/ar1-acquisition-physics/ · Version 0.11 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wen et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 32 minutes at the default depth. This lecture assumes no earlier lecture of the series.*
+*This lecture assumes no earlier lecture of the series.*
 
 ## Introduction
 
@@ -250,14 +250,14 @@ Later lectures reuse the following defaults, all stated above with their sources
 
 The table collects the contrasts of the previous sections, with the section where each row’s evidence is quoted.
 
-|  | Coronary | Cerebral |
-|----|----|----|
-| Motion | up to 30 mm per beat, up to 10 mm with breathing (§5) | small, so long rotational runs are usable (§5) |
-| Views | usually two or a few, sequential (Introduction) | often biplane and simultaneous (Introduction) |
-| Subtraction | not usable for moving vessels | standard, removing bone and tissue up to beam hardening and scatter (§3) |
-| Typical source-to-detector distance | 970 to 1010 mm for the first view in one simulation (Introduction) | 955 and 1221 mm in one patient (Introduction) |
-| 3D reference | CT angiography from a separate scan (standard background) | rotational angiography in the same session (§1) |
-| Main loss | foreshortening and overlap at narrow angles | overlap hiding small aneurysms (§1) |
+|                                     | Coronary                                                           | Cerebral                                                                 |
+|-------------------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------|
+| Motion                              | up to 30 mm per beat, up to 10 mm with breathing (§5)              | small, so long rotational runs are usable (§5)                           |
+| Views                               | usually two or a few, sequential (Introduction)                    | often biplane and simultaneous (Introduction)                            |
+| Subtraction                         | not usable for moving vessels                                      | standard, removing bone and tissue up to beam hardening and scatter (§3) |
+| Typical source-to-detector distance | 970 to 1010 mm for the first view in one simulation (Introduction) | 955 and 1221 mm in one patient (Introduction)                            |
+| 3D reference                        | CT angiography from a separate scan (standard background)          | rotational angiography in the same session (§1)                          |
+| Main loss                           | foreshortening and overlap at narrow angles                        | overlap hiding small aneurysms (§1)                                      |
 
 ## 7. Summary and defaults
 

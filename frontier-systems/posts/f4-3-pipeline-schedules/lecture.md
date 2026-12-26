@@ -1,9 +1,9 @@
 # Pipeline schedules
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds schedules found by search, the effect of unequal pass times, and a pipeline over a slow link). Closed boxes hold tables, further measurements, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
+*This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds schedules found by search, the effect of unequal pass times, and a pipeline over a slow link). Closed boxes hold tables, further measurements, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
 
 ## Introduction
 

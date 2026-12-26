@@ -1,9 +1,9 @@
 # Performance accounting
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.29 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.30 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture shows how to estimate on paper the duration of a training or inference step, its memory footprint, and the volume of data exchanged between accelerators. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (at present the same text as Mechanism, because the derivations stand in closed boxes). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 is a useful introduction, but not required.*
+*This lecture shows how to estimate on paper the duration of a training or inference step, its memory footprint, and the volume of data exchanged between accelerators. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (at present the same text as Mechanism, because the derivations stand in closed boxes). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 is a useful introduction, but not required.*
 
 ## Introduction
 
@@ -112,7 +112,7 @@ The more tokens share one read of the weights, the more operations are performed
 
 A model with 70 billion weights is a long sequence of such matrices. If each weight is used once for each token, the cost of a token follows directly from the number of parameters.
 
-**Forward.** One multiplication and one addition per weight give 2 operations. A model with $N$ parameters therefore requires $2N$ operations for each token in the forward pass [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’]. In our example this is 140 billion.
+**Forward.** Almost all weights of a language model belong to matrices that are multiplied by the activations. They stand in the feed-forward part of each layer (often called the MLP), and in the projections of its attention part, which is explained below. In both places each weight takes part in one multiplication and one addition for each token, which gives 2 operations. A model with $N$ parameters therefore requires $2N$ operations for each token in the forward pass [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’]. In our example this is 140 billion.
 
 **Backward.** The backward pass computes two quantities for every weight matrix: the gradient of the weights, and the error that is propagated to the preceding layer. Each requires another matrix multiply of the same size as the forward one. The backward pass therefore costs twice as much as the forward pass, or $4N$.
 
@@ -211,7 +211,7 @@ Below about 295 operations per byte, an H100 is memory-bound: it waits for its m
 
 Inference has two phases with very different throughput. The model first processes the input and then generates the output [Pope et al. 2022, Section 2 Inference Cost Tradeoffs]. Both phases use the same weights and require the same $2N$ operations for each token. They differ in how many tokens share one read of the weights.
 
-In the first phase, called prefill, all tokens of the prompt pass through the model together. A prompt of 2,048 tokens has the intensity of 1,400 operations per byte calculated in §1, far beyond the balance point, so the accelerator can operate near its peak rate.
+In the first phase, called prefill, all tokens of the prompt pass through the model together. All of them share one read of the weights. For a prompt of 2,048 tokens, §1 (“A matrix multiply”) calculated for a typical weight matrix 275 billion operations and 201 MB of weights, inputs, and outputs, or about 1,400 operations per byte. This is almost five times the balance point of 295, so the accelerator can operate near its peak rate.
 
 In the second phase, called decode, each new token depends on the one before it, so the tokens of one answer cannot be computed together. For every single token all the weights have to be read again.
 
@@ -341,7 +341,7 @@ The second stage divides the gradients too, which are then communicated after ea
 
 **Figure 3.** Memory on each of 512 accelerators, in 64 groups of eight that each divide the model among their members. If every group keeps its whole training state, an accelerator requires 151 GB. Dividing the optimiser state among the groups reduces this to 48 GB, which fits. *Try:* choose 20 bytes, or 16,384 tokens, and see which ways still fit. *Simplified:* our calculation for an assumed shape of the model, one sequence at a time, without communication buffers or the memory of the software.
 
-A plan should include a margin for the program itself and for communication buffers, which are not in our sum.
+Our sum contains only the training state and the activations. A plan should add a margin for the memory that the training software itself occupies on each accelerator, such as the runtime of the framework and the compiled programs, and for the buffers used in communication.
 
 Add up all parts for one layout before deciding that it fits, and check what the layout has to communicate.
 

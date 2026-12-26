@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/thrombosis-ai/posts/t9-coupled-frameworks/ · Version 0.18 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Qian et al. 2024 (Coagulo-Net), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 40 minutes at the default depth. This lecture builds on lectures 1 to 8, mainly lecture 1 (§4), lecture 2 (§9), lecture 3 (§5), and lecture 5 (§6).*
+*This lecture builds on lectures 1 to 8, mainly lecture 1 (§4), lecture 2 (§9), lecture 3 (§5), and lecture 5 (§6).*
 
 ## Introduction
 
@@ -38,13 +38,13 @@ Two models are coupled when the output of one is an input of the other. In one-w
 
 The five layers, with the quantities that typically cross between them:
 
-| Layer | Typical solver | Typical quantity passed to a neighbour |
-|:---|:---|:---|
-| 1 Biochemistry | reaction ODEs, reaction–diffusion PDEs, or advection–diffusion–reaction PDEs when flow carries the species | thrombin, adenosine diphosphate (ADP), fibrin concentrations |
-| 2 Cells | particle or lattice models of platelets | activation state, adhesion, deposited platelet fraction |
-| 3 Clot material | porous-medium or constitutive models | permeability, stiffness |
-| 4 Vessel flow | computational fluid dynamics (CFD) | velocity, shear rate, residence time |
-| 5 Patient and device | images, device geometry, clinical records | geometry, inflow, outcome |
+| Layer                | Typical solver                                                                                             | Typical quantity passed to a neighbour                       |
+|:---------------------|:-----------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------|
+| 1 Biochemistry       | reaction ODEs, reaction–diffusion PDEs, or advection–diffusion–reaction PDEs when flow carries the species | thrombin, adenosine diphosphate (ADP), fibrin concentrations |
+| 2 Cells              | particle or lattice models of platelets                                                                    | activation state, adhesion, deposited platelet fraction      |
+| 3 Clot material      | porous-medium or constitutive models                                                                       | permeability, stiffness                                      |
+| 4 Vessel flow        | computational fluid dynamics (CFD)                                                                         | velocity, shear rate, residence time                         |
+| 5 Patient and device | images, device geometry, clinical records                                                                  | geometry, inflow, outcome                                    |
 
 ### Reading a classifier
 
@@ -76,13 +76,13 @@ Two cases sit at the edges of these definitions. A learned model can bridge two 
 
 Lecture 5 (§6) classified the coupling papers by the mechanism of the interface into five patterns. The three kinds here classify by when information crosses, and the two schemes fit together as follows.
 
-| Pattern of lecture 5 | Kind in this lecture | Note |
-|:---|:---|:---|
-| 1\. Concurrent two-way | runtime | Shankar et al. |
-| 2\. Adaptive multiple time stepping | runtime | the network controls the step, not the physics |
-| 3\. Offline closure, online solve | offline construction, runtime use | a law or reduced model fitted offline and used inside a solver, such as the fibrin network in a finite-element routine |
-| 4\. One-way projection | runtime, one-way | MuFi, the pump thrombosis model |
-| 5\. Inverse data assimilation | not counted as coupling here | data to hidden inputs of one model, unless the model is itself coupled |
+| Pattern of lecture 5                | Kind in this lecture              | Note                                                                                                                   |
+|:------------------------------------|:----------------------------------|:-----------------------------------------------------------------------------------------------------------------------|
+| 1\. Concurrent two-way              | runtime                           | Shankar et al.                                                                                                         |
+| 2\. Adaptive multiple time stepping | runtime                           | the network controls the step, not the physics                                                                         |
+| 3\. Offline closure, online solve   | offline construction, runtime use | a law or reduced model fitted offline and used inside a solver, such as the fibrin network in a finite-element routine |
+| 4\. One-way projection              | runtime, one-way                  | MuFi, the pump thrombosis model                                                                                        |
+| 5\. Inverse data assimilation       | not counted as coupling here      | data to hidden inputs of one model, unless the model is itself coupled                                                 |
 
 The offline kind of this lecture, a surrogate of a coupled solver, has no row in lecture 5 because the frameworks of §4 are first read here. Pattern 3 of lecture 5 is offline in how the law is built and runtime in how it is used. Lecture 5 found that no learned clot law had been used inside a flow solver in the texts it read. That still holds after this lecture’s reading: the fibrin network of §3 runs inside a solid-mechanics solver, with no flow.
 
@@ -272,22 +272,22 @@ A gap in Figure 1 is not by itself a reason to fill it with a learned model. Sev
 
 “Reference” is what the reported accuracy is measured against. “Ours” marks arithmetic or classification done in this lecture.
 
-| Framework | Layers joined | Learned part and role | Kind | Reference and result | Main limits |
-|:---|:---|:---|:---|:---|:---|
-| Shankar et al. 2022, 2025 | 1 (partly), 2, 4 | donor-specific networks for platelet signalling, embedded | runtime, flow updated quasi-statically | 10 donors, two geometries, 6 minutes simulated | vessel 0.12 mm wide; reduced thrombin model; no run time stated; no systemic feedback |
-| AI-MTS (Zhu et al. 2022; Han et al. 2022) | 2, plasma flow at cell scale | network choosing the time step, controller | runtime | 0.7% and 1.2% deviation from fixed stepping; 194× and 282× (preprint), 500× (companion paper) | channel about 21 µm high; one second of physical time would take years (ours) |
-| Platelet DeepONet (Laudato et al. 2025) | 2, proposed to 4 | operator of one platelet, surrogate | proposed | displacement errors below 4% in range | coupling to CFD not built |
-| Leng et al. 2021 | 3 (two scales) | network replacing a fibre-network simulation, embedded | runtime, within one layer | relative error 13% ($\Psi_1$), about 170% ($\Psi_2$, near zero); stable FE runs | isotropic, incompressible, plane-stress training; no flow |
-| Yin et al. 2020 | 3, 4 | one physics-informed network for both | joint fit | synthetic data | 2D |
-| Bouchnita et al. 2023, thrombin thresholds | 1, 3 (permeability), 4 | network on 7,675 solver runs, surrogate | offline | 94% test accuracy against the 2D model; tree depth 3 above 90%, boosted trees above 95% | in vitro calibration; no platelets; no partial occlusion |
-| Bouchnita et al. 2023, COVID-19 risk | 1, 5 (model parameters) | SVM and network on 3,000 runs of a 1D model, outcome prediction | offline | 94% and 95% against the model’s own risk classes | mouse data; flow as a fitted removal rate; not for clinical use |
-| Méndez Rojano et al. 2021 | 1, 2 (partly), 3 (partly), 4 | polynomial chaos on 120 to 125 runs, uncertainty wrapper | offline | leave-one-out error under 20% (occlusion, one step 30%) and under 10% (volume); 300,000 virtual closure times against 77 patients | parametric uncertainty only; no red cells or fibrin |
-| Paliwal et al. 2018 | 5, 4 | classifiers on 16 simulated and measured features, outcome prediction | pipeline | test accuracy 85% to 90% on 20 aneurysms (baseline 75%); AUC 0.967 is training (four-fold cross-validation; fitted or cross-validated value not stated) | single centre; assumed inflow |
-| Blum and Neidlin 2025 | 4, 2 (partly), 5 | logistic regression on flow features, outcome prediction | pipeline, offline | labels from a one-way platelet activation model | one pump, one operating point; transfer “plausible”, “preliminary” |
-| FD-PASS (Sarrami-Foroushani et al. 2021) | 5, 4, 3 | none in the coupling; Gaussian-process inflow | pipeline | trial rates (lecture 6, §5) | endpoint not validated |
-| MuFi (Guerrero-Hurtado et al. 2023) | 1, 4 | none | runtime, one-way | high-fidelity model (lecture 5, §2) | no clot feedback on flow |
-| Break-even bound $N^* \ge n$ (strict when predictions cost time) | — | — | — | ours, from lecture 2’s formula | lower bounds where fitting time is not stated |
-| In-PI-MGN break-even 20, about 71, or about 127 | — | — | — | 20 stated by the authors (training only); 71 ours with their 70 h; 127 ours with 105 one-hour runs plus 20 h training (the 70 h is below 105 runs of about 1 h) | single-layer flow surrogate |
+| Framework                                                    | Layers joined                | Learned part and role                                                 | Kind                                   | Reference and result                                                                                                                                            | Main limits                                                                           |
+|:-------------------------------------------------------------|:-----------------------------|:----------------------------------------------------------------------|:---------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------|
+| Shankar et al. 2022, 2025                                    | 1 (partly), 2, 4             | donor-specific networks for platelet signalling, embedded             | runtime, flow updated quasi-statically | 10 donors, two geometries, 6 minutes simulated                                                                                                                  | vessel 0.12 mm wide; reduced thrombin model; no run time stated; no systemic feedback |
+| AI-MTS (Zhu et al. 2022; Han et al. 2022)                    | 2, plasma flow at cell scale | network choosing the time step, controller                            | runtime                                | 0.7% and 1.2% deviation from fixed stepping; 194× and 282× (preprint), 500× (companion paper)                                                                   | channel about 21 µm high; one second of physical time would take years (ours)         |
+| Platelet DeepONet (Laudato et al. 2025)                      | 2, proposed to 4             | operator of one platelet, surrogate                                   | proposed                               | displacement errors below 4% in range                                                                                                                           | coupling to CFD not built                                                             |
+| Leng et al. 2021                                             | 3 (two scales)               | network replacing a fibre-network simulation, embedded                | runtime, within one layer              | relative error 13% ($\Psi_1$), about 170% ($\Psi_2$, near zero); stable FE runs                                                                                   | isotropic, incompressible, plane-stress training; no flow                             |
+| Yin et al. 2020                                              | 3, 4                         | one physics-informed network for both                                 | joint fit                              | synthetic data                                                                                                                                                  | 2D                                                                                    |
+| Bouchnita et al. 2023, thrombin thresholds                   | 1, 3 (permeability), 4       | network on 7,675 solver runs, surrogate                               | offline                                | 94% test accuracy against the 2D model; tree depth 3 above 90%, boosted trees above 95%                                                                         | in vitro calibration; no platelets; no partial occlusion                              |
+| Bouchnita et al. 2023, COVID-19 risk                         | 1, 5 (model parameters)      | SVM and network on 3,000 runs of a 1D model, outcome prediction       | offline                                | 94% and 95% against the model’s own risk classes                                                                                                                | mouse data; flow as a fitted removal rate; not for clinical use                       |
+| Méndez Rojano et al. 2021                                    | 1, 2 (partly), 3 (partly), 4 | polynomial chaos on 120 to 125 runs, uncertainty wrapper              | offline                                | leave-one-out error under 20% (occlusion, one step 30%) and under 10% (volume); 300,000 virtual closure times against 77 patients                               | parametric uncertainty only; no red cells or fibrin                                   |
+| Paliwal et al. 2018                                          | 5, 4                         | classifiers on 16 simulated and measured features, outcome prediction | pipeline                               | test accuracy 85% to 90% on 20 aneurysms (baseline 75%); AUC 0.967 is training (four-fold cross-validation; fitted or cross-validated value not stated)         | single centre; assumed inflow                                                         |
+| Blum and Neidlin 2025                                        | 4, 2 (partly), 5             | logistic regression on flow features, outcome prediction              | pipeline, offline                      | labels from a one-way platelet activation model                                                                                                                 | one pump, one operating point; transfer “plausible”, “preliminary”                    |
+| FD-PASS (Sarrami-Foroushani et al. 2021)                     | 5, 4, 3                      | none in the coupling; Gaussian-process inflow                         | pipeline                               | trial rates (lecture 6, §5)                                                                                                                                     | endpoint not validated                                                                |
+| MuFi (Guerrero-Hurtado et al. 2023)                          | 1, 4                         | none                                                                  | runtime, one-way                       | high-fidelity model (lecture 5, §2)                                                                                                                             | no clot feedback on flow                                                              |
+| Break-even bound $N^* \ge n$ (strict when predictions cost time) | —                            | —                                                                     | —                                      | ours, from lecture 2’s formula                                                                                                                                  | lower bounds where fitting time is not stated                                         |
+| In-PI-MGN break-even 20, about 71, or about 127              | —                            | —                                                                     | —                                      | 20 stated by the authors (training only); 71 ours with their 70 h; 127 ours with 105 one-hour runs plus 20 h training (the 70 h is below 105 runs of about 1 h) | single-layer flow surrogate                                                           |
 
 ## 8. Summary and defaults
 

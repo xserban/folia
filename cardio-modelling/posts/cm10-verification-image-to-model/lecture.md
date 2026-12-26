@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm10-verification-image-to-model/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026, Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. This lecture closes the series and builds on cm5, cm8, and cm9. It also uses the grid study of M2.*
+*Hover to see the passage they rest on. This lecture closes the series and builds on cm5, cm8, and cm9. It also uses the grid study of M2.*
 
 ## Introduction
 
@@ -49,14 +49,14 @@ Suppose that the solver of §2 returns a ratio of 0.85 and that a pressure wire 
 
 **Credibility** is the trust in the predictive capability of a computational model for its context of use [Review of in silico evidence, 2026, Model credibility]. The context of use defines the specific role and scope of the model in answering the question of interest [Review of in silico evidence, 2026, Context of use]. The same model may have enough for choosing which patients to examine further and too little for replacing the examination.
 
-| Term | What is compared | With what | Needs measurements |
-|----|----|----|----|
-| Code verification | the program | a problem whose answer is known | no |
-| Solution verification | one result | the same result on finer grids | no |
-| Calibration | the output of the model | data used to set its parameters | yes |
-| Validation | the prediction | data not used to set its parameters | yes |
-| Uncertainty quantification | the spread of the output | the uncertainty of the inputs | for the ranges of the inputs |
-| Credibility | all the evidence | what the decision requires | indirectly |
+| Term                       | What is compared         | With what                           | Needs measurements           |
+|----------------------------|--------------------------|-------------------------------------|------------------------------|
+| Code verification          | the program              | a problem whose answer is known     | no                           |
+| Solution verification      | one result               | the same result on finer grids      | no                           |
+| Calibration                | the output of the model  | data used to set its parameters     | yes                          |
+| Validation                 | the prediction           | data not used to set its parameters | yes                          |
+| Uncertainty quantification | the spread of the output | the uncertainty of the inputs       | for the ranges of the inputs |
+| Credibility                | all the evidence         | what the decision requires          | indirectly                   |
 
 ### Agreement between models
 
@@ -136,11 +136,11 @@ Three versions of the solver are compared. The first is the one used in this lec
 
 **A test with a manufactured solution.** Here the solution is chosen first: a velocity field and a pressure in a narrowing tube, with a profile that changes along the vessel. Inserting them into the equations leaves a remainder, which is added to the solver as a known force. The chosen fields are then the exact solution of the changed equations, so the error of the program is known. M2 describes this method of manufactured solutions and what it cannot detect. The chosen field does not need to be realistic, but the test covers only the terms that it uses.
 
-| Version | Observed order of the pressure | Reading |
-|----|----|----|
-| correct | 1.99 | as designed |
-| first-order difference | 1.03 | converges, more slowly than designed |
-| missing term | 0.0 | converges to a wrong answer |
+| Version                | Observed order of the pressure | Reading                              |
+|------------------------|--------------------------------|--------------------------------------|
+| correct                | 1.99                           | as designed                          |
+| first-order difference | 1.03                           | converges, more slowly than designed |
+| missing term           | 0.0                            | converges to a wrong answer          |
 
 **Figure 2.** The straight tube does not distinguish the three versions, and the manufactured solution does. *Try:* switch between the two tests and between the three quantities. Orders are computed from the grids with 80 and 160 cells across the radius, and the number of stations along the tube grows in proportion. Both tests use equations without units, at a Reynolds number of 100 formed with the radius and the mean speed.
 
@@ -188,13 +188,13 @@ Many papers refine the mesh until a result changes by less than a chosen percent
 
 The five comparisons below concern pressure or flow in narrowed or branching arteries.
 
-| Prediction and comparator | Cases | Fitted to the same data? | Result |
-|----|----|----|----|
-| One-dimensional model against pressure and flow in a silicone network | 70 sites in one network [Alastruey et al. 2011, Results] | no, parameters measured separately [Alastruey et al. 2011, Introduction] | mean error 2.5% for pressure and 10.8% for flow [Alastruey et al. 2011, Results] |
-| Three-dimensional steady flow against pressure in a laboratory model | one asymmetric shape that loses 67% of the diameter [Gamilov et al. 2026, Validation of the synthetic database], water [Gamilov et al. 2026, Validation of the synthetic database] | no fit reported | mean deviation 3.55% [Gamilov et al. 2026, Validation of the synthetic database] |
-| Three-dimensional model with outlet circuits against catheter pressure difference | 11 patients with aortic coarctation [Mercuri 2019, thesis, Section 6.4 Discussion], 5 of them after surgical repair | tuned to cuff pressures with a one-dimensional model [Mercuri 2019, thesis, Section 6.2.3 Boundary conditions], not to the catheter | computed minus measured: mean −9 mmHg, limits of agreement −28 and +10 mmHg [Mercuri 2019, thesis, Section 6.3.2 Pressure gradients] |
-| FFR from CT against pressure wire, first study | 103 patients, 159 vessels [Zhu et al. 2026, References], selection not described in the text read | not stated in the text read | per vessel: mean difference −0.022 ± 0.116, accuracy [Zhu et al. 2026, References] 84% [Zhu et al. 2026, References] |
-| FFR from CT against pressure wire, later software | 254 patients [US regulator, review DEN130045, HeartFlowNXT], 484 vessels [US regulator, review DEN130045, HeartFlowNXT], known or suspected coronary disease, referred for catheter angiography | not stated in the text read | per vessel: sensitivity 83.5% [US regulator, review DEN130045, HeartFlowNXT], specificity 85.8% [US regulator, review DEN130045, HeartFlowNXT] |
+| Prediction and comparator                                                         | Cases                                                                                                                                                                                           | Fitted to the same data?                                                                                                            | Result                                                                                                                                         |
+|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| One-dimensional model against pressure and flow in a silicone network             | 70 sites in one network [Alastruey et al. 2011, Results]                                                                                                                                        | no, parameters measured separately [Alastruey et al. 2011, Introduction]                                                            | mean error 2.5% for pressure and 10.8% for flow [Alastruey et al. 2011, Results]                                                               |
+| Three-dimensional steady flow against pressure in a laboratory model              | one asymmetric shape that loses 67% of the diameter [Gamilov et al. 2026, Validation of the synthetic database], water [Gamilov et al. 2026, Validation of the synthetic database]              | no fit reported                                                                                                                     | mean deviation 3.55% [Gamilov et al. 2026, Validation of the synthetic database]                                                               |
+| Three-dimensional model with outlet circuits against catheter pressure difference | 11 patients with aortic coarctation [Mercuri 2019, thesis, Section 6.4 Discussion], 5 of them after surgical repair                                                                             | tuned to cuff pressures with a one-dimensional model [Mercuri 2019, thesis, Section 6.2.3 Boundary conditions], not to the catheter | computed minus measured: mean −9 mmHg, limits of agreement −28 and +10 mmHg [Mercuri 2019, thesis, Section 6.3.2 Pressure gradients]           |
+| FFR from CT against pressure wire, first study                                    | 103 patients, 159 vessels [Zhu et al. 2026, References], selection not described in the text read                                                                                               | not stated in the text read                                                                                                         | per vessel: mean difference −0.022 ± 0.116, accuracy [Zhu et al. 2026, References] 84% [Zhu et al. 2026, References]                           |
+| FFR from CT against pressure wire, later software                                 | 254 patients [US regulator, review DEN130045, HeartFlowNXT], 484 vessels [US regulator, review DEN130045, HeartFlowNXT], known or suspected coronary disease, referred for catheter angiography | not stated in the text read                                                                                                         | per vessel: sensitivity 83.5% [US regulator, review DEN130045, HeartFlowNXT], specificity 85.8% [US regulator, review DEN130045, HeartFlowNXT] |
 
 **The silicone network** is the first row. Its errors are averages for a model with a viscoelastic wall. No parameter was fitted: the geometry, the stiffness, and the boundary values were measured without fitting, apart from the shape of the velocity profile [Alastruey et al. 2011, Introduction]. The data were not new to the model, however. The viscoelastic wall law was studied to explain why an elastic model had disagreed with the same experiment [Alastruey et al. 2011, Introduction]. The error is larger for flow than for pressure, which the authors find consistent with the larger uncertainty of the flow measurements [Alastruey et al. 2011, Discussion].
 
@@ -252,13 +252,13 @@ They are sometimes cited as proof that segmentation causes more variation than t
 
 cm9 carries the uncertainty of parameters through a model of the circulation to its predictions. Here the same is done for the pressure ratio of the case. The diameter has a standard deviation of 0.08 mm, close to the scatter found in §2. For the resistance behind the vessel we assume 20%, and for the viscosity 10%. Neither is a measured value. Twenty thousand synthetic vessels are drawn with independent errors, log-normal for the resistance and the viscosity and normal for the diameter, and solved with a fast interpolation of the solver.
 
-| Source | Assumed standard deviation | Effect on the pressure ratio |
-|----|----|----|
-| Resistance behind the vessel | 20% | 0.043 |
-| Throat diameter | 0.08 mm | 0.030 |
-| Viscosity | 10% | 0.001 |
-| Grid, 20 instead of 80 cells | – | 0.0006 |
-| All inputs together |  | 0.053 |
+| Source                       | Assumed standard deviation | Effect on the pressure ratio |
+|------------------------------|----------------------------|------------------------------|
+| Resistance behind the vessel | 20%                        | 0.043                        |
+| Throat diameter              | 0.08 mm                    | 0.030                        |
+| Viscosity                    | 10%                        | 0.001                        |
+| Grid, 20 instead of 80 cells | –                          | 0.0006                       |
+| All inputs together          |                            | 0.053                        |
 
 The ratio is thus 0.84 ± 0.05. The distribution has a longer tail towards low values: 95% of the vessels lie between 0.72 and 0.93, and one in five lies at or below 0.80. Independent contributions add as squares (§5), so the largest source dominates more than the table suggests. The grid contributes about 0.01% of the variance.
 
@@ -284,11 +284,11 @@ As an illustration only, suppose that the true loss in the coronary case exceede
 
 The published tube is 6 mm wide, with a throat of 3 mm [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery]. We read a largest flow of about 13.6 mL/s from the plots of the paper and apply the three calculations at this flow to the shape, the density, and the viscosity of the paper. The results are compared with the largest drops of the simulation, which occur around peak systole and not necessarily at the same instant (Figueroa et al. 2006).
 
-| Pressure difference | Published simulation | Full steady equations | Solver of §2 | Formula of §2 |
-|----|----|----|----|----|
-| Inlet to throat | about 30 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] | 16.1 mmHg | 16.0 mmHg | 13.8 mmHg, without friction |
-| 1.5 cm on each side of the throat | 15.72 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] | 14.5 mmHg | 13.3 mmHg | 9.1 mmHg |
-| Inlet to outlet | 13.20 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] | 10.5 mmHg | 9.5 mmHg | 10.2 mmHg |
+| Pressure difference               | Published simulation                                                                               | Full steady equations | Solver of §2 | Formula of §2               |
+|-----------------------------------|----------------------------------------------------------------------------------------------------|-----------------------|--------------|-----------------------------|
+| Inlet to throat                   | about 30 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] | 16.1 mmHg             | 16.0 mmHg    | 13.8 mmHg, without friction |
+| 1.5 cm on each side of the throat | 15.72 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery]    | 14.5 mmHg             | 13.3 mmHg    | 9.1 mmHg                    |
+| Inlet to outlet                   | 13.20 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery]    | 10.5 mmHg             | 9.5 mmHg     | 10.2 mmHg                   |
 
 (cm5 gives 8.3 mmHg for both lower values of the formula, because it uses the jet alone. Here wall friction is added.) The rows are three positions in one simulation, each with its largest drop, so they show a discrepancy and not whether it is systematic. The full steady equations close about half of the gap of the solver in the second row, about a quarter in the third, and almost nothing in the first.
 
@@ -315,10 +315,10 @@ The question of interest is the specific question, decision, or concern that the
 
 For coronary arteries the consequences are described in the regulatory review of §5. A false positive may lead to an unnecessary catheter examination or treatment [US regulator, review DEN130045, BENEFIT/RISK DETERMINATION], and a false negative to a significant narrowing that is missed [US regulator, review DEN130045, BENEFIT/RISK DETERMINATION]. The document asks for the result to be used together with the history, the symptoms, and other tests [US regulator, review DEN130045, INDICATIONS FOR USE]. In the terms used here, this lowers the influence of the model. A context of use is distinct from the intended use of a device [Review of in silico evidence, 2026, Context of use].
 
-|  | Low influence: other evidence contributes | High influence: the model decides alone |
-|----|----|----|
-| **A wrong decision has minor consequences** | low risk | medium risk |
-| **A wrong decision can seriously harm the patient** | medium risk (use A) | high risk (use B) |
+|                                                     | Low influence: other evidence contributes | High influence: the model decides alone |
+|-----------------------------------------------------|-------------------------------------------|-----------------------------------------|
+| **A wrong decision has minor consequences**         | low risk                                  | medium risk                             |
+| **A wrong decision can seriously harm the patient** | medium risk (use A)                       | high risk (use B)                       |
 
 The grades are our illustration. The review states the principle: a diagnosis supported by imaging and clinical assessment has a lower model risk than one that relies solely on the model [Review of in silico evidence, 2026, Assessing the credibility of in silico evidence], and the credibility requirements follow from the risk [Review of in silico evidence, 2026, Assessing the credibility of in silico evidence].
 
@@ -328,7 +328,7 @@ The estimate depends on the study and on the group, and it holds only for vessel
 
 ### Applicability
 
-Applicability is the relevance of the validation to the context of use [Review of in silico evidence, 2026, Assessing the credibility of in silico evidence]. A gap may exist between the conditions in which a model was validated and those in which it is used [White paper on credibility of cardiovascular models, Key notions in model V\&amp;V], and it has to be weighed against the risk [White paper on credibility of cardiovascular models, Key notions in model V\&amp;V]. The regulatory review gives examples. Vessels below 1.8 mm are marked as unavailable [US regulator, review DEN130045, LIMITATIONS]. The specificity may decrease in patients with a very high calcium score [US regulator, review DEN130045, LIMITATIONS].
+Applicability is the relevance of the validation to the context of use [Review of in silico evidence, 2026, Assessing the credibility of in silico evidence]. A gap may exist between the conditions in which a model was validated and those in which it is used [White paper on credibility of cardiovascular models, Key notions in model V&amp;V], and it has to be weighed against the risk [White paper on credibility of cardiovascular models, Key notions in model V&amp;V]. The regulatory review gives examples. Vessels below 1.8 mm are marked as unavailable [US regulator, review DEN130045, LIMITATIONS]. The specificity may decrease in patients with a very high calcium score [US regulator, review DEN130045, LIMITATIONS].
 
 For a new patient, the following should lie inside the range of the validation: age and disease, the vessel and its narrowing, the scanner and image quality, the flow state, and the reported quantity. If the evidence does not cover them, the model can be improved, new data can be collected, or the context of use can be revised [Review of in silico evidence, 2026, Assessing the credibility of in silico evidence]. For the case, this could mean a restriction to use A (Review of in silico evidence, 2026).
 
@@ -356,15 +356,15 @@ The documentation of a computational study should cover the origin of the data, 
 
 Each earlier lecture supplies one link between an image and a decision, and each link needs its own kind of evidence.
 
-| Step | Lectures | Typical evidence |
-|----|----|----|
+| Step                              | Lectures           | Typical evidence                                                           |
+|-----------------------------------|--------------------|----------------------------------------------------------------------------|
 | Choice of equations and dimension | cm1, cm2, cm3, cm4 | dimensionless numbers, comparison with a more complete model, measurements |
-| Shape from the image | cm10 | repeated segmentation, objects of known size |
-| Flow, wall, and tissue laws | cm5, cm6 | laboratory tests, stating the population and the conditions |
-| Conditions at the cut ends | cm2, cm7 | measured flow and pressure, sensitivity of the result |
-| Numerical solution | cm8 | known solutions, grid and time step studies |
-| Parameters of the patient | cm9 | identifiability, intervals, data kept aside |
-| Prediction and decision | cm10 | validation in the intended population, applicability |
+| Shape from the image              | cm10               | repeated segmentation, objects of known size                               |
+| Flow, wall, and tissue laws       | cm5, cm6           | laboratory tests, stating the population and the conditions                |
+| Conditions at the cut ends        | cm2, cm7           | measured flow and pressure, sensitivity of the result                      |
+| Numerical solution                | cm8                | known solutions, grid and time step studies                                |
+| Parameters of the patient         | cm9                | identifiability, intervals, data kept aside                                |
+| Prediction and decision           | cm10               | validation in the intended population, applicability                       |
 
 The evidence does not transfer between steps, so a verified solver does not support a segmentation, and effort should go to the step that limits the result, which is not the grid in the case. The same holds for learned models: the agreement of a neural surrogate with its simulator shows only how well it reproduces the simulator, and the verification of the simulator and a validation against measurements are both still needed.
 
@@ -372,17 +372,17 @@ The evidence does not transfer between steps, so a verified solver does not supp
 
 **In short.** State the decision first. Test the program on known problems and the result on finer grids. Compare the prediction with measurements that were not used to build the model, in people like those it is meant for. Put all errors on one scale, and say what is missing.
 
-| Step | Question | Minimum evidence | Result for the case |
-|----|----|----|----|
-| Purpose | Which decision, with which other evidence? | question, context of use, risk | use A or use B |
-| Image | How far does the outline vary? | repeated segmentation, bias on a known object | in the synthetic image, 1.42 ± 0.07 mm for a true 1.5 mm |
-| Boundary conditions | Measured, assumed, or fitted? | source, range, and effect of each | ratio 0.80 to 0.89 for −20% to +25% resistance |
-| Code | Does the error fall at the designed order? | tests that together use every term | order 1.99, also with reversed flow |
-| Grid | How large is the remaining error? | three grids, for the reported quantity | 0.03% of the pressure loss |
-| Validation | Compared with what, in whom? | independent measurements, errors of both sides | none, the case is synthetic |
-| Error budget | Which source dominates? | all sources in units of the result, including the equations | resistance and diameter among the inputs, error of the equations not known |
-| Applicability | Is this patient inside the validated range? | list of ranges | not assessable |
-| Reporting | Can others repeat it? | code, surface, inputs, versions | code of the figures, with automatic checks |
+| Step                | Question                                    | Minimum evidence                                            | Result for the case                                                        |
+|---------------------|---------------------------------------------|-------------------------------------------------------------|----------------------------------------------------------------------------|
+| Purpose             | Which decision, with which other evidence?  | question, context of use, risk                              | use A or use B                                                             |
+| Image               | How far does the outline vary?              | repeated segmentation, bias on a known object               | in the synthetic image, 1.42 ± 0.07 mm for a true 1.5 mm                   |
+| Boundary conditions | Measured, assumed, or fitted?               | source, range, and effect of each                           | ratio 0.80 to 0.89 for −20% to +25% resistance                             |
+| Code                | Does the error fall at the designed order?  | tests that together use every term                          | order 1.99, also with reversed flow                                        |
+| Grid                | How large is the remaining error?           | three grids, for the reported quantity                      | 0.03% of the pressure loss                                                 |
+| Validation          | Compared with what, in whom?                | independent measurements, errors of both sides              | none, the case is synthetic                                                |
+| Error budget        | Which source dominates?                     | all sources in units of the result, including the equations | resistance and diameter among the inputs, error of the equations not known |
+| Applicability       | Is this patient inside the validated range? | list of ranges                                              | not assessable                                                             |
+| Reporting           | Can others repeat it?                       | code, surface, inputs, versions                             | code of the figures, with automatic checks                                 |
 
 The defaults below are ours.
 

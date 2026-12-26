@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e3-tokens/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Dosovitskiy et al. 2020, Section 3.1 Vision Transformer (ViT)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 60 minutes at the default depth. This lecture builds on Lecture 1 (where the compute of visual pretraining goes) and assumes transformers at the level of queries, keys, values and a softmax.*
+*This lecture builds on Lecture 1 (where the compute of visual pretraining goes) and assumes transformers at the level of queries, keys, values and a softmax.*
 
 ## Introduction
 
@@ -94,16 +94,16 @@ The linear coefficient agrees with the standard count for language models: Kapla
 
 All numbers here are ours, computed with the formula above (forward pass, whole encoder, \[CLS\] left out):
 
-| Encoder and input | Tokens $N$ | Forward GFLOPs | Pairwise share |
-|:---|---:|---:|---:|
-| ViT-B/16, 224 × 224 | 196 | 34.7 (17.4 GMACs) | 4.1% |
-| ViT-L/16, 224 × 224 | 196 | 122.2 | 3.1% |
-| ViT-L/16, 50% of tokens kept | 98 | 60.1 (0.49×) | 1.6% |
-| ViT-L/16, 25% of tokens kept | 49 | 29.8 (0.24×) | 0.8% |
-| ViT-H/14, 224 × 224 | 256 | 332.9 | 3.2% |
-| ViT-B/16, 1024 × 1024 document | 4,096 | 1,314 | 47% |
-| ViT-g, 16 frames of 256 × 256 | 2,048 | 5,079 | 19% |
-| ViT-g, 64 frames of 384 × 384 | 18,432 | 113,700 | 67% |
+| Encoder and input              | Tokens $N$ |    Forward GFLOPs | Pairwise share |
+|:-------------------------------|---------------:|------------------:|---------------:|
+| ViT-B/16, 224 × 224            |            196 | 34.7 (17.4 GMACs) |           4.1% |
+| ViT-L/16, 224 × 224            |            196 |             122.2 |           3.1% |
+| ViT-L/16, 50% of tokens kept   |             98 |      60.1 (0.49×) |           1.6% |
+| ViT-L/16, 25% of tokens kept   |             49 |      29.8 (0.24×) |           0.8% |
+| ViT-H/14, 224 × 224            |            256 |             332.9 |           3.2% |
+| ViT-B/16, 1024 × 1024 document |          4,096 |             1,314 |            47% |
+| ViT-g, 16 frames of 256 × 256  |          2,048 |             5,079 |            19% |
+| ViT-g, 64 frames of 384 × 384  |         18,432 |           113,700 |            67% |
 
 The sizes $(L, d, m)$ are 12, 768, and 3072 for ViT-B, 24, 1024, and 4096 for ViT-L, and 32, 1280, and 5120 for ViT-H [Dosovitskiy et al. 2020, Table 1], and 40, 1408, and 6144 for V-JEPA 2’s ViT-g (§5).
 
@@ -161,11 +161,11 @@ Each method below is described by the tokens its encoder processes, $N_{\text{en
 
 **FLIP** (Li et al. 2022). $N_{\text{enc}} = 98$ or 49 for the ViT-L/16 image encoder of a CLIP model; we randomly mask out a large portion (e.g., 50% or 75%) of patches; the ViT encoder is only applied to the visible patches [Li et al. 2022, Section 3 Method, ‘Image masking’], and, unlike MAE, we do not use a reconstruction loss [Li et al. 2022, Section 3 Method, ‘Objective’]. The setting is contrastive image–text pretraining: the image encoder is ViT-L/16, and the text encoder has a smaller size [Li et al. 2022, Section 4.1 Ablations], trained on LAION-400M and evaluated by zero-shot accuracy on ImageNet-1K. In the 6.4-epoch ablation (Table 1 of the paper; (Li et al. 2022)):
 
-| Mask | Batch | FLOPs | Time | Zero-shot top-1 |
-|:---|:---|:---|:---|:---|
-| 0% | 16k | 1.00× | 1.00× | 68.6 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
-| 50% | 32k | 0.52× | 0.50× | 69.6 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
-| 75% | 64k | 0.28× | 0.33× | 68.2 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
+| Mask | Batch | FLOPs | Time  | Zero-shot top-1                                               |
+|:-----|:------|:------|:------|:--------------------------------------------------------------|
+| 0%   | 16k   | 1.00× | 1.00× | 68.6 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
+| 50%  | 32k   | 0.52× | 0.50× | 69.6 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
+| 75%  | 64k   | 0.28× | 0.33× | 68.2 [Li et al. 2022, Table in Section 3 Method, ‘Unmasking’] |
 
 Over a longer schedule, with the same 32-epoch schedule, our method is ~1% more accurate than the CLIP counterpart and 2× faster (masking 50%) [Li et al. 2022, Section 4.1 Ablations, ‘Accuracy vs . time trade-off’]. The headline speedup compares training time, in TPU-days, to similar accuracy across schedules: as the CLIP baseline takes ~2,500 TPU-days training, a speedup of 3.7× can save ~1,800 TPU-days [Li et al. 2022, Figure 1]. The text states the same more cautiously, FLIP trains \>3× faster in wall-clock time for reaching similar accuracy [Li et al. 2022, Section 1 Introduction]. In linear probing on ImageNet-1K (ViT-L/16, 32 epochs on LAION-400M. The FLIP models of its main results use a 64k batch, 50% masking ratio, and unmasked tuning [Li et al. 2022, Section 4.2 Comparisons with CLIP, ‘ImageNet zero-shot transfer’], and the 64k entry requires 2× memory [Li et al. 2022, Section 4.1 Ablations, ‘Batch size’] relative to the other entries of the ablation), FLIP has 83.6% accuracy, 1.0% higher than our CLIP counterpart [Li et al. 2022, Section 4.2 Comparisons with CLIP, ‘ImageNet linear probing’]. Masking the text as well saves little, because the text encoder is only 4.4% of the compute (§1).
 
@@ -235,14 +235,14 @@ How the tokens are removed in fine-tuning matters little until the ratio is high
 
 CLIPA-v2 trains on two public collections of web image–text pairs, LAION-2B and DataComp-1B (filtered from a web crawl), and reports cost as estimated cloud dollars: Our CLIPA-v2’s GPU hour is estimated using an 8-A100 80GB GPU machine on Google Cloud [Li et al. 2023a, Table 4], priced at \$1.575 per A100-hour for its own rows and the OpenCLIP G/14 row (the OpenCLIP H/14 row implies about \$1.14 per hour). The rows of its comparison table that matter here (from (Li et al. 2023a)):
 
-| Model | Data | Samples seen | A100-hours | Cost | Zero-shot ImageNet-1K top-1 |
-|:---|:---|:---|---:|---:|---:|
-| CLIPA-v2 H/14 | DataComp-1B | 12.8B at 70² + 512M at 224² | 5,920 [Li et al. 2023a, Table 4] | \$9,324 | 81.1 |
-| CLIPA-v2 H/14 | DataComp-1B | 12.8B at 84² + 512M at 224² | 7,776 [Li et al. 2023a, Table 4] | \$12,247 | 81.5 |
-| … + 336² stage |  | \+ 128M at 336² | +864 [Li et al. 2023a, Table 4] | +\$1,366 | 81.8 |
-| OpenCLIP G/14 | LAION-2B | 32.0B + 6.7B at 224² | 232,448 [Li et al. 2023a, Table 4] | \$366,105 | 80.1 |
-| CLIPA-v2 H/14 | LAION-2B | 12.8B at 84² + 512M at 224² + 128M at 336² | 8,640 [Li et al. 2023a, Table 4] | \$13,613 | 79.1 |
-| OpenCLIP H/14 | LAION-2B | 32.0B at 224² | 216,712 [Li et al. 2023a, Table 4] | \$247,864 | 78.0 |
+| Model          | Data        | Samples seen                               |                         A100-hours |      Cost | Zero-shot ImageNet-1K top-1 |
+|:---------------|:------------|:-------------------------------------------|-----------------------------------:|----------:|----------------------------:|
+| CLIPA-v2 H/14  | DataComp-1B | 12.8B at 70² + 512M at 224²                |   5,920 [Li et al. 2023a, Table 4] |   \$9,324 |                        81.1 |
+| CLIPA-v2 H/14  | DataComp-1B | 12.8B at 84² + 512M at 224²                |   7,776 [Li et al. 2023a, Table 4] |  \$12,247 |                        81.5 |
+| … + 336² stage |             | \+ 128M at 336²                            |    +864 [Li et al. 2023a, Table 4] |  +\$1,366 |                        81.8 |
+| OpenCLIP G/14  | LAION-2B    | 32.0B + 6.7B at 224²                       | 232,448 [Li et al. 2023a, Table 4] | \$366,105 |                        80.1 |
+| CLIPA-v2 H/14  | LAION-2B    | 12.8B at 84² + 512M at 224² + 128M at 336² |   8,640 [Li et al. 2023a, Table 4] |  \$13,613 |                        79.1 |
+| OpenCLIP H/14  | LAION-2B    | 32.0B at 224²                              | 216,712 [Li et al. 2023a, Table 4] | \$247,864 |                        78.0 |
 
 In CLIPA-v2 (Li et al. 2023a), the 81.8% model therefore cost \$12,247 + \$1,366 = \$13,613 (8,640 A100-hours). The abstract’s comparison is with the OpenCLIP G/14 row: surpassing the prior best CLIP model (from OpenCLIP, 80.1%) by 1.0% and meanwhile reducing the computational cost by ~39× [Li et al. 2023a, Abstract]. $366{,}105 / 9{,}324 = 39.3$, and so is the ratio of A100-hours. That baseline is a larger model (G/14 against H/14), trained on other data, with 2.9 times as many samples seen, and it was itself trained with token dropping: \* denotes this model is trained with FLIP at a masking ratio of 50% [Li et al. 2023a, Table 4]. The 39× is thus a ratio of total training cost between two recipes, not the saving from fewer tokens per image, which for the same model is the 7–10× of the mechanism above. A separate statement, that a CLIPA H/14 readily outperforms its counterpart in FLIP by 0.3% while requiring only $1/3$ of the training budget [Li et al. 2023a, Section 3 Experiments, ‘Scaling up CLIPA’], refers to the earlier CLIPA H/14 on LAION-2B (77.9%), not to the 81.1% model.
 
@@ -390,21 +390,21 @@ AFFMAE’s case against random masking is not that it erases detail but that it 
 
 In the table, SSL is self-supervised learning, IN-1K ImageNet-1K, and EM electron microscopy.
 
-| Method | Setting | Tokens reduced in | Headline number | What it measures | Baseline | Accuracy effect |
-|:---|:---|:---|:---|:---|:---|:---|
-| MAE (§2) | SSL pretraining, ViT-L, IN-1K | training | 3.3× FLOPs, 2.8× time | ratio to the same MAE with mask tokens in the encoder | same model, mask tokens | +14 points linear probe |
-| FLIP (§2) | CLIP pretraining, ViT-L/16, LAION-400M | training | 0.52× FLOPs, 0.50× time; 3.7× | FLOP and time ratio at 6.4 epochs; time to similar accuracy | same model and data; batch 16k against 32k (50%) and 64k (75%) | +1.0 (50%), −0.4 (75%) zero-shot |
-| PatchDropout (§2) | supervised fine-tuning, DeiT-B | training | 5.6× (5× in abstract) | ratio of MACs at 896² | same model, all tokens | +0.16 AUC on CSAW; −0.17 on IN-1K at 224, keep 0.5 |
-| LeVJEPA (§2) | video SSL (Lecture 2) | training | up to $(1-\rho)^{-1}$ | bound on feed-forward cost per forward pass | same model, all tokens | ImageNet accuracy rises with $\rho$; Something-Something-v2 falls beyond $\rho = 0.3$ at a fixed schedule (Lecture 2) |
-| CLIPA-v2 (§4) | CLIP pretraining, H/14, DataComp-1B | training | ~39× | cloud dollars of the whole recipe | OpenCLIP G/14, LAION-2B, 50% FLIP masking | +1.0 zero-shot |
-| CLIPA-v2 (§4) | CLIP pretraining, H/14, LAION-2B | training | ~18× | cloud dollars of the whole recipe (25× in A100-hours) | OpenCLIP H/14, same data, 2.4× more samples | +1.1 zero-shot |
-| V-JEPA 2 (§5) | video SSL, ViT-g | training (cooldown at full size) | 8.4× | GPU time against a projected full-resolution run | not trained | not measurable |
-| NaViT (§6) | supervised JFT and contrastive WebLI | training | 4× compute | compute to match the best ViT | compute-matched ViTs | better at equal compute |
-| ToMe (§7) | inference; MAE fine-tuning | inference and fine-tuning | 2× throughput | images per second | same model, no merging | −0.2 to −0.3 off the shelf (L at 512, H at 518 px); about −2% for ViT-L at 224 and −4 to −5% for smaller models at 2× speed |
-| AdaMerge (§7) | inference, ViT-B/16 | inference | +1.67 points at 23% fewer FLOPs | accuracy at equal MACs; throughput 5–9% below ToMe’s (ToMe up to 1.31× on ViT-B/16) | ToMe | — |
-| AFFMAE (§8) | SSL pretraining, EM at 512² | training | 4.7× FLOPs, 2× throughput | GFLOPs and images per second | ViT-MAE | on par (−0.005 to +0.003 mIoU at 512–1024) |
-| SapiensID (§8) | supervised human recognition | training | 8× | training speed | not stated in the text read | — |
-| PPFlow (§8) | image generation | training and sampling | 37.8% / 50.6% fewer FLOPs; 1.61× / 2.04× | generation FLOPs; denoising speed | SiT-B/2 | FID 3.83 / 4.43 against 4.46 after 11M against 7M steps; at 7M steps 4.12 (62.5% of training FLOPs) / 4.71 (50.0%) |
+| Method            | Setting                                | Tokens reduced in                | Headline number                          | What it measures                                                                    | Baseline                                                       | Accuracy effect                                                                                                             |
+|:------------------|:---------------------------------------|:---------------------------------|:-----------------------------------------|:------------------------------------------------------------------------------------|:---------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------|
+| MAE (§2)          | SSL pretraining, ViT-L, IN-1K          | training                         | 3.3× FLOPs, 2.8× time                    | ratio to the same MAE with mask tokens in the encoder                               | same model, mask tokens                                        | +14 points linear probe                                                                                                     |
+| FLIP (§2)         | CLIP pretraining, ViT-L/16, LAION-400M | training                         | 0.52× FLOPs, 0.50× time; 3.7×            | FLOP and time ratio at 6.4 epochs; time to similar accuracy                         | same model and data; batch 16k against 32k (50%) and 64k (75%) | +1.0 (50%), −0.4 (75%) zero-shot                                                                                            |
+| PatchDropout (§2) | supervised fine-tuning, DeiT-B         | training                         | 5.6× (5× in abstract)                    | ratio of MACs at 896²                                                               | same model, all tokens                                         | +0.16 AUC on CSAW; −0.17 on IN-1K at 224, keep 0.5                                                                          |
+| LeVJEPA (§2)      | video SSL (Lecture 2)                  | training                         | up to $(1-\rho)^{-1}$                           | bound on feed-forward cost per forward pass                                         | same model, all tokens                                         | ImageNet accuracy rises with $\rho$; Something-Something-v2 falls beyond $\rho = 0.3$ at a fixed schedule (Lecture 2)         |
+| CLIPA-v2 (§4)     | CLIP pretraining, H/14, DataComp-1B    | training                         | ~39×                                     | cloud dollars of the whole recipe                                                   | OpenCLIP G/14, LAION-2B, 50% FLIP masking                      | +1.0 zero-shot                                                                                                              |
+| CLIPA-v2 (§4)     | CLIP pretraining, H/14, LAION-2B       | training                         | ~18×                                     | cloud dollars of the whole recipe (25× in A100-hours)                               | OpenCLIP H/14, same data, 2.4× more samples                    | +1.1 zero-shot                                                                                                              |
+| V-JEPA 2 (§5)     | video SSL, ViT-g                       | training (cooldown at full size) | 8.4×                                     | GPU time against a projected full-resolution run                                    | not trained                                                    | not measurable                                                                                                              |
+| NaViT (§6)        | supervised JFT and contrastive WebLI   | training                         | 4× compute                               | compute to match the best ViT                                                       | compute-matched ViTs                                           | better at equal compute                                                                                                     |
+| ToMe (§7)         | inference; MAE fine-tuning             | inference and fine-tuning        | 2× throughput                            | images per second                                                                   | same model, no merging                                         | −0.2 to −0.3 off the shelf (L at 512, H at 518 px); about −2% for ViT-L at 224 and −4 to −5% for smaller models at 2× speed |
+| AdaMerge (§7)     | inference, ViT-B/16                    | inference                        | +1.67 points at 23% fewer FLOPs          | accuracy at equal MACs; throughput 5–9% below ToMe’s (ToMe up to 1.31× on ViT-B/16) | ToMe                                                           | —                                                                                                                           |
+| AFFMAE (§8)       | SSL pretraining, EM at 512²            | training                         | 4.7× FLOPs, 2× throughput                | GFLOPs and images per second                                                        | ViT-MAE                                                        | on par (−0.005 to +0.003 mIoU at 512–1024)                                                                                  |
+| SapiensID (§8)    | supervised human recognition           | training                         | 8×                                       | training speed                                                                      | not stated in the text read                                    | —                                                                                                                           |
+| PPFlow (§8)       | image generation                       | training and sampling            | 37.8% / 50.6% fewer FLOPs; 1.61× / 2.04× | generation FLOPs; denoising speed                                                   | SiT-B/2                                                        | FID 3.83 / 4.43 against 4.46 after 11M against 7M steps; at 7M steps 4.12 (62.5% of training FLOPs) / 4.71 (50.0%)          |
 
 All numbers in the table appear, with their sources, in the sections named. Four entries are differences we computed from the papers’ numbers: FLIP’s +1.0 and −0.4 points at 50% and 75% (69.6 and 68.2 against 68.6), PatchDropout’s +0.16 AUC (66.63% against 66.47%), and AFFMAE’s range from −0.005 to +0.003 mIoU (0.608, 0.622, and 0.633 against 0.606, 0.627, and 0.630 at 512, 768, and 1024, all within about the seed spread). CLIPA-v2’s ~18× is the paper’s own figure; the 25× in A100-hours and the 2.4× in samples are ours.
 

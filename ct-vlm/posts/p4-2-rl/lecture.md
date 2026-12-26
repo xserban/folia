@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.17 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Gundersen et al. 2025, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 65 minutes at the default depth. This lecture is part of a series on 3D CT vision–language models. It sits beside P4.1 (training curricula), P4.3 (agentic systems), P4.4 (evaluation of generated reports) and P4.5 (production systems), and reuses results from P3.1 (thinking versus direct answers), P3.2 (adaptation regimes) and P3.3 (failure modes and the calibration of token probabilities).*
+*This lecture is part of a series on 3D CT vision–language models. It sits beside P4.1 (training curricula), P4.3 (agentic systems), P4.4 (evaluation of generated reports) and P4.5 (production systems), and reuses results from P3.1 (thinking versus direct answers), P3.2 (adaptation regimes) and P3.3 (failure modes and the calibration of token probabilities).*
 
 ## Introduction
 
@@ -109,12 +109,12 @@ the following unbiased estimator (Schulman, 2020) [Shao et al. 2024, Section 4.1
 
 Take a chest CT whose reference finding set is {pleural effusion, lung nodule, emphysema}, and NV-Reason-CT’s reward $R = 2.0\,r_{\text{set}} + 0.5\,r_{\text{struct}} + r_{\text{len}}$ (computed term by term in §2). Four sampled reports, shown in Figure 1:
 
-| Report | Findings listed | Set F1 | Structure | Length (tokens) | Length penalty | Reward $R$ |
-|----|----|----|----|----|----|----|
-| A | effusion, nodule, emphysema | 1.000 | 1.00 | 600 | 0 | 2.500 |
-| B | effusion, nodule, atelectasis | 0.667 | 1.00 | 600 | 0 | 1.833 |
-| C | effusion | 0.500 | 0.90 (impression not numbered) | 150 | −0.167 | 1.283 |
-| D | (no valid answer block) | 0 | 1.00 | 1,000 | −0.333 | 0.167 |
+| Report | Findings listed               | Set F1 | Structure                      | Length (tokens) | Length penalty | Reward $R$ |
+|--------|-------------------------------|--------|--------------------------------|-----------------|----------------|----------------|
+| A      | effusion, nodule, emphysema   | 1.000  | 1.00                           | 600             | 0              | 2.500          |
+| B      | effusion, nodule, atelectasis | 0.667  | 1.00                           | 600             | 0              | 1.833          |
+| C      | effusion                      | 0.500  | 0.90 (impression not numbered) | 150             | −0.167         | 1.283          |
+| D      | (no valid answer block)       | 0      | 1.00                           | 1,000           | −0.333         | 0.167          |
 
 The length penalty falls by 1/180 per token below 180 tokens and by 1/300 per token above 900 (§2), so C gets $(150 - 180)/180 = -0.167$ and D gets $(900 - 1{,}000)/300 = -0.333$. The group mean is 1.446. NV-Reason-CT subtracts this mean but divides by $\sigma_r + \delta$, with $\sigma_r$ the standard deviation of the rewards across the whole batch, not of this group (see the variants below). For illustration, let the batch hold one more, illustrative group, four reports for a second chest CT whose reference is {pleural effusion} alone: three list effusion only ($R = 2.5$) and one adds a nodule ($R = 1.833$), all with full structure and 600 tokens. The standard deviation of all eight rewards (dividing by 8) is 0.777, and with $\delta = 10^{-4}$ (our choice, as the paper gives no value) the advantages of A to D are $+1.36$, $+0.50$, $-0.21$, and $-1.65$. A and B become more likely, C slightly less, D much less. Dividing by this group’s own standard deviation (0.855) would give $+1.23$, $+0.45$, $-0.19$, and $-1.50$. The illustrative second group shows what the batch value changes: its own standard deviation is only 0.289, which would inflate its advantages to $+0.58$ and $-1.73$, while the batch value gives $+0.21$ and $-0.64$. Note what the update rewards in B: two of three findings right and one wrong still lies above the group mean. Advantages are relative: in a group where every report scored like B, B’s advantage would be zero.
 
@@ -144,18 +144,18 @@ RLOO is a REINFORCE method: it takes one on-policy gradient step per batch, so i
 
 ### Settings in the radiology papers
 
-| System | Modality, task | $G$ | $\beta$ (KL) | Clip | Learning rate | Reward | Trained parameters |
-|----|----|----|----|----|----|----|----|
-| NV-Reason-CT | 3D CT, structured report | 16 | 0 | 0.20 / 0.28 | 1e-6 | set F1 + structure + length | policy not split further (after end-to-end SFT of encoder, projector, and language model) |
-| Astra | 3D CT, report | 8 | 0.004 | not stated | 1e-6 | regional FORTE, repetition gate | full policy |
-| UniReason-Med | 2D and slice-serialised 3D, visual question answering (VQA) | 8 | no KL term in its objective | not stated | 1e-6 | answer + 0.5 × format; no box-overlap reward | RL not stated (SFT: language model only) |
-| RadVLM-GRPO | chest X-ray, report and grounding | 8 | 0.01 | 0.20 / 0.28 | 1e-6 | −RadCliQ; soft-F1 boxes | not stated |
-| SDR | chest X-ray, report | 8 | not stated | not stated | 2e-5 | format + Chamfer or Hausdorff | not stated |
-| REVA-PO | chest X-ray, report | 4 (4–6 in an ablation) | adaptive per response, 0.05–0.12 (MIMIC-CXR), 0.05–0.15 (IU-Xray) | 0.20 / 0.28 | 3e-6 | BLEU-4 | projector (full) + LoRA on encoder and language model |
-| Musinguzi et al. | chest X-ray, report with boxes | 8 | 0.04 | 0.20 / 0.28 | 1e-6 | box overlap (intersection over union, IoU) + gated RadGraph F1 on the reasoning trace; final report verified | not stated |
-| ConRad | chest X-ray, confidence | not stated | not stated | not stated | 1e-5 | log score of GREEN | LoRA on the language model of 4-bit MedGemma 4B |
-| MedVLM-R1 | 2D VQA (MRI, CT, X-ray) | 6 | repository default | repository default | repository default | format + answer | not stated |
-| Med-R1 | 2D VQA, 8 modalities | 4 | not stated | not stated | not stated | format + answer | full (Med-R1: full parameter tuning) |
+| System           | Modality, task                                              | $G$                | $\beta$ (KL)                                                      | Clip               | Learning rate      | Reward                                                                                                       | Trained parameters                                                                        |
+|------------------|-------------------------------------------------------------|------------------------|-------------------------------------------------------------------|--------------------|--------------------|--------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| NV-Reason-CT     | 3D CT, structured report                                    | 16                     | 0                                                                 | 0.20 / 0.28        | 1e-6               | set F1 + structure + length                                                                                  | policy not split further (after end-to-end SFT of encoder, projector, and language model) |
+| Astra            | 3D CT, report                                               | 8                      | 0.004                                                             | not stated         | 1e-6               | regional FORTE, repetition gate                                                                              | full policy                                                                               |
+| UniReason-Med    | 2D and slice-serialised 3D, visual question answering (VQA) | 8                      | no KL term in its objective                                       | not stated         | 1e-6               | answer + 0.5 × format; no box-overlap reward                                                                 | RL not stated (SFT: language model only)                                                  |
+| RadVLM-GRPO      | chest X-ray, report and grounding                           | 8                      | 0.01                                                              | 0.20 / 0.28        | 1e-6               | −RadCliQ; soft-F1 boxes                                                                                      | not stated                                                                                |
+| SDR              | chest X-ray, report                                         | 8                      | not stated                                                        | not stated         | 2e-5               | format + Chamfer or Hausdorff                                                                                | not stated                                                                                |
+| REVA-PO          | chest X-ray, report                                         | 4 (4–6 in an ablation) | adaptive per response, 0.05–0.12 (MIMIC-CXR), 0.05–0.15 (IU-Xray) | 0.20 / 0.28        | 3e-6               | BLEU-4                                                                                                       | projector (full) + LoRA on encoder and language model                                     |
+| Musinguzi et al. | chest X-ray, report with boxes                              | 8                      | 0.04                                                              | 0.20 / 0.28        | 1e-6               | box overlap (intersection over union, IoU) + gated RadGraph F1 on the reasoning trace; final report verified | not stated                                                                                |
+| ConRad           | chest X-ray, confidence                                     | not stated             | not stated                                                        | not stated         | 1e-5               | log score of GREEN                                                                                           | LoRA on the language model of 4-bit MedGemma 4B                                           |
+| MedVLM-R1        | 2D VQA (MRI, CT, X-ray)                                     | 6                      | repository default                                                | repository default | repository default | format + answer                                                                                              | not stated                                                                                |
+| Med-R1           | 2D VQA, 8 modalities                                        | 4                      | not stated                                                        | not stated         | not stated         | format + answer                                                                                              | full (Med-R1: full parameter tuning)                                                      |
 
 Sources for the table: NV-Reason-CT samples 16 completions per prompt at temperature 1.0 [Myronenko et al. 2026, Section 3.9 Training and implementation details], with ε_low = 0.20 and ε_high = 0.28 … and no explicit reference model Kullback–Leibler (KL) penalty (β = 0) [Myronenko et al. 2026, Section 3.7 Group Relative Policy Optimization]. Astra followed the R1-V framework with 8 rollouts per sample and a KL regularisation coefficient of 0.004 [Wang et al. 2026b, Section 4.5 Implementation details, ‘4.5.1 Training settings’]. RadVLM-GRPO uses 8 rollouts per prompt-image pair, a KL penalty coefficient of 0.01 and asymmetric clipping [Gundersen et al. 2025, Section 4.1 Training settings]. SDR lists Group size G : 8 [Gulluk et al. 2026, C.3 GRPO post-training - Parameters]. Musinguzi and colleagues apply a KL-divergence penalty with coefficient β=0.04 [Musinguzi et al. 2026, Implementation Details]. MedVLM-R1 sets Generation candidate number G is set to 6 [Pan et al. 2025a, Section 4 Experiments, ‘Implementation details’]. Med-R1’s GRPO policy generates four candidate rationales per sample [Lai et al. 2025, IV-A Setup]. Learning rates near $10^{-6}$ are common, an order of magnitude below the SFT rates of the same papers (NV-Reason-CT: $2\times10^{-5}$ for SFT). For MedVLM-R1, “repository default” means that the authors set the remaining hyperparameters as suggested by a public reasoning repository.
 
@@ -286,14 +286,14 @@ Gao and colleagues measured this. Because the reward model is an imperfect proxy
 
 ### Cases in radiology RL
 
-| Reward | Setting | What the model learned | Source |
-|----|----|----|----|
-| RadGraph F1 alone | chest X-ray, GRPO | very short reports; only that metric improved | RadVLM-GRPO |
-| RadGraph F1 | chest X-ray, GRPO | RadGraph F1 rose, other metrics stayed below the BLEU-4 run; an example of entity stuffing | REVA-PO |
-| CheXpert F1 | chest X-ray, GRPO | policy collapse early in training | REVA-PO |
-| IoU only | chest X-ray, grounded reports | identical findings for every region | Musinguzi et al. |
-| RaTEScore | 3D CT, GRPO | large decline in natural-language-generation (NLG) metrics | Astra |
-| no KL penalty | chest X-ray, BLEU-4 | rewards fell towards zero (collapse) | REVA-PO (§5) |
+| Reward            | Setting                       | What the model learned                                                                     | Source           |
+|-------------------|-------------------------------|--------------------------------------------------------------------------------------------|------------------|
+| RadGraph F1 alone | chest X-ray, GRPO             | very short reports; only that metric improved                                              | RadVLM-GRPO      |
+| RadGraph F1       | chest X-ray, GRPO             | RadGraph F1 rose, other metrics stayed below the BLEU-4 run; an example of entity stuffing | REVA-PO          |
+| CheXpert F1       | chest X-ray, GRPO             | policy collapse early in training                                                          | REVA-PO          |
+| IoU only          | chest X-ray, grounded reports | identical findings for every region                                                        | Musinguzi et al. |
+| RaTEScore         | 3D CT, GRPO                   | large decline in natural-language-generation (NLG) metrics                                 | Astra            |
+| no KL penalty     | chest X-ray, BLEU-4           | rewards fell towards zero (collapse)                                                       | REVA-PO (§5)     |
 
 The RadGraph case is the clearest because the paper reports lengths. Its reward ablation reports the average number of characters per report: 207 for the SFT model [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’], 93 under the RadGraph-F1 reward, with RadGraph F1 20.1 and GREEN 23.5 [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’], and 171 under the −RadCliQ reward, with RadGraph F1 25.8 and GREEN 32.7 [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] (SFT: RadGraph F1 19.0, GREEN 29.1). Under the RadGraph reward the reports shrank to less than half, RadGraph F1 rose from 19.0 to 20.1, and the other columns fell; under the composite they shrank less and every column improved. Two mechanisms make short reports pay under an F1 reward: fewer entities mean fewer false positives (higher precision), and, under the per-response normalisation that the paper writes in its GRPO objective [Gundersen et al. 2025, A.3 Group Relative Policy Optimization] (its Appendix A.3, with $1/|o_i|$; the verl settings it lists do not say how the loss is aggregated), short reports get larger per-token updates when their advantage is positive (Dr. GRPO, §1). The paper does not separate the two. For the general Qwen3-VL trained under −RadCliQ, the authors note that it initially generates long reports and become shorter after a few RL steps, due to the RadCliQ optimisation that discourages unwanted statements [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.3 Thinking Models Show Slower Reward Convergence’].
 
@@ -425,11 +425,11 @@ The ECE values are 0.642 untrained [Bani-Harouni et al. 2026, Table 1], 0.206 su
 
 **What the confidences are good for.** Keeping only high-confidence sentences raises their precision and loses content:
 
-| Kept sentences | Untrained: number | Untrained: precision GREEN | ConRad: number | ConRad: precision GREEN |
-|----|----|----|----|----|
-| all | 6,131 | 0.425 | 6,317 | 0.421 |
-| confidence ≥ 8 | 5,128 | 0.447 | 2,106 | 0.560 |
-| confidence = 10 | 1,379 | 0.447 | 53 | 0.642 |
+| Kept sentences  | Untrained: number | Untrained: precision GREEN | ConRad: number | ConRad: precision GREEN |
+|-----------------|-------------------|----------------------------|----------------|-------------------------|
+| all             | 6,131             | 0.425                      | 6,317          | 0.421                   |
+| confidence ≥ 8  | 5,128             | 0.447                      | 2,106          | 0.560                   |
+| confidence = 10 | 1,379             | 0.447                      | 53             | 0.642                   |
 
 ConRad’s precision GREEN is 0.421 over all sentences [Bani-Harouni et al. 2026, Table 3], 0.560 over the sentences at confidence 8 or more [Bani-Harouni et al. 2026, Table 3], and 0.642 over the 53 at confidence 10 [Bani-Harouni et al. 2026, Table 3]. The untrained model’s confidences barely separate correct from incorrect sentences; ConRad’s do, but only 53 of 6,317 sentences reach confidence 10. Filtering is therefore a poor use: the standard GREEN score over the remaining report decreases (0.262 (All) → 0.097 (confidence = 10)), indicating omission of uncertain but potentially correct content [Bani-Harouni et al. 2026, Section 4 Results and Discussion, ‘Report-level Confidence Calibration’], and the authors conclude that low-confidence sentences should be flagged for human review rather than automatically removed [Bani-Harouni et al. 2026, Section 4 Results and Discussion, ‘Report-level Confidence Calibration’].
 
@@ -455,7 +455,7 @@ ConRad’s precision GREEN is 0.421 over all sentences [Bani-Harouni et al. 2026
 
 ### 2D question answering
 
-MedVLM-R1 trained a 2B model with GRPO on 600 MRI questions and reports that it boosts accuracy from 55.11% to 78.22% across MRI, CT, and X-ray benchmarks [Pan et al. 2025a, Abstract]. 55.11% is the base model before any training. Against SFT on the same 600 questions, accuracy on MRI (in domain), CT and X-ray (out of domain), and the average is 94.00, 54.33, 34.00 and 59.44 after SFT [Pan et al. 2025a, Table 1][^1] and 95.33, 70.33, 69.00 and 78.22 after GRPO [Pan et al. 2025a, Table 1]. The CT questions are single 2D images, and the training set is small. The authors themselves ask whether the model merely retrofits an explanation after predicting the correct answer [Pan et al. 2025a, Section 5 Results and Discussion, ‘Reasoning Competence and Interpretability’], and note that in open-ended question settings where no predefined options are provided, the model’s performance degrades substantially [Pan et al. 2025a, Section 5 Results and Discussion, ‘Limitations’]. Med-R1 reports that GRPO delivers 15.84% accuracy gains over SFT-tuned Qwen2-VL-2B (69.91% vs. 54.07%) [Lai et al. 2025, IV-B Cross-Modality Generalization] (percentage points) across eight modalities, with the qualification that we adopt a frame-level VQA setting for consistent evaluation across modalities, but this simplifies the real-world complexity of medical imaging. In practice, CT and MRI are volumetric [Lai et al. 2025, IV-G Limitations and Future Work]. On reasoning, it finds that No-Thinking-Med-R1 consistently outperforms Med-R1 in cross-modality settings [Lai et al. 2025, IV-D Analysis of No-Think], which agrees with RadVLM-GRPO’s result on thinking (P3.1 treats this question in full).
+MedVLM-R1 trained a 2B model with GRPO on 600 MRI questions and reports that it boosts accuracy from 55.11% to 78.22% across MRI, CT, and X-ray benchmarks [Pan et al. 2025a, Abstract]. 55.11% is the base model before any training. Against SFT on the same 600 questions, accuracy on MRI (in domain), CT and X-ray (out of domain), and the average is 94.00, 54.33, 34.00 and 59.44 after SFT [Pan et al. 2025a, Table 1][¹](#fn1) and 95.33, 70.33, 69.00 and 78.22 after GRPO [Pan et al. 2025a, Table 1]. The CT questions are single 2D images, and the training set is small. The authors themselves ask whether the model merely retrofits an explanation after predicting the correct answer [Pan et al. 2025a, Section 5 Results and Discussion, ‘Reasoning Competence and Interpretability’], and note that in open-ended question settings where no predefined options are provided, the model’s performance degrades substantially [Pan et al. 2025a, Section 5 Results and Discussion, ‘Limitations’]. Med-R1 reports that GRPO delivers 15.84% accuracy gains over SFT-tuned Qwen2-VL-2B (69.91% vs. 54.07%) [Lai et al. 2025, IV-B Cross-Modality Generalization] (percentage points) across eight modalities, with the qualification that we adopt a frame-level VQA setting for consistent evaluation across modalities, but this simplifies the real-world complexity of medical imaging. In practice, CT and MRI are volumetric [Lai et al. 2025, IV-G Limitations and Future Work]. On reasoning, it finds that No-Thinking-Med-R1 consistently outperforms Med-R1 in cross-modality settings [Lai et al. 2025, IV-D Analysis of No-Think], which agrees with RadVLM-GRPO’s result on thinking (P3.1 treats this question in full).
 
 ### Limits of the comparison
 
@@ -474,7 +474,7 @@ The gains above come from different base models, rewards, metrics, and datasets,
 
 A minimal configuration in the form of these papers (illustrative, not taken from any single one):
 
-``` yaml
+``` sourceCode
 algorithm: grpo
 group_size: 16
 clip: {low: 0.20, high: 0.28}
@@ -530,7 +530,9 @@ Answers
 11. Astra: RaTE-Score, RadBERT micro-F1, and FORTE, in- and out-of-distribution, with a case-level analysis. FORTE gains most (0.358 to 0.440 overall on CT-RATE), but the reward is FORTE-based, so the gain is on the optimised quantity.
 12. The reward (set F1 with structure and length terms against BLEU-4), the modality (3D CT against chest X-ray), the model, and the scale of training. Also the group size (16 against 4) and the normalisation of advantages and loss. Neither paper runs the other’s setting.
 
-[^1]: 59.44 is the average as printed in the paper’s table. The mean of its three columns is 60.78, while every other row’s average equals its column mean to two decimals, so the printed average and the columns of this row disagree.
+------------------------------------------------------------------------
+
+1.  59.44 is the average as printed in the paper’s table. The mean of its three columns is 60.78, while every other row’s average equals its column mean to two decimals, so the printed average and the columns of this row disagree.[↩︎](#fnref1)
 
 ## References
 

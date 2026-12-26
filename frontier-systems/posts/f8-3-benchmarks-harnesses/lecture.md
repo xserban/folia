@@ -1,9 +1,9 @@
 # Benchmarks and evaluation harnesses
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.20 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Gu et al. 2024b, Section 2.1 Multiple-choice QA and LLM evaluation, ‘CF (Completion/cloze formulation)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a benchmark score consists of. It follows one question and one task of an agent from the file to the point, shows how a detail of the program can remove the lead of a model, and describes how benchmarks lose their value and what can replace them. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (opens all details). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (interval of a score, comparison question by question), 2.2 §7 and §8 (contamination), and 6.4 (agents, their tests, and isolation).*
+*This lecture explains what a benchmark score consists of. It follows one question and one task of an agent from the file to the point, shows how a detail of the program can remove the lead of a model, and describes how benchmarks lose their value and what can replace them. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (opens all details). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (interval of a score, comparison question by question), 2.2 §7 and §8 (contamination), and 6.4 (agents, their tests, and isolation).*
 
 ## Introduction
 
@@ -585,7 +585,7 @@ Table: what the main numbers rest on
 | 63% of successes looked up                                                 | Cursor, 2026                           | judged by a model, error rate not stated            |
 | 40 hours (13 to 2,645), or 32 (13 to 120) with longer times for people     | METR, 2026                             | fitted curve, few long tasks                        |
 
-## Further reading, sources, and notes
+## Further reading
 
 - Biderman et al., “Lessons from the Trenches” (Biderman et al. 2024b), §2 and §3: the authors of a much-used harness on its difficulties, with the experiment on two forms of a question (§3 here).
 - Gu et al., “OLMES” (Gu et al. 2024b), §3: every choice for multiple-choice questions, with the experiment behind it (§3 here).
@@ -594,20 +594,6 @@ Table: what the main numbers rest on
 - Jain et al., “LiveCodeBench” (Jain et al. 2024), §5: scores by month as a test of contamination (§5 here).
 - Dan et al., “SWE-Bench Pro V2” (Dan et al. 2026), §3: the repair of a benchmark, task by task (§5 here).
 - Kwa et al., “Measuring AI Ability to Complete Long Software Tasks” (Kwa et al. 2025), and METR’s note on its assumptions (Impact of modeling assumptions on time horizon results): the method and its weak points (§7 here).
-
-Papers read, and notes on the sources
-
-**Sources.** Read for this version: the papers on τ-bench (v1), τ²-bench (v1), OLMES (v2), “Lessons from the Trenches” (v3), HarnessTax (v1), SWE-Bench Pro V2 (v2), Harbor Adapters (v3), LiveBench (v2), LiveCodeBench (v2), Humanity’s Last Exam (v12), FrontierMath (v7), the saturation study (v4), the study of wrong keys (v2), and time horizons (v4), in the passages quoted. From the reports on PD Next, Nemotron-Cascade 2, and Apertus 1.5, only the passages on evaluation were used. Further sources are posts by OpenAI, Anthropic, Cursor, Epoch AI, and METR, the report on Gemini 4 Argon, the system card of Claude Opus 5.6, and the evaluation standard and the trends report of the UK AI Security Institute.
-
-**Second-hand.** The Agentic Benchmark Checklist and the repair of τ-bench in February 2026 are known to us only through the review by Rillor of October 2026.
-
-**Differences inside the sources.** τ-bench gives 35.2% for gpt-4o on the airline tasks in its main table and 33.2% in the table on the policy. METR’s paper speaks of 170 tasks and in one passage of 169. The paper on Harbor gives “more than 30 benchmarks” for its examination, and 29 for the final collection.
-
-**Left out.** A paper on questions with pictures reports 51% without the picture on A-OKVQA. Whether this is close to guessing depends on the format of the answer, on which the paper is contradictory, so the number is not used here. OpenAI’s posts on SWE-bench carry no date in our copies, and the dates are taken from other sources.
-
-**Our own calculations and constructions.** The question of the night train, its four answers, the numbers of lost answers, the endings of the τ-bench task, and the assumed grader errors are ours. All calculations are in `calcs.py`, and the numbers of the figures are checked by `js/check-captions.mjs`.
-
-**Status.** New version of the text in a new form, written by an AI system. Another instance of the same model checked it against the sources, and then checked the corrections. No person has approved it.
 
 ## References
 

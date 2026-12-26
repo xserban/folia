@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm4-idealised-flow/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 33 minutes at the default depth. Hover to see the passage they rest on. The lecture builds on cm1, which introduces the Reynolds and Womersley numbers.*
+*Hover to see the passage they rest on. The lecture builds on cm1, which introduces the Reynolds and Womersley numbers.*
 
 ## Introduction
 
@@ -11,15 +11,15 @@ The flow in a straight, rigid tube is one of the few problems of blood flow with
 
 The running example is the pair of arteries used throughout the series.
 
-| Quantity | Ascending aorta | Common carotid |
-|----|----|----|
-| Diameter at rest | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] |
-| Peak Reynolds number, in vivo | 3144 to 6836 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 556 to 716 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
-| Section-mean speed $U$ at peak flow (ours) | 0.32 to 0.71 m/s | 0.23 to 0.30 m/s |
-| Womersley number, in vivo | 15.0 to 20.6 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 5.66 to 6.46 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
-| Womersley number on the radius, computed from the diameter above (ours) | 24.2 | 6.0 |
-| Wall shear rate, estimate $8U/D$ (ours) | 81 to 176 s⁻¹ | 229 to 296 s⁻¹ |
-| Wall shear rate, estimate $U/\delta$ (ours) | 490 to 1066 s⁻¹ | 347 to 447 s⁻¹ |
+| Quantity                                                                | Ascending aorta                                                             | Common carotid                                                              |
+|-------------------------------------------------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| Diameter at rest                                                        | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]           | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]           |
+| Peak Reynolds number, in vivo                                           | 3144 to 6836 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 556 to 716 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’]   |
+| Section-mean speed $U$ at peak flow (ours)                           | 0.32 to 0.71 m/s                                                            | 0.23 to 0.30 m/s                                                            |
+| Womersley number, in vivo                                               | 15.0 to 20.6 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 5.66 to 6.46 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
+| Womersley number on the radius, computed from the diameter above (ours) | 24.2                                                                        | 6.0                                                                         |
+| Wall shear rate, estimate $8U/D$ (ours)                                 | 81 to 176 s⁻¹                                                               | 229 to 296 s⁻¹                                                              |
+| Wall shear rate, estimate $U/\delta$ (ours)                                 | 490 to 1066 s⁻¹                                                             | 347 to 447 s⁻¹                                                              |
 
 Re is taken on the diameter and Wo on the radius, as in cm1. The Reynolds and Womersley numbers were collected by a survey from in-vivo studies. Where several studies exist, the survey averages their ranges [Williamson et al. 2024, Part 1: Literature Search]. The standard deviations given for the two limits of the Reynolds number are 1357 and 1570 in the aorta [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] and 129 and 72 in the carotid [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’]. The two diameters are the values the survey adopts for its laboratory models, each from one cited paper (Williamson et al. 2024). The other rows were computed in cm1 with a heart rate of 1.2 Hz, a density $\rho = 1060$ kg/m³, and a viscosity $\mu = 3.5$ mPa·s. The last two rows estimate the same quantity and differ by a factor of six in the aorta. The first assumes a parabolic velocity profile. The second assumes a layer of thickness $\delta = \sqrt{\nu/\omega} = 0.66$ mm at the wall, with $\nu = \mu/\rho$ the kinematic viscosity and $\omega$ the angular frequency of the heartbeat. The exact solution decides between them. The computed aortic Wo lies above the surveyed range, for reasons discussed in cm1, so the results for the aorta are given for both.
 
@@ -57,12 +57,12 @@ $$ This holds for any fluid and any profile. The profile is needed to relate $\t
 
 A *plane channel* is the space between two parallel plates. It is the two-dimensional counterpart of the tube, and many test problems use it. We write $b$ for its height and $y$ for the distance from the mid-plane. The same steps, a force balance followed by one integration, give both solutions (ours, checked by quadrature).
 
-|  | Tube, diameter $D = 2R$ | Channel, height $b$ |
-|----|----|----|
-| Velocity | $u = \dfrac{\Gamma}{4\mu}\,(R^2 - r^2)$ | $u = \dfrac{\Gamma}{2\mu}\,\big(\tfrac{b^2}{4} - y^2\big)$ |
-| Mean speed | $U = \dfrac{\Gamma D^2}{32\mu}$ | $U = \dfrac{\Gamma b^2}{12\mu}$ |
-| Speed on the axis | $2U$ | $1.5U$ |
-| Wall shear stress | $\tau_w = \dfrac{8\mu U}{D}$ | $\tau_w = \dfrac{6\mu U}{b}$ |
+|                              | Tube, diameter $D = 2R$  | Channel, height $b$                 |
+|------------------------------|-------------------------|-----------------------------------------|
+| Velocity                     | $u = \dfrac{\Gamma}{4\mu}\,(R^2 - r^2)$                 | $u = \dfrac{\Gamma}{2\mu}\,\big(\tfrac{b^2}{4} - y^2\big)$                                 |
+| Mean speed                   | $U = \dfrac{\Gamma D^2}{32\mu}$                 | $U = \dfrac{\Gamma b^2}{12\mu}$                                 |
+| Speed on the axis            | $2U$                 | $1.5U$                                 |
+| Wall shear stress            | $\tau_w = \dfrac{8\mu U}{D}$                 | $\tau_w = \dfrac{6\mu U}{b}$                                 |
 | Flow rate at a given $\Gamma$ | proportional to $D^4$ | proportional to $b^3$, per unit depth |
 
 Both flows are parabolas, and their constants differ. At the same width and mean speed the tube has 4/3 of the wall shear stress of the channel and needs 8/3 of its pressure gradient. A value of wall stress from a two-dimensional channel simulation is therefore 25% below that of a tube, before any other difference is considered.
@@ -162,12 +162,12 @@ The surveyed Reynolds numbers are measures of flow, and no pressure gradient is 
 
 With the flow amplitude held, one harmonic, a rigid tube, and a constant viscosity (ours):
 
-|  | Carotid, Wo = 6.0 | Aorta, Wo = 24.2 |
-|----|----|----|
-| **Exact wall factor over $8U/D$** | **1.80** | **6.32** |
-| Estimate $U/\delta$, as a factor over $8U/D$ | 1.51, 16% low | 6.04, 4% low |
-| Estimate $8U/D$ | 1, 44% low | 1, 84% low |
-| Wall shear leads the flow by | 34° | 42° |
+|                                              | Carotid, Wo = 6.0 | Aorta, Wo = 24.2 |
+|----------------------------------------------|-------------------|------------------|
+| **Exact wall factor over $8U/D$**          | **1.80**          | **6.32**         |
+| Estimate $U/\delta$, as a factor over $8U/D$ | 1.51, 16% low     | 6.04, 4% low     |
+| Estimate $8U/D$                            | 1, 44% low        | 1, 84% low       |
+| Wall shear leads the flow by                 | 34°               | 42°              |
 
 Here $U$ is the amplitude of the mean velocity, and the steady part of the flow is added below. The surveyed Womersley numbers, lower in the aorta than the computed one, give a factor of 4.0 to 5.4 there and 1.71 to 1.90 in the carotid (ours).
 
@@ -185,14 +185,14 @@ Arterial flow has a mean, and the ratio of peak to mean differs between arteries
 
 The steady part gives its Poiseuille value and only the oscillating part is multiplied by $Z$, so the two shear forces add [Painter et al. 2006, The rigid tube model]. Three invented waveforms show the effect: a mean plus one harmonic, a half-sine ejection that rises to its peak in 187 ms, and a smooth ejection that rises in 83 ms. In the last two the flow between ejections is constant and sets the ratio of peak to mean. Values are relative to $8U/D$, with $U$ the peak of the total flow (ours).
 
-| Artery and waveform | Largest wall factor | Wall factor at peak flow | Cycle with reversed wall shear |
-|----|----|----|----|
-| Carotid, one harmonic | 1.24 to 1.32 | 1.15 to 1.20 | 0 to 18% |
-| Carotid, slow rise | 1.29 to 1.39 | 1.18 to 1.25 | 0 to 3% |
-| Carotid, fast rise | 1.59 to 1.79 | 1.41 to 1.56 | none |
-| Aorta, one harmonic | 4.80 | 3.62 | 48% |
-| Aorta, slow rise | 5.36 | 4.01 | 67% |
-| Aorta, fast rise | 8.25 | 6.32 | 78% |
+| Artery and waveform   | Largest wall factor | Wall factor at peak flow | Cycle with reversed wall shear |
+|-----------------------|---------------------|--------------------------|--------------------------------|
+| Carotid, one harmonic | 1.24 to 1.32        | 1.15 to 1.20             | 0 to 18%                       |
+| Carotid, slow rise    | 1.29 to 1.39        | 1.18 to 1.25             | 0 to 3%                        |
+| Carotid, fast rise    | 1.59 to 1.79        | 1.41 to 1.56             | none                           |
+| Aorta, one harmonic   | 4.80                | 3.62                     | 48%                            |
+| Aorta, slow rise      | 5.36                | 4.01                     | 67%                            |
+| Aorta, fast rise      | 8.25                | 6.32                     | 78%                            |
 
 The aortic rows use Wo = 24.2. At the surveyed 15.0 to 20.6 the largest factors are 3.2 to 4.6 for the two slower waveforms and 5.3 to 7.1 for the fast one, and the factors at peak flow 2.5 to 5.5 (ours). These are results for three shapes and not bounds. Two properties of the waveform decide them.
 
@@ -231,12 +231,12 @@ $$ For 95% of $2U$ the constant is 0.031. The equations assume laminar flow and 
 
 As an approximation, we take the steady part to develop as a steady flow at the mean Reynolds number. The two parts interact near the inlet, where the equations are not linear, so the lengths are estimates. For the aorta the mean is the surveyed peak divided by 3 to 4. For the carotid it follows from the mean flow rates of §3, 6.1 and 6.5 mL/s. A flow rate $Q$ fixes the entrance length without the diameter, since $\mathrm{Re}\,D = 4Q/(\pi\nu)$ and therefore $L_e = 0.0556\cdot 4Q/(\pi\nu)$.
 
-| Steady part (ours, except the vessel lengths) | Aorta | Carotid |
-|----|----|----|
-| Mean Reynolds number, at 32 and 8 mm | 786 to 2279 | 296 to 314 |
-| Entrance length in diameters | 44 to 127 | 16 to 17 |
-| Entrance length | 1.4 to 4.1 m | 131 to 140 mm |
-| Vessel length in published models | 4.0 cm [Kim and Tithof 2025, Table 4] | 126 mm [Kim and Tithof 2025, Table 2], 17.7 cm [Kim and Tithof 2025, Table 4], and 20.8 cm [Kim and Tithof 2025, Table 4] |
+| Steady part (ours, except the vessel lengths) | Aorta                                 | Carotid                                                                                                                   |
+|-----------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| Mean Reynolds number, at 32 and 8 mm          | 786 to 2279                           | 296 to 314                                                                                                                |
+| Entrance length in diameters                  | 44 to 127                             | 16 to 17                                                                                                                  |
+| Entrance length                               | 1.4 to 4.1 m                          | 131 to 140 mm                                                                                                             |
+| Vessel length in published models             | 4.0 cm [Kim and Tithof 2025, Table 4] | 126 mm [Kim and Tithof 2025, Table 2], 17.7 cm [Kim and Tithof 2025, Table 4], and 20.8 cm [Kim and Tithof 2025, Table 4] |
 
 The vessel lengths are parameters of one-dimensional models, copied by a review from earlier work (Kim and Tithof 2025). The ascending aorta is only 1 to 3% as long as its entrance region. The shortest carotid ends before its steady flow is developed, and the two longer ones are developed over their last 21 to 37% (ours).
 
@@ -276,14 +276,14 @@ Laboratory studies avoid the question with long tubes. In an experiment with wat
 
 ### Assumptions and what they remove
 
-| Assumption | What the solution no longer shows | Evidence for the two arteries |
-|----|----|----|
-| Developed flow | Higher wall shear near an inlet or branch | Fails in the aorta. In the carotid the speed on the axis is undeveloped over most of the length, the wall shear only near the inlet (§4) |
-| Straight vessel | Secondary flow across the section | Both vessels are curved or end in a branch |
-| Rigid wall | Travelling waves, storage of blood, changes of diameter | Waves need a model with a length (cm3) |
-| Axisymmetric flow | Skewed jets, swirl, most turbulence | See the narrowing below |
-| Plane flow | Round jets, swirl, three-dimensional turbulence | The jet may skew, at a threshold of its own |
-| Constant viscosity | Shear thinning | Small effect at peak flow in healthy large arteries (cm1) |
+| Assumption         | What the solution no longer shows                       | Evidence for the two arteries                                                                                                            |
+|--------------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Developed flow     | Higher wall shear near an inlet or branch               | Fails in the aorta. In the carotid the speed on the axis is undeveloped over most of the length, the wall shear only near the inlet (§4) |
+| Straight vessel    | Secondary flow across the section                       | Both vessels are curved or end in a branch                                                                                               |
+| Rigid wall         | Travelling waves, storage of blood, changes of diameter | Waves need a model with a length (cm3)                                                                                                   |
+| Axisymmetric flow  | Skewed jets, swirl, most turbulence                     | See the narrowing below                                                                                                                  |
+| Plane flow         | Round jets, swirl, three-dimensional turbulence         | The jet may skew, at a threshold of its own                                                                                              |
+| Constant viscosity | Shear thinning                                          | Small effect at peak flow in healthy large arteries (cm1)                                                                                |
 
 *Curvature* changes the problem and does not only correct it. In a curved tube harmonics may no longer be added [Blood flow lecture notes, Warsaw 2005, 2.2.1. Steady flow in a curved tube], because the equations become nonlinear. In a simulation of one patient’s narrowed carotid, with water as the fluid [Mancini et al. 2019, Methods] and a constant inflow at the peak rate [Mancini et al. 2019, Methods], the flow became unstable upstream of the narrowing already [Mancini et al. 2019, General Flow Features], which the authors attribute to the curvature and the non-parabolic inflow of the internal carotid. The Reynolds number was 1380 [Mancini et al. 2019, Methods], 3.3 times the value in blood [Mancini et al. 2019, Discussion], so the result does not show that the same happens in blood (cm5).
 
@@ -321,23 +321,23 @@ The survey (Williamson et al. 2024), the review of one-dimensional models (Kim a
 
 #### Table of values (research level)
 
-| Quantity | Value | Population or model | Source and status |
-|----|----|----|----|
-| Diameter, ascending aorta and common carotid | 32.0 and 8.00 mm | arteries at rest, chosen for laboratory models | survey, each from one cited paper, as in cm1 |
-| Diameter, common carotid | 6.9 mm, SD 0.66 mm | 33 healthy volunteers, 50 segments | measured, ultrasound, 2005 volume |
-| Peak Reynolds number | 3144 to 6836, and 556 to 716 | in-vivo studies | survey |
-| Womersley number | 15.0 to 20.6, and 5.66 to 6.46 | in-vivo studies | survey |
-| Peak over mean flow, aorta | 3 to 4 | healthy aorta, from the title of the cited study | survey, citing another paper |
-| Mean and peak flow, common carotid | 6.13 and 8.68 mL/s | typical waveform, subjects not stated | input of a simulation (Mancini et al. 2019) |
-| Mean and peak flow, common carotid | 6.51 and 10.76 mL/s | model of the arterial network | computed, 2005 volume |
-| Density, viscosity, heart rate | 1060 kg/m³, 3.5 mPa·s, 1.2 Hz | illustrative adult at rest | values of cm1, assumed constant |
-| Length, common carotid | 126, 177, and 208 mm | parameters of one-dimensional models, vessels of 5.3, 9.5, and 8.3 mm | copied by a review |
-| Length, ascending aorta | 4.0 cm | parameter of a one-dimensional model | copied by a review |
-| Mean wall shear stress, common carotid | about 1.3 Pa | subjects not stated in the passage | measured shear rate times an estimated viscosity, 2005 volume |
-| Mean wall shear stress, common carotid | 0.83 ± 0.15 Pa, and 0.65 Pa | subjects not stated, and network model | measured by other authors, and computed, 2005 volume |
-| Profile exponent $\gamma$ | 9 | not stated | copied by a review |
-| Wall factors, entrance constant | 1.80, 6.32, and 0.0556 | rigid straight tube | computed for this lecture |
-| Waveforms of §3 | three shapes | invented | no measured waveform was used |
+| Quantity                                     | Value                          | Population or model                                                   | Source and status                                             |
+|----------------------------------------------|--------------------------------|-----------------------------------------------------------------------|---------------------------------------------------------------|
+| Diameter, ascending aorta and common carotid | 32.0 and 8.00 mm               | arteries at rest, chosen for laboratory models                        | survey, each from one cited paper, as in cm1                  |
+| Diameter, common carotid                     | 6.9 mm, SD 0.66 mm             | 33 healthy volunteers, 50 segments                                    | measured, ultrasound, 2005 volume                             |
+| Peak Reynolds number                         | 3144 to 6836, and 556 to 716   | in-vivo studies                                                       | survey                                                        |
+| Womersley number                             | 15.0 to 20.6, and 5.66 to 6.46 | in-vivo studies                                                       | survey                                                        |
+| Peak over mean flow, aorta                   | 3 to 4                         | healthy aorta, from the title of the cited study                      | survey, citing another paper                                  |
+| Mean and peak flow, common carotid           | 6.13 and 8.68 mL/s             | typical waveform, subjects not stated                                 | input of a simulation (Mancini et al. 2019)                   |
+| Mean and peak flow, common carotid           | 6.51 and 10.76 mL/s            | model of the arterial network                                         | computed, 2005 volume                                         |
+| Density, viscosity, heart rate               | 1060 kg/m³, 3.5 mPa·s, 1.2 Hz  | illustrative adult at rest                                            | values of cm1, assumed constant                               |
+| Length, common carotid                       | 126, 177, and 208 mm           | parameters of one-dimensional models, vessels of 5.3, 9.5, and 8.3 mm | copied by a review                                            |
+| Length, ascending aorta                      | 4.0 cm                         | parameter of a one-dimensional model                                  | copied by a review                                            |
+| Mean wall shear stress, common carotid       | about 1.3 Pa                   | subjects not stated in the passage                                    | measured shear rate times an estimated viscosity, 2005 volume |
+| Mean wall shear stress, common carotid       | 0.83 ± 0.15 Pa, and 0.65 Pa    | subjects not stated, and network model                                | measured by other authors, and computed, 2005 volume          |
+| Profile exponent $\gamma$                    | 9                              | not stated                                                            | copied by a review                                            |
+| Wall factors, entrance constant              | 1.80, 6.32, and 0.0556         | rigid straight tube                                                   | computed for this lecture                                     |
+| Waveforms of §3                              | three shapes                   | invented                                                              | no measured waveform was used                                 |
 
 ## 7. Summary and defaults
 

@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e1-compute-and-distillation/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Siméoni et al. 2025, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. This is the first lecture of the series on faster and cheaper self-supervised pretraining of vision models; it assumes supervised deep learning and the Vision Transformer, and no self-supervised learning.*
+*This is the first lecture of the series on faster and cheaper self-supervised pretraining of vision models; it assumes supervised deep learning and the Vision Transformer, and no self-supervised learning.*
 
 ## Introduction
 
@@ -17,15 +17,15 @@ This lecture asks two questions. Where does the compute of a self-supervised pre
 
 **Related lectures.** The stages of a from-scratch pretraining run, and the lecture of this series that treats each, are:
 
-| Stage | What can be made cheaper | Lecture |
-|:---|:---|:---|
-| Data | duplicates, curation, online batch selection | Lecture 4 |
-| Tokens | fewer or cheaper tokens, lower resolution | Lecture 3 |
-| Backbone | architecture, progressive growth | Lecture 5 |
-| Objective | targets and losses without a teacher network | Lecture 2 |
-| Optimiser | update rules and schedules | Lecture 5 |
-| Hardware | numerical precision, memory | Lecture 5 |
-| Teacher-dependent route | distillation from pretrained models | this lecture |
+| Stage                   | What can be made cheaper                     | Lecture      |
+|:------------------------|:---------------------------------------------|:-------------|
+| Data                    | duplicates, curation, online batch selection | Lecture 4    |
+| Tokens                  | fewer or cheaper tokens, lower resolution    | Lecture 3    |
+| Backbone                | architecture, progressive growth             | Lecture 5    |
+| Objective               | targets and losses without a teacher network | Lecture 2    |
+| Optimiser               | update rules and schedules                   | Lecture 5    |
+| Hardware                | numerical precision, memory                  | Lecture 5    |
+| Teacher-dependent route | distillation from pretrained models          | this lecture |
 
 How the savings of several stages combine is the subject of Lecture 6.
 
@@ -87,16 +87,16 @@ with $h$ the GPU-hours. We use the vendors’ peak dense BF16 throughputs (BF16 
 
 Worked numbers at 35% MFU (our arithmetic):
 
-| Run | GPU-hours | Kind | FLOP at 35% MFU |
-|:---|---:|:---|---:|
-| V-JEPA 2 ViT-g at 64 × 384² from the start | 525,600 A100 | projected | 2.07 × 10²³ |
-| DINOv3 ViT-7B teacher | 61,440 H100 | reported | 7.66 × 10²² |
-| V-JEPA 2 ViT-g, progressive resolution | 62,571 A100 | derived | 2.46 × 10²² |
-| DINOv2 ViT-g/14 | 22,016 A100 | reported | 8.65 × 10²¹ |
-| MAE ViT-H/14 | about 12,000 A100 | reading of a ratio | 4.72 × 10²¹ |
-| I-JEPA ViT-H/14 | at most 1,152 A100 | reported bound | 4.53 × 10²⁰ |
-| Theia (student; size not stated) | 152 H100 | marginal | 1.89 × 10²⁰ |
-| Proteus ViT-S/14 (student) | 240 A100 | marginal | 9.43 × 10¹⁹ |
+| Run                                        |          GPU-hours | Kind               | FLOP at 35% MFU |
+|:-------------------------------------------|-------------------:|:-------------------|----------------:|
+| V-JEPA 2 ViT-g at 64 × 384² from the start |       525,600 A100 | projected          |     2.07 × 10²³ |
+| DINOv3 ViT-7B teacher                      |        61,440 H100 | reported           |     7.66 × 10²² |
+| V-JEPA 2 ViT-g, progressive resolution     |        62,571 A100 | derived            |     2.46 × 10²² |
+| DINOv2 ViT-g/14                            |        22,016 A100 | reported           |     8.65 × 10²¹ |
+| MAE ViT-H/14                               |  about 12,000 A100 | reading of a ratio |     4.72 × 10²¹ |
+| I-JEPA ViT-H/14                            | at most 1,152 A100 | reported bound     |     4.53 × 10²⁰ |
+| Theia (student; size not stated)           |           152 H100 | marginal           |     1.89 × 10²⁰ |
+| Proteus ViT-S/14 (student)                 |           240 A100 | marginal           |     9.43 × 10¹⁹ |
 
 The largest over the smallest FLOP value (V-JEPA 2’s projection over Proteus, both on A100s, so 525,600 / 240) is 2,190, more than three orders of magnitude. In GPU-hours the smallest row is Theia’s 152 H100-hours, but an H100-hour carries about 3.2 times the peak throughput of an A100-hour, so in FLOP Theia’s run is larger than Proteus’s. If every run reaches the same MFU, changing it scales every row by the same factor, so it changes neither the order nor the ratios. Runs with different utilisation or number formats break this. Changing the assumed peak of one GPU type shifts all its rows together.
 
@@ -214,13 +214,13 @@ The first term counts the query, key, value, and output projections ($4 \times 2
 
 Worked numbers for ViT-L, $d = 1{,}024$ (our arithmetic):
 
-| Input | Tokens $N$ | Attention pairs relative to 196 | Attention share of layer FLOPs |
-|:---|---:|---:|---:|
-| 224 px image | 196 | 1× | 3.1% |
-| 16-frame 224 px clip | 1,568 | 64× | 20.3% |
-| 16-frame 256 px clip | 2,048 | 109.2× | 25.0% |
-| 1,024 px page | 4,096 | 436.7× | 40.0% |
-| 64-frame 384 px clip | 18,432 | 8,844× | 75.0% |
+| Input                | Tokens $N$ | Attention pairs relative to 196 | Attention share of layer FLOPs |
+|:---------------------|---------------:|--------------------------------:|-------------------------------:|
+| 224 px image         |            196 |                              1× |                           3.1% |
+| 16-frame 224 px clip |          1,568 |                             64× |                          20.3% |
+| 16-frame 256 px clip |          2,048 |                          109.2× |                          25.0% |
+| 1,024 px page        |          4,096 |                          436.7× |                          40.0% |
+| 64-frame 384 px clip |         18,432 |                          8,844× |                          75.0% |
 
 The attention term equals the per-token work at $N = 6d$, 6,144 tokens for ViT-L. Well below that, cost grows almost linearly in tokens, and well above it almost quadratically. Near it, neither holds: the local growth exponent is one plus the attention share, 1.5 at $N = 6d$ itself (ours).
 
@@ -417,15 +417,15 @@ In the break-even of §6, the scoring belongs to $C_S$: a student trained by dat
 
 ### Results by recipe
 
-| Recipe | Teacher(s) | Data | Student | Reported cost | Headline result | Compared with | Comparability limit |
-|:---|:---|:---|:---|:---|:---|:---|:---|
-| DINOv3 students | ViT-7B (61,440 H100-h) | LVD-1689M | ViT-S to H+, ConvNeXt-T to L | not reported | family of 9 web students | from-scratch training (DINOv2 ablation, ViT-L only) | student costs unknown; teacher inference shared |
-| Proteus | DINOv2-g/14 (and others) | ImageNet-1K, 1.2M | ViT-S/B/L | ViT-S (distilled from DINOv2-B/14): 30 h on 8 A100 | ImageNet linear 86.2 vs 86.3 (L) | DINOv2-L, 142M images | dense tasks lag at small scale; marginal cost only |
-| AM-RADIO | CLIP, DINOv2, SAM | DataComp-1B, no labels | ViT-H/16, E-RADIO | not reported | one backbone for three teachers | each teacher | mode switch above 512 px |
-| RADIOv2.5 | DFN CLIP, SigLIP, DINOv2-g, SAM-H | DataComp-1B | ViT-B (98M) to larger | not reported | ADE20K 48.94 mIoU (B) | DINOv2-g: 48.68 to 49.5 in three other papers | best of three probe resolutions; different papers |
-| Theia | CLIP, DINOv2, ViT | ImageNet-1K | ViT-B (86M) | 152 H100-h, 8 GPUs (student size not stated) | best on 3 of 4 robot tasks | E-RADIO (390M), DINOv2-L (303M) | teacher features precomputed; extraction cost not stated |
-| SigLIP 2 ACID | SigLIP 2 So400m (fine-tuned) | image–text pairs selected by teacher and learner | ViT-B/16, B/32 | 4B examples of fine-tuning, plus 1B examples of fine-tuning the teacher | larger gains over the baselines for the B-sized models, attributed by the authors to this stage | SigLIP and other open-weight image–text encoders | no run without the stage; scoring cost not reported |
-| Geospatial students | TerraMind-L; CROMA-L | SSL4EO-S12 satellite images | ViT-T/S/B (CROMA: Base only) | TerraMind-B student: 43 A6000-h, one GPU | +1.87 to +3.02 mean mIoU over released models of the same size (PANGAEA, nine tasks); CROMA-B +2.05 | released models pretrained from scratch (TerraMind-B: 9,216 A100-h in its appendix, 4,608 by its main text) | A6000 against A100 hours; TerraMind students differ in design; only CROMA’s comparison matches architecture and data |
+| Recipe              | Teacher(s)                        | Data                                             | Student                      | Reported cost                                                           | Headline result                                                                                     | Compared with                                                                                               | Comparability limit                                                                                                  |
+|:--------------------|:----------------------------------|:-------------------------------------------------|:-----------------------------|:------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------|
+| DINOv3 students     | ViT-7B (61,440 H100-h)            | LVD-1689M                                        | ViT-S to H+, ConvNeXt-T to L | not reported                                                            | family of 9 web students                                                                            | from-scratch training (DINOv2 ablation, ViT-L only)                                                         | student costs unknown; teacher inference shared                                                                      |
+| Proteus             | DINOv2-g/14 (and others)          | ImageNet-1K, 1.2M                                | ViT-S/B/L                    | ViT-S (distilled from DINOv2-B/14): 30 h on 8 A100                      | ImageNet linear 86.2 vs 86.3 (L)                                                                    | DINOv2-L, 142M images                                                                                       | dense tasks lag at small scale; marginal cost only                                                                   |
+| AM-RADIO            | CLIP, DINOv2, SAM                 | DataComp-1B, no labels                           | ViT-H/16, E-RADIO            | not reported                                                            | one backbone for three teachers                                                                     | each teacher                                                                                                | mode switch above 512 px                                                                                             |
+| RADIOv2.5           | DFN CLIP, SigLIP, DINOv2-g, SAM-H | DataComp-1B                                      | ViT-B (98M) to larger        | not reported                                                            | ADE20K 48.94 mIoU (B)                                                                               | DINOv2-g: 48.68 to 49.5 in three other papers                                                               | best of three probe resolutions; different papers                                                                    |
+| Theia               | CLIP, DINOv2, ViT                 | ImageNet-1K                                      | ViT-B (86M)                  | 152 H100-h, 8 GPUs (student size not stated)                            | best on 3 of 4 robot tasks                                                                          | E-RADIO (390M), DINOv2-L (303M)                                                                             | teacher features precomputed; extraction cost not stated                                                             |
+| SigLIP 2 ACID       | SigLIP 2 So400m (fine-tuned)      | image–text pairs selected by teacher and learner | ViT-B/16, B/32               | 4B examples of fine-tuning, plus 1B examples of fine-tuning the teacher | larger gains over the baselines for the B-sized models, attributed by the authors to this stage     | SigLIP and other open-weight image–text encoders                                                            | no run without the stage; scoring cost not reported                                                                  |
+| Geospatial students | TerraMind-L; CROMA-L              | SSL4EO-S12 satellite images                      | ViT-T/S/B (CROMA: Base only) | TerraMind-B student: 43 A6000-h, one GPU                                | +1.87 to +3.02 mean mIoU over released models of the same size (PANGAEA, nine tasks); CROMA-B +2.05 | released models pretrained from scratch (TerraMind-B: 9,216 A100-h in its appendix, 4,608 by its main text) | A6000 against A100 hours; TerraMind students differ in design; only CROMA’s comparison matches architecture and data |
 
 The table compares within rows, not across them. Costs are on different GPUs or unreported, teachers differ, and the results are measured with different protocols.
 

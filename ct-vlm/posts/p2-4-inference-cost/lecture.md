@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p2-4-inference-cost/ · Version 0.18 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liang et al. 2026c, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 60 minutes at the default depth. Numbers marked “our derivation” are computed in the figure code, or in a separate calculation script, from published model configurations, not measured.*
+*Numbers marked “our derivation” are computed in the figure code, or in a separate calculation script, from published model configurations, not measured.*
 
 ## Introduction
 
@@ -39,10 +39,10 @@ Memory is counted in bytes per number. The running example uses bfloat16, a 16-b
 
 A GPU holds weights and the KV cache in its main memory (on data-centre GPUs such as the H100, high-bandwidth memory, HBM. Smaller cards such as the L4 use other memory types) and computes in units that read from it. Two numbers bound what it can do: its peak rate of FLOPs and its memory bandwidth. Two GPUs recur in this lecture.
 
-| GPU | memory | bandwidth | BF16 peak, dense |
-|----|----|----|----|
-| NVIDIA L4 | 24 GB [NVIDIA L4 Tensor Core GPU, Product Specifications] | 300 GB/s [NVIDIA L4 Tensor Core GPU, Product Specifications] | 121 TFLOP/s |
-| NVIDIA H100 SXM | 80 GB [NVIDIA H100 GPU, Product Specifications] | 3.35 TB/s [NVIDIA H100 GPU, Product Specifications] | 989.5 TFLOP/s |
+| GPU             | memory                                                    | bandwidth                                                    | BF16 peak, dense |
+|-----------------|-----------------------------------------------------------|--------------------------------------------------------------|------------------|
+| NVIDIA L4       | 24 GB [NVIDIA L4 Tensor Core GPU, Product Specifications] | 300 GB/s [NVIDIA L4 Tensor Core GPU, Product Specifications] | 121 TFLOP/s      |
+| NVIDIA H100 SXM | 80 GB [NVIDIA H100 GPU, Product Specifications]           | 3.35 TB/s [NVIDIA H100 GPU, Product Specifications]          | 989.5 TFLOP/s    |
 
 NVIDIA’s pages give 242 TFLOPS for the L4 [NVIDIA L4 Tensor Core GPU, Product Specifications] and 1,979 TFLOPS for the H100 SXM [NVIDIA H100 GPU, Product Specifications], both marked as figures with sparsity, a pattern of zero weights that dense models do not have. The L4 page states that specifications are one-half lower without sparsity [NVIDIA L4 Tensor Core GPU, Product Specifications]. The dense column above applies the same halving to the H100 (our assumption for the H100). ORCA’s measurements were made on a B200. The B200’s specifications are not among our sources, so this lecture computes bounds for the L4 and the H100 only.
 
@@ -90,11 +90,11 @@ For a deployment estimate, the cache formula is exact but not sufficient: a serv
 
 Serving many requests at once requires one cache per request. Pope et al. stress that unlike the weights, the KV cache is unique for each sequence in the batch [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’]. With BF16 weights and a BF16 cache, and ignoring activations, the number of CTs (13,824 visual + 464 text tokens) whose caches fit at once is (our derivation):
 
-| model | cache per CT | L4 (24 GB) | H100 (80 GB) | at 21,760 visual tokens: L4 / H100 |
-|----|----|----|----|----|
-| Llama-3.1-8B | 1.87 GB | 4 | 34 | 2 / 21 |
-| Llama-3.1-8B, 5:1 local–global (variant) | 0.41 GB | 19 | 157 | 13 / 112 |
-| Qwen3.5-4B | 0.52 GB | 30 | 138 | 20 / 91 |
+| model                                    | cache per CT | L4 (24 GB) | H100 (80 GB) | at 21,760 visual tokens: L4 / H100 |
+|------------------------------------------|--------------|------------|--------------|------------------------------------|
+| Llama-3.1-8B                             | 1.87 GB      | 4          | 34           | 2 / 21                             |
+| Llama-3.1-8B, 5:1 local–global (variant) | 0.41 GB      | 19         | 157          | 13 / 112                           |
+| Qwen3.5-4B                               | 0.52 GB      | 30         | 138          | 20 / 91                            |
 
 An FP8 cache roughly doubles each count (8 and 68 for Llama-3.1-8B). The counts are upper bounds: memory allocators waste space unless the cache is paged. PagedAttention’s authors measured that in earlier systems only 20.4% - 38.2% of the KV cache memory is used to store the actual token states [Kwon et al. 2023, 1. Introduction], because each request reserved space for its maximum length.
 
@@ -202,18 +202,18 @@ The two papers illustrate a reporting gap. MedGemma 1.5 states that per-finding 
 
 The table summarises what each lever changes, for the running example (Llama-3.1-8B, one CT of 13,824 visual tokens). Figures are our derivation unless cited.
 
-| lever | prefill FLOPs | KV cache | decode time per token | what it requires or risks |
-|----|----|----|----|----|
-| fewer visual tokens (13,824 → 216; P2.1–P2.3) | 244 → 3.9 TFLOP | 1.82 GB → 37 MB | 5.02 → 4.49 ms (H100, batch 1); 21.9 → 4.8 ms at batch 32 | information lost in compression (see below) |
-| grouped-query attention (vs 32 KV heads) | slightly lower | 7.28 → 1.82 GB | 7.13 → 5.02 ms (H100, including the MHA variant’s larger key/value projections) | set at training, or by uptraining (continuing to train a converted checkpoint) |
-| 5:1 local–global layers, window 1,024 | 244 → 208 TFLOP | 1.82 → 0.40 GB | slightly lower | long-range access only in global layers; set at training |
-| hybrid linear attention (Qwen3.5-4B layout) | attention 11% of total | fixed state for 24 of 32 layers | lower | retrieval from a fixed state is harder; set at training |
-| FP8 KV cache | unchanged | halved | lower at large batch | small accuracy change, to be checked |
-| 8-bit weights | unchanged (faster with W8A8 kernels, 8-bit weights and activations, or FP8) | unchanged | 5.02 → 2.78 to 2.97 ms (H100) | see §6 |
-| 4-bit weights | unchanged | unchanged | 5.02 → 1.66 to 1.93 ms (H100) | see §6 |
-| paged KV memory | unchanged | less waste | unchanged | serving software |
-| prefix caching (18 questions) | 17× less for the set | one cache kept resident | unchanged | prompt order: image first, exact in arithmetic but not bitwise |
-| FlashAttention | unchanged | unchanged | unchanged | exact in arithmetic, not bitwise (last-bit differences can change a generated report, ours); saves activation memory and traffic |
+| lever                                         | prefill FLOPs                                                               | KV cache                        | decode time per token                                                           | what it requires or risks                                                                                                        |
+|-----------------------------------------------|-----------------------------------------------------------------------------|---------------------------------|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| fewer visual tokens (13,824 → 216; P2.1–P2.3) | 244 → 3.9 TFLOP                                                             | 1.82 GB → 37 MB                 | 5.02 → 4.49 ms (H100, batch 1); 21.9 → 4.8 ms at batch 32                       | information lost in compression (see below)                                                                                      |
+| grouped-query attention (vs 32 KV heads)      | slightly lower                                                              | 7.28 → 1.82 GB                  | 7.13 → 5.02 ms (H100, including the MHA variant’s larger key/value projections) | set at training, or by uptraining (continuing to train a converted checkpoint)                                                   |
+| 5:1 local–global layers, window 1,024         | 244 → 208 TFLOP                                                             | 1.82 → 0.40 GB                  | slightly lower                                                                  | long-range access only in global layers; set at training                                                                         |
+| hybrid linear attention (Qwen3.5-4B layout)   | attention 11% of total                                                      | fixed state for 24 of 32 layers | lower                                                                           | retrieval from a fixed state is harder; set at training                                                                          |
+| FP8 KV cache                                  | unchanged                                                                   | halved                          | lower at large batch                                                            | small accuracy change, to be checked                                                                                             |
+| 8-bit weights                                 | unchanged (faster with W8A8 kernels, 8-bit weights and activations, or FP8) | unchanged                       | 5.02 → 2.78 to 2.97 ms (H100)                                                   | see §6                                                                                                                           |
+| 4-bit weights                                 | unchanged                                                                   | unchanged                       | 5.02 → 1.66 to 1.93 ms (H100)                                                   | see §6                                                                                                                           |
+| paged KV memory                               | unchanged                                                                   | less waste                      | unchanged                                                                       | serving software                                                                                                                 |
+| prefix caching (18 questions)                 | 17× less for the set                                                        | one cache kept resident         | unchanged                                                                       | prompt order: image first, exact in arithmetic but not bitwise                                                                   |
+| FlashAttention                                | unchanged                                                                   | unchanged                       | unchanged                                                                       | exact in arithmetic, not bitwise (last-bit differences can change a generated report, ours); saves activation memory and traffic |
 
 ORCA measures what compression costs in information only partly. In its probing of COLIPRI’s tokens, ORCA’s own compressor at 216 tokens matches the uncompressed tokens on disease and size (disease AUROC and size R² 0.848 and 0.727 at 13,824 tokens [Liang et al. 2026c, Table 3], 0.852 and 0.720 at 216 [Liang et al. 2026c, Table 3]), while other compressors lose more, for example grid averaging with a size R² of 0.681 at 216 [Liang et al. 2026c, Table 3]. The uncompressed reference is itself a weak probe of location (R² 0.252), so matching it is a modest bar (our reading). But its text-generation table (Table 6: Text generation results on CT-RATE, single seed [Liang et al. 2026c, Table 6]) compares noise tokens, grid averaging, MedPruner-DINS, and ORCA at 27 and 216 tokens and has no uncompressed row, so the report-quality cost of going from 13,824 to 216 tokens is not given.
 

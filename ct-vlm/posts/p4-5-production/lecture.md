@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-5-production/ · Version 0.16 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 3.9 Training and implementation details], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed from a stated model, most of them in the figure code, not taken from a paper. This lecture builds on P2.4 (inference cost), P3.2 (memory of model states) and P1.1 (preprocessing and storage formats), and sits beside P4.1–P4.4.*
+*Numbers marked “our derivation” are computed from a stated model, most of them in the figure code, not taken from a paper. This lecture builds on P2.4 (inference cost), P3.2 (memory of model states) and P1.1 (preprocessing and storage formats), and sits beside P4.1–P4.4.*
 
 ## Introduction
 
@@ -62,14 +62,14 @@ In the United States and the European Union, software intended for diagnosis is 
 
 The same CT passes through several representations on its way to the language model. Their sizes follow from shape × bytes per number (our derivation; 1 MB = 10⁶ bytes):
 
-| Representation | Shape | Bytes per number | Size |
-|----|----|----|----|
-| Thin-slice volume as stored | 512 × 512 × 512 | 2 (int16) | 268 MB |
-| The same in float32 | 512³ | 4 | 537 MB |
-| NV-Reason-CT’s input (P1.1) | 192³ at 2 mm | 4 (float32) | 28.3 MB |
-| The same in bfloat16 | 192³ | 2 | 14.2 MB |
-| Encoder output | 13,824 tokens × 864 | 2 | 23.9 MB |
-| Projected tokens (the language model’s input) | 13,824 × 2,560 | 2 | 70.8 MB |
+| Representation                                | Shape               | Bytes per number | Size    |
+|-----------------------------------------------|---------------------|------------------|---------|
+| Thin-slice volume as stored                   | 512 × 512 × 512     | 2 (int16)        | 268 MB  |
+| The same in float32                           | 512³                | 4                | 537 MB  |
+| NV-Reason-CT’s input (P1.1)                   | 192³ at 2 mm        | 4 (float32)      | 28.3 MB |
+| The same in bfloat16                          | 192³                | 2                | 14.2 MB |
+| Encoder output                                | 13,824 tokens × 864 | 2                | 23.9 MB |
+| Projected tokens (the language model’s input) | 13,824 × 2,560      | 2                | 70.8 MB |
 
 The last two rows use NV-Reason-CT’s interface: a 24×24×24 grid of 864-dimensional features [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], and a projector that maps each feature to the language model’s 2,560-dimensional embedding space without spatial merging, preserving all 13,824 visual tokens [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface]. Preprocessing shrinks the volume about tenfold (268 MB to 28 MB), mostly by resampling to 2 mm. The encoder does not shrink it further: 13,824 tokens of width 864 occupy 23.9 MB, close to the 28.3 MB float32 input, and after projection the tokens are 2.5 times larger than the input.
 
@@ -152,16 +152,16 @@ The output layer produces one score per vocabulary entry for every position at w
 
 Adding model states (P3.2) to the activations gives the memory of one step. For Llama-3.1-8B at $S = 14{,}848$ on eight GPUs (our derivation; GiB = 2³⁰ bytes):
 
-| Setting | Model states | Activations and recomputed layer | Logits | Total per GPU |
-|----|----|----|----|----|
-| Data parallel, unfused attention, no recomputation | 119.7 | 482.1 | 1.0 | 602.8 |
-| Data parallel, fused attention, no recomputation | 119.7 | 61.7 | 1.0 | 182.3 |
-| ZeRO-3, fused attention, full recomputation | 15.0 | 5.6 | 1.0 | 21.5 |
-| The same with context parallelism of degree 2 (ZeRO-3 over all eight GPUs)ᵃ | 15.0 | 2.8 | 0.5 | 18.2 |
-| LoRA (r = 16) without sharding, fused, full recomputation | 15.6 | 5.6 | 1.0 | 22.1 |
-| LoRA without sharding, fused, no recomputation | 15.6 | 61.7 | 1.0 | 78.2 |
-| QLoRA (NF4, 4-bit NormalFloat) without sharding, fused, full recomputation | 5.9 | 5.6 | 1.0 | 12.5 |
-| ZeRO-3, fused attention, no recomputation | 15.0 | 61.7 | 1.0 | 77.6 |
+| Setting                                                                     | Model states | Activations and recomputed layer | Logits | Total per GPU |
+|-----------------------------------------------------------------------------|--------------|----------------------------------|--------|---------------|
+| Data parallel, unfused attention, no recomputation                          | 119.7        | 482.1                            | 1.0    | 602.8         |
+| Data parallel, fused attention, no recomputation                            | 119.7        | 61.7                             | 1.0    | 182.3         |
+| ZeRO-3, fused attention, full recomputation                                 | 15.0         | 5.6                              | 1.0    | 21.5          |
+| The same with context parallelism of degree 2 (ZeRO-3 over all eight GPUs)ᵃ | 15.0         | 2.8                              | 0.5    | 18.2          |
+| LoRA (r = 16) without sharding, fused, full recomputation                   | 15.6         | 5.6                              | 1.0    | 22.1          |
+| LoRA without sharding, fused, no recomputation                              | 15.6         | 61.7                             | 1.0    | 78.2          |
+| QLoRA (NF4, 4-bit NormalFloat) without sharding, fused, full recomputation  | 5.9          | 5.6                              | 1.0    | 12.5          |
+| ZeRO-3, fused attention, no recomputation                                   | 15.0         | 61.7                             | 1.0    | 77.6          |
 
 ᵃ The model states are sharded over the data- and context-parallel groups together. Over a group of four they would be 29.9 GiB. The logits halve only if the 1,024 text positions are split evenly between the two GPUs. If the text tokens sit at the end of the sequence and the tokens are split into contiguous or zigzag chunks, one GPU holds all 1.0 GiB and needs 18.7 GiB.
 
@@ -210,18 +210,18 @@ Sharding saves memory at a price in communication. For $\Psi$ parameters, a ring
 
 The CT papers that report their training set-up do so in a sentence or two:
 
-| System | GPUs | Sharding or parallelism | Precision | Recomputation |
-|----|----|----|----|----|
-| NV-Reason-CT | 16 nodes × 8 H100 | not stated (Hugging Face Accelerate, TRL) | not stated | not stated |
-| RadFM | 32 A100 80 GB | FSDP | mixed precision | yes |
-| CT-CHAT (70B) | 4 A100 | ZeRO-3 | not stated | not stated |
-| M3D | 8 A100 80 GB | DeepSpeed | bf16 | not stated |
-| Med3DVLM | 8 A100 80 GB | ZeRO-2 | BF16 | not stated |
-| Med-2E3 | 2 A800 80 GB | ZeRO-3 | bfloat16 | not stated |
-| Dia-LLaMA | 2 RTX 3090 | ZeRO-2 | not stated | yes |
-| RadSight | 32 H20 | ZeRO-1 | BF16 | yes |
-| ClinFusion | H20 (number varies by stage) | ZeRO-3 + FlashAttention-2 | BF16 | yes |
-| BTB3D (report generation) | 40 H100 | ZeRO-3 | not stated | not stated |
+| System                    | GPUs                         | Sharding or parallelism                   | Precision       | Recomputation |
+|---------------------------|------------------------------|-------------------------------------------|-----------------|---------------|
+| NV-Reason-CT              | 16 nodes × 8 H100            | not stated (Hugging Face Accelerate, TRL) | not stated      | not stated    |
+| RadFM                     | 32 A100 80 GB                | FSDP                                      | mixed precision | yes           |
+| CT-CHAT (70B)             | 4 A100                       | ZeRO-3                                    | not stated      | not stated    |
+| M3D                       | 8 A100 80 GB                 | DeepSpeed                                 | bf16            | not stated    |
+| Med3DVLM                  | 8 A100 80 GB                 | ZeRO-2                                    | BF16            | not stated    |
+| Med-2E3                   | 2 A800 80 GB                 | ZeRO-3                                    | bfloat16        | not stated    |
+| Dia-LLaMA                 | 2 RTX 3090                   | ZeRO-2                                    | not stated      | yes           |
+| RadSight                  | 32 H20                       | ZeRO-1                                    | BF16            | yes           |
+| ClinFusion                | H20 (number varies by stage) | ZeRO-3 + FlashAttention-2                 | BF16            | yes           |
+| BTB3D (report generation) | 40 H100                      | ZeRO-3                                    | not stated      | not stated    |
 
 Sources:
 
@@ -323,18 +323,18 @@ P2.4 covers number formats, outlier-aware methods (LLM.int8, GPTQ, AWQ, SmoothQu
 
 Each row names a measurement and the evidence that it can move when accuracy does not, or says that no quantisation study has measured it yet. W4A4KV4 denotes 4-bit weights, activations, and KV cache.
 
-| Audit item | What to measure, quantised against reference | Evidence that it can diverge from accuracy |
-|----|----|----|
-| Task accuracy by format | Report metrics (clinical F1 per finding, P4.4), visual question answering (VQA), each prompt format in use | Llama-3.1-8B, INT4: −11.2% on MedMCQA but −23.0% on HealthBench |
-| High-risk subgroups | The same metrics on urgent findings | Qwen2.5-7B: −3.0% overall, −26.8% on emergencies (n = 19); −9.4% under INT8 |
-| Safety behaviour | Refusal of harmful requests | Qwen2.5-7B: refusal 0.373 → 0.307 under INT4, the most accuracy-robust model |
-| Rationale | Whether the explanation still supports the answer | W4A4KV4: accuracy 31.80 → 36.80, supporting rationales 90.40 → 56.54 |
-| Calibration | Calibration of confidences under the scoring rule in use | Without post-hoc calibration, the scoring rule reverses which of two models looks better calibrated |
-| Agreement | Agreement of answers and reports with the reference model | W4A4KV4: agreement with full precision 48.66 while accuracy rose |
-| Vision encoder | Encoder outputs or downstream metrics after encoder quantisation | No 3D CT VLM study; 3D segmentation INT8 changes mean Dice by at most 0.006 (below) |
-| Serving path | The same metrics on the deployed engine and kernels | vLLM vs Hugging Face: CE-F1 shift of about 0.01 (§5) |
-| False findings | Findings in the draft that the reference reading does not contain (hallucinated findings), per finding | Not measured for generated findings. Binary hallucination detection (Med-HALT) changed by −3.8% to +0.6% under INT4 |
-| Laterality | Left–right errors in findings and reports | Not measured in the quantisation studies cited here |
+| Audit item              | What to measure, quantised against reference                                                               | Evidence that it can diverge from accuracy                                                                          |
+|-------------------------|------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| Task accuracy by format | Report metrics (clinical F1 per finding, P4.4), visual question answering (VQA), each prompt format in use | Llama-3.1-8B, INT4: −11.2% on MedMCQA but −23.0% on HealthBench                                                     |
+| High-risk subgroups     | The same metrics on urgent findings                                                                        | Qwen2.5-7B: −3.0% overall, −26.8% on emergencies (n = 19); −9.4% under INT8                                         |
+| Safety behaviour        | Refusal of harmful requests                                                                                | Qwen2.5-7B: refusal 0.373 → 0.307 under INT4, the most accuracy-robust model                                        |
+| Rationale               | Whether the explanation still supports the answer                                                          | W4A4KV4: accuracy 31.80 → 36.80, supporting rationales 90.40 → 56.54                                                |
+| Calibration             | Calibration of confidences under the scoring rule in use                                                   | Without post-hoc calibration, the scoring rule reverses which of two models looks better calibrated                 |
+| Agreement               | Agreement of answers and reports with the reference model                                                  | W4A4KV4: agreement with full precision 48.66 while accuracy rose                                                    |
+| Vision encoder          | Encoder outputs or downstream metrics after encoder quantisation                                           | No 3D CT VLM study; 3D segmentation INT8 changes mean Dice by at most 0.006 (below)                                 |
+| Serving path            | The same metrics on the deployed engine and kernels                                                        | vLLM vs Hugging Face: CE-F1 shift of about 0.01 (§5)                                                                |
+| False findings          | Findings in the draft that the reference reading does not contain (hallucinated findings), per finding     | Not measured for generated findings. Binary hallucination detection (Med-HALT) changed by −3.8% to +0.6% under INT4 |
+| Laterality              | Left–right errors in findings and reports                                                                  | Not measured in the quantisation studies cited here                                                                 |
 
 The sources of the rows, in order. On HealthBench, Llama-3.1-8B loses −23.0% overall (from 0.494 to 0.380) [Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal], and its INT4 MedMCQA change is in Table 1: 0.178 → 0.158, −11.2% [Twagirayezu and Mitra 2026, Table 1]. Qwen2.5-7B shows a smaller overall drop (−3.0%) but its emergency subgroup degrades by −26.8% under INT4 (from 0.289 to 0.212) [Twagirayezu and Mitra 2026, INT4 GPTQ Degradation Is Model-Dependent, Not Universal], and even under INT8 Qwen2.5-7B shows −9.4% INT8 degradation on emergency scenarios [Twagirayezu and Mitra 2026, INT8 GPTQ Preserves Performance on MCQ Benchmarks]. The authors treat this finding as a preliminary signal warranting targeted follow-up rather than a definitive result [Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification] because the subgroup has 19 items. On safety, Qwen2.5-7B loses 17.8% of its refusal rate under INT4 (0.373 → 0.307), notable because Qwen2.5-7B was also the most accuracy-robust model on MCQ benchmarks, demonstrating that accuracy robustness does not predict safety robustness [Twagirayezu and Mitra 2026, MedSafetyBench: Harmful Request Refusal]. The same study’s hallucination benchmark is binary hallucination detection using the reasoning_FCT split of Med-HALT [Twagirayezu and Mitra 2026, Benchmarks], and on Med-HALT, the hallucination detection benchmark, INT4 degradation is minimal [Twagirayezu and Mitra 2026, Task-Type Sensitivity: Broad Knowledge Degrades More Than Focused Reasoning], from −3.8% (Med42-8B) to +0.6% (BioMistral-7B). Judging given statements is a different task from not generating false findings, so this result limits the false-findings row but does not measure it.
 

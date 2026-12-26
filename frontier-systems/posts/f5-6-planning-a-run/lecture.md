@@ -1,9 +1,9 @@
 # Planning a training run
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-6-planning-a-run/ · Version 0.10 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-6-planning-a-run/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 2 General Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows one plan of a large training run, from the parameters and tokens to GPU-hours, days, power, contract, and cost, and states how uncertain each of them is. Reading time about 40 minutes at the default depth, without the optional boxes. Choose a depth at the top of the page: Intuition (summaries, no equations), Mechanism (the default), or Research (adds images in the budget and the test of an external cost estimate). Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, 1.4, and 5.1 to 5.3. It is optional, and it is not financial advice.*
+*This lecture follows one plan of a large training run, from the parameters and tokens to GPU-hours, days, power, contract, and cost, and states how uncertain each of them is. Choose a depth at the top of the page: Intuition (summaries, no equations), Mechanism (the default), or Research (adds images in the budget and the test of an external cost estimate). Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, 1.4, and 5.1 to 5.3. It is optional, and it is not financial advice.*
 
 ## Introduction
 

@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Epstein et al. 2015, ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 30 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1 and refers to cm2 for harmonics, impedance, and terminal circuits.*
+*Hover to see the passage they rest on. This lecture builds on cm1 and refers to cm2 for harmonics, impedance, and terminal circuits.*
 
 ## Introduction
 
@@ -11,11 +11,11 @@ When the left ventricle ejects, the aorta next to the heart widens first and the
 
 The ascending aorta and the common carotid artery of an illustrative adult at rest are the running example, as in cm1, with diameters adopted by a survey of published values (Williamson et al. 2024). The aortic bifurcation, where the abdominal aorta divides into the two common iliac arteries, serves as the example of a reflecting site. The speeds and Womersley numbers in the table are the estimates of cm1, with a density of 1060 kg/m³ and a viscosity of 3.5 mPa·s.
 
-| Quantity | Ascending aorta | Common carotid |
-|----|----|----|
-| Diameter at rest | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] |
-| Peak speed of the blood (cm1) | 0.32 to 0.71 m/s | 0.23 to 0.30 m/s |
-| Womersley number at 1.2 Hz (cm1) | 24.2 | 6.0 |
+| Quantity                         | Ascending aorta                                                   | Common carotid                                                    |
+|----------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
+| Diameter at rest                 | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] |
+| Peak speed of the blood (cm1)    | 0.32 to 0.71 m/s                                                  | 0.23 to 0.30 m/s                                                  |
+| Womersley number at 1.2 Hz (cm1) | 24.2                                                              | 6.0                                                               |
 
 **Overview.** §1 averages the balance laws of cm1 over the cross-section. The average leaves two gaps: the velocity profile, filled by an assumption in §2, and the relation between pressure and area, filled by a tube law in §3. §4 derives the wave speed from the tube law and compares values for the two arteries. §5 follows the waves of the full nonlinear equations along their characteristics. §6 treats reflection at a branching, and §7 the separation of a measured pulse into forward and backward waves. §8 collects what is known about the accuracy of these models and where their parameter values come from.
 
@@ -133,12 +133,12 @@ Every elastic tube law can be written as a stiffness times a function of the rel
 p - p_{\mathrm{ext}} = \rho c_0^2\; g(a), \qquad g(1) = 0, \quad g'(1) = 1 .
 $$ The first law of the table is the usual choice in a recent review (Kim and Tithof 2025), the second and third are used in a model of arterial trees (Du et al. 2015), and the last is the ring of cm1. The common form is ours. With $c_0 = 5$ m/s the stiffness $\rho c_0^2$ is 26.5 kPa, or 199 mmHg, so a 1% rise in area takes about 2 mmHg. The last two columns show the pressure and the local wave speed after the radius has grown by 10%, $a = 1.21$ (ours).
 
-| Law | $g(a)$ | Local speed $c/c_0$ | Pressure at $a = 1.21$ | $c$ at $a = 1.21$ |
-|----|----|----|----|----|
-| Linear wall | $2(\sqrt a - 1)$ | $a^{1/4}$ | 39.8 mmHg | 5.24 m/s |
-| Quadratic | $\tfrac12(a^2 - 1)$ | $a$ | 46.1 mmHg | 6.05 m/s |
-| Inverse root | $2(1 - 1/\sqrt a)$ | $a^{-1/4}$ | 36.1 mmHg | 4.77 m/s |
-| Neo-Hookean ring (cm1) | $\tfrac12(1 - a^{-2})$ | $a^{-1}$ | 31.5 mmHg | 4.13 m/s |
+| Law                    | $g(a)$  | Local speed $c/c_0$ | Pressure at $a = 1.21$ | $c$ at $a = 1.21$ |
+|------------------------|----------|---------------------|---------------------|--------------------|
+| Linear wall            | $2(\sqrt a - 1)$ | $a^{1/4}$            | 39.8 mmHg           | 5.24 m/s           |
+| Quadratic              | $\tfrac12(a^2 - 1)$ | $a$            | 46.1 mmHg           | 6.05 m/s           |
+| Inverse root           | $2(1 - 1/\sqrt a)$ | $a^{-1/4}$            | 36.1 mmHg           | 4.77 m/s           |
+| Neo-Hookean ring (cm1) | $\tfrac12(1 - a^{-2})$ | $a^{-1}$            | 31.5 mmHg           | 4.13 m/s           |
 
 For a change of 1% in area the four pressures agree to within about 2%. At 10% radius the highest exceeds the lowest by 46%. The sign of the trend matters more. With the first two laws the vessel transmits waves faster when it is full, and with the last two more slowly. Artery walls stiffen as their collagen fibres straighten (cm1), so the falling trend is the wrong one at high pressure. One network model uses a law that accounts for the components of the arterial wall [Müller et al. 2023, Section 2.2.1 Blood flow in compliant vessels].
 
@@ -285,12 +285,12 @@ The same calculation can be repeated with two published sets of model inputs for
 - **Network model.** The last aortic segment [Kim and Tithof 2025, Table 4] has an area of 1.251 cm², and each common iliac artery [Kim and Tithof 2025, Table 4] 0.694 cm².
 - **Benchmark.** The table of the source prints an initial cross-sectional area of 0.86 [Kim and Tithof 2025, Table 3] cm² for the aorta and 0.60 cm² for each iliac artery, with $h = 1.03$ [Kim and Tithof 2025, Table 3] and 0.72 mm, and the moduli of the worked example. The two numbers may be radii in cm instead.
 
-| Inputs | $c_0$, $c_1$ (m/s) | Area ratio | Speed ratio | $\mathcal R$ |
-|----|----|----|----|----|
-| Worked example | 6.27, 8.23 | 0.845 | 1.31 | +0.217 |
-| Network model | 5.08, 5.68 | 1.110 | 1.12 | +0.003 |
-| Benchmark, read as radii | 6.14, 7.27 | 0.973 | 1.18 | +0.098 |
-| Benchmark, read as areas | 7.87, 8.52 | 1.395 | 1.08 | −0.126 |
+| Inputs                   | $c_0$, $c_1$ (m/s) | Area ratio | Speed ratio | $\mathcal R$ |
+|--------------------------|--------------------------|------------|-------------|----------|
+| Worked example           | 6.27, 8.23               | 0.845      | 1.31        | +0.217   |
+| Network model            | 5.08, 5.68               | 1.110      | 1.12        | +0.003   |
+| Benchmark, read as radii | 6.14, 7.27               | 0.973      | 1.18        | +0.098   |
+| Benchmark, read as areas | 7.87, 8.52               | 1.395      | 1.08        | −0.126   |
 
 Reflection coefficient of the aortic bifurcation for four sets of model inputs (ours).
 
@@ -347,12 +347,12 @@ $$ The example gives 1.00 W/m², made up of 1.10 forward and −0.10 backward (o
 
 Each part can belong to a wave that raises the pressure (*compression*) or lowers it (*decompression*). The table lists the four cases (ours). For the two backward waves the same source states that compression decelerates the blood, and decompression accelerates it [Broyd et al. 2017, 3.2. Distal (‘myocardial’) originating waves].
 
-| Wave | $\mathrm dp$ | $\mathrm dU$ | Effect on the blood | Example |
-|----|----|----|----|----|
-| Forward compression | \+ | \+ | accelerates | onset of ejection |
-| Forward decompression | − | − | decelerates | end of ejection |
-| Backward compression | \+ | − | decelerates | reflection with $\mathcal R > 0$ |
-| Backward decompression | − | \+ | accelerates | reflection of a compression with $\mathcal R < 0$ |
+| Wave                   | $\mathrm dp$ | $\mathrm dU$ | Effect on the blood | Example                                   |
+|------------------------|----------|----------|---------------------|-------------------------------------------|
+| Forward compression    | \+       | \+       | accelerates         | onset of ejection                         |
+| Forward decompression  | −        | −        | decelerates         | end of ejection                           |
+| Backward compression   | \+       | −        | decelerates         | reflection with $\mathcal R > 0$                  |
+| Backward decompression | −        | \+       | accelerates         | reflection of a compression with $\mathcal R < 0$ |
 
 ### Dependence on the assumed wave speed
 
@@ -380,14 +380,14 @@ $$ A speed that is 20% too high subtracts a tenth of the forward wave. With a tr
 
 A review collects the reported errors of one-dimensional models against four kinds of reference (Alastruey et al. 2023).
 
-| Reference | Arteries | Pressure error | Flow error |
-|----|----|----|----|
-| 3D model, four comparisons | large healthy arteries | 1.2 to 2.1% | 2.1 to 5.0% |
-| 3D model, one comparison | with a stenosis or an aneurysm | 5.4% | 7.3% |
-| Laboratory network, two studies | 37 arteries | 2.5 and 4.0% | 10.8 and 25.6% |
-| Two other laboratory models | 9 arteries, and the aorta alone | 10.0 and 5.0% | not given |
-| Measurements in people, four studies | large arteries | 6.0 (without the abdominal aorta) to 13.0% | 7.0 and 11.0% (two studies) |
-| Measurements in animals, two studies | an aortic bypass, and the left coronary arteries | not given | 4.2 and 16.7% |
+| Reference                            | Arteries                                         | Pressure error                             | Flow error                  |
+|--------------------------------------|--------------------------------------------------|--------------------------------------------|-----------------------------|
+| 3D model, four comparisons           | large healthy arteries                           | 1.2 to 2.1%                                | 2.1 to 5.0%                 |
+| 3D model, one comparison             | with a stenosis or an aneurysm                   | 5.4%                                       | 7.3%                        |
+| Laboratory network, two studies      | 37 arteries                                      | 2.5 and 4.0%                               | 10.8 and 25.6%              |
+| Two other laboratory models          | 9 arteries, and the aorta alone                  | 10.0 and 5.0%                              | not given                   |
+| Measurements in people, four studies | large arteries                                   | 6.0 (without the abdominal aorta) to 13.0% | 7.0 and 11.0% (two studies) |
+| Measurements in animals, two studies | an aortic bypass, and the left coronary arteries | not given                                  | 4.2 and 16.7%               |
 
 Relative errors of one-dimensional models, from all entries of the review that give a number for pressure or flow.
 
@@ -414,16 +414,16 @@ Most parameter values used here are assumed, copied from earlier models, or fitt
 
 #### Origin of each parameter (research level)
 
-| Parameter | Value used here | Origin |
-|----|----|----|
-| Density, viscosity | 1060 kg/m³, 3.5 mPa·s | assumed in the sources (cm1) |
-| Diameters, aorta and carotid | 32 mm, 8 mm | adopted by the survey from a simulation study and from a paper on a laboratory model (cm1) |
-| Wave speed, aorta | 5 m/s | measured between carotid and femoral arteries at 20 years, reported second-hand |
-| Profile exponent $\zeta$ | 2 or 9 | assumed, no measurement reported in the passages read |
-| Poisson’s ratio | 0.5 | assumed, incompressible tissue |
-| $E$, $h$, and areas of benchmark vessels | §4 and §6 | copied from earlier model studies |
-| $E(r_0)$ and $h(r_0)$ | §4 | fitted to data of other studies |
-| Wall viscosity $\varphi$ | 3.0 kPa·s | measured on a sample of silicone, not in an artery |
+| Parameter                                          | Value used here       | Origin                                                                                     |
+|----------------------------------------------------|-----------------------|--------------------------------------------------------------------------------------------|
+| Density, viscosity                                 | 1060 kg/m³, 3.5 mPa·s | assumed in the sources (cm1)                                                               |
+| Diameters, aorta and carotid                       | 32 mm, 8 mm           | adopted by the survey from a simulation study and from a paper on a laboratory model (cm1) |
+| Wave speed, aorta                                  | 5 m/s                 | measured between carotid and femoral arteries at 20 years, reported second-hand            |
+| Profile exponent $\zeta$                          | 2 or 9                | assumed, no measurement reported in the passages read                                      |
+| Poisson’s ratio                                    | 0.5                   | assumed, incompressible tissue                                                             |
+| $E$, $h$, and areas of benchmark vessels | §4 and §6             | copied from earlier model studies                                                          |
+| $E(r_0)$ and $h(r_0)$                              | §4                    | fitted to data of other studies                                                            |
+| Wall viscosity $\varphi$                            | 3.0 kPa·s             | measured on a sample of silicone, not in an artery                                         |
 
 ## 9. Summary and defaults
 

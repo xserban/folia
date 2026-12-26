@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 38 minutes at the default depth. Hover to see the passage they rest on. This is the first lecture of the series and needs no earlier one.*
+*Hover to see the passage they rest on. This is the first lecture of the series and needs no earlier one.*
 
 ## Introduction
 
@@ -11,11 +11,11 @@ Before any equation of blood flow is solved, four choices have been made. Blood 
 
 Two arteries of an illustrative adult at rest serve as the running example. The ascending aorta leaves the heart, and the common carotid artery carries blood along the neck to the head. A literature survey lists their sizes and flow regimes.
 
-| Quantity | Ascending aorta | Common carotid |
-|----|----|----|
-| Diameter at rest | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] |
-| Peak Reynolds number, in vivo | 3144 to 6836 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 556 to 716 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
-| Womersley number, in vivo | 15.0 to 20.6 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 5.66 to 6.46 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
+| Quantity                      | Ascending aorta                                                             | Common carotid                                                              |
+|-------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| Diameter at rest              | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]           | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]           |
+| Peak Reynolds number, in vivo | 3144 to 6836 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 556 to 716 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’]   |
+| Womersley number, in vivo     | 15.0 to 20.6 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] | 5.66 to 6.46 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] |
 
 The survey covers 14 major arteries [Williamson et al. 2024, Methods] and rests on few measurements: seven in-vivo studies for the aorta and two for the carotid [Williamson et al. 2024, Results]. Where several studies exist, the survey averages their ranges [Williamson et al. 2024, Part 1: Literature Search], so a single study can lie outside the limits in the table. The standard deviations given for the two limits of the Reynolds number are 1357 and 1570 in the aorta [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] and 129 and 72 in the carotid [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’]. Across the 14 arteries the survey also includes irregular and diseased vessels [Williamson et al. 2024, Part 1: Literature Search]. The two dimensionless numbers in the table are defined and computed in §4.
 
@@ -109,11 +109,11 @@ Both are orders of magnitude. For a flow that only swings back and forth, as a s
 
 An *aneurysm* is a local widening. In the abdominal aorta below the kidneys it is diagnosed when the diameter exceeds 1.5 times its normal size, about 3 cm [Ramazanli et al. 2025, 1. Introduction], and above 6 cm the risk of rupture is 10 to 20% per year [Ramazanli et al. 2025, 1. Introduction]. Take a healthy diameter of 20 mm, which is 3 cm divided by 1.5, and the lower surveyed peak Reynolds number of this segment, 1324 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’]. These inputs do not fit each other exactly: the survey gives a Womersley number of 12 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’] for the segment, which would need a diameter of 15.9 mm, and 20 mm gives 15.1 (ours). Send the same flow rate through a wider tube. The mean speed falls as $1/D^2$, so the section estimate falls as $1/D^3$ and the wall estimate as $1/D^2$.
 
-| Diameter | Section estimate $8U/D$ | Viscosity relative to $\mu_\infty$, section | Wall estimate $U/\delta$ | Viscosity relative to $\mu_\infty$, wall |
-|----|----|----|----|----|
-| 20 mm (healthy) | 87 s⁻¹ | 1.40 | 330 s⁻¹ | 1.17 |
-| 30 mm | 26 s⁻¹ | 1.87 | 147 s⁻¹ | 1.28 |
-| 60 mm | 3 s⁻¹ | 4.30 | 37 s⁻¹ | 1.69 |
+| Diameter        | Section estimate $8U/D$ | Viscosity relative to $\mu_\infty$, section | Wall estimate $U/\delta$ | Viscosity relative to $\mu_\infty$, wall |
+|-----------------|--------------------------|----------------------------------------|-----------------------|-------------------------------------|
+| 20 mm (healthy) | 87 s⁻¹                   | 1.40                                   | 330 s⁻¹               | 1.17                                |
+| 30 mm           | 26 s⁻¹                   | 1.87                                   | 147 s⁻¹               | 1.28                                |
+| 60 mm           | 3 s⁻¹                    | 4.30                                   | 37 s⁻¹                | 1.69                                |
 
 The same flow rate through three diameters, with the Carreau law (ours).
 
@@ -258,11 +258,11 @@ The estimate uses the fundamental frequency and a single wave without reflection
 
 ### The choice of model
 
-| Model | Unknowns | Condition | Not represented |
-|----|----|----|----|
-| 3D | $\mathbf u, p$ at every point | Continuum (§1), mesh fine enough for any turbulence | Individual cells |
-| 1D | $A, Q, p$ along the axis | Radius small against wavelength and length, slowly varying radius | Velocity profile, separation, flow in curved and branching regions |
-| 0D | $Q, p$ per compartment | Compartment short against the wavelength, $U$ small against $c$ | Wave travel and reflection within a compartment |
+| Model | Unknowns                 | Condition                                                                 | Not represented                                                    |
+|-------|--------------------------|---------------------------------------------------------------------------|--------------------------------------------------------------------|
+| 3D    | $\mathbf u, p$ at every point  | Continuum (§1), mesh fine enough for any turbulence                       | Individual cells                                                   |
+| 1D    | $A, Q, p$ along the axis  | Radius small against wavelength and length, slowly varying radius         | Velocity profile, separation, flow in curved and branching regions |
+| 0D    | $Q, p$ per compartment | Compartment short against the wavelength, $U$ small against $c$ | Wave travel and reflection within a compartment                    |
 
 Complex flow patterns, for example near bifurcations or in separated flow, require a three-dimensional solution [Shi et al. 2011, Introduction], and one-dimensional models can represent wave transmission [Shi et al. 2011, Introduction]. Within its conditions a reduced model can be accurate. Several studies found similar outputs from one- and three-dimensional models [Colebank et al. 2024, Fluid Mechanics Models], and in one comparison in the aorta the pressure-flow relations were nearly identical [Colebank et al. 2024, Fluid Mechanics Models] to those of a three-dimensional model with deforming walls. The same guidelines advise that the quantity of interest should decide the model [Colebank et al. 2024, Fluid Mechanics Models]. The models are also combined: in aneurysm simulations, a three-dimensional region with a zero- or one-dimensional model at its outlets is common practice [Ramazanli et al. 2025, 3.2.3. Lumped Parameter Model] (cm7).
 
@@ -274,16 +274,16 @@ The last of the four choices interacts with the dimension. A rigid vessel cannot
 
 **In short.** Most simulations of blood flow use the same few numbers for density and viscosity. Several of them have been copied from paper to paper, and the first source is not always easy to find. The table says where each value used here was read.
 
-| Parameter | Value and source | Remark |
-|----|----|----|
-| Density of blood, $\rho$ | 1060 kg/m³ [Al-Jumaily et al. 2024, 2.2. CFD Setup] | Assumed there, not measured |
-| Newtonian viscosity, $\mu_N$ | 3.5 mPa·s [Ramazanli et al. 2025, Constitutive Models for Blood] | Review, first approximation |
-| Carreau constants | $\mu_0 = 0.056$, $\mu_\infty = 0.00345$ Pa·s, $\lambda = 3.313$ s, $n = 0.3568$ [Vijayaratnam et al. 2015, Blood Rheology Models, ‘Blood rheological model equations’] | Secondary. Original fit not read |
-| Haematocrit | 40–45% [Wajihah and Sankar 2023, Components of blood] | Review, regular human blood |
-| Diameter, ascending aorta | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | At rest, adopted by the survey from a simulation study |
-| Diameter, common carotid | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | At rest, left side, adopted by the survey from a paper on a laboratory model. An ultrasound study gives 6.9 mm (§4) |
-| Pulse wave speed | about 5 m/s at 20 years [Westerhof et al. 2020, Pulse Wave Velocity] | Secondary, carotid to femoral, used as a round value |
-| Heart rate | 1.2 Hz | Our choice |
+| Parameter                     | Value and source                                                                                                                     | Remark                                                                                                              |
+|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| Density of blood, $\rho$    | 1060 kg/m³ [Al-Jumaily et al. 2024, 2.2. CFD Setup]                                                                                  | Assumed there, not measured                                                                                         |
+| Newtonian viscosity, $\mu_N$ | 3.5 mPa·s [Ramazanli et al. 2025, Constitutive Models for Blood]                                                                     | Review, first approximation                                                                                         |
+| Carreau constants             | $\mu_0 = 0.056$, $\mu_\infty = 0.00345$ Pa·s, $\lambda = 3.313$ s, $n = 0.3568$ [Vijayaratnam et al. 2015, Blood Rheology Models, ‘Blood rheological model equations’] | Secondary. Original fit not read                                                                                    |
+| Haematocrit                   | 40–45% [Wajihah and Sankar 2023, Components of blood]                                                                                | Review, regular human blood                                                                                         |
+| Diameter, ascending aorta     | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]                                                                    | At rest, adopted by the survey from a simulation study                                                              |
+| Diameter, common carotid      | 8.00 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’]                                                                    | At rest, left side, adopted by the survey from a paper on a laboratory model. An ultrasound study gives 6.9 mm (§4) |
+| Pulse wave speed              | about 5 m/s at 20 years [Westerhof et al. 2020, Pulse Wave Velocity]                                                                 | Secondary, carotid to femoral, used as a round value                                                                |
+| Heart rate                    | 1.2 Hz                                                                                                                               | Our choice                                                                                                          |
 
 None of these values describes a particular patient. Viscosity varies with haematocrit, diameter with age, sex, and body size, and wave speed with the stiffness of the wall (standard background, not read for this lecture). How uncertain inputs of this kind propagate to a prediction is the subject of cm9.
 

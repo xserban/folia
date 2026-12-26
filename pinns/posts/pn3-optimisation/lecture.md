@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.16 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wen et al. 2026, Section 3.1 Poisson Equation, ‘Ill-Conditioning Prevents Physics-Informed Training’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 50 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on pn1 and pn2.*
+*Hover to see the passage they rest on. This lecture builds on pn1 and pn2.*
 
 ## Introduction
 
@@ -451,15 +451,15 @@ Each item names the cause it addresses and the section that explains it.
 8.  **If solutions have fronts**, resample collocation points by residual, starting from $k_R = 1$, $c_R = 1$ (§7).
 9.  **Judge by error against a reference solution.** A small residual is not a small error: on convection a loss of 10⁻³ still gave a relative error around 10⁻¹ [Rathore et al. 2024, Section 4 Good Solutions Require Near-zero Loss], and a plain PINN on reaction–diffusion at ρ = 5, ν = 5 reached 93% relative error [Krishnapriyan et al. 2021, Section 3.2 Learning reaction-diffusion, ‘Observations’]. Compare with a tuned classical solver as well (pn6).
 
-| Symptom | Likely cause | First remedy | Section |
-|:---|:---|:---|:---|
-| loss falls fast, then crawls, and the error stays high | ill-conditioning | Adam then L-BFGS, or precondition the loss | §1, §5, §6 |
-| boundary or initial term stalls, residual falls | magnitude conflict | gradient-norm or NTK weights | §3 |
-| one term’s loss rises when the other falls | directional conflict | second-order optimiser or gradient surgery | §3, §5 |
-| sharp feature blurred, broad shape right | spectral bias | Fourier features or SIREN | §2 |
-| late-time residual small, early-time large | violated causality | causal weights, curriculum | §4 |
-| error concentrated at a front | too few points there | residual-based resampling | §7 |
-| results vary strongly with the seed | several of the above | log per term, then the rows above | §8 |
+| Symptom                                                | Likely cause         | First remedy                               | Section    |
+|:-------------------------------------------------------|:---------------------|:-------------------------------------------|:-----------|
+| loss falls fast, then crawls, and the error stays high | ill-conditioning     | Adam then L-BFGS, or precondition the loss | §1, §5, §6 |
+| boundary or initial term stalls, residual falls        | magnitude conflict   | gradient-norm or NTK weights               | §3         |
+| one term’s loss rises when the other falls             | directional conflict | second-order optimiser or gradient surgery | §3, §5     |
+| sharp feature blurred, broad shape right               | spectral bias        | Fourier features or SIREN                  | §2         |
+| late-time residual small, early-time large             | violated causality   | causal weights, curriculum                 | §4         |
+| error concentrated at a front                          | too few points there | residual-based resampling                  | §7         |
+| results vary strongly with the seed                    | several of the above | log per term, then the rows above          | §8         |
 
 Symptoms, causes, and first remedies.
 
@@ -471,23 +471,23 @@ Symptoms, causes, and first remedies.
 
 The table collects the main result for each remedy with its setting. “Same protocol” means the baseline and the remedy were run by the same authors with the same network and budget, unless the cell says otherwise.
 
-| Remedy | Setting | Baseline | Reported result | Same protocol | Assessment |
-|:---|:---|:---|:---|:---|:---|
-| Preconditioned residual loss | Poisson, Allen–Cahn, and Stokes, FNO and GAOT, three seeds | PINO, PI-DeepONet, supervised | 5.1, 3.2, 1.6% against 33.1, 5.3 (PINO) and 21.4, 90.0, 39.7% (PI-DeepONet) | same authors and data; PINO on the same FNO, PI-DeepONet a different network | strong on elliptic problems, ratio to PINO 1.7 on Allen–Cahn |
-| Adam then L-BFGS | convection ($\beta = 40$), reaction, and wave, best over widths after tuning | Adam, L-BFGS | convection $4.19\times10^{-3}$ against $5.96\times10^{-2}$ | yes | consistent across three problems |
-| NNCG after Adam + L-BFGS | same | Adam + L-BFGS | convection $1.94\times10^{-3}$, wave $1.27\times10^{-2}$ | yes | a further factor of about 2 to 4 |
-| Energy natural gradient | 2D Poisson, 257 parameters, ten runs, float64, 500 against $2\times10^5$ iterations | Adam, BFGS | median $2.4\times10^{-7}$ against $1.1\times10^{-3}$ | same network, different iteration budgets | small networks only, precision matters |
-| SOAP | 10 benchmarks incl. Kolmogorov flow at Re = 10,000 | Adam within the authors’ pipeline | 3.20% against 20.4% (Kolmogorov) | yes | better than Adam on all 10, best of five optimisers on 8, by the authors of the baseline pipeline |
-| Causal weights | Allen–Cahn, same network and settings | original PINN | $1.43\times10^{-3}$ against $4.98\times10^{-1}$ | yes | strong. Little extra gain on advection once other parts are in place |
-| Learning-rate annealing | Helmholtz, $4\times50$ network, 40,000 iterations | fixed weights | $1.27\times10^{-2}$ against $1.81\times10^{-1}$ | yes | one problem, single run |
-| NTK trace weights | 1D Poisson, $\sin(4\pi x)$ | fixed weights | about two orders of magnitude lower error | yes | simple test problem |
-| Gradient balancing, RBA | cardiac quasi-static, LD = 0.05, ten seeds | fixed weights | RBA 4.59%, balancing 29.0% ($\alpha = 0.5$), fixed 7.18% | yes | one homogeneous case, adaptive not automatically better |
-| RBA (original) | Allen–Cahn, five seeds, with Fourier features and modified MLP | results from other papers | $5.8\times10^{-5}$ | no | its ablation gives Fourier features most of the gain |
-| Fourier features (in a full pipeline) | Allen–Cahn and advection at speed 80, ablation | pipeline without them | Allen–Cahn $5.84\times10^{-4}$ against $4.35\times10^{-1}$ | yes | the largest single component on Allen–Cahn, third on advection after gradient-norm weights and the temporal period |
-| Curriculum on $\beta$ | convection $\beta = 30$ | regular PINN | $2.02\times10^{-2}$ against $8.97\times10^{-1}$ | yes | one problem family |
-| RAD sampling | Burgers, 2,000 points | grid, Hammersley | 0.02% against 13.7% and 3.02% | yes | front-dominated problem, uniform sampling suffices for smooth ones |
+| Remedy                                | Setting                                                                        | Baseline                          | Reported result                                                             | Same protocol                                                                | Assessment                                                                                                         |
+|:--------------------------------------|:-------------------------------------------------------------------------------|:----------------------------------|:----------------------------------------------------------------------------|:-----------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------|
+| Preconditioned residual loss          | Poisson, Allen–Cahn, and Stokes, FNO and GAOT, three seeds                     | PINO, PI-DeepONet, supervised     | 5.1, 3.2, 1.6% against 33.1, 5.3 (PINO) and 21.4, 90.0, 39.7% (PI-DeepONet) | same authors and data; PINO on the same FNO, PI-DeepONet a different network | strong on elliptic problems, ratio to PINO 1.7 on Allen–Cahn                                                       |
+| Adam then L-BFGS                      | convection ($\beta = 40$), reaction, and wave, best over widths after tuning       | Adam, L-BFGS                      | convection $4.19\times10^{-3}$ against $5.96\times10^{-2}$                                        | yes                                                                          | consistent across three problems                                                                                   |
+| NNCG after Adam + L-BFGS              | same                                                                           | Adam + L-BFGS                     | convection $1.94\times10^{-3}$, wave $1.27\times10^{-2}$                                          | yes                                                                          | a further factor of about 2 to 4                                                                                   |
+| Energy natural gradient               | 2D Poisson, 257 parameters, ten runs, float64, 500 against $2\times10^5$ iterations | Adam, BFGS                        | median $2.4\times10^{-7}$ against $1.1\times10^{-3}$                                            | same network, different iteration budgets                                    | small networks only, precision matters                                                                             |
+| SOAP                                  | 10 benchmarks incl. Kolmogorov flow at Re = 10,000                             | Adam within the authors’ pipeline | 3.20% against 20.4% (Kolmogorov)                                            | yes                                                                          | better than Adam on all 10, best of five optimisers on 8, by the authors of the baseline pipeline                  |
+| Causal weights                        | Allen–Cahn, same network and settings                                          | original PINN                     | $1.43\times10^{-3}$ against $4.98\times10^{-1}$                                                   | yes                                                                          | strong. Little extra gain on advection once other parts are in place                                               |
+| Learning-rate annealing               | Helmholtz, $4\times50$ network, 40,000 iterations                                 | fixed weights                     | $1.27\times10^{-2}$ against $1.81\times10^{-1}$                                                   | yes                                                                          | one problem, single run                                                                                            |
+| NTK trace weights                     | 1D Poisson, $\sin(4\pi x)$                                                           | fixed weights                     | about two orders of magnitude lower error                                   | yes                                                                          | simple test problem                                                                                                |
+| Gradient balancing, RBA               | cardiac quasi-static, LD = 0.05, ten seeds                                     | fixed weights                     | RBA 4.59%, balancing 29.0% ($\alpha = 0.5$), fixed 7.18%                          | yes                                                                          | one homogeneous case, adaptive not automatically better                                                            |
+| RBA (original)                        | Allen–Cahn, five seeds, with Fourier features and modified MLP                 | results from other papers         | $5.8\times10^{-5}$                                                                    | no                                                                           | its ablation gives Fourier features most of the gain                                                               |
+| Fourier features (in a full pipeline) | Allen–Cahn and advection at speed 80, ablation                                 | pipeline without them             | Allen–Cahn $5.84\times10^{-4}$ against $4.35\times10^{-1}$                                        | yes                                                                          | the largest single component on Allen–Cahn, third on advection after gradient-norm weights and the temporal period |
+| Curriculum on $\beta$                | convection $\beta = 30$                                                            | regular PINN                      | $2.02\times10^{-2}$ against $8.97\times10^{-1}$                                                   | yes                                                                          | one problem family                                                                                                 |
+| RAD sampling                          | Burgers, 2,000 points                                                          | grid, Hammersley                  | 0.02% against 13.7% and 3.02%                                               | yes                                                                          | front-dominated problem, uniform sampling suffices for smooth ones                                                 |
 
-Evidence by remedy. Numbers are relative $L^2$ errors unless stated, from the sections cited above and, for the Fourier-feature row, from the paragraph below. {style="width:100%;"}
+Evidence by remedy. Numbers are relative $L^2$ errors unless stated, from the sections cited above and, for the Fourier-feature row, from the paragraph below.
 
 **The advection ablation.** The expert’s guide is the closest published experiment to the bolus toy: advection with speed 80 (the paper’s c = 80) and initial condition sin(x) [Wang et al. 2023, Section 7.2 Advection equation] on a periodic domain. The full pipeline (imposed temporal periodicity, Fourier features, random weight factorisation, gradient-norm weights, and causal weights) reached $1.02\times10^{-2}$. Random weight factorisation writes the weight vector of each neuron as a direction vector times a trainable scale factor assigned to each individual neuron [Wang et al. 2023, Section 4.3 Random weight factorization]. Removing one component at a time gave 7.37 × 10⁻¹ without the temporal period, 4.29 × 10⁻¹ without Fourier features, 1.31 × 10⁻² without random weight factorisation, 1.13 without gradient-norm weights, and 1.49 × 10⁻² without causal weights, against 9.51 × 10⁻¹ for a conventional PINN [Wang et al. 2023, Table 3], with columns in the order time period, Fourier feature, RWF, grad norm, causal [Wang et al. 2023, Table 3]. On this problem, gradient-norm weights, the temporal period, and Fourier features carried the result, in that order, and causal weights added little once they were in place. No seeds or repeats are reported for the ablation. The same paper’s Allen–Cahn ablation, which has no temporal period, ranks Fourier features first: the full pipeline reached 5.84 × 10⁻⁴, and disabling the Fourier feature embedding had the most significant negative impact, at 4.35 × 10⁻¹ [Wang et al. 2023, Section 7.1 Allen-Cahn equation].
 
@@ -502,12 +502,12 @@ Evidence by remedy. Numbers are relative $L^2$ errors unless stated, from the se
 
 **In short.** Physics-informed training stalls for four separable reasons: the differential operator makes the loss badly conditioned, networks learn fine detail last, the loss terms compete, and time order is ignored. Each has remedies, and several can be used together. A sensible default is to scale the problem, start with Adam and finish with a second-order method in double precision, add Fourier features when a sharp feature is expected, add causal weights for evolution problems, and judge the result against a reference solution.
 
-| Cause | What it does | What changes | Remedies | Section |
-|:---|:---|:---|:---|:---|
-| Ill-conditioning | Hessian $A^\top A$, $\kappa \propto h^{-4}$ | the metric of the step | L-BFGS, NNCG, energy natural gradient, K-FAC, SPRING, SOAP, preconditioned loss | §1, §5, §6 |
-| Spectral bias | fine detail learned last | the parametrisation | Fourier features, SIREN, subdomain normalisation | §2, §7 |
-| Term conflicts | one term dominates or opposes another | the weights | annealing, gradient-norm and NTK weights, RBA, gradient surgery, second-order steps | §3, §5 |
-| Violated causality | late times fitted first | the weights | causal weights, curriculum, time marching | §4 |
+| Cause              | What it does                          | What changes           | Remedies                                                                            | Section    |
+|:-------------------|:--------------------------------------|:-----------------------|:------------------------------------------------------------------------------------|:-----------|
+| Ill-conditioning   | Hessian $A^\top A$, $\kappa \propto h^{-4}$            | the metric of the step | L-BFGS, NNCG, energy natural gradient, K-FAC, SPRING, SOAP, preconditioned loss     | §1, §5, §6 |
+| Spectral bias      | fine detail learned last              | the parametrisation    | Fourier features, SIREN, subdomain normalisation                                    | §2, §7     |
+| Term conflicts     | one term dominates or opposes another | the weights            | annealing, gradient-norm and NTK weights, RBA, gradient surgery, second-order steps | §3, §5     |
+| Violated causality | late times fitted first               | the weights            | causal weights, curriculum, time marching                                           | §4         |
 
 The remedy map.
 

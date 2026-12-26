@@ -561,7 +561,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
+<meta name="version" content="0.22"><meta name="date" content="2026-12-26"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -573,6 +573,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
+<style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -584,6 +585,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="f7-serving-engine.md" title="Download this lecture as Markdown. Use it to discuss the lecture with an LLM.">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown. Paste it into an LLM chat to discuss the lecture.">Copy</button></div>
   </div>
+  <nav class="bar-nav" aria-label="Lectures"><a href="../f6-6-training-inference-mismatch/index.html" title="Previous: Lecture 6.6: Training-inference mismatch" aria-label="Previous: Lecture 6.6: Training-inference mismatch">←</a><a href="../f7-2-kv-cache/index.html" title="Next: Lecture 7.2: The key-value cache" aria-label="Next: Lecture 7.2: The key-value cache">→</a></nav>
   <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -597,19 +599,18 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>The serving engine</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.21. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
+
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-performance-accounting/index.html">Lecture 1.1: Performance accounting</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-3-disaggregated-serving/index.html">Lecture 7.3: Disaggregated serving</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-5-inference-quantization/index.html">Lecture 7.5: Quantisation for inference</a> · <a class="lec" href="../f7-6-fleet-operations/index.html">Lecture 7.6: Operating a serving fleet</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-4-production-monitoring/index.html">Lecture 8.4: Monitoring in production</a> · <a class="lec" href="../f8-6-deployment-accounting/index.html">Lecture 8.6: Cost and energy of a deployment</a> · <a class="lec" href="../f9-4-shipping-a-model/index.html">Lecture 9.4: Releasing a model</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture explains what happens to a request from its arrival
 to the last token of its answer, and how a serving engine processes many
-requests together. Reading time about 45 minutes at the default depth,
-without the folded boxes. Choose a depth at the top of the page:
-Intuition (a short summary before each section, and no equations),
-Mechanism (the default, with worked numbers), or Research (adds
-pipelines and the case for separate machines). Closed boxes contain
-tables and details, and the text can be understood without them. Terms
-with a dotted underline have a short definition on hover. A small number
-after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which introduces the
-key-value cache and the time of a step.
+requests together. Choose a depth at the top of the page: Intuition (a
+short summary before each section, and no equations), Mechanism (the
+default, with worked numbers), or Research (adds pipelines and the case
+for separate machines). Closed boxes contain tables and details, and the
+text can be understood without them. Terms with a dotted underline have
+a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture
+builds on 1.1, which introduces the key-value cache and the time of a
+step.
 <a class="lec" href="../f7-2-kv-cache/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.2">Lecture 7.2</a>
 continues with the memory for the caches, and 7.3 with separate machines
 for the two phases.</em></p>
@@ -626,10 +627,14 @@ cost of a token and the speed at which a user receives it.</p>
 It accepts requests, decides at every moment which of them the model
 works on, allocates the memory for their intermediate results, and
 returns the tokens.
+<a class="lec" href="../f0-2-reference-architecture/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.2">Lecture 0.2</a>
+<a class="lec" href="../f0-2-reference-architecture/index.html#the-main-systems" title="Reference architecture, section 2">§2</a>
+described the serving fleet, in which every replica of a model has such
+an engine, and
 <a class="lec" href="../f1-3-software-stack/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.3">Lecture 1.3</a>
 <a class="lec" href="../f1-3-software-stack/index.html#programs-that-run-the-model" title="Software stack, section 6">§6</a>
-placed it among the other programs that run a model. This lecture
-examines what happens inside it.</p>
+placed the engine among the other programs that run a model. This
+lecture examines what happens inside it.</p>
 <div class="runex">
 <p><strong>Running example.</strong> The model is the dense one of
 <a class="lec" href="../f1-performance-accounting/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.1">Lecture 1.1</a>,
@@ -3427,6 +3432,6 @@ advance<label id="note-64" for="sn-85" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.21 · 2026-12-25 · 76 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.22 · 2026-12-26 · 76 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

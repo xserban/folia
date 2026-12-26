@@ -1,9 +1,9 @@
 # Leaderboards and LLM judges
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.17 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.18 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Singh et al. 2025, Section 2.1 Introduction to the Arena Score], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how models are evaluated when no program can decide whether an answer is right. It follows a few votes between three models to a rating, compares a judge’s grades with those of people, and corrects the judge’s score step by step. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text for this lecture). Closed boxes hold formulas and further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (standard error and interval of a score) and refers to 6.2 (reward models).*
+*This lecture explains how models are evaluated when no program can decide whether an answer is right. It follows a few votes between three models to a rating, compares a judge’s grades with those of people, and corrects the judge’s score step by step. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text for this lecture). Closed boxes hold formulas and further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (standard error and interval of a score) and refers to 6.2 (reward models).*
 
 ## Introduction
 
@@ -521,8 +521,6 @@ Answers
 - **Old judges.** The measurements in §4 concern models from 2023 to 2025, with the exception of METR’s observation, which rests on one person’s ratings. The figures on length come from a guide and not from the original study.
 - **People as the truth.** All corrections assume that the grades by people are right. Where experts disagree, there is no single true score, and the method corrects towards the average of those who were asked.
 - **A theorem with conditions.** The limit of one half applies to grades of right or wrong and to judges that are no better than the model under test. For finer grades, the authors proved a similar limit for one method and measured gains below a factor of two for strong models [Dorner et al. 2024, Section 4 Going beyond binary evaluation, ‘Experiments on MMLU’].
-
-**Status.** New version of the text in a new form, written by an AI system. Another instance of the same model checked it against the sources, and then checked the corrections. No person has approved it.
 
 ## Further reading
 

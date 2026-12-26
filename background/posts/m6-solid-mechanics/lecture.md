@@ -3,21 +3,21 @@
 Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 17 minutes. The introduction may be added in later versions.*
+*The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections | Pointer |
-|----|----|----|
-| pn1 | S2, S5 | thin-walled tube (S2), standard linear solid and its Kelvin–Voigt limit (S5) |
-| pn3 | S2, S4, S6 | first Piola–Kirchhoff stress in Cauchy’s equation |
-| pn6 | S1, S3 |  |
-| t1 | S3, S5 | multi-mode Maxwell clot law (S5) |
-| t3 | S5 | viscoelastic modulus (S5) |
-| t4 | S1-S6 | viscoelastic clots of t4 §3 (S5) |
-| t9 | S1, S3, S4 | isochoric–volumetric split (S3) |
-| t6 | S2, S3 | wall stress (S2) |
-| cm1, cm3, cm5–cm9 | S1-S6 | cardiac fibre laws, active stress and solvers stay in cm6 and cm8 |
+| Lecture           | Sections   | Pointer                                                                      |
+|-------------------|------------|------------------------------------------------------------------------------|
+| pn1               | S2, S5     | thin-walled tube (S2), standard linear solid and its Kelvin–Voigt limit (S5) |
+| pn3               | S2, S4, S6 | first Piola–Kirchhoff stress in Cauchy’s equation                            |
+| pn6               | S1, S3     |                                                                              |
+| t1                | S3, S5     | multi-mode Maxwell clot law (S5)                                             |
+| t3                | S5         | viscoelastic modulus (S5)                                                    |
+| t4                | S1-S6      | viscoelastic clots of t4 §3 (S5)                                             |
+| t9                | S1, S3, S4 | isochoric–volumetric split (S3)                                              |
+| t6                | S2, S3     | wall stress (S2)                                                             |
+| cm1, cm3, cm5–cm9 | S1-S6      | cardiac fibre laws, active stress and solvers stay in cm6 and cm8            |
 
 ## S1. Kinematics and strain
 
@@ -297,14 +297,14 @@ The dashpot dissipates $\eta\dot\varepsilon_v^2$ per unit volume and time, non-n
 
 ### Lecture symbols
 
-| Lecture | Writes | Here |
-|----|----|----|
-| pn3 | $\mathbf P$ in Cauchy’s equation | first Piola–Kirchhoff (S2) |
+| Lecture  | Writes                                           | Here                                                     |
+|----------|--------------------------------------------------|----------------------------------------------------------|
+| pn3      | $\mathbf P$ in Cauchy’s equation                    | first Piola–Kirchhoff (S2)                               |
 | t4 §1–§2 | $P$, $F$, $C$, $W$, $\mu$ | $\mathbf P$, $\mathbf F$, $\mathbf C$, $W$, $G$ (S1–S3) |
-| t4 §3 | 1D $\sigma$, $\varepsilon$ | small strain (S1, S5) |
-| t9 | $\Psi$, $\Psi_\mathrm{iso}$, $\mathbf F$, $J$ | $W$, $W_\mathrm{iso}$, $\mathbf F$, $J$ (S3) |
-| pn4 | fluid traction, viscosity $\mu$ | M5 (planned) |
-| t6 | peak wall stress | measure unnamed |
+| t4 §3    | 1D $\sigma$, $\varepsilon$                            | small strain (S1, S5)                                    |
+| t9       | $\Psi$, $\Psi_\mathrm{iso}$, $\mathbf F$, $J$           | $W$, $W_\mathrm{iso}$, $\mathbf F$, $J$ (S3)              |
+| pn4      | fluid traction, viscosity $\mu$               | M5 (planned)                                             |
+| t6       | peak wall stress                                 | measure unnamed                                          |
 
 ### Three losses
 

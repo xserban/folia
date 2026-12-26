@@ -517,14 +517,31 @@ html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var
 @media print{#st-drawer,#st-pop,#pin-panel,.pin-btn{display:none!important}}
 </style>
 <style>body{margin:0}</style>
+<style>/* Folding of whole sections at the depths Mechanism and Research (js/fold.js; project.yaml: fold_sections: true).
+   Sections are open at first. A folded one keeps its heading and its summary ("In short"). */
+@media screen{
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2{cursor:pointer}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold>h2 .sec-toggle{display:inline-flex}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold:not([data-folded])>h2 .sec-toggle::before{transform:rotate(90deg)}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>h2 .sec-toggle::before{transform:none}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>:not(h2):not(.l1){display:none!important}
+:is([data-level="2"] .core,[data-level="3"] .core:not(.primer)).can-fold[data-folded]>.l1{display:block!important}
+}
+.fold-all{font:500 .72rem var(--sans);color:var(--ink-3);background:none;border:1px solid var(--rule);border-radius:3px;padding:.18rem .5rem;margin-left:.6rem;cursor:pointer;white-space:nowrap}
+.fold-all:hover{color:var(--ink);border-color:var(--ink-3)}
+.fold-all:focus-visible,.sec-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-level="1"] .fold-all{display:none}
+@media (max-width:48rem){.fold-all{display:none}}
+</style>
 <style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
 .sidenote-number[data-n]::after { content: attr(data-n); }
 .sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
+<meta name="version" content="0.21"><meta name="date" content="2026-12-17"><style>
 a.cite{position:relative}
+.reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
 .bar .logo::after{content:".";color:var(--accent)}.bar .bar-up{color:var(--ink-3);text-decoration:none}.bar .bar-up:hover{text-decoration:underline}
 .sn-ref{line-height:0}.sn-ref a{font:.68rem var(--sans,'Source Sans 3',system-ui,sans-serif);vertical-align:super;color:inherit;padding-left:.08em;text-decoration:none;opacity:.8}
@@ -534,6 +551,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
+<style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -545,6 +563,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="pn6-benchmarks-baselines.md" title="Download this lecture as Markdown. Use it to discuss the lecture with an LLM.">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown. Paste it into an LLM chat to discuss the lecture.">Copy</button></div>
   </div>
+  <nav class="bar-nav" aria-label="Lectures"><a href="../pn5-uncertainty/index.html" title="Previous: Lecture 5: Uncertainty for physics-informed models" aria-label="Previous: Lecture 5: Uncertainty for physics-informed models">←</a></nav>
   <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -558,7 +577,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Benchmarks, baselines, and the evidence for speedups</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.21. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+<p class="notice">Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>The PINN as one kind of surrogate,
 and its head-to-head comparisons with the finite element method, are in
 <a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
@@ -580,7 +599,7 @@ tabulates thrombosis speedups by what is timed and what is excluded, and
 (<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#a-multi-fidelity-reduction-of-the-coagulation-cascade" title="Fusing fidelities and bounding error, section 2">§2</a>)
 predicts and measures the speedup of a reduced model inside a classical
 pipeline.</p></details>
-<p><em>Reading time about 55 minutes at the default depth. Choose a
+<p><em>Choose a
 depth at the top of the page: Intuition (no equations), Mechanism (the
 default, with equations and worked numbers), or Research (adds the
 reproductions and the reporting-bias evidence in detail, the budget
@@ -3512,6 +3531,50 @@ measures model size, optimisation speed, and duration jointly
   });
   window.addEventListener("hashchange", function () { go(location.hash); });
   go(location.hash);
+})();
+</script>
+<script>/* Folding of whole sections at the depths Mechanism and Research. A click on the heading of a section folds it to its
+   summary, a second click opens it, and a button in the bar does this for all. Runs after sections.js, whose toggle
+   button it reuses; at Intuition sections.js alone decides. Pairs with css/fold.css. */
+(function () {
+  var root = document.documentElement;
+  var secs = [].filter.call(document.querySelectorAll("section.core"), function (s) { return s.querySelector(":scope > h2 .sec-toggle"); });
+  if (!secs.length) return;
+  var all = document.createElement("button");
+  function own(s) { return root.dataset.level === "2" || (root.dataset.level === "3" && !s.classList.contains("primer")); }  // Background at Research belongs to sections.js
+  function folded(s) { return s.hasAttribute("data-folded"); }
+  function label() {
+    var f = secs.every(folded);
+    all.textContent = f ? "Open all sections" : "Fold all sections";
+    secs.forEach(function (s) {
+      if (!own(s)) return;
+      var b = s.querySelector(":scope > h2 .sec-toggle");
+      b.setAttribute("aria-expanded", folded(s) ? "false" : "true");
+      b.setAttribute("aria-label", folded(s) ? "Show this section" : "Fold this section");
+    });
+  }
+  function set(s, on) { s.toggleAttribute("data-folded", on); }
+  function done() { label(); window.dispatchEvent(new Event("resize")); }   // figures drawn on a canvas measure their width again
+  secs.forEach(function (s) {
+    s.classList.add("can-fold");
+    s.querySelector(":scope > h2").addEventListener("click", function (e) {
+      if (!own(s) || e.target.closest("a") || String(getSelection())) return;
+      e.stopImmediatePropagation();
+      set(s, !folded(s)); done();
+    }, true);
+  });
+  all.type = "button"; all.className = "fold-all";
+  all.addEventListener("click", function () { var f = !secs.every(folded); secs.forEach(function (s) { set(s, f); }); done(); });
+  var bar = document.querySelector(".depth"); if (bar) bar.insertAdjacentElement("afterend", all);
+  /* a link to a place inside a folded section opens that section before the browser scrolls */
+  function open(hash) {
+    var t; try { t = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+    var s = t && t.closest("section.core[data-folded]"); if (s) { set(s, false); done(); }
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute("href")); }, true);
+  window.addEventListener("hashchange", function () { open(location.hash); });
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
+  label();
 })();
 </script>
 <script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed

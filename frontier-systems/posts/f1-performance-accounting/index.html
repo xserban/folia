@@ -566,7 +566,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<style>
+<meta name="version" content="0.30"><meta name="date" content="2026-12-26"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -578,6 +578,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot{font:14px/1.5 var(--sans,'Source Sans 3',system-ui,sans-serif);color:var(--ink-3,#6a665b);border-top:1px solid var(--rule,#d8d4c8);margin:3rem max(5vw,16px) 0;padding:1rem 0 2rem}
 .pubfoot a{color:inherit}
 </style>
+<style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -589,6 +590,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
     <button type="button" data-level="3" aria-pressed="false" title="Adds derivations and research details">Research</button>
   </div><div class="mdgrp"><a class="rd-btn rd-md" href="lecture.md" download="f1-performance-accounting.md" title="Download this lecture as Markdown. Use it to discuss the lecture with an LLM.">MD ↓</a><button type="button" class="rd-btn rd-md" id="rd-copy" title="Copy this lecture as Markdown. Paste it into an LLM chat to discuss the lecture.">Copy</button></div>
   </div>
+  <nav class="bar-nav" aria-label="Lectures"><a href="../f0-2-reference-architecture/index.html" title="Previous: Lecture 0.2: Reference architecture" aria-label="Previous: Lecture 0.2: Reference architecture">←</a><a href="../f1-2-machine-model/index.html" title="Next: Lecture 1.2: Accelerators and networks" aria-label="Next: Lecture 1.2: Accelerators and networks">→</a></nav>
   <div class="rd-tools">
     <div class="rd-aa"><button type="button" class="rd-btn rd-aab" id="rd-aa" aria-expanded="false" aria-controls="rd-panel" aria-label="Text settings" title="Text">Aa</button>
       <div class="rd-panel" id="rd-panel" hidden>
@@ -602,18 +604,17 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <main class="page"><article class="content">
 <h1>Performance accounting</h1>
 <p class="subtitle"></p>
-<p class="notice">Version 0.29. Designed for a desktop screen. Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
+
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a>. <strong>Looks ahead to</strong> <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a>. <strong>Cited by</strong> <a class="lec" href="../f0-1-model-lifecycle/index.html">Lecture 0.1: Lifecycle and scale</a> · <a class="lec" href="../f0-2-reference-architecture/index.html">Lecture 0.2: Reference architecture</a> · <a class="lec" href="../f1-2-machine-model/index.html">Lecture 1.2: Accelerators and networks</a> · <a class="lec" href="../f1-3-software-stack/index.html">Lecture 1.3: Software stack</a> · <a class="lec" href="../f1-4-delivered-performance/index.html">Lecture 1.4: Delivered performance</a> · <a class="lec" href="../f1-5-testing-debugging/index.html">Lecture 1.5: Testing and debugging</a> · <a class="lec" href="../f1-6-new-hardware/index.html">Lecture 1.6: Moving to new hardware</a> · <a class="lec" href="../f2-crawl-to-documents/index.html">Lecture 2.1: From web crawl to documents</a> · <a class="lec" href="../f2-3-token-budget/index.html">Lecture 2.3: Data mixtures and the token budget</a> · <a class="lec" href="../f2-4-documents-to-batches/index.html">Lecture 2.4: Tokenisation and data loading</a> · <a class="lec" href="../f3-0-scaling-laws/index.html">Lecture 3.0: Scaling laws</a> · <a class="lec" href="../f3-decoder-block/index.html">Lecture 3.1: The decoder block</a> · <a class="lec" href="../f3-2-attention-and-alternatives/index.html">Lecture 3.2: Attention and alternatives</a> · <a class="lec" href="../f3-3-experts-and-optimizers/index.html">Lecture 3.3: Mixture of experts and optimisers</a> · <a class="lec" href="../f3-4-low-precision-kernels/index.html">Lecture 3.4: Low-precision training</a> · <a class="lec" href="../f3-5-multimodal/index.html">Lecture 3.5: Multimodal models</a> · <a class="lec" href="../f4-sharded-data-parallelism/index.html">Lecture 4.1: Sharded data parallelism</a> · <a class="lec" href="../f4-2-tensor-sequence-context/index.html">Lecture 4.2: Tensor, sequence, and context parallelism</a> · <a class="lec" href="../f4-3-pipeline-schedules/index.html">Lecture 4.3: Pipeline schedules</a> · <a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Lecture 4.4: Expert parallelism and communication</a> · <a class="lec" href="../f4-5-composing-parallelism/index.html">Lecture 4.5: Combining forms of parallelism</a> · <a class="lec" href="../f5-2-checkpointing/index.html">Lecture 5.2: Checkpointing</a> · <a class="lec" href="../f5-4-silent-data-corruption/index.html">Lecture 5.4: Silent data corruption</a> · <a class="lec" href="../f5-6-planning-a-run/index.html">Lecture 5.6: Planning a run</a> · <a class="lec" href="../f6-0-sft-data/index.html">Lecture 6.0: Fine-tuning: data and loss</a> · <a class="lec" href="../f6-midtraining-context/index.html">Lecture 6.1: Mid-training and long context</a> · <a class="lec" href="../f6-2-preference-optimization/index.html">Lecture 6.2: Preference optimisation</a> · <a class="lec" href="../f6-3-rlvr/index.html">Lecture 6.3: RL with verifiable rewards</a> · <a class="lec" href="../f6-4-agentic-rl/index.html">Lecture 6.4: RL for agents</a> · <a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning</a> · <a class="lec" href="../f7-serving-engine/index.html">Lecture 7.1: The serving engine</a> · <a class="lec" href="../f7-2-kv-cache/index.html">Lecture 7.2: The key-value cache</a> · <a class="lec" href="../f7-4-speculative-decoding/index.html">Lecture 7.4: Speculative decoding</a> · <a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models</a> · <a class="lec" href="../f8-7-interpretability-tooling/index.html">Lecture 8.7: Interpretability tools</a> · <a class="lec" href="../f10-1-capstone/index.html">Lecture 10.1: Capstone: one model run</a>.</p></details>
 <p><em>This lecture shows how to estimate on paper the duration of a
 training or inference step, its memory footprint, and the volume of data
-exchanged between accelerators. Reading time about 45 minutes at the
-default depth, without the folded boxes. Choose a depth at the top of
-the page: Intuition (a short summary before each section, and no
-equations), Mechanism (the default, with worked numbers and a few
-formulas), or Research (at present the same text as Mechanism, because
-the derivations stand in closed boxes). The text can be understood
-without opening a box. Terms with a dotted underline have a short
-definition on hover. A small number after a statement leads to a note that names the source and the place in it.
+exchanged between accelerators. Choose a depth at the top of the page:
+Intuition (a short summary before each section, and no equations),
+Mechanism (the default, with worked numbers and a few formulas), or
+Research (at present the same text as Mechanism, because the derivations
+stand in closed boxes). The text can be understood without opening a
+box. Terms with a dotted underline have a short definition on hover. A
+small number after a statement leads to a note that names the source and the place in it.
 <a class="lec" href="../f0-1-model-lifecycle/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 0.1">Lecture 0.1</a>
 is a useful introduction, but not required.</em></p>
 <h2 id="introduction">Introduction</h2>
@@ -984,8 +985,12 @@ are performed for each byte.</p>
 <p>A model with 70 billion weights is a long sequence of such matrices.
 If each weight is used once for each token, the cost of a token follows
 directly from the number of parameters.</p>
-<p><strong>Forward.</strong> One multiplication and one addition per
-weight give 2 operations. A model with
+<p><strong>Forward.</strong> Almost all weights of a language model
+belong to matrices that are multiplied by the activations. They stand in
+the feed-forward part of each layer (often called the MLP), and in the
+projections of its attention part, which is explained below. In both
+places each weight takes part in one multiplication and one addition for
+each token, which gives 2 operations. A model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 parameters therefore requires <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px2.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>
@@ -1312,11 +1317,13 @@ of the weights.</p>
 <p>In the first phase, called <span class="term"
 data-def="The phase of inference that processes the input prompt in one pass and fills the KV cache; compute-bound once the prompt (or the batch of prompts) holds a few hundred tokens or more, even at batch size 1."
 tabindex="0">prefill</span>, all tokens of the prompt pass through the
-model together. A prompt of 2,048 tokens has the intensity of 1,400
-operations per byte calculated in
-<a class="lec self" href="#counting-operations-and-bytes">§1</a>, far
-beyond the balance point, so the accelerator can operate near its peak
-rate.</p>
+model together. All of them share one read of the weights. For a prompt
+of 2,048 tokens,
+<a class="lec self" href="#counting-operations-and-bytes">§1</a> (“A
+matrix multiply”) calculated for a typical weight matrix 275 billion
+operations and 201 MB of weights, inputs, and outputs, or about 1,400
+operations per byte. This is almost five times the balance point of 295,
+so the accelerator can operate near its peak rate.</p>
 <p>In the second phase, called <span class="term"
 data-def="The phase of inference that generates output tokens one at a time, each step reading the weights and the KV cache. On the device it is memory-bound at small batch sizes, and with long contexts often at every batch size, because each sequence reads its own cache. With few weights per GPU and a small cache, the host’s kernel-launch time can set the step instead, as in 1.3 (1.4)."
 tabindex="0">decode</span>, each new token depends on the one before it,
@@ -1720,8 +1727,10 @@ which ways still fit. <em>Simplified:</em> our calculation for an
 assumed shape of the model, one sequence at a time, without
 communication buffers or the memory of the software.</p>
 </div>
-<p>A plan should include a margin for the program itself and for
-communication buffers, which are not in our sum.</p>
+<p>Our sum contains only the training state and the activations. A plan
+should add a margin for the memory that the training software itself
+occupies on each accelerator, such as the runtime of the framework and
+the compiled programs, and for the buffers used in communication.</p>
 <div class="take">
 <p>Add up all parts for one layout before deciding that it fits, and
 check what the layout has to communicate.</p>
@@ -3817,6 +3826,6 @@ measurements<label id="note-61" for="sn-85" class="margin-toggle sidenote-number
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.29 · 2026-12-25 · 70 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.30 · 2026-12-26 · 70 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

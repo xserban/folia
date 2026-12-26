@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.16 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Roschewitz et al. 2026, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. Numbers marked “our derivation” are computed from a stated model or from published numbers, not taken from a paper.*
+*Numbers marked “our derivation” are computed from a stated model or from published numbers, not taken from a paper.*
 
 ## Introduction
 
@@ -87,17 +87,17 @@ The systems of 2025–2026 are often grouped under one heading, hybrid and agent
 
 A sixth option removes the external evidence at test time instead of adding it: train the model so that its answers depend on the right organ. ORGANIC-3D does this, and no masks or edits enter the model at test time [Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’]. P2.3 covers it in detail. §6 returns to it as a contrast with cross-checking.
 
-| System | Entry point | What decides that evidence is used | Training of the decision | Main evaluation |
-|----|----|----|----|----|
-| AMOS-MM design study | 1 input fusion | always | none | AMOS-MM validation set (400 cases), GREEN |
-| AdaRAG-CT | 2 retrieval | the model emits a retrieval token | supervised on high-perplexity sentences | CT-RATE validation, support-weighted clinical F1 |
-| MonteRET | 1 and 2, then rewrite | condition classifier per region | classifier trained; rewriter prompted | RadGenome-ChestCT test (1,564), micro F1 |
-| RadAgent | 3 tool loop | 14B policy over 10 tools, checklist | GRPO | CT-RATE test, macro/micro F1; hint injection |
-| VILA-M3 | 3 tool trigger (2D) | keyword prediction | instruction tuning | 2D benchmarks; with/without expert |
-| MedScribe | 3 tool loop, with 2 retrieval | prompted 8B policy | none | CT-RATE validation, macro F1 |
-| ACTOR | 4 active viewing | 7B vision–language policy | supervised fine-tuning (SFT), then GRPO | ActiveCTR-Bench (own), accuracy and LLM judge |
-| Rule bank (P3.3) | 5 post-hoc revision | learned rules with thresholds | LLM-proposed, data-selected | CT-RATE validation, CE-F1 (clinical-efficacy F1, macro-averaged over the 18 labels), GREEN |
-| 5C Architecture D | 5 cross-check | disagreement between tracks | none | none (proposal) |
+| System               | Entry point                   | What decides that evidence is used  | Training of the decision                | Main evaluation                                                                            |
+|----------------------|-------------------------------|-------------------------------------|-----------------------------------------|--------------------------------------------------------------------------------------------|
+| AMOS-MM design study | 1 input fusion                | always                              | none                                    | AMOS-MM validation set (400 cases), GREEN                                                  |
+| AdaRAG-CT            | 2 retrieval                   | the model emits a retrieval token   | supervised on high-perplexity sentences | CT-RATE validation, support-weighted clinical F1                                           |
+| MonteRET             | 1 and 2, then rewrite         | condition classifier per region     | classifier trained; rewriter prompted   | RadGenome-ChestCT test (1,564), micro F1                                                   |
+| RadAgent             | 3 tool loop                   | 14B policy over 10 tools, checklist | GRPO                                    | CT-RATE test, macro/micro F1; hint injection                                               |
+| VILA-M3              | 3 tool trigger (2D)           | keyword prediction                  | instruction tuning                      | 2D benchmarks; with/without expert                                                         |
+| MedScribe            | 3 tool loop, with 2 retrieval | prompted 8B policy                  | none                                    | CT-RATE validation, macro F1                                                               |
+| ACTOR                | 4 active viewing              | 7B vision–language policy           | supervised fine-tuning (SFT), then GRPO | ActiveCTR-Bench (own), accuracy and LLM judge                                              |
+| Rule bank (P3.3)     | 5 post-hoc revision           | learned rules with thresholds       | LLM-proposed, data-selected             | CT-RATE validation, CE-F1 (clinical-efficacy F1, macro-averaged over the 18 labels), GREEN |
+| 5C Architecture D    | 5 cross-check                 | disagreement between tracks         | none                                    | none (proposal)                                                                            |
 
 The table rows are summarised from the sections that follow, where each entry is sourced. Two columns matter for what follows. The fourth shows that “agentic” covers everything from a keyword trigger to a policy trained with reinforcement learning (RL). The last shows that no two systems share an evaluation: different splits, label extractors, averaging, and judges. Cross-system comparisons of the headline numbers are therefore not possible from the published results, a point §7 returns to.
 
@@ -158,16 +158,16 @@ RadAgent does not report GREEN. Its authors found that GREEN exhibited a pronoun
 
 ### VILA-M3: an expert model on demand
 
-VILA-M3 is a 2D vision–language model family (3B to 40B parameters) that learns to predict a keyword and argument, e.g. \<VISTA3D(hepatic tumor)\>, when it wants to trigger a suitable expert model; the list of available expert models is fed as a system prompt [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering \&amp; Feedback]. The expert’s output is returned to VILA-M3 as another user prompt, formatted in a conversational style [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering \&amp; Feedback]. For CT, the expert is VISTA3D, and when triggered, VISTA3D can segment the full volumetric scan even though VILA-M3 only processes 2D inputs [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering \&amp; Feedback]. The trigger is taught by instruction tuning on conversations built by running expert model inference on existing datasets [Nath et al. 2025 (VILA-M3), 3.3. Datasets].
+VILA-M3 is a 2D vision–language model family (3B to 40B parameters) that learns to predict a keyword and argument, e.g. \<VISTA3D(hepatic tumor)\>, when it wants to trigger a suitable expert model; the list of available expert models is fed as a system prompt [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp; Feedback]. The expert’s output is returned to VILA-M3 as another user prompt, formatted in a conversational style [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp; Feedback]. For CT, the expert is VISTA3D, and when triggered, VISTA3D can segment the full volumetric scan even though VILA-M3 only processes 2D inputs [Nath et al. 2025 (VILA-M3), 3.2. Expert Models Triggering &amp; Feedback]. The trigger is taught by instruction tuning on conversations built by running expert model inference on existing datasets [Nath et al. 2025 (VILA-M3), 3.3. Datasets].
 
 The paper’s quantitative evaluation is on 2D tasks (VQA, chest X-ray report generation, and classification), not CT. On those, the 40B model averages 64.3 [Nath et al. 2025 (VILA-M3), 3.1. Training Framework], against 55.7 for Med-Gemini [Nath et al. 2025 (VILA-M3), 3.1. Training Framework] and 58.6 for task-specific state-of-the-art models [Nath et al. 2025 (VILA-M3), 3.1. Training Framework]. The with-and-without-expert ablation is the informative part for this lecture:
 
 | VILA-M3 | GREEN on MIMIC-CXR, without expert | with expert | CheXpert classification F1, without | with |
-|----|----|----|----|----|
-| 3B | 39.4 | 39.1 | 57.4 | 60.7 |
-| 8B | 39.8 | 39.7 | 61.4 | 60.5 |
-| 13B | 39.3 | 39.3 | 55.8 | 61.5 |
-| 40B | 39.2 | 39.2 | 59.4 | 61.0 |
+|---------|------------------------------------|-------------|-------------------------------------|------|
+| 3B      | 39.4                               | 39.1        | 57.4                                | 60.7 |
+| 8B      | 39.8                               | 39.7        | 61.4                                | 60.5 |
+| 13B     | 39.3                               | 39.3        | 55.8                                | 61.5 |
+| 40B     | 39.2                               | 39.2        | 59.4                                | 61.0 |
 
 The rows are from the paper’s report-generation table (3B [Nath et al. 2025 (VILA-M3), 4.3. Benchmarking], 8B [Nath et al. 2025 (VILA-M3), 4.3. Benchmarking], 13B [Nath et al. 2025 (VILA-M3), 4.3. Benchmarking], 40B [Nath et al. 2025 (VILA-M3), 4.3. Benchmarking]) and CheXpert table (3B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies], 8B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies], 13B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies], 40B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies]). With an expert classifier in the loop, report GREEN is unchanged or slightly lower, and CheXpert classification F1 rises for three of the four sizes and falls for the 8B model. On ChestX-ray14 classification, average F1 rises for all four sizes, for example from 45.8 to 50.8 for 8B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies] and from 47.1 to 51.3 for 40B [Nath et al. 2025 (VILA-M3), 4.5. Ablation Studies]. The expert’s evidence reaches classification answers, where it can be copied, more than free-text reports. The 64.3% average and the MIMIC-CXR GREEN values of about 39 are sometimes cited as 3D CT results. They come from 2D tasks, mostly chest X-ray.
 
@@ -233,12 +233,12 @@ The policy is Qwen2.5-VL-7B fine-tuned on the 108K trajectories, freezing the vi
 
 The two trained agents of this lecture, in the terms of the Background section (our summary of §2 and this section; RadAgent’s paper does not name a state):
 
-|  | RadAgent | ACTOR |
-|----|----|----|
-| Environment state | the CT volume and the artefacts later tools use (masks, selected slices) | the viewer’s $s_t = (z_t, b_t, w_t)$: selected slices, zoom box, and window |
+|                       | RadAgent                                                                                    | ACTOR                                                                                     |
+|-----------------------|---------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Environment state     | the CT volume and the artefacts later tools use (masks, selected slices)                    | the viewer’s $s_t = (z_t, b_t, w_t)$: selected slices, zoom box, and window                               |
 | What the policy reads | the task and its history: the CT-Chat draft, the scratchpad, and all tool calls and outputs | the task, the viewer’s state $s_t$, and the history of earlier actions and observations |
-| Actions | a call to one of ten tools, or the final report | a call to one of five viewer tools, or the final answer |
-| Observations | a draft, answers to questions, 18 probabilities, and masks and slices that later tools use | a rendered 2D image or a structured measurement |
+| Actions               | a call to one of ten tools, or the final report                                             | a call to one of five viewer tools, or the final answer                                   |
+| Observations          | a draft, answers to questions, 18 probabilities, and masks and slices that later tools use  | a rendered 2D image or a structured measurement                                           |
 
 For our scan, a question such as “Is there a pericardial effusion, and how large is it?” would be answered by a trajectory like: `scroll` to the cardiac level (six key frames in lung and mediastinal windows), `set_window("mediastinum")`, `zoom_in` on the heart, `measure_lesion("pericardial effusion")`, then the answer. The paper reports that `set_window` is rare (1.7%) as most tasks are adequately served by the default lung window; it is primarily invoked for mediastinal structures (pericardial effusion, lymph nodes) [Qian et al. 2026 (ACTOR), B.2 Calling statistics].
 
@@ -252,13 +252,13 @@ The benchmark, ActiveCTR-Bench, has 7,112 items in seven tasks. Its ground-truth
 
 Closed-ended items (multiple choice) are scored by accuracy; open-ended answers by the LLM judge’s score, which the paper abbreviates LLM-J.
 
-| ActiveCTR-Bench | Presence | Localization | Measurement | Change | Closed avg. (%) | Open avg. (LLM judge) |
-|----|----|----|----|----|----|----|
-| GPT-5.4, fixed images | 68.4 | 29.3 | 59.4 | 32.3 | 47.3 | 22.7 |
-| Qwen2.5-VL-7B (base), fixed images | 49.3 | 31.8 | 42.0 | 20.3 | 35.8 | 21.4 |
-| ActiveCTReasoner after SFT | 67.8 | 58.8 | 97.3 | 50.6 | 68.6 | 41.0 |
-| ActiveCTReasoner after GRPO | 75.4 | 61.4 | 98.6 | 57.4 | 73.2 | 44.2 |
-| RadAgent, ACTOR’s protocol | 53.7 | 11.6 | 29.1 | 19.3 | 27.3 | 32.1 |
+| ActiveCTR-Bench                    | Presence | Localization | Measurement | Change | Closed avg. (%) | Open avg. (LLM judge) |
+|------------------------------------|----------|--------------|-------------|--------|-----------------|-----------------------|
+| GPT-5.4, fixed images              | 68.4     | 29.3         | 59.4        | 32.3   | 47.3            | 22.7                  |
+| Qwen2.5-VL-7B (base), fixed images | 49.3     | 31.8         | 42.0        | 20.3   | 35.8            | 21.4                  |
+| ActiveCTReasoner after SFT         | 67.8     | 58.8         | 97.3        | 50.6   | 68.6            | 41.0                  |
+| ActiveCTReasoner after GRPO        | 75.4     | 61.4         | 98.6        | 57.4   | 73.2            | 44.2                  |
+| RadAgent, ACTOR’s protocol         | 53.7     | 11.6         | 29.1        | 19.3   | 27.3            | 32.1                  |
 
 The rows are from the paper’s main table (GPT-5.4 [Qian et al. 2026 (ACTOR), Section 5.2 Main Results], base [Qian et al. 2026 (ACTOR), Section 5.2 Main Results], SFT [Qian et al. 2026 (ACTOR), Section 5.2 Main Results], GRPO [Qian et al. 2026 (ACTOR), Section 5.2 Main Results]) and its appendix comparison with agents (RadAgent [Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt]. The same appendix table lists 3DMedAgent at 37.5 [Qian et al. 2026 (ACTOR), D.1 Agentic SystemPrompt] closed-ended). The non-agentic baselines of the main table are not given the volume: baselines receive single-turn pre-rendered best-view images with per-task image counts matched to the agentic setting, while our model explores CT volumes through multi-turn tool calls [Qian et al. 2026 (ACTOR), Section 5.1 Setup].
 
@@ -385,18 +385,18 @@ Four pieces of CT evidence and one chest X-ray method bear on cross-checking. No
 
 ### A ledger
 
-| System | Claim | What was measured | Against what | Caveat |
-|----|----|----|----|----|
-| RadAgent | More accurate reports | Macro F1 +5.8, micro F1 +5.1 on CT-RATE’s official held-out split; significant on RadChestCT (§2) | CT-Chat, its own drafting tool | Baseline macro F1 ≈ 16.4; no classifier-only control; reward contains the evaluation metric |
-| RadAgent | Robust to misleading input | Hint robustness 83.7% vs 58.9% (§3) | CT-Chat | One perturbation type; 1,000 studies |
-| RadAgent | Transparent, faithful | Hint acknowledgement 37.0% vs 0.0% (§3) | CT-Chat, which has no channel to acknowledge | LLM-labelled; authors call it an upper bound |
-| ACTOR | Better CT question answering | 73.2% closed, 44.2 LLM judge on its own benchmark (§4) | VLMs given fixed best-view images; prompted-tool VLMs with the same five tools (appendix) | Measurement answers and tool share masks; tool removal takes Measurement to 54.9% |
-| ACTOR | Helps radiologists | 68.8 → 76.0% accuracy, 4.2 → 2.8 min (§4) | Same readers, earlier days | 3 readers, 100 cases, key frames not volumes, fixed order |
-| AdaRAG-CT | Retrieval when needed helps | Support-weighted F1 +0.025 over the base model, +0.018 from retrieval at inference (8B) (§5) | Base model; RAG-trained model with retrieval off | Fixed interval N = 5 scores higher; main-table baselines copied from papers |
-| MonteRET | Retrieval recovers missed findings | Micro F1 0.122 → 0.420 (§5) | Matched model with recall 0.073 | Two thirds of the gain is lost without retrieval (one-at-a-time drops are not additive); external cohort 0.139 vs 0.139 |
-| VILA-M3 | Expert models add precision | CheXpert gains for 3 of 4 sizes, ChestX-ray14 for 4 of 4; report GREEN unchanged or lower (§2) | Same model without expert | 2D, chest X-ray; no CT report evaluation |
-| MedScribe | Tool-grounded agent helps a VLM | CT-CHAT 0.09 → 0.24 macro F1 (§2) | CT-CHAT | Template mode without VLM is best (0.32); 0.26 without the tool-calling loop; rule-based reports from tool features 0.27–0.29 |
-| 5C Architecture D | Cross-checking catches errors | Nothing (§6) | — | Proposal; figures unsourced |
+| System            | Claim                              | What was measured                                                                                 | Against what                                                                              | Caveat                                                                                                                        |
+|-------------------|------------------------------------|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| RadAgent          | More accurate reports              | Macro F1 +5.8, micro F1 +5.1 on CT-RATE’s official held-out split; significant on RadChestCT (§2) | CT-Chat, its own drafting tool                                                            | Baseline macro F1 ≈ 16.4; no classifier-only control; reward contains the evaluation metric                                   |
+| RadAgent          | Robust to misleading input         | Hint robustness 83.7% vs 58.9% (§3)                                                               | CT-Chat                                                                                   | One perturbation type; 1,000 studies                                                                                          |
+| RadAgent          | Transparent, faithful              | Hint acknowledgement 37.0% vs 0.0% (§3)                                                           | CT-Chat, which has no channel to acknowledge                                              | LLM-labelled; authors call it an upper bound                                                                                  |
+| ACTOR             | Better CT question answering       | 73.2% closed, 44.2 LLM judge on its own benchmark (§4)                                            | VLMs given fixed best-view images; prompted-tool VLMs with the same five tools (appendix) | Measurement answers and tool share masks; tool removal takes Measurement to 54.9%                                             |
+| ACTOR             | Helps radiologists                 | 68.8 → 76.0% accuracy, 4.2 → 2.8 min (§4)                                                         | Same readers, earlier days                                                                | 3 readers, 100 cases, key frames not volumes, fixed order                                                                     |
+| AdaRAG-CT         | Retrieval when needed helps        | Support-weighted F1 +0.025 over the base model, +0.018 from retrieval at inference (8B) (§5)      | Base model; RAG-trained model with retrieval off                                          | Fixed interval N = 5 scores higher; main-table baselines copied from papers                                                   |
+| MonteRET          | Retrieval recovers missed findings | Micro F1 0.122 → 0.420 (§5)                                                                       | Matched model with recall 0.073                                                           | Two thirds of the gain is lost without retrieval (one-at-a-time drops are not additive); external cohort 0.139 vs 0.139       |
+| VILA-M3           | Expert models add precision        | CheXpert gains for 3 of 4 sizes, ChestX-ray14 for 4 of 4; report GREEN unchanged or lower (§2)    | Same model without expert                                                                 | 2D, chest X-ray; no CT report evaluation                                                                                      |
+| MedScribe         | Tool-grounded agent helps a VLM    | CT-CHAT 0.09 → 0.24 macro F1 (§2)                                                                 | CT-CHAT                                                                                   | Template mode without VLM is best (0.32); 0.26 without the tool-calling loop; rule-based reports from tool features 0.27–0.29 |
+| 5C Architecture D | Cross-checking catches errors      | Nothing (§6)                                                                                      | —                                                                                         | Proposal; figures unsourced                                                                                                   |
 
 The ledger is our summary of the sections above, where each number is sourced.
 

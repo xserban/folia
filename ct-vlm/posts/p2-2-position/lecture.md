@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p2-2-position/ · Version 0.15 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Vaswani et al. 2017, Section 3.2 Attention, ‘3.2.3 Applications of Attention in our Model’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 60 minutes at the default depth. This lecture follows Phase 1 (P1.1–P1.3), whose shapes it reuses, and sits beside P2.1 (projectors and compression), P2.3 (region tokens and faithfulness) and P2.4 (inference cost).*
+*This lecture follows Phase 1 (P1.1–P1.3), whose shapes it reuses, and sits beside P2.1 (projectors and compression), P2.3 (region tokens and faithfulness) and P2.4 (inference cost).*
 
 ## Introduction
 
@@ -89,11 +89,11 @@ so $w$ varies fastest. In an axial stack reoriented to a standard frame, which N
 
 **Worked example.** For $H = W = 24$, and with the illustrative layout above, the neighbour one step along each axis sits at sequence offset
 
-| Step in the volume | Physical step | Offset in the sequence |
-|:---|:---|---:|
-| one token to the side ($w \pm 1$) | 16 mm left or right | 1 |
-| one token forward or back ($h \pm 1$) | 16 mm anterior or posterior | 24 |
-| one token up or down ($d \pm 1$) | 16 mm cranial or caudal | 576 |
+| Step in the volume                  | Physical step               | Offset in the sequence |
+|:------------------------------------|:----------------------------|-----------------------:|
+| one token to the side ($w \pm 1$)     | 16 mm left or right         |                      1 |
+| one token forward or back ($h \pm 1$) | 16 mm anterior or posterior |                     24 |
+| one token up or down ($d \pm 1$)      | 16 mm cranial or caudal     |                    576 |
 
 Conversely, the last token of a row ($w = 23$) and the first token of the next row ($w = 0$) are consecutive in the sequence but 23 tokens, 368 mm, apart in the patient. Across a slice boundary, sequence neighbours are a whole slice apart. Raster order keeps one axis local and scatters the other two.
 
@@ -245,12 +245,12 @@ For volumes, ClinFusion runs a native 3D encoder and a 2D path in parallel. $S =
 
 #### Fusion and position compared (research level)
 
-| Design | What reaches the language model | In-plane position | Depth position |
-|:---|:---|:---|:---|
-| Med-2E3 | 3D tokens (1D order) + one slice-weighted 2D token map | 3D tokens and the 2D map | 3D tokens only; averaged out of the 2D map |
-| ClinFusion | 4 anchor slices of fused 2D tokens | kept (fusion pairs features at the same place); position IDs not stated, Qwen3-VL’s default MRoPE would give in-plane and frame indices | 4 anchors plus a 4-deep 3D map seen by each anchor |
-| RadSight (CT) | flattened 3D tokens | in the encoder; position IDs in Qwen3-VL not stated | in the encoder; not stated |
-| Med3DVLM | 32 + 256 mixed tokens | token-mixing weights fix the order | as in-plane |
+| Design        | What reaches the language model                        | In-plane position                                                                                                                       | Depth position                                     |
+|:--------------|:-------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------|
+| Med-2E3       | 3D tokens (1D order) + one slice-weighted 2D token map | 3D tokens and the 2D map                                                                                                                | 3D tokens only; averaged out of the 2D map         |
+| ClinFusion    | 4 anchor slices of fused 2D tokens                     | kept (fusion pairs features at the same place); position IDs not stated, Qwen3-VL’s default MRoPE would give in-plane and frame indices | 4 anchors plus a 4-deep 3D map seen by each anchor |
+| RadSight (CT) | flattened 3D tokens                                    | in the encoder; position IDs in Qwen3-VL not stated                                                                                     | in the encoder; not stated                         |
+| Med3DVLM      | 32 + 256 mixed tokens                                  | token-mixing weights fix the order                                                                                                      | as in-plane                                        |
 
 None of the four describes passing the volume’s depth coordinate to the language model. The 1D statement is safe for Med-2E3 (Phi-3-mini) and Med3DVLM (Qwen2.5-7B). RadSight and ClinFusion run on Qwen3-VL, whose native scheme is MRoPE, and neither says which indices the fused or flattened tokens receive.
 
@@ -318,13 +318,13 @@ When tokens are dropped, the survivors can keep their original position IDs, lea
 
 ### Ablations of positional and fusion components
 
-| Paper | What is varied | Setting | Effect |
-|:---|:---|:---|:---|
-| OmniCT | SCE switched on and off with VSC and MHP fixed (in effect the tri-axial positional embedding) | 3D benchmarks, single run | average score 62.17 → 63.68 alone; 65.37 → 66.15 with OSE |
-| Med-2E3 | 2D branch, 3D branch, both | CT-RATE report BLEU, sampled training subset | BLEU 3D 26.44, 2D 24.06, both 29.96 |
-| Med-2E3 | slice weighting rule | as above | BLEU max 27.36, mean 28.56, Gaussian 27.09, random 27.93, TG-IS 29.96 |
-| ClinFusion | 3D encoder removed at inference | 3D VQA and report F1, data subset | VQA 65.8 → 62.8; F1 15.7 → 11.7 |
-| Med3DVLM | projector (MLP vs MLP-Mixer, hybrid inputs fixed) | M3D-Cap METEOR | METEOR 15.68 → 36.42 |
+| Paper      | What is varied                                                                                | Setting                                      | Effect                                                                |
+|:-----------|:----------------------------------------------------------------------------------------------|:---------------------------------------------|:----------------------------------------------------------------------|
+| OmniCT     | SCE switched on and off with VSC and MHP fixed (in effect the tri-axial positional embedding) | 3D benchmarks, single run                    | average score 62.17 → 63.68 alone; 65.37 → 66.15 with OSE             |
+| Med-2E3    | 2D branch, 3D branch, both                                                                    | CT-RATE report BLEU, sampled training subset | BLEU 3D 26.44, 2D 24.06, both 29.96                                   |
+| Med-2E3    | slice weighting rule                                                                          | as above                                     | BLEU max 27.36, mean 28.56, Gaussian 27.09, random 27.93, TG-IS 29.96 |
+| ClinFusion | 3D encoder removed at inference                                                               | 3D VQA and report F1, data subset            | VQA 65.8 → 62.8; F1 15.7 → 11.7                                       |
+| Med3DVLM   | projector (MLP vs MLP-Mixer, hybrid inputs fixed)                                             | M3D-Cap METEOR                               | METEOR 15.68 → 36.42                                                  |
 
 Each row is a single comparison in a single paper. None reports variation across seeds, so none of the differences can be set against a noise scale, and the metrics differ between rows. The Med3DVLM row changes the projector, not the positional scheme, but its token-mixing layer is the only component in the table whose weights are tied to token positions (§4).
 

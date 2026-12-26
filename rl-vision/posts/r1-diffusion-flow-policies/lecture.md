@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/rl-vision/posts/r1-diffusion-flow-policies/ · Version 0.16 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. This is the first lecture of the series on reinforcement learning for vision models; it assumes supervised deep learning and no reinforcement learning. Readers of the CT series will find the language-model side in P4.2.*
+*This is the first lecture of the series on reinforcement learning for vision models; it assumes supervised deep learning and no reinforcement learning. Readers of the CT series will find the language-model side in P4.2.*
 
 ## Introduction
 
@@ -343,13 +343,13 @@ The simplest route samples images, scores them, and trains on them with the ordi
 
 ### Comparison of the methods
 
-| Method | Reward must be differentiable | Needs per-step likelihood | Samples during training |
-|:---|:---|:---|:---|
-| DDPO, DPOK (§2) | no | yes (Gaussian sampler) | yes |
-| Flow-GRPO, DanceGRPO (§3, §4) | no | yes (SDE replaces the ODE) | yes |
-| DRaFT, ReFL | yes | no | yes |
-| Diffusion-DPO | no reward model; preference pairs | no (ELBO surrogate) | no |
-| Reward-weighted training | no | no (diffusion loss) | sampled once or in rounds |
+| Method                        | Reward must be differentiable     | Needs per-step likelihood  | Samples during training   |
+|:------------------------------|:----------------------------------|:---------------------------|:--------------------------|
+| DDPO, DPOK (§2)               | no                                | yes (Gaussian sampler)     | yes                       |
+| Flow-GRPO, DanceGRPO (§3, §4) | no                                | yes (SDE replaces the ODE) | yes                       |
+| DRaFT, ReFL                   | yes                               | no                         | yes                       |
+| Diffusion-DPO                 | no reward model; preference pairs | no (ELBO surrogate)        | no                        |
+| Reward-weighted training      | no                                | no (diffusion loss)        | sampled once or in rounds |
 
 The policy-gradient methods and reward-weighted training repeated in rounds can both use any reward, including a rule or a program, while learning from the model’s recent samples. In DDPO’s comparison (§2), the policy gradient was the stronger of the two. They are less sample-efficient than reward backpropagation and, for flow models, need the extra noise of §3.
 
@@ -377,25 +377,25 @@ One case fits none of these: DRL trains a discriminator to estimate the density 
 
 ### Cases by condition and reward
 
-| Case | Generator, condition | Reward | Source | Language in condition | Language in reward |
-|:---|:---|:---|:---|:---|:---|
-| Flow-GRPO, GenEval | SD3.5-M, text | detector, rule, CLIP colour check | task outcome (rule) | yes | partly (the prompt’s objects; CLIP for colour) |
-| Flow-GRPO, OCR | SD3.5-M, text | edit distance to the requested text | task outcome (rule) | yes | the text to render |
-| Flow-GRPO, PickScore | SD3.5-M, text | PickScore (CLIP-H) | preference | yes | yes |
-| DanceGRPO | SD, FLUX, HunyuanVideo, SkyReels-I2V; text (SkyReels-I2V: image and text) | HPS-v2.1, CLIP, VideoAlign | preference, VLM | yes | yes |
-| DDPO, compressibility | SD v1.4, text | JPEG file size | task outcome (rule) | yes | no |
-| DDPO, aesthetics | SD v1.4, text | LAION predictor on CLIP image features | preference | yes | image only, language-trained features |
-| DDPO, alignment; DPOK | SD v1.4/1.5, text | LLaVA + BERTScore; ImageReward (BLIP) | VLM, preference | yes | yes |
-| VGGRPO | Wan2.1/2.2, text-to-video | reprojection consistency, camera smoothness | geometric or physical | yes | no |
-| VideoGPA | video diffusion, text or image | geometry-model preference pairs (DPO) | geometric or physical | yes | no |
-| AR-GRPO, class-conditional task | LlamaGen, ImageNet class | CLIP + HPSv2, a no-reference quality score, Qwen2.5-VL judge | VLM, preference | no | yes |
-| DRL | SiT, JiT, REPA, RAE; ImageNet class | discriminator on DINOv2 features | exception: learned from data | no | no |
-| RLIR | MineWorld, NFD; frame and actions | inverse dynamics model recovers the actions | geometric or physical | no | no |
-| RLVR-World, video | token-based video world model; frames and actions | perceptual metrics against real frames | task outcome | no | no |
-| PAVXploreRL | action-conditioned video diffusion world model; frames and actions | V-JEPA 2 rewards, pixel metrics, no-reference quality | geometric or physical; task outcome | no | no |
-| WorldCompass | interactive world model; world prompt (text or image), actions | camera-action accuracy, HPSv3 | geometric or physical, preference | yes (caption) | partly (HPSv3) |
-| EditScore | OmniGen2, image and instruction | EditScore (fine-tuned Qwen2.5-VL) | VLM | yes | yes |
-| Edit-R1 (UniWorld-V2) | editing models, image and instruction | output logits of a multimodal large language model | VLM | yes | yes |
+| Case                            | Generator, condition                                                      | Reward                                                       | Source                              | Language in condition | Language in reward                             |
+|:--------------------------------|:--------------------------------------------------------------------------|:-------------------------------------------------------------|:------------------------------------|:----------------------|:-----------------------------------------------|
+| Flow-GRPO, GenEval              | SD3.5-M, text                                                             | detector, rule, CLIP colour check                            | task outcome (rule)                 | yes                   | partly (the prompt’s objects; CLIP for colour) |
+| Flow-GRPO, OCR                  | SD3.5-M, text                                                             | edit distance to the requested text                          | task outcome (rule)                 | yes                   | the text to render                             |
+| Flow-GRPO, PickScore            | SD3.5-M, text                                                             | PickScore (CLIP-H)                                           | preference                          | yes                   | yes                                            |
+| DanceGRPO                       | SD, FLUX, HunyuanVideo, SkyReels-I2V; text (SkyReels-I2V: image and text) | HPS-v2.1, CLIP, VideoAlign                                   | preference, VLM                     | yes                   | yes                                            |
+| DDPO, compressibility           | SD v1.4, text                                                             | JPEG file size                                               | task outcome (rule)                 | yes                   | no                                             |
+| DDPO, aesthetics                | SD v1.4, text                                                             | LAION predictor on CLIP image features                       | preference                          | yes                   | image only, language-trained features          |
+| DDPO, alignment; DPOK           | SD v1.4/1.5, text                                                         | LLaVA + BERTScore; ImageReward (BLIP)                        | VLM, preference                     | yes                   | yes                                            |
+| VGGRPO                          | Wan2.1/2.2, text-to-video                                                 | reprojection consistency, camera smoothness                  | geometric or physical               | yes                   | no                                             |
+| VideoGPA                        | video diffusion, text or image                                            | geometry-model preference pairs (DPO)                        | geometric or physical               | yes                   | no                                             |
+| AR-GRPO, class-conditional task | LlamaGen, ImageNet class                                                  | CLIP + HPSv2, a no-reference quality score, Qwen2.5-VL judge | VLM, preference                     | no                    | yes                                            |
+| DRL                             | SiT, JiT, REPA, RAE; ImageNet class                                       | discriminator on DINOv2 features                             | exception: learned from data        | no                    | no                                             |
+| RLIR                            | MineWorld, NFD; frame and actions                                         | inverse dynamics model recovers the actions                  | geometric or physical               | no                    | no                                             |
+| RLVR-World, video               | token-based video world model; frames and actions                         | perceptual metrics against real frames                       | task outcome                        | no                    | no                                             |
+| PAVXploreRL                     | action-conditioned video diffusion world model; frames and actions        | V-JEPA 2 rewards, pixel metrics, no-reference quality        | geometric or physical; task outcome | no                    | no                                             |
+| WorldCompass                    | interactive world model; world prompt (text or image), actions            | camera-action accuracy, HPSv3                                | geometric or physical, preference   | yes (caption)         | partly (HPSv3)                                 |
+| EditScore                       | OmniGen2, image and instruction                                           | EditScore (fine-tuned Qwen2.5-VL)                            | VLM                                 | yes                   | yes                                            |
+| Edit-R1 (UniWorld-V2)           | editing models, image and instruction                                     | output logits of a multimodal large language model           | VLM                                 | yes                   | yes                                            |
 
 **Figure 5.** The cases of this section placed by what the generator is conditioned on (columns) and where the reward comes from (rows). Filled markers: no language in the reward; open markers: the reward reads text or uses a vision–language model. *Try:* press “language-free only”: what remains are the class-conditional DRL and the action-conditioned world models (RLIR, RLVR-World, PAVXploreRL) in both condition and reward, plus three text-prompted cases whose reward alone is free of language (DDPO compressibility, VGGRPO, VideoGPA). Select a marker to see the reward and the source paper. Simplifications: (i) one marker per case even where a paper uses several rewards, (ii) a case is marked language-free only if all its rewards are, (iii) DRL’s discriminator, learned from data rather than from preferences, has a row of its own, and (iv) WorldCompass also receives a caption.
 
@@ -415,21 +415,21 @@ A world model predicts the next frames of a video given past frames and an actio
 
 ### Main results and what they measure
 
-| Paper | Base model | Training reward | Reported result | Measured by the training reward? |
-|:---|:---|:---|:---|:---|
-| DDPO | SD v1.4 | LAION aesthetic | 5.95 → 6.63 (one prompt, “wolf”) | yes |
-| DPOK | SD v1.5 | ImageReward | 0.22 → 0.55 (MS-COCO), 0.13 → 0.58 (DrawBench) | yes (scored on the training prompts) |
-| Flow-GRPO | SD3.5-M | GenEval rule | 0.63 → 0.95 GenEval | yes (same detection pipeline, graded reward; prompts in the same style) |
-| Flow-GRPO | SD3.5-M | GenEval rule | 0.2850 → 0.5447 2D-spatial, T2I-CompBench++ | no |
-| Flow-GRPO | SD3.5-M | OCR edit distance | 0.59 → 0.92 on 1K GPT-4o-written test prompts | yes |
-| Flow-GRPO | SD3.5-M | GenEval rule | ImageReward on DrawBench 0.87 → 1.03 (with KL), 0.44 (without) | no |
-| DanceGRPO | FLUX | HPS-v2.1 | GenEval 0.659 → 0.561 | no |
-| DanceGRPO | FLUX | HPS-v2.1 + CLIP | GenEval 0.659 → 0.687 | no |
-| DanceGRPO | HunyuanVideo | VideoAlign | +56% visual, +181% motion quality (relative, from training-reward curves) | yes |
-| Diffusion-DPO | SDXL | Pick-a-Pic pairs | 70.0% human preference, PartiPrompts | no (human raters) |
-| EditScore | OmniGen2 | EditScore-7B | GEdit-Bench overall 6.28 → 6.68 | closely related (benchmark judged by a VLM; reward distilled from a VLM judge) |
-| RLIR | NFD 310M | inverse-dynamics action match | action F1 0.69 → 0.76 | yes (same inverse dynamics model; reward is per-frame match, metric is F1) |
-| PAVXploreRL | action-conditioned video diffusion | V-JEPA 2, pixel, quality rewards | Agibot PSNR 20.52 → 21.20 | largely (pixel metrics carry most of the reward weight) |
+| Paper         | Base model                         | Training reward                  | Reported result                                                           | Measured by the training reward?                                               |
+|:--------------|:-----------------------------------|:---------------------------------|:--------------------------------------------------------------------------|:-------------------------------------------------------------------------------|
+| DDPO          | SD v1.4                            | LAION aesthetic                  | 5.95 → 6.63 (one prompt, “wolf”)                                          | yes                                                                            |
+| DPOK          | SD v1.5                            | ImageReward                      | 0.22 → 0.55 (MS-COCO), 0.13 → 0.58 (DrawBench)                            | yes (scored on the training prompts)                                           |
+| Flow-GRPO     | SD3.5-M                            | GenEval rule                     | 0.63 → 0.95 GenEval                                                       | yes (same detection pipeline, graded reward; prompts in the same style)        |
+| Flow-GRPO     | SD3.5-M                            | GenEval rule                     | 0.2850 → 0.5447 2D-spatial, T2I-CompBench++                               | no                                                                             |
+| Flow-GRPO     | SD3.5-M                            | OCR edit distance                | 0.59 → 0.92 on 1K GPT-4o-written test prompts                             | yes                                                                            |
+| Flow-GRPO     | SD3.5-M                            | GenEval rule                     | ImageReward on DrawBench 0.87 → 1.03 (with KL), 0.44 (without)            | no                                                                             |
+| DanceGRPO     | FLUX                               | HPS-v2.1                         | GenEval 0.659 → 0.561                                                     | no                                                                             |
+| DanceGRPO     | FLUX                               | HPS-v2.1 + CLIP                  | GenEval 0.659 → 0.687                                                     | no                                                                             |
+| DanceGRPO     | HunyuanVideo                       | VideoAlign                       | +56% visual, +181% motion quality (relative, from training-reward curves) | yes                                                                            |
+| Diffusion-DPO | SDXL                               | Pick-a-Pic pairs                 | 70.0% human preference, PartiPrompts                                      | no (human raters)                                                              |
+| EditScore     | OmniGen2                           | EditScore-7B                     | GEdit-Bench overall 6.28 → 6.68                                           | closely related (benchmark judged by a VLM; reward distilled from a VLM judge) |
+| RLIR          | NFD 310M                           | inverse-dynamics action match    | action F1 0.69 → 0.76                                                     | yes (same inverse dynamics model; reward is per-frame match, metric is F1)     |
+| PAVXploreRL   | action-conditioned video diffusion | V-JEPA 2, pixel, quality rewards | Agibot PSNR 20.52 → 21.20                                                 | largely (pixel metrics carry most of the reward weight)                        |
 
 The rows that use the training reward as the measure show that the optimisation works. Whether the model improved in the sense the reward was meant to capture is shown by the other rows. On GenEval-style prompts with objects the model had not been trained on, Flow-GRPO’s gains held (0.64 → 0.90); on twelve-object counts they mostly did not (0.02 → 0.12, §3). FLUX trained on HPS-v2.1 alone lost ground on GenEval (§4). For the language-free world models, the reward and the measure are often close: PAVXploreRL reports PSNR (peak signal-to-noise ratio, a pixel-level fidelity measure; higher is better) rising from 20.52 to 21.20 on Agibot [Wang et al. 2026j, Table 1] with pixel metrics among its rewards.
 

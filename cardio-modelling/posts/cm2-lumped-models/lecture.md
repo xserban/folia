@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm2-lumped-models/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shi et al. 2011, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1.*
+*Hover to see the passage they rest on. This lecture builds on cm1.*
 
 ## Introduction
 
@@ -13,12 +13,12 @@ This lecture asks how much of the circulation can be described by a few resistan
 
 The running example is the systemic circulation of an illustrative adult at rest, seen from the ascending aorta of cm1. The inflow is the same in §1 to §4 and in §6: one half of a sine wave per beat. It is ours and idealised, and no measured waveform was used.
 
-| Quantity | Value | Origin |
-|----|----|----|
-| Heart rate, period $T$ | 1.2 Hz, 0.833 s | cm1 |
-| Stroke volume, ejection time | 70 mL, 0.30 s | Our choice |
-| Mean flow $\bar Q$ | 84 mL/s, or 5.0 L/min | Ours, from the two rows above |
-| Peak flow | 367 mL/s | Ours, half sine |
+| Quantity                        | Value                                                             | Origin                                                     |
+|---------------------------------|-------------------------------------------------------------------|------------------------------------------------------------|
+| Heart rate, period $T$       | 1.2 Hz, 0.833 s                                                   | cm1                                                        |
+| Stroke volume, ejection time    | 70 mL, 0.30 s                                                     | Our choice                                                 |
+| Mean flow $\bar Q$                | 84 mL/s, or 5.0 L/min                                             | Ours, from the two rows above                              |
+| Peak flow                       | 367 mL/s                                                          | Ours, half sine                                            |
 | Diameter of the ascending aorta | 32.0 mm [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] | At rest, adopted by a survey from a simulation study (cm1) |
 
 The mean flow agrees with a cardiac output of 5 L/min at 20 years [Westerhof et al. 2020, Cardiac Output and Heart Rate], as used in a model of the arterial tree. The peak flow gives a mean speed over the section of 0.46 m/s and a Reynolds number of 4,400 (ours), inside the surveyed range of 3144 to 6836 [Williamson et al. 2024, Part 1: Literature Search, ‘Table 4’], for which the survey averages the ranges of its studies [Williamson et al. 2024, Part 1: Literature Search]. The peak is 4.4 times the mean, slightly more than the typical factor of 3 to 4 [Williamson et al. 2024, Part 1: Literature Search]. Real aortic flow rises faster than it falls (standard background, not read for this lecture), and the half sine does not show this.
@@ -57,11 +57,11 @@ $$ The *inertance* $L$ is the pressure difference per unit rate of change of the
 
 ### Values for three segments
 
-| Segment | $R$ (mmHg·s/mL) | $L$ (mmHg·s²/mL) | $C$ (mL/mmHg) | $\omega L/R$ at 1.2 Hz |
-|----|----|----|----|----|
-| Aorta, 32 mm wide, 30 cm long | 0.00031 | 0.0030 | 1.21 | 73 |
-| Carotid, 8 mm wide, 5 cm long | 0.013 | 0.0079 | 0.0126 | 4.6 |
-| Small artery, 2 mm wide, 5 cm long | 3.3 | 0.13 | 0.00079 | 0.29 |
+| Segment                            | $R$ (mmHg·s/mL) | $L$ (mmHg·s²/mL) | $C$ (mL/mmHg) | $\omega L/R$ at 1.2 Hz |
+|------------------------------------|---------------------|----------------------|-------------------|-------------------|
+| Aorta, 32 mm wide, 30 cm long      | 0.00031             | 0.0030               | 1.21              | 73                |
+| Carotid, 8 mm wide, 5 cm long      | 0.013               | 0.0079               | 0.0126            | 4.6               |
+| Small artery, 2 mm wide, 5 cm long | 3.3                 | 0.13                 | 0.00079           | 0.29              |
 
 Ours, with $\rho = 1060$ kg/m³, $\mu = 3.5$ mPa·s, and $c = 5$ m/s in all three, a round value measured between the carotid and the femoral artery (cm3). In the carotid the wave is faster, 6 to 8 m/s in cm3, so its compliance is about 0.4 to 0.65 of the value shown. In small arteries it is faster still. The lengths and the 2 mm artery are illustrative.
 
@@ -95,12 +95,12 @@ $$ and in frequency $$
 Z(\omega) = Z_{\text{prox}}(\omega) + \frac{R_d}{1 + i\omega R_d C} .
 $$
 
-| Model | Elements at the entrance | $Z_{\text{prox}}(\omega)$ | $Z$ at $\omega = 0$ | $\lvert Z\rvert$ as $\omega\to\infty$ |
-|----|----|----|----|----|
-| Two elements | None | $0$ | $R_d$ | $0$ |
-| Three elements | $Z_c$ | $Z_c$ | $Z_c + R_d$ | $Z_c$ |
-| Four elements, parallel | $Z_c$ and $L$ in parallel | $\dfrac{i\omega L\,Z_c}{Z_c + i\omega L}$ | $R_d$ | $Z_c$ |
-| Four elements, series | $Z_c$ and $L$ in series | $Z_c + i\omega L$ | $Z_c + R_d$ | $\infty$ |
+| Model                   | Elements at the entrance        | $Z_{\text{prox}}(\omega)$ | $Z$ at $\omega = 0$ | $\lvert Z\rvert$ as $\omega\to\infty$ |
+|-------------------------|---------------------------------|---------|--------------------|--------------------|
+| Two elements            | None                            | $0$ | $R_d$            | $0$            |
+| Three elements          | $Z_c$                         | $Z_c$ | $Z_c + R_d$            | $Z_c$            |
+| Four elements, parallel | $Z_c$ and $L$ in parallel | $\dfrac{i\omega L\,Z_c}{Z_c + i\omega L}$ | $R_d$            | $Z_c$            |
+| Four elements, series   | $Z_c$ and $L$ in series   | $Z_c + i\omega L$ | $Z_c + R_d$            | $\infty$            |
 
 **Two elements.** The bed alone describes the whole system by two parameters that have a physiological meaning [Westerhof et al. 2009, Section 1 Introduction].
 
@@ -196,11 +196,11 @@ The means give $R_T = (\bar p - p_v)/\bar Q$. The early rise, or the impedance a
 
 Assume that the model is correct, the flow is known exactly, and the pressure is sampled at 100 Hz over one beat, 84 samples, with independent Gaussian noise of 2 mmHg. For small errors, the smallest standard errors of an unbiased estimate are then given by the Cramér–Rao bound (ours, method in cm9):
 
-| Fitted parameters | $R_T$ | $C$ | $Z_c$ | $L$ | $p_v$ |
-|----|----|----|----|----|----|
-| Three elements, $p_v$ known | 0.3% | 2.3% | 3.4% | Not in the model | Known |
-| Three elements, $p_v$ fitted | 51% | 2.4% | 7.2% | Not in the model | 43 mmHg |
-| Four elements, parallel, $p_v$ known | 0.3% | 4.0% | 8.3% | 8.9% | Known |
+| Fitted parameters                       | $R_T$ | $C$ | $Z_c$ | $L$         | $p_v$ |
+|-----------------------------------------|----------|----------|----------|------------------|----------|
+| Three elements, $p_v$ known          | 0.3%     | 2.3%     | 3.4%     | Not in the model | Known    |
+| Three elements, $p_v$ fitted         | 51%      | 2.4%     | 7.2%     | Not in the model | 43 mmHg  |
+| Four elements, parallel, $p_v$ known | 0.3%     | 4.0%     | 8.3%     | 8.9%             | Known    |
 
 First, resistance and venous pressure cannot both be read from one beat, because the mean pressure fixes only the sum $p_v + R_T\bar Q$. The errors in the second row are too large for the small-error approximation and mean “not determined from one beat”. Many beats would reduce them, because the diastolic decay bends towards $p_v$ (cm9). Knowing the venous pressure to 3 mmHg already reduces the error of $R_T$ to 3.6% (ours). The pressure towards which diastole decays is not easy to obtain, which makes estimates of $RC$ inaccurate [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. A fit that assumes decay to zero gives 1.52 s in place of 1.43 s (ours). Second, in the four-element model the inertance and $Z_c$ are the least certain. If the venous pressure is fitted too, the error of the inertance rises to 26% (ours), in line with reports that its estimate is usually poor [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance].
 
@@ -291,12 +291,12 @@ The pressure at the inlet is 103 over 74 mmHg. At the outlet it is 108 over 71, 
 Now replace the tube by $n$ compartments, each with one pressure and the compliance $C_{\text{tube}}/n$, joined by $n - 1$ inertances $L_{\text{tube}}/n$, so a fraction $1/n$ of the inertance is left out.
 
 | Compartments | Pulse pressure, inlet | Pulse pressure, outlet | RMS error, inlet | RMS error, outlet |
-|----|----|----|----|----|
-| 1 | 31.6 | 31.6 | 2.4 | 1.6 |
-| 2 | 30.7 | 33.6 | 1.5 | 0.8 |
-| 4 | 29.9 | 36.1 | 0.7 | 0.3 |
-| 8 | 29.6 | 36.7 | 0.3 | 0.2 |
-| Tube | 29.1 | 37.1 | 0 | 0 |
+|--------------|-----------------------|------------------------|------------------|-------------------|
+| 1            | 31.6                  | 31.6                   | 2.4              | 1.6               |
+| 2            | 30.7                  | 33.6                   | 1.5              | 0.8               |
+| 4            | 29.9                  | 36.1                   | 0.7              | 0.3               |
+| 8            | 29.6                  | 36.7                   | 0.3              | 0.2               |
+| Tube         | 29.1                  | 37.1                   | 0                | 0                 |
 
 In mmHg, ours. The error is the root-mean-square difference from the tube over one beat.
 
@@ -345,19 +345,19 @@ Two cautions follow from the earlier sections. The compliance already contained 
 
 **In short.** The numbers of a lumped model are not properties that can be looked up. They depend on the person, on the model they were fitted with, and on how they were obtained. The table gives the values used here and says which of them were measured, assumed, or copied.
 
-| Parameter | Used here | Published values | Status in the source |
-|----|----|----|----|
-| Total resistance $R_T$ (mmHg·s/mL) | 1.0 | 1.0 [Heldt et al. 2002, Parameter Assignments], with a normal range of 0.68 to 1.05 [Heldt et al. 2002, Testing Hypotheses] | Set by the authors, range copied from a reference |
-| Wave speed $c$ (m/s) | 5 | About 5 at 20 years [Westerhof et al. 2020, Pulse Wave Velocity] | Measured between the carotid and the femoral artery, reported second-hand |
-| Characteristic impedance $Z_c$ (mmHg·s/mL) | 0.05 | 0.058 to 0.070 [Shi et al. 2011, Parameter settings of 0D models], and 0.035 to 0.109 [Shi et al. 2011, Parameter settings of 0D models] | Two entries of a review’s table of human data. The first is labelled “in vivo measured”, method not stated. The second comes from a four-element model, in a study whose title names a mathematical model of pressure-overloaded hearts |
-| Arterial compliance $C$ (mL/mmHg) | 1.5 | 1.28 to 2.48 [Shi et al. 2011, Parameter settings of 0D models], 0.68 to 1.32 [Shi et al. 2011, Parameter settings of 0D models], and 2.0 [Heldt et al. 2002, Parameter Assignments] | The same two entries, and a value chosen to match a decay time |
-| Total inertance $L$, parallel (mmHg·s²/mL) | 0.0075 | 10.0 g/cm⁴ at 20 years [Westerhof et al. 2020, Results] | Computed from a model of the arterial tree |
-| Venous pressure $p_v$ (mmHg) | 5 | 5, right filling pressure [Heldt et al. 2002, Parameter Assignments] | Assumed |
-| Elastance $E_{\min}$, $E_{\max}$ (mmHg/mL) | 0.06, 2.0 | 0.06 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Model values, copied from a reference |
-| Time of the largest elastance $t_{\max}$ (s) | 0.325 | $0.15\,T + 0.2$ [Fu et al. 2020, The Heart, ‘Ventricle’] | Formula of a model for patients with a heart defect |
-| Venous compliance $C_v$ (mL/mmHg) | 11 | 11.0 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Model value, copied, loop without lungs |
-| Valve resistance $R_v$ (mmHg·s/mL) | 0.01 | 0.01, inflow of the left ventricle [Heldt et al. 2002, Parameter Assignments] | Chosen from earlier estimates |
-| Unstressed volume $V_0$, stressed volume $V_s$ (mL) | 10, 320 | See §5 | Our choices |
+| Parameter                                                 | Used here | Published values                                                                                                                                                                                                                             | Status in the source                                                                                                                                                                                                                    |
+|-----------------------------------------------------------|-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Total resistance $R_T$ (mmHg·s/mL)                     | 1.0       | 1.0 [Heldt et al. 2002, Parameter Assignments], with a normal range of 0.68 to 1.05 [Heldt et al. 2002, Testing Hypotheses]                                                                                                                  | Set by the authors, range copied from a reference                                                                                                                                                                                       |
+| Wave speed $c$ (m/s)                                 | 5         | About 5 at 20 years [Westerhof et al. 2020, Pulse Wave Velocity]                                                                                                                                                                             | Measured between the carotid and the femoral artery, reported second-hand                                                                                                                                                               |
+| Characteristic impedance $Z_c$ (mmHg·s/mL)             | 0.05      | 0.058 to 0.070 [Shi et al. 2011, Parameter settings of 0D models], and 0.035 to 0.109 [Shi et al. 2011, Parameter settings of 0D models]                                                                                                     | Two entries of a review’s table of human data. The first is labelled “in vivo measured”, method not stated. The second comes from a four-element model, in a study whose title names a mathematical model of pressure-overloaded hearts |
+| Arterial compliance $C$ (mL/mmHg)                    | 1.5       | 1.28 to 2.48 [Shi et al. 2011, Parameter settings of 0D models], 0.68 to 1.32 [Shi et al. 2011, Parameter settings of 0D models], and 2.0 [Heldt et al. 2002, Parameter Assignments]                                                         | The same two entries, and a value chosen to match a decay time                                                                                                                                                                          |
+| Total inertance $L$, parallel (mmHg·s²/mL)           | 0.0075    | 10.0 g/cm⁴ at 20 years [Westerhof et al. 2020, Results]                                                                                                                                                                                      | Computed from a model of the arterial tree                                                                                                                                                                                              |
+| Venous pressure $p_v$ (mmHg)                           | 5         | 5, right filling pressure [Heldt et al. 2002, Parameter Assignments]                                                                                                                                                                         | Assumed                                                                                                                                                                                                                                 |
+| Elastance $E_{\min}$, $E_{\max}$ (mmHg/mL)                    | 0.06, 2.0 | 0.06 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Model values, copied from a reference                                                                                                                                                                                                   |
+| Time of the largest elastance $t_{\max}$ (s)                | 0.325     | $0.15\,T + 0.2$ [Fu et al. 2020, The Heart, ‘Ventricle’]                                                                                                                                                                                            | Formula of a model for patients with a heart defect                                                                                                                                                                                     |
+| Venous compliance $C_v$ (mL/mmHg)                      | 11        | 11.0 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…]                                                                                                                        | Model value, copied, loop without lungs                                                                                                                                                                                                 |
+| Valve resistance $R_v$ (mmHg·s/mL)                     | 0.01      | 0.01, inflow of the left ventricle [Heldt et al. 2002, Parameter Assignments]                                                                                                                                                                | Chosen from earlier estimates                                                                                                                                                                                                           |
+| Unstressed volume $V_0$, stressed volume $V_s$ (mL) | 10, 320   | See §5                                                                                                                                                                                                                                       | Our choices                                                                                                                                                                                                                             |
 
 The value of $Z_c$ is our estimate $\rho c/A$ with the wave speed of the table and the diameter of cm1, 0.049, rounded. The speed is a regional value and probably an overestimate for the aorta (cm3). The estimate of $Z_c$ lies below the range of the first study, whose resistances of 0.63 to 0.79 mmHg·s/mL are also lower than ours, and inside that of the second, whose values were obtained with a four-element circuit (§2) and whose compliances are lower. The venous pressure of the table holds for §1 to §4 and §6, and is a result in §5. Since $Z_c$ goes with the inverse square of the diameter, an aorta of 29 mm instead of 32 mm would give 0.060 (ours).
 

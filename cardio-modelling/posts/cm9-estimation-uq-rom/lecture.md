@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm9-estimation-uq-rom/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Nolte and Bertoglio 2022, Catheterization (invasive)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm2, cm6, and cm8. The Windkessel models of cm2 are needed throughout.*
+*Hover to see the passage they rest on. This lecture builds on cm2, cm6, and cm8. The Windkessel models of cm2 are needed throughout.*
 
 ## Introduction
 
@@ -122,11 +122,11 @@ The Fisher information is local. It describes the curvature at one point and mis
 
 The standard errors of §1 assume independent noise, an exact flow, and a correct model. We now violate one assumption at a time and fit the same three-element model with the same formula for its interval. In the second case the recorded flow is 10% too high. In the third the data come from the parallel four-element model of cm2, with the same total resistance, compliance, and characteristic impedance and an inertance of 0.0075 mmHg·s²/mL. Averaging $N$ beats reduces the noise to $\sigma/\sqrt N$.
 
-| Data contain | $C$ from 1 beat | $C$ from 100 beats | Residual after 100 beats | Coverage, 1 beat |
-|----|----|----|----|----|
-| Noise only | 1.45 | 1.489 to 1.501 | 0.18 mmHg, no pattern | 95% |
-| Noise and a flow reading 10% high | 1.60 | 1.64 to 1.65 | 0.18 mmHg, no pattern | Below 2% |
-| Noise and an inertance missing in the fit | 2.06 | 2.14 to 2.16 | 0.86 mmHg, clear pattern | 0% |
+| Data contain                              | $C$ from 1 beat | $C$ from 100 beats | Residual after 100 beats | Coverage, 1 beat |
+|-------------------------------------------|---------------------|------------------------|--------------------------|------------------|
+| Noise only                                | 1.45                | 1.489 to 1.501         | 0.18 mmHg, no pattern    | 95%              |
+| Noise and a flow reading 10% high         | 1.60                | 1.64 to 1.65           | 0.18 mmHg, no pattern    | Below 2%         |
+| Noise and an inertance missing in the fit | 2.06                | 2.14 to 2.16           | 0.86 mmHg, clear pattern | 0%               |
 
 Estimates of the compliance, in mL/mmHg, whose true value is 1.5. The ranges are nominal 95% intervals. Coverage is the share of 400 synthetic records whose interval contains the true value (ours).
 
@@ -144,12 +144,12 @@ After one beat the size of the residual rarely shows the misfit. In the record o
 
 A biased parameter does not always spoil the prediction. Calibrate the three-element model to 100 beats of the four-element system and change both in the same way:
 
-| Intervention | Systolic pressure, predicted and true | Pulse pressure, predicted and true |
-|----|----|----|
-| None (calibration state) | 104.5 and 104.0 | 28.8 and 29.8 |
-| Total resistance falls by 20% | 87.9 and 87.5 | 28.9 and 29.9 |
-| Stroke volume rises by 20 mL | 133.0 and 132.3 | 37.0 and 38.3 |
-| Compliance halves | 114.8 and 119.0 | 48.7 and 58.1 |
+| Intervention                  | Systolic pressure, predicted and true | Pulse pressure, predicted and true |
+|-------------------------------|---------------------------------------|------------------------------------|
+| None (calibration state)      | 104.5 and 104.0                       | 28.8 and 29.8                      |
+| Total resistance falls by 20% | 87.9 and 87.5                         | 28.9 and 29.9                      |
+| Stroke volume rises by 20 mL  | 133.0 and 132.3                       | 37.0 and 38.3                      |
+| Compliance halves             | 114.8 and 119.0                       | 48.7 and 58.1                      |
 
 Pressures in mmHg. Predicted: three-element model calibrated to 100 beats. True: four-element system (ours).
 
@@ -177,14 +177,14 @@ The compliance seems to matter almost three times as much as the resistance, alt
 
 **Windkessel outputs.** The table gives total indices for the running example under two choices of ranges, and the spread of each output. First-order and total indices differ by less than 0.01 here, so interactions are negligible (ours).
 
-| Output | Ranges | $R_d$ | $C$ | $Z_c$ | Stroke volume | Standard deviation (mmHg) |
-|----|----|----|----|----|----|----|
-| Mean pressure | All ±20% | 0.48 | 0.00 | 0.00 | 0.53 | 13.4 |
-| Pulse pressure | All ±20% | 0.00 | 0.29 | 0.07 | 0.63 | 6.0 |
-| Mean pressure | $C$ ±40%, stroke volume ±10% | 0.78 | 0.00 | 0.00 | 0.22 | 10.4 |
-| Pulse pressure | $C$ ±40%, stroke volume ±10% | 0.00 | 0.85 | 0.04 | 0.10 | 7.8 |
+| Output         | Ranges                            | $R_d$ | $C$ | $Z_c$ | Stroke volume | Standard deviation (mmHg) |
+|----------------|-----------------------------------|----------|----------|----------|---------------|---------------------------|
+| Mean pressure  | All ±20%                          | 0.48     | 0.00     | 0.00     | 0.53          | 13.4                      |
+| Pulse pressure | All ±20%                          | 0.00     | 0.29     | 0.07     | 0.63          | 6.0                       |
+| Mean pressure  | $C$ ±40%, stroke volume ±10% | 0.78     | 0.00     | 0.00     | 0.22          | 10.4                      |
+| Pulse pressure | $C$ ±40%, stroke volume ±10% | 0.00     | 0.85     | 0.04     | 0.10          | 7.8                       |
 
-Total sensitivity indices, from 48,000 model runs per output, stable to 0.02 between two random seeds (ours). The inputs are independent and uniform within their ranges. $R_d$ and $Z_c$ vary by ±20% in all rows. {style="width:100%;"}
+Total sensitivity indices, from 48,000 model runs per output, stable to 0.02 between two random seeds (ours). The inputs are independent and uniform within their ranges. $R_d$ and $Z_c$ vary by ±20% in all rows.
 
 Two features belong to the model and hold for both choices: the mean pressure does not depend on the compliance, and the pulse pressure hardly depends on the distal resistance. The order of the others depends on the ranges. With stroke volume known to ±20%, improving its measurement reduces the spread of the pulse pressure most. With ±10%, the compliance dominates.
 
@@ -214,11 +214,11 @@ The 95% credible interval is 1.46 to 1.58 mL/mmHg for $C$ and 0.949 to 0.960 mmH
 - **Volume.** The stroke volume rises by 20 mL and the arteries stay as they are.
 
 | Flow scale known to | 95% interval of $C$ | Systolic, vasodilation | Systolic, volume |
-|----|----|----|----|
-| Exactly | 1.46 to 1.58 | 94.7 to 96.4 | 141 to 143 |
-| 10% | 1.25 to 1.86 | 94.7 to 96.4 | 136 to 148 |
-| 20% | 1.03 to 2.26 | 94.7 to 96.4 | 132 to 156 |
-| True value | 1.5 | 95.4 | 141.5 |
+|---------------------|--------------------------|------------------------|------------------|
+| Exactly             | 1.46 to 1.58             | 94.7 to 96.4           | 141 to 143       |
+| 10%                 | 1.25 to 1.86             | 94.7 to 96.4           | 136 to 148       |
+| 20%                 | 1.03 to 2.26             | 94.7 to 96.4           | 132 to 156       |
+| True value          | 1.5                      | 95.4                   | 141.5            |
 
 Compliance in mL/mmHg and pressure in mmHg (ours). Between 20 random seeds the ends in the volume column move by up to 0.4 mmHg at 10% and by up to 0.8 mmHg at 20%.
 
@@ -230,11 +230,11 @@ An interval should therefore be reported for the quantity of interest. The guide
 
 #### Checks of the sampler (research level)
 
-| Check | Result | Purpose |
-|----|----|----|
-| $\hat R$ | Below 1.004 | Compares the spread between chains with that within them. It approaches 1 when they agree |
-| Effective sample size | 1,540 to 2,060 of 20,000 | Number of independent draws that would give the same accuracy |
-| Ends of the interval of $C$ over five seeds | Vary by less than 0.006 | Result does not depend on the seed |
+| Check                                            | Result                   | Purpose                                                                                   |
+|--------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------------|
+| $\hat R$                                         | Below 1.004              | Compares the spread between chains with that within them. It approaches 1 when they agree |
+| Effective sample size                            | 1,540 to 2,060 of 20,000 | Number of independent draws that would give the same accuracy                             |
+| Ends of the interval of $C$ over five seeds | Vary by less than 0.006  | Result does not depend on the seed                                                        |
 
 Checks of the sampler for the running example (ours). If one chain is displaced by 10% in $C$, $\hat R$ exceeds 1.01.
 
@@ -252,10 +252,10 @@ To estimate parameters, they are added to the state. Here the state is $(p_C, \l
 **A resistance that falls.** The record has 30 beats. After beat 10 the distal resistance falls by 30%, from 0.95 to 0.665 mmHg·s/mL.
 
 | Assumed change $q$ per second | Beats until 90% of the fall is seen | Scatter of $R_d$ in the last 10 beats | Spread of the standardised errors |
-|----|----|----|----|
-| 0.3% | 4.0 | 0.2% | 1.48 |
-| 3% | 0.9 | 1% | 1.03 |
-| 30% | 0.3 | 6% | 0.99 |
+|------------------------------------|-------------------------------------|------------------------------------------|-----------------------------------|
+| 0.3%                               | 4.0                                 | 0.2%                                     | 1.48                              |
+| 3%                                 | 0.9                                 | 1%                                       | 1.03                              |
+| 30%                                | 0.3                                 | 6%                                       | 0.99                              |
 
 Unscented filter on synthetic pressure with exact flow, averages over 40 random records (ours). The spread varies by 0.015 (standard deviation) between records.
 
@@ -284,10 +284,10 @@ F(m) = \frac12\sum_i \frac{(u_i - d_i)^2}{\sigma_u^2} + \frac{\eta\,\ell}{2}\int
 $$ with segment length $\ell$ and a weight $\eta$. The second term penalises rapid changes. Without it the problem is *ill-posed*, the opposite of well-posed: small errors in $u$ cause large errors in $k$. The equation gives $k = (p + T_a u'')/u$, and a second difference on a grid of spacing $h$ multiplies independent noise by about $\sqrt6/h^2$. With $h = 0.5$ mm the noise of 0.02 mm becomes 0.2 mm⁻¹ in $u''$, and $T_a u''$ is then uncertain by 16 kPa, three times the load of 5.3 kPa (ours). Regularisation is crucial in this case [Nolte and Bertoglio 2022, General mathematical formulation], and the same is stated for the contractility of heart muscle as an unknown field [Pozzi et al. 2024, Section 2.2 The cost functional].
 
 | Weight $\eta$ | Residual over noise | Error of $k/k_0$ | Highest $k/k_0$ (true 3) |
-|----|----|----|----|
-| 0.001 | 0.66 | 1.67 | 14 |
-| 1 | 0.99 | 0.18 | 3.3 |
-| 1000 | 3.9 | 0.79 | 1.4 |
+|-----------------|---------------------|-------------------|---------------------------|
+| 0.001           | 0.66                | 1.67              | 14                        |
+| 1               | 0.99                | 0.18              | 3.3                       |
+| 1000            | 3.9                 | 0.79              | 1.4                       |
 
 Estimates of the stiffness field for three weights and one noise record. Residual and error are root-mean-square values (ours). Over eight other records the error for $\eta = 1$ lies between 0.16 and 0.26, and the highest value for $\eta = 0.001$ between 5 and 18.
 
@@ -378,15 +378,15 @@ For steady inflow into synthetic coronary segments, one straight tube deformed i
 
 The table lists the methods of this lecture for $n$ unknown parameters.
 
-| Method | Returns | Model runs | Suited to | Main weakness |
-|----|----|----|----|----|
-| Least squares with differences | Best fit, local errors | $n+1$ per gradient with one-sided differences, $2n$ with central ones as in §1, tens of steps | Few parameters | Local, assumes a correct model |
-| Profile likelihood | Interval, flat directions | One fit per point | Few parameters of interest | One parameter at a time |
-| Sobol indices | Ranking of inputs | $K(n+2)$, $K$ from thousands to 100,000 | Planning of measurements | Depends on the ranges |
-| Metropolis sampling | Posterior, prediction interval | Thousands, in sequence | Fast models | Slow for many correlated parameters |
-| Reduced-order filter | Estimate over time | $n+1$ in parallel | Parameters that drift | Needs an assumed rate of change |
-| Adjoint method | Gradient for any $n$ | 2 solves per gradient | Fields | Derivation, storage, no interval |
-| Projection | Cheaper model | Tens to hundreds offline | Many queries in a known range | Moving features, new geometry |
+| Method                         | Returns                        | Model runs                                                                                           | Suited to                     | Main weakness                       |
+|--------------------------------|--------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------|-------------------------------------|
+| Least squares with differences | Best fit, local errors         | $n+1$ per gradient with one-sided differences, $2n$ with central ones as in §1, tens of steps | Few parameters                | Local, assumes a correct model      |
+| Profile likelihood             | Interval, flat directions      | One fit per point                                                                                    | Few parameters of interest    | One parameter at a time             |
+| Sobol indices                  | Ranking of inputs              | $K(n+2)$, $K$ from thousands to 100,000                                                         | Planning of measurements      | Depends on the ranges               |
+| Metropolis sampling            | Posterior, prediction interval | Thousands, in sequence                                                                               | Fast models                   | Slow for many correlated parameters |
+| Reduced-order filter           | Estimate over time             | $n+1$ in parallel                                                                                 | Parameters that drift         | Needs an assumed rate of change     |
+| Adjoint method                 | Gradient for any $n$      | 2 solves per gradient                                                                                | Fields                        | Derivation, storage, no interval    |
+| Projection                     | Cheaper model                  | Tens to hundreds offline                                                                             | Many queries in a known range | Moving features, new geometry       |
 
 Run counts for a generic problem (ours). Our unscented filter of §6 uses six points for three states, a variant with more points than the minimum.
 

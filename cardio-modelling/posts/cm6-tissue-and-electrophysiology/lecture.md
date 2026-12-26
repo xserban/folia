@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Brown et al. 2025, Section 3 Myocardial mesostructure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 33 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1.*
+*Hover to see the passage they rest on. This lecture builds on cm1.*
 
 ## Introduction
 
@@ -11,10 +11,10 @@ Each heartbeat starts as an electrical wave that crosses the muscle of the ventr
 
 The running example is a block of the wall of the left ventricle, about 1 cm thick, followed through the filling of the heart and the start of its contraction. Three numbers give the scale of the problem.
 
-| Quantity | Value | Remark |
-|----|----|----|
-| Fibre direction | +60° inside to −60° outside [Brown et al. 2025, Section 3 Myocardial mesostructure] | Nominal, left ventricular free wall |
-| Membrane potential | from about −80 mV to about 20 mV [Sali 2016, thesis, Section 1.1 Functioning of the heart] | At rest and after the upstroke |
+| Quantity                    | Value                                                                                                                                                                                                 | Remark                                           |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
+| Fibre direction             | +60° inside to −60° outside [Brown et al. 2025, Section 3 Myocardial mesostructure]                                                                                                                   | Nominal, left ventricular free wall              |
+| Membrane potential          | from about −80 mV to about 20 mV [Sali 2016, thesis, Section 1.1 Functioning of the heart]                                                                                                            | At rest and after the upstroke                   |
 | Wave speed along the fibres | 0.57 [Ten Tusscher and Tomek model comparison 2025, Action potential, APD, and CV restitution] and 0.60 m/s [Ten Tusscher and Tomek model comparison 2025, Action potential, APD, and CV restitution] | Computed with two human cell models in one cable |
 
 **Overview.** §1 describes the fibres and the law for the resting muscle, and computes the stress in one stretch. §2 adds contraction in two ways that agree in one test and disagree in another. §3 treats a cell as an excitable system, and §4 connects such cells into a sheet that carries a wave. §5 derives the monodomain and eikonal models from the bidomain model, with the condition for each step. §6 couples the parts in one organ. §7 traces the origin of the mechanical parameters, and §8 collects the costs.
@@ -77,14 +77,14 @@ Stretch a strip of muscle along its fibres by 15%, $\lambda_f = 1.15$, with its 
 \end{aligned}
 $$
 
-|  | Pig tissue | Human heart |
-|----|----|----|
+|                         | Pig tissue                                              | Human heart                                                            |
+|-------------------------|---------------------------------------------------------|------------------------------------------------------------------------|
 | Source of the constants | Shear tests on cut cubes [Balaban et al. 2016, Table 4] | Images of one volunteer [Gao et al. 2015, Section 3.1 Synthetic model] |
-| $a$, $b$ | 0.059 kPa, 8.023 | 0.1348 kPa, 3.243 |
-| $a_f$, $b_f$ | 18.472 kPa, 16.026 | 3.1762 kPa, 4.7435 |
-| Stress of the matrix | 0.044 kPa | 0.075 kPa |
-| Stress of the fibres | 83.4 kPa | 4.44 kPa |
-| $\sigma_{ff}$ | 83.5 kPa | 4.51 kPa |
+| $a$, $b$        | 0.059 kPa, 8.023                                        | 0.1348 kPa, 3.243                                                      |
+| $a_f$, $b_f$        | 18.472 kPa, 16.026                                      | 3.1762 kPa, 4.7435                                                     |
+| Stress of the matrix    | 0.044 kPa                                               | 0.075 kPa                                                              |
+| Stress of the fibres    | 83.4 kPa                                                | 4.44 kPa                                                               |
+| $\sigma_{ff}$                 | 83.5 kPa                                                | 4.51 kPa                                                               |
 
 Uniaxial stretch of 1.15. Stresses are ours. The pig constants are the first published fit, as listed in a later paper.
 
@@ -138,10 +138,10 @@ The two can be matched. Take any $\zeta$, compute the stress in a strip stretche
 W = c_1(I_1-3) + c_2(I_2-3) + c_3\big(\sqrt{I_{4f}}-1\big)^2 ,
 $$ with $c_1 = 4$, $c_2 = 20$, and $c_3 = 40$ kPa [Giantesio et al. 2017, 4. A quantitative example], where $I_2 = \tfrac12\big(I_1^2 - \operatorname{tr}\mathbf C^2\big)$ is a second measure of the deformation of the matrix. The shear stress has two components, both per unloaded area. $P_{nf}$ is the force across the fibres on the planes perpendicular to them, the force that slides these planes. $P_{fn}$ is the force along the original fibre direction on the planes parallel to the fibres. It contains the multiplier $p_w$ and therefore needs a further condition. The source leaves the third direction free of stress [Giantesio et al. 2017, 4. A quantitative example]. We recomputed both from the energy, with the formulas given at research depth below.
 
-| Component at $\kappa = 0.3$ | Passive | Active stress, $\zeta = 0.3$ | Active strain, $\zeta = 0.3$ | Difference |
-|----|----|----|----|----|
-| $P_{nf}$, slides the planes | 15.4 kPa | 43.7 kPa | 38.2 kPa | 13% |
-| $P_{fn}$, third direction free of stress | 15.5 kPa | 15.5 kPa | 9.1 kPa | 41% |
+| Component at $\kappa = 0.3$                    | Passive  | Active stress, $\zeta = 0.3$ | Active strain, $\zeta = 0.3$ | Difference |
+|------------------------------------------|----------|-------------------------|-------------------------|------------|
+| $P_{nf}$, slides the planes              | 15.4 kPa | 43.7 kPa                | 38.2 kPa                | 13%        |
+| $P_{fn}$, third direction free of stress | 15.5 kPa | 15.5 kPa                | 9.1 kPa                 | 41%        |
 
 Shear stress per unloaded area in the two descriptions (ours).
 
@@ -153,12 +153,12 @@ The authors conclude that the two produce different results in shear even if the
 
 ### Trade-offs between the two descriptions
 
-|  | Active stress | Active strain |
-|----|----|----|
-| Variable to supply | Tension $T_a$ | Shortening $\zeta$ |
-| Link to experiments | Direct: muscle strips give a tension | Indirect: the tension follows from the passive law |
+|                                                                                                                                         | Active stress                                                                                                                                                                                       | Active strain                                                                                               |
+|-----------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| Variable to supply                                                                                                                      | Tension $T_a$                                                                                                                                                                                    | Shortening $\zeta$                                                                                         |
+| Link to experiments                                                                                                                     | Direct: muscle strips give a tension                                                                                                                                                                | Indirect: the tension follows from the passive law                                                          |
 | Mathematical stability, without which an equilibrium may not exist [Ambrosi and Pezzuto 2011, Section 4.1 Examples from the literature] | Can be lost even if the passive law is stable [Giantesio et al. 2017, 2. Hyperelastic activation]. It is kept if the fibre force per unloaded area, $T_a/\lambda_f$, does not fall with the stretch (ours) | Inherited from the passive law [Giantesio et al. 2017, 2. Hyperelastic activation], for a constant $\zeta$ |
-| Flexibility | Any dependence on stretch and time | None left once the passive law is fixed [Ambrosi and Pezzuto 2011, Final remarks], for a constant $\zeta$ |
+| Flexibility                                                                                                                             | Any dependence on stretch and time                                                                                                                                                                  | None left once the passive law is fixed [Ambrosi and Pezzuto 2011, Final remarks], for a constant $\zeta$  |
 
 The two descriptions compared, from the two studies cited in this section.
 
@@ -232,13 +232,13 @@ $$ Both grow with the square root of $D$, so a slower direction has a narrower f
 
 Take the diffusion coefficient that follows from the conductivities of a benchmark, $D = 0.095$ mm²/ms along the fibres (§5), and ask for a speed of 0.6 m/s, which is 0.6 mm/ms.
 
-| Setting | $D$ (mm²/ms) | $k$ (1/ms) | Speed | Width | Upstroke at one point |
-|----|----|----|----|----|----|
-| A. Constants of §3 | 0.095 | 0.62 | 0.14 m/s | 2.4 mm | 17.7 ms |
-| B. $D$ raised to fit the speed | 1.81 | 0.62 | 0.60 m/s | 10.6 mm | 17.7 ms |
-| C. $k$ raised to fit the speed | 0.095 | 11.8 | 0.60 m/s | 0.56 mm | 0.9 ms |
+| Setting                             | $D$ (mm²/ms) | $k$ (1/ms) | Speed    | Width   | Upstroke at one point |
+|-------------------------------------|-------------------|-----------------|----------|---------|-----------------------|
+| A. Constants of §3                  | 0.095             | 0.62            | 0.14 m/s | 2.4 mm  | 17.7 ms               |
+| B. $D$ raised to fit the speed | 1.81              | 0.62            | 0.60 m/s | 10.6 mm | 17.7 ms               |
+| C. $k$ raised to fit the speed | 0.095             | 11.8            | 0.60 m/s | 0.56 mm | 0.9 ms                |
 
-Front of the two-variable model (ours). The upstroke is the width divided by the speed. {style="width:100%;"}
+Front of the two-variable model (ours). The upstroke is the width divided by the speed.
 
 With the constants of §3 the wave is four times too slow. Setting B tunes the conductivity to the speed. It needs 19 times the diffusion coefficient and makes the front as wide as the heart wall is thick. Setting C keeps the conductivities and raises the rate 19 times, which is wrong for the rest of the action potential. A front in heart tissue is on the order of millimetres [Sali 2016, thesis, Section 4.1 The need for coupling] according to one thesis, so C is the closer of the two. Ionic models avoid the choice, because a separate, fast current of sodium ions makes the upstroke. The two-variable model with a tuned $D$ gives correct arrival times for a plane wave, but not where the width of the front matters, as near a small stimulus or in a strongly curved front.
 
@@ -247,10 +247,10 @@ With the constants of §3 the wave is four times too slow. Setting B tunes the c
 A numerical solution samples the front at points a distance $\Delta x$ apart, and the ratio $\Delta x/\ell$ decides how well. Across the fibres $D$ is 7.6 times smaller (§5), so in setting C the front is only 0.20 mm wide in that direction and moves at 0.22 m/s. The table gives computed speeds for the standard second-order difference formula and sufficiently small time steps. The last column is a three-dimensional simulation of a published test case, a block of 20×7×3 mm [Niederer et al. 2011, Table 3] with its fibres along the longest side, excited in one corner [Niederer et al. 2011, (c). Boundary conditions and initial values]. It is the time at which the opposite corner is reached.
 
 | $\Delta x$ | Speed along the fibres | Speed across the fibres | Last activation of the block |
-|----|----|----|----|
-| 0.1 mm | 99% | 93% | 42.2 ms |
-| 0.2 mm | 96% | 81% | 44.2 ms |
-| 0.5 mm | 84% | 40% | 75.2 ms |
+|----------|------------------------|-------------------------|------------------------------|
+| 0.1 mm   | 99%                    | 93%                     | 42.2 ms                      |
+| 0.2 mm   | 96%                    | 81%                     | 44.2 ms                      |
+| 0.5 mm   | 84%                    | 40%                     | 75.2 ms                      |
 
 Setting C on different grids (ours). Speeds as a share of the exact speed. The last activation converges to about 41.6 ms.
 
@@ -294,11 +294,11 @@ The second equation has no time derivative. It must be solved at every time step
 
 ### Three models in one form
 
-| Model | Unknowns | Equation | Condition for the step from the row above |
-|----|----|----|----|
-| Bidomain | $V, \phi_e, \mathbf w$ | $\chi\big(C_m\partial_t V + I_\text{ion}\big) = \nabla\cdot\big(\mathbf K_i\nabla (V+\phi_e)\big)$, with $\nabla\cdot\big((\mathbf K_i+\mathbf K_e)\nabla\phi_e\big) = -\nabla\cdot(\mathbf K_i\nabla V)$ | Two media at each point |
-| Monodomain | $V, \mathbf w$ | $\chi\big(C_m\partial_t V + I_\text{ion}\big) = \nabla\cdot(\mathbf K_m\nabla V)$ | $\mathbf K_e = q\,\mathbf K_i$ with one number $q$, and no current applied outside |
-| Eikonal | $t_a$ | $1 = \dfrac{\alpha^2}{\chi}\,\nabla t_a\cdot\mathbf K_m\nabla t_a$ | Front thin against its radius of curvature and the tissue, tissue ahead at rest, upstroke the same everywhere |
+| Model      | Unknowns | Equation                | Condition for the step from the row above                                                                     |
+|------------|----------|-------------------------|---------------------------------------------------------------------------------------------------------------|
+| Bidomain   | $V, \phi_e, \mathbf w$ | $\chi\big(C_m\partial_t V + I_\text{ion}\big) = \nabla\cdot\big(\mathbf K_i\nabla (V+\phi_e)\big)$, with $\nabla\cdot\big((\mathbf K_i+\mathbf K_e)\nabla\phi_e\big) = -\nabla\cdot(\mathbf K_i\nabla V)$ | Two media at each point                                                                                       |
+| Monodomain | $V, \mathbf w$ | $\chi\big(C_m\partial_t V + I_\text{ion}\big) = \nabla\cdot(\mathbf K_m\nabla V)$                | $\mathbf K_e = q\,\mathbf K_i$ with one number $q$, and no current applied outside                                             |
+| Eikonal    | $t_a$ | $1 = \dfrac{\alpha^2}{\chi}\,\nabla t_a\cdot\mathbf K_m\nabla t_a$                | Front thin against its radius of curvature and the tissue, tissue ahead at rest, upstroke the same everywhere |
 
 The same three ingredients appear in each row: the membrane area $\chi$, a conductivity, and the membrane’s response, which is $I_\text{ion}$ in the first two rows and the constant $\alpha$ in the third.
 
@@ -346,12 +346,12 @@ $$ (ours, with unrounded speeds). The converged benchmark value is 42.5 to 43 ms
 
 Each link hands one quantity to the next.
 
-| Step | Input | Output | Equation |
-|----|----|----|----|
-| Activation | Conductivities, cell model | Potential $V$ or arrival time $t_a$ | §5 |
-| Calcium | $V$ | Calcium concentration in the cell | Part of the ionic model (§3) |
-| Tension | Calcium, $\lambda_f$, $\dot\lambda_f$ | $T_a$ | Differential equations for the contractile proteins |
-| Deformation | $T_a$, cavity pressure | $\mathbf F$ | $\nabla\cdot\mathbf P = 0$ with the stress of §1 and §2 |
+| Step        | Input                       | Output                                      | Equation                                            |
+|-------------|-----------------------------|---------------------------------------------|-----------------------------------------------------|
+| Activation  | Conductivities, cell model  | Potential $V$ or arrival time $t_a$ | §5                                                  |
+| Calcium     | $V$                    | Calcium concentration in the cell           | Part of the ionic model (§3)                        |
+| Tension     | Calcium, $\lambda_f$, $\dot\lambda_f$ | $T_a$                                    | Differential equations for the contractile proteins |
+| Deformation | $T_a$, cavity pressure   | $\mathbf F$                                    | $\nabla\cdot\mathbf P = 0$ with the stress of §1 and §2               |
 
 When a cell is activated, its calcium concentration rises [Land et al. 2017, Section 3.2 Active tension model], and calcium is the primary input to models of contraction [Brown et al. 2025, Section 6.1 Electrophysiology and cellular contraction]. The last row is the momentum balance of cm1 without inertia and weight, with $\mathbf P$ the stress per unloaded area and the pressure of the blood acting on the inner surface.
 
@@ -363,12 +363,12 @@ The link from tension to pressure can be estimated by hand. Replace the ventricl
 p_\text{cavity} = T_a\,\ln\frac{r_o}{r_i} ,
 $$ with $r_o = r_i + 10$ mm. A pressure of 15 kPa [Land et al. 2015, Problem 3: inflation and active contraction of a ventricle] (113 mmHg), used in a benchmark, needs $T_a = 15/\ln 1.4 = 45$ kPa (ours). The estimate is static and leaves out the fibre stretch.
 
-| Source of the tension | $T_a$ | Pressure in the sphere (ours) |
-|----|----|----|
-| Measured, left ventricle, non-failing hearts, 1 Hz | 13.7 ± 1.8 kPa [Margara et al. 2021, Experimental data] | 35 mmHg |
-| Measured, left ventricle, bypass patients, 1.2 Hz | 22.8 ± 1.4 kPa [Margara et al. 2021, Experimental data] | 58 mmHg |
-| Measured, right ventricle, donor hearts, 0.5 Hz and fast pacing | 16.7 ± 1.6 and 30.3 ± 4.6 kPa [Margara et al. 2021, Experimental data] | 42 and 76 mmHg |
-| Model of an intact cell, peak at 1 Hz | 51 kPa [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle] | 129 mmHg |
+| Source of the tension                                           | $T_a$                                                                          | Pressure in the sphere (ours) |
+|-----------------------------------------------------------------|-----------------------------------------------------------------------------------|-------------------------------|
+| Measured, left ventricle, non-failing hearts, 1 Hz              | 13.7 ± 1.8 kPa [Margara et al. 2021, Experimental data]                           | 35 mmHg                       |
+| Measured, left ventricle, bypass patients, 1.2 Hz               | 22.8 ± 1.4 kPa [Margara et al. 2021, Experimental data]                           | 58 mmHg                       |
+| Measured, right ventricle, donor hearts, 0.5 Hz and fast pacing | 16.7 ± 1.6 and 30.3 ± 4.6 kPa [Margara et al. 2021, Experimental data]            | 42 and 76 mmHg                |
+| Model of an intact cell, peak at 1 Hz                           | 51 kPa [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle] | 129 mmHg                      |
 
 Peak tension of a single contraction (twitch) at fixed length in human muscle, taken as force per deformed area. The definition of the area in the original experiments was not checked. The measurements are quoted from a paper that collected them, and their pacing rates and lengths differ. The ± values are standard errors of the mean, and ± 14.9 in the text below is a standard deviation.
 
@@ -396,12 +396,12 @@ The two problems need different resolution. Electrophysiology often demands a fi
 
 **In short.** Some numbers in these models were fitted to experiments on animal tissue, some to images, and some were chosen so that the model heart behaves. The table says which is which.
 
-| Parameter | Value | Population and origin |
-|----|----|----|
-| $a, b, a_f, b_f$, human | 0.1348 kPa, 3.243, 3.1762 kPa, 4.7435 [Gao et al. 2015, Section 3.1 Synthetic model] | Pig set rescaled, then $a_f$ and $b_f$ fitted, both to images of one healthy volunteer. Filling pressure assumed. Two further volunteers gave 3.9 and 4.0 kPa instead of 4.5 in the test of §1 (ours) |
-| $a, b, a_f, b_f$, pig | 0.059 kPa, 8.023, 18.472 kPa, 16.026 [Balaban et al. 2016, Table 4] | Fitted to a published figure of shear tests on cubes, quoted from a later paper |
-| $a, b, a_f, b_f$, pig, refit | 0.962 kPa, 7.510, 28.649 kPa, 15.806 [Balaban et al. 2016, Table 4] | Fitted to one of six data sets from pig hearts [Balaban et al. 2016, Section 2.5 Description of shearing experiments], with two of its curves exchanged [Balaban et al. 2016, Section 4.1 Choice of shearing experiment datasets] by the authors to agree with the law. The fitted $b_s = 0.010$ is the lower bound they imposed [Balaban et al. 2016, Section 3.3 Parameter estimation with experimental stress data] |
-| Maximal tension in a heart model | 120 kPa [Land et al. 2017, C.2 Isometric twitch] | Set, not measured. The two sources named for it are a model study of the mouse heart [Land et al. 2017, References] and a study of relaxation in muscle [Land et al. 2017, References] |
+| Parameter                        | Value                                                                                | Population and origin                                                                                                                                                                                                                                                                                                                                                                                             |
+|----------------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| $a, b, a_f, b_f$, human                  | 0.1348 kPa, 3.243, 3.1762 kPa, 4.7435 [Gao et al. 2015, Section 3.1 Synthetic model] | Pig set rescaled, then $a_f$ and $b_f$ fitted, both to images of one healthy volunteer. Filling pressure assumed. Two further volunteers gave 3.9 and 4.0 kPa instead of 4.5 in the test of §1 (ours)                                                                                                                                                                                                       |
+| $a, b, a_f, b_f$, pig                    | 0.059 kPa, 8.023, 18.472 kPa, 16.026 [Balaban et al. 2016, Table 4]                  | Fitted to a published figure of shear tests on cubes, quoted from a later paper                                                                                                                                                                                                                                                                                                                                   |
+| $a, b, a_f, b_f$, pig, refit             | 0.962 kPa, 7.510, 28.649 kPa, 15.806 [Balaban et al. 2016, Table 4]                  | Fitted to one of six data sets from pig hearts [Balaban et al. 2016, Section 2.5 Description of shearing experiments], with two of its curves exchanged [Balaban et al. 2016, Section 4.1 Choice of shearing experiment datasets] by the authors to agree with the law. The fitted $b_s = 0.010$ is the lower bound they imposed [Balaban et al. 2016, Section 3.3 Parameter estimation with experimental stress data] |
+| Maximal tension in a heart model | 120 kPa [Land et al. 2017, C.2 Isometric twitch]                                     | Set, not measured. The two sources named for it are a model study of the mouse heart [Land et al. 2017, References] and a study of relaxation in muscle [Land et al. 2017, References]                                                                                                                                                                                                                            |
 
 Mechanical parameters. The constants of the cell model, the conductivities, and the wave speeds are given with their origin in §3 to §5. None of these values describes a particular patient.
 
@@ -413,16 +413,16 @@ The wave speed depends only on the ratio $\mathbf K_m/\chi$, the membrane capaci
 
 Each simplification has a condition and a price.
 
-| Simplification | Condition | Cost in this lecture |
-|----|----|----|
-| Isotropic instead of fibre law | Not met in the heart wall | The fibre term carries more than 98% of the stress at 15% stretch |
-| Parameters from one test | Use within that test only | Equal at 1.15, 25 against 50 kPa at 1.25 |
-| Active stress or active strain, fitted in uniaxial stretch | Deformation close to uniaxial | In one shear example a difference of 13% in $P_{nf}$ and 41% in $P_{fn}$ |
-| Two-variable cell | Plane waves, no drugs, no calcium | At the published rate $k$, speed right only with a front about 1 cm wide |
-| Monodomain | No current applied outside | At most 2.2% in the speed of a plane front |
-| Eikonal | Thin front, tissue at rest, healthy tissue | 6 to 7% in one benchmark. Roughly 15% against monodomain simulations in six patient geometries, numerical errors included. No shape, no recovery |
-| Coarse grid | $\Delta x$ small against the front across the fibres | At 0.5 mm in setting C, speed 16% low along and 60% low across the fibres |
-| One-way coupling | Healthy heart, steady rate | No effect of stretch on the electrical activity |
+| Simplification                                             | Condition                                          | Cost in this lecture                                                                                                                             |
+|------------------------------------------------------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| Isotropic instead of fibre law                             | Not met in the heart wall                          | The fibre term carries more than 98% of the stress at 15% stretch                                                                                |
+| Parameters from one test                                   | Use within that test only                          | Equal at 1.15, 25 against 50 kPa at 1.25                                                                                                         |
+| Active stress or active strain, fitted in uniaxial stretch | Deformation close to uniaxial                      | In one shear example a difference of 13% in $P_{nf}$ and 41% in $P_{fn}$                                                                         |
+| Two-variable cell                                          | Plane waves, no drugs, no calcium                  | At the published rate $k$, speed right only with a front about 1 cm wide                                                                    |
+| Monodomain                                                 | No current applied outside                         | At most 2.2% in the speed of a plane front                                                                                                       |
+| Eikonal                                                    | Thin front, tissue at rest, healthy tissue         | 6 to 7% in one benchmark. Roughly 15% against monodomain simulations in six patient geometries, numerical errors included. No shape, no recovery |
+| Coarse grid                                                | $\Delta x$ small against the front across the fibres | At 0.5 mm in setting C, speed 16% low along and 60% low across the fibres                                                                        |
+| One-way coupling                                           | Healthy heart, steady rate                         | No effect of stretch on the electrical activity                                                                                                  |
 
 Conditions and costs. The numbers hold for the cases computed above and are not general bounds.
 

@@ -1,9 +1,9 @@
 # Checkpointing
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.22 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.23 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a training job saves its state, so that an interruption destroys only a few minutes of work. It follows one small checkpoint from the copy to the restart, determines how often a job should save, and shows how training can continue during the writing. Reading time about 45 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, derivations, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4 §3 (effective training time), 4.1 (which server holds which part of the state), and 5.1 (how often a job is interrupted).*
+*This lecture explains how a training job saves its state, so that an interruption destroys only a few minutes of work. It follows one small checkpoint from the copy to the restart, determines how often a job should save, and shows how training can continue during the writing. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, derivations, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4 §3 (effective training time), 4.1 (which server holds which part of the state), and 5.1 (how often a job is interrupted).*
 
 ## Introduction
 
@@ -52,7 +52,7 @@ A checkpoint is divided over the servers, because each GPU holds only its part o
 
 On average, each of the 2,048 servers holds 2.8 GB, and each GPU 346 MB.Share of one server and one GPU \| 5.67 TB ÷ 2,048 servers = 2.77 GB \| 5.67 TB ÷ 16,384 GPUs = 346 MB In reality the parts are unequal, and the report on Llama 3 states between 1 MB and 4 GB for each GPU [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’].
 
-A copy of the model for evaluation or for users is a different object. It needs only the weights. Lecture 0.2 §4 follows a checkpoint from the trainer to its evaluation, where the optimiser state is discarded. This lecture is about the checkpoint from which training continues.
+A copy of the model for evaluation or for users is a different object. It needs only the weights. Lecture 0.2 §5 follows a checkpoint from the trainer to its evaluation, where the optimiser state is discarded. This lecture is about the checkpoint from which training continues.
 
 A training checkpoint needs about 14 bytes for each parameter, or 1 TB for 70 billion parameters. When you compare sizes, first determine what was counted.
 
@@ -365,7 +365,7 @@ Loading the checkpoint again
 
 At a restart, all servers read at the same time, and they read more than was written. The weights were stored once, but every copy of the model needs them. In the system of §3, saving took 51 seconds and loading 129 seconds [Wan et al. 2024, Table 8]. On the cluster of Solar Open, a restart needed about half an hour to load the checkpoint and the training data [Kang et al. 2026a, Section 4.2 Checkpoint Save and Recovery: Storage Bottleneck Analysis, ‘4.2.3 Restart Loa…].
 
-Lecture 0.2 §5 calculates such a restart. A common remedy is described there: a few servers read the data and distribute them over the fast network of the job. In Beam, a subset of the ranks reads the checkpoint and sends it to the others [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.6 Trainer Recovery and Restart Optimization’].
+Lecture 0.2 §6 calculates such a restart. A common remedy is described there: a few servers read the data and distribute them over the fast network of the job. In Beam, a subset of the ranks reads the checkpoint and sends it to the others [Team et al. 2026c, Section 6.7 Fault Recovery, ‘6.7.6 Trainer Recovery and Restart Optimization’].
 
 The load of a restart is a burst of reading, and it is larger than the burst of writing. It belongs to the duration of the restart, and not to the stall.
 
@@ -458,7 +458,7 @@ Table 3. Three GPUs load a matrix that four GPUs have saved.
 
 If the files contained only numbers and the rule “file 1 belongs to GPU 1”, the new job could not use them. It needs a description of the whole. For each piece, the manifest therefore records the name of the matrix, the full size, and the position of the piece in it. Then each new GPU can calculate which parts of which files it needs, and reads only those.
 
-In such a checkpoint, the stored form does not depend on the division of the job that wrote it [Wan et al. 2024, Section 1 Introduction]. No separate conversion is necessary. The library of PyTorch also divides the state anew while it is loaded [PyTorch 2.16 distributed checkpoint, Distributed Checkpoint - torch.distributed.checkpoint]. Lecture 0.2 §3 describes the formats and the conversions that remain between different programs.
+In such a checkpoint, the stored form does not depend on the division of the job that wrote it [Wan et al. 2024, Section 1 Introduction]. No separate conversion is necessary. The library of PyTorch also divides the state anew while it is loaded [PyTorch 2.16 distributed checkpoint, Distributed Checkpoint - torch.distributed.checkpoint]. Lecture 0.2 §4 describes the formats, and §7 there the conversions that remain between different programs.
 
 Two smaller parts of the state need attention. The data loaders of four GPUs have read four parts of the data, and three loaders have to continue so that no document is lost and none is read twice [Wan et al. 2024, Section 3.3 Checkpoint Resharding Workflow]. The states of the random number generators cannot be divided in a meaningful way. A job that continues with another number of GPUs is therefore a valid continuation, but usually not the same in every bit (see Lecture 1.4 §6).
 

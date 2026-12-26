@@ -1,9 +1,9 @@
 # Tensor, sequence, and context parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-2-tensor-sequence-context/ · Version 0.19 (2026-12-25) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-2-tensor-sequence-context/ · Version 0.20 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how several accelerators share the work of one layer and of one long sequence, and what they have to exchange. Reading time about 40 minutes at the default depth, without the folded boxes. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds measured results of context parallelism, and details on latent attention and recurrent layers). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1, 1.2, and 4.1.*
+*This lecture explains how several accelerators share the work of one layer and of one long sequence, and what they have to exchange. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds measured results of context parallelism, and details on latent attention and recurrent layers). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1, 1.2, and 4.1.*
 
 ## Introduction
 

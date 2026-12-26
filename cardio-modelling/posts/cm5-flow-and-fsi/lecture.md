@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 35 minutes at the default depth. Hover to see the passage they rest on. This lecture builds on cm1, cm2, and cm4.*
+*Hover to see the passage they rest on. This lecture builds on cm1, cm2, and cm4.*
 
 ## Introduction
 
@@ -49,11 +49,11 @@ The equations contain only the gradient of the pressure. If the wall is rigid, a
 
 ### What has to be supplied
 
-| Boundary | Usual condition | Where the values come from | What it decides |
-|----|----|----|----|
-| Inlet | Velocity profile over time | Flow rate from ultrasound or magnetic resonance imaging [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain], or published means. Profile usually flat, parabolic, or Womersley [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain] | Level of the wall shear stress |
-| Wall | Fluid at rest (rigid), or moving with the wall (§5) | Typically rigid [Colebank et al. 2024, Fluid Mechanics Models]. A moving wall needs stiffness and thickness | Waves, storage, pulse pressure |
-| Outlet | Traction: zero, a resistance, or a circuit (cm2, cm7) | Pressure inside the vessel requires a catheter [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain] | Division of flow among branches, pressure level |
+| Boundary | Usual condition                                       | Where the values come from                                                                                                                                                                                                                                                   | What it decides                                 |
+|----------|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| Inlet    | Velocity profile over time                            | Flow rate from ultrasound or magnetic resonance imaging [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain], or published means. Profile usually flat, parabolic, or Womersley [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain] | Level of the wall shear stress                  |
+| Wall     | Fluid at rest (rigid), or moving with the wall (§5)   | Typically rigid [Colebank et al. 2024, Fluid Mechanics Models]. A moving wall needs stiffness and thickness                                                                                                                                                                  | Waves, storage, pulse pressure                  |
+| Outlet   | Traction: zero, a resistance, or a circuit (cm2, cm7) | Pressure inside the vessel requires a catheter [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain]                                                                                                                                                      | Division of flow among branches, pressure level |
 
 Conditions at the boundaries of a vessel model. The statements on measurement come from a review of models of abdominal aortic aneurysms (Ramazanli et al. 2025).
 
@@ -61,13 +61,13 @@ Conditions at the boundaries of a vessel model. The statements on measurement co
 
 An international challenge gave the same medical images of five aneurysms of the middle cerebral artery to 26 teams and left all other choices to them (Valen-Sendstad et al. 2018). All teams assumed rigid walls [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability]. Most set zero pressure at every outlet [Valen-Sendstad et al. 2018, Inflow and Outflow Variability], and just over half [Valen-Sendstad et al. 2018, Inflow and Outflow Variability] computed steady flow. The paper reports the spread as a coefficient of dispersion [Valen-Sendstad et al. 2018, Statistical Analysis], which is $(Q_3 - Q_1)/(Q_3 + Q_1)$ for the quartiles $Q_1$ and $Q_3$. At 23% the upper quartile is 1.6 times the lower one (ours).
 
-| Quantity | Median | Middle half of the submissions | Dispersion |
-|----|----|----|----|
-| Diameter of the parent artery | 2.45 mm | 2.40 to 2.56 mm [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability] | 3.4% |
-| Flow rate | 2.40 mL/s | 1.82 to 2.91 mL/s [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability] | 23% |
-| Wall shear stress, parent artery | 8.29 Pa | 4.50 to 12.2 Pa [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability] | 46% |
-| Average wall shear stress, aneurysm | 4.57 Pa | 2.24 to 6.31 Pa [Valen-Sendstad et al. 2018, Wall Shear Stress Variability] | 48% |
-| The same, divided by the parent artery’s | 0.561 | 0.405 to 0.583 [Valen-Sendstad et al. 2018, Wall Shear Stress Variability] | 18% |
+| Quantity                                 | Median    | Middle half of the submissions                                                             | Dispersion |
+|------------------------------------------|-----------|--------------------------------------------------------------------------------------------|------------|
+| Diameter of the parent artery            | 2.45 mm   | 2.40 to 2.56 mm [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability]   | 3.4%       |
+| Flow rate                                | 2.40 mL/s | 1.82 to 2.91 mL/s [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability] | 23%        |
+| Wall shear stress, parent artery         | 8.29 Pa   | 4.50 to 12.2 Pa [Valen-Sendstad et al. 2018, Team, Solver, and Segmentation Variability]   | 46%        |
+| Average wall shear stress, aneurysm      | 4.57 Pa   | 2.24 to 6.31 Pa [Valen-Sendstad et al. 2018, Wall Shear Stress Variability]                | 48%        |
+| The same, divided by the parent artery’s | 0.561     | 0.405 to 0.583 [Valen-Sendstad et al. 2018, Wall Shear Stress Variability]                 | 18%        |
 
 Spread among the submissions to the 2015 aneurysm challenge, simulated values (Valen-Sendstad et al. 2018). Each submission is first averaged over the five aneurysms, so the spread for a single aneurysm can be larger.
 
@@ -104,7 +104,7 @@ Consider four invented signals with the frequency of the heartbeat. The first co
 | C. Reversing, $(0.25 + \sin\omega t,\ 0)$ | 0.66  | 0.31 | 4.0  | 1.25 |                              |
 | D. Swinging, $(0.25,\ 0.924\sin\omega t)$  | 0.66  | 0.31 | 4.0  | 0.96 | That the flow never reverses |
 
-Cycle indices of four signals. Computed values are ours. {style="width:100%;"}
+Cycle indices of four signals. Computed values are ours.
 
 A and B have identical indices although B doubles its value in every beat. So have C and D, although C reverses along the vessel for 42% of the cycle and D only swings from side to side. A signal that is played backwards or at another speed keeps its indices as well.
 
@@ -120,13 +120,13 @@ Whether it does depends on the whole waveform and not only on the ratio of peak 
 
 In the following two studies the vessel shape came from images of patients, the walls were rigid, and the wall shear stress was computed.
 
-|  | Study 1 (Xiang et al. 2011) | Study 2 (Evju et al. 2017) |
-|----|----|----|
-| In whom | 119 intracranial aneurysms, 38 ruptured [Xiang et al. 2011, Methods] | 38 aneurysms [Evju et al. 2017, Results] of the middle cerebral artery, 13 ruptured [Evju et al. 2017, Discussion] |
-| Inflow | Published mean flow rates [Xiang et al. 2011, Computational Fluid Dynamics Modeling], waveform from one healthy subject [Xiang et al. 2011, Computational Fluid Dynamics Modeling] | Womersley profile scaled with the area of the section [Evju et al. 2017, Methods] |
-| Average wall shear stress | 0.33 in ruptured, 0.68 in unruptured [Xiang et al. 2011, Differences between ruptured and unruptured groups from univariate analyses, ‘Table 2’], relative to the parent vessel | No significant difference |
-| OSI | 0.016 and 0.0035 [Xiang et al. 2011, Differences between ruptured and unruptured groups from univariate analyses, ‘Table 2’] | No significant difference |
-| Best separation of the groups | Area under the curve 0.85 for shear stress and OSI [Xiang et al. 2011, Results], 0.83 for the size ratio [Xiang et al. 2011, Results], difference not significant [Xiang et al. 2011, Multivariate logistic regression on the significant variables] | All shape indices [Evju et al. 2017, Results], and one flow index [Evju et al. 2017, Results] |
+|                               | Study 1 (Xiang et al. 2011)                                                                                                                                                                                                                          | Study 2 (Evju et al. 2017)                                                                                         |
+|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| In whom                       | 119 intracranial aneurysms, 38 ruptured [Xiang et al. 2011, Methods]                                                                                                                                                                                 | 38 aneurysms [Evju et al. 2017, Results] of the middle cerebral artery, 13 ruptured [Evju et al. 2017, Discussion] |
+| Inflow                        | Published mean flow rates [Xiang et al. 2011, Computational Fluid Dynamics Modeling], waveform from one healthy subject [Xiang et al. 2011, Computational Fluid Dynamics Modeling]                                                                   | Womersley profile scaled with the area of the section [Evju et al. 2017, Methods]                                  |
+| Average wall shear stress     | 0.33 in ruptured, 0.68 in unruptured [Xiang et al. 2011, Differences between ruptured and unruptured groups from univariate analyses, ‘Table 2’], relative to the parent vessel                                                                      | No significant difference                                                                                          |
+| OSI                           | 0.016 and 0.0035 [Xiang et al. 2011, Differences between ruptured and unruptured groups from univariate analyses, ‘Table 2’]                                                                                                                         | No significant difference                                                                                          |
+| Best separation of the groups | Area under the curve 0.85 for shear stress and OSI [Xiang et al. 2011, Results], 0.83 for the size ratio [Xiang et al. 2011, Results], difference not significant [Xiang et al. 2011, Multivariate logistic regression on the significant variables] | All shape indices [Evju et al. 2017, Results], and one flow index [Evju et al. 2017, Results]                      |
 
 Two retrospective studies of aneurysm rupture. The area under the curve is the probability that a randomly chosen ruptured aneurysm ranks above a randomly chosen unruptured one.
 
@@ -184,11 +184,11 @@ It is 40% for half the diameter and 11% for a stenosis that removes 76% of the d
 
 The carotid tube was also simulated with a narrowing of 75% of the area, 0.3 cm wide at the throat [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery], with pulsating flow and a moving wall. Its plots show a largest inflow of about 13.6 mL/s (our reading), or a mean speed of 0.48 m/s in the open tube and 1.92 m/s in the throat.
 
-| Largest pressure difference, around peak systole | Formula (ours) | Simulation |
-|----|----|----|
-| Inlet to throat | 13.8 mmHg | about 30 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] |
-| 1.5 cm upstream to 1.5 cm downstream | 8.3 mmHg | 15.72 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] |
-| Inlet to outlet | 8.3 mmHg | 13.20 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] |
+| Largest pressure difference, around peak systole | Formula (ours) | Simulation                                                                                         |
+|--------------------------------------------------|----------------|----------------------------------------------------------------------------------------------------|
+| Inlet to throat                                  | 13.8 mmHg      | about 30 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery] |
+| 1.5 cm upstream to 1.5 cm downstream             | 8.3 mmHg       | 15.72 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery]    |
+| Inlet to outlet                                  | 8.3 mmHg       | 13.20 mmHg [Figueroa et al. 2006, 3.2. Flow in an idealized model of a stenosed carotid artery]    |
 
 Formulas of this section against one published simulation.
 
@@ -286,10 +286,10 @@ A paper on this instability lists works with the factor ½ and five works withou
 
 A model in which the flow loads the wall and the wall changes the flow is called a fluid–structure interaction (FSI) model. The wall obeys the momentum balance of cm1 with its own stress, and two conditions hold at the inner surface of the vessel.
 
-| Condition | Equation | Meaning |
-|----|----|----|
-| Kinematic | $\boldsymbol u = \partial\boldsymbol d/\partial t$ | Blood at the wall moves with the wall, along it as well as outwards ($\boldsymbol d$ is the displacement of the wall) |
-| Dynamic | $\boldsymbol\sigma_f\boldsymbol n_f + \boldsymbol\sigma_s\boldsymbol n_s = 0$ | Fluid and wall exert equal and opposite tractions |
+| Condition | Equation | Meaning                                                                                                       |
+|-----------|----------|---------------------------------------------------------------------------------------------------------------|
+| Kinematic | $\boldsymbol u = \partial\boldsymbol d/\partial t$  | Blood at the wall moves with the wall, along it as well as outwards ($\boldsymbol d$ is the displacement of the wall) |
+| Dynamic   | $\boldsymbol\sigma_f\boldsymbol n_f + \boldsymbol\sigma_s\boldsymbol n_s = 0$  | Fluid and wall exert equal and opposite tractions                                                             |
 
 The two conditions between fluid (f) and solid (s).
 
@@ -301,13 +301,13 @@ A mesh that is fixed in space does not follow the wall. A mesh that moves with t
 
 A one-dimensional example shows what changes. Fluid fills the interval $0 < x < 1 + t$ and moves at the speed $v = 1$ everywhere, as does the wall at its right end. A point that starts at $x = 0.25$ is followed until $t = 1$.
 
-| Mesh | Mesh speed $w$ at the point | Position at $t = 1$ | Rate seen by the point | Transport $(v - w)\,\partial q/\partial x$ | Sum |
-|----|----|----|----|----|----|
-| Fixed | 0 | 0.25 | 0 | 10 | 10 |
-| Stretching | 0.25 | 0.50 | 2.5 | 7.5 | 10 |
-| Material | 1 | 1.25 | 10 | 0 | 10 |
+| Mesh       | Mesh speed $w$ at the point | Position at $t = 1$ | Rate seen by the point | Transport $(v - w)\,\partial q/\partial x$ | Sum |
+|------------|---------------------------------|---------------------|------------------------|--------------------|-----|
+| Fixed      | 0                               | 0.25                | 0                      | 10                 | 10  |
+| Stretching | 0.25                            | 0.50                | 2.5                    | 7.5                | 10  |
+| Material   | 1                               | 1.25                | 10                     | 0                  | 10  |
 
-One point in three meshes, for a quantity $q = 10x$ that does not change in time at a fixed place. The positions follow an example in a tutorial report (Yao 2026, tutorial report), and the rates are ours. {style="width:100%;"}
+One point in three meshes, for a quantity $q = 10x$ that does not change in time at a fixed place. The positions follow an example in a tutorial report (Yao 2026, tutorial report), and the rates are ours.
 
 The stretching mesh matches the moving boundary while allowing relative motion inside [Yao 2026, tutorial report, Section 2.1 A moving interval: mesh points and fluid particles]. The rate of change for a fluid particle is 10 in each row. The meshes only divide it differently into a part seen by the mesh point and a part due to the motion relative to the mesh. In three dimensions the same bookkeeping gives
 
@@ -331,11 +331,11 @@ If the wall moves little, the mesh can be left in place. The coupled momentum me
 
 ### Three ways to couple
 
-| Approach | Procedure in one time step | Condition at the surface |
-|----|----|----|
-| Loosely coupled (staggered) | Fluid once, wall once, with data from the previous step | Satisfied with a delay |
-| Strongly coupled | Repeat the exchange until it agrees within a tolerance [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling] | Satisfied up to the tolerance |
-| Monolithic | Solve one coupled system [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling] | Satisfied up to the solver tolerance |
+| Approach                    | Procedure in one time step                                                                                                          | Condition at the surface             |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|
+| Loosely coupled (staggered) | Fluid once, wall once, with data from the previous step                                                                             | Satisfied with a delay               |
+| Strongly coupled            | Repeat the exchange until it agrees within a tolerance [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling] | Satisfied up to the tolerance        |
+| Monolithic                  | Solve one coupled system [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling]                               | Satisfied up to the solver tolerance |
 
 Coupling procedures. The first two are partitioned: they keep separate solvers and exchange data [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling]. The third is monolithic.
 
@@ -349,11 +349,11 @@ $$
 
 The smallest wavenumber is $\kappa = \pi/L$ if the pressure is prescribed at both ends, and $\pi/(2L)$ if the inflow is prescribed at one end. The ratio of the added mass to the mass of the wall is a density ratio multiplied by a factor of geometry.
 
-| Tube | $L$, $R$, $h$ (mm) | Density ratio | Pressure at both ends | Inflow at one end |
-|----|----|----|----|----|
-| Carotid size (values of the simulation) [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | 126, 3, 0.3 | 1.06 | 3792 | 15,159 |
-| Aortic size (assumed values) | 100, 10, 1.5 | 0.96 | 132 | 522 |
-| Carotid size, filled with air | 126, 3, 0.3 | 0.0012 | 4.3 | 17 |
+| Tube                                                                                                                         | $L$, $R$, $h$ (mm) | Density ratio | Pressure at both ends | Inflow at one end |
+|------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|---------------|-----------------------|-------------------|
+| Carotid size (values of the simulation) [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | 126, 3, 0.3                       | 1.06          | 3792                  | 15,159            |
+| Aortic size (assumed values)                                                                                                 | 100, 10, 1.5                      | 0.96          | 132                   | 522               |
+| Carotid size, filled with air                                                                                                | 126, 3, 0.3                       | 0.0012        | 4.3                   | 17                |
 
 Added mass over wall mass for the longest mode. Ours, with the exact factor for a cylinder, which is within 1.3% of the formula above for these tubes.
 
@@ -422,12 +422,12 @@ Neglecting the wall mass, the mode oscillates at $\sqrt{k/m_A} = \kappa c$ with 
 
 ### Reported comparisons
 
-| Comparison | In what | Held the same | Result |
-|----|----|----|----|
-| Tube of carotid size, rigid and moving wall (Figueroa et al. 2006) | Simulation, largest deformation 5% [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | Inflow, impedance outlet [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model] | Pulse pressure 25.56 mmHg rigid, 19.96 mmHg moving, a difference of 22% [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model] of the rigid value |
-| Abdominal aorta of one healthy subject (same paper) | Simulation, geometry from imaging, stiffness set for about 10% deformation [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] | Measured inflow [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta], resistances at all outlets [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] with a constant offset of 85 mmHg [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] | Pulse pressure 86.91 mmHg rigid [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta], 47.98 mmHg moving [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] |
-| Healthy carotid, rigid and compliant laboratory models [Williamson et al. 2024, References] | Velocity measured optically | Not stated | Largest relative wall shear stress at peak systole 61% too high with the rigid wall [Williamson et al. 2024, Background] |
-| Abdominal aortic aneurysm (Ramazanli et al. 2025) | Not stated, the review cites a general textbook | Not stated | Wall shear stress up to 50% higher [Ramazanli et al. 2025, 2.4. Coupling of Solid and Fluid Domains: Fluid–Structure Interaction (FSI)] with a rigid wall |
+| Comparison                                                                                  | In what                                                                                                                                                         | Held the same                                                                                                                                                                                                                                                                                                                                | Result                                                                                                                                                                                                                       |
+|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Tube of carotid size, rigid and moving wall (Figueroa et al. 2006)                          | Simulation, largest deformation 5% [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery]                                         | Inflow, impedance outlet [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model]                                                                                                                                                                                                                                                  | Pulse pressure 25.56 mmHg rigid, 19.96 mmHg moving, a difference of 22% [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model] of the rigid value                                                                |
+| Abdominal aorta of one healthy subject (same paper)                                         | Simulation, geometry from imaging, stiffness set for about 10% deformation [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] | Measured inflow [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta], resistances at all outlets [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] with a constant offset of 85 mmHg [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] | Pulse pressure 86.91 mmHg rigid [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta], 47.98 mmHg moving [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] |
+| Healthy carotid, rigid and compliant laboratory models [Williamson et al. 2024, References] | Velocity measured optically                                                                                                                                     | Not stated                                                                                                                                                                                                                                                                                                                                   | Largest relative wall shear stress at peak systole 61% too high with the rigid wall [Williamson et al. 2024, Background]                                                                                                     |
+| Abdominal aortic aneurysm (Ramazanli et al. 2025)                                           | Not stated, the review cites a general textbook                                                                                                                 | Not stated                                                                                                                                                                                                                                                                                                                                   | Wall shear stress up to 50% higher [Ramazanli et al. 2025, 2.4. Coupling of Solid and Fluid Domains: Fluid–Structure Interaction (FSI)] with a rigid wall                                                                    |
 
 Comparisons of rigid and moving walls. Pulse pressure is the systolic minus the diastolic value. The first two rows compare two models each. The last two are known to us only through a survey and a review.
 
@@ -443,14 +443,14 @@ A wrong diameter explains only part of an excess of 50% or 61%: at the same flow
 
 A moving wall changes the flow along a segment of length $L$ by the blood that it stores. For a wave of speed $c$ and frequency $\omega$ this is a share of about $\omega L/c = 2\pi L/\Lambda$ of the oscillating flow, with the wavelength $\Lambda$ (ours, one travelling wave, derivation in the details). With $c = 5$ m/s (cm3) and 1.2 Hz, $\Lambda = 4.17$ m. A segment of 5 cm stores 7.5% and the 12.6 cm carotid tube 19%. Higher harmonics store proportionally more.
 
-| Question | Wall | Reason |
-|----|----|----|
-| Mean pressure drop of a short, stiff narrowing | Rigid | Storage averages to zero over a beat. For symmetric narrowings in steady laminar flow, an elastic and a rigid model differed by 2.17% on average [Gamilov et al. 2026, Validation of the synthetic database] |
-| Pattern of average wall shear stress in a short segment with little motion | Rigid, with the diameter of the relevant pressure | At the same flow, an error of about two to three times the relative radius change |
-| Pulse pressure, or the flow wave downstream | Moving, or a rigid wall with the lost compliance in the outlet | Storage |
-| Travel time and reflection of the pulse | Moving, or a one-dimensional model (cm3) | No wave in a rigid vessel |
-| Thoracic aorta, or any vessel that widens by about 10% or more | Moving mesh | The flow region itself changes |
-| Stress inside the wall | Solid model of the wall, loaded by the pressure | The fluid alone has no wall stress |
+| Question                                                                   | Wall                                                           | Reason                                                                                                                                                                                                       |
+|----------------------------------------------------------------------------|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mean pressure drop of a short, stiff narrowing                             | Rigid                                                          | Storage averages to zero over a beat. For symmetric narrowings in steady laminar flow, an elastic and a rigid model differed by 2.17% on average [Gamilov et al. 2026, Validation of the synthetic database] |
+| Pattern of average wall shear stress in a short segment with little motion | Rigid, with the diameter of the relevant pressure              | At the same flow, an error of about two to three times the relative radius change                                                                                                                            |
+| Pulse pressure, or the flow wave downstream                                | Moving, or a rigid wall with the lost compliance in the outlet | Storage                                                                                                                                                                                                      |
+| Travel time and reflection of the pulse                                    | Moving, or a one-dimensional model (cm3)                       | No wave in a rigid vessel                                                                                                                                                                                    |
+| Thoracic aorta, or any vessel that widens by about 10% or more             | Moving mesh                                                    | The flow region itself changes                                                                                                                                                                               |
+| Stress inside the wall                                                     | Solid model of the wall, loaded by the pressure                | The fluid alone has no wall stress                                                                                                                                                                           |
 
 A guide to the choice of the wall. Ours, based on the comparisons and estimates above.
 
@@ -489,11 +489,11 @@ A segment with the compliance $C'$ per unit length takes up the flow $C'L\,\math
 
 Heart valves open and close passively [Shi et al. 2011, Models of the heart valves], driven by the pressure difference and the flow around them. The leaflets are thin and light, so the blood acts on them as an added mass [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics]. They touch each other, and the shape of the fluid region changes its connection [Computational methods for the aortic valve, review 2019, Section 4 -. Simulation approaches for BHV], which a smooth moving mesh cannot follow. The cited review concerns artificial valves made of tissue [Computational methods for the aortic valve, review 2019, Areas covered]. A valve in a lumped model (cm2) only changes a resistance and gives no jet. Three descriptions place the valve in a three-dimensional flow.
 
-| Description | Motion of the leaflets | What it gives | Limitation |
-|----|----|----|----|
-| Resistive surface in the flow | Prescribed [Reduced 3D-0D aortic valve model 2025, Introduction], or from a reduced equation | Jet and opening, at negligible extra cost [Reduced 3D-0D aortic valve model 2025, Introduction] | No stress in the leaflets |
-| Immersed boundary | Computed, on a mesh separate from that of the fluid [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics] | Motion, contact, and leaflet load | Weaker resolution of the flow next to the leaflet [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics] |
-| Moving mesh | Computed, on a fitted mesh | Flow resolved up to the surface | Strong distortion of the mesh [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics], limited success for heart valves [Kaiser et al. 2020, Section 1 Introduction] |
+| Description                   | Motion of the leaflets                                                                                                                                                            | What it gives                                                                                   | Limitation                                                                                                                                                                                                                                 |
+|-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Resistive surface in the flow | Prescribed [Reduced 3D-0D aortic valve model 2025, Introduction], or from a reduced equation                                                                                      | Jet and opening, at negligible extra cost [Reduced 3D-0D aortic valve model 2025, Introduction] | No stress in the leaflets                                                                                                                                                                                                                  |
+| Immersed boundary             | Computed, on a mesh separate from that of the fluid [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics] | Motion, contact, and leaflet load                                                               | Weaker resolution of the flow next to the leaflet [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics]                                                            |
+| Moving mesh                   | Computed, on a fitted mesh                                                                                                                                                        | Flow resolved up to the surface                                                                 | Strong distortion of the mesh [Computational methods for the aortic valve, review 2019, Section 4.1 -. Methods for coupling blood flow with valve dynamics], limited success for heart valves [Kaiser et al. 2020, Section 1 Introduction] |
 
 Descriptions of a native valve in a three-dimensional flow, from simple to detailed. The rows draw on (Reduced 3D-0D aortic valve model 2025), (Computational methods for the aortic valve, review 2019), and (Kaiser et al. 2020).
 
@@ -509,13 +509,13 @@ Closure is the hardest part of the cycle, because leaks must be prevented only b
 
 The density and the viscosity of blood are the values of the series, 1060 kg/m³ and 3.5 mPa·s (cm1), unless a published simulation with other values is discussed.
 
-| Quantity | Value | Kind of value | Source |
-|----|----|----|----|
-| Carotid diameter at rest | 8.0 mm | Adopted by a survey from one paper, population not stated in the survey | (Williamson et al. 2024) |
-| Carotid peak Reynolds number | 556 to 716, an average of the ranges of two studies, standard deviations 129 and 72 | Measured in vivo, collected by the same survey | (Williamson et al. 2024) |
-| Carotid tube: modulus | 0.407 MPa [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | Chosen to give 5% deformation | (Figueroa et al. 2006) |
-| Carotid tube: density and thickness of the wall | 1.0 g/cm³, 0.3 mm [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | Assumed | same |
-| Leaflet density and thickness | that of blood, 0.25 mm [Reduced 3D-0D aortic valve model 2025, Lumped-parameters mechanical model] | Assumed | (Reduced 3D-0D aortic valve model 2025) |
+| Quantity                                        | Value                                                                                                  | Kind of value                                                           | Source                                  |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|-----------------------------------------|
+| Carotid diameter at rest                        | 8.0 mm                                                                                                 | Adopted by a survey from one paper, population not stated in the survey | (Williamson et al. 2024)                |
+| Carotid peak Reynolds number                    | 556 to 716, an average of the ranges of two studies, standard deviations 129 and 72                    | Measured in vivo, collected by the same survey                          | (Williamson et al. 2024)                |
+| Carotid tube: modulus                           | 0.407 MPa [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery]         | Chosen to give 5% deformation                                           | (Figueroa et al. 2006)                  |
+| Carotid tube: density and thickness of the wall | 1.0 g/cm³, 0.3 mm [Figueroa et al. 2006, 3.1. Flow in an idealized model of the common carotid artery] | Assumed                                                                 | same                                    |
+| Leaflet density and thickness                   | that of blood, 0.25 mm [Reduced 3D-0D aortic valve model 2025, Lumped-parameters mechanical model]     | Assumed                                                                 | (Reduced 3D-0D aortic valve model 2025) |
 
 Further parameters used in this lecture. Only the Reynolds numbers are stated to be measurements in living people.
 

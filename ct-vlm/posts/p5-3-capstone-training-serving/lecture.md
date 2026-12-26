@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p5-3-capstone-training-serving/ · Version 0.16 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 70 minutes at the default depth. This is the third of three capstone lectures of a series on 3D CT vision–language models: P5.1 covers decisions 1–5 (data, licences and encoders) and P5.2 decisions 6–10 (the interface and the language model). Prerequisites: P1.1 (CT volumes, spacing and token budgets) throughout; for each decision, the lecture that verified its evidence first: P4.2 (decision 11), P4.3 (decision 12), P4.4 and P1.3 (decision 13), P2.4 and P4.5 (decision 14).*
+*This is the third of three capstone lectures of a series on 3D CT vision–language models: P5.1 covers decisions 1–5 (data, licences and encoders) and P5.2 decisions 6–10 (the interface and the language model). Prerequisites: P1.1 (CT volumes, spacing and token budgets) throughout; for each decision, the lecture that verified its evidence first: P4.2 (decision 11), P4.3 (decision 12), P4.4 and P1.3 (decision 13), P2.4 and P4.5 (decision 14).*
 
 ## Introduction
 
@@ -84,16 +84,16 @@ DPO implicitly optimizes the same objective as existing RLHF algorithms (reward 
 
 The families of rewards used for radiology reports, with what each has been seen to do (details and formulas in P4.2 §2 and §4):
 
-| Reward | Used in | Setting | Observed behaviour |
-|----|----|----|----|
-| set F1 over a finding ontology, plus structure and length terms | NV-Reason-CT | 3D CT | no ablation reported |
-| region-wise attribute keywords (FORTE-style) | Astra | 3D CT | authors report fewer cross-organ mismatches |
-| RaTEScore alone | Astra | 3D CT | large fall in text-similarity metrics |
-| composite −RadCliQ | RadVLM-GRPO | chest X-ray | every column improved, held-out GREEN included |
-| RadGraph F1 alone | RadVLM-GRPO, REVA-PO | chest X-ray | very short reports (RadVLM-GRPO); entity stuffing shown on examples (REVA-PO) |
-| CheXpert F1 alone | REVA-PO | chest X-ray | policy collapse early in training |
-| IoU (box overlap) alone | Musinguzi et al. | chest X-ray | identical findings for every region |
-| sentence-embedding set distances | SDR | chest X-ray | Chamfer variant above SFT on average; Hausdorff variant mixed |
+| Reward                                                          | Used in              | Setting     | Observed behaviour                                                            |
+|-----------------------------------------------------------------|----------------------|-------------|-------------------------------------------------------------------------------|
+| set F1 over a finding ontology, plus structure and length terms | NV-Reason-CT         | 3D CT       | no ablation reported                                                          |
+| region-wise attribute keywords (FORTE-style)                    | Astra                | 3D CT       | authors report fewer cross-organ mismatches                                   |
+| RaTEScore alone                                                 | Astra                | 3D CT       | large fall in text-similarity metrics                                         |
+| composite −RadCliQ                                              | RadVLM-GRPO          | chest X-ray | every column improved, held-out GREEN included                                |
+| RadGraph F1 alone                                               | RadVLM-GRPO, REVA-PO | chest X-ray | very short reports (RadVLM-GRPO); entity stuffing shown on examples (REVA-PO) |
+| CheXpert F1 alone                                               | REVA-PO              | chest X-ray | policy collapse early in training                                             |
+| IoU (box overlap) alone                                         | Musinguzi et al.     | chest X-ray | identical findings for every region                                           |
+| sentence-embedding set distances                                | SDR                  | chest X-ray | Chamfer variant above SFT on average; Hausdorff variant mixed                 |
 
 The sources of the rows, in order. NV-Reason-CT’s reward is $R(y,z,a)=2.0\,r_{\mathrm{set}}+0.5\,r_{\mathrm{struct}}+r_{\mathrm{len}}$ [Myronenko et al. 2026, Section 3.8 Region-aware verifiable rewards], where the set term is zero unless the completion contains exactly one opening and one closing answer tag forming a valid answer block [Myronenko et al. 2026, Section 3.8 Region-aware verifiable rewards, ‘Abnormality-set correctness’]. Astra scores attributes by region because the original sentence pairing could match a liver cyst in the reference with a kidney cyst in the generated report [Wang et al. 2026b, Section 4.2 Astra model development, ‘4.2.3 Training strategy’]; the region-wise design substantially reduced mismatched alignment of abnormalities across organs and mitigated reward hacking [Wang et al. 2026b, Section 4.2 Astra model development, ‘4.2.3 Training strategy’], while under a RaTE-Score reward the substantial decline in NLG scores under Rate-Score suggested reward hacking [Wang et al. 2026b, Section 2.8 Reinforcement Learning enhances fine-grained caption ability]. Under −RadCliQ, the held-out metric GREEN improves, indicating robustness with respect to the reward signal [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.1 GRPO Consistently improves RadVLM and Qwen3-VL Perfor…’], whereas training with RadGraph-F1 only improves the corresponding metric itself and leads to very short reports [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’], 93 characters on average [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] against 207 after SFT [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’]. REVA-PO reports that a RadGraph reward is susceptible to hacking via grammatically incoherent entity stuffing [Guo et al. 2026a, Appendix 0.A Reward Selection and Analysis, ‘0.A.2 RadGraph F1’] and that using CheXpert F1 as the reward consistently triggered policy collapse during the early stages of training [Guo et al. 2026a, Appendix 0.A Reward Selection and Analysis, ‘0.A.1 CheXpert F1’]. With a spatial reward alone, the model exhibits degenerate behavior. It generates identical findings across different regions [Musinguzi et al. 2026, RL Enhances Fine-Grained Understanding of Chest X-ray Anatomy]. SDR’s rewards are distances between the sets of sentence embeddings of the generated and reference reports (Chamfer: average nearest-neighbour distance; Hausdorff: worst-case distance). On one chest X-ray dataset and three small VLMs, the authors report that Chamfer Distance based rewarding outperforms all the other methods on average for all the evaluation metrics [Gulluk et al. 2026, Table 1]; the exception is RadGraph F1 for Qwen3-VL-2B, 0.224 against 0.247 for SFT [Gulluk et al. 2026, Table 1].
 
@@ -160,14 +160,14 @@ Should the deployed system be the VLM alone, the VLM with independent components
 
 The patterns compared on the properties that matter for a drafting system (sources as above; “calls” are model or tool invocations per study):
 
-| Pattern | Calls per study | Measured effect on CT report scores | Trace per finding | Main risk |
-|----|----|----|----|----|
-| monolithic VLM | 1 encoder + 1 language model | the reference point | none | omissions and side errors are invisible |
-| input fusion (mask) | \+ 1 segmenter | +0.006 GREEN (AMOS-MM) | none | segmenter errors enter the input |
-| retrieval | \+ retrieval per trigger | +0.025 support-weighted F1 over the base model, +0.018 of it from retrieval at inference (AdaRAG-CT); −0.009 to +0.032 across triggers against retrieval disabled in its ablation; +0.30 F1 against a baseline with recall 0.073 (MonteRET); no gain externally | retrieved text | proximity to training data |
-| parallel cross-check | \+ 1 independent analysis | not measured on CT | flagged disagreements | review load; correlated errors |
-| tool-calling agent | many (checklist × tools) | +5.8 macro F1 over a weak generator | tool calls and scratchpad | latency; weak baselines |
-| post-hoc revision | \+ evidence tools + editor | +11.5 (mid-range draft, 46.2), +0.9 (strong draft, 63.0) CE-F1 | edit log | wrong removals |
+| Pattern              | Calls per study              | Measured effect on CT report scores                                                                                                                                                                                                                             | Trace per finding         | Main risk                               |
+|----------------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|-----------------------------------------|
+| monolithic VLM       | 1 encoder + 1 language model | the reference point                                                                                                                                                                                                                                             | none                      | omissions and side errors are invisible |
+| input fusion (mask)  | \+ 1 segmenter               | +0.006 GREEN (AMOS-MM)                                                                                                                                                                                                                                          | none                      | segmenter errors enter the input        |
+| retrieval            | \+ retrieval per trigger     | +0.025 support-weighted F1 over the base model, +0.018 of it from retrieval at inference (AdaRAG-CT); −0.009 to +0.032 across triggers against retrieval disabled in its ablation; +0.30 F1 against a baseline with recall 0.073 (MonteRET); no gain externally | retrieved text            | proximity to training data              |
+| parallel cross-check | \+ 1 independent analysis    | not measured on CT                                                                                                                                                                                                                                              | flagged disagreements     | review load; correlated errors          |
+| tool-calling agent   | many (checklist × tools)     | +5.8 macro F1 over a weak generator                                                                                                                                                                                                                             | tool calls and scratchpad | latency; weak baselines                 |
+| post-hoc revision    | \+ evidence tools + editor   | +11.5 (mid-range draft, 46.2), +0.9 (strong draft, 63.0) CE-F1                                                                                                                                                                                                  | edit log                  | wrong removals                          |
 
 ### Default
 
@@ -318,15 +318,15 @@ Each configuration starts from its constraints and takes, for every decision, th
 
 *Constraints.* The aim is a published result on CT-RATE and an external set; research licences are acceptable; a cluster of 80 GB GPUs is available; the full CT-RATE training set can be used.
 
-| Decisions | Choice | Where argued |
-|----|----|----|
-| 1–5 data and encoder | research-licensed data and weights, clean splits; fixed spacing with a crop to the chest; a native 3D encoder at the token budget of the reference system | P5.1 |
-| 6–7 interface | uncompressed MLP projector if the tokens fit; MRoPE (multimodal rotary position embedding) with the grid’s dimensions; a backbone with few cached layers | P5.2 |
-| 8–10 language model | a 2–8B instruct VLM checkpoint; projector warm-up then LoRA or full SFT; measures against template collapse | P5.2 |
-| 11 post-training | GRPO with a composite reward (side- and region-aware set F1, structure, length), $G$ = 8–16, a small KL to the SFT model, polarity-aware monitoring | §1 |
-| 12 system | monolithic VLM | §2 |
-| 13 gates | gates 1–4 with the protocol stated; deployed-path check if released | §3 |
-| 14 infrastructure | ZeRO-3 or FSDP, fused attention, recomputation; shared visual prefix in rollouts; BF16 | §4 |
+| Decisions            | Choice                                                                                                                                                    | Where argued |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| 1–5 data and encoder | research-licensed data and weights, clean splits; fixed spacing with a crop to the chest; a native 3D encoder at the token budget of the reference system | P5.1         |
+| 6–7 interface        | uncompressed MLP projector if the tokens fit; MRoPE (multimodal rotary position embedding) with the grid’s dimensions; a backbone with few cached layers  | P5.2         |
+| 8–10 language model  | a 2–8B instruct VLM checkpoint; projector warm-up then LoRA or full SFT; measures against template collapse                                               | P5.2         |
+| 11 post-training     | GRPO with a composite reward (side- and region-aware set F1, structure, length), $G$ = 8–16, a small KL to the SFT model, polarity-aware monitoring  | §1           |
+| 12 system            | monolithic VLM                                                                                                                                            | §2           |
+| 13 gates             | gates 1–4 with the protocol stated; deployed-path check if released                                                                                       | §3           |
+| 14 infrastructure    | ZeRO-3 or FSDP, fused attention, recomputation; shared visual prefix in rollouts; BF16                                                                    | §4           |
 
 The post-training step is the one with a controlled 3D CT comparison (Astra, §1); the reward design rests on that study and on chest X-ray results. *Remaining risks:* reward hacking that the held-out monitors miss; benchmark gains that do not transfer to the external set (P1.3).
 
@@ -334,17 +334,17 @@ The post-training step is the one with a controlled 3D CT comparison (Astra, §1
 
 *Constraints.* The model will be sold or used clinically, so every dataset and weight must permit commercial use; inference runs on one 48 GB GPU in the hospital; training can use rented GPUs.
 
-| Decisions | Choice | Where argued |
-|----|----|----|
-| 1 licences | data and weights with commercial licences only; CT-RATE-derived weights excluded unless their licence allows it | P5.1 |
-| 2–5 input and encoder | as configuration 1, from the encoders whose licences permit it | P5.1 |
-| 6–7 interface | compression only if the token budget requires it (pooling for convolutional encoders); a backbone with few cached layers if one with a commercial licence is available | P5.2 |
-| 8 backbone | a permissively licensed instruct VLM (below) | P5.2 |
-| 9–10 adaptation | projector warm-up, LoRA; template-collapse checks | P5.2 |
-| 11 post-training | SFT, then GRPO or DPO with the composite reward if the compute is available | §1 |
-| 12 system | monolithic VLM with independent measurement checks as flags | §2 |
-| 13 gates | gates 1–4, deployed-path check, a multi-reader study before clinical use | §3 |
-| 14 serving | 8-bit weights for the language model, cache in BF16 or audited 8-bit; encoder in BF16 or audited INT8; no 4-bit without the full audit | §4 |
+| Decisions             | Choice                                                                                                                                                                 | Where argued |
+|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| 1 licences            | data and weights with commercial licences only; CT-RATE-derived weights excluded unless their licence allows it                                                        | P5.1         |
+| 2–5 input and encoder | as configuration 1, from the encoders whose licences permit it                                                                                                         | P5.1         |
+| 6–7 interface         | compression only if the token budget requires it (pooling for convolutional encoders); a backbone with few cached layers if one with a commercial licence is available | P5.2         |
+| 8 backbone            | a permissively licensed instruct VLM (below)                                                                                                                           | P5.2         |
+| 9–10 adaptation       | projector warm-up, LoRA; template-collapse checks                                                                                                                      | P5.2         |
+| 11 post-training      | SFT, then GRPO or DPO with the composite reward if the compute is available                                                                                            | §1           |
+| 12 system             | monolithic VLM with independent measurement checks as flags                                                                                                            | §2           |
+| 13 gates              | gates 1–4, deployed-path check, a multi-reader study before clinical use                                                                                               | §3           |
+| 14 serving            | 8-bit weights for the language model, cache in BF16 or audited 8-bit; encoder in BF16 or audited INT8; no 4-bit without the full audit                                 | §4           |
 
 For decision 8, the Qwen3-VL family is one candidate: its report states that the authors are openly releasing the entire model family under the Apache 2.0 license [Bai et al. 2025b, Conclusion]. Its language models are built on the Qwen3 series [Bai et al. 2025b, Introduction], whose 4B model has 36 layers and 32 query and 8 key–value heads [Qwen/Qwen3-4B, Model Overview] with full attention in each, so its serving capacity follows the full-attention rows of Figure 3; the licence of Qwen3.5-4B, which caches a quarter of its layers, is not stated in its model card. A parallel TotalSegmentator cross-check is not an established safeguard: it is a proposal without a CT experiment (§2), so here it is a flag whose error rate must be measured before it is relied on. Likewise, real INT8 engines have been shown to preserve accuracy for 3D segmentation networks, not for the encoders of report generators (§4). *Remaining risks:* the licence filter may leave too little CT data for decisions 4–5 (P5.1); 8-bit effects on report generation are inferred from text-only models.
 
@@ -352,16 +352,16 @@ For decision 8, the Qwen3-VL family is one candidate: its report states that the
 
 *Constraints.* A few thousand scans or fewer, often from one institution; one 24 GB or 48 GB GPU for training and serving.
 
-| Decisions | Choice | Where argued |
-|----|----|----|
-| 1–5 encoder | a frozen pretrained 3D encoder; its outputs precomputed once, without random augmentation (visual tokens too if the projector is frozen) | P5.1, §4 |
-| 6–7 interface | compressed tokens (pooling) to fit the GPU | P5.2 |
-| 8–9 language model | a small instruct VLM with the language model frozen, compared with LoRA under early stopping | P5.2 |
-| 10 template collapse | a separate classifier for findings that conditions the generator | P5.2 |
-| 11 post-training | SFT only, or DPO on metric-ranked pairs | §1 |
-| 12 system | monolithic, or retrieval from the institution’s own reports, measured with and without | §2 |
-| 13 gates | gates 1, 2 and 4; gate 3 where attribute labels exist | §3 |
-| 14 serving | 8-bit weights; precomputed encoder outputs | §4 |
+| Decisions            | Choice                                                                                                                                   | Where argued |
+|----------------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| 1–5 encoder          | a frozen pretrained 3D encoder; its outputs precomputed once, without random augmentation (visual tokens too if the projector is frozen) | P5.1, §4     |
+| 6–7 interface        | compressed tokens (pooling) to fit the GPU                                                                                               | P5.2         |
+| 8–9 language model   | a small instruct VLM with the language model frozen, compared with LoRA under early stopping                                             | P5.2         |
+| 10 template collapse | a separate classifier for findings that conditions the generator                                                                         | P5.2         |
+| 11 post-training     | SFT only, or DPO on metric-ranked pairs                                                                                                  | §1           |
+| 12 system            | monolithic, or retrieval from the institution’s own reports, measured with and without                                                   | §2           |
+| 13 gates             | gates 1, 2 and 4; gate 3 where attribute labels exist                                                                                    | §3           |
+| 14 serving           | 8-bit weights; precomputed encoder outputs                                                                                               | §4           |
 
 A decoupled classifier is supported by CLarGen’s comparison across encoders on the full CT-RATE set, not a small cohort, in which the classifier-only upper bound improves substantially from 0.385 to 0.512 as encoder quality increases, while the end-to-end VLM remains in the 0.184–0.193 range [Maye-Lasserre et al. 2026, Section 5.4 Impact of Visual Encoder Quality]. Online GRPO is not the default here because the cost of 8–16 generations and training passes per scan, slow on one GPU (a judgement), and the risk of overfitting a reward to a small set outweigh a gain measured only on large cohorts. *Remaining risks:* a frozen encoder pretrained on other data may miss the institution’s protocols; small validation sets make every gate noisy (P1.3).
 
@@ -369,13 +369,13 @@ A decoupled classifier is supported by CLarGen’s comparison across encoders on
 
 *Constraints.* Each draft must come with a record of the evidence for each finding; studies are drafted from the worklist before the radiologist opens them, so seconds to minutes per study are acceptable; a multi-GPU server is available.
 
-| Decisions | Choice | Where argued |
-|----|----|----|
-| 1–10 drafting model | as configuration 1 or 2, according to the licence | P5.1, P5.2 |
-| 11 post-training | GRPO for the drafting model; the orchestrator’s tool-calling policy trained with RL as in RadAgent | §1, §2 |
-| 12 system | a tool-calling agent that walks a checklist of findings, calls classifiers, segmenters and measurement tools, and writes or revises the draft; disagreements flagged, never auto-deleted | §2 |
-| 13 gates | gates 1–4 plus robustness to wrong hints and faithfulness of the trace | §2, §3 |
-| 14 serving | asynchronous queue; 8-bit serving; tools’ outputs precomputed per study where possible | §4 |
+| Decisions           | Choice                                                                                                                                                                                   | Where argued |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| 1–10 drafting model | as configuration 1 or 2, according to the licence                                                                                                                                        | P5.1, P5.2   |
+| 11 post-training    | GRPO for the drafting model; the orchestrator’s tool-calling policy trained with RL as in RadAgent                                                                                       | §1, §2       |
+| 12 system           | a tool-calling agent that walks a checklist of findings, calls classifiers, segmenters and measurement tools, and writes or revises the draft; disagreements flagged, never auto-deleted | §2           |
+| 13 gates            | gates 1–4 plus robustness to wrong hints and faithfulness of the trace                                                                                                                   | §2, §3       |
+| 14 serving          | asynchronous queue; 8-bit serving; tools’ outputs precomputed per study where possible                                                                                                   | §4           |
 
 In its paper Rad-VL-JEPA is not a verifier for another VLM but a complete agentic system whose perception module is non-generative: an agent trained with reinforcement learning (RL) acquires patient-specific visual evidence, while a separate editor incorporates the evidence into the final report [Wang et al. 2026d, Abstract]. Using its perception module as a verifier of another model is a design not tested there. *Remaining risks:* the agent’s gains were measured against a weak base generator (§2); faithfulness of 37% means most hint-induced changes go unacknowledged; latency per study is not reported.
 
@@ -391,22 +391,22 @@ The constraints change the choice most at two points. Hardware and cohort size d
 
 Each default of §1–§4 is listed with the best evidence behind it and the setting of that evidence. *Controlled* means the same model with and without the choice, on the same data and protocol. *Uncontrolled* means results from systems that differ in more than the choice. *Derivation* means arithmetic from published configurations, which is exact for the per-token cache, an upper bound for serving concurrency under the stated memory allowance (and dependent on stated assumptions, such as the counting of attention tensors in training memory or the stored precision of a fixed state), and a lower bound for time.
 
-| Decision | Default | Best evidence | Setting |
-|----|----|----|----|
-| 11 | a post-training stage after SFT | Astra, SFT against SFT + GRPO; UniReason-Med on M3D-VQA (3D CT questions) | 3D CT, controlled (one report study, one VQA study) |
-| 11 | composite, side- and region-aware reward | region-wise attribute matching (Astra); spatial gating, failures of single-metric rewards | 3D CT (Astra, one study) and chest X-ray |
-| 11 | a polarity-aware monitor or reward | POLAR’s weights; AMOS-MM padding (post-hoc, same reports with and without) | 3D CT, controlled post-hoc edit; reward use untested |
-| 11 | small KL to the SFT model | REVA-PO collapse without KL; NV-Reason-CT trains without | chest X-ray against 3D CT, conflicting |
-| 12 | monolithic core for drafting | rule-bank table: strong single models above agent gains | 3D CT, uncontrolled |
-| 12 | checks as flags, not deletions | rule-bank revision of the same drafts (automatic edits, not flags); contradiction rates by edit type, judged by a language model | 3D CT, controlled for revision; flagging inferred |
-| 12 | tool-calling agent when a trace is required | RadAgent against CT-Chat | 3D CT, weak baseline |
-| 12 | parallel cross-check | none on CT | design argument |
-| 13 | positive-class macro F1, AUROC, CRG (a prevalence-aware label score); not weighted F1 | published weighted-against-macro pairs; derivation from Rad-VL-JEPA’s table | 3D CT, derivation |
-| 13 | two extractors and a CT-validated judge | CLarGen’s three extractor families; GREEN’s τ 0.063 (CT-RATE) and 0.179 (Merlin) | 3D CT |
-| 13 | no-image floors and counterfactual edits | CheapCT shuffle floor; ORGANIC-3D erasure and laterality | 3D CT |
-| 14 | caching, sharding, fused attention, prefix sharing | memory arithmetic (P4.5) | derivation |
-| 14 | 8-bit serving, 4-bit only after audit | INT8/INT4 studies of 7–8B models | text-only models |
-| 14 | encoder in BF16 or audited INT8 | INT8 TensorRT on 3D segmentation networks | 3D segmentation, not report generation |
+| Decision | Default                                                                               | Best evidence                                                                                                                    | Setting                                              |
+|----------|---------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| 11       | a post-training stage after SFT                                                       | Astra, SFT against SFT + GRPO; UniReason-Med on M3D-VQA (3D CT questions)                                                        | 3D CT, controlled (one report study, one VQA study)  |
+| 11       | composite, side- and region-aware reward                                              | region-wise attribute matching (Astra); spatial gating, failures of single-metric rewards                                        | 3D CT (Astra, one study) and chest X-ray             |
+| 11       | a polarity-aware monitor or reward                                                    | POLAR’s weights; AMOS-MM padding (post-hoc, same reports with and without)                                                       | 3D CT, controlled post-hoc edit; reward use untested |
+| 11       | small KL to the SFT model                                                             | REVA-PO collapse without KL; NV-Reason-CT trains without                                                                         | chest X-ray against 3D CT, conflicting               |
+| 12       | monolithic core for drafting                                                          | rule-bank table: strong single models above agent gains                                                                          | 3D CT, uncontrolled                                  |
+| 12       | checks as flags, not deletions                                                        | rule-bank revision of the same drafts (automatic edits, not flags); contradiction rates by edit type, judged by a language model | 3D CT, controlled for revision; flagging inferred    |
+| 12       | tool-calling agent when a trace is required                                           | RadAgent against CT-Chat                                                                                                         | 3D CT, weak baseline                                 |
+| 12       | parallel cross-check                                                                  | none on CT                                                                                                                       | design argument                                      |
+| 13       | positive-class macro F1, AUROC, CRG (a prevalence-aware label score); not weighted F1 | published weighted-against-macro pairs; derivation from Rad-VL-JEPA’s table                                                      | 3D CT, derivation                                    |
+| 13       | two extractors and a CT-validated judge                                               | CLarGen’s three extractor families; GREEN’s τ 0.063 (CT-RATE) and 0.179 (Merlin)                                                 | 3D CT                                                |
+| 13       | no-image floors and counterfactual edits                                              | CheapCT shuffle floor; ORGANIC-3D erasure and laterality                                                                         | 3D CT                                                |
+| 14       | caching, sharding, fused attention, prefix sharing                                    | memory arithmetic (P4.5)                                                                                                         | derivation                                           |
+| 14       | 8-bit serving, 4-bit only after audit                                                 | INT8/INT4 studies of 7–8B models                                                                                                 | text-only models                                     |
+| 14       | encoder in BF16 or audited INT8                                                       | INT8 TensorRT on 3D segmentation networks                                                                                        | 3D segmentation, not report generation               |
 
 Three gaps recur across the table. No study measures patient outcomes or radiologists’ correction time at scale for any choice. Most comparisons on CT use CT-RATE and its 18 labels, so they share its label noise and its single source of scans. And the chest X-ray results that support the reward design were measured on 2D images whose reports are shorter and mention fewer organs than chest CT reports, so the size of their effects may not transfer.
 

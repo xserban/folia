@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.20 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Suprijadi et al. 2026, Section 3.3 Training Setup], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 60 minutes at the default depth. This lecture belongs to Phase 3 of the series, beside P3.1 (language backbones and tokenization) and P3.3 (clinical failure modes on the language side), and reuses quantities from P2.1 (projectors) and P2.4 (memory and quantization at inference).*
+*This lecture belongs to Phase 3 of the series, beside P3.1 (language backbones and tokenization) and P3.3 (clinical failure modes on the language side), and reuses quantities from P2.1 (projectors) and P2.4 (memory and quantization at inference).*
 
 ## Introduction
 
@@ -157,13 +157,13 @@ The same count for the 70B model, with 80 transformer layers, 64 attention heads
 
 With the 16-bytes-per-trained-parameter rule of the Background and 2 bytes per frozen 16-bit weight:
 
-| Regime (8B) | Frozen weights | Trained: weights + grads + Adam | Total model states |
-|----|----|----|----|
-| Frozen language model | 16.1 GB | 0 (projector only) | 16.1 GB |
-| LoRA, $r = 16$ | 16.1 GB | 41.9 M × 16 B = 0.67 GB | 16.7 GB |
-| LoRA, $r = 128$ | 16.1 GB | 335.5 M × 16 B = 5.4 GB | 21.4 GB |
-| QLoRA, $r = 16$ | 3.6 GB (NF4) + 2.1 GB (embeddings, 16-bit) | 0.67 GB | 6.4 GB |
-| Full fine-tuning | — | 8.03 B × 16 B = 128.4 GB | 128.4 GB |
+| Regime (8B)           | Frozen weights                             | Trained: weights + grads + Adam | Total model states |
+|-----------------------|--------------------------------------------|---------------------------------|--------------------|
+| Frozen language model | 16.1 GB                                    | 0 (projector only)              | 16.1 GB            |
+| LoRA, $r = 16$         | 16.1 GB                                    | 41.9 M × 16 B = 0.67 GB         | 16.7 GB            |
+| LoRA, $r = 128$         | 16.1 GB                                    | 335.5 M × 16 B = 5.4 GB         | 21.4 GB            |
+| QLoRA, $r = 16$        | 3.6 GB (NF4) + 2.1 GB (embeddings, 16-bit) | 0.67 GB                         | 6.4 GB             |
+| Full fine-tuning      | —                                          | 8.03 B × 16 B = 128.4 GB        | 128.4 GB           |
 
 Activations come on top and depend on sequence length. A CT VLM’s sequence includes hundreds to thousands of visual tokens (P2.4). The LoRA rows show why LoRA saves memory: the frozen weights are a fixed cost, and the trained part is small. For full fine-tuning on $N$ GPUs ($N = N_d$ in ZeRO’s notation), ZeRO gives the per-GPU model states as 4Ψ + KΨ/N_d after partitioning the optimiser states [Rajbhandari et al. 2019, Section 5.1 P os : Optimizer State Partitioning] (with $K = 12$) and 2Ψ + 14Ψ/N_d after partitioning the gradients as well [Rajbhandari et al. 2019, Section 5.2 P g : Gradient Partitioning]. Partitioning the parameters too divides all 16Ψ by $N$. With $\Psi_t$ trained and $\Psi_f$ frozen 16-bit parameters (ours):
 
@@ -283,14 +283,14 @@ Dia-LLaMA trains on a dataset of similar size: CTRG-Chest-548K, which comprises 
 
 LLaVA’s two stages, projector alone and then projector with language model (§1), reappear in most CT systems with LoRA in place of full training in the second stage:
 
-| System | Stage 1 | Stage 2 | LoRA rank / α | Data |
-|----|----|----|----|----|
-| CT-CHAT | projector, LLM frozen | projector + LoRA | 128 / 256 | 2.7 M QA pairs, mostly from CT-RATE |
-| M3D-LaMed | 3D perceiver only | encoder + perceiver + LoRA + segmentation | 16 / 32 | 120 K pairs, 662 K instructions |
-| Med3DVLM | projector only | projector + LoRA | 16 / 32 | M3D-Cap and M3D-VQA |
-| DCP-PD | projector, LLM frozen | projector + LoRA | 128 / 256 | CT-RATE |
-| Multi-study VLM (MLMI) | projectors, LLM frozen | projectors + LoRA, contrastive term kept | 16 / 32 | 6,568 training patients (CT and MRI) |
-| Resolution Meets Reduction | projector warm-up | projector + LoRA, second warm-up | 32 / 64 | 22,590 CT-RATE; 19,361 Merlin |
+| System                     | Stage 1                | Stage 2                                   | LoRA rank / α | Data                                 |
+|----------------------------|------------------------|-------------------------------------------|---------------|--------------------------------------|
+| CT-CHAT                    | projector, LLM frozen  | projector + LoRA                          | 128 / 256     | 2.7 M QA pairs, mostly from CT-RATE  |
+| M3D-LaMed                  | 3D perceiver only      | encoder + perceiver + LoRA + segmentation | 16 / 32       | 120 K pairs, 662 K instructions      |
+| Med3DVLM                   | projector only         | projector + LoRA                          | 16 / 32       | M3D-Cap and M3D-VQA                  |
+| DCP-PD                     | projector, LLM frozen  | projector + LoRA                          | 128 / 256     | CT-RATE                              |
+| Multi-study VLM (MLMI)     | projectors, LLM frozen | projectors + LoRA, contrastive term kept  | 16 / 32       | 6,568 training patients (CT and MRI) |
+| Resolution Meets Reduction | projector warm-up      | projector + LoRA, second warm-up          | 32 / 64       | 22,590 CT-RATE; 19,361 Merlin        |
 
 The sources state each stage:
 
@@ -374,21 +374,21 @@ Two readings of this result matter here. First, a fine-tuned VLM at CT-RATE scal
 
 ### Adaptation regimes of the CT systems
 
-| Training data (as reported) | System | Language model | Regime | Regimes compared? |
-|----|----|----|----|----|
-| 1,287 cases | AMOS-MM study | Phi-3 mini (and six others, frozen) | frozen, LoRA, DoRA, full | yes: frozen best (single runs) |
-| about 1,443 pairs | Dia-LLaMA | LLaMA2-7B | LoRA r = 8 | no |
-| 22,590 / 19,361 reports | Resolution Meets Reduction | five models, 1.7B–4B | LoRA r = 32 | no (language model varied) |
-| CT-RATE | DCP-PD | LLaMA-3 Instruct 8B | LoRA r = 128 | no |
-| 120 K pairs, 662 K instructions | M3D-LaMed | LLaMA-2-7B | LoRA r = 16, encoder unfrozen | encoder only |
-| M3D-Cap (115 K training pairs) and M3D-VQA | Med3DVLM | Qwen2.5-7B | LoRA r = 16 | no |
-| 2.7 M QA pairs (mostly CT-RATE) | CT-CHAT | Llama 3.1 8B/70B and two others | LoRA r = 128 | no (language model varied) |
-| 6,568 patients (CT and MRI) | Multi-study VLM (MLMI) | MMed-Llama-3-8B, Vicuna-7B | LoRA r = 16 | no (language model varied) |
-| about 46,400 volumes (CT-RATE) | Ker-VLJEPA | Llama 3.2 3B | LoRA r = 16, attention | freezing and EWC in one phase |
-| 428 K QA pairs | DeepTumorVQA (2D models) | Qwen3-VL-4B, Meissa-4B | LoRA r = 16, all linear maps | rank only (8, 16, 32) |
-| 282,963 CT examples (plus other modalities) | MedGemma 1.5 | 4B (Gemma 3) | full, then distillation and RL | no |
-| 550 K examples, 70,111 image inputs | NV-Reason-CT | Qwen3.5-4B | full end-to-end, then GRPO | no |
-| CT-RATE | CLarGen | MedGemma-27B | frozen by design | no (architecture changed) |
+| Training data (as reported)                 | System                     | Language model                      | Regime                         | Regimes compared?              |
+|---------------------------------------------|----------------------------|-------------------------------------|--------------------------------|--------------------------------|
+| 1,287 cases                                 | AMOS-MM study              | Phi-3 mini (and six others, frozen) | frozen, LoRA, DoRA, full       | yes: frozen best (single runs) |
+| about 1,443 pairs                           | Dia-LLaMA                  | LLaMA2-7B                           | LoRA r = 8                     | no                             |
+| 22,590 / 19,361 reports                     | Resolution Meets Reduction | five models, 1.7B–4B                | LoRA r = 32                    | no (language model varied)     |
+| CT-RATE                                     | DCP-PD                     | LLaMA-3 Instruct 8B                 | LoRA r = 128                   | no                             |
+| 120 K pairs, 662 K instructions             | M3D-LaMed                  | LLaMA-2-7B                          | LoRA r = 16, encoder unfrozen  | encoder only                   |
+| M3D-Cap (115 K training pairs) and M3D-VQA  | Med3DVLM                   | Qwen2.5-7B                          | LoRA r = 16                    | no                             |
+| 2.7 M QA pairs (mostly CT-RATE)             | CT-CHAT                    | Llama 3.1 8B/70B and two others     | LoRA r = 128                   | no (language model varied)     |
+| 6,568 patients (CT and MRI)                 | Multi-study VLM (MLMI)     | MMed-Llama-3-8B, Vicuna-7B          | LoRA r = 16                    | no (language model varied)     |
+| about 46,400 volumes (CT-RATE)              | Ker-VLJEPA                 | Llama 3.2 3B                        | LoRA r = 16, attention         | freezing and EWC in one phase  |
+| 428 K QA pairs                              | DeepTumorVQA (2D models)   | Qwen3-VL-4B, Meissa-4B              | LoRA r = 16, all linear maps   | rank only (8, 16, 32)          |
+| 282,963 CT examples (plus other modalities) | MedGemma 1.5               | 4B (Gemma 3)                        | full, then distillation and RL | no                             |
+| 550 K examples, 70,111 image inputs         | NV-Reason-CT               | Qwen3.5-4B                          | full end-to-end, then GRPO     | no                             |
+| CT-RATE                                     | CLarGen                    | MedGemma-27B                        | frozen by design               | no (architecture changed)      |
 
 The units differ by two orders of magnitude for the same scans: CT-CHAT’s 2.7 million question–answer pairs (apart from its text-only questions) and Resolution Meets Reduction’s 22,590 reports come from the same CT-RATE training volumes, and NV-Reason-CT counts about eight examples per CT image input. “Dataset scale” in the briefing’s sense mixes the number of distinct scans, the number of supervised targets per scan, and the diversity of tasks. These could have different effects on overfitting and forgetting, and none has been varied alone. A fourth unit is the number of distinct patients. CT-RATE’s official split puts 20,000 patients in training and 1,304 in validation [Hamamci et al. 2024b, Creating the CT-RATE dataset]. CT-CHAT’s pairs use the same train-validation split as CT-RATE [Hamamci et al. 2024b, Creating the dataset for CT-CHAT], and Resolution Meets Reduction’s authors create a patient-disjoint validation split from the training data [Suprijadi et al. 2026, Section 3.1 Datasets]. CT-CHAT’s image-based pairs and Resolution Meets Reduction’s 22,590 reports therefore come from at most the 20,000 training patients (CT-CHAT’s further 250,760 text-only questions were generated from PubMed Central articles, not from scans). Scans and questions from one patient are correlated, and this clustering (the design effect) makes the effective sample size smaller than the count of examples. Two of the counts in the table come from dataset descriptions: Med3DVLM divides its data into training (115k samples), validation (3k samples), and test (2k samples) sets [Xin et al. 2025, Section 3.1 Dataset], which add up to the 120 K image–text pairs of M3D-Cap. Its fine-tuning also uses M3D-VQA, whose training split is not given, so it is not placed in the figure. Ker-VLJEPA uses CT-RATE comprising ~46,400 training and ~3,000 validation thoracic CT volumes [Bumgardner et al. 2026, IV-A Dataset and Evaluation Protocol]. These are reconstructed volumes, about two per scan, and NV-Reason-CT’s 70,111 are image inputs, which the paper does not equate with distinct scans. Neither is plotted as a scan count.
 
@@ -428,7 +428,7 @@ The briefing names Dia-LLaMA and Resolution Meets Reduction as papers that “do
 
 **Code sketch** (Hugging Face PEFT style, names illustrative):
 
-``` python
+``` sourceCode
 # stage 1: projector only
 for p in llm.parameters(): p.requires_grad = False
 train(projector, lr=1e-3, warmup=1/16)

@@ -3,7 +3,7 @@
 Source: https://xserban.github.io/folia/ct-vlm/posts/p3-3-failure-modes/ · Version 0.20 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Maye-Lasserre et al. 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reading time about 75 minutes at the default depth. Numbers marked “our derivation” are computed in the figure code from a stated model, not taken from a paper.*
+*Numbers marked “our derivation” are computed in the figure code from a stated model, not taken from a paper.*
 
 ## Introduction
 
@@ -96,14 +96,14 @@ The harms named here assume the way current systems are meant to be used: a draf
 
 ### Measurements that expose each failure
 
-| Failure | Running-example sentence | Visible to CT-RATE label F1? | Measurements that expose it |
-|----|----|----|----|
-| Omission | (nothing about the pericardium) | yes, as a false negative | recall per finding; prevalence-stratified recall (§2); GREEN “missing finding” |
-| Hallucinated finding | “mild bronchiectasis” | yes, as a false positive, if among the 18 labels | precision; GREEN “false report of a finding”; P2.3’s counterfactual tests |
-| Negation error | “pericardial effusion-thickening was not observed” | only as a false negative, the same as omission | sentence-level negation detection (NegBio-style); GREEN, which reads the sentence |
-| Laterality or location error | “small right pleural effusion” | no: the labels have no side | GREEN “location”; laterality and lobe question sets (DCP-PD, §4); laterality swaps (P2.3) |
-| Template collapse | the dominant normal report | indirectly, through low recall | effective vocabulary, normal-bias similarity, share of the most frequent report (§2) |
-| Overconfidence | any of the above, stated without hedging | no | calibration of the model’s probabilities; hedging behaviour (§5) |
+| Failure                      | Running-example sentence                           | Visible to CT-RATE label F1?                     | Measurements that expose it                                                               |
+|------------------------------|----------------------------------------------------|--------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Omission                     | (nothing about the pericardium)                    | yes, as a false negative                         | recall per finding; prevalence-stratified recall (§2); GREEN “missing finding”            |
+| Hallucinated finding         | “mild bronchiectasis”                              | yes, as a false positive, if among the 18 labels | precision; GREEN “false report of a finding”; P2.3’s counterfactual tests                 |
+| Negation error               | “pericardial effusion-thickening was not observed” | only as a false negative, the same as omission   | sentence-level negation detection (NegBio-style); GREEN, which reads the sentence         |
+| Laterality or location error | “small right pleural effusion”                     | no: the labels have no side                      | GREEN “location”; laterality and lobe question sets (DCP-PD, §4); laterality swaps (P2.3) |
+| Template collapse            | the dominant normal report                         | indirectly, through low recall                   | effective vocabulary, normal-bias similarity, share of the most frequent report (§2)      |
+| Overconfidence               | any of the above, stated without hedging           | no                                               | calibration of the model’s probabilities; hedging behaviour (§5)                          |
 
 The table explains why the remedies in §6–§8 are judged mainly by CE-F1 and GREEN: these are the two numbers every recent CT-RATE paper reports. CE-F1 sees omissions and hallucinations among 18 findings. GREEN sees more, including location, but it is a reference-based judge and, as SelfCue’s authors put it, counts about ten findings per report against the 3.43 of the 18 abnormalities present [Liang et al. 2026d, Section 5.2 Main results], so a large change in the 18 can be a small change in GREEN.
 
@@ -245,12 +245,12 @@ The authors of DCP-PD (discriminative cue prompting with prompt dropout, §7) bu
 
 ### Measuring these errors
 
-| Error | Running-example instance | What detects it | CT evidence in this lecture |
-|----|----|----|----|
-| Negation | “Pericardial effusion-thickening was not observed.” | sentence-level negation scope (NegBio); GREEN; a four-state label (CheXpert) | none reported separately |
-| Hedge read as absent | “cannot be excluded” | uncertainty label (CheXpert); hedging analysis (§5) | none reported separately |
-| Laterality | “right pleural effusion” | GREEN location category; laterality questions (QAS2); laterality swaps (P2.3) | DCP-PD QAS2; ORGANIC-3D encoder accuracy |
-| Lobe | “right middle lobe nodule” | lobe questions (QAS3); GREEN location | DCP-PD QAS3 |
+| Error                | Running-example instance                            | What detects it                                                               | CT evidence in this lecture              |
+|----------------------|-----------------------------------------------------|-------------------------------------------------------------------------------|------------------------------------------|
+| Negation             | “Pericardial effusion-thickening was not observed.” | sentence-level negation scope (NegBio); GREEN; a four-state label (CheXpert)  | none reported separately                 |
+| Hedge read as absent | “cannot be excluded”                                | uncertainty label (CheXpert); hedging analysis (§5)                           | none reported separately                 |
+| Laterality           | “right pleural effusion”                            | GREEN location category; laterality questions (QAS2); laterality swaps (P2.3) | DCP-PD QAS2; ORGANIC-3D encoder accuracy |
+| Lobe                 | “right middle lobe nodule”                          | lobe questions (QAS3); GREEN location                                         | DCP-PD QAS3                              |
 
 #### A worked case of label masking (research level)
 
@@ -302,14 +302,14 @@ $$
 
 where $\alpha \ge 0$ sets the strength. After the softmax, the combined distribution is proportional to $p^{+}(p^{+}/p^{-})^{\alpha}$ (ours). This is the form of classifier-free guidance, context-aware decoding, visual contrastive decoding, and SelfCue. Contrastive decoding and DoLa use the plain difference $\boldsymbol{\ell}^{+} - \boldsymbol{\ell}^{-}$, restricted to tokens the informed branch finds plausible. Tokens that the informed branch favours more than the uninformed one gain. A token with the same probability in both branches, $p^{+} = p^{-}$, loses probability whenever the two distributions differ, because the normaliser $\sum_u p^{+}(u)\,(p^{+}(u)/p^{-}(u))^{\alpha}$ exceeds 1 for $\alpha > 0$ (ours). Equal logits are not enough, since each branch’s logits can be shifted by a constant: in Figure 2’s correct case, with its illustrative logits, the sentence whose logit is 1.0 in both branches has 21% under the plain branch, 26% under the conditional branch, and 22% at α = 1 (our arithmetic). The methods differ in what the two branches are.
 
-| Method | Informed branch | Uninformed branch | Intended effect |
-|----|----|----|----|
-| Contrastive decoding (Li et al. 2022b) | large language model | small language model | suppress generic text a small model also produces |
-| Classifier-free guidance for text (Sanchez et al. 2023) | prompt with the condition | prompt without it | strengthen adherence to the prompt |
-| Context-aware decoding (Shi et al. 2023) | with the context document | without it | make the output follow the context over prior knowledge |
-| DoLa (Chuang et al. 2023) | final layer | an earlier layer | surface factual knowledge that emerges in later layers |
-| Visual contrastive decoding (Leng et al. 2023) | original image | distorted image | suppress tokens the image does not support |
-| SelfCue (Liang et al. 2026d) | prompt with the model’s own abnormality list | plain prompt | surface findings the hidden state holds |
+| Method                                                  | Informed branch                              | Uninformed branch    | Intended effect                                         |
+|---------------------------------------------------------|----------------------------------------------|----------------------|---------------------------------------------------------|
+| Contrastive decoding (Li et al. 2022b)                  | large language model                         | small language model | suppress generic text a small model also produces       |
+| Classifier-free guidance for text (Sanchez et al. 2023) | prompt with the condition                    | prompt without it    | strengthen adherence to the prompt                      |
+| Context-aware decoding (Shi et al. 2023)                | with the context document                    | without it           | make the output follow the context over prior knowledge |
+| DoLa (Chuang et al. 2023)                               | final layer                                  | an earlier layer     | surface factual knowledge that emerges in later layers  |
+| Visual contrastive decoding (Leng et al. 2023)          | original image                               | distorted image      | suppress tokens the image does not support              |
+| SelfCue (Liang et al. 2026d)                            | prompt with the model’s own abnormality list | plain prompt         | surface findings the hidden state holds                 |
 
 Contrastive decoding returns the difference between the likelihood under a large LM (the expert) and a small LM (the amateur), with a constraint that ensures the outputs are plausible [Li et al. 2022b, Abstract]. The constraint matters because amateur LMs are not always mistaken: small language models still capture many simple aspects of grammar and common sense [Li et al. 2022b, Section 3.1 Contrastive Objective], so penalising everything the amateur likes would reward implausible tokens. The constraint exploits the confidence of the expert to restrict the effect of the contrast when the expert is highly confident [Li et al. 2022b, Section 3.2 𝒱 head mathcalVtexthead : Adaptive Plausibility Constraint]. In classifier-free guidance, the strength is written $\gamma$, and $\gamma = 1 + \alpha$ in the form above: $\gamma = 0$ reduces to unconditional generation, $\gamma = 1$ to conditional generation, and $\gamma > 1$ overemphasises the conditioning [Sanchez et al. 2023, Section 2.1 Guidance in Text-to-Image Models]. Context-aware decoding amplifies the difference between the output probabilities with and without context [Shi et al. 2023, Abstract], and is particularly effective in overriding a model’s prior knowledge when it contradicts the provided context [Shi et al. 2023, Abstract], which describes the CT case: the prior is the normal template and the context is the evidence.
 
@@ -453,11 +453,11 @@ Two further limits are stated by the authors. The editor receives evidence value
 
 CT2Rep (Hamamci et al. 2024a) is the oldest CT-RATE report generator in this lecture, and three papers report its label F1:
 
-| Source | Precision | Recall | F1 | Labeller and threshold |
-|----|----|----|----|----|
-| CT2Rep’s own paper | 0.749 | 0.548 | 0.534 | CXR-Bert fine-tuned on 18 abnormalities |
-| CT-AGRG’s reproduction | 0.416 | 0.381 | 0.367 | RadBERT labeller; five runs, mean |
-| DCP-PD’s table, citing BTB3D | 0.435 | 0.128 | 0.160 | RadBERT report classifier |
+| Source                       | Precision | Recall | F1    | Labeller and threshold                  |
+|------------------------------|-----------|--------|-------|-----------------------------------------|
+| CT2Rep’s own paper           | 0.749     | 0.548  | 0.534 | CXR-Bert fine-tuned on 18 abnormalities |
+| CT-AGRG’s reproduction       | 0.416     | 0.381  | 0.367 | RadBERT labeller; five runs, mean       |
+| DCP-PD’s table, citing BTB3D | 0.435     | 0.128  | 0.160 | RadBERT report classifier               |
 
 The values: (i) CT2Rep’s own Table 1 [Hamamci et al. 2024a, Table 1], computed with a CXR-Bert model fine-tuned for multi-label classification of reports on 18 abnormalities [Hamamci et al. 2024a, Section 3 Experiments and Results], (ii) CT-AGRG’s reproduction [Piazza et al. 2024, Table 1], given in per cent, and (iii) DCP-PD’s table [Wang et al. 2026a, Table 4]. The spread, from 0.160 to 0.534 for one model, is larger than any gain claimed by any remedy in this lecture. It comes from the labeller, the threshold, whether F1 is macro or another average, and which checkpoint was run.
 
@@ -469,18 +469,18 @@ Two different thresholds go under the same column name in these tables (§3). CT
 
 SelfCue’s authors set out an explicit eligibility rule for comparison: a system must evaluate on the official CT-RATE validation split, score against the whole report, report at least one of clinical F1 or GREEN, read abnormalities with the official RadBERT weights and score with the official GREEN weights; the numbers are those each paper published itself [Liang et al. 2026d, Section 5.1 Setup]. Under that rule, and adding the other papers of this lecture with their protocol differences:
 
-| Method | Remedy type | Language model | CT-RATE F1 | Protocol notes |
-|----|----|----|----|----|
-| CT-CHAT | none (baseline) | fine-tuned | 0.184 / 0.189 / 0.184 | SelfCue / CLarGen / rule-bank tables |
-| $M_{\mathrm{base}}$ (SelfCue baseline) | none | Llama-3.1-8B, LoRA | 0.395 | F1@0.5 |
-| SelfCue | decoding | Llama-3.1-8B, LoRA | 0.481 | F1@0.5; settings chosen on the reported split |
-| SelfCue-KD | training (distillation) | Llama-3.1-8B, LoRA | 0.462 | F1@0.5 |
-| CLarGen | training (decoupled) | Llama-3.1-8B / MedGemma-27B, frozen | 0.472 / 0.486 | CLarGen’s Table 5; the 0.486 main result is a mean of three runs |
-| CT-AGRG | training (two-stage) | GPT-2 | 0.501 | classifier thresholds maximising F1 on a validation split carved from training; all 3,039 volumes |
-| DCP-PD | training (cue prompts) | LLaMA-3 8B | 0.603 | cues from a stronger classifier (DCP-2); trained on structured reports |
-| Decision-first (Lee et al.) | training (decision prefix) | Qwen3-VL-8B | 0.625 | F1@0.5 with the official RadBERT on all 3,039 volumes; CT-RATE only, supervised, no external cues; patient-cluster 95% interval 0.611 to 0.638 |
-| SelfCue-KD + rule bank | revision | SelfCue-KD draft (0.462) + gpt-oss-120b editor | 0.577 | test split inspected during development |
-| NV-Reason-CT + rule bank | revision | NV-Reason-CT draft (0.630) + gpt-oss-120b editor | 0.639 | as above; the draft model is from a separate study |
+| Method                      | Remedy type                | Language model                                   | CT-RATE F1            | Protocol notes                                                                                                                                 |
+|-----------------------------|----------------------------|--------------------------------------------------|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| CT-CHAT                     | none (baseline)            | fine-tuned                                       | 0.184 / 0.189 / 0.184 | SelfCue / CLarGen / rule-bank tables                                                                                                           |
+| $M_{\mathrm{base}}$ (SelfCue baseline) | none                       | Llama-3.1-8B, LoRA                               | 0.395                 | F1@0.5                                                                                                                                         |
+| SelfCue                     | decoding                   | Llama-3.1-8B, LoRA                               | 0.481                 | F1@0.5; settings chosen on the reported split                                                                                                  |
+| SelfCue-KD                  | training (distillation)    | Llama-3.1-8B, LoRA                               | 0.462                 | F1@0.5                                                                                                                                         |
+| CLarGen                     | training (decoupled)       | Llama-3.1-8B / MedGemma-27B, frozen              | 0.472 / 0.486         | CLarGen’s Table 5; the 0.486 main result is a mean of three runs                                                                               |
+| CT-AGRG                     | training (two-stage)       | GPT-2                                            | 0.501                 | classifier thresholds maximising F1 on a validation split carved from training; all 3,039 volumes                                              |
+| DCP-PD                      | training (cue prompts)     | LLaMA-3 8B                                       | 0.603                 | cues from a stronger classifier (DCP-2); trained on structured reports                                                                         |
+| Decision-first (Lee et al.) | training (decision prefix) | Qwen3-VL-8B                                      | 0.625                 | F1@0.5 with the official RadBERT on all 3,039 volumes; CT-RATE only, supervised, no external cues; patient-cluster 95% interval 0.611 to 0.638 |
+| SelfCue-KD + rule bank      | revision                   | SelfCue-KD draft (0.462) + gpt-oss-120b editor   | 0.577                 | test split inspected during development                                                                                                        |
+| NV-Reason-CT + rule bank    | revision                   | NV-Reason-CT draft (0.630) + gpt-oss-120b editor | 0.639                 | as above; the draft model is from a separate study                                                                                             |
 
 Sources:
 
