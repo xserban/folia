@@ -582,7 +582,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>
 teaches the laws of the muscle, the Holzapfel–Ogden constants and the
 pressure-scale problem, and
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>
 the constitutive artificial neural network and the basics of stretch and
 stress.
 <a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>
@@ -633,7 +633,7 @@ rest on. This lecture builds on
 (laws of the muscle),
 <a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>
 (valves) and
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>
 (constitutive neural networks);
 <a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
 and
@@ -763,7 +763,7 @@ and
 <a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html" title="Computational cardiovascular modelling, Lecture 7">“Multiscale coupling, the whole heart, growth, and remodelling”</a>
 (the heart as a pump in a circulation), and the basics of stretch,
 stress and stored energy in
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>.</p>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>.</p>
 <h3 id="the-wall-law-in-one-equation">The wall law in one equation</h3>
 <p>The resting muscle is a <span class="term"
 data-def="A solid whose stress follows from a strain-energy function of the deformation alone, as used for soft tissue under large deformations: the stress is the derivative of the stored energy with respect to the deformation, and the energy’s parameters set the stiffness (hyperelasticity)."
@@ -1444,7 +1444,7 @@ these laws has passed a test on data it was not fitted to.</p>
 assumed the form of the law and asked for its constants. The studies of
 this section ask for the form as well. All three use the same kind of
 network, taught in
-<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>:
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>:
 a <span class="term"
 data-def="CANN: a neural network whose structure is a strain energy function. Invariants of the deformation pass through fixed functions such as the identity, the square and an exponential, and are summed with non-negative weights; an L1 penalty switches most terms off, so the trained network reads as a short formula. Taught in t4."
 tabindex="0">constitutive artificial neural network</span> (CANN).</p>
@@ -1476,7 +1476,7 @@ and the fibre invariants
 (counted only in tension), this makes the energy <span class="term"
 data-def="A convexity property of a strain energy function: convexity in the deformation gradient, its cofactor and its determinant taken together. Together with growth (coercivity) conditions, which make the energy grow without bound as the deformation grows in every mode, it guarantees that a hyperelastic problem has a solution (standard existence theory, t4); without them it does not, and a polyconvex law with no stiffness in some mode lacks the growth part. A CANN built from convex, non-decreasing functions of I1, I2 and the fibre invariants I4 (counted only in tension) with non-negative weights is polyconvex by construction. Branches in the coupling invariants I8 are not: I8 is not convex in the deformation gradient, so a law that keeps them is not polyconvex by construction, whatever its weights."
 tabindex="0">polyconvex</span>
-(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Constitutive and geometric learning”</a>),
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>),
 convex in the deformation gradient, its cofactor and its determinant
 taken together (standard background). Branches in the <span class="term"
 data-def="An invariant that couples two material directions, I8 = (F a0)·(F b0) = a0·C b0 for unit directions a0 and b0 orthogonal at rest (for heart muscle I8fs, I8fn and I8sn for fibre, sheet and normal). It is zero at rest and under stretch along the three directions, and responds to shear between the two directions; its sign depends on the sense of the shear. It is an indefinite quadratic form in F, so it is not convex in the deformation, and energy terms built on it are not polyconvex by construction."

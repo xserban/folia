@@ -79,7 +79,7 @@ A transformer is a stack of blocks, each of which lets a set of tokens exchange 
 
 ### Autoregressive rollout
 
-Most models predict the state one step $\Delta t$ ahead from the current state or from a window of $H$ past states. To predict further, the prediction is appended to the window and the model is applied again. This rollout feeds the model’s own errors back as input, so small errors can grow. t4 §7 shows this drift in graph models of thrombosis. Two remedies appear in §2: training on noisy inputs, and training on pairs at many lead times at once.
+Most models predict the state one step $\Delta t$ ahead from the current state or from a window of $H$ past states. To predict further, the prediction is appended to the window and the model is applied again. This rollout feeds the model’s own errors back as input, so small errors can grow. t10 §5 shows this drift in graph models of thrombosis. Two remedies appear in §2: training on noisy inputs, and training on pairs at many lead times at once.
 
 ### The semigroup property
 

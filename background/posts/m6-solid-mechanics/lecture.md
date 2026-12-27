@@ -14,7 +14,7 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | pn6               | S1, S3     |                                                                              |
 | t1                | S3, S5     | multi-mode Maxwell clot law (S5)                                             |
 | t3                | S5         | viscoelastic modulus (S5)                                                    |
-| t4                | S1-S6      | viscoelastic clots of t4 §3 (S5)                                             |
+| t4                | S1-S6      | viscoelastic clots of t4 §4 (S5)                                             |
 | t9                | S1, S3, S4 | isochoric–volumetric split (S3)                                              |
 | t6                | S2, S3     | wall stress (S2)                                                             |
 | cm1, cm3, cm5–cm9 | S1-S6      | cardiac fibre laws, active stress and solvers stay in cm6 and cm8            |
@@ -223,11 +223,11 @@ $$ With $k_1 = G = 10$ kPa and $k_2 = 1$, the ratios Ogden plots, the fibre adds
 
 **In short.** A viscoelastic solid stores part of the work done on it and dissipates the rest, so its stress depends on the strain history. In the linear theory the relaxation modulus gives the stress for any history, and creep, relaxation, and oscillation tests measure it.
 
-The force holding a stretched clot at fixed length falls over seconds to minutes (t4 §3).
+The force holding a stretched clot at fixed length falls over seconds to minutes (t4 §4).
 
 ### Springs, dashpots and the three tests
 
-Everything here is one-dimensional, at small strain $\varepsilon$ (S1; finite strain in t4 §3), with constant parameters and no stress or strain before $t = 0$. A spring carries $\sigma = E\varepsilon$ (S3), a dashpot $\sigma = \eta\dot\varepsilon$, with viscosity $\eta$. Three tests are standard (Roylance, text read): creep under a held stress $\sigma_0$, stress relaxation under a held strain $\varepsilon_0$, and oscillation under a sinusoidal strain.
+Everything here is one-dimensional, at small strain $\varepsilon$ (S1; finite strain in t4 §4), with constant parameters and no stress or strain before $t = 0$. A spring carries $\sigma = E\varepsilon$ (S3), a dashpot $\sigma = \eta\dot\varepsilon$, with viscosity $\eta$. Three tests are standard (Roylance, text read): creep under a held stress $\sigma_0$, stress relaxation under a held strain $\varepsilon_0$, and oscillation under a sinusoidal strain.
 
 In a Maxwell element a spring and a dashpot sit in series: they carry the same stress and their strains add, $\dot\varepsilon = \dot\sigma/E + \sigma/\eta$. After a strain step the stress decays as $E\varepsilon_0 e^{-t/\tau_r}$, with relaxation time $\tau_r = \eta/E$, the time to fall by a factor $e$ (text read). Under constant stress the strain $\sigma_0/E + \sigma_0 t/\eta$ grows without bound (ours): the element flows.
 
@@ -283,7 +283,7 @@ Slow loading sees $E_\infty$, fast loading $E_0$, and $E''$ peaks at $\omega\tau
 
 ### Dissipation and the second law
 
-The dashpot dissipates $\eta\dot\varepsilon_v^2$ per unit volume and time, non-negative for every history only if $\eta \ge 0$, as the second law of thermodynamics requires (standard background, not read; t4’s argument). t4’s counter-example $\eta < 0$ makes it negative, and the stress grows during the hold (t4 §3, ours). When $\tau_r$ is much shorter than the loading time, the branch equation is stiff (M2 S2): explicit Euler in the hold is stable only for $\Delta t \le 2\tau_r$ and free of sign flips only for $\Delta t \le \tau_r$ (ours).
+The dashpot dissipates $\eta\dot\varepsilon_v^2$ per unit volume and time, non-negative for every history only if $\eta \ge 0$, as the second law of thermodynamics requires (standard background, not read; t4’s argument). t4’s counter-example $\eta < 0$ makes it negative, and the stress grows during the hold (t4 §4, ours). When $\tau_r$ is much shorter than the loading time, the branch equation is stiff (M2 S2): explicit Euler in the hold is stable only for $\Delta t \le 2\tau_r$ and free of sign flips only for $\Delta t \le \tau_r$ (ours).
 
 **References for this section.**
 
@@ -300,8 +300,8 @@ The dashpot dissipates $\eta\dot\varepsilon_v^2$ per unit volume and time, non-n
 | Lecture  | Writes                                           | Here                                                     |
 |----------|--------------------------------------------------|----------------------------------------------------------|
 | pn3      | $\mathbf P$ in Cauchy’s equation                    | first Piola–Kirchhoff (S2)                               |
-| t4 §1–§2 | $P$, $F$, $C$, $W$, $\mu$ | $\mathbf P$, $\mathbf F$, $\mathbf C$, $W$, $G$ (S1–S3) |
-| t4 §3    | 1D $\sigma$, $\varepsilon$                            | small strain (S1, S5)                                    |
+| t4 §2–§3 | $P$, $F$, $C$, $W$, $\mu$ | $\mathbf P$, $\mathbf F$, $\mathbf C$, $W$, $G$ (S1–S3) |
+| t4 §4    | 1D $\sigma$, $\varepsilon$                            | small strain (S1, S5)                                    |
 | t9       | $\Psi$, $\Psi_\mathrm{iso}$, $\mathbf F$, $J$           | $W$, $W_\mathrm{iso}$, $\mathbf F$, $J$ (S3)              |
 | pn4      | fluid traction, viscosity $\mu$               | M5 (planned)                                             |
 | t6       | peak wall stress                                 | measure unnamed                                          |

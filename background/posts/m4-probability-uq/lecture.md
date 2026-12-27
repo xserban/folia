@@ -328,7 +328,7 @@ For a new simulated trace, $\hat\tau_{\mathrm{WK}} = 1.702$ s, the profile inter
 
 ### Sensitivity before fitting
 
-At a nominal parameter value the columns of $J$ can be computed before any data are taken. A column near zero, or nearly a combination of others, shows that a planned measurement cannot determine that parameter (ours; t3 §4). Global sensitivity analysis cannot detect the second: in the toy $R_a$ and $C_a$ each have a large Sobol index, yet neither is identifiable (ours).
+At a nominal parameter value the columns of $J$ can be computed before any data are taken. A column near zero, or nearly a combination of others, shows that a planned measurement cannot determine that parameter (ours; t3 §1). Global sensitivity analysis cannot detect the second: in the toy $R_a$ and $C_a$ each have a large Sobol index, yet neither is identifiable (ours).
 
 **References for this section.**
 

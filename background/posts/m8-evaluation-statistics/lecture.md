@@ -121,7 +121,7 @@ A model’s score on its own training data, its apparent performance, is optimis
 
 ### The unit of splitting
 
-Give each of the cohort’s 200 patients three scans, each five numbers that differ little within a patient, and a coin-toss outcome. A nearest-neighbour classifier, copying the outcome of the closest training scan, has accuracy 0.973 when a random fifth of the scans is held out and 0.50, chance, when a fifth of the patients is (200 repetitions, ours). A held-out scan usually has a sibling in training, so the classifier recognises the patient, not the outcome (Varoquaux and Cheplygina 2022). With probability about $0.2^2 = 0.04$ both siblings are held out too and it copies another patient, a coin toss, so the expected accuracy is at most about $1 - 0.04/2 = 0.98$ (ours). Scans of one patient are pseudoreplicates, not independent cases (standard background, not read), as are time steps of one simulation and solver runs sharing a geometry (t2 §8 and pn6 §7 item 7).
+Give each of the cohort’s 200 patients three scans, each five numbers that differ little within a patient, and a coin-toss outcome. A nearest-neighbour classifier, copying the outcome of the closest training scan, has accuracy 0.973 when a random fifth of the scans is held out and 0.50, chance, when a fifth of the patients is (200 repetitions, ours). A held-out scan usually has a sibling in training, so the classifier recognises the patient, not the outcome (Varoquaux and Cheplygina 2022). With probability about $0.2^2 = 0.04$ both siblings are held out too and it copies another patient, a coin toss, so the expected accuracy is at most about $1 - 0.04/2 = 0.98$ (ours). Scans of one patient are pseudoreplicates, not independent cases (standard background, not read), as are time steps of one simulation and solver runs sharing a geometry (t2 §5 and pn6 §7 item 7).
 
 ### Selection on test data and nested cross-validation
 
@@ -253,7 +253,7 @@ A sum of bounds is a bound, but a root-sum-square of bounds is not. For uniform 
 
 ### Against a decision threshold
 
-Suppose the corrected surrogate predicts 2.55 s and the decision changes at 3.0 s (illustrative). The margin, 0.45 s, exceeds $U = 0.399$ s, and, for Gaussian surrogate and model-form errors, an error beyond it has probability 1.2%. With $\rho = 0.5$, $U = 0.476$ s crosses the threshold, and the probability is 2.9% (ours), so the assumed correlations and $k$ are reported with $U$ (Taylor and Kuyatt 1994). t8 §4 applies this.
+Suppose the corrected surrogate predicts 2.55 s and the decision changes at 3.0 s (illustrative). The margin, 0.45 s, exceeds $U = 0.399$ s, and, for Gaussian surrogate and model-form errors, an error beyond it has probability 1.2%. With $\rho = 0.5$, $U = 0.476$ s crosses the threshold, and the probability is 2.9% (ours), so the assumed correlations and $k$ are reported with $U$ (Taylor and Kuyatt 1994). t5 §6 applies this.
 
 ### Checking a stated uncertainty on test data
 

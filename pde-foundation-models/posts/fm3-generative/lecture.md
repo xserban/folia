@@ -403,7 +403,7 @@ DiffusionPDE reports that the diffusion model exhibits some degree of uncertaint
 
 #### Pointers (research level)
 
-PDE-Refiner is a diffusion-inspired remedy for unstable rollouts: a multistep refinement process [Lippe et al. 2023, Abstract] that models all frequency components more accurately. The thrombosis series’ t4 §7 meets the drift it addresses. GenCast has been applied to seasonal forecasting with prescribed sea surface temperature [Antonio et al. 2025, Abstract]. The preprint of GenCast reported 97.4% and 99.8% beyond 36 hours [Price et al. 2023, Section 5 Ensemble skill] and spread–skill scores usually close to 1 [Price et al. 2023, Section 6 Ensemble calibration]. The headline numbers and calibration statements above are from the published version, which describes the calibration more cautiously. The GraphCast-Perturbed figures are the preprint’s.
+PDE-Refiner is a diffusion-inspired remedy for unstable rollouts: a multistep refinement process [Lippe et al. 2023, Abstract] that models all frequency components more accurately. The thrombosis series’ t10 §5 meets the drift it addresses. GenCast has been applied to seasonal forecasting with prescribed sea surface temperature [Antonio et al. 2025, Abstract]. The preprint of GenCast reported 97.4% and 99.8% beyond 36 hours [Price et al. 2023, Section 5 Ensemble skill] and spread–skill scores usually close to 1 [Price et al. 2023, Section 6 Ensemble calibration]. The headline numbers and calibration statements above are from the published version, which describes the calibration more cautiously. The GraphCast-Perturbed figures are the preprint’s.
 
 ## 7. DiffusionPDE in full and the step to a patient
 

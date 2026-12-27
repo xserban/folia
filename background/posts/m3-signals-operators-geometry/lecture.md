@@ -18,9 +18,9 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | fm3      | S5         | phase wrapping                                  |
 | fm4      | S2, S3     | graph diffusion (S2)                            |
 | t1       | S5         |                                                 |
-| t2       | S1-S3, S5  | Laplacian eigenvectors of LoFNO (t2 §7)         |
+| t2       | S1-S3, S5  | Laplacian eigenvectors of LoFNO (t10 §1)         |
 | t3       | S5         |                                                 |
-| t4       | S2, S4, S5 | meshes as graphs (t4 §5)                        |
+| t4       | S2, S4, S5 | meshes as graphs (t10 §2)                        |
 | t5, t6   | S4, S5     |                                                 |
 | t8       | S5         |                                                 |
 
@@ -122,7 +122,7 @@ On a path of $N$ nodes with unit weights, the interior rows of $L$ are those of 
 
 On a ring of $N$ nodes with unit weights, $L$ is circulant, so S1’s discrete Fourier modes $\exp(2\pi\mathrm i jk/N)$ are its eigenvectors, with eigenvalues $2 - 2\cos(2\pi k/N)$ (ours). For $N = 8$ they are 0, 4, and 0.5858, 2, and 3.4142, each twice: mode 0 is constant, mode 4 alternates in sign. On a general graph, the quadratic form of a unit eigenvector of $L$ is its eigenvalue, so eigenvectors with small eigenvalues vary little across heavily weighted edges, and the expansion in these orthonormal eigenvectors is the graph Fourier transform (Shuman et al., text read).
 
-The normalised Laplacians $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2}$ and $L_{\mathrm{rw}} = D^{-1} L$, which need positive degrees, have the same eigenvalues (von Luxburg, text read). For a connected graph they lie in $[0, 2]$, with 2 attained exactly when the graph is bipartite, its nodes splitting into two sets with every edge running between them (Shuman et al., text read), as the ring of 8 is (ours). Laplacian positional encodings use the eigenvectors of $L_{\mathrm{sym}}$ with the smallest non-zero eigenvalues, each fixed only up to sign (Dwivedi et al., text read) or, for a repeated eigenvalue, only through its eigenspace, as on the ring (ours). LoFNO takes the largest (t2 §7).
+The normalised Laplacians $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2}$ and $L_{\mathrm{rw}} = D^{-1} L$, which need positive degrees, have the same eigenvalues (von Luxburg, text read). For a connected graph they lie in $[0, 2]$, with 2 attained exactly when the graph is bipartite, its nodes splitting into two sets with every edge running between them (Shuman et al., text read), as the ring of 8 is (ours). Laplacian positional encodings use the eigenvectors of $L_{\mathrm{sym}}$ with the smallest non-zero eigenvalues, each fixed only up to sign (Dwivedi et al., text read) or, for a repeated eigenvalue, only through its eigenspace, as on the ring (ours). LoFNO takes the largest (t10 §1).
 
 On a triangle mesh, weights $w_{ij} = \tfrac12(\cot\gamma + \cot\delta)$, with $\gamma$ and $\delta$ the two angles opposite the edge, give the cotangent Laplacian, a discretisation of the Laplace–Beltrami operator (Bronstein et al., text read). Since $\cot\gamma + \cot\delta = \sin(\gamma + \delta)/(\sin\gamma \sin\delta)$, such a weight is negative when the two angles sum to more than $\pi$ (ours). The matrix stays positive semidefinite (Bronstein et al., text read), but a negative weight breaks the maximum principle below (ours).
 
@@ -134,7 +134,7 @@ $$
 u_i^{+} = u_i + \sum_j \alpha_{ij}\,(u_j - u_i), \qquad \mathbf u^{+} = (I - \Delta\tau L)\,\mathbf u .
 $$
 
-It is one round of message passing with fixed messages (ours). PhysCARD learns the $\alpha_{ij}$ (pn4 §7) and graph networks the messages (t4 §5), so below $\alpha_{ij}$ is any array. Node $i$ gains the flux $F_{ij} = \alpha_{ij}(u_j - u_i)$ from node $j$. If $\alpha_{ij} = \alpha_{ji}$, then $F_{ji} = -F_{ij}$, each flux cancels its partner in $\sum_i \sum_j F_{ij}$, and $\sum_i u_i$ is unchanged, whatever the sign of the $\alpha_{ij}$ (ours).
+It is one round of message passing with fixed messages (ours). PhysCARD learns the $\alpha_{ij}$ (pn4 §7) and graph networks the messages (t10 §2), so below $\alpha_{ij}$ is any array. Node $i$ gains the flux $F_{ij} = \alpha_{ij}(u_j - u_i)$ from node $j$. If $\alpha_{ij} = \alpha_{ji}$, then $F_{ji} = -F_{ij}$, each flux cancels its partner in $\sum_i \sum_j F_{ij}$, and $\sum_i u_i$ is unchanged, whatever the sign of the $\alpha_{ij}$ (ours).
 
 ### The discrete maximum principle
 
@@ -251,7 +251,7 @@ A group action assigns to each $g$ and object $x$ an object $g \cdot x$, with $e
 
 Let $G$ act on the inputs and outputs of $f$, possibly differently. Then $f$ is invariant if $f(g \cdot x) = f(x)$ and equivariant if $f(g \cdot x) = g \cdot f(x)$ for every $g$ and $x$, the $g$ on the right acting on outputs (Cohen and Welling, Bronstein et al., text read). If $f_1$ and $f_2$ are equivariant and $G$ acts on the outputs of $f_1$ as on the inputs of $f_2$, then $f_2(f_1(g \cdot x)) = f_2(g \cdot f_1(x)) = g \cdot f_2(f_1(x))$, so a stack of such layers is equivariant (ours).
 
-For a vessel mesh $x$, t4 §6 writes $f(Rx + t) = f(x)$ for a scalar output such as the pressure drop, and $f(Rx + t) = R f(x)$ for the wall shear stress vectors. The physical answer obeys them only if everything that sets the flow is part of $x$ and moves with the vessel, inflow and outflow conditions included. At constant density gravity only adds a hydrostatic pressure, symmetric only under rotations about the vertical and translations, which wall shear stress feels only through prescribed outlet pressures (ours).
+For a vessel mesh $x$, t10 §4 writes $f(Rx + t) = f(x)$ for a scalar output such as the pressure drop, and $f(Rx + t) = R f(x)$ for the wall shear stress vectors. The physical answer obeys them only if everything that sets the flow is part of $x$ and moves with the vessel, inflow and outflow conditions included. At constant density gravity only adds a hydrostatic pressure, symmetric only under rotations about the vertical and translations, which wall shear stress feels only through prescribed outlet pressures (ours).
 
 ### How fields transform
 
@@ -279,7 +279,7 @@ A group convolution uses one rotated or reflected copy of each filter per stabil
 
 Canonicalisation estimates a transformation $h(x)$ in $G$ from a standard pose to $x$ and sets $\phi(x) = h(x) \cdot f(h(x)^{-1} \cdot x)$ for any network $f$, which is equivariant if $h(g \cdot x) = g\,h(x)$ (Kaba et al., text read). An input with a stabiliser larger than $\{e\}$, such as a circle under rotation, admits no such $h$ and so no unique pose (Kaba et al., text read), and near such inputs the pose is unstable, as noise on a nearly circular ellipse shows (ours).
 
-Gauge-equivariant convolutions on surface meshes use a local frame at each point (t4 §5), and frame indifference of constitutive laws is left to M6.
+Gauge-equivariant convolutions on surface meshes use a local frame at each point (t10 §2), and frame indifference of constitutive laws is left to M6.
 
 **References for this section.**
 

@@ -9,7 +9,7 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 
 | Lecture | Sections   | Pointer                                                                              |
 |---------|------------|--------------------------------------------------------------------------------------|
-| t1      | S1-S6      | margination stays in t1 §6                                                           |
+| t1      | S1-S6      | margination stays in t1 §5                                                           |
 | t2      | S3, S4     | Jeffery orbits stay in t2                                                            |
 | t3      | S2-S4      | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4)                 |
 | t4      | S3         | mass-action enzyme kinetics (S3)                                                     |
@@ -19,7 +19,7 @@ Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper an
 | t7      | S1-S6      | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, drug targets (S6) |
 | t8      | S1         |                                                                                      |
 
-Surrogates in t2 §3 and t9 §4 take S3’s curve descriptors.
+Surrogates in t2 §3 and t9 §5 take S3’s curve descriptors.
 
 ## S1. Haemostasis, thrombosis and the two triads
 
@@ -56,7 +56,7 @@ Venous clots, and those in the left atrial appendage (t6), are mostly fibrin and
 
 ### Clotting factors, numbering and enzyme complexes on membranes
 
-Most clotting factors circulate as zymogens, inactive precursors of protein-cutting enzymes. Factors carry Roman numerals in order of discovery, and an active form adds an “a”: prothrombin (II) becomes thrombin (IIa) (Palta et al., OpenStax). Several, among them II, VII, IX, and X, bind calcium only after a vitamin-K-dependent modification, so warfarin, which blocks vitamin K, slows clotting (Palta et al.; t7 §5).
+Most clotting factors circulate as zymogens, inactive precursors of protein-cutting enzymes. Factors carry Roman numerals in order of discovery, and an active form adds an “a”: prothrombin (II) becomes thrombin (IIa) (Palta et al., OpenStax). Several, among them II, VII, IX, and X, bind calcium only after a vitamin-K-dependent modification, so warfarin, which blocks vitamin K, slows clotting (Palta et al.; t11 §1).
 
 The fast steps pair an enzyme with a cofactor, a non-enzyme protein that binds and speeds it, on a membrane. The tenase complex IXa–VIIIa activates X, and the prothrombinase complex Xa–Va turns prothrombin into thrombin. Both assemble through calcium on the phospholipid surface of activated platelets, which holds thrombin production at the injury while flow carries free enzymes away (Fogelson and Neeves, Palta et al.; M5 S5).
 
@@ -70,11 +70,11 @@ The cell-based model has three phases (Palta et al.; Depasse et al.):
 
 ### The classical pathways and the clotting times
 
-Classically, the extrinsic pathway runs from tissue factor–VIIa to X, and the intrinsic pathway from XII, activated on a foreign surface such as glass or a device (t7 §4), through XI and IXa–VIIIa to X. Both feed the common pathway, Xa–Va to thrombin to fibrin (OpenStax; Palta et al.). People lacking XII do not bleed abnormally, so the scheme fits test tubes better than injuries (Palta et al.). It does fit the clotting times, seconds to clot after a chosen trigger: the prothrombin time, behind the INR, tests the extrinsic and common pathways, and the activated partial thromboplastin time (aPTT) the intrinsic and common ones (standard background, not read; t7 §5).
+Classically, the extrinsic pathway runs from tissue factor–VIIa to X, and the intrinsic pathway from XII, activated on a foreign surface such as glass or a device (t7 §6), through XI and IXa–VIIIa to X. Both feed the common pathway, Xa–Va to thrombin to fibrin (OpenStax; Palta et al.). People lacking XII do not bleed abnormally, so the scheme fits test tubes better than injuries (Palta et al.). It does fit the clotting times, seconds to clot after a chosen trigger: the prothrombin time, behind the INR, tests the extrinsic and common pathways, and the activated partial thromboplastin time (aPTT) the intrinsic and common ones (standard background, not read; t11 §1).
 
 ### Thrombin’s targets and the feedback loops
 
-Thrombin cleaves fibrinogen to fibrin, S3’s running step (t7 §1), and activates XIII, which cross-links the fibrin (Palta et al.; S5). Its amplification targets close positive loops on thrombin’s own production (Palta et al.). Bound to thrombomodulin on healthy endothelium, it activates protein C instead, which closes a negative loop (Depasse et al.; loop ours).
+Thrombin cleaves fibrinogen to fibrin, S3’s running step (t6 §6), and activates XIII, which cross-links the fibrin (Palta et al.; S5). Its amplification targets close positive loops on thrombin’s own production (Palta et al.). Bound to thrombomodulin on healthy endothelium, it activates protein C instead, which closes a negative loop (Depasse et al.; loop ours).
 
 ### Inhibitors: TFPI, antithrombin and the protein C pathway
 
@@ -110,7 +110,7 @@ with $\nu_{ir}$ the amount of species $i$ that reaction $r$ makes (positive) or 
 
 ### Michaelis–Menten kinetics and when the reduction holds
 
-An enzyme $E$ binds its substrate $S$ into a complex $C$, which falls apart or releases the product $P$ (t4 §4’s benchmark):
+An enzyme $E$ binds its substrate $S$ into a complex $C$, which falls apart or releases the product $P$ (t3 §4’s benchmark):
 
 $$
 E + S \underset{k_{-1}}{\overset{k_1}{\rightleftharpoons}} C \xrightarrow{\;k_2\;} E + P .
@@ -128,7 +128,7 @@ Srivastava et al. show that the reduction holds for $E_0 \ll K_M$ and outperform
 
 ### The thrombin–fibrinogen step
 
-t7 §1 uses this law for the last step of S2’s cascade: thrombin (IIa) converts fibrinogen (I) to fibrin (Ia) at $R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])$, with the paper’s $k_{\mathrm{cat}} = 59$ s⁻¹, $K_M = 3{,}160$ nM, and 7,000 nM fibrinogen. At a fixed 10 nM thrombin, $[\mathrm{IIa}]/K_M = 0.003$ (small, the accuracy condition), $[\mathrm I]/(K_M + [\mathrm I]) = 0.689$ and $R = 406.5$ nM/s, so t7’s clotting threshold of 1,000 nM fibrin is reached in 2.46 s. Integrating $d[\mathrm I]/dt = -R$ gives
+t6 §6 uses this law for the last step of S2’s cascade: thrombin (IIa) converts fibrinogen (I) to fibrin (Ia) at $R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])$, with the paper’s $k_{\mathrm{cat}} = 59$ s⁻¹, $K_M = 3{,}160$ nM, and 7,000 nM fibrinogen. At a fixed 10 nM thrombin, $[\mathrm{IIa}]/K_M = 0.003$ (small, the accuracy condition), $[\mathrm I]/(K_M + [\mathrm I]) = 0.689$ and $R = 406.5$ nM/s, so t7’s clotting threshold of 1,000 nM fibrin is reached in 2.46 s. Integrating $d[\mathrm I]/dt = -R$ gives
 
 $$
 K_M \ln\frac{[\mathrm I]_0}{[\mathrm I]} + [\mathrm I]_0 - [\mathrm I] = k_{\mathrm{cat}}[\mathrm{IIa}]\,t ,
@@ -226,17 +226,17 @@ Arterial clots are platelet-rich and venous ones red-cell-rich (S1). Plasma stil
 
 ### Clot contraction
 
-A clot shrinks and expels serum (plasma without its clotting factors), which is clot contraction, traditionally called retraction (Litvinov and Weisel, OpenStax). Platelets bound to fibrin through the integrin αIIbβ3 pull the fibres in hand over hand with actin, myosin, and filopodia. The clot becomes smaller, denser, stiffer, and less permeable. Its packed red cells are pressed into polyhedra (polyhedrocytes), and fibrinolytic enzymes from outside penetrate it poorly (Litvinov and Weisel, S6). t1 §7 gives the time course, M6 the mechanics.
+A clot shrinks and expels serum (plasma without its clotting factors), which is clot contraction, traditionally called retraction (Litvinov and Weisel, OpenStax). Platelets bound to fibrin through the integrin αIIbβ3 pull the fibres in hand over hand with actin, myosin, and filopodia. The clot becomes smaller, denser, stiffer, and less permeable. Its packed red cells are pressed into polyhedra (polyhedrocytes), and fibrinolytic enzymes from outside penetrate it poorly (Litvinov and Weisel, S6). t1 §5 gives the time course, M6 the mechanics.
 
 ### Clot-growth rules and model families
 
-The simplest rules are thresholds. In t7 §1’s venous model a mesh cell next to injury or clot may become clot, in the two-dimensional runs when thrombin exceeds 10 nM and the strain rate (the solver’s scalar, the shear rate in simple shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the cell’s porosity is lowered gradually from 1 to 0.5 (t7’s values). Resistance to flow needs a permeability (M5 S6). Platelet models deposit platelets at activation- and shear-dependent rates (t1 §6, t3 §5). Yesudasan and Averett add three spatial families to S3’s well-mixed ODE models:
+The simplest rules are thresholds. In t6 §6’s venous model a mesh cell next to injury or clot may become clot, in the two-dimensional runs when thrombin exceeds 10 nM and the strain rate (the solver’s scalar, the shear rate in simple shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the cell’s porosity is lowered gradually from 1 to 0.5 (t7’s values). Resistance to flow needs a permeability (M5 S6). Platelet models deposit platelets at activation- and shear-dependent rates (t1 §5, t3 §5). Yesudasan and Averett add three spatial families to S3’s well-mixed ODE models:
 
 | Family     | Clot represented by                                        | Lectures      |
 |------------|------------------------------------------------------------|---------------|
-| Continuum  | concentrations, a porous region resisting flow (M5 S6)     | t7 §1, t1 §7  |
-| Discrete   | particles, fibrin as bead–spring chains                    | t1 §6, §7, t2 |
-| Multiscale | continuum flow and chemistry coupled to discrete platelets | t1 §7         |
+| Continuum  | concentrations, a porous region resisting flow (M5 S6)     | t6 §6, t1 §5  |
+| Discrete   | particles, fibrin as bead–spring chains                    | t1 §5, t2 |
+| Multiscale | continuum flow and chemistry coupled to discrete platelets | t1 §5         |
 
 **References for this section.**
 
@@ -255,11 +255,11 @@ The simplest rules are thresholds. In t7 §1’s venous model a mesh cell next t
 
 ### Plasmin and its inhibitors
 
-The endothelium (S1) releases tissue plasminogen activator (tPA), which starts fibrinolysis by making plasmin from the zymogen plasminogen. Fibrin binds both, so plasmin is made mainly on the clot (Memtsas et al.; S2). PAI-1 inhibits the activators, α2-antiplasmin inhibits plasmin, and TAFI, activated by thrombin, lowers plasminogen binding (Memtsas et al., Palta et al.). Clots of thick fibres and wide pores lyse faster (Memtsas et al.; S5’s dense network resists), and t1 §7’s models transport tPA through the mesh (M5 S5).
+The endothelium (S1) releases tissue plasminogen activator (tPA), which starts fibrinolysis by making plasmin from the zymogen plasminogen. Fibrin binds both, so plasmin is made mainly on the clot (Memtsas et al.; S2). PAI-1 inhibits the activators, α2-antiplasmin inhibits plasmin, and TAFI, activated by thrombin, lowers plasminogen binding (Memtsas et al., Palta et al.). Clots of thick fibres and wide pores lyse faster (Memtsas et al.; S5’s dense network resists), and t1 §5’s models transport tPA through the mesh (M5 S5).
 
 ### D-dimer
 
-Plasmin digestion of fibrin cross-linked by factor XIIIa (S5) releases D-dimer. Below the cut-off at low or intermediate clinical probability, under 2% of cleared patients have a pulmonary embolism, while many other conditions raise D-dimer (Wauthier et al.; t7 §1, M8), so it excludes rather than confirms. FEU numbers are about twice DDU ones (Wauthier et al.).
+Plasmin digestion of fibrin cross-linked by factor XIIIa (S5) releases D-dimer. Below the cut-off at low or intermediate clinical probability, under 2% of cleared patients have a pulmonary embolism, while many other conditions raise D-dimer (Wauthier et al.; t6 §6, M8), so it excludes rather than confirms. FEU numbers are about twice DDU ones (Wauthier et al.).
 
 ### Drug targets
 
