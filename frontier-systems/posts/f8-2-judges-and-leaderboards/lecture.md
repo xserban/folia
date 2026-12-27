@@ -1,6 +1,6 @@
 # Leaderboards and LLM judges
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.18 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/ · Version 0.19 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Singh et al. 2025, Section 2.1 Introduction to the Arena Score], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how models are evaluated when no program can decide whether an answer is right. It follows a few votes between three models to a rating, compares a judge’s grades with those of people, and corrects the judge’s score step by step. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text for this lecture). Closed boxes hold formulas and further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (standard error and interval of a score) and refers to 6.2 (reward models).*
@@ -347,7 +347,7 @@ A judge’s accuracy holds for the kind of answers on which it was measured. Opt
 
 **In short.** A judge’s bias can be measured on a small random sample that people have graded as well, and then subtracted. In the example, the judge’s 69% becomes 61%, with an interval of about 6 points to each side. Here the corrected score is more precise than the grades of people alone. With a poorer judge it can be less precise, unless the judge receives a suitable weight, and the gain is limited in every case. For a judge that is not better at its task than the model under test, at most half of the grades by people can be saved.
 
-Grades by people are correct on average and few. Grades by a judge are many and biased. A combination can use the number of the one and the correctness of the other. The method is known as prediction-powered inference. It was described in 2023 for any measurement in which a small experimental data set is supplemented with the predictions of a model [Angelopoulos et al. 2023, Abstract].
+Grades by people are few, and we treat them as correct on average. If people share a bias, the corrected score contains it too. Grades by a judge are many and biased. A combination can use the number of the one and the correctness of the other. The method is known as prediction-powered inference. It was described in 2023 for any measurement in which a small experimental data set is supplemented with the predictions of a model [Angelopoulos et al. 2023, Abstract].
 
 ### The correction step by step
 

@@ -1,6 +1,6 @@
 # Evaluation infrastructure and continuous integration
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.13 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
@@ -181,7 +181,7 @@ Run F has 20 checkpoints. With 20 evaluations each, the service makes 400 compar
 
 A team that receives ten false alarms a day may soon stop examining them, and then a true one is missed as well.
 
-Twenty evaluations of the same checkpoint are related: they examine the same weights, are compared with the same reference, and partly measure similar abilities. We therefore expect their errors to occur together more often than independent ones, which concentrates the false alarms on fewer checkpoints. For such a positive relation, the 40% are an upper value. With an assumed correlation of 0.3 between the errors, about 28% of the good checkpoints are stopped, and with 0.5 about 21%. The *expected number* of false alarms does not depend on the correlation and remains 10 for each run.
+Twenty evaluations of the same checkpoint are related: they examine the same weights, are compared with the same reference, and partly measure similar abilities. We therefore expect their errors to occur together more often than independent ones, which concentrates the false alarms on fewer checkpoints. If the errors are jointly normally distributed, which we assume here, the 40% are an upper value for such a positive relation. With an assumed correlation of 0.3 between the errors, about 28% of the good checkpoints are stopped, and with 0.5 about 21%. The *expected number* of false alarms does not depend on the correlation and remains 10 for each run.
 
 The chance that at least one of many evaluations raises a false alarm depends on how related they are, but the expected number does not. Multiply the comparisons in a run by the false-alarm rate of one comparison. If the result is larger than the number of alarms that somebody will examine, the gate has to change.
 
@@ -225,7 +225,7 @@ With twenty checkpoints in a run, the reference has to be chosen as well. We sim
 
 The *previous checkpoint* hides a slow loss. After eight checkpoints 4 points are gone, but no single comparison was made against a loss of more than half a point. The *best checkpoint so far* seems strict and is misleading. The best of many equal checkpoints owes its place to chance (see Lecture 8.1 §2), so its score is too high, and later checkpoints are compared with a value that none of them has. The *start of the run* finds slow losses and has the fewest false alarms here, but all comparisons share its chance: if its score happened to be too high, the false alarms come in series.
 
-In a run that improves, a fixed reference becomes outdated, because a loss can hide behind the progress made since. A team then renews it at points fixed in advance, and never because a score was good (our advice). The curve of an earlier run, compared at the same amount of training, also shows progress that is too slow. With such a curve, Hugging Face found a fault in the training of SmolLM3 while the benchmark scores were still improving [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘\[Mystery \#4—Unsatisfactory Performance\](https://huggingface…’] (see Lecture 0.1 §4).
+In a run that improves, a fixed reference becomes outdated, because a loss can hide behind the progress made since. A team then renews it at points fixed in advance, and never because a score was good (our advice). The curve of an earlier run, compared at the same amount of training, also shows progress that is too slow. With such a curve, Hugging Face found a fault in the training of SmolLM3 while the benchmark scores were still improving [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’] (see Lecture 0.1 §4).
 
 Choose the reference by a rule and never by its score. Compare with a fixed earlier checkpoint, and not only with the previous one, since a slow loss is hard to see from one checkpoint to the next.
 
@@ -297,7 +297,7 @@ Evaluate one old checkpoint regularly. If its score moves, the instrument has ch
 
 **Missing results.** An evaluation can fail without a message: a sandbox does not start, a server is overloaded, or a job ends after half of the questions. If the harness counts the missing answers as wrong, the score falls. If it leaves them out, the score rests on the remaining questions, which may be the easier ones. The harness Inspect stores a status [Inspect documentation, log files, EvalLog] with each evaluation, and its documentation asks users to check it before they analyse the results [Inspect documentation, log files, EvalLog]. A gate should do the same: without a complete result there is no decision, and in particular no pass.
 
-**Abilities outside the suite.** A gate says nothing about what nobody asked. Hugging Face found a bug that had deleted all system messages [Hugging Face, Smol Training Playbook, \[First Things First: Evals Before Everything Else\](https://huggingfacetb-smol-training-pl…] by trying out intermediate checkpoints and not by a benchmark. Such trials have no known error rate and depend on the person, so they complement a gate and do not replace it.
+**Abilities outside the suite.** A gate says nothing about what nobody asked. Hugging Face found a bug that had deleted all system messages [Hugging Face, Smol Training Playbook, First Things First: Evals Before Everything Else] by trying out intermediate checkpoints and not by a benchmark. Such trials have no known error rate and depend on the person, so they complement a gate and do not replace it.
 
 A missing result is never a pass. And a passed gate means only that no loss was found in the abilities that were asked about.
 
@@ -439,7 +439,7 @@ A team that begins with a script can proceed in four steps, each useful by itsel
 3.  Calculate from these numbers how often a rule would stop a good checkpoint, and which loss it would let through.
 4.  Only then switch the gate on, with a repeat and a control checkpoint.
 
-Hugging Face gives the first step the highest priority: if a team can automate only one thing in its training setup, it should automate evaluations [Hugging Face, Smol Training Playbook, \[Building Resilient Training Systems\](https://huggingfacetb-smol-training-playbook.hf.spa…].
+Hugging Face gives the first step the highest priority: if a team can automate only one thing in its training setup, it should automate evaluations [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Automated Evaluations’].
 
 Automate first, measure the noise second, and set the threshold last. A gate whose errors nobody has calculated is a guess.
 

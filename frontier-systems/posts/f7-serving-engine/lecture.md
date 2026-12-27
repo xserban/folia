@@ -1,6 +1,6 @@
 # The serving engine
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what happens to a request from its arrival to the last token of its answer, and how a serving engine processes many requests together. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds pipelines and the case for separate machines). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which introduces the key-value cache and the time of a step. Lecture 7.2 continues with the memory for the caches, and 7.3 with separate machines for the two phases.*
@@ -35,7 +35,7 @@ In prefill, the model processes all tokens of the prompt in one pass and produce
 
 One H100 (SXM5, as in Lecture 1.1) delivers at most 989 trillion operations a second (989 TFLOP/s) on 16-bit numbers and reads at most 3.35 TB a second from its memory of 80 GB. The four GPUs divide the weights and the caches evenly among them, as in Lecture 4.2 §1.
 
-We estimate the time of a step in the same way as Lecture 1.1 §2. The layers take the larger of two times, for the operations and for reading the weights. The time to read the caches is added, because the attention operation follows the matrix products and does not overlap with them. The result is a *lower bound*. It omits the communication between the GPUs, the work of the CPU, and all pauses, and it assumes that the hardware reaches its peak rates. It also omits the arithmetic of attention, which adds less than a tenth for a complete prompt of this lecture. §2 compares such bounds with two measurements.
+We estimate the time of a step in the same way as Lecture 1.1 §2. The layers take the larger of two times, for the operations and for reading the weights. The time to read the caches is added, because the attention operation follows the matrix products and does not overlap with them. The result is a *lower bound* for a program that executes the operations in this order. It omits the communication between the GPUs, the work of the CPU, and all pauses, and it assumes that the hardware reaches its peak rates. It also omits the arithmetic of attention, which adds less than a tenth for a complete prompt of this lecture. §2 compares such bounds with two measurements.
 
 ### What an engine does
 

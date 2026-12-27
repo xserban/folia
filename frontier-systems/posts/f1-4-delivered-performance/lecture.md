@@ -1,6 +1,6 @@
 # Measuring delivered performance and correctness
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.31 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.32 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Harvard CS2680 2026, lecture 10 slides, Launch is asynchronously], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture shows how to measure the delivered performance of a job, the share of the peak rate of its accelerators that becomes useful work. It identifies the causes of the loss, and shows how to prove a gain in performance and how to verify that a result is correct. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, code, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 (performance accounting) and 1.2 (accelerators and links), and uses the software described in 1.3.*
@@ -120,7 +120,7 @@ Recomputation is not counted. Check whether a report counts attention, above all
 
 A chip multiplies numbers of low precision faster than those of high precision, so each number format has its own peak rate. The H100 reaches 989 TFLOP/s in 16 bits and 1,979 in 8 bits [Tao et al. 2026, Table 21]. Both are data-sheet values that a real program does not attain.
 
-A third reference is obtained by measurement. Before it trained the model SmolLM3, a team at Hugging Face benchmarked single matrix products on an H100, with shapes from the training of a model with 70 billion parameters. In 16 bits it reached 714 to 758 TFLOP/s, or about 72% to 77% of the peak [Hugging Face, Smol Training Playbook, \[Inside a GPU: Internal Architecture\](https://huggingfacetb-smol-training-playbook.hf.spa…]. Other measurements of efficient matrix products on this chip reached more, about 80% to 90% (see Lecture 1.3, §4).
+A third reference is obtained by measurement. Before it trained the model SmolLM3, a team at Hugging Face benchmarked single matrix products on an H100, with shapes from the training of a model with 70 billion parameters. In 16 bits it reached 714 to 758 TFLOP/s, or about 72% to 77% of the peak [Hugging Face, Smol Training Playbook, Inside a GPU: Internal Architecture, ‘Compute Units and FLOPs’]. Other measurements of efficient matrix products on this chip reached more, about 80% to 90% (see Lecture 1.3, §4).
 
 The 400 TFLOP/s of Llama 3 can be divided by each of these rates. This gives 20% for the 8-bit peak, 40% for the 16-bit peak (the report states 41%, probably from a less rounded rate), and 54% for about 740 TFLOP/s, the middle of the measured range.400 TFLOP/s against three peaks \| 400 ÷ 1,979 = 20% \| 400 ÷ 989 = 40% \| Middle of 714 and 758: 736, or about 740 \| 400 ÷ 736 = 54% The throughput is the same in all three cases.
 
@@ -140,7 +140,7 @@ The applicable peak rate depends on the number formats, the clock frequency, and
 
 **Clocks.** A peak rate applies to a specific clock frequency. The 989 TFLOP/s of the H100 assume 1,830 MHz [Shah et al. 2024, C.1 System and libraries]. A GPU that lowers its clock frequency to limit its power cannot reach them.
 
-**Sparsity.** Data sheets often state a second peak that is twice as high. It applies only if a fixed pattern of zeros is skipped [NVIDIA 2022, Hopper architecture post, H100 SM key feature summary], which ordinary training does not use. In its guide, the SmolLM3 team compared its 8-bit rates of 1,210 to 1,457 TFLOP/s with 3,960 and obtained 31% to 37% [Hugging Face, Smol Training Playbook, \[Inside a GPU: Internal Architecture\](https://huggingfacetb-smol-training-playbook.hf.spa…]. The authors attribute the low share to the memory, which cannot deliver 8-bit numbers fast enough [Hugging Face, Smol Training Playbook, \[Inside a GPU: Internal Architecture\](https://huggingfacetb-smol-training-playbook.hf.spa…]. Relative to the 1,979 without sparsity, however, the same rates are 61% to 74%.8-bit rates against the peak without sparsity \| 1,210 ÷ 1,979 = 61% \| 1,457 ÷ 1,979 = 74% Most of the difference from the 16-bit value is therefore due to the choice of reference.
+**Sparsity.** Data sheets often state a second peak that is twice as high. It applies only if a fixed pattern of zeros is skipped [NVIDIA 2022, Hopper architecture post, H100 SM key feature summary], which ordinary training does not use. In its guide, the SmolLM3 team compared its 8-bit rates of 1,210 to 1,457 TFLOP/s with 3,960 and obtained 31% to 37% [Hugging Face, Smol Training Playbook, Inside a GPU: Internal Architecture, ‘Compute Units and FLOPs’]. The authors attribute the low share to the memory, which cannot deliver 8-bit numbers fast enough [Hugging Face, Smol Training Playbook, Inside a GPU: Internal Architecture, ‘Compute Units and FLOPs’]. Relative to the 1,979 without sparsity, however, the same rates are 61% to 74%.8-bit rates against the peak without sparsity \| 1,210 ÷ 1,979 = 61% \| 1,457 ÷ 1,979 = 74% Most of the difference from the 16-bit value is therefore due to the choice of reference.
 
 Use a peak that weights both formats, or use the 16-bit peak and state this.
 
@@ -377,13 +377,14 @@ This example times whole training steps with the markers described above. In CUD
 ``` sourceCode
 start, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
 for _ in range(warmup): step()          # the slow first steps
+torch.cuda.synchronize()                # finish the warm-up in every queue
 start.record()
 for _ in range(n): step()
 end.record(); torch.cuda.synchronize()  # wait for the GPU before reading the times
 ms_per_step = start.elapsed_time(end) / n
 ```
 
-The single call of `synchronize()` follows the last marker. It makes the CPU wait until the times are available, and it changes nothing in the steps. Markers observe only the queue in which they were placed. If an exchange runs in another queue, `current_stream().wait_stream(other)` before `end.record()` makes the end marker wait for that queue too.
+The first call of `synchronize()` ensures that no work of the warm-up is left in any queue. The second follows the last marker. It makes the CPU wait until the times are available, and it changes nothing in the steps. Markers observe only the queue in which they were placed. If an exchange runs in another queue, `current_stream().wait_stream(other)` before `end.record()` makes the end marker wait for that queue too.
 
 Exclude the warm-up steps, mark start and end on the accelerator, and synchronise before reading the times.
 
@@ -504,7 +505,7 @@ The goal of training is a good model in a short time. A faster step usually cont
 
 **More tokens are required.** A larger batch increases the utilisation of the accelerators. Beyond a certain size the model hardly learns more from each step, so the training may take longer although the throughput increases (see Lecture 4.5).
 
-**The quality of the model degrades.** A format of lower precision or a new data loader can impair the result. The team of SmolLM3 replaced its data loader, and the drops in throughput disappeared, but the loss became noisier [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘\[Mystery \#3—The Noisy Loss\](https://huggingfacetb-smol-trai…’]. The new one read the sequences of each document one after the other [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘\[Mystery \#3—The Noisy Loss\](https://huggingfacetb-smol-trai…’], so a single long document of poor quality could fill a whole batch.
+**The quality of the model degrades.** A format of lower precision or a new data loader can impair the result. The team of SmolLM3 replaced its data loader, and the drops in throughput disappeared, but the loss became noisier [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#3—The Noisy Loss’]. The new one read the sequences of each document one after the other [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#3—The Noisy Loss’], so a single long document of poor quality could fill a whole batch.
 
 **The measure itself changes.** If a team simplifies its model, each token requires fewer operations. The throughput in tokens per second can then increase while the utilisation decreases, because it counts only the operations that the model requires.
 

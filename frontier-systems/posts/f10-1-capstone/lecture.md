@@ -1,6 +1,6 @@
 # Capstone: one model run from plan to release
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This last lecture follows one published run from the plan to the release and tests its numbers against one another. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture assumes the rest of the course and names the lecture that explains each step.*
@@ -287,7 +287,7 @@ Five counts can be found or calculated, and they answer different questions. The
 | All tokens processed                                   | 6.00 trillion | computed | the whole main run and all three later runs                                          |
 | Table of scores in the report                          |  6.2 trillion | reported | fits the planned 5.93 trillion and not the 5.5 that were read (our reading)          |
 
-Use 5.80 trillion for questions about the data that influenced the model, and 6.00 trillion for questions about the computing (Ai2, Olmo 3 32B checkpoint list) (Olmo Team 2025 (Olmo 3)).
+If the model descends from step 656,000, as we infer, use 5.80 trillion for questions about the data that influenced it. If it descends from step 679,000, the 5.98 trillion of the checkpoint list apply. Use 6.00 trillion for questions about the computing (Ai2, Olmo 3 32B checkpoint list) (Olmo Team 2025 (Olmo 3)).
 
 A count of tokens needs a second statement: along which line of parents it was made.
 
@@ -397,7 +397,7 @@ When a part is reused from a smaller model, note it as an untested assumption of
 
 ## 7. All stages in one account
 
-**In short.** Two records state the GPU-hours of this model: the calendar of the report, multiplied by the GPUs, and the cost study. For pretraining, mid-training, context extension, and fine-tuning they agree within about a fifth, and the published rates explain most of the time. For pretraining, the study is 7.5% above the calendar and 12% above the GPU-hours that the launches requested. For reinforcement learning they differ by a factor of 3.6. Pretraining accounts for 86% of the final runs behind the model, and these runs for 15% of the H100 hours of the whole model family.
+**In short.** Two records state the GPU-hours of this model: the calendar of the report, multiplied by the GPUs, and the cost study. For pretraining, mid-training, context extension, and fine-tuning they agree within about a fifth, and the published rates explain most of the time. For pretraining, the study is 7.5% above the calendar and 12% above the GPU-hours that the launches requested. For reinforcement learning they differ by a factor of 3.6. If all hours that the study lists for reinforcement learning belong to this model, pretraining accounts for 86% of the final runs behind it, and these runs for 15% of the H100 hours of the whole model family.
 
 ### The two records side by side
 
@@ -426,7 +426,7 @@ Two records that were made for different purposes are a stronger test than one r
 
 ### Shares, and the price
 
-Of the 1,217,473 GPU-hours of the final runs, 86% belong to pretraining, 4% to the two short stages, and 9% to post-training.Shares of the final runs \| Sum of the column: 1,217,473 GPU-hours \| Pretraining: 1,050,287 ÷ 1,217,473 = 86% \| Mid-training and extension: 52,555 ÷ 1,217,473 = 4% \| Post-training: 114,631 ÷ 1,217,473 = 9% \| Of the whole family: 1,217,473 ÷ 8,335,040 = 15% In days, post-training takes a larger part, 9 of 56 or 16%. Lecture 0.1 §2 and §3 explain why the two measures differ.
+Of the 1,217,473 GPU-hours of the final runs, 86% belong to pretraining, 4% to the two short stages, and 9% to post-training. This counts all 95,900 hours of reinforcement learning, although no source states which runs they contain (§5). With the 26,880 hours of the calendar instead, pretraining would have 91%.Shares of the final runs \| Sum of the column: 1,217,473 GPU-hours \| Pretraining: 1,050,287 ÷ 1,217,473 = 86% \| Mid-training and extension: 52,555 ÷ 1,217,473 = 4% \| Post-training: 114,631 ÷ 1,217,473 = 9% \| Of the whole family: 1,217,473 ÷ 8,335,040 = 15% \| With one run of reinforcement learning: 1,217,473 − 95,900 + 26,880 = 1,148,453, and 1,050,287 ÷ 1,148,453 = 91% In days, post-training takes a larger part, 9 of 56 or 16%. Lecture 0.1 §2 and §3 explain why the two measures differ.
 
 The final runs of this model are 15% of the 8.3 million GPU-hours [Morrison et al. 2026, Table 5] of the whole family. Final runs of the other models take 3%, and development 82%. This total covers H100 GPUs only. A further 4.9 million GPU-hours [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] for synthetic data were used on another type of GPU, and the study reports them separately [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] (see Lecture 0.1 §2).
 
@@ -605,7 +605,7 @@ Begin with the first question. It takes a few minutes, needs four numbers, and s
 - **The base model.** Mid-training added 21 points in mathematics, and the context extension removed 8 of them (§4).
 - **Post-training.** In reinforcement learning, the generation of answers determines the time. The hours of the cost study are 3.6 times those of one run of five days (§5).
 - **An early decision.** Attention windows reduced costs and left an exception that every later program must reproduce (§6).
-- **The account.** Pretraining is 86% of the final runs, and the final runs of this model are 15% of the family’s H100 hours (§7).
+- **The account.** Pretraining is 86% of the final runs, or 91% if only one run of reinforcement learning is counted, and the final runs of this model are 15% of the family’s H100 hours (§7).
 
 | Symptom in a report                               | First suspicion                                               | Check                                                        |
 |:--------------------------------------------------|:--------------------------------------------------------------|:-------------------------------------------------------------|

@@ -1,6 +1,6 @@
 # Incidents and postmortems
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-5-incidents/ · Version 0.13 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-5-incidents/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Google SRE book, postmortem culture, Postmortem Culture: Learning from Failure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what an organisation does between the first sign of a failure and the last lesson from it. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and questions, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, on 5.3 (recovery of a training job), and on 7.6 (outages and silent faults of services). Lecture 8.6 treats the duties to report, and 9.6 the protection against attackers.*
@@ -149,7 +149,7 @@ The two bounds are not equally informative. Six of 30 days are 20% of the time, 
 
 If the repair had been complete before the change of 29 August, this part of the harm would not have occurred. Suppose further that the first complaints had led to a repair as quickly as the sharp rise of complaints on 29 August did, that is, within six days. With first reports on 8 August, a date that we assume for “early August”, the repair would have come on 14 August. The harm would then have been 0.07 days of traffic, and 70% to 94% would have been avoided.Repair six days after the first reports \| Assumed: first reports on 8 August, repair on 14 August \| 5 to 14 August: 9 days × 0.8% = 0.072 days of traffic \| Remaining: 0.072 ÷ 0.240 = 30%, 0.072 ÷ 1.152 = 6% \| Avoided: 70% to 94% \| Introduction over 12 days, complete on 26 August: at most 21 × 0.8% = 0.168 remains, 0.168 ÷ 0.240 = 70% \| Avoided: 30% to 94%
 
-This assumes a repair that acts everywhere at once. The introduction of the real one took up to 12 days on the first two platforms. With the same delay, the repair would have been complete on 26 August, still before the change, and between 30% and 94% of the harm would have been avoided.
+This assumes a repair that acts everywhere at once. The introduction of the real one took up to 12 days on the first two platforms. With the same delay, the repair would have been complete on 26 August, still before the change, and between 30% and 94% of the harm would have been avoided. The lower value assumes that nothing is repaired before the end of the introduction, and the upper one that nearly everything is repaired at its start.
 
 The harm thus did not grow evenly with time (Figure 1), because the unrecognised fault met a later change that enlarged it. An early repair was worth more than the small share at the beginning suggests.
 

@@ -1,6 +1,6 @@
 # Releasing a model
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-4-shipping-a-model/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-4-shipping-a-model/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Team et al. 2026c, Section 7.4 Iris Safety Evaluations, ‘By Harm Category: Refusals or Pivots on Harmful Req…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what separates a good checkpoint from a version on which users rely, and follows one release from the training run to the end of the version before it. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain procedures, further cases, and duties by law, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture continues the example of 9.1 and builds on 7.5 (quantisation), 7.6 (operation of a service), and 1.6 §4 (showing that a change does no harm). Lecture 9.5 treats the response when something fails.*
@@ -86,11 +86,11 @@ The table lists the parts for the example. The middle column shows what was used
 
 The release artefact of the example, and the conditions under which its checkpoint was evaluated. One entry in the third column was copied without a thought from the second. It will matter in §4.
 
-The team stores these parts together and computes one hash over all of them. To this hash belong the lineage of the weights, the results of the tests, and later the decision. If a single setting changes, the hash changes, and by the rule of the team it is another artefact, whose tests are not those of the previous one.
+The team stores these parts together and computes one hash over all of them. To this hash belong the lineage of the weights, the results of the tests, and later the decision. If a single setting changes, the hash changes, and by the rule of the team it is another artefact, whose tests are not those of the previous one. The hash does not cover the hardware or the requests that are computed together in a batch, which can also change single answers (see Lecture 7.6 §6).
 
 **Figure 1.** The way of the candidate from day 61 to day 74. The height shows the share of the requests that version 2 answers, drawn by its square root so that 1% stays visible. The first attempt ends at 5%, and the second reaches all requests on day 73. *Try:* switch to the old version and follow it to its end on day 133. *Simplified:* invented example, whole days except on day 68, and one candidate only.
 
-The release artefact is everything that changes an answer, under one hash. It is tested, released, and taken back as one unit.
+The release artefact is everything that the team fixes and that can change an answer, under one hash. It is tested, released, and taken back as one unit.
 
 ### Why the copy counts as another model
 

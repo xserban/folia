@@ -1,6 +1,6 @@
 # Combining forms of parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.24 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.25 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the ways of dividing a model are combined for one training job, and how a team chooses the combination: which layouts the memory and the batch allow, how their steps are estimated and placed on the links of a cluster, and how the estimate is compared with measurements. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the tests of planning programs and of training across sites). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.4, which estimate and measure a step, and on Lectures 4.1 to 4.4, one for each way of dividing.*
@@ -21,7 +21,7 @@ A layout assigns a number of accelerators to each way of dividing a model. Memor
 
 ## Background: four ways of dividing, and the running example
 
-**In short.** Each way of dividing a model holds a different part of the training state on each accelerator and sends different data. Tensor parallelism exchanges in every layer and needs the fastest links. A pipeline sends small messages between stages but leaves the stages idle at the start and end of a step. Data parallelism exchanges once per step and can hide the exchange behind computation. The running example is Llama 3 405B on 8,192 H100 GPUs, with eight GPUs per layer, 16 stages, and 64 copies.
+**In short.** Each way of dividing a model holds a different part of the training state on each accelerator and sends different data. Tensor parallelism exchanges in every layer and needs the fastest links. A pipeline sends small messages between stages but leaves the stages idle at the start and end of a step. Data parallelism sends the gradients once per step, and sharded weights before each use, and can hide both behind computation. The running example is Llama 3 405B on 8,192 H100 GPUs, with eight GPUs per layer, 16 stages, and 64 copies.
 
 ### What each way divides and sends
 
@@ -35,9 +35,9 @@ A training job is divided over a group of accelerators in several ways at once. 
 | Pipeline                                      | consecutive layers                         | one message per micro-batch and stage boundary, and idle time at the start and end of a step              | Lecture 4.3           |
 | Expert parallelism                            | some of the experts of a layer             | tokens to their experts and back, in every layer with experts                                             | Lecture 4.4           |
 
-The rows differ in two respects that decide the rest of this lecture. The first is how often a way sends. Tensor parallelism sends in every layer, and the next matrix product has to wait for the result. Data parallelism sends once per step, and a program can start the exchange of one layer while another layer computes (see Lecture 4.1 §2). The second is what the way saves. Data parallelism divides the batch between the copies, but not the activations of one sequence, and it divides the weights only if it is sharded. Tensor parallelism and the pipeline divide the weights, and expert parallelism those of the experts. The activations of one sequence in a layer are divided only by tensor parallelism with sequence parallelism, and by context parallelism.
+The rows differ in two respects that decide the rest of this lecture. The first is how often a way sends. Tensor parallelism sends in every layer, and the next matrix product has to wait for the result. Data parallelism sends the gradients once per step, and if it is sharded, also the weights before each use. A program can start the exchange of one layer while another layer computes (see Lecture 4.1 §2). The second is what the way saves. Data parallelism divides the batch between the copies, but not the activations of one sequence, and it divides the weights only if it is sharded. Tensor parallelism and the pipeline divide the weights, and expert parallelism those of the experts. The activations of one sequence in a layer are divided only by tensor parallelism with sequence parallelism, and by context parallelism.
 
-Ways that exchange in every layer need fast links. Ways that exchange once per step can use slow links, because the exchange can be hidden behind computation.
+Ways whose next computation has to wait for an exchange in every layer need fast links. Data parallelism can use slower links, because its exchanges can be hidden behind computation.
 
 ### The running example
 

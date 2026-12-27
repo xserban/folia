@@ -1,6 +1,6 @@
 # The key-value cache
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.20 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026l, Section 4.1 LLM Call Basics], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how much memory one conversation occupies, and how an engine decides whether to keep its cache, move it to a slower store, or compute it again. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds caches with two and three bits, and caches on disks during decode). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 7.1. Lecture 7.3 continues with separate machines for prompts and answers, and 7.6 with many replicas.*
@@ -170,7 +170,7 @@ Three further assumptions can fail in practice.
 
 **Memory without demand has no rent.** We charged the conversation for its memory because other requests waited for it. At night, when the replica is half empty, nobody waits, and keeping costs nothing. Engines use this. They leave a cache where it is after the end of a request, and overwrite it only when the memory is needed.
 
-**Not every conversation continues.** If only half of the conversations return, computing again is needed only half as often, and the break-even pause is halved. Keeping and copying, in contrast, are paid for every conversation.
+**Not every conversation continues.** If only half of the conversations return, computing again is needed only half as often, and the break-even pause is halved. Keeping, in contrast, is paid for every conversation. A copy is written for every conversation, but read back only for those that return.
 
 **Smaller caches are worth keeping longer.** If the cache is stored in 8 bits, twice as many tokens fit into the same memory, and the break-even pause doubles. The effect is stronger for designs with few bytes for each token. A byte of the cache of DeepSeek-V4.1-Flash results from about 18 million operations, compared with 427,000 in the example. Discarding such a cache is wasteful, and §4 shows that DeepSeek keeps it for days.
 
@@ -245,7 +245,7 @@ The values come from Huawei (Zuo et al. 2025), Microsoft (Arya et al. 2026), a s
 
 Agents reach high rates because they send the same growing conversation with every call. But the two studies of agents for code give 50% and 93%, so the kind of application alone does not determine the rate. The rows count differently, for example over a session or over a turn, and should not be used as a ranking.
 
-A high rate can hide a large change. What the replica has to compute are the misses. In the pilot at IBM and Red Hat, a replacement of the engines lowered the rate from 95.9% to 90.8% [Day 2 with llm-d: Measurements from Production, The deployment changes while it serves\[\](https://llm-d.ai/blog/running-llm-d-in-productio…], because each engine took its cache with it. The rate fell by 5 points, and the share of tokens to compute rose from 4.1% to 9.2%, to more than twice the work.What a lower hit rate costs \| Hit rate of 95.9%: 4.1% of the prompt tokens are computed \| Hit rate of 90.8%: 9.2% \| 9.2 ÷ 4.1 = 2.2 times the work
+A high rate can hide a large change. What the replica has to compute are the misses. In the pilot at IBM and Red Hat, a replacement of the engines lowered the rate from 95.9% to 90.8% [Day 2 with llm-d: Measurements from Production, The deployment changes while it serves], because each engine took its cache with it. The rate fell by 5 points, and the share of tokens to compute rose from 4.1% to 9.2%, to more than twice the work.What a lower hit rate costs \| Hit rate of 95.9%: 4.1% of the prompt tokens are computed \| Hit rate of 90.8%: 9.2% \| 9.2 ÷ 4.1 = 2.2 times the work
 
 Observe the share of input that is not found. If the hit rate falls from 96% to 91%, the prefill has more than twice as much to compute.
 

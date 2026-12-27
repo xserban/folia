@@ -1,6 +1,6 @@
 # Attention and its alternatives
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.20 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yuan et al. 2025a, Section 3.1 Background], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how attention works, why it becomes expensive with long contexts, and which designs reduce its cost. Each design is examined by the same four questions: what it saves, what is lost, what the evidence is, and at which scale it was obtained. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the results of single studies and consequences for other parts of a model). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.2.*
@@ -406,7 +406,7 @@ Forgetting clears the memory as a whole, overwriting replaces one fact. Gated De
 
 The update rules in one formula
 
-For one head, let $\mathbf S$ be the state, $\mathbf k$ and $\mathbf v$ the key and the value of the new token, $\alpha$ the gate, and $\beta$ the rate of overwriting, both between 0 and 1. With a key of length 1, all rules are special cases of
+For one head, let $\mathbf S$ be the state, $\mathbf k$ and $\mathbf v$ the key and the value of the new token, $\alpha$ the gate, and $\beta$ the rate of overwriting, both between 0 and 1. With a key of length 1, all rules of the following list except the last are special cases of
 
 $$
 \mathbf S_\text{new} = \alpha\,\mathbf S\,(I - \beta\,\mathbf k\,\mathbf k^\top) + \beta\,\mathbf v\,\mathbf k^\top .
@@ -418,7 +418,7 @@ The bracket removes from the state what is stored under $\mathbf k$. The last te
 - *Forgetting* omits the bracket, sets $\beta = 1$, and lets the layer choose $\alpha$. Mamba-2 and similar layers belong here.
 - *Overwriting*, or DeltaNet, sets $\alpha = 1$ and lets the layer choose $\beta$.
 - *Gated DeltaNet* lets the layer choose both.
-- *KDA* replaces the single number $\alpha$ by one gate for each dimension of the key.
+- *KDA* replaces the single number $\alpha$ by one gate for each dimension of the key. With these gates in a vector $\boldsymbol\alpha$, the product $\alpha\,\mathbf S$ in the formula becomes $\mathbf S\,\mathrm{Diag}(\boldsymbol\alpha)$, which multiplies each column of the state by its own gate.
 
 With $\beta = 1$ and $\alpha = 1$, the query $\mathbf k$ afterwards returns exactly $\mathbf v$, whatever was stored before. The sources are the papers on Gated DeltaNet and Kimi Linear (Yang et al. 2024a) (Team et al. 2025c).
 
