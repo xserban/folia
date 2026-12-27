@@ -1,6 +1,6 @@
 # Using a known law to infer what cannot be measured
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t3-physics-in-the-loss/ · Version 0.27 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t3-physics-in-the-loss/ · Version 0.28 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [de Vecchi et al. 2026, The Paradigm Shift towards Digital Twins for Stroke Risk Prediction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a law that is known to hold can be combined with a neural network to infer quantities of a clotting model that nobody can measure in a patient, and how to decide between the ways of doing it. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on the sensitivity of a measurement), or Research (opens the folded parts, with the exact settings of the studies and the conversion rule of the embedded network). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lecture 1 for the biology and on Lecture 2 for learned solvers. It assumes experience with machine learning and no knowledge of blood flow or clotting.*
@@ -131,7 +131,7 @@ Two terms make the distinction of this section precise. A parameter is structura
 
 Both tests can be run before an inverse method is chosen. Structural identifiability of a system of ordinary differential equations can be checked with algebraic tools, and Coagulo-Net, a network that learns the parameters of a model of the cascade, performs such an analysis of its model before inferring parameters [Qian et al. 2024 (Coagulo-Net), 3.2. Solving inverse problems using Coagulo-Net]. Practical identifiability needs the sensitivities and the noise, as in the calculations above. The approaches of the next sections differ in what they do with the answer. A penalty method usually does not ask. A solver with few adjustable inputs makes the question small enough to answer. A search over candidates shows the answer as a spread among the candidates that fit (see §6).
 
-Test identifiability in two steps: with perfect data, then with the real noise and number of measurements. A quantity that fails the first test needs different measurements, and one that fails only the second needs more or better ones.
+Test identifiability in two steps: structural, with perfect data, then practical, with the real noise and number of measurements. A quantity that is not structurally identifiable needs different measurements. One that is structurally but not practically identifiable needs more or better ones, unless its sensitivity is so small, as at the far sensors of the worked problem, that only different measurements, such as sensors nearer the wall, can help.
 
 ## 2. The law as a penalty
 

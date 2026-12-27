@@ -569,7 +569,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2216,13 +2216,21 @@ coefficient far above its real
 value</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
 so that the layers become thicker than in reality.</p>
 <p>Behind these two stands a third problem, which better computing does
-not solve. For a reduced model of the cascade, the values of the rate
-constants proposed in the literature <span class="claim"
-src="pmc_PMC12562087#p43">vary considerably and are
-uncertain</span><label id="note-41" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="paragraph p43">Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>.
+not solve. The minimal model of the cascade by Wagenvoord and colleagues
+<span class="claim" src="pmc_PMC12562087#p41">keeps only its main steps:
+the start, the growth, and the
+inhibition</span><label id="note-41" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Link</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.2. Reduced Wagenvoord Model">Janiga and Thévenin 2025 (minimal coagulation model), 2.2. Reduced Wagenvoord Model</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12562087/" target="_blank" rel="noopener" title="Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization">Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization</a></span></span>.
+For this model, the values of the rate constants proposed in the
+literature <span class="claim" src="pmc_PMC12562087#p43">vary
+considerably and are
+uncertain</span><sup class="sn-ref"><a href="#note-41" title="Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization">41b</a></sup>.
 <span class="claim" src="pmc_PMC12562087#p43">Such a model only
 approximates the real processes, so its constants cannot be measured
-directly</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
+directly</span><sup class="sn-ref"><a href="#note-41" title="Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization">41b</a></sup>.
+<span class="claim" src="pmc_PMC12562087#p43">The study therefore fits
+them so that the minimal model agrees as closely as possible with the
+detailed model of Hockin and colleagues
+above</span><sup class="sn-ref"><a href="#note-41" title="Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization">41b</a></sup>.
 The threshold amplifies this uncertainty. In a sensitivity analysis of
 one model, <span class="claim"
 src="url_sites-google-com-view-aaronfogelsonutahmath-research-blood-c#p17">the
@@ -2230,7 +2238,7 @@ parameters of the model were varied between 50% and 150% of their normal
 values. One at a time, this always left substantial production of
 thrombin within 20 minutes. In combination, some groups of such changes
 left little or none within 20
-minutes</span><label id="note-42" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sites.google.com/view/aaronfogelsonutahmath/research/blood-clotting-modeling-and-simulation/earlier-modeling-of-blood-clotting" target="_blank" rel="noopener" title="paragraph p17">Fogelson group, Earlier modeling of blood clotting (web page), ¶17</a></span></span>.</p>
+minutes</span><label id="note-42" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://sites.google.com/view/aaronfogelsonutahmath/research/blood-clotting-modeling-and-simulation/earlier-modeling-of-blood-clotting" target="_blank" rel="noopener" title="paragraph p17">Fogelson group, Earlier modeling of blood clotting (web page), ¶17</a></span></span>.</p>
 <p>The later lectures address these points separately.
 <a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
 shows how the cost of the transport can be reduced. For
@@ -2238,7 +2246,8 @@ shows how the cost of the transport can be reduced. For
 substances the full model solves
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 transport equations, each in every mesh cell and at every time step. A
-reduced model by Guerrero-Hurtado and colleagues starts from the
+reduced model of another kind, by Guerrero-Hurtado and colleagues,
+simplifies the transport and not the reactions. It starts from the
 residence time of
 <a class="lec self" href="#wall-shear-rate-and-residence-time">§2</a>.
 Without diffusion, two portions of blood with the same residence time
@@ -2250,7 +2259,7 @@ ordinary differential equations, and only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 transport equations are left, for the statistical moments of the
 residence
-time</span><label id="note-43" for="sn-109" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guerrero-Hurtado et al. 2023</span>, <span class="pl">a</span> <a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="Guerrero-Hurtado et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="Guerrero-Hurtado et al. 2023, Computational cost estimates">Computational cost estimates</a></span></span>.
+time</span><label id="note-43" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Guerrero-Hurtado et al. 2023</span>, <span class="pl">a</span> <a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="Guerrero-Hurtado et al. 2023, abstract">abstract</a>; <span class="pl">b</span> <a href="https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011583&type=printable" target="_blank" rel="noopener" title="Guerrero-Hurtado et al. 2023, Computational cost estimates">Computational cost estimates</a></span></span>.
 The first moment is the mean residence time at a point. The second is
 the mean of its square, and it accounts approximately for the mixing by
 diffusion. No reaction disappears. The model is cheaper because the
@@ -2279,7 +2288,7 @@ many particles that push and pull at each other. The largest such
 simulation that was read for this lecture represents 250 platelets. It
 <span class="claim" src="2205.14121v1#p6">contains 102 million
 particles, and 70 of the platelets flow, whereas 180 have already
-aggregated</span><label id="note-44" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p6" target="_blank" rel="noopener" title="paragraph p6">Zhu et al. 2022 (AI-aided multiscale clot model, preprint), abstract</a></span></span>.
+aggregated</span><label id="note-44" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14121v1#p6" target="_blank" rel="noopener" title="paragraph p6">Zhu et al. 2022 (AI-aided multiscale clot model, preprint), abstract</a></span></span>.
 For comparison, <span class="claim" src="pmc_PMC11083691#p22">billions
 of platelets can be captured in a severe narrowing within ten
 minutes</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</p>
@@ -2289,7 +2298,7 @@ way, since each step needs the result of the one before. The steps last
 picoseconds, because the stiff connections between neighbouring
 particles oscillate quickly. With ordinary time stepping, on <span
 class="claim" src="2205.14121v1#t3">32 or 64 nodes of a
-supercomputer</span><label id="note-45" for="sn-113" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2022 (AI-aided multiscale clot model</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.14121v1#t3" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">preprint), 4.2. Performance Analysis</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.14121v1#p52" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">¶52</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2205.14121v1#p45" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">¶45</a></span></span>,
+supercomputer</span><label id="note-45" for="sn-115" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2022 (AI-aided multiscale clot model</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2205.14121v1#t3" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">preprint), 4.2. Performance Analysis</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2205.14121v1#p52" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">¶52</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2205.14121v1#p45" target="_blank" rel="noopener" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">¶45</a></span></span>,
 the simulation <span class="claim" src="2205.14121v1#p52">advanced by
 less than 0.03 microseconds per day of
 computing</span><sup class="sn-ref"><a href="#note-45" title="Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.2. Performance Analysis">45b</a></sup>,
@@ -2335,7 +2344,7 @@ It used <span class="claim"
 src="url_pdfs-semanticscholar-org-21cb-7867206ff6c7ef66467730ffa9629a#p78">data
 from fibrin gels to set its parameters, because data on clots rich in
 platelets were
-lacking</span><label id="note-46" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pdfs.semanticscholar.org/21cb/7867206ff6c7ef66467730ffa9629a7227f1.pdf" target="_blank" rel="noopener" title="paragraph p78">Zheng et al. 2020 (phase-field thrombus model), Discussion</a></span></span>.
+lacking</span><label id="note-46" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pdfs.semanticscholar.org/21cb/7867206ff6c7ef66467730ffa9629a7227f1.pdf" target="_blank" rel="noopener" title="paragraph p78">Zheng et al. 2020 (phase-field thrombus model), Discussion</a></span></span>.
 The time scales add to the problem. <span class="claim"
 src="pmc_PMC4792371#p7">Some laws were made for clots that are years
 old, others for a developing clot with a time scale of
@@ -2395,7 +2404,7 @@ with the bulge of a patient’s
 aneurysm</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>,
 and <span class="claim" src="pmc_PMC12987941#p15">10 of them were kept
 for testing against the
-solver</span><label id="note-47" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Training">Training</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion">Discussion</a></span></span>.
+solver</span><label id="note-47" for="sn-126" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics)</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Training">Training</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12987941/" target="_blank" rel="noopener" title="Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion">Discussion</a></span></span>.
 The trained network <span class="claim"
 src="pmc_PMC12987941#p36">computed 80 time steps for an aneurysm in
 under a minute, whereas the solver needed about an
@@ -2420,7 +2429,7 @@ The study of treated aneurysms in
 <a class="lec self" href="#two-kinds-of-evidence">§6</a> <span
 class="claim" src="pmc_PMC6421840#p38">assumed the course of the inflow,
 because measurements of the patients were not
-available</span><label id="note-48" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>.
+available</span><label id="note-48" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>.
 A precise solution with an assumed inflow is precise for a flow that the
 patient may not have.
 <a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
@@ -2446,7 +2455,7 @@ from observed patients, and their number is small.</p>
 colleagues collected 84 aneurysms that had been treated with a flow
 diverter. <span class="claim" src="pmc_PMC6421840#p2">After six months,
 63 of them were closed and 21 were
-not</span><label id="note-49" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Paliwal et al. 2018</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Methods">Methods</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Discussion">Discussion</a></span></span>.
+not</span><label id="note-49" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Paliwal et al. 2018</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Methods">Methods</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Discussion">Discussion</a></span></span>.
 For machine learning this is a very small data set, and the smaller
 class with its 21 cases limits what can be learned. The authors describe
 <span class="claim" src="pmc_PMC6421840#p31">two patients in whom the
@@ -2675,7 +2684,7 @@ and they report that <span class="claim"
 src="url_journals-plos-org-ploscompbiol-article#p58">experimental data
 for round vessels were not available, since such channels are very
 difficult to
-produce</span><label id="note-50" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p58">Shankar et al. 2022, Discussion</a></span></span>.
+produce</span><label id="note-50" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" title="paragraph p58">Shankar et al. 2022, Discussion</a></span></span>.
 In the terms of <a class="lec self" href="#three-shear-regimes">§3</a>,
 the model was tested in one regime and used in another. The attachment
 by von Willebrand factor, which decides the outcome in the narrowed
@@ -2705,7 +2714,7 @@ on both sides. The inputs of their classifiers were the simulated flow,
 the shape, and properties of the device. Of the 20 test cases, 15 had
 closed. The best network <span class="claim"
 src="pmc_PMC6421840#p30">was wrong in two of the 20
-cases</span><label id="note-51" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p30">Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’</a></span></span>,
+cases</span><label id="note-51" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p30">Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’</a></span></span>,
 an accuracy of 90%. A rule that always answers “closed” reaches 75% on
 the same test set <span class="calc">A simple rule for comparison |
 Network: 18 of 20 correct = 90% | Always “closed”: 15 of 20 correct =
@@ -2757,7 +2766,7 @@ discusses a similar case (see
 and draws the side pocket in its background section: <span class="claim"
 src="doi_10.3389_fphys.2021.596596#p47">a threshold of about 2 s for the
 mean residence time in a side pocket of the left atrium of the
-heart</span><label id="note-52" for="sn-150" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">García-Villalba et al. 2021</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="García-Villalba et al. 2021, Blood Transit and LAA Thrombogenesis">Blood Transit and LAA Thrombogenesis</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="García-Villalba et al. 2021, abstract">abstract</a></span></span>,
+heart</span><label id="note-52" for="sn-152" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">García-Villalba et al. 2021</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="García-Villalba et al. 2021, Blood Transit and LAA Thrombogenesis">Blood Transit and LAA Thrombogenesis</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" title="García-Villalba et al. 2021, abstract">abstract</a></span></span>,
 which comes from a study of <span class="claim"
 src="doi_10.3389_fphys.2021.596596#p1">six
 patients</span><sup class="sn-ref"><a href="#note-52" title="García-Villalba et al. 2021, abstract">52b</a></sup>.</p>
@@ -3063,7 +3072,7 @@ work</span><sup class="sn-ref"><a href="#note-35" title="Same paper as note 35">
 and <span class="claim" src="doi_10.1038_s41467-021-23998-w#p74">one of
 its authors is a consultant for two companies, MicroVention and Oxford
 Endovascular, and holds shares in the
-second</span><label id="note-53" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p74">Sarrami-Foroushani et al. 2021 (FD-PASS), Competing interests</a></span></span>.</li>
+second</span><label id="note-53" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p74">Sarrami-Foroushani et al. 2021 (FD-PASS), Competing interests</a></span></span>.</li>
 <li><strong>Some accounts come from the authors themselves.</strong> The
 composition of clots follows the web page of the Fogelson group, the
 introduction of one modelling paper, and the regime survey of another
@@ -3247,19 +3256,19 @@ regimes, and the models of cells in more
 depth<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.</li>
 <li>Schneider et al. (2007): how von Willebrand factor unrolls, with
 images of single
-molecules<label id="note-54" for="sn-155" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-155" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1876544/" target="_blank" rel="noopener" data-title="Shear-induced unfolding triggers adhesion of von Willebrand factor fibers">Schneider et al. 2007</a>, <em>Shear-induced unfolding triggers adhesion of von Willebrand factor fibers</em></span></span>.</li>
+molecules<label id="note-54" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1876544/" target="_blank" rel="noopener" data-title="Shear-induced unfolding triggers adhesion of von Willebrand factor fibers">Schneider et al. 2007</a>, <em>Shear-induced unfolding triggers adhesion of von Willebrand factor fibers</em></span></span>.</li>
 <li>Shankar et al. (2022): a complete model of a growing platelet clot,
 with its test on the bench and its
-limits<label id="note-55" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" data-title="A three-dimensional multiscale model for the prediction of thrombus growth under flow with single-platelet resolution">Shankar et al. 2022</a>, <em>A three-dimensional multiscale model for the prediction of thrombus growth under flow with single-platelet resolution</em></span></span>.</li>
+limits<label id="note-55" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1009850" target="_blank" rel="noopener" data-title="A three-dimensional multiscale model for the prediction of thrombus growth under flow with single-platelet resolution">Shankar et al. 2022</a>, <em>A three-dimensional multiscale model for the prediction of thrombus growth under flow with single-platelet resolution</em></span></span>.</li>
 <li>Sarrami-Foroushani et al. (2021): the virtual trial on flow
 diverters, whose section on methods shows all five
-layers<label id="note-56" for="sn-157" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" data-title="In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials">Sarrami-Foroushani et al. 2021 (FD-PASS)</a>, <em>In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials</em></span></span>.</li>
+layers<label id="note-56" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" data-title="In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials">Sarrami-Foroushani et al. 2021 (FD-PASS)</a>, <em>In-silico trial of intracranial flow diverters replicates and expands insights from conventional clinical trials</em></span></span>.</li>
 <li>Paliwal et al. (2018): the prediction of closure from simulated flow
 in 84 treated
-aneurysms<label id="note-57" for="sn-158" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-158" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" data-title="Outcome prediction of intracranial aneurysm treatment by flow diverters using machine learning">Paliwal et al. 2018</a>, <em>Outcome prediction of intracranial aneurysm treatment by flow diverters using machine learning</em></span></span>.</li>
+aneurysms<label id="note-57" for="sn-160" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-160" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" data-title="Outcome prediction of intracranial aneurysm treatment by flow diverters using machine learning">Paliwal et al. 2018</a>, <em>Outcome prediction of intracranial aneurysm treatment by flow diverters using machine learning</em></span></span>.</li>
 <li>De Vecchi et al. (2026): a statement on digital twins for
 thrombosis, with the clinical view of the
-subject<label id="note-58" for="sn-159" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-159" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>, <em>Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions</em></span></span>.</li>
+subject<label id="note-58" for="sn-161" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-161" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>, <em>Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions</em></span></span>.</li>
 <li>The background modules on flow and transport of blood
 (<a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html" title="Background modules, M5">“Flow and transport of blood”</a>)
 and on coagulation and thrombosis
@@ -3962,6 +3971,6 @@ derive and explain what this lecture only introduces.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-27 · 152 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-27 · 154 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

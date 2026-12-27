@@ -564,7 +564,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1313,10 +1313,13 @@ answer. A search over candidates shows the answer as a spread among the
 candidates that fit (see
 <a class="lec self" href="#a-forecast-without-identification">§6</a>).</p>
 <div class="take">
-<p>Test identifiability in two steps: with perfect data, then with the
-real noise and number of measurements. A quantity that fails the first
-test needs different measurements, and one that fails only the second
-needs more or better ones.</p>
+<p>Test identifiability in two steps: structural, with perfect data,
+then practical, with the real noise and number of measurements. A
+quantity that is not structurally identifiable needs different
+measurements. One that is structurally but not practically identifiable
+needs more or better ones, unless its sensitivity is so small, as at the
+far sensors of the worked problem, that only different measurements,
+such as sensors nearer the wall, can help.</p>
 </div>
 </section>
 <section id="the-law-as-a-penalty" class="core">
@@ -5192,6 +5195,6 @@ blood derive what this lecture only introduces.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-27 · 262 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-27 · 262 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
