@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="cmp-id" content="m7-coagulation"><meta name="cmp-series" content="Background modules">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&family=STIX+Two+Math&display=swap">
 <script>/* Reader layer, runs first (inlined in <head> by build.py): applies the saved theme before paint. Keep in sync with reader.js. */
 (function () {
   try {
@@ -79,7 +79,7 @@ p, li { hyphens: auto; }
 ul, ol { padding-left: 1.3rem; }
 li + li { margin-top: 0.3rem; }
 math[display="block"] { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
-math { font-size: 1.04em; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.04em; } /* a web font, since many devices have none for formulas */
 code { font-size: 0.9em; }
 hr { border: 0; border-top: 1px solid var(--rule); }
 
@@ -539,7 +539,7 @@ html.rail-thin .rd-rail:hover a,html.rail-thin .rd-rail:focus-within a{color:var
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.3"><meta name="date" content="2026-12-12"><style>
+<meta name="version" content="0.4"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -591,59 +591,58 @@ later versions.</em></p>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Lecture</th>
 <th>Sections</th>
 <th>Pointer</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a></td>
 <td>S1-S6</td>
 <td>margination stays in
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#three-shear-regimes" title="Five layers and shear regimes, section 3">§3</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></td>
 <td>S3, S4</td>
 <td>Jeffery orbits stay in
 <a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Inferring what cannot be measured”</a></td>
 <td>S2-S4</td>
 <td>thrombin (S2), Hill function, Michaelis constant (S3), agonists
 (S4)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Inferring what cannot be measured”</a></td>
 <td>S3</td>
 <td>mass-action enzyme kinetics (S3)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models and trust”</a></td>
 <td>S2, S3, S5</td>
 <td>activated protein C (S2), thrombin burst (S3)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 7">“Coupled models”</a></td>
 <td>S2-S5</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a></td>
 <td>S1, S5, S6</td>
 <td>left atrial appendage (S1)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>, <a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 10">“Drug dose”</a></td>
 <td>S1-S6</td>
-<td>the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer,
-drug targets (S6)</td>
+<td>strain rate as shear rate (S5), D-dimer, drug targets (S6)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 11">“Credibility, rules, open problems”</a></td>
 <td>S1</td>
 <td></td>
@@ -867,12 +866,10 @@ read;
 the feedback loops</h3>
 <p>Thrombin cleaves fibrinogen to <span class="term"
 data-def="The insoluble protein fibres formed when thrombin cleaves fibrinogen. Thrombin cuts fibrinopeptides off fibrinogen, and the fibrin monomers assemble into protofibrils, then fibres, then a branched network, a mesh that stabilises the clot. Factor XIIIa then cross-links it."
-tabindex="0">fibrin</span>, S3’s running step
-(<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html#veins" title="The risk of a patient, section 6">§6</a>),
-and activates XIII, which cross-links the fibrin (Palta et al.; S5). Its
-amplification targets close positive loops on thrombin’s own production
-(Palta et al.). Bound to <span class="term"
+tabindex="0">fibrin</span>, S3’s running step, and activates XIII, which
+cross-links the fibrin (Palta et al.; S5). Its amplification targets
+close positive loops on thrombin’s own production (Palta et al.). Bound
+to <span class="term"
 data-def="A receptor on endothelial cells that binds thrombin. Bound thrombin no longer cleaves fibrinogen or activates platelets, and it activates protein C instead."
 tabindex="0">thrombomodulin</span> on healthy endothelium, it activates
 protein C instead, which closes a negative loop (Depasse et al.; loop
@@ -974,15 +971,15 @@ class="term"
 data-def="The rule that a reaction runs at a rate proportional to the product of the concentrations of the reacting molecules: k[X][Y] for X + Y → product, with k in M⁻¹s⁻¹. M is the molar unit, mol/L, and 1 nM = 10⁻⁹ M. If one partner stays nearly constant, k times its concentration acts as a first-order rate in s⁻¹. The rule holds for elementary steps, with each concentration raised to the number of its molecules that react (the order); reduced models replace some steps by Michaelis–Menten or Hill terms."
 tabindex="0">mass action</span> a reaction runs at a rate proportional
 to the product of the concentrations of the reacting molecules,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">X</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">k[\mathrm X][\mathrm Y]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">X</mi><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">k[\mathrm X][\mathrm Y]</annotation></semantics></math>
 for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">X</mi><mo>+</mo><mi mathvariant="normal">Y</mi><mo>→</mo></mrow><annotation encoding="application/x-tex">\mathrm X + \mathrm Y \to</annotation></semantics></math>
 product, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 in M⁻¹s⁻¹. If
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\mathrm Y]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[\mathrm Y]</annotation></semantics></math>
 hardly changes,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">k[\mathrm Y]</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">Y</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">k[\mathrm Y]</annotation></semantics></math>
 is a first-order rate in s⁻¹, and the spread of such rates makes
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#the-main-difficulty-of-each-layer" title="Five layers and shear regimes, section 5">§5</a>’s
@@ -1029,8 +1026,8 @@ E + S \underset{k_{-1}}{\overset{k_1}{\rightleftharpoons}} C \xrightarrow{\;k_2\
 <p>With total enzyme
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mi>E</mi><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">E_0 = E + C</annotation></semantics></math>,
 mass action gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>S</mi><mo>+</mo><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mi>C</mi></mrow><annotation encoding="application/x-tex">\dot S = -k_1(E_0 - C)S + k_{-1}C</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>S</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\dot C = k_1(E_0 - C)S - (k_{-1} + k_2)C</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>−</mi><msub><mi>k</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi><mo>+</mo><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mi>C</mi></mrow><annotation encoding="application/x-tex">\dot S = -k_1(E_0 - C)S + k_{-1}C</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>S</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">\dot C = k_1(E_0 - C)S - (k_{-1} + k_2)C</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̇</mo></mover><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mi>C</mi></mrow><annotation encoding="application/x-tex">\dot P = k_2C</annotation></semantics></math>
 (Srivastava et al.). The complex soon follows
@@ -1040,9 +1037,9 @@ data-def="A reduction of a reaction model that replaces the rate equation of a f
 tabindex="0">quasi-steady-state approximation</span> sets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">̇</mo></mover><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\dot C = 0</annotation></semantics></math>,
 which gives
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mi>S</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C = E_0S/(K_M + S)</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msub><mi>E</mi><mn>0</mn></msub><mi>S</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">C = E_0S/(K_M + S)</annotation></semantics></math>
 and (ours)</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̇</mo></mover><mo>≈</mo><mi>−</mi><mover><mi>S</mi><mo accent="true">̇</mo></mover><mo>≈</mo><mfrac><mrow><msub><mi>V</mi><mi mathvariant="normal">max</mi></msub><mspace width="0.167em"></mspace><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mi>S</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub></mrow><msub><mi>k</mi><mn>1</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>E</mi><mn>0</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">̇</mo></mover><mo>≈</mo><mi>−</mi><mover><mi>S</mi><mo accent="true">̇</mo></mover><mo>≈</mo><mfrac><mrow><msub><mi>V</mi><mo>max</mo></msub><mspace width="0.167em"></mspace><mi>S</mi></mrow><mrow><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mi>S</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mrow><mi>−</mi><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub></mrow><msub><mi>k</mi><mn>1</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mo>max</mo></msub><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>E</mi><mn>0</mn></msub><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>k</mi><mn>2</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
 \dot P \approx -\dot S \approx \frac{V_{\max}\,S}{K_M + S}, \qquad K_M = \frac{k_{-1} + k_2}{k_1}, \qquad V_{\max} = k_{\mathrm{cat}}E_0, \quad k_{\mathrm{cat}} = k_2 ,
 </annotation></semantics></math></p>
 <p><span class="term"
@@ -1077,37 +1074,36 @@ and by 0.09% at
 (ours).
 </p>
 <h3 id="the-thrombinfibrinogen-step">The thrombin–fibrinogen step</h3>
-<p><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html#veins" title="The risk of a patient, section 6">§6</a>
-uses this law for the last step of S2’s cascade: <span class="term"
+<p>In a computational model of deep vein thrombosis, Jimoh-Taiwo et
+al. use this law for the last step of S2’s cascade: <span class="term"
 data-def="The enzyme at the end of the coagulation cascade. It converts fibrinogen to fibrin, activates platelets, and accelerates its own production."
 tabindex="0">thrombin</span> (IIa) converts <span class="term"
 data-def="A soluble plasma protein (factor I), made in the liver, of about 340 kDa and at 1.5–3.0 g/L in plasma. It bridges activated platelets by binding their αIIbβ3 integrins, and thrombin converts it into fibrin."
 tabindex="0">fibrinogen</span> (I) to <span class="term"
 data-def="The insoluble protein fibres formed when thrombin cleaves fibrinogen. Thrombin cuts fibrinopeptides off fibrinogen, and the fibrin monomers assemble into protofibrils, then fibres, then a branched network, a mesh that stabilises the clot. Factor XIIIa then cross-links it."
 tabindex="0">fibrin</span> (Ia) at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])</annotation></semantics></math>,
 with the paper’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>59</mn></mrow><annotation encoding="application/x-tex">k_{\mathrm{cat}} = 59</annotation></semantics></math>
 s⁻¹,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mn>3</mn><mo>,</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">K_M = 3{,}160</annotation></semantics></math>
 nM, and 7,000 nM fibrinogen. At a fixed 10 nM thrombin,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="postfix">]</mo><mi>/</mi><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mn>0.003</mn></mrow><annotation encoding="application/x-tex">[\mathrm{IIa}]/K_M = 0.003</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mn>0.003</mn></mrow><annotation encoding="application/x-tex">[\mathrm{IIa}]/K_M = 0.003</annotation></semantics></math>
 (small, the accuracy condition),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.689</mn></mrow><annotation encoding="application/x-tex">[\mathrm I]/(K_M + [\mathrm I]) = 0.689</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>K</mi><mi>M</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.689</mn></mrow><annotation encoding="application/x-tex">[\mathrm I]/(K_M + [\mathrm I]) = 0.689</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>406.5</mn></mrow><annotation encoding="application/x-tex">R = 406.5</annotation></semantics></math>
-nM/s, so
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>’s
-clotting threshold of 1,000 nM fibrin is reached in 2.46 s. Integrating
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><mi>−</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">d[\mathrm I]/dt = -R</annotation></semantics></math>
+nM/s, so the threshold of 1,000 nM fibrin, at which clot formation
+starts in three of the paper’s three-dimensional models, is reached in
+2.46 s. Integrating
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><mi>−</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">d[\mathrm I]/dt = -R</annotation></semantics></math>
 gives</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>M</mi></msub><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><msub><mo stretchy="false" form="postfix">]</mo><mn>0</mn></msub></mrow><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo></mrow></mfrac><mo>+</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><msub><mo stretchy="false" form="postfix">]</mo><mn>0</mn></msub><mo>−</mo><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false" form="postfix">]</mo><mspace width="0.167em"></mspace><mi>t</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>M</mi></msub><mo>ln</mo><mfrac><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mn>0</mn></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow></mfrac><mo>+</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mn>0</mn></msub><mo>−</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="0.167em"></mspace><mi>t</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
 K_M \ln\frac{[\mathrm I]_0}{[\mathrm I]} + [\mathrm I]_0 - [\mathrm I] = k_{\mathrm{cat}}[\mathrm{IIa}]\,t ,
 </annotation></semantics></math></p>
 <p>hence 2.52 s to the threshold as fibrinogen is used up and 59.3 s to
 1 nM (ours). For
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="false" form="postfix">]</mo><mo>≪</mo><msub><mi>K</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">[\mathrm I] \ll K_M</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">I</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≪</mo><msub><mi>K</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">[\mathrm I] \ll K_M</annotation></semantics></math>
 the law is mass action with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><msub><mi>K</mi><mi>M</mi></msub><mo>=</mo><mn>1.87</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">k_{\mathrm{cat}}/K_M = 1.87 \times 10^7</annotation></semantics></math>
 M⁻¹s⁻¹ (ours).
@@ -1148,7 +1144,7 @@ they are an unstable threshold at 0.5 and a stable <span class="term"
 data-def="The rapid rise of thrombin once coagulation passes its threshold, driven by thrombin’s activation of factors V, VIII, and XI and of platelets. In plasma it ends when the inhibitors outpace prothrombin conversion, the resolution phase of a thrombin generation curve. In M7 S3’s one-equation toy the burst is a stable high level that persists, because the toy never runs out of prothrombin."
 tabindex="0">thrombin burst</span> at 2, which persists because the toy
 never runs out of prothrombin. From
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.49</mn></mrow><annotation encoding="application/x-tex">T(0) = 0.49</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.49</mn></mrow><annotation encoding="application/x-tex">T(0) = 0.49</annotation></semantics></math>
 the level decays, from 0.51 it bursts. Washout
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">k_{\mathrm{out}} = 0.05</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">k = 0.45</annotation></semantics></math>)
@@ -1251,6 +1247,13 @@ doi:10.1146/annurev-fluid-010814-014513, PMC4519838 (NIH author
 manuscript, no open licence, text read). Text read for the threshold
 surface density of tissue factor under flow and its rise with shear
 rate.</li>
+<li>Jimoh-Taiwo, Haffejee, and Ngoepe, <em>A mechano-chemical
+computational model of deep vein thrombosis</em>, Front. Phys. 10 (2022)
+886193, doi:10.3389/fphy.2022.886193 (CC BY 4.0). Text read for the rate
+law of the thrombin–fibrinogen step, its constants
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">k_{\mathrm{cat}}</annotation></semantics></math>
+printed as 3,540 min⁻¹), the fibrinogen concentration, and the fibrin
+threshold.</li>
 <li>Standard background, not read for this lecture: mass action and its
 units, the effective first-order rate, the rate equations of a reaction
 network, the time-scale reading of the quasi-steady-state approximation,
@@ -1343,7 +1346,7 @@ above a critical shear stress
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>μ</mi><mover><mi>γ</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">\tau = \mu\dot\gamma</annotation></semantics></math>
 (Fogelson and Neeves).
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#three-shear-regimes" title="Five layers and shear regimes, section 3">§3</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#three-shear-regimes" title="Five layers and three shear regimes, section 3">§3</a>
 gives the measured values,
 <a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">“Devices”</a>
 the activation by sustained shear. Red cells push platelets towards the
@@ -1388,7 +1391,7 @@ GPIbα–VWF and αIIbβ3–fibrinogen (lifetimes of 10 ms to 1 s), rising with
 force (Tuna et al.). <span class="term"
 data-def="Bell’s law for the off rate of one bond pulled by a constant force F: k_off(F) = k₀ exp(F x_β/k_BT), with k₀ the off rate without force, x_β a length that sets the bond’s sensitivity to force, and k_BT the thermal energy, 4.28 pN·nm at 310 K (1 pN·nm = 10⁻²¹ J). Breaking is thermally activated, and the force lowers the energy barrier to breaking by F x_β, so each k_BT/x_β of added force multiplies the off rate by e. F is the force on the bond, not the drag on the whole cell, which several bonds share. Bonds that follow the law are slip bonds."
 tabindex="0">Bell’s law</span> writes this as</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>F</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>k</mi><mn>0</mn></msub><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>F</mi><msub><mi>x</mi><mi>β</mi></msub></mrow><mrow><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>F</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>k</mi><mn>0</mn></msub><mo>exp</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>F</mi><msub><mi>x</mi><mi>β</mi></msub></mrow><mrow><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
 k_\mathrm{off}(F) = k_0 \exp\!\left(\frac{F x_\beta}{k_B T}\right),
 </annotation></semantics></math></p>
 <p>with
@@ -1485,9 +1488,7 @@ tabindex="0">Fibrinogen</span>, a liver protein of about 340 <span
 class="term"
 data-def="Unit of molecular mass: 1 Da corresponds to a molar mass of 1 g/mol, so a 340 kDa protein weighs 340,000 g per mole."
 tabindex="0">kDa</span> (Palta et al.), circulates at 1.5–3.0 g/L
-(Memtsas et al.), and
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>’s
-7,000 nM is
+(Memtsas et al.), and the 7,000 nM of fibrinogen in S3’s step is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">L</mi></mrow><mo>×</mo><mn>340</mn><mo>,</mo><mn>000</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>≈</mo><mn>2.4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">L</mi></mrow></mrow><annotation encoding="application/x-tex">7\times10^{-6}\ \mathrm{mol/L} \times 340{,}000\ \mathrm{g/mol} \approx 2.4\ \mathrm{g/L}</annotation></semantics></math>
 (ours). <span class="term"
 data-def="The enzyme at the end of the coagulation cascade. It converts fibrinogen to fibrin, activates platelets, and accelerates its own production."
@@ -1506,11 +1507,9 @@ et al., S6). Much thrombin during clotting gives a dense network of thin
 fibres that resists lysis, little thrombin a coarse, easily dissolved
 one (Memtsas et al.).
 </p>
-<p>With thrombin held at S3’s 10 nM in a still parcel, the 1,000 nM
-fibrin threshold of
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>’s
-three-dimensional models is reached in about 2.5 s, when one-seventh of
-the fibrinogen has reacted (ours).
+<p>With thrombin held at S3’s 10 nM in a still parcel, S3’s threshold of
+1,000 nM fibrin is reached in about 2.5 s, when one-seventh of the
+fibrinogen has reacted (ours).
 </p>
 <h3 id="clot-composition-and-structure">Clot composition and
 structure</h3>
@@ -1542,18 +1541,20 @@ gives the time course, M6 the mechanics.
 </p>
 <h3 id="clot-growth-rules-and-model-families">Clot-growth rules and
 model families</h3>
-<p>The simplest rules are thresholds. In
+<p>The simplest rules are thresholds. In the venous model behind S3’s
+step (Jimoh-Taiwo et al.; its patient case is in
 <a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html#veins" title="The risk of a patient, section 6">§6</a>’s
-venous model a mesh cell next to injury or clot may become clot, in the
-two-dimensional runs when thrombin exceeds 10 nM and the strain rate
-(the solver’s scalar, the shear rate in simple shear, M5 S2) is below
-132 s⁻¹. Once fibrin passes a threshold, the cell’s <span class="term"
+<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html#veins" title="The risk of a patient, section 6">§6</a>),
+a mesh cell at the injury site or next to a clotted cell may become
+clot. In the two-dimensional runs this happens when thrombin exceeds 10
+nM and the strain rate (the solver’s scalar, the shear rate in simple
+shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the
+cell’s <span class="term"
 data-def="The fraction of a volume open to fluid: 1 for free blood, smaller in a packed clot. It does not set the flow resistance by itself. A porous-medium model also needs a permeability, given directly or by an empirical law of the porosity and the size of the fibres or particles."
-tabindex="0">porosity</span> is lowered gradually from 1 to 0.5
-(<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>’s
-values). Resistance to flow needs a permeability (M5 S6). Platelet
-models deposit platelets at activation- and shear-dependent rates
+tabindex="0">porosity</span> is lowered gradually from 1 to 0.5 (the
+paper’s values). Resistance to flow needs a permeability (M5 S6).
+Platelet models deposit platelets at activation- and shear-dependent
+rates
 (<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#the-main-difficulty-of-each-layer" title="Five layers and shear regimes, section 5">§5</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Inferring what cannot be measured”</a>
@@ -1567,29 +1568,27 @@ models:</p>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Family</th>
 <th>Clot represented by</th>
 <th>Lectures</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Continuum</td>
 <td>concentrations, a porous region resisting flow (M5 S6)</td>
-<td><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 8">“The risk of a patient”</a>
-<a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html#veins" title="The risk of a patient, section 6">§6</a>,
-<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
+<td><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#the-main-difficulty-of-each-layer" title="Five layers and shear regimes, section 5">§5</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Discrete</td>
 <td>particles, fibrin as bead–spring chains</td>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html#the-main-difficulty-of-each-layer" title="Five layers and shear regimes, section 5">§5</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Multiscale</td>
 <td>continuum flow and chemistry coupled to discrete platelets</td>
 <td><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
@@ -1632,6 +1631,12 @@ of thrombosis</em>, arXiv:1801.02048 (version 1), 2018 (arXiv
 non-exclusive licence, local only). Text read for the four model
 families (system level, continuum, discrete particles, multiscale) and
 the flow resistance of a growing thrombus.</li>
+<li>Jimoh-Taiwo, Haffejee, and Ngoepe, <em>A mechano-chemical
+computational model of deep vein thrombosis</em>, Front. Phys. 10 (2022)
+886193, doi:10.3389/fphy.2022.886193 (CC BY 4.0). Text read for the
+fibrinogen concentration, the rules by which a cell becomes clot, the
+thresholds of thrombin, strain rate, and fibrin, and the change of
+porosity.</li>
 <li>Standard background, not read for this lecture: porosity as a volume
 fraction and its distinction from permeability, and the scalar strain
 rate of a flow solver, equal to the shear rate in simple shear.</li>
@@ -1664,7 +1669,7 @@ mainly on the clot (Memtsas et al.; S2). PAI-1 inhibits the activators,
 plasminogen binding (Memtsas et al., Palta et al.). Clots of thick
 fibres and wide pores lyse faster (Memtsas et al.; S5’s dense network
 resists), and
-<a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">“Five layers and shear regimes”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 10">“Drug dose”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html#platelet-drugs-and-clot-dissolution" title="Drug dose, section 6">§6</a>’s
 models transport tPA through the mesh (M5 S5).</p>
 
@@ -1687,37 +1692,37 @@ DDU ones (Wauthier et al.).</p>
 <col style="width: 50%" />
 </colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Drug</th>
 <th>Acts on</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><span class="term"
 data-def="A drug that slows the coagulation cascade (heparin, warfarin, or the direct oral anticoagulants such as rivaroxaban); it prevents clots and raises the risk of bleeding."
 tabindex="0">Anticoagulants</span>: heparins</td>
 <td>boost antithrombin (S2)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>warfarin</td>
 <td>vitamin-K-dependent factors II, VII, IX, and X (S2)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>direct inhibitors: dabigatran</td>
 <td>thrombin</td>
 </tr>
-<tr>
+<tr class="even">
 <td>rivaroxaban</td>
 <td>factor Xa</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><span class="term"
 data-def="A drug that reduces platelet activation or aggregation, for example aspirin, which blocks thromboxane A₂ synthesis, or a P2Y12 blocker such as clopidogrel, which blocks the platelet’s ADP receptor. Aspirin blocks the thromboxane-producing enzyme irreversibly, and because the platelet has no nucleus (M7 S4) the effect lasts that platelet’s life, so recovery follows platelet turnover."
 tabindex="0">Antiplatelet drugs</span>: aspirin, P2Y12 blockers</td>
 <td>thromboxane A₂ synthesis, ADP receptor (S4)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><span class="term"
 data-def="A drug that activates plasminogen to plasmin, which cuts fibrin and so dissolves a clot that has already formed (streptokinase, urokinase, alteplase, and tenecteplase). Alteplase is the body’s own tissue plasminogen activator, made recombinantly, and acts mainly on fibrin."
 tabindex="0">Thrombolytics</span>: tPA</td>
@@ -1777,7 +1782,7 @@ script.</li>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../m6-solid-mechanics/index.html">← M6 Solid mechanics and constitutive models</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"></span></nav>
 </article></main>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and shear regimes</a></div><div data-g="Methods by layer"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Physics in the loss</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Constitutive and geometric learning</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Fusing fidelities and bounding error</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled frameworks</a></div><div data-g="Clinical and device applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">Applications I: chambers, vessels and aneurysms</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">Applications II: veins, valves, pumps and drugs</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility and research priorities</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and fabrics as the machine model</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">From graph to kernel to runtime</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Measuring delivered performance and correctness</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Matching text at scale</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">The token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Experts and optimizers</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low precision and kernels</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and runtimes</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Composing parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failure at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and context extension</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimization</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">Agentic RL</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed RL systems</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The KV cache as managed memory</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Serving across machines</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Inference quantization</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Running the fleet</a></div><div data-g="Part 8: Evaluation, observability, cost and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">The statistics of an evaluation score</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Judges and preference leaderboards</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Watching outputs in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Deployment accounting</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Physiology">The cardiovascular system as a multiscale problem</div><div data-g="Domains">Cardiac electrophysiologyTissue and valve mechanicsElectromechanics and whole-heart couplingBlood flow in 3D, 1D and 0DImaging physics</div><div data-g="Evidence from patients">Inverse problems and identifiabilityUncertainty, error bounds and generalisation</div><div data-g="Credibility and outlook">Credibility, benchmarking and regulationTowards cardiovascular foundation models</div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules" data-cur="1"><div data-g="Analysis and numerics"><a class="lec" href="../m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a></div></div></nav>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 0: Overview"><a class="lec" href="../../../frontier-systems/posts/f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../../../frontier-systems/posts/f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../../../frontier-systems/posts/f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../../../frontier-systems/posts/f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Tokenisation and data loading</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Mixture of experts and optimisers</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../../../frontier-systems/posts/f3-5-multimodal/index.html">Multimodal models</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../../../frontier-systems/posts/f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../../../frontier-systems/posts/f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../../../frontier-systems/posts/f7-7-distillation/index.html">Distillation and small models</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../../../frontier-systems/posts/f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../../../frontier-systems/posts/f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../../../frontier-systems/posts/f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../../../frontier-systems/posts/f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../../../frontier-systems/posts/f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../../../frontier-systems/posts/f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../../../frontier-systems/posts/f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../../../frontier-systems/posts/f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../../../frontier-systems/posts/f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules" data-cur="1"><div data-g="Analysis and numerics"><a class="lec" href="../m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Acquisition physics and the sparse-view inverse problem</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Classical reconstruction and differentiable 2D/3D registration</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Supervised, unrolled, and parametric networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural attenuation fields</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Radiative Gaussian splatting</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Generative priors, flow matching, and contrast kinetics</a></div><div data-g="Evaluation and translation"><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Metrics, topology losses, datasets, and simulators</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">Angiography-derived physiology and clinical trials</a></div></div></nav>
 <script>(()=>{var d=Object.defineProperty;var x=(t,e)=>{for(var i in e)d(t,i,{get:e[i],enumerable:!0})};var s={};x(s,{SVG:()=>a,mount:()=>p});var a=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 530" role="img" aria-labelledby="fig-network-title fig-network-desc" style="display:block;width:100%;max-width:720px;height:auto;font-family:var(--sans, sans-serif)">
 <title id="fig-network-title">The coagulation network of section S2</title>
 <desc id="fig-network-desc">Coagulation network drawn from section S2. The intrinsic pathway runs from XIIa, activated on a foreign surface, to XIa, which activates IX. Tissue factor\u2013VIIa, exposed by injury, activates IX and X. On the phospholipid surface of activated platelets, the tenase complex IXa\u2013VIIIa activates X, and the prothrombinase complex Xa\u2013Va turns prothrombin into thrombin. Thrombin turns fibrinogen into fibrin and activates XIII, which cross-links the fibrin. Dashed arrows from thrombin back to platelets, V, VIII and XI are the positive loops. Thrombin bound to thrombomodulin activates protein C, which with protein S inactivates Va and VIIIa: the negative loop. TFPI blocks tissue factor\u2013VIIa, and antithrombin (AT) binds thrombin, Xa, IXa, XIa and XIIa.</desc>
@@ -2606,6 +2611,6 @@ script.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.3 · 2026-12-12 · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.4 · 2026-12-27 · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,23 +1,23 @@
 # Coagulation and thrombosis
 
-Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.4 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *The introduction may be added in later versions.*
 
 ## Reader’s guide
 
-| Lecture | Sections   | Pointer                                                                              |
-|---------|------------|--------------------------------------------------------------------------------------|
-| t1      | S1-S6      | margination stays in t1 §5                                                           |
-| t2      | S3, S4     | Jeffery orbits stay in t2                                                            |
-| t3      | S2-S4      | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4)                 |
-| t4      | S3         | mass-action enzyme kinetics (S3)                                                     |
-| t5      | S2, S3, S5 | activated protein C (S2), thrombin burst (S3)                                        |
-| t9      | S2-S5      |                                                                                      |
-| t6      | S1, S5, S6 | left atrial appendage (S1)                                                           |
-| t7      | S1-S6      | the fibrinogen step (S3), strain rate as shear rate (S5), D-dimer, drug targets (S6) |
-| t8      | S1         |                                                                                      |
+| Lecture | Sections   | Pointer                                                              |
+|---------|------------|----------------------------------------------------------------------|
+| t1      | S1-S6      | margination stays in t1 §5                                           |
+| t2      | S3, S4     | Jeffery orbits stay in t2                                            |
+| t3      | S2-S4      | thrombin (S2), Hill function, Michaelis constant (S3), agonists (S4) |
+| t4      | S3         | mass-action enzyme kinetics (S3)                                     |
+| t5      | S2, S3, S5 | activated protein C (S2), thrombin burst (S3)                        |
+| t9      | S2-S5      |                                                                      |
+| t6      | S1, S5, S6 | left atrial appendage (S1)                                           |
+| t7      | S1-S6      | strain rate as shear rate (S5), D-dimer, drug targets (S6)           |
+| t8      | S1         |                                                                      |
 
 Surrogates in t2 §3 and t9 §5 take S3’s curve descriptors.
 
@@ -74,7 +74,7 @@ Classically, the extrinsic pathway runs from tissue factor–VIIa to X, and the 
 
 ### Thrombin’s targets and the feedback loops
 
-Thrombin cleaves fibrinogen to fibrin, S3’s running step (t6 §6), and activates XIII, which cross-links the fibrin (Palta et al.; S5). Its amplification targets close positive loops on thrombin’s own production (Palta et al.). Bound to thrombomodulin on healthy endothelium, it activates protein C instead, which closes a negative loop (Depasse et al.; loop ours).
+Thrombin cleaves fibrinogen to fibrin, S3’s running step, and activates XIII, which cross-links the fibrin (Palta et al.; S5). Its amplification targets close positive loops on thrombin’s own production (Palta et al.). Bound to thrombomodulin on healthy endothelium, it activates protein C instead, which closes a negative loop (Depasse et al.; loop ours).
 
 ### Inhibitors: TFPI, antithrombin and the protein C pathway
 
@@ -128,7 +128,7 @@ Srivastava et al. show that the reduction holds for $E_0 \ll K_M$ and outperform
 
 ### The thrombin–fibrinogen step
 
-t6 §6 uses this law for the last step of S2’s cascade: thrombin (IIa) converts fibrinogen (I) to fibrin (Ia) at $R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])$, with the paper’s $k_{\mathrm{cat}} = 59$ s⁻¹, $K_M = 3{,}160$ nM, and 7,000 nM fibrinogen. At a fixed 10 nM thrombin, $[\mathrm{IIa}]/K_M = 0.003$ (small, the accuracy condition), $[\mathrm I]/(K_M + [\mathrm I]) = 0.689$ and $R = 406.5$ nM/s, so t7’s clotting threshold of 1,000 nM fibrin is reached in 2.46 s. Integrating $d[\mathrm I]/dt = -R$ gives
+In a computational model of deep vein thrombosis, Jimoh-Taiwo et al. use this law for the last step of S2’s cascade: thrombin (IIa) converts fibrinogen (I) to fibrin (Ia) at $R = k_{\mathrm{cat}}[\mathrm{IIa}][\mathrm I]/(K_M + [\mathrm I])$, with the paper’s $k_{\mathrm{cat}} = 59$ s⁻¹, $K_M = 3{,}160$ nM, and 7,000 nM fibrinogen. At a fixed 10 nM thrombin, $[\mathrm{IIa}]/K_M = 0.003$ (small, the accuracy condition), $[\mathrm I]/(K_M + [\mathrm I]) = 0.689$ and $R = 406.5$ nM/s, so the threshold of 1,000 nM fibrin, at which clot formation starts in three of the paper’s three-dimensional models, is reached in 2.46 s. Integrating $d[\mathrm I]/dt = -R$ gives
 
 $$
 K_M \ln\frac{[\mathrm I]_0}{[\mathrm I]} + [\mathrm I]_0 - [\mathrm I] = k_{\mathrm{cat}}[\mathrm{IIa}]\,t ,
@@ -162,6 +162,7 @@ A well-mixed model is a system of ODEs. Under flow it gains rate terms that brin
 - Depasse, Binder, Mueller, Wissel, Schwers, Germer, et al., *Thrombin generation assays are versatile tools in blood coagulation analysis: a review of technical features, and applications from research to laboratory routine*, J. Thromb. Haemost. 19 (2021) 2907–2917, doi:10.1111/jth.15529, PMC9291770 (CC BY-NC 4.0). Text read for the assay principle, the calibration to nM, the calibrated automated thrombogram, and the curve’s descriptors (lag time, time to peak, peak height, velocity index, endogenous thrombin potential).
 - Leiderman, Sindi, Monroe, Fogelson, and Neeves, *The art and science of building a computational model to understand hemostasis*, Semin. Thromb. Hemost. 47 (2021) 129–138, doi:10.1055/s-0041-1722861, PMC7920145 (CC BY-NC-ND 4.0). Text read for well-mixed models as systems of ODEs and flow as extra rate terms, and for the translation of reaction schemes into ODEs, spatial models, parameters that must be estimated, and sensitivity analysis.
 - Fogelson and Neeves, *Fluid mechanics of blood clot formation*, Annu. Rev. Fluid Mech. 47 (2015) 377–403, doi:10.1146/annurev-fluid-010814-014513, PMC4519838 (NIH author manuscript, no open licence, text read). Text read for the threshold surface density of tissue factor under flow and its rise with shear rate.
+- Jimoh-Taiwo, Haffejee, and Ngoepe, *A mechano-chemical computational model of deep vein thrombosis*, Front. Phys. 10 (2022) 886193, doi:10.3389/fphy.2022.886193 (CC BY 4.0). Text read for the rate law of the thrombin–fibrinogen step, its constants ($k_{\mathrm{cat}}$ printed as 3,540 min⁻¹), the fibrinogen concentration, and the fibrin threshold.
 - Standard background, not read for this lecture: mass action and its units, the effective first-order rate, the rate equations of a reaction network, the time-scale reading of the quasi-steady-state approximation, and the saddle-node merging of two steady states.
 - Ours: the quasi-steady-state derivation, the reduction’s error on t4’s constants, the step’s numbers and its integrated law, the low-substrate limit of the step, the feedback loop with its threshold, burst, and washout shift, the low-level argument for the threshold and the scaling of the loop, the reading of $a/k_{\mathrm{out}}$ as a Damköhler number, and the toy thrombin curve with its ETP (checked by script).
 
@@ -214,11 +215,11 @@ Bonds that obey Bell’s law are slip bonds. A catch bond instead lasts longer a
 
 ### From fibrinogen to cross-linked fibrin
 
-Fibrinogen, a liver protein of about 340 kDa (Palta et al.), circulates at 1.5–3.0 g/L (Memtsas et al.), and t7’s 7,000 nM is $7\times10^{-6}\ \mathrm{mol/L} \times 340{,}000\ \mathrm{g/mol} \approx 2.4\ \mathrm{g/L}$ (ours). Thrombin cuts fibrinopeptides off it, and fibrin monomers polymerise into protofibrils, then fibres, then a branched network (Memtsas et al., Fogelson and Neeves).
+Fibrinogen, a liver protein of about 340 kDa (Palta et al.), circulates at 1.5–3.0 g/L (Memtsas et al.), and the 7,000 nM of fibrinogen in S3’s step is $7\times10^{-6}\ \mathrm{mol/L} \times 340{,}000\ \mathrm{g/mol} \approx 2.4\ \mathrm{g/L}$ (ours). Thrombin cuts fibrinopeptides off it, and fibrin monomers polymerise into protofibrils, then fibres, then a branched network (Memtsas et al., Fogelson and Neeves).
 
 Thrombin also activates factor XIII to XIIIa, which bonds the fibrin covalently, coupling the protofibrils within each fibre. The polymer becomes irreversible, the fibres compact and stiff, and the clot resistant to lysis (Memtsas et al., S6). Much thrombin during clotting gives a dense network of thin fibres that resists lysis, little thrombin a coarse, easily dissolved one (Memtsas et al.).
 
-With thrombin held at S3’s 10 nM in a still parcel, the 1,000 nM fibrin threshold of t7’s three-dimensional models is reached in about 2.5 s, when one-seventh of the fibrinogen has reacted (ours).
+With thrombin held at S3’s 10 nM in a still parcel, S3’s threshold of 1,000 nM fibrin is reached in about 2.5 s, when one-seventh of the fibrinogen has reacted (ours).
 
 ### Clot composition and structure
 
@@ -230,11 +231,11 @@ A clot shrinks and expels serum (plasma without its clotting factors), which is 
 
 ### Clot-growth rules and model families
 
-The simplest rules are thresholds. In t6 §6’s venous model a mesh cell next to injury or clot may become clot, in the two-dimensional runs when thrombin exceeds 10 nM and the strain rate (the solver’s scalar, the shear rate in simple shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the cell’s porosity is lowered gradually from 1 to 0.5 (t7’s values). Resistance to flow needs a permeability (M5 S6). Platelet models deposit platelets at activation- and shear-dependent rates (t1 §5, t3 §5). Yesudasan and Averett add three spatial families to S3’s well-mixed ODE models:
+The simplest rules are thresholds. In the venous model behind S3’s step (Jimoh-Taiwo et al.; its patient case is in t6 §6), a mesh cell at the injury site or next to a clotted cell may become clot. In the two-dimensional runs this happens when thrombin exceeds 10 nM and the strain rate (the solver’s scalar, the shear rate in simple shear, M5 S2) is below 132 s⁻¹. Once fibrin passes a threshold, the cell’s porosity is lowered gradually from 1 to 0.5 (the paper’s values). Resistance to flow needs a permeability (M5 S6). Platelet models deposit platelets at activation- and shear-dependent rates (t1 §5, t3 §5). Yesudasan and Averett add three spatial families to S3’s well-mixed ODE models:
 
 | Family     | Clot represented by                                        | Lectures      |
 |------------|------------------------------------------------------------|---------------|
-| Continuum  | concentrations, a porous region resisting flow (M5 S6)     | t6 §6, t1 §5  |
+| Continuum  | concentrations, a porous region resisting flow (M5 S6)     | t1 §5         |
 | Discrete   | particles, fibrin as bead–spring chains                    | t1 §5, t2 |
 | Multiscale | continuum flow and chemistry coupled to discrete platelets | t1 §5         |
 
@@ -246,6 +247,7 @@ The simplest rules are thresholds. In t6 §6’s venous model a mesh cell next t
 - Litvinov and Weisel, *Blood clot contraction: mechanisms, pathophysiology, and disease*, Res. Pract. Thromb. Haemost. 7 (2023) 100023, doi:10.1016/j.rpth.2022.100023, PMC9903854 (CC BY-NC-ND 4.0). Text read for the terms contraction and retraction, the mechanism, the structural changes and polyhedrocytes, and contraction and external lysis.
 - OpenStax, *Anatomy and Physiology 2e*, section 18.5 “Hemostasis”, openstax.org (CC BY-NC-SA 4.0, text read). Text read for factor XIII, the platelets’ pull on fibrin, and serum.
 - Yesudasan and Averett, *Recent advances in computational modeling of thrombosis*, arXiv:1801.02048 (version 1), 2018 (arXiv non-exclusive licence, local only). Text read for the four model families (system level, continuum, discrete particles, multiscale) and the flow resistance of a growing thrombus.
+- Jimoh-Taiwo, Haffejee, and Ngoepe, *A mechano-chemical computational model of deep vein thrombosis*, Front. Phys. 10 (2022) 886193, doi:10.3389/fphy.2022.886193 (CC BY 4.0). Text read for the fibrinogen concentration, the rules by which a cell becomes clot, the thresholds of thrombin, strain rate, and fibrin, and the change of porosity.
 - Standard background, not read for this lecture: porosity as a volume fraction and its distinction from permeability, and the scalar strain rate of a flow solver, equal to the shear rate in simple shear.
 - Ours: the fibrinogen mass, the time to the fibrin threshold and the converted fraction, and the range of the time to the threshold over the plasma fibrinogen range, checked by script.
 
