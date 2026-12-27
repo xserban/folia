@@ -563,7 +563,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.33"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.35"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1371,17 +1371,18 @@ itself.</p>
 <p><strong>In short.</strong> The plainest way to save simulations is to
 run a planned set of them once, fit a regressor from their inputs to the
 output of interest, and use the regressor afterwards. How many runs can
-be afforded decides the regressor. For a blood pump with 32 simulated
-designs, a Gaussian process let an optimiser search designs in minutes,
-and when the search left the simulated designs, its proposal was
-mispredicted by about 10%, against about 50% for two other regressors
-(one checked design each). For clot initiation in plasma, a network
-trained on 70% of 7,675 cheap two-dimensional simulations agreed with
-the simulation in 94% of the remaining test runs. For aortas, small
-networks trained on 60 to 90% of 1,000 synthetic shapes built from eight
-patients predicted the flow of new shapes from the same family. Each
-surrogate holds near the runs it was trained on, and its error comes on
-top of the error of the simulation.</p>
+be afforded shapes the choice of regressor in the cases below. For a
+blood pump with 32 simulated designs, a Gaussian process let an
+optimiser search designs in minutes, and when the search left the
+simulated designs, its proposal was mispredicted by about 10%, against
+about 50% for two other regressors (one checked design each). For clot
+initiation in plasma, a network trained on 70% of 7,675 cheap
+two-dimensional simulations agreed with the simulation in 94% of the
+remaining test runs. For aortas, small networks trained on 60 to 90% of
+1,000 synthetic shapes built from eight patients predicted the flow of
+new shapes from the same family. Each surrogate holds near the runs it
+was trained on, and its error comes on top of the error of the
+simulation.</p>
 </div>
 <p><a class="lec self" href="#learned-time-steps">§2</a> kept the solver
 and saved steps. A regression surrogate gives up the solver for a
@@ -1731,11 +1732,11 @@ of clots for each cell of a mesh in a blood pump from local flow
 quantities, is treated with its device in
 <a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">Lecture 9</a>.</p>
 <div class="take">
-<p>Choose the regressor by the number of runs that can be afforded, and
-test it where it will be used: outside the training designs if an
-optimiser will go there, and on new families of shapes if new patients
-will come. In every case its error against reality includes the error of
-the simulation that trained it.</p>
+<p>Let the number of runs that can be afforded guide the first choice of
+regressor, and test it where it will be used: outside the training
+designs if an optimiser will go there, and on new families of shapes if
+new patients will come. In every case its error against reality includes
+the error of the simulation that trained it.</p>
 </div>
 </section>
 <section id="repeated-application" class="core">
@@ -2887,8 +2888,8 @@ operator, 0.08 for the network, and 0.0005 for the Fourier operator.
 to where each curve crosses 1. The aneurysm operator crosses at about
 13, the network at about 127, and the Fourier operator at about 20,000.
 With the authors’ 70 hours of development, the network would cross at
-about 71, and with the 20 hours of training alone at 20. At a million
-predictions each curve approaches its speed-up per run.
+about 71, and with the 20 hours of training alone at about 20. At a
+million predictions each curve approaches its speed-up per run.
 <em>Simplified:</em> the offline costs count the hours that the papers
 give, or our lower bounds from them. Hardware differs between the
 curves, and the aneurysm operator assumes that its inputs come without a
@@ -2987,22 +2988,27 @@ inference: the paper does not say so, and the runs may also have been
 shorter than an hour.</p>
 <p>Three counts of the break-even follow <span class="calc">Break-even
 of the aneurysm network | Per prediction: 1 h ÷ 1 min = 60 at least |
-Training alone, 20 h: 20 h ÷ (1 h − 1 min) = 20 predictions |
-Development with the data, 70 h: 70 h ÷ (1 h − 1 min) = 71 predictions |
-Every run counted at 1 h of solver time: (105 × 1 h + 20 h) ÷ (1 h − 1
-min) = 127 predictions</span>. Training alone gives the authors’ 20. The
-70 h of development, which would then be a time of waiting, give about
-71. Counting each of the 105 simulations at an hour of solver time and
-adding the 20 h of training, about 125 hours of machine time, gives
-about 127, more than the 95 training runs. This last count is ours and
-assumes that every run took the hour stated for one. Its agreement with
-the rule follows from that assumption and does not test it. If the runs
-took about half an hour each, the 70 h would be machine time as well,
-and the break-even of about 71 would lie below the 95 training runs,
-because each training run would then cost less than the run that one
-prediction replaces. The count of 127 also mixes hours of the solver’s
-machine, which the paper does not name, with hours on <span
-class="claim" src="pmc_PMC12987941#p16">GPUs of the type NVIDIA
+Training alone, 20 h: 20 h ÷ (1 h − 1 min) = 20.3, first saving at 21
+predictions | Development with the data, 70 h: 70 h ÷ (1 h − 1 min) =
+71.2, first saving at 72 predictions | Every run counted at 1 h of
+solver time: (105 × 1 h + 20 h) ÷ (1 h − 1 min) = 127.1, first saving at
+128 predictions</span>. Training alone gives the authors’ 20. Each of
+these counts is a break-even number, computed at exactly a minute per
+prediction, and the surrogate saves time from the next whole prediction
+on: the 21st, 72nd, and 128th. A prediction faster than a minute, which
+the paper allows, lowers each count slightly. The 70 h of development,
+which would then be a time of waiting, give about 71. Counting each of
+the 105 simulations at an hour of solver time and adding the 20 h of
+training, about 125 hours of machine time, gives about 127, more than
+the 95 training runs. This last count is ours and assumes that every run
+took the hour stated for one. Its agreement with the rule follows from
+that assumption and does not test it. If the runs took about half an
+hour each, the 70 h would be machine time as well, and the break-even of
+about 71 would lie below the 95 training runs, because each training run
+would then cost less than the run that one prediction replaces. The
+count of 127 also mixes hours of the solver’s machine, which the paper
+does not name, with hours on <span class="claim"
+src="pmc_PMC12987941#p16">GPUs of the type NVIDIA
 L4</span><sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a></sup>,
 and the two do not cost the same.</p>
 <p>Now a constructed question. The virtual trial FD-PASS simulated <span
@@ -3014,21 +3020,27 @@ compares each treated anatomy with itself <span class="claim"
 src="doi_10.1038_s41467-021-23998-w#p13">before and after flow
 diversion</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
 the trial also needed 164 runs without the device, and only these are
-untreated, like the aneurysms on which the network was trained. If each
-of these runs took the hour of the network’s solver, and the network
-replaced those 164 runs, the trial would take at least 237 hours with
-the 70 h of development, against at least 328 hours with the solver
-alone, a gain of about 1.4 times. With every one of the 105 simulations
+untreated, like the aneurysms on which the network was trained. Assume,
+as the papers do not say, that a run without the device takes the hour
+of the network’s solver, a run with it at least an hour, and one
+prediction of the network a minute, the upper end of the paper’s “under
+a minute”. If the network replaced the 164 runs without the device, the
+trial would then take about 237 hours or more with the 70 h of
+development, against 328 hours or more with the solver alone, a gain of
+about 1.4 times in this scenario. With every one of the 105 simulations
 counted, the gain is about 1.1 times <span class="calc">The aneurysm
-network and a virtual trial | 82 anatomies × 2 blood pressures = 164
-runs without the device, and 164 with it | Solver alone: at least 164 ×
-1 h + 164 × 1 h = 328 h | Network for the 164 runs without the device,
-70 h of development: 70 h + 164 × 1 min = 72.7 h, trial 236.7 h, overall
-1.39 times | The same with 125 h, every one of the 105 simulations
-counted: 125 h + 164 × 1 min = 127.7 h, trial 291.7 h, overall 1.12
-times</span>. For a study of a few hundred cases, the gain of 60 times
-per run shrinks to little more than one. Both gains are upper bounds,
-because a run with the device costs more than an hour.</p>
+network and a virtual trial, a scenario at 1 min per prediction and 1 h
+per run | 82 anatomies × 2 blood pressures = 164 runs without the
+device, and 164 with it | Solver alone: at least 164 × 1 h + 164 × 1 h =
+328 h | Network for the 164 runs without the device, 70 h of
+development: 70 h + 164 × 1 min = 72.7 h, trial 236.7 h, overall 1.39
+times | The same with 125 h, every one of the 105 simulations counted:
+125 h + 164 × 1 min = 127.7 h, trial 291.7 h, overall 1.12 times</span>.
+For a study of a few hundred cases, the gain of 60 times per run shrinks
+to little more than one. Both gains are estimates for these assumed
+times and not bounds: a run with the device that costs more than an hour
+lowers them, and a prediction faster than a minute raises them a
+little.</p>
 <p>Two conditions limit even this. The network was trained on untreated
 aneurysms, so it cannot replace the runs with the flow diverter in
 place. Their meshes refine <span class="claim"
@@ -3184,10 +3196,12 @@ The papers do not give the step of their reference. A smaller reference
 step would explain the gap, and a costlier reference step could,
 although the reported effects of load balancing and communication point
 against it.</li>
-<li><strong>Regression surrogates.</strong> The number of runs decides
-the regressor: a Gaussian process for 32 pump designs, a network for
-7,675 runs of a clotting model. Each holds near its runs, and its
-proposals outside them must be checked with the solver.</li>
+<li><strong>Regression surrogates.</strong> In two studies the regressor
+suited the number of runs: a Gaussian process for 32 pump designs, a
+network for 7,675 runs of a clotting model. The number of runs is one
+consideration, beside how far the use extrapolates. Each holds near its
+runs, and its proposals outside them must be checked with the
+solver.</li>
 <li><strong>Repeated application.</strong> A loss of 1% per step leaves
 37% after 100 steps. In one study, a cell surrogate that beat the
 baseline for one jump was useful for three.</li>
@@ -3215,11 +3229,11 @@ a Fourier operator after about 20,000.</li>
 replaces the hour of one aneurysm simulation by a minute could replace
 at most the 164 runs without the device in a virtual trial like FD-PASS,
 which also needs 164 runs with it. The whole trial would then gain about
-1.1 to 1.4 times, not sixty, and only if the network were accurate on
-the trial’s anatomies. The platelet operator could one day supply the
-cell layer to such a simulation, but it was trained at a shear stress
-about thirty times that of the running example’s artery, and its
-coupling to a flow solver has not been shown.</p>
+1.1 to 1.4 times by our estimate, not sixty, and only if the network
+were accurate on the trial’s anatomies. The platelet operator could one
+day supply the cell layer to such a simulation, but it was trained at a
+shear stress about thirty times that of the running example’s artery,
+and its coupling to a flow solver has not been shown.</p>
 </section>
 <section id="open-questions" class="core">
 <h2>8. Open questions</h2>
@@ -4302,6 +4316,6 @@ compares<label id="note-81" for="sn-219" class="margin-toggle sidenote-number"><
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.33 · 2026-12-27 · 210 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.35 · 2026-12-27 · 210 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -564,7 +564,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.29"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1093,17 +1093,27 @@ sensor at 0.99 gives the wall gradient to within about 9%, a sensor at
 0.97 to within about two thirds of its value, and a sensor at 0.7 not at
 all. Two sensors three hundredths of the length apart thus fall into
 different classes. This is the main calculation of the lecture, and its
-structure does not depend on the toy: the error of an inferred quantity
-is the error of the data divided by the sensitivity of the data to that
-quantity. When several readings are used together, the single
-sensitivity becomes a matrix of sensitivities, and the smallest singular
-value of that matrix plays the role of
+structure does not depend on the toy: when an unknown is read directly
+off one measurement, its error is the error of the data divided by the
+sensitivity of the data to it. In the worked problem the reading depends
+linearly on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>,
+so this is exact. For a response that is not linear it holds only for
+small changes around the current value. When several readings are used
+together, the single sensitivity becomes a matrix of sensitivities, and
+the smallest singular value of that matrix plays the role of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(x)</annotation></semantics></math>.</p>
 <div class="take">
 <p>Compute the sensitivity of each planned measurement to the unknown
 with a forward model before you fit anything. Divide the expected
-measurement error by it: the result is the best error that any method
-can achieve with that measurement.</p>
+measurement error by it: the result is the error of reading the unknown
+directly off that one measurement. Averaging
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent readings with the same sensitivity divides it by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt n</annotation></semantics></math>.
+A prior or a regulariser can lower it for some values of the unknown and
+raises it for others, because it adds an assumption that the data do not
+check.</p>
 </div>
 <h3 id="what-a-fit-reports-when-the-data-are-silent">What a fit reports
 when the data are silent</h3>
@@ -1298,6 +1308,82 @@ sensor at 0.97 passes the first and fails the second when the error is
 0.03. The permeability of Yin and colleagues at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\kappa = 50</annotation></semantics></math>
 fails the second at least.</p>
+<p>Large sensitivities do not settle the structural test when there is
+more than one unknown. A variant of the worked problem, constructed by
+us, shows this. The equation, the boundary values, and the true values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a = 1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\nu = 0.01</annotation></semantics></math>
+stay, but now both the velocity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and the diffusivity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+are unknown, and the data are the two near sensors at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">x = 0.99</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.97</mn></mrow><annotation encoding="application/x-tex">x = 0.97</annotation></semantics></math>.
+Dividing the equation by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>″</mi><mo>=</mo><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mspace width="0.167em"></mspace><mi>c</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">c&#39;&#39; = \mathrm{Pe}\,c&#39;</annotation></semantics></math>,
+so with the boundary values fixed the profile depends on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+only through their ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mi>a</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">\mathrm{Pe} = a/\nu</annotation></semantics></math>.
+Measured per fractional change of each unknown, the reading at 0.99 has
+a sensitivity of about 0.33 to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and of about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.33</mn></mrow><annotation encoding="application/x-tex">-0.33</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>,
+and the reading at 0.97 of about 0.13 and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.13</mn></mrow><annotation encoding="application/x-tex">-0.13</annotation></semantics></math>.
+Each is of the order of the 0.37 that made the sensor at 0.99 the good
+sensor above. Yet the two columns of the sensitivity matrix, one for
+each unknown, are the same vector with opposite sign. Its smallest
+singular value, the smallest change of the readings that a change of the
+unknowns of unit size can cause, is therefore 0: raising
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+by the same factor leaves every reading unchanged, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">a = 1.5</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0.015</mn></mrow><annotation encoding="application/x-tex">\nu = 0.015</annotation></semantics></math>
+gives exactly the readings of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a = 1</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\nu = 0.01</annotation></semantics></math>.
+In the terms of the subsection on sensitivity, the quantity that takes
+the place of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(x)</annotation></semantics></math>
+is zero although no entry of the matrix is small. So
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+are each structurally not identifiable from these readings, however
+large their sensitivities, while their ratio is. The ratio also passes
+the practical test: with an error of 0.03, the sensor at 0.99 alone
+gives Pe to within about 9%, and both sensors together, by least
+squares, to within about 8% <span class="calc">Two unknowns that enter
+only as a ratio | Pe = a ÷ ν = 1 ÷ 0.01 = 100, and a = 1.5, ν = 0.015
+give the same Pe and the same readings | Sensitivity to a fractional
+change: ∂c/∂ln a = −∂c/∂ln ν = 0.9 × Pe × (1 − x) × e^(−Pe(1 − x)), with
+0.9 = −B | x = 0.99: 0.9 × 100 × 0.01 × e^(−1) = 0.331 | x = 0.97: 0.9 ×
+100 × 0.03 × e^(−3) = 0.134 | Columns (0.331, 0.134) and (−0.331,
+−0.134): singular values √2 × 0.357 = 0.505 and 0 | Relative error of
+Pe: 0.03 ÷ 0.331 = 0.091 with one sensor, 0.03 ÷ √(0.331² + 0.134²) =
+0.03 ÷ 0.357 = 0.084 with both</span>. To obtain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+on its own, a measurement of another kind is needed, for example of the
+velocity, after which
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math>
+follows from Pe.</p>
 <p>Both tests can be run before an inverse method is chosen. Structural
 identifiability of a system of ordinary differential equations can be
 checked with algebraic tools, and Coagulo-Net, a network that learns the
@@ -1314,12 +1400,14 @@ candidates that fit (see
 <a class="lec self" href="#a-forecast-without-identification">§6</a>).</p>
 <div class="take">
 <p>Test identifiability in two steps: structural, with perfect data,
-then practical, with the real noise and number of measurements. A
-quantity that is not structurally identifiable needs different
-measurements. One that is structurally but not practically identifiable
-needs more or better ones, unless its sensitivity is so small, as at the
-far sensors of the worked problem, that only different measurements,
-such as sensors nearer the wall, can help.</p>
+then practical, with the real noise and number of measurements. Large
+sensitivities to each unknown are not enough: check also that no
+combination of the unknowns leaves every reading unchanged. A quantity
+that is not structurally identifiable needs different measurements. One
+that is structurally but not practically identifiable needs more or
+better ones, unless its sensitivity is so small, as at the far sensors
+of the worked problem, that only different measurements, such as sensors
+nearer the wall, can help.</p>
 </div>
 </section>
 <section id="the-law-as-a-penalty" class="core">
@@ -3843,10 +3931,15 @@ set of candidates gives a forecast and the next measurement to take,
 without identifying anything.</p>
 </div>
 <ul>
-<li><strong>The data first.</strong> The error of an inferred quantity
-is the error of the data divided by the sensitivity of the data to it.
-Compute that sensitivity with a forward model before choosing a method.
-A large clot permeability could not be inferred because the data hardly
+<li><strong>The data first.</strong> Read directly off one measurement,
+an inferred quantity has the error of the data divided by the
+sensitivity of the data to it, exactly for a linear response and
+approximately for small changes otherwise. Compute that sensitivity with
+a forward model before choosing a method. With several unknowns, large
+sensitivities to each are not enough: in a constructed variant of the
+worked problem the readings depend on the velocity and the diffusivity
+only through their ratio, so only the ratio can be inferred. A large
+clot permeability could not be inferred because the data hardly
 responded to it, and a wall value cannot be read from sensors outside
 the layer at the wall.</li>
 <li><strong>Penalty.</strong> A physics-informed network adjusts a whole
@@ -5195,6 +5288,6 @@ blood derive what this lecture only introduces.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.28 · 2026-12-27 · 262 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.29 · 2026-12-27 · 262 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

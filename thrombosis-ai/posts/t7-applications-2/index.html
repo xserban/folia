@@ -572,7 +572,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.31"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.33"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1383,9 +1383,11 @@ threshold fitted in 12 patients and standing in for an outcome that
 takes a year to appear.</p>
 </div>
 <h3 id="one-patient-at-a-time">One patient at a time</h3>
-<p>The second study of the running example asked the harder question.
-<span class="claim" src="pmc_PMC6421840#p2">Eighty-four treated
-aneurysms of the sidewall type, in 80 patients, were collected after the
+<p>The second study of the running example asked the harder question, on
+a different set of cases from the 82 anatomies of the virtual trial,
+which have no outcome. <span class="claim"
+src="pmc_PMC6421840#p2">Eighty-four treated aneurysms of the sidewall
+type, in 80 patients, were collected after the
 fact</span><label id="note-12" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p2">Paliwal et al. 2018, Methods</a></span></span>
 in one hospital, and on the angiogram taken six months after treatment
 they were <span class="claim" src="pmc_PMC6421840#p2">sorted into 63
@@ -1407,8 +1409,10 @@ closed,</span><label id="note-13" for="sn-45" class="margin-toggle sidenote-numb
 for training and <span class="claim" src="pmc_PMC6421840#p3">20, of
 which 15 had
 closed,</span><sup class="sn-ref"><a href="#note-13" title="Paliwal et al. 2018, Results">13a</a></sup>
-for testing. Two of the five models reached <span class="claim"
-src="pmc_PMC6421840#p3">an accuracy of 90% on the test
+for testing. The split was made by aneurysm, so in our reading two
+aneurysms of one patient may have fallen on both sides, and the paper
+does not say whether they did. Two of the five models reached <span
+class="claim" src="pmc_PMC6421840#p3">an accuracy of 90% on the test
 cases</span><sup class="sn-ref"><a href="#note-13" title="Paliwal et al. 2018, Results">13a</a></sup>,
 which on twenty cases is 18 right and 2 wrong, and the paper names the
 two: the neural network made <span class="claim"
@@ -1418,35 +1422,100 @@ filling</span><sup class="sn-ref"><a href="#note-13" title="Paliwal et al. 2018
 <p>Eighteen of twenty sounds convincing until the alternative is written
 down. Three quarters of the test set closed, so a rule that ignores
 every simulation and answers “closed” every time scores 15 of 20. The
-model’s advantage over knowing nothing but the base rate is three cases,
-and the chance of three such cases is the quantity to compute. If each
-of the twenty answers were an independent draw that is right with the
-base-rate probability of 0.75, the chance of 18 or more is about one in
-eleven <span class="calc">The chance of 18 right answers out of 20 |
-Baseline: always answer “closed”, right in 15 of 20 cases, a rate of
-0.75 | P(exactly 18) = C(20,18) × 0.75^18 × 0.25^2 = 190 × 0.005638 ×
-0.0625 = 0.0669 | P(19) = 20 × 0.004228 × 0.25 = 0.0211; P(20) = 0.75^20
-= 0.0032 | P(at least 18) = 0.0669 + 0.0211 + 0.0032 = 0.091, about 1 in
-11 | Our calculation, with the baseline rate taken as fixed</span>. One
-result in eleven that arises by chance is not a result. The conclusion
-is not that the model is uninformative. It is that twenty test cases
-cannot distinguish an informative model from a lucky one, whatever the
-model is.</p>
+rule could have been fixed before any test case was seen, because
+closure was the commoner outcome in the training cohort as well, 48 of
+its 64 aneurysms. The model’s advantage over this rule is three cases,
+and since the two answer for the same twenty aneurysms, the way to weigh
+those three cases is to compare the two answers case by case. Set
+against the 15 closed and 5 residual aneurysms of the test set, the two
+errors that the paper names place the twenty cases in four cells, by our
+reading:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">On the 20 test aneurysms</th>
+<th style="text-align: right;">Rule “always closed” right</th>
+<th style="text-align: right;">Rule “always closed” wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Network right</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Network wrong</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>The 14 are closed aneurysms that both called closed, and the 1 at the
+lower right is the residual aneurysm that both called closed. These
+fifteen cases say nothing about which of the two is better, because the
+two answers agree on them. The difference rests on the other five: the
+four residual aneurysms that the network flagged and the rule could not,
+and the one closed aneurysm that the network called residual. If neither
+were better, each of these five disagreements would be equally likely to
+go either way, and four or more wins out of five for the network would
+then occur about one time in five <span class="calc">The paired
+comparison with the rule | Cases where the two answers differ: network
+right and rule wrong 4, rule right and network wrong 1 | With equal
+chances of winning each disagreement: P(4 or more wins out of 5) =
+(C(5,4) + C(5,5)) ÷ 2^5 = (5 + 1) ÷ 32 = 0.19, about 1 in 5 | Two-sided,
+either side winning 4 or more: 0.375 | For comparison, a network right
+in all 20 cases would win all 5: 1 ÷ 32 = 0.031 | Our calculation, an
+exact paired (McNemar) test, with the rule fixed in advance and the
+twenty cases taken as independent</span>. This is an exact paired test,
+known as McNemar’s test, and two conditions limit what its figure means.
+It treats the twenty aneurysms as independent cases, which the split by
+aneurysm does not secure, since 84 aneurysms came from 80 patients. It
+also applies only to one model fixed in advance, whereas the network was
+one of the two best of ten variants scored on these same twenty cases,
+as described below, so the figure illustrates how much the test set can
+show and is not a test of a prespecified model. The size of the test set
+limits this result, not every result on twenty cases: a network right in
+all twenty would have won all five disagreements, which equal chances
+produce about one time in 32. The conclusion is not that the model is
+uninformative. It is that this test set is too small to show that it
+beats the trivial rule.</p>
 <details class="box">
 <summary>
-The same 18 of 20, read a second way
+What question does each probability answer?
 </summary>
-<p>The calculation above treats the twenty answers as independent coin
-flips with the base rate as the probability of success, which is the
-comparison a reader makes when they say “it beats always answering
-closed”. A second reading is available, and it gives an answer twenty
-times smaller, so the difference is worth following.</p>
-<p>The model did not answer “closed” twenty times. On the test set it
-gave 15 answers of “closed” and 5 of “residual”, and the truth was also
-15 and 5. Hold both of those counts fixed and ask how a label sheet with
-15 and 5 could be laid against a truth sheet with 15 and 5 purely at
-random. Every such arrangement is fixed by which of the five cases
-called “residual” really were residual, and if
+<p>Three probabilities can be computed for the same 18 of 20, and they
+differ widely because each answers a different question: whether the
+network beats a rate fixed in advance, whether it beats the trivial rule
+on the same cases, and whether its flags fall on the residual aneurysms
+more often than chance would place them.</p>
+<p>The first question treats the twenty answers as independent trials
+that are each right with a probability fixed before the test. It would
+be the right question if the benchmark were a rate known beforehand,
+such as the published accuracy of an earlier method, and not the score
+of the rule on these cases. With 0.75 as that rate, the chance of 18 or
+more is about one in eleven <span class="calc">The chance of 18 right
+answers out of 20 | Baseline: always answer “closed”, right in 15 of 20
+cases, a rate of 0.75 | P(exactly 18) = C(20,18) × 0.75^18 × 0.25^2 =
+190 × 0.005638 × 0.0625 = 0.0669 | P(19) = 20 × 0.004228 × 0.25 =
+0.0211; P(20) = 0.75^20 = 0.0032 | P(at least 18) = 0.0669 + 0.0211 +
+0.0032 = 0.091, about 1 in 11 | Our calculation, with the baseline rate
+taken as fixed</span>. It does not answer the question a reader asks
+when choosing between the model and the trivial rule, because on these
+cases that rule scored exactly 15 and not by chance. That second
+question is the paired comparison of the open text, about one in
+five.</p>
+<p>The third question looks at where the network put its answers. On the
+test set it gave 15 answers of “closed” and 5 of “residual”, and the
+truth was also 15 and 5. Hold both of those counts fixed and ask how a
+label sheet with 15 and 5 could be laid against a truth sheet with 15
+and 5 purely at random. Every such arrangement is fixed by which of the
+five cases called “residual” really were residual, and if
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 of them were, the number of correct answers is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>2</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">10 + 2k</annotation></semantics></math>:
@@ -1465,22 +1534,21 @@ with k = 4: C(5,4) × C(15,1) = 75 | P(at least 18) = (1 + 75) ÷ 15,504 =
 always-closed rule, that is 15 or more: (1050 + 75 + 1) ÷ 15,504 = 0.073
 | Our calculation, a hypergeometric test with both margins
 fixed</span>.</p>
-<p>Which number answers the reader’s question depends on what is being
-asked. The second asks whether the model’s 15 flags were placed better
-than chance would place 15 flags, and it is the sharper test of
-discrimination. The first asks whether the model’s accuracy beats the
-accuracy of the trivial rule, and it is the question a reader asks when
-choosing between the model and that rule. The second is small enough to
-look like evidence, and it still rests on five residual cases: with both
+<p>This third figure tests whether the five flags were placed better
+than chance would place five flags, which is a test of discrimination:
+whether the network’s answers are related to the outcome at all. It is
+small enough to look like evidence, and it is compatible with an
+inconclusive paired comparison, because a network can place its flags
+far better than chance and still not be shown to be more accurate than
+the trivial rule. It also rests on five residual cases: with both
 margins kept at 15 and 5, two right answers turned wrong, 16 of 20,
-raise it to about 7%. Neither reading changes the conclusion that the
-test set is too small, and reporting either one is better than reporting
-neither, which is what the paper does.</p>
+raise it to about 7%. None of the three readings changes the conclusion
+that the test set is too small, and the paper reports none of them.</p>
 <div class="take">
-<p>When a small test set is involved, state which comparison a
-significance figure is against, because the chance of the same 18 of 20
-is 9% against a fixed baseline rate and 0.5% against a reshuffling of
-the model’s own flags.</p>
+<p>When a small test set is involved, state which question a
+significance figure answers, because the same 18 of 20 gives 9% against
+a rate of 0.75 fixed in advance, 19% against the trivial rule on the
+same cases, and 0.5% for the placement of the model’s five flags.</p>
 </div>
 </details>
 <p>Three further things in the paper deserve a reader’s attention, and
@@ -1506,9 +1574,9 @@ src="pmc_PMC6421840#p29">the reduced models reached between 55% and
 against <span class="claim" src="pmc_PMC6421840#p29">85% to
 90%</span><sup class="sn-ref"><a href="#note-14" title="Same paper as note 14">14</a></sup>
 for the full ones. With ten variants scored on the same twenty cases,
-the best of them is a selected maximum, and the chance calculation
+the best of them is a selected maximum, and the paired calculation
 above, which applies to one prespecified model, understates the chance
-of seeing some model reach 18.</p>
+that the best of ten variants does as well by luck alone.</p>
 <p>The test set is internal. The paper reports its 90% <span
 class="claim" src="pmc_PMC6421840#p39">“in an independent testing
 cohort”</span><label id="note-15" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Paliwal et al. 2018</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Conclusions">Conclusions</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="Paliwal et al. 2018, Limitations">Limitations</a></span></span>,
@@ -1531,9 +1599,10 @@ cohort, the restriction to one aneurysm type, and the absence of
 comorbidities from the model.</p>
 <div class="take">
 <p>Set a classifier’s accuracy against the accuracy of answering with
-the base rate before reading it as a result, and then ask how many cases
-the difference between them rests on. Here the difference is three cases
-out of twenty, which chance produces about one time in eleven.</p>
+the base rate before reading it as a result, and then count the cases on
+which the two answers differ, because only those decide between them.
+Here the difference of three cases rests on five disagreements, which
+split four to one or better about one time in five by chance alone.</p>
 </div>
 </section>
 <section id="heart-valves-and-five-readings-of-one-simulation"
@@ -2743,9 +2812,10 @@ reproduced the closure rates of three real trials, once its two
 blood-pressure groups are mixed as the trials were. It has no individual
 outcomes at all, and its endpoint is a velocity threshold fitted in 12
 patients.</li>
-<li><strong>Small test sets settle nothing.</strong> A classifier right
-in 18 of 20 cases beats the rule “always say closed” by three cases,
-which chance produces about one time in eleven, and the test set came
+<li><strong>A small test set settles little.</strong> A classifier right
+in 18 of 20 cases beats the rule “always say closed” by three cases, a
+difference that rests on the five cases where the two answers differ and
+that chance alone produces about one time in five, and the test set came
 from one centre.</li>
 <li><strong>Several accepted measures of one simulation
 disagree.</strong> Five published measures of stagnation applied to the
@@ -2861,10 +2931,17 @@ false-positive rate of 0.02, in a geometry where 1% of cells carry the
 label. What share of the flagged cells carries it? How low would the
 false-positive rate have to be for half of the flagged cells to carry
 it?</li>
-<li>A classifier for single patients is right in 9 of 10 test cases, and
-7 of the 10 had the commoner outcome. Taking the rate of the commoner
-outcome as fixed, compute the chance that a rule with no information is
-right in 9 or more of the 10 cases. What would a reader need before
+<li>In a constructed example, a classifier for single patients is tested
+on 10 cases, of which 7 had the commoner outcome and 3 the rarer. It is
+right in 9, and its one error is a case of the commoner outcome that it
+called the rarer. (a) Take a rate of 70% fixed before the test, from an
+earlier source and not from these ten cases, and treat each answer as an
+independent trial: what is the chance that a benchmark right with this
+probability on each case gives 9 or more right answers? (b) Build the
+table of four cells against always answering the commoner outcome on the
+same ten cases, and compute the one-sided chance that the classifier
+wins at least its share of the disagreements when each disagreement is
+equally likely to go either way. (c) What would a reader need before
 treating the result as evidence?</li>
 </ol>
 <p><strong>Diagnose</strong></p>
@@ -2954,16 +3031,31 @@ false-positive rate by a factor of about two and a half. The lesson is
 that at a low label rate the false-positive rate, and not the
 sensitivity, controls what the map looks like
 (<a class="lec self" href="#a-classifier-trained-on-another-models-output">§5</a>).</li>
-<li><span class="calc">Exercise 5 | Baseline: always answer “closed”,
-right with probability 0.7 | P(exactly 9) = 10 × 0.7^9 × 0.3 = 10 ×
-0.0404 × 0.3 = 0.121 | P(10) = 0.7^10 = 0.028 | P(at least 9) = 0.121 +
-0.028 = 0.15, about 1 in 7</span>. A rule with no information does as
-well about one time in seven, so the result is not evidence that the
-classifier carries information. A reader needs a larger test set,
-ideally from another centre, the accuracy of the trivial rule beside the
-model’s, and the number of models that were tried before this one was
-reported
+<li><ol type="a">
+<li><span class="calc">Exercise 5 (a) | Benchmark fixed in advance:
+right with probability 0.7, each answer an independent trial | P(exactly
+9) = 10 × 0.7^9 × 0.3 = 10 × 0.0404 × 0.3 = 0.121 | P(10) = 0.7^10 =
+0.028 | P(at least 9) = 0.121 + 0.028 = 0.15, about 1 in 7</span>. A
+benchmark that is right with a fixed probability of 0.7 does as well
+about one time in seven, so against a rate known beforehand the result
+is not evidence. (b) <span class="calc">Exercise 5 (b) | Both right: the
+6 cases of the commoner outcome that the classifier got right; both
+wrong: 0 | Classifier right and rule wrong: the 3 cases of the rarer
+outcome; rule right and classifier wrong: 1 | Disagreements: 3 + 1 = 4,
+of which the classifier wins 3 | P(3 or more wins out of 4) = (C(4,3) +
+C(4,4)) ÷ 2^4 = (4 + 1) ÷ 16 = 0.31, about 1 in 3</span>. The rule is
+right in exactly 7 of these cases, and the classifier beats it on three
+of the four cases where the two answers differ, and equal chances give
+three or more wins out of four about one time in three, so against the
+trivial rule on the same cases the result is not evidence either. The
+two figures answer different questions, and only the second compares the
+classifier with the rule. (c) A larger test set, ideally from another
+centre, with the cases separated by patient so that no patient
+contributes to both training and test, the accuracy of the trivial rule
+beside the model’s, and the number of models that were tried before this
+one was reported
 (<a class="lec self" href="#the-flow-diverter-and-its-virtual-trial">§2</a>).</li>
+</ol></li>
 <li>Ask what the labels are, and ask for precision and recall at the
 label rate instead of accuracy. The accuracy alone already tells you
 something: predicting “no thrombus” everywhere scores 99%, so 99% is at
@@ -3134,11 +3226,11 @@ physiology and fluid mechanics, or our own summary. Our own
 contributions are marked as calculations: the mixing of the two
 simulated groups in
 <a class="lec self" href="#the-flow-diverter-and-its-virtual-trial">§2</a>,
-both readings of the 18 right answers, the chance of a perfect split in
-six patients, the time a platelet spends in a pump, the three checks of
-reported p values against the stated number of points, the number of
-passes through the pump in the loop, the reading of two tables against
-their own text in
+the three readings of the 18 right answers, the chance of a perfect
+split in six patients, the time a platelet spends in a pump, the three
+checks of reported p values against the stated number of points, the
+number of passes through the pump in the loop, the reading of two tables
+against their own text in
 <a class="lec self" href="#heart-valves-and-five-readings-of-one-simulation">§3</a>
 and
 <a class="lec self" href="#blood-pumps-and-what-their-models-were-compared-with">§4</a>,
@@ -3263,8 +3355,8 @@ velocity</td>
 18 of 20</td>
 <td style="text-align: left;">Paliwal et al. 2018</td>
 <td style="text-align: left;">patients, retrospective, one centre</td>
-<td style="text-align: left;">84 aneurysms, test set of 20, internal
-split, 10 model variants</td>
+<td style="text-align: left;">84 aneurysms in 80 patients, test set of
+20, internal split by aneurysm, 10 model variants</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Stagnation correlates with clot volume on
@@ -4096,6 +4188,6 @@ derive what this lecture uses as given.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.31 · 2026-12-27 · 178 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.33 · 2026-12-27 · 178 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

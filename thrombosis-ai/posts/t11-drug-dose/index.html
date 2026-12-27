@@ -565,7 +565,7 @@ canvas.hist { width: 100%; display: block; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.9"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.11"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -607,17 +607,19 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../t1-five-layers/index.html">Lecture 1: Five layers and three shear regimes</a> · <a class="lec" href="../t2-surrogates-operators/index.html">Lecture 2: Surrogates and neural operators</a> · <a class="lec" href="../t3-physics-in-the-loss/index.html">Lecture 4: Using a known law to infer what cannot be measured</a> · <a class="lec" href="../t4-constitutive-geometric/index.html">Lecture 5: Material laws for clots and vessel walls</a> · <a class="lec" href="../t5-fidelity-uncertainty/index.html">Lecture 6: Cheap models, and how far to trust them</a> · <a class="lec" href="../t9-coupled-frameworks/index.html">Lecture 7: Coupled models</a> · <a class="lec" href="../t6-applications-1/index.html">Lecture 8: The risk of a patient</a> · <a class="lec" href="../t7-applications-2/index.html">Lecture 9: The design and choice of a device</a>. <strong>Looks ahead to</strong> <a class="lec" href="../t8-credibility-priorities/index.html">Lecture 11: Credibility, rules, and open problems</a>. <strong>Cited by</strong> <a class="lec" href="../t1-five-layers/index.html">Lecture 1: Five layers and three shear regimes</a> · <a class="lec" href="../t9-coupled-frameworks/index.html">Lecture 7: Coupled models</a> · <a class="lec" href="../t6-applications-1/index.html">Lecture 8: The risk of a patient</a> · <a class="lec" href="../t7-applications-2/index.html">Lecture 9: The design and choice of a device</a> · <a class="lec" href="../t8-credibility-priorities/index.html">Lecture 11: Credibility, rules, and open problems</a>.</p></details>
 <p><em>This lecture explains how the dose of a drug against clotting is
 set, what a model of the coagulation network can add to that, and why
-the scatter of the measured endpoint limits every dosing model. Choose a
-depth at the top of the page: Intuition (a short summary before each
-section, and no equations), Mechanism (the default, with the dose
-calculation and the derivation of the ceiling), or Research (opens the
-folded parts, with the two gene variants of the systems model, the
-ceiling at other windows and scatters, how the dissolving side is
-measured, and where two reviews of one literature disagree). Closed
-boxes hold details and tables for looking up, and the text can be
-understood without them. Terms with a dotted underline have a short
-definition on hover. A small number after a statement leads to a note
-with the passage of the source on which it rests. The lecture follows
+the part of the scatter of the measured endpoint that a model does not
+explain limits how often a single reading can fall inside the target
+window. Choose a depth at the top of the page: Intuition (a short
+summary before each section, and no equations), Mechanism (the default,
+with the dose calculation and the derivation of the ceiling), or
+Research (opens the folded parts, with the two gene variants of the
+systems model, the ceiling at other windows and scatters, how the
+dissolving side is measured, and where two reviews of one literature
+disagree). Closed boxes hold details and tables for looking up, and the
+text can be understood without them. Terms with a dotted underline have
+a short definition on hover. A small number after a statement leads to a
+note with the passage of the source on which it rests. The lecture
+follows
 <a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">Lecture 9</a>
 on devices and precedes the closing lecture on credibility. It assumes
 <a class="lec" href="../t1-five-layers/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 1">Lecture 1</a>
@@ -650,9 +652,11 @@ change of quantity brings a change of difficulty. The clotting time of
 one patient on a fixed dose is not a constant. It moves from reading to
 reading, for reasons that include the laboratory, the patient’s diet,
 missed tablets, and whatever the model leaves out.
-<a class="lec self" href="#the-ceiling">§4</a> shows that this scatter
-alone sets a ceiling on how often any dosing rule, learned or
-mechanistic, can place a patient inside the intended range.</p>
+<a class="lec self" href="#the-ceiling">§4</a> shows that, under
+assumptions that one study states, the part of this scatter that a
+dosing rule does not explain sets a ceiling on the probability that a
+single reading falls inside the intended range, whether the rule is
+learned or mechanistic.</p>
 <p>Two facts frame the subject. The first is that the dose needed
 differs several times over between patients, which is why the drug is
 monitored at all. A review of learned dosing models reports that <span
@@ -709,7 +713,8 @@ cause, the speed at which the body clears the drug, moves it.
 <a class="lec self" href="#a-cohort-and-a-patient">§3</a> compares what
 a model of a cohort showed with what a prediction for one patient would
 have to show. <a class="lec self" href="#the-ceiling">§4</a> derives the
-ceiling that the scatter of the endpoint imposes on every dosing model.
+ceiling that the unexplained scatter of the endpoint imposes, under
+stated assumptions, on the probability of a reading in range.
 <a class="lec self" href="#learned-dosing">§5</a> reads a systematic
 review of 35 studies of learned dosing models, and a second review of
 the same literature.
@@ -1443,14 +1448,14 @@ an average over cases like those on which it was measured, and nothing
 for the next patient in particular. A coverage of 86% against a nominal
 90% is, by our reading, a sign of intervals slightly too narrow in this
 cohort.</li>
-<li>The average predicted probability of being inside the window at the
-chosen dose, which the abstract calls precision, was <span class="claim"
-src="url_page-meeting-org#p8">52% under the original prior and 61% under
-the
+<li>The average predicted probability of being inside the window at
+steady state at the chosen dose, which the abstract calls precision, was
+<span class="claim" src="url_page-meeting-org#p8">52% under the original
+prior and 61% under the
 alternative</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
-This is the model’s own expectation of success, and
-<a class="lec self" href="#the-ceiling">§4</a> shows that it cannot rise
-above a ceiling.</li>
+This is the model’s own prediction, not a share of readings that was
+observed, and <a class="lec self" href="#the-ceiling">§4</a> compares it
+with a ceiling.</li>
 <li>The dose chosen by the model agreed with the dose the patient was
 actually discharged on, <span class="claim"
 src="url_page-meeting-org#p9">inside ±20% of the mean dose actually
@@ -1491,23 +1496,26 @@ changes. The residual of the dosing study also holds the model’s own
 error, which a better model can reduce, as explained below. Treat that
 residual as lognormal with a coefficient of variation of 20%, as the
 dosing study does, and place the patient’s own value as favourably as
-possible inside the window: then at most 69.4% of independent readings
-fall inside a window of 2.0 to 3.0, and 65.6% inside 2.2 to 3.2, which
-has the same arithmetic width and is narrower on the logarithmic scale.
-The derivation is ours and the 69% is the study’s. The result depends on
-the window and on the scatter in equal measure, because only their ratio
-enters, and hardly at all on the shape assumed. Its strongest assumption
-is the one easiest to overlook: the patient’s own parameters are taken
-as exactly known, so the figure is an upper bound on an upper bound.</p>
+possible inside the window: then the probability that a single reading
+falls inside a window of 2.0 to 3.0 is at most 69.4%, and inside 2.2 to
+3.2, which has the same arithmetic width and is narrower on the
+logarithmic scale, at most 65.6%. The derivation is ours and the 69% is
+the study’s. The study states no window, and 2.0 to 3.0 is one window
+compatible with its figure, not the only one. The result depends on the
+window and on the scatter in equal measure, because only their ratio
+enters, and a normal residual in place of the lognormal one changes it
+by less than half a point. Its strongest assumption is the one easiest
+to overlook: the patient’s own parameters are taken as exactly known, so
+the figure is an upper bound on an upper bound.</p>
 </div>
 <p><a class="lec self" href="#a-cohort-and-a-patient">§3</a> ended with
-a model that reports how often its predictions land inside the target
-window. Such a figure invites the question of how high it could be made
-by a better model, and the answer is not “100%”. A measured INR of a
-patient on a fixed dose is not a single number repeated: it moves from
-reading to reading. Whatever part of that movement no model explains
-sets a limit that is a property of the endpoint and not of the model,
-and the limit can be computed.</p>
+a model that reports its predicted probability of being inside the
+target window. Such a figure invites the question of how high it could
+be made by a better model, and the answer is not “100%”. A measured INR
+of a patient on a fixed dose is not a single number repeated: it moves
+from reading to reading. Whatever part of that movement no model
+explains sets a limit that is a property of the endpoint and not of the
+model, and the limit can be computed.</p>
 <h3 id="what-the-residual-is-and-what-the-study-assumes">What the
 residual is, and what the study assumes</h3>
 <p>Two kinds of variability enter a dosing model. The variability
@@ -1593,9 +1601,12 @@ Half-width of the window in standard deviations: ln(3.0 ÷ 2.0) ÷ (2 ×
 0.198) = 1.024 | Share inside 2.0 to 3.0: 2 × 0.847 − 1 = 69.4%, with
 0.847 the standard normal distribution function at 1.024 | For 2.2 to
 3.2: half-width 0.946, share 2 × 0.828 − 1 = 65.6%</span>. The first of
-the two reproduces the study’s 69%, so the figure it reports almost
-certainly belongs to a window of 2.0 to 3.0. That inference is ours, and
-the calculation is ours as well: it is not a confirmation of the study’s
+the two matches the study’s 69%, so a window of 2.0 to 3.0 is compatible
+with the figure it reports. The figure does not identify that window:
+only the ratio of the two limits enters, so any window whose upper limit
+is about 1.5 times its lower one, such as 2.2 to 3.3, gives the same
+69%, whereas 2.2 to 3.2 does not. That inference is ours, and the
+calculation is ours as well: it is not a confirmation of the study’s
 analysis but a reconstruction of it from its stated assumptions.</p>
 <p>Three properties of the formula carry more than the number. The
 ceiling depends on the window and on the scatter only through the ratio
@@ -1619,33 +1630,71 @@ scatter raises it to 74.0% <span class="calc">What moves the ceiling | A
 tenth less scatter, CV 0.18: 74.4% for the window 2.0 to 3.0 | A tenth
 wider window on the log scale, at CV 0.20: 74.0% | A normal instead of a
 lognormal residual, same CV, best placement: 69.2% | So the window and
-the scatter act with nearly equal force, and the shape hardly
-matters</span>. Five percentage points for a tenth is a steep
-dependence, and it means that a reported share of readings in range
-cannot be compared between studies that used different windows. The
-shape of the distribution, by contrast, is almost immaterial: a normal
+the scatter act with nearly equal force, and between these two shapes
+the difference is small</span>. Five percentage points for a tenth is a
+steep dependence, and it means that a reported share of readings in
+range cannot be compared between studies that used different windows.
+Between the two shapes we tried, the difference is small: a normal
 residual with the same coefficient of variation gives 69.2% at its own
-best placement, two tenths of a point from the lognormal value.</p>
-<p>The assumption that moves the result most is the one that the study
-states in brackets: that the patient’s own parameters are known exactly.
-No model knows them. The same study’s own expectation of success at the
-dose it chose, after assimilating four days of readings, was 52% and 61%
-for its two priors
-(<a class="lec self" href="#a-cohort-and-a-patient">§3</a>), and each of
-those sits well below the ceiling of its own prior, 69.4% at the
-residual of 20% and 74.4% at the residual of 18% that the study’s
-alternative prior assumes (box below). The ceiling is therefore a
-ceiling on a ceiling: it bounds what a perfectly informed model could
-achieve, and the gap between it and the achieved 52 to 61% is the cost
-of not knowing the patient.</p>
+best placement, two tenths of a point from the lognormal value. That is
+a check against one alternative and not a proof that the shape does not
+matter, since other distributions with the same coefficient of variation
+can give a different ceiling.</p>
+<p>A constructed example, ours and not a model of the INR, shows how
+different. Let the residual multiply the patient’s value by 0.8 or by
+1.2 with equal chance. Its mean is 1 and its coefficient of variation is
+20%, the same coefficient of variation as the lognormal one, but at a
+patient’s value of 2.5 its only two readings are 2.0 and 3.0, both
+inside the window when its limits count as inside, so the probability
+per reading is 100% <span class="calc">A constructed two-point residual
+| Multiplier 0.8 or 1.2, each with probability 0.5: mean = (0.8 + 1.2) ÷
+2 = 1.0 | Standard deviation = sqrt(0.5 × (0.8 − 1.0)² + 0.5 × (1.2 −
+1.0)²) = 0.20, so the coefficient of variation is 0.20 ÷ 1.0 = 20% | At
+a patient’s value of 2.5 the readings are 2.5 × 0.8 = 2.0 and 2.5 × 1.2
+= 3.0 | Both lie inside the window 2.0 to 3.0 with its limits included,
+so the probability per reading is 100%</span>. Comparing one alternative
+shape is therefore a check of sensitivity, and the lognormal ceiling
+holds only as far as the lognormal assumption does.</p>
+<p>The study states one assumption in brackets: that the patient’s own
+parameters are known exactly. No model knows them. The same study’s
+average predicted probability of being inside the window at steady
+state, at the dose it chose after assimilating four days of readings,
+was 52% and 61% for its two priors
+(<a class="lec self" href="#a-cohort-and-a-patient">§3</a>). These are
+the model’s predictions, not shares of readings that were observed, and
+each sits well below the ceiling of its own prior, 69.4% at the residual
+of 20% and 74.4% at the residual of 18% that the study’s alternative
+prior assumes (box below). That comparison assumes that the study’s
+predicted probability, like the ceiling, includes the residual scatter.
+Where the abstract reports the 52 and 61% it does not say so, although
+its later finding that <span class="claim"
+src="url_page-meeting-org#p10">the residual weighs heavily on the
+probability of being inside the
+window</span><sup class="sn-ref"><a href="#note-22" title="Same paper as note 22">22</a></sup>
+suggests that it does. The ceiling is thus a ceiling on a ceiling: it
+bounds what a perfectly informed model could achieve. The abstract does
+not say how much of the gap down to 52 and 61% comes from the uncertain
+parameters and how much from other causes, such as doses in the range
+searched that cannot place a patient’s value at the best point, so the
+gap is not a measured cost of not knowing the patient.</p>
+<p>By our reasoning, measuring that cost would take a paired simulation,
+which the abstract does not report: the same simulated patients, the
+same set of doses to choose from, the same window and the same residual,
+once with each patient’s parameters known exactly and once with the
+posterior after four days of readings. Each run chooses a dose, and that
+dose is scored with the simulated patient’s true parameters, as the
+probability that a reading falls inside the window. Only the knowledge
+of the parameters then differs between the two runs, so the difference
+between the two scores would estimate the cost of not knowing the
+patient.</p>
 <p>One comparison is tempting and should be refused. The share of
 patients kept in range in routine care, 55 to 65% by the review quoted
 in the introduction, sits just under the computed ceiling, which invites
 the conclusion that practice is already close to the limit. The two
 quantities are not the same: one is the share of patients whose control
-is judged adequate over a period, the other the share of readings of one
-patient whose parameters are exactly known. They are measured over
-different units and under different conditions, and no arithmetic
+is judged adequate over a period, the other the probability per reading
+for one patient whose parameters are exactly known. They are measured
+over different units and under different conditions, and no arithmetic
 relates them.</p>
 <h3 id="what-passes-the-ceiling">What passes the ceiling</h3>
 <p>The authors draw the consequence that is the lecture’s most useful
@@ -1740,17 +1789,18 @@ being found. A residual measured over years of stable treatment need not
 be the same number.</p>
 <div class="take">
 <p>Quote a ceiling with its window as well as its scatter. At a residual
-of 20% the same arithmetic gives 69% for the window 2.0 to 3.0, which is
-our own reconstruction of the study’s, and 66% for the 2.2 to 3.2 that
-one paper states.</p>
+of 20% the same arithmetic gives 69% for the window 2.0 to 3.0, a window
+compatible with the study’s figure by our own reconstruction, and 66%
+for the 2.2 to 3.2 that one paper states.</p>
 </div>
 </details>
 <div class="take">
 <p>Before judging a dosing model, compute the ceiling that the scatter
-of its endpoint imposes, and compare the model’s reported share with
-that ceiling rather than with 100%. If the model is already near the
-ceiling, the next gain lies in a covariate, a biomarker, or a quieter
-assay, and not in the model.</p>
+of its endpoint imposes, and compare the model’s reported probability of
+a reading in range with that ceiling rather than with 100%, after
+checking that it includes the residual scatter. If the model is already
+near the ceiling, the next gain lies in a covariate, a biomarker, or a
+quieter assay, and not in the model.</p>
 </div>
 </section>
 <section id="learned-dosing" class="core">
@@ -1784,7 +1834,7 @@ studies found</h3>
 <p>Noviyani and colleagues searched to December 2024 and included <span
 class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p29">35
-studies</span><label id="note-23" for="sn-63" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Study Selection">Study Selection</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Characteristics of Included Studies">Characteristics of Included Studies</a>; <span class="pl">c</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Characteristics of ML Models">Characteristics of ML Models</a></span></span>.
+studies</span><label id="note-23" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Study Selection">Study Selection</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Characteristics of Included Studies">Characteristics of Included Studies</a>; <span class="pl">c</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Characteristics of ML Models">Characteristics of ML Models</a></span></span>.
 The design is uniform and it is the first thing to notice: <span
 class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p30">all studies
@@ -1814,7 +1864,7 @@ class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p43">Most studies
 performed internal validation, 31 studies (89%), but only 11 (31%)
 conducted external validation on a separate data
-set</span><label id="note-24" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p43">Noviyani et al. 2026 (warfarin dosing review), Model Development and Validation</a></span></span>.
+set</span><label id="note-24" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p43">Noviyani et al. 2026 (warfarin dosing review), Model Development and Validation</a></span></span>.
 Independence is limited in a second way as well: <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p30">the public
 resource drawn on most often was the IWPC database, in 13 studies
@@ -1826,7 +1876,7 @@ same patients.</li>
 absolute error of the learned models <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p53">ranged from
 0.12 to 17.59 mg per
-week</span><label id="note-25" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p53">Noviyani et al. 2026 (warfarin dosing review), Predictive Accuracy</a></span></span>,
+week</span><label id="note-25" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p53">Noviyani et al. 2026 (warfarin dosing review), Predictive Accuracy</a></span></span>,
 and <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p53">the share of
 predicted doses inside a predefined acceptable range varied between
@@ -1863,7 +1913,7 @@ class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p55">Four studies
 (11%) looked at clinical impact through patient-centred outcomes, and in
 those the learned approaches came out ahead on INR-related measures
-throughout</span><label id="note-26" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p55">Noviyani et al. 2026 (warfarin dosing review), Clinical Utility</a></span></span>,
+throughout</span><label id="note-26" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p55">Noviyani et al. 2026 (warfarin dosing review), Clinical Utility</a></span></span>,
 while <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p55">one study
 looked at adverse events and found fewer adverse drug reactions under
@@ -1878,7 +1928,7 @@ data-def="Prediction model Risk Of Bias ASsessment Tool: signalling questions in
 tabindex="0">PROBAST</span>, <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p56">33 studies
 (94%) were at a high risk of
-bias</span><label id="note-27" for="sn-77" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Quality Assessment">Quality Assessment</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Data Synthesis">Data Synthesis</a>; <span class="pl">c</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Implications for Practice and Policy">Implications for Practice and Policy</a></span></span>,
+bias</span><label id="note-27" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Quality Assessment">Quality Assessment</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Data Synthesis">Data Synthesis</a>; <span class="pl">c</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Implications for Practice and Policy">Implications for Practice and Policy</a></span></span>,
 and the source of the rating is specific: <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p56">26 studies
 (74%) were rated high risk in the analysis domain and 7 (20%)
@@ -1956,10 +2006,10 @@ reviews are a useful pair. The second, which the first review cites as
 <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p67">Fülöp et
 al. (2025, which included 14
-studies)</span><label id="note-28" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p67">Noviyani et al. 2026 (warfarin dosing review), Comparison with Previous Studies</a></span></span>,
+studies)</span><label id="note-28" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="paragraph p67">Noviyani et al. 2026 (warfarin dosing review), Comparison with Previous Studies</a></span></span>,
 covers <span class="claim"
 src="url_mdpi-com-1424-8247-18-10-1544#p19">14 studies with 122,411
-patients</span><label id="note-29" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.1. Study Characteristics and Quality">3.1. Study Characteristics and Quality</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, abstract">abstract</a>; <span class="pl">c</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 4.2. Study Quality and Limitations, ‘4.2.2. The External Validation Crisis’">4.2. Study Quality and Limitations, ‘4.2.2. The External Validation Crisis’</a>; <span class="pl">d</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.2. ML Algorithm Performance, ‘3.2.3. Ensemble Methods and Traditional ML’">3.2. ML Algorithm Performance, ‘3.2.3. Ensemble Methods and Traditional ML’</a></span></span>
+patients</span><label id="note-29" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.1. Study Characteristics and Quality">3.1. Study Characteristics and Quality</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, abstract">abstract</a>; <span class="pl">c</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 4.2. Study Quality and Limitations, ‘4.2.2. The External Validation Crisis’">4.2. Study Quality and Limitations, ‘4.2.2. The External Validation Crisis’</a>; <span class="pl">d</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.2. ML Algorithm Performance, ‘3.2.3. Ensemble Methods and Traditional ML’">3.2. ML Algorithm Performance, ‘3.2.3. Ensemble Methods and Traditional ML’</a></span></span>
 <span class="claim" src="url_mdpi-com-1424-8247-18-10-1544#p2">across
 nine
 countries</span><sup class="sn-ref"><a href="#note-29" title="Machine Learning for Warfarin Therapy: A Systematic Review, abstract">29b</a></sup>,
@@ -1985,7 +2035,7 @@ src="url_mdpi-com-1424-8247-18-10-1544#p79">correlation dropped from
 <p>The two reviews rate bias on different scales, so their shares at
 high risk cannot be set side by side. <span class="claim"
 src="url_japsonline-com-admin-php-uploads-4865-pdf-pdf#p28">Both
-reviews</span><label id="note-30" for="sn-91" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Risk of Bias Assessment">Risk of Bias Assessment</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Materials and Methods">Materials and Methods</a></span></span>
+reviews</span><label id="note-30" for="sn-92" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Noviyani et al. 2026 (warfarin dosing review)</span>, <span class="pl">a</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Risk of Bias Assessment">Risk of Bias Assessment</a>; <span class="pl">b</span> <a href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" title="Noviyani et al. 2026 (warfarin dosing review), Materials and Methods">Materials and Methods</a></span></span>
 <span class="claim" src="url_mdpi-com-1424-8247-18-10-1544#p2">apply
 PROBAST</span><sup class="sn-ref"><a href="#note-29" title="Machine Learning for Warfarin Therapy: A Systematic Review, abstract">29b</a></sup>,
 which in the first review ends in one of three ratings, <span
@@ -1996,7 +2046,7 @@ unclear</span><sup class="sn-ref"><a href="#note-30" title="Noviyani et al. 202
 The second review splits the unclear rating in two and so reports four
 levels: of its 14 studies, <span class="claim"
 src="url_mdpi-com-1424-8247-18-10-1544#p65">3 (21.4%)
-low</span><label id="note-31" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.8. Overall Risk of Bias Distribution">3.8. Overall Risk of Bias Distribution</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 2.1. Data Sources and Study Selection">2.1. Data Sources and Study Selection</a></span></span>,
+low</span><label id="note-31" for="sn-95" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.8. Overall Risk of Bias Distribution">3.8. Overall Risk of Bias Distribution</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 2.1. Data Sources and Study Selection">2.1. Data Sources and Study Selection</a></span></span>,
 <span class="claim" src="url_mdpi-com-1424-8247-18-10-1544#p65">4
 (28.6%)
 high</span><sup class="sn-ref"><a href="#note-31" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.8. Overall Risk of Bias Distribution">31a</a></sup>,
@@ -2028,7 +2078,7 @@ from which it derives a number needed to treat of three, meaning that
 <span class="claim" src="url_mdpi-com-1424-8247-18-10-1544#p61">three
 patients would need learned dosing for one more patient to reach
 excellent anticoagulation than under standard
-care</span><label id="note-32" for="sn-101" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.7. Number Needed to Treat Analysis">3.7. Number Needed to Treat Analysis</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.6. Subgroup Analyses, ‘3.6.3. Analysis by Study Quality’">3.6. Subgroup Analyses, ‘3.6.3. Analysis by Study Quality’</a></span></span>.
+care</span><label id="note-32" for="sn-102" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Machine Learning for Warfarin Therapy: A Systematic Review</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.7. Number Needed to Treat Analysis">3.7. Number Needed to Treat Analysis</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="Machine Learning for Warfarin Therapy: A Systematic Review, 3.6. Subgroup Analyses, ‘3.6.3. Analysis by Study Quality’">3.6. Subgroup Analyses, ‘3.6.3. Analysis by Study Quality’</a></span></span>.
 Where a far larger value, which it derives for another study from an
 assumed rate of events, is set beside it, the review attributes the gap
 to <span class="claim" src="url_mdpi-com-1424-8247-18-10-1544#p63">the
@@ -2094,7 +2144,7 @@ pictures, and every difference has a reason in how they were made.</p>
 <td style="text-align: left;">all 35</td>
 <td style="text-align: left;"><span class="claim"
 src="url_mdpi-com-1424-8247-18-10-1544#p77">11 of 14
-(78.6%)</span><label id="note-33" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="paragraph p77">Machine Learning for Warfarin Therapy: A Systematic Review, 4.2. Study Quality and Limitations, ‘4.2.1. The Retrospective Analysis Problem’</a></span></span></td>
+(78.6%)</span><label id="note-33" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" title="paragraph p77">Machine Learning for Warfarin Therapy: A Systematic Review, 4.2. Study Quality and Limitations, ‘4.2.1. The Retrospective Analysis Problem’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">External validation</td>
@@ -2181,7 +2231,7 @@ flowing blood is the donor-specific framework whose biology
 introduces and whose learned component
 <a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
 owns as a
-method<label id="note-34" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" data-title="Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow">Shankar, Sinno and Diamond 2025</a>, <em>Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow</em></span></span>.
+method<label id="note-34" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" data-title="Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow">Shankar, Sinno and Diamond 2025</a>, <em>Multiscale simulations that incorporate patient-specific neural network models of platelet calcium signaling predict diverse thrombotic outcomes under flow</em></span></span>.
 Each of ten healthy donors has a neural network, trained on that donor’s
 platelet responses, which predicts how the platelet’s internal calcium
 rises under combinations of agonists, and the network sits inside a
@@ -2196,7 +2246,7 @@ authors state what this costs: <span class="claim"
 src="pmc_PMC12080932#p32">the production of the agonists was taken to be
 blocked completely under the treatment, while real inhibition varies
 with how well the drug works, and graded inhibition is left to later
-work</span><label id="note-35" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p32">Shankar, Sinno and Diamond 2025, Discussion</a></span></span>.
+work</span><label id="note-35" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p32">Shankar, Sinno and Diamond 2025, Discussion</a></span></span>.
 A model with one setting, full blockade, has no dose, and no amount of
 further simulation of that model produces one.</p>
 <p>What it does produce is an explanation of between-person differences.
@@ -2214,7 +2264,7 @@ The body’s own inhibitors behave the same way: <span class="claim"
 src="pmc_PMC12080932#p26">the prostacyclin analogue was the strongest
 inhibitor in every donor, followed by the nitric oxide donor, whose
 effect varied significantly between
-donors</span><label id="note-36" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p26">Shankar, Sinno and Diamond 2025, Donor-specific simulations of thrombus growth in response to endogenous platelet antagoni…</a></span></span>,
+donors</span><label id="note-36" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p26">Shankar, Sinno and Diamond 2025, Donor-specific simulations of thrombus growth in response to endogenous platelet antagoni…</a></span></span>,
 and the authors name one exception within their own cohort: <span
 class="claim" src="pmc_PMC12080932#p26">Donor 5 showed almost no
 inhibition under the nitric oxide donor although its collagen response
@@ -2223,7 +2273,7 @@ did</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">3
 <p>Three conditions fix what this evidence is. The ten donors are <span
 class="claim" src="pmc_PMC12080932#p9">healthy blood donors under 40,
 five female and five
-male</span><label id="note-37" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p9">Shankar, Sinno and Diamond 2025, Methods</a></span></span>,
+male</span><label id="note-37" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080932/" target="_blank" rel="noopener" title="paragraph p9">Shankar, Sinno and Diamond 2025, Methods</a></span></span>,
 so no patient appears anywhere in the study, and the authors name the
 contrast with <span class="claim" src="pmc_PMC12080932#p9">blood
 phenotypes from specific patient
@@ -2248,7 +2298,7 @@ in a pump loop, aspirin and dipyridamole each reduced the rate at which
 platelets were activated by <span class="claim"
 src="pmc_PMC3552051#p16">approximately a third, where redesigning the
 pump reduced it by about an order of
-magnitude</span><label id="note-38" for="sn-123" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bluestein et al. 2013 (device thrombogenicity emulation methodology)</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="Bluestein et al. 2013 (device thrombogenicity emulation methodology), 3. Results">3. Results</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="Bluestein et al. 2013 (device thrombogenicity emulation methodology), The Device Thrombogenicity Emulation (DTE) Methodology and its Components">The Device Thrombogenicity Emulation (DTE) Methodology and its Components</a></span></span>.
+magnitude</span><label id="note-38" for="sn-124" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Bluestein et al. 2013 (device thrombogenicity emulation methodology)</span>, <span class="pl">a</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="Bluestein et al. 2013 (device thrombogenicity emulation methodology), 3. Results">3. Results</a>; <span class="pl">b</span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3552051/" target="_blank" rel="noopener" title="Bluestein et al. 2013 (device thrombogenicity emulation methodology), The Device Thrombogenicity Emulation (DTE) Methodology and its Components">The Device Thrombogenicity Emulation (DTE) Methodology and its Components</a></span></span>.
 That comparison was made in a recirculating loop with platelets prepared
 from the blood of <span class="claim" src="pmc_PMC3552051#p12">ten
 healthy adult
@@ -2274,7 +2324,7 @@ or large clot the inhibitors act quickly and little fluid passes
 through, so plasmin is made mostly at the surface and lysis travels
 inwards from there, which puts porosity, permeability and fibrin density
 in charge of the
-response</span><label id="note-39" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="paragraph p17">Im et al. 2026 (thrombolysis review), Therapeutic strategies and delivery modalities</a></span></span>.
+response</span><label id="note-39" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="paragraph p17">Im et al. 2026 (thrombolysis review), Therapeutic strategies and delivery modalities</a></span></span>.
 Those three properties are the material properties that
 <a class="lec" href="../t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">Lecture 5</a>
 treats, so a dose of a thrombolytic depends on a constitutive
@@ -2295,7 +2345,7 @@ src="doi_10.1038_s44341-026-00059-1#p67">no law tested against
 experiment yet connects how the fibrin is built, how densely it is
 crosslinked and how far it has been broken down with a permeability and
 a stiffness that move as the clot
-dissolves</span><label id="note-40" for="sn-128" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Im et al. 2026 (thrombolysis review)</span>, <span class="pl">a</span> <a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="Im et al. 2026 (thrombolysis review), Conclusions and challenges">Conclusions and challenges</a>; <span class="pl">b</span> <a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="Im et al. 2026 (thrombolysis review), Towards integrated multiscale models">Towards integrated multiscale models</a></span></span>,
+dissolves</span><label id="note-40" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Im et al. 2026 (thrombolysis review)</span>, <span class="pl">a</span> <a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="Im et al. 2026 (thrombolysis review), Conclusions and challenges">Conclusions and challenges</a>; <span class="pl">b</span> <a href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" title="Im et al. 2026 (thrombolysis review), Towards integrated multiscale models">Towards integrated multiscale models</a></span></span>,
 and <span class="claim"
 src="doi_10.1038_s44341-026-00059-1#p67">validation usually stops at
 whole-clot measures, above all the time to lysis, and seldom records
@@ -2318,7 +2368,7 @@ proposed for a model that does not yet have validated material laws.</p>
 patient to treat. A narrative review identified <span class="claim"
 src="doi_10.3389_fneur.2022.934929#p1">29 machine-learning models and
 assessed them for accuracy and
-feasibility</span><label id="note-41" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2022 (machine learning for stroke thrombolysis</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), abstract">review), abstract</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition">review), 4. Clinical goal definition</a></span></span>,
+feasibility</span><label id="note-41" for="sn-132" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2022 (machine learning for stroke thrombolysis</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), abstract">review), abstract</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition">review), 4. Clinical goal definition</a></span></span>,
 of which <span class="claim" src="doi_10.3389_fneur.2022.934929#p14">11
 assessed the efficiency of thrombolysis, 16 its safety, and only two
 both</span><sup class="sn-ref"><a href="#note-41" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 4. Clinical goal definition">41b</a></sup>,
@@ -2344,7 +2394,7 @@ have done, which is the question a dosing model answers.</p>
 class="claim" src="doi_10.3389_fneur.2022.934929#p21">only a moderate
 number, eight of the safety models and five of the efficiency models,
 included radiological features such as CT or
-MRI</span><label id="note-42" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2022 (machine learning for stroke thrombolysis</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 5. Clinical feature selection">review), 5. Clinical feature selection</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 9. Discussion and conclusion">review), 9. Discussion and conclusion</a>; <span class="pl">c</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 6. Feature engineering">review), 6. Feature engineering</a></span></span>.
+MRI</span><label id="note-42" for="sn-136" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shao et al. 2022 (machine learning for stroke thrombolysis</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 5. Clinical feature selection">review), 5. Clinical feature selection</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 9. Discussion and conclusion">review), 9. Discussion and conclusion</a>; <span class="pl">c</span> <a href="https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.934929/full" target="_blank" rel="noopener" title="Shao et al. 2022 (machine learning for stroke thrombolysis, review), 6. Feature engineering">review), 6. Feature engineering</a></span></span>.
 The review reports one performance figure in the text and the table read
 here, and reads it as a warning rather than a result: a network trained
 on <span class="claim" src="doi_10.3389_fneur.2022.934929#p21">331
@@ -2383,7 +2433,7 @@ the clot in the sac with <span class="claim"
 src="doi_10.1038_s41467-021-23998-w#p57">five biochemical species,
 prothrombin, thrombin, antithrombin, fibrinogen and fibrin, and three
 categories of platelet, resting, activated and bound to
-fibrin</span><label id="note-43" for="sn-141" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-141" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p57">Sarrami-Foroushani et al. 2021 (FD-PASS), Methods</a></span></span>,
+fibrin</span><label id="note-43" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nature.com/articles/s41467-021-23998-w.pdf" target="_blank" rel="noopener" title="paragraph p57">Sarrami-Foroushani et al. 2021 (FD-PASS), Methods</a></span></span>,
 and the one drug-related term in it is negative: it includes <span
 class="claim" src="doi_10.1038_s41467-021-23998-w#p57">the inhibition of
 thrombin by its primary plasma inhibitor in the absence of heparin
@@ -2398,7 +2448,7 @@ omission as one of its limitations: <span class="claim"
 src="pmc_PMC6421840#p38">comorbidities and medications of the patients
 were left out of the study, though they may bear on whether an aneurysm
 treated with a flow diverter
-closes</span><label id="note-44" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>,
+closes</span><label id="note-44" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6421840/" target="_blank" rel="noopener" title="paragraph p38">Paliwal et al. 2018, Limitations</a></span></span>,
 and it asks for them as inputs in future work.</p>
 <p>So the series can say this much and no more: the models of the
 running example contain no drug, one of them states that it represents
@@ -2430,9 +2480,9 @@ clearance of the drug, spans the needed dose fivefold in the model
 studied here. A model can be made to reproduce the distribution of
 clotting times in a cohort without predicting any patient’s value, and
 the per-patient evaluation is a different and harder result. Whatever
-the model, the scatter of the endpoint that no model explains caps how
-often a patient can be kept inside the window: at a residual of 20% and
-a window of 2.0 to 3.0 the cap is 69.4%, by our derivation from the
+the model, the scatter of the endpoint that no model explains caps the
+probability that a reading falls inside the window: at a residual of 20%
+and a window of 2.0 to 3.0 the cap is 69.4%, by our derivation from the
 assumptions that one conference abstract states. The learned dosing
 literature is large, uniformly retrospective, rarely tested on outside
 data, and almost never measured against a patient’s outcome.</p>
@@ -2459,30 +2509,36 @@ authors call accurate prediction. An overlap of distributions is
 unchanged if the predictions are permuted among the patients, so it
 supports the model’s structure and not its use for one person. The
 reduced model was evaluated per patient on 81 patients of another
-cohort, in a conference abstract, with 86% of readings inside its 90%
-intervals under its original prior and 81% under an alternative, an
-expected success at the chosen dose of 52% under the original prior and
-61% under the alternative, and agreement with the dose actually given
-for 56% of patients against 42% for an empirical model, a difference of
-about 11 patients.</li>
+cohort, in a conference abstract, with an observed interval coverage of
+86% (readings of days 5 to 9 inside its 90% prediction intervals) under
+its original prior and 81% under an alternative, a predicted probability
+in range at steady state at the chosen dose of 52% under the original
+prior and 61% under the alternative, and dose agreement (the chosen dose
+within ±20% of the mean dose at discharge) for 56% of patients against
+42% for an empirical model, a difference of about 11 patients.</li>
 <li><strong>The ceiling.</strong> With a lognormal residual of 20% and
-the patient’s own value placed at the geometric middle of the window, at
-most 69.4% of readings fall inside 2.0 to 3.0 and 65.6% inside 2.2 to
-3.2. Only the ratio of the window’s logarithmic width to the residual
-enters, so the window and the scatter matter equally and the assumed
-shape hardly at all. The figure assumes the patient’s parameters are
-known exactly, which no model achieves, and the same study expected only
-52% at the prior with the 20% residual and 61% at the prior with the 18%
-one, whose own ceiling is 74.4%. Passing the ceiling set by the noise of
-the assay and the patient’s unexplained change requires a covariate, a
-biomarker, or a quieter assay.</li>
+the patient’s own value placed at the geometric middle of the window,
+the probability that a reading falls inside 2.0 to 3.0 is at most 69.4%,
+and inside 2.2 to 3.2 at most 65.6%. Only the ratio of the window’s
+logarithmic width to the residual enters, so the window and the scatter
+matter equally, and the study’s unstated window is not identified by its
+69%. A normal residual in place of the lognormal one changes the figure
+by less than half a point. The figure assumes the patient’s parameters
+are known exactly, which no model achieves. The same study’s average
+predicted probability in range at steady state was 52% at the prior with
+the 20% residual and 61% at the prior with the 18% one, whose own
+ceiling is 74.4%, and the abstract does not say how much of that gap
+comes from the unknown parameters. Passing the ceiling set by the noise
+of the assay and the patient’s unexplained change requires a covariate,
+a biomarker, or a quieter assay.</li>
 <li><strong>Learned dosing.</strong> In 35 reviewed studies, all
 retrospective, 94% carried a high risk of bias, 31% were externally
-validated, 37% used one public data set, errors ran from 0.12 to 17.59
-mg per week, and four studies looked at anything patient-centred. The
-advantage over conventional algorithms was reported on at least one
-metric in 16 of 18 comparisons, and on the metric closest to a decision
-4 of 13 comparisons did not favour the learned model, with a
+validated, 37% used one public data set, mean absolute errors ran from
+0.12 to 17.59 mg per week, and four studies looked at anything
+patient-centred. The advantage over conventional algorithms was reported
+on at least one metric in 16 of 18 comparisons, and on the metric
+closest to a decision, the share of predicted doses in an acceptable
+range, 4 of 13 comparisons did not favour the learned model, with a
 conventional regression ahead in four of the studies. A second review of
 the same field, over a shorter window, is warmer in tone and reports
 that 3 of its 14 studies measured a safety outcome, none of them with
@@ -2532,7 +2588,7 @@ received. One model of clotting on devices carries the drug as a
 species, with a <span class="claim"
 src="url_cmff-hu-papers25-cmff25-final-paper-pdf-34-pdf#p11">coagulation
 cascade model that contains nine coagulation factors and
-heparin</span><label id="note-45" for="sn-145" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-145" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cmff.hu/papers25/CMFF25_Final_Paper_PDF_34.pdf" target="_blank" rel="noopener" title="paragraph p11">Lin, Wang and Fan 2025 (thrombosis model for blood-contacting devices, CMFF’25), Section 2.2 Biochemical Component Equations</a></span></span>,
+heparin</span><label id="note-45" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.cmff.hu/papers25/CMFF25_Final_Paper_PDF_34.pdf" target="_blank" rel="noopener" title="paragraph p11">Lin, Wang and Fan 2025 (thrombosis model for blood-contacting devices, CMFF’25), Section 2.2 Biochemical Component Equations</a></span></span>,
 validated in a laboratory geometry rather than in a device (see
 <a class="lec" href="../t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">Lecture 9</a>).
 It is the nearest thing to a model of heparin in this series, and it
@@ -2618,10 +2674,12 @@ therapeutic range in a retrospective cohort. Your group has to decide
 whether this supports using the model to set doses. Which of the four
 questions of <a class="lec self" href="#learned-dosing">§5</a> would you
 ask first, and why that one?</li>
-<li>A model’s predictions already place 65% of readings inside a window
-of 2.0 to 3.0, and the residual scatter is 20%. You can spend the next
-months either on a better model or on a study that would explain part of
-the residual with a new covariate. Decide, with the arithmetic.</li>
+<li>A model’s average predicted probability that a single reading falls
+inside a window of 2.0 to 3.0, at the doses it chooses, is already 65%,
+and the residual scatter is 20%. The 65% is the model’s prediction, not
+a share of readings that was observed. You can spend the next months
+either on a better model or on a study that would explain part of the
+residual with a new covariate. Decide, with the arithmetic.</li>
 <li>Of the three classes of drug, which could the models described in
 this lecture represent with a magnitude rather than a switch, and which
 model would you choose for a question about the dose of each?</li>
@@ -2654,10 +2712,12 @@ of platelets, and thrombolytics on fibrin that already exists
 residual, and the residual’s size, and the model affects only where the
 prediction is placed, which the derivation sets to the best possible
 value. The assumption is that the patient’s own parameters are known
-exactly: no model knows them, and the same study’s expected success at
-its chosen dose was 52% at the prior with the 20% residual and 61% at
-the prior with the 18% one, below the 69.4% and 74.4% that those two
-residuals allow (<a class="lec self" href="#the-ceiling">§4</a>).</li>
+exactly: no model knows them, and the same study’s average predicted
+probability in range at its chosen dose was 52% at the prior with the
+20% residual and 61% at the prior with the 18% one, below the 69.4% and
+74.4% that those two residuals allow, although the abstract does not say
+how much of that gap comes from the unknown parameters
+(<a class="lec self" href="#the-ceiling">§4</a>).</li>
 <li>The dose is proportional to the clearance, so 5 mg × 0.09 ÷ 0.2 =
 2.25 mg a day. At 5 mg a day the exposure would be 0.2 ÷ 0.09 = about
 2.2 times that of the other patient
@@ -2710,11 +2770,16 @@ assumption the field has not tested
 (<a class="lec self" href="#learned-dosing">§5</a>).</li>
 <li>At a residual of 20% the ceiling for that window is 69.4%, so the
 model is already within about four percentage points of what a model
-could reach at that residual with exactly known parameters. A better
-model cannot pass the ceiling set by the part of the residual that it
-does not itself cause, whereas a covariate that explains part of the
-residual lowers the scatter and raises the ceiling itself: at 18% it is
-74.4%. The covariate study is the better use of the months
+could reach at that residual with exactly known parameters. Those four
+points are not known to be due to the model: the set of doses it may
+choose from and its uncertain parameters can account for them as well,
+and a paired simulation as in
+<a class="lec self" href="#the-ceiling">§4</a> would separate the part
+due to the uncertain parameters. A better model cannot pass the ceiling
+set by the part of the residual that it does not itself cause, whereas a
+covariate that explains part of the residual lowers the scatter and
+raises the ceiling itself: at 18% it is 74.4%. The covariate study is
+the better use of the months
 (<a class="lec self" href="#the-ceiling">§4</a>).</li>
 <li>Only the anticoagulants: the systems model carries the dose through
 a clearance to a simulated clotting time, so a dose can be varied and
@@ -2750,7 +2815,7 @@ measured against bleeding or clotting in a patient.</p>
 <li><strong>The central bound rests on a conference abstract.</strong>
 The ceiling, the external evaluation on 81 patients, and the residual of
 20% all come from the four-part abstract of a conference
-poster<label id="note-46" for="sn-146" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-146" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.page-meeting.org/?abstract=10711" target="_blank" rel="noopener" data-title="Can quantitative systems pharmacology guide precision dosing? An illustrative warfarin-INR example">Falkenhagen et al. 2023 (reduced warfarin-INR model, PAGE meeting)</a>, <em>Can quantitative systems pharmacology guide precision dosing? An illustrative warfarin-INR example</em></span></span>.
+poster<label id="note-46" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.page-meeting.org/?abstract=10711" target="_blank" rel="noopener" data-title="Can quantitative systems pharmacology guide precision dosing? An illustrative warfarin-INR example">Falkenhagen et al. 2023 (reduced warfarin-INR model, PAGE meeting)</a>, <em>Can quantitative systems pharmacology guide precision dosing? An illustrative warfarin-INR example</em></span></span>.
 Its model, its priors, and its particle filter are described in one
 paragraph each, and the window on which the 69% was computed is not
 stated, which is why <a class="lec self" href="#the-ceiling">§4</a>
@@ -2864,9 +2929,10 @@ with 1,000 virtual subjects per regimen; no error metric; no external
 cohort</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Per-patient evaluation: 86% coverage and
-52% precision under the original prior, 81% and 61% under the
-alternative, dose matched for 56%</td>
+<td style="text-align: left;">Per-patient evaluation: observed interval
+coverage 86% and predicted probability in range 52% under the original
+prior, 81% and 61% under the alternative, dose agreement within ±20% for
+56%</td>
 <td style="text-align: left;">Falkenhagen et al. 2023</td>
 <td style="text-align: left;">patients, external cohort</td>
 <td style="text-align: left;">81 patients, 51% African American,
@@ -2951,17 +3017,17 @@ evaluation, and the analysis from which the ceiling of
 follows<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</li>
 <li>Noviyani et al. (2026): the systematic review of 35 studies of
 learned dosing models, with its risk-of-bias assessment by
-domain<label id="note-47" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" data-title="Machine Learning Models for Warfarin Dose Prediction: A Systematic Review of Performance and Clinical Utility">Noviyani et al. 2026 (warfarin dosing review)</a>, <em>Machine Learning Models for Warfarin Dose Prediction: A Systematic Review of Performance and Clinical Utility</em></span></span>.</li>
+domain<label id="note-47" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://japsonline.com/admin/php/uploads/4865_pdf.pdf" target="_blank" rel="noopener" data-title="Machine Learning Models for Warfarin Dose Prediction: A Systematic Review of Performance and Clinical Utility">Noviyani et al. 2026 (warfarin dosing review)</a>, <em>Machine Learning Models for Warfarin Dose Prediction: A Systematic Review of Performance and Clinical Utility</em></span></span>.</li>
 <li>Fülöp et al. (2025), the review of 14 studies from 2022 onwards, for
 a warmer reading of the same field and for its account of what happens
 in external
-validation<label id="note-48" for="sn-150" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-150" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" data-title="Machine Learning for Warfarin Therapy: A Systematic Review">Machine Learning for Warfarin Therapy: A Systematic Review</a></span></span>.</li>
+validation<label id="note-48" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.mdpi.com/1424-8247/18/10/1544" target="_blank" rel="noopener" data-title="Machine Learning for Warfarin Therapy: A Systematic Review">Machine Learning for Warfarin Therapy: A Systematic Review</a></span></span>.</li>
 <li>Im et al. (2026): thrombolysis as a transport problem, with the
 material properties that govern
-it<label id="note-49" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" data-title="Thrombolysis as a multiscale physical process: linking molecular fibrin degradation to vascular recanalisation">Im et al. 2026 (thrombolysis review)</a>, <em>Thrombolysis as a multiscale physical process: linking molecular fibrin degradation to vascular recanalisation</em></span></span>.</li>
+it<label id="note-49" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nature.com/articles/s44341-026-00059-1.pdf" target="_blank" rel="noopener" data-title="Thrombolysis as a multiscale physical process: linking molecular fibrin degradation to vascular recanalisation">Im et al. 2026 (thrombolysis review)</a>, <em>Thrombolysis as a multiscale physical process: linking molecular fibrin degradation to vascular recanalisation</em></span></span>.</li>
 <li>Okafor and Gorog (2015): the dissolving side of the balance, and how
 it is
-measured<label id="note-50" for="sn-152" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-152" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.cardioaragon.com/wp-content/uploads/EndogenousFibrinolysis.JACC_.2015.pdf" target="_blank" rel="noopener" data-title="Endogenous Fibrinolysis">Endogenous Fibrinolysis</a></span></span>.</li>
+measured<label id="note-50" for="sn-153" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-153" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.cardioaragon.com/wp-content/uploads/EndogenousFibrinolysis.JACC_.2015.pdf" target="_blank" rel="noopener" data-title="Endogenous Fibrinolysis">Endogenous Fibrinolysis</a></span></span>.</li>
 <li>Shankar and colleagues (2025): the donor-specific multiscale model,
 whose method
 <a class="lec" href="../t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">Lecture 4</a>
@@ -3669,6 +3735,6 @@ needs.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.9 · 2026-12-27 · 143 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.11 · 2026-12-27 · 144 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

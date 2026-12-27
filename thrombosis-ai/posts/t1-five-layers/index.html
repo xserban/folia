@@ -569,7 +569,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.30"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -609,18 +609,18 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <p class="subtitle"></p>
 
 <details class="related"><summary>Related lectures</summary><p><strong>Looks ahead to</strong> <a class="lec" href="../t2-surrogates-operators/index.html">Lecture 2: Surrogates and neural operators</a> · <a class="lec" href="../t10-vessel-geometries/index.html">Lecture 3: Learning on vessel geometries</a> · <a class="lec" href="../t3-physics-in-the-loss/index.html">Lecture 4: Using a known law to infer what cannot be measured</a> · <a class="lec" href="../t4-constitutive-geometric/index.html">Lecture 5: Material laws for clots and vessel walls</a> · <a class="lec" href="../t5-fidelity-uncertainty/index.html">Lecture 6: Cheap models, and how far to trust them</a> · <a class="lec" href="../t9-coupled-frameworks/index.html">Lecture 7: Coupled models</a> · <a class="lec" href="../t6-applications-1/index.html">Lecture 8: The risk of a patient</a> · <a class="lec" href="../t7-applications-2/index.html">Lecture 9: The design and choice of a device</a> · <a class="lec" href="../t11-drug-dose/index.html">Lecture 10: The dose of a drug</a> · <a class="lec" href="../t8-credibility-priorities/index.html">Lecture 11: Credibility, rules, and open problems</a>. <strong>Cited by</strong> <a class="lec" href="../t2-surrogates-operators/index.html">Lecture 2: Surrogates and neural operators</a> · <a class="lec" href="../t10-vessel-geometries/index.html">Lecture 3: Learning on vessel geometries</a> · <a class="lec" href="../t3-physics-in-the-loss/index.html">Lecture 4: Using a known law to infer what cannot be measured</a> · <a class="lec" href="../t4-constitutive-geometric/index.html">Lecture 5: Material laws for clots and vessel walls</a> · <a class="lec" href="../t5-fidelity-uncertainty/index.html">Lecture 6: Cheap models, and how far to trust them</a> · <a class="lec" href="../t9-coupled-frameworks/index.html">Lecture 7: Coupled models</a> · <a class="lec" href="../t6-applications-1/index.html">Lecture 8: The risk of a patient</a> · <a class="lec" href="../t7-applications-2/index.html">Lecture 9: The design and choice of a device</a> · <a class="lec" href="../t11-drug-dose/index.html">Lecture 10: The dose of a drug</a> · <a class="lec" href="../t8-credibility-priorities/index.html">Lecture 11: Credibility, rules, and open problems</a>.</p></details>
-<p><em>This lecture explains what a blood clot is, how the flow decides
-the way in which it forms, and why a model of clotting is divided into
-layers. Choose a depth at the top of the page: Intuition (a short
-summary before each section, and no equations), Mechanism (the default,
-with the main calculation), or Research (opens the folded parts, with
-the attachment rule of one model and the Reynolds number). Closed boxes
-hold tables and details for looking up, and the text can be understood
-without them. Terms with a dotted underline have a short definition on
-hover. A small number after a statement leads to a note with the passage
-of the source on which it rests. This lecture opens the series. It
-assumes experience with machine learning and no knowledge of blood flow
-or clotting.</em></p>
+<p><em>This lecture explains what a blood clot is, how the flow
+influences the way in which it forms, and why a model of clotting is
+divided into layers. Choose a depth at the top of the page:
+Intuition (a short summary before each section, and no equations),
+Mechanism (the default, with the main calculation), or Research (opens
+the folded parts, with the attachment rule of one model and the Reynolds
+number). Closed boxes hold tables and details for looking up, and the
+text can be understood without them. Terms with a dotted underline have
+a short definition on hover. A small number after a statement leads to a
+note with the passage of the source on which it rests. This lecture
+opens the series. It assumes experience with machine learning and no
+knowledge of blood flow or clotting.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A <span class="term"
 data-def="A blood clot that forms inside a blood vessel, a heart chamber, or a medical device, made of aggregated platelets and a fibrin mesh that traps red cells."
@@ -740,9 +740,9 @@ in the margin marks the running example.</p>
 </div>
 <div class="take">
 <p>Before you choose or judge a model of clotting, establish two things:
-how fast the blood flows where the clot forms, because this decides the
-mechanism, and which question the model is to answer, because this
-decides the layer.</p>
+how fast the blood flows where the clot forms, because this helps
+determine which mechanism dominates, and which question the model is to
+answer, because this decides the layer.</p>
 </div>
 <section id="background-blood-clotting-and-flow-near-a-wall"
 class="primer core">
@@ -914,9 +914,10 @@ read here describe clots of fast blood as mostly platelets, which can
 grow within minutes, and clots of slow blood as mostly fibrin with
 trapped red cells, which can take hours to begin. Three conditions
 favour the slow kind: slow flow, a changed wall, and blood that clots
-easily. A second set of three conditions describes the fast kind. Not
-the name of the vessel but the flow decides which of the two applies,
-and an aneurysm on an artery is an example.</p>
+easily. A second set of three conditions describes the fast kind. The
+flow at the site, and not the name of the vessel, indicates which of the
+two is more likely to apply, and an aneurysm on an artery is an
+example.</p>
 </div>
 <p>The components of the background section can be combined in different
 proportions, and the result differs in firmness, in colour, and in the
@@ -1132,10 +1133,11 @@ year is not feasible, because the long response of the body is not
 understood well
 enough</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.</p>
 <div class="take">
-<p>Characterise a clot by the flow at its site, because composition,
-conditions, and pace follow from it. “Arterial” or “venous” is a
-reliable label only if the flow is typical of that vessel. Compare the
-time that a model covers with the time that the question asks about.</p>
+<p>Characterise a clot by the flow at its site, because the sources read
+here relate composition, conditions, and pace to it. “Arterial” or
+“venous” is a reliable label only if the flow is typical of that vessel.
+Compare the time that a model covers with the time that the question
+asks about.</p>
 </div>
 </section>
 <section id="wall-shear-rate-and-residence-time" class="core">
@@ -1145,10 +1147,13 @@ time that a model covers with the time that the question asks about.</p>
 blood moves close to the wall. In a tube it grows with the flow and
 falls with the third power of the radius. A narrowing that removes three
 quarters of the area halves the radius and therefore raises the shear
-rate at the wall eightfold. In slow flow a second quantity is needed as
-well, the residence time, which states how long the blood has already
-been in a region. A slow region in which the blood is constantly
-exchanged is less likely to clot than one in which it stays.</p>
+rate at the wall eightfold, by the formula for a round tube with a
+parabolic profile and the same flow rate at both places. The factor
+compares two places at one moment, and not the throat before and after a
+clot has grown. In slow flow a second quantity is needed as well, the
+residence time, which states how long the blood has already been in a
+region. A slow region in which the blood is constantly exchanged is less
+likely to clot than one in which it stays.</p>
 </div>
 <p><a class="lec self" href="#clots-in-the-body">§1</a> used the words
 slow and fast without a number. To order the mechanisms of clotting, a
@@ -2844,13 +2849,15 @@ answer, but it cannot replace a test on this quantity.</p>
 <section id="summary" class="core">
 <h2>7. Summary</h2>
 <div class="l1">
-<p><strong>In short.</strong> The flow at the site of a clot decides
-what it is made of, how fast it grows, and which mechanism a model has
-to contain. The wall shear rate measures this flow, and in slow blood
-the residence time is needed as well. The computation is divided into
-five layers, each with its own difficulty. Their results are tested
-against solvers, against experiments, or against outcomes, and these
-tests do not replace each other.</p>
+<p><strong>In short.</strong> The flow at the site of a clot helps
+determine which mechanisms dominate, and the sources read here describe
+its composition and pace as tendencies that follow the flow. The flow
+therefore indicates which mechanism a model has to contain. The wall
+shear rate measures this flow, and in slow blood the residence time is
+needed as well. The computation is divided into five layers, each with
+its own difficulty. Their results are tested against solvers, against
+experiments, or against outcomes, and these tests do not replace each
+other.</p>
 </div>
 <ul>
 <li><strong>Clots.</strong> Clots of slow flow are described as mostly
@@ -2865,11 +2872,15 @@ a vein or an artery.</li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 of the area raises the wall shear rate by the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">(1-s)^{-3/2}</annotation></semantics></math>.
-In slow flow, the residence time shows whether the reacting blood
-stays.</li>
-<li><strong>Regimes.</strong> From slow to fast, the clot is governed by
-the chemistry of coagulation, by activated platelets, and by von
-Willebrand factor. The order is well supported. The borders are a
+This is an estimate for a round tube with a parabolic profile and the
+same flow rate upstream and at the throat. It compares two places at one
+moment. How the shear rate at the throat changes while a clot grows
+depends on whether the flow rate or the pressure difference is held
+constant. In slow flow, the residence time shows whether the reacting
+blood stays.</li>
+<li><strong>Regimes.</strong> From slow to fast, the clot is mainly
+governed by the chemistry of coagulation, by activated platelets, and by
+von Willebrand factor. The order is well supported. The borders are a
 convention.</li>
 <li><strong>Layers.</strong> Chemistry, cells, clot material, vessel
 flow, and patient cover too many scales for one model. They are joined
@@ -2982,10 +2993,10 @@ fast flow von Willebrand factor unrolls and catches platelets without
 prior activation. Such clots are described as mostly platelets
 (<a class="lec self" href="#clots-in-the-body">§1</a>,
 <a class="lec self" href="#three-shear-regimes">§3</a>).</li>
-<li>The mechanism follows from the flow at the site and not from the
-kind of vessel. Behind the device the blood in the sac is slow and stays
-long, so enzymes accumulate. The model assumes clotting where the shear
-rate is below 25 s⁻¹ and the residence time above 5 s
+<li>The flow at the site, and not the kind of vessel, indicates which
+mechanism dominates. Behind the device the blood in the sac is slow and
+stays long, so enzymes accumulate. The model assumes clotting where the
+shear rate is below 25 s⁻¹ and the residence time above 5 s
 (<a class="lec self" href="#clots-in-the-body">§1</a>,
 <a class="lec self" href="#wall-shear-rate-and-residence-time">§2</a>).</li>
 <li>The open area is 0.36 of the original one, so the radius is 0.6 of
@@ -3085,7 +3096,8 @@ physiology and fluid mechanics, or our own summary. The division into
 five layers, the names of the three ways of joining them, and the
 constructed questions are ours.</p>
 <div class="take">
-<p>Treat the regimes and the scaling of the shear rate as reliable, the
+<p>Treat the regimes, and the scaling of the shear rate for a round tube
+with a parabolic profile and the same flow rate, as reliable, the
 numerical thresholds as dependent on their experiment or model, and the
 results on closure as preliminary.</p>
 </div>
@@ -3971,6 +3983,6 @@ derive and explain what this lecture only introduces.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.28 · 2026-12-27 · 154 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.30 · 2026-12-27 · 154 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

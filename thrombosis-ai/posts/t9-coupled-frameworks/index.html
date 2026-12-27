@@ -570,7 +570,7 @@ canvas.pfa { cursor: default; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.23"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.25"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1349,8 +1349,9 @@ decides, and that needs the coupled run.</p>
 <div class="l1">
 <p><strong>In short.</strong> Few coupled models re-solve both sides at
 every step. The flow is usually held fixed for an interval and then
-computed anew, which places the answer between the frozen and the
-coupled one. In our constructed channel, re-solving every half of the
+computed anew. In our constructed channel, driven by a fixed pressure
+difference and with growth limited by delivery, this places the answer
+between the frozen and the coupled one, and re-solving every half of the
 growth time gives a clot height of 0.563 instead of 0.423. The first
 halving of the interval divides the error by almost three, and each
 later one by about two. The interval is a numerical parameter and needs
@@ -1361,7 +1362,8 @@ second by doing so.</p>
 </div>
 <p>The two answers of
 <a class="lec self" href="#one-way-and-two-ways">§1</a> are the extreme
-cases. A real computation lies between them, because the flow and the
+cases. A real computation exchanges information less often than the
+coupled one and more often than the frozen one, because the flow and the
 clot advance on different clocks. The flow in a vessel settles within a
 fraction of a heartbeat, whereas the clot takes minutes or hours, and
 the mesh around a growing clot has to be rebuilt whenever its shape
@@ -1382,10 +1384,15 @@ at that fixed rate, then repeat. The frozen flow of
 <a class="lec self" href="#one-way-and-two-ways">§1</a> is the case
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>ζ</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\Delta\zeta \to \infty</annotation></semantics></math>,
 and the coupled solution is the limit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>ζ</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta\zeta \to 0</annotation></semantics></math>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>ζ</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta\zeta \to 0</annotation></semantics></math>.
+Before reading on, predict on which side of the coupled curve a
+staggered run lies, and why: each interval uses the flow of its start,
+so the question is whether that flow is larger or smaller than the one
+the clot would receive later in the interval.</p>
 <p>Because the flow is always taken from the beginning of the interval,
-when the clot is at its smallest, every staggered answer overestimates
-the growth, so the curves approach the coupled one from above. Four
+when the clot is at its smallest, and in this channel a smaller clot
+lets more blood through, every staggered answer overestimates the
+growth, so the curves approach the coupled one from above. Four
 intervals, each half of the one before, give the heights at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ζ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\zeta = 1</annotation></semantics></math>
 <span class="calc">Halving the exchange interval | Δζ = 0.5: h(1) =
@@ -1454,6 +1461,27 @@ proportional to
 which also means that the difference between the last two answers is
 about as large as the error of the finer one. Two runs therefore give
 both the answer and an estimate of what is left.</p>
+<p>The side from which the staggered answers approach belongs to this
+channel, and the reverse case is our own derivation. If the flow rate is
+held fixed and attachment rises in proportion to the shear rate at the
+wall, as in the reversed case of
+<a class="lec self" href="#one-way-and-two-ways">§1</a>, the growth rate
+rises as the gap closes and the rate taken at the start of each interval
+is too low: at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ζ</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\zeta = 0.25</annotation></semantics></math>,
+intervals of 0.125, 0.0625, and 0.03125 give heights of 0.288, 0.319,
+and 0.340, which lie above the frozen 0.250 but below the coupled 0.370,
+so the staggered runs underestimate the growth and approach the coupled
+answer from below <span class="calc">A staggered run when the growth
+rate rises with the clot | Flow rate held fixed, attachment in
+proportion to the shear rate at the wall, which rises as (1 − h)^(−2):
+dh/dζ = (1 − h)^(−2) | Coupled: (1 − h)² dh = dζ, so 1 − (1 − h)³ = 3ζ
+and h = 1 − (1 − 3ζ)^(1/3), which closes the channel at ζ = 1/3 | Frozen
+flow: the shear rate stays at its initial value, so dh/dζ = 1 and h = ζ
+| At ζ = 0.25: frozen 0.250, coupled 0.370 | Δζ = 0.125: h = 0.288 | Δζ
+= 0.0625: h = 0.319 | Δζ = 0.03125: h = 0.340 | Each staggered answer
+lies below the coupled one and above the frozen one, and halving the
+interval brings it closer to the coupled one</span>.</p>
 <p>This is the same procedure that any time step requires, and it has
 the same failure mode. A single run with one interval says nothing,
 because the answer may be anywhere between the coupled and the frozen
@@ -1523,9 +1551,10 @@ belongs in the description of a model.</p>
 <div class="take">
 <p>Expect an interval and ask for it. When a paper gives no exchange
 frequency and no comparison of two, treat its coupled result as
-uncertain by an unknown amount between the coupled and the frozen
-answer, and look for the quantity that decides which end it lies
-nearer.</p>
+uncertain by an unknown amount, which in the channel of
+<a class="lec self" href="#one-way-and-two-ways">§1</a> lies between the
+coupled and the frozen answer, and look for the quantity that decides
+how large it is.</p>
 </div>
 </section>
 <section id="four-places-for-a-learned-part" class="core">
@@ -2693,8 +2722,8 @@ in this channel does not. The published model of clotting in a channel
 in <a class="lec self" href="#surrogates-of-a-coupled-solver">§5</a> has
 the opposite sign for another reason, washout: there slower flow carries
 fewer active enzymes away, so the loop reinforces itself.</li>
-<li><strong>Exchange.</strong> A staggered scheme lies between the two
-limits, always on the frozen side in the channel. Halving the interval
+<li><strong>Exchange.</strong> In the channel, a staggered scheme lies
+between the two limits, always on the frozen side. Halving the interval
 roughly halves the error once the interval is short enough, so two runs
 give both an answer and an estimate of what is left. Published coupled
 models of thrombosis rarely state the interval, and the framework of
@@ -2959,11 +2988,11 @@ the next question is how often the flow is recomputed
 one-way kind, and its authors say so.</li>
 <li>Ask for the same simulation with the interval halved, and for the
 change it produced in the quantity that the paper reports. If neither is
-available, treat the reported result as lying somewhere between the
-coupled answer and the answer with the flow frozen, and look for a
-statement about how far the clot had grown, because the two ends are
-close while the clot is small
-(<a class="lec self" href="#when-to-exchange">§2</a>).</li>
+available, treat the reported result as uncertain by an unknown amount,
+which in the channel would lie between the coupled answer and the answer
+with the flow frozen, and look for a statement about how far the clot
+had grown, because in the channel the two ends are close while the clot
+is small (<a class="lec self" href="#one-way-and-two-ways">§1</a>).</li>
 <li>It is a statement about agreement with that model on cases drawn
 from the same distribution as its training runs. Because the flow was
 frozen, the model itself cannot represent a clot that changes the flow,
@@ -3939,6 +3968,6 @@ older than the works above and applies to them unchanged.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.23 · 2026-12-27 · 119 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.25 · 2026-12-27 · 119 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

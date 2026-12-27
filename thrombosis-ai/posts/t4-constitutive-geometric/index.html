@@ -573,7 +573,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.30"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -734,15 +734,15 @@ everywhere.</p>
 <h2>1. Stretch, stress, and stored energy</h2>
 <div class="l1">
 <p><strong>In short.</strong> A soft material is described by how far it
-is stretched and by the force per area that it carries. The deformation
-is summarised by numbers that do not change when the sample is turned,
-the invariants, and three standard tests (pulling in one direction,
-pulling equally in two, and pulling in one while holding the other)
-produce different combinations of them. For an elastic material the
-stress follows from a stored energy, so that a law is a single function
-of the invariants. Fibrin networks and clots stiffen strongly as they
-are stretched, and clots also depend on time and on their history of
-loading.</p>
+is stretched and by the force per area that it carries. For a material
+that behaves alike in all directions, the deformation is summarised by
+numbers that do not change when the sample is turned, the invariants,
+and three standard tests (pulling in one direction, pulling equally in
+two, and pulling in one while holding the other) produce different
+combinations of them. For an elastic material the stress follows from a
+stored energy, so that a law is a single function of the invariants.
+Fibrin networks and clots stiffen strongly as they are stretched, and
+clots also depend on time and on their history of loading.</p>
 </div>
 <p>Machine learning describes a model by its inputs and outputs, and the
 same view helps here. A material law takes a deformation as input and
@@ -1805,11 +1805,15 @@ those of
 energy lost per unit time must never be negative, or the model material
 would create energy. An ordinary network can violate this where there
 are no data. Tac and colleagues built both the stored energy and the
-rule for the loss from neural ordinary differential equations, which
-meet the conditions for any weights. Trained on relaxation tests of a
-blood clot, brain tissue, rubber, and heart muscle, the model fitted its
-training data more closely than the closed-form law that it extends. For
-the clot, all evidence comes from three tests on one sample.</p>
+rule for the loss from neural ordinary differential equations, arranged
+so that each gives the derivative of a convex function with its minimum
+at zero, and this construction meets the conditions for any weights.
+Trained on relaxation tests of a blood clot, brain tissue, rubber, and
+heart muscle, the model fitted its training data more closely than the
+closed-form law that it extends. Tested on compression of rubber after
+training on relaxation, it was the more accurate at three of four rates,
+and the closed form at the fastest. For the clot, all evidence comes
+from three tests on one sample.</p>
 </div>
 <p><a class="lec self" href="#stretch-stress-and-stored-energy">§1</a>
 noted that a clot depends on its history of loading. This section adds
@@ -2606,11 +2610,13 @@ four pigs, one relaxation sample for a learned law, and a law learned
 from simulated fibrin networks.</p>
 </div>
 <ul>
-<li><strong>Stretch, stress, and energy.</strong> The deformation of a
-soft material that keeps its volume is summarised by two invariants, and
-each kind of test follows its own path through them. An elastic law is
-one stored energy, and the stress is its derivative. Clots and fibrin
-stiffen strongly, and clots also depend on time.</li>
+<li><strong>Stretch, stress, and energy.</strong> For a soft material
+that keeps its volume and behaves alike in all directions, the
+deformation enters the law through two invariants, and each kind of test
+follows its own path through them. A material with fibres also needs the
+stretch along the fibres. An elastic law is one stored energy, and the
+stress is its derivative. Clots and fibrin stiffen strongly, and clots
+also depend on time.</li>
 <li><strong>Six conditions.</strong> Thermodynamic consistency,
 objectivity, symmetry, incompressibility, the constitutive restrictions,
 and polyconvexity exclude impossible materials. Built into a network,
@@ -2625,12 +2631,16 @@ within 2%. In the study on rubber, three kinds of test made the result
 unique, and the law for nine sheep veins remained partly undetermined,
 as its authors state.</li>
 <li><strong>Time.</strong> A viscoelastic law must never create energy.
-Networks built from neural ordinary differential equations meet this for
-any weights, and they fitted the relaxation data of a clot, brain,
-rubber, and heart muscle more closely than the closed form. On rubber,
-tested on compression after training on relaxation, the closed form was
-the more accurate at the fastest of four rates. The clot data are three
-tests on one sample.</li>
+The law of Tac and colleagues meets this for any weights by its
+construction: neural ordinary differential equations, built to give
+rising functions that are zero at zero, are the derivatives of the parts
+of a creep potential that is convex and smallest at zero stress. The
+guarantee comes from this construction, not from neural ODEs as such.
+The law fitted the relaxation data of a clot, brain, rubber, and heart
+muscle more closely than the closed form. On rubber, tested on
+compression after training on relaxation, the closed form was the more
+accurate at the fastest of four rates. The clot data are three tests on
+one sample.</li>
 <li><strong>Solvers.</strong> A finite-element program needs the stress
 and its tangent at every integration point, and its answer, or the
 Newton steps on the way to it, can lie beyond the data, most of all when
@@ -2730,9 +2740,17 @@ points up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.25</annotation></semantics></math>.
 In a simulation of a clot it diverges at a stretch of 1.5. Name two
 possible causes.</li>
+<li>In the law of Tac and colleagues of
+<a class="lec self" href="#time-and-dissipation">§4</a>, neural ODEs
+give the derivatives of the parts of the creep potential, each part a
+function of one combination of the invariants of the stress. A team
+keeps this structure but replaces each neural ODE by an ordinary
+feed-forward network with biases, trained on the same relaxation tests.
+Which properties of the law are still guaranteed, which are not, and
+what does this mean for the dissipation?</li>
 </ol>
 <p><strong>Decide</strong></p>
-<ol start="9" type="1">
+<ol start="10" type="1">
 <li>You have a law found from uniaxial tests up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.3</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.3</annotation></semantics></math>
 and may make one further kind of test. Which do you choose, and
@@ -2764,8 +2782,9 @@ grow without limit, as <a class="figref" href="#fig-relax">Figure 3</a>
 shows. A fit holds only where the data are. Tac and colleagues found
 that a network trained to match an admissible creep potential still
 violated the condition, mostly outside the training range. Only a
-construction that holds for every weight, such as their neural ODEs,
-guarantees it everywhere.</li>
+construction that holds for every weight guarantees it everywhere, such
+as theirs, in which neural ODEs give the derivatives of the parts of a
+convex creep potential with its minimum at zero stress.</li>
 <li>It asks for the stress and for the tangent, the rate of change of
 the stress with the deformation, which Newton’s method needs. The answer
 itself can lie beyond the measured range. When a large load is applied
@@ -2828,12 +2847,49 @@ so that its stress falls or its tangent becomes wrong. The solver may
 also take first steps far beyond the answer, where the law is least
 constrained, or the law may lack a consistent tangent, so that Newton’s
 method converges slowly or not at all.</li>
+<li>Objectivity is still guaranteed, because the creep potential still
+sees the stress only through its invariants, which do not change when
+the sample is turned: the authors <span class="claim"
+src="2302.03598v1#S2.SS4.SSS1.p1">build it from the invariants of the
+stress</span><sup class="sn-ref"><a href="#note-25" title="Tac et al. 2023, Section 2.4 Evolution law for the matrix phase, ’2.4.1 Convex and objective creep potenti…">25a</a></sup>.
+What is no longer guaranteed are the three properties that the neural
+ODEs gave for any weights, and with them the proof of
+<a class="lec self" href="#time-and-dissipation">§4</a>. <span
+class="claim" src="2302.03598v1#S2.SS4.SSS1.p5">Each part of the creep
+potential is convex if its derivative rises, never decreases if its
+derivative is never negative, and is smallest at zero if its derivative
+is zero
+there</span><label id="note-48" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tac et al. 2023</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2302.03598v1#S2.SS4.SSS1.p5" target="_blank" rel="noopener" title="Tac et al. 2023, Section 2.4 Evolution law for the matrix phase, ’2.4.1 Convex and objective creep potenti…">§2.4.1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2302.03598v1#S2.SS4.SSS1.p2" target="_blank" rel="noopener" title="Tac et al. 2023, Section 2.4 Evolution law for the matrix phase, ’2.4.1 Convex and objective creep potenti…">§2.4.1, ¶2</a></span></span>,
+and the neural ODEs were chosen so that <span class="claim"
+src="2302.03598v1#S2.SS4.SSS1.p5">these three requirements hold before
+any
+training</span><sup class="sn-ref"><a href="#note-48" title="Tac et al. 2023, Section 2.4 Evolution law for the matrix phase, ’2.4.1 Convex and objective creep potenti…">48a</a></sup>.
+A feed-forward network with biases can fall somewhere, turn negative,
+and differ from zero at zero. The second property matters because the
+parts are functions of combinations of the invariants that are
+themselves convex, and such a composition is convex if <span
+class="claim" src="2302.03598v1#S2.SS4.SSS1.p2">the outer function is
+convex and never decreases in any of its
+arguments</span><sup class="sn-ref"><a href="#note-48" title="Tac et al. 2023, Section 2.4 Evolution law for the matrix phase, ’2.4.1 Convex and objective creep potenti…">48b</a></sup>.
+Without the three properties, the dissipation is non-negative only where
+training happens to make it so. Tac and colleagues found that <span
+class="claim" src="2302.03598v1#S3.p1">a feed-forward network fitted to
+an admissible creep potential still broke the condition, mostly beyond
+the training
+range</span><sup class="sn-ref"><a href="#note-25" title="Tac et al. 2023, Section 3 Results">25b</a></sup>,
+although there the network stood for the whole creep potential and not
+for its derivatives. The same holds for the stored energy: neural ODEs
+also give its derivatives with respect to the invariants, and, in our
+reading, a feed-forward network in their place would lose the guarantee
+of polyconvexity as well. Ask for the dissipation to be checked at
+stresses well beyond those of the training tests, or restore the
+construction.</li>
 <li>The equibiaxial test. Up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1.3</mn></mrow><annotation encoding="application/x-tex">\lambda = 1.3</annotation></semantics></math>
 the multiplier of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mn>2</mn></msub><annotation encoding="application/x-tex">I_2</annotation></semantics></math>
 term is 0.77 in uniaxial tension, 1.69 in equibiaxial tension, and 1 in
-pure shear <span class="calc">Exercise 9 | Up to λ = 1.3 the factor of
+pure shear <span class="calc">Exercise 10 | Up to λ = 1.3 the factor of
 the I₂ term is 1 ÷ 1.3 = 0.77 in uniaxial tension, 1.69 in equibiaxial
 tension, and 1 in pure shear</span>, so the equibiaxial test separates
 the two invariants most. Pure shear helps less.</li>
@@ -3033,16 +3089,16 @@ differential equations, with the construction that keeps the dissipation
 non-negative<sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.</li>
 <li>Leng et al. (2021): a learned law of fibrin networks inside a
 finite-element program, with the derivation of the tangent from the
-network<label id="note-48" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2101.11712" target="_blank" rel="noopener" data-title="Predicting the Mechanical Properties of Biopolymer Gels Using Neural Networks Trained on Discrete Fiber Network Data" data-authors="Yue Leng, Vahidullah Tac, Sarah Calve, Adrian Buganza Tepole">Leng et al. 2021 (neural network for fibrin gel mechanics)</a>, <em>Predicting the Mechanical Properties of Biopolymer Gels Using Neural Networks Trained on Discrete Fiber Network Data</em></span></span>.</li>
+network<label id="note-49" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2101.11712" target="_blank" rel="noopener" data-title="Predicting the Mechanical Properties of Biopolymer Gels Using Neural Networks Trained on Discrete Fiber Network Data" data-authors="Yue Leng, Vahidullah Tac, Sarah Calve, Adrian Buganza Tepole">Leng et al. 2021 (neural network for fibrin gel mechanics)</a>, <em>Predicting the Mechanical Properties of Biopolymer Gels Using Neural Networks Trained on Discrete Fiber Network Data</em></span></span>.</li>
 <li>Bazzi et al. (2026): a law for veins from a network of this family,
 with a careful account of what the data do not
-determine<label id="note-49" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.15229" target="_blank" rel="noopener" data-title="Data-Driven Discovery of a Hyperelastic Strain-Energy Function for Veins Using Constitutive Artificial Neural Networks" data-authors="Marisa Bazzi, Divya Adil, Gavin Mays, and 4 others">Bazzi et al. 2026</a>, <em>Data-Driven Discovery of a Hyperelastic Strain-Energy Function for Veins Using Constitutive Artificial Neural Networks</em></span></span>.</li>
+determine<label id="note-50" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.15229" target="_blank" rel="noopener" data-title="Data-Driven Discovery of a Hyperelastic Strain-Energy Function for Veins Using Constitutive Artificial Neural Networks" data-authors="Marisa Bazzi, Divya Adil, Gavin Mays, and 4 others">Bazzi et al. 2026</a>, <em>Data-Driven Discovery of a Hyperelastic Strain-Energy Function for Veins Using Constitutive Artificial Neural Networks</em></span></span>.</li>
 <li>Alheit et al. (2026): laws learned from displacement fields, with
 the distinction between recovering a law and generalising
-it<label id="note-50" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.14565" target="_blank" rel="noopener" data-title="CANN-EUCLID: unsupervised constitutive artificial neural network model discovery from full-field data" data-authors="Benjamin Alheit, Siddhant Kumar, Mathias Peirlinck">Alheit et al. 2026</a>, <em>CANN-EUCLID: unsupervised constitutive artificial neural network model discovery from full-field data</em></span></span>.</li>
+it<label id="note-51" for="sn-137" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-137" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.14565" target="_blank" rel="noopener" data-title="CANN-EUCLID: unsupervised constitutive artificial neural network model discovery from full-field data" data-authors="Benjamin Alheit, Siddhant Kumar, Mathias Peirlinck">Alheit et al. 2026</a>, <em>CANN-EUCLID: unsupervised constitutive artificial neural network model discovery from full-field data</em></span></span>.</li>
 <li>van Kempen et al. (2016): a closed-form law for developing clots and
 the experiments behind
-it<label id="note-51" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" data-title="A constitutive model for developing blood clots with various compositions and their nonlinear viscoelastic behavior">van Kempen et al. 2016</a>, <em>A constitutive model for developing blood clots with various compositions and their nonlinear viscoelastic behavior</em></span></span>.</li>
+it<label id="note-52" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4792371/" target="_blank" rel="noopener" data-title="A constitutive model for developing blood clots with various compositions and their nonlinear viscoelastic behavior">van Kempen et al. 2016</a>, <em>A constitutive model for developing blood clots with various compositions and their nonlinear viscoelastic behavior</em></span></span>.</li>
 <li>The background module on solid mechanics and constitutive models
 (<a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html" title="Background modules, M6">“Solid mechanics and constitutive models”</a>)
 derives stretch, stress, the hyperelastic and viscoelastic laws, and the
@@ -3743,6 +3799,6 @@ learned solvers that this lecture only introduces.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.28 · 2026-12-27 · 122 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.30 · 2026-12-27 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

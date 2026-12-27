@@ -567,7 +567,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.30"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.32"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2025,11 +2025,12 @@ one study on two test problems, intervals meant to hold 95% of the time
 held between 12% of the time, with a distance in the hidden layer, and
 100%, with a distance in the input space. Conformal prediction repairs
 this after training. It sorts the errors of the surrogate on solved
-cases that the training did not use and takes one of them, chosen by its
-rank, as the half-width. With 19 such cases and a target of 90%, it is
-the 18th smallest. The promise is an average over cases like those of
-the calibration. It says nothing for one patient, for a subgroup, or for
-a whole curve, and it fails when new cases differ from the calibration
+cases that the training did not use, absolute or relative to the
+prediction, and takes one of them, chosen by its rank, as the half-width
+in the same form. With 19 such cases and a target of 90%, it is the 18th
+smallest. The promise is an average over cases like those of the
+calibration. It says nothing for one patient, for a subgroup, or for a
+whole curve, and it fails when new cases differ from the calibration
 cases.</p>
 </div>
 <p><a class="lec self" href="#uncertain-inputs">§4</a> asked how an
@@ -2154,25 +2155,32 @@ of the series on physics-informed learning gives the proof.</p>
 the thrombin in the cavity after 20 heartbeats for new sets of reaction
 rates. It was trained on runs of the reduced model of
 <a class="lec self" href="#the-age-of-the-blood">§2</a>. Nineteen
-further runs, not used in training, are the calibration set. The
-absolute errors of the surrogate on them, in per cent of the surrogate’s
-prediction, are 2.4, 0.7, 5.3, 1.6, 3.1, 9.5, 0.4, 4.4, 2.2, 6.0, 1.1,
-3.7, 1.9, 4.9, 2.8, 1.3, 5.8, 3.3, and 4.0. For a target of 90%,
+further runs, not used in training, are the calibration set. The errors
+of the surrogate on them, each the absolute error divided by the
+surrogate’s prediction, are 2.4, 0.7, 5.3, 1.6, 3.1, 9.5, 0.4, 4.4, 2.2,
+6.0, 1.1, 3.7, 1.9, 4.9, 2.8, 1.3, 5.8, 3.3, and 4.0. For a target of
+90%,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.1</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">⌈</mo><mn>20</mn><mo>×</mo><mn>0.9</mn><mo stretchy="false" form="postfix">⌉</mo><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">k = \lceil 20 \times 0.9 \rceil = 18</annotation></semantics></math>.
-Sorted, the 18th error is 6.0%, so every new prediction is reported with
-±6.0%. Without ties among the errors, the expected coverage is exactly
-18 of 20, or 0.90, inside the general limits of 0.90 and 0.95 of
-Equation 1 <span class="calc">The rank for 90% with 19 cases | Rank =
-⌈(19 + 1) × 0.9⌉ = 18 | Sorted errors: 0.4, 0.7, 1.1, 1.3, 1.6, 1.9,
-2.2, 2.4, 2.8, 3.1, 3.3, 3.7, 4.0, 4.4, 4.9, 5.3, 5.8, 6.0, 9.5 | The
-18th is 6.0% | Expected coverage without ties: 18 ÷ 20 = 0.90 | General
-upper limit of Equation 1: 0.90 + 1 ÷ 20 = 0.95</span>. The largest
-error, 9.5%, is the one that the interval is allowed to miss. The
-reference is the reduced model, so the interval says how far the
-surrogate is from that model, and nothing about the full model or the
-blood.</p>
+Sorted, the 18th error is 6.0%, so every new prediction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\hat f(x)</annotation></semantics></math>
+is reported with ±6.0% of itself. This score is relative, in place of
+the absolute error of step 1, and the rule is the same. In units of
+thrombin the half-width is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>q</mi><mo accent="true">̂</mo></mover><mspace width="0.167em"></mspace><mover><mi>f</mi><mo accent="true">̂</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\hat q\,\hat f(x)</annotation></semantics></math>,
+so it grows with the prediction, whereas with the absolute error as the
+score it would be the same for every case. Without ties among the
+errors, the expected coverage is exactly 18 of 20, or 0.90, inside the
+general limits of 0.90 and 0.95 of Equation 1 <span class="calc">The
+rank for 90% with 19 cases | Rank = ⌈(19 + 1) × 0.9⌉ = 18 | Sorted
+errors: 0.4, 0.7, 1.1, 1.3, 1.6, 1.9, 2.2, 2.4, 2.8, 3.1, 3.3, 3.7, 4.0,
+4.4, 4.9, 5.3, 5.8, 6.0, 9.5 | The 18th is 6.0% | Expected coverage
+without ties: 18 ÷ 20 = 0.90 | General upper limit of Equation 1: 0.90 +
+1 ÷ 20 = 0.95</span>. The largest error, 9.5%, is the one that the
+interval is allowed to miss. The reference is the reduced model, so the
+interval says how far the surrogate is from that model, and nothing
+about the full model or the blood.</p>
 </div>
 <p>Two consequences of the rule are worth seeing. First, the half-width
 is one of the observed errors. A better model has smaller errors and
@@ -2714,26 +2722,36 @@ three sampled points</td>
 </tr>
 </tbody>
 </table>
-<p>The surrogate’s half-width becomes a standard deviation by dividing
-by 1.645, which assumes that its errors are roughly normal. The two
-spreads are independent, so they add as squares, and the 90% band is
-1.645 times the result. The mesh limit is added to the width. The bias
-is added on its own side only <span class="calc">One forecast composed |
-Surrogate: half-width 6.0% at 90%, as a standard deviation 6.0 ÷ 1.645 =
-3.65% | Spreads: √(3.65² + 8²) = 8.79% | 90% band of the spreads: 1.645
-× 8.79 = 14.5% | Numerical limit added: 14.5 + 1 = 15.5% | Bias of the
-reduced chemistry, one side only: from −35.5% to +15.5% | First order
-with the 14% of the results: from −29.5% | Second-order model, bias 5%:
-from −20.5% to +15.5%, with 2%: from −17.5% | All four squared together:
-±1.645 × √(3.65² + 8² + 1² + 20²) = ±36.0%</span>. With the first-order
-chemistry, the forecast lies between 35.5% below and 15.5% above the
-value of the full model. Put the other way round, the full model may lie
-well above the forecast, and only a little below it. The 20% is the
-authors’ summary, and their results give 14%, which would put the lower
-edge at 29.5% below. We keep the larger value. All these biases are
-those of thrombin. For activated protein C the paper reports errors that
-are, by our comparison of the reported results, about five to twelve
-times those of thrombin
+<p>The 6.0% of <a class="lec self" href="#intervals-that-hold">§5</a> is
+a per cent of the surrogate’s prediction, whereas the composed band is
+read in per cent of the reference value, and we treat the two as equal,
+although they differ because the same distance is divided by two
+different values: if the reference lies 6% above the prediction, 6.0% of
+the prediction is about 5.7% of the reference, and if it lies 6% below,
+about 6.4%, and the difference grows the further the reference lies from
+the prediction <span class="calc">Per cent of the prediction and per
+cent of the reference | Reference 6% above the prediction: 6.0 ÷ 1.06 =
+5.66% of the reference | Reference 6% below the prediction: 6.0 ÷ 0.94 =
+6.38% of the reference</span>. The surrogate’s half-width becomes a
+standard deviation by dividing by 1.645, which assumes that its errors
+are roughly normal. The two spreads are independent, so they add as
+squares, and the 90% band is 1.645 times the result. The mesh limit is
+added to the half-width. The bias is added on its own side only <span
+class="calc">One forecast composed | Surrogate: half-width 6.0% at 90%,
+as a standard deviation 6.0 ÷ 1.645 = 3.65% | Spreads: √(3.65² + 8²) =
+8.79% | 90% band of the spreads: 1.645 × 8.79 = 14.5% | Numerical limit
+added: 14.5 + 1 = 15.5% | Bias of the reduced chemistry, one side only:
+from −35.5% to +15.5% | First order with the 14% of the results: from
+−29.5% | Second-order model, bias 5%: from −20.5% to +15.5%, with 2%:
+from −17.5% | All four squared together: ±1.645 × √(3.65² + 8² + 1² +
+20²) = ±36.0%</span>. With the first-order chemistry, the forecast lies
+between 35.5% below and 15.5% above the value of the full model. Put the
+other way round, the full model may lie well above the forecast, and
+only a little below it. The 20% is the authors’ summary, and their
+results give 14%, which would put the lower edge at 29.5% below. We keep
+the larger value. All these biases are those of thrombin. For activated
+protein C the paper reports errors that are, by our comparison of the
+reported results, about five to twelve times those of thrombin
 (<a class="lec self" href="#the-age-of-the-blood">§2</a>), so a forecast
 of that substance would carry a much larger bias, below with the
 first-order chemistry, which underestimated all substances after 10
@@ -2903,14 +2921,15 @@ needed 64 simulations where random choice needed 128, at the cost of a
 new training in every round. Below a few dozen cases, random choice was
 as good or better.</li>
 <li><strong>Uncertain inputs.</strong> Sampling gives the spread of a
-result, at a cost that falls only with the square root of the number of
-runs. In one study of steady flow, 40 expensive runs and many cheap ones
-reproduced the spread of 600 expensive runs in a patient’s aneurysm, at
-about a thirteenth of the cost. The cheap model alone missed the mean
-flow in the aneurysm and underestimated the spread, and the input
-distribution was assumed.</li>
-<li><strong>Intervals.</strong> Conformal prediction takes the error of
-rank
+result. For independent runs with finite variance, four times as many
+runs halve the standard error of the sampled mean and cost about four
+times as much at a fixed cost per run. In one study of steady flow, 40
+expensive runs and many cheap ones reproduced the spread of 600
+expensive runs in a patient’s aneurysm, at about a thirteenth of the
+cost. The cheap model alone missed the mean flow in the aneurysm and
+underestimated the spread, and the input distribution was assumed.</li>
+<li><strong>Intervals.</strong> With the absolute error as the score,
+conformal prediction takes the error of rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil (n+1)(1-\alpha) \rceil</annotation></semantics></math>
 among
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -3082,9 +3101,9 @@ give 85% or 95%
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mn>4</mn><mn>2</mn></msup><mo>+</mo><msup><mn>3</mn><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sqrt{4^2 + 3^2} = 5\%</annotation></semantics></math>,
 and the 90% band is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.645</mn><mo>×</mo><mn>5</mn><mo>≈</mo><mn>8.2</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">1.645 \times 5 \approx 8.2\%</annotation></semantics></math>
-on each side, for normal errors. The mesh limit adds to the width: about
-±9.2%. The bias of up to 10% too low moves only the lower edge, so the
-forecast lies between about 19.2% below and 9.2% above the reference
+on each side, for normal errors. The mesh limit adds to the half-width:
+about ±9.2%. The bias of up to 10% too low moves only the lower edge, so
+the forecast lies between about 19.2% below and 9.2% above the reference
 model. These are our own estimates
 (<a class="lec self" href="#adding-errors">§6</a>).</li>
 <li>Each halving multiplies the cost by 16 in three dimensions, so two
@@ -4021,6 +4040,6 @@ guarantee and treats its variants.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.30 · 2026-12-27 · 163 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.32 · 2026-12-27 · 163 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

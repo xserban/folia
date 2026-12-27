@@ -1,9 +1,9 @@
 # Five layers and three shear regimes
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.28 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.30 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shankar et al. 2022, Author summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a blood clot is, how the flow decides the way in which it forms, and why a model of clotting is divided into layers. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation), or Research (opens the folded parts, with the attachment rule of one model and the Reynolds number). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture opens the series. It assumes experience with machine learning and no knowledge of blood flow or clotting.*
+*This lecture explains what a blood clot is, how the flow influences the way in which it forms, and why a model of clotting is divided into layers. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation), or Research (opens the folded parts, with the attachment rule of one model and the Reynolds number). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture opens the series. It assumes experience with machine learning and no knowledge of blood flow or clotting.*
 
 ## Introduction
 
@@ -21,7 +21,7 @@ The second case is a small vessel with a stenosis, a local narrowing. Shankar an
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-Before you choose or judge a model of clotting, establish two things: how fast the blood flows where the clot forms, because this decides the mechanism, and which question the model is to answer, because this decides the layer.
+Before you choose or judge a model of clotting, establish two things: how fast the blood flows where the clot forms, because this helps determine which mechanism dominates, and which question the model is to answer, because this decides the layer.
 
 ## Background: blood, clotting, and flow near a wall
 
@@ -63,7 +63,7 @@ Establish for every threshold in a paper whether it is a shear rate or a shear s
 
 ## 1. Clots in the body
 
-**In short.** A clot consists of platelets and of fibrin, with red cells trapped in the mesh. The groups whose work is read here describe clots of fast blood as mostly platelets, which can grow within minutes, and clots of slow blood as mostly fibrin with trapped red cells, which can take hours to begin. Three conditions favour the slow kind: slow flow, a changed wall, and blood that clots easily. A second set of three conditions describes the fast kind. Not the name of the vessel but the flow decides which of the two applies, and an aneurysm on an artery is an example.
+**In short.** A clot consists of platelets and of fibrin, with red cells trapped in the mesh. The groups whose work is read here describe clots of fast blood as mostly platelets, which can grow within minutes, and clots of slow blood as mostly fibrin with trapped red cells, which can take hours to begin. Three conditions favour the slow kind: slow flow, a changed wall, and blood that clots easily. A second set of three conditions describes the fast kind. The flow at the site, and not the name of the vessel, indicates which of the two is more likely to apply, and an aneurysm on an artery is an example.
 
 The components of the background section can be combined in different proportions, and the result differs in firmness, in colour, and in the time that it needs. These differences are not accidental. They reflect the conditions under which the clot formed, and they indicate what a model of it has to contain. We begin with the material, continue with the conditions, and then compare the time courses.
 
@@ -102,11 +102,11 @@ The two kinds of clot also differ in pace. The table collects times from the sou
 
 Two observations follow. First, the venous process is slower to begin, by a factor of the order of ten to a hundred. A vein valve produces no fast sequence of platelets on collagen: in the model of the fourth row, platelets and other cells collect slowly on a wall that exposes no collagen [Fogelson group, Earlier modeling of blood clotting (web page), ¶14], and thrombin follows only after enough of them have arrived. Second, the last row is of another kind than the others. The closure of an aneurysm, called *occlusion* in the papers, is judged on an image after months, and it depends on more than the first clot. The clot has to persist, and the vessel wall has to heal over the device. A simulation of 400 seconds of clotting therefore does not simulate closure. The authors of the virtual trial state that simulating outcomes after one year is not feasible, because the long response of the body is not understood well enough [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods].
 
-Characterise a clot by the flow at its site, because composition, conditions, and pace follow from it. “Arterial” or “venous” is a reliable label only if the flow is typical of that vessel. Compare the time that a model covers with the time that the question asks about.
+Characterise a clot by the flow at its site, because the sources read here relate composition, conditions, and pace to it. “Arterial” or “venous” is a reliable label only if the flow is typical of that vessel. Compare the time that a model covers with the time that the question asks about.
 
 ## 2. Wall shear rate and residence time
 
-**In short.** The wall shear rate describes how fast the blood moves close to the wall. In a tube it grows with the flow and falls with the third power of the radius. A narrowing that removes three quarters of the area halves the radius and therefore raises the shear rate at the wall eightfold. In slow flow a second quantity is needed as well, the residence time, which states how long the blood has already been in a region. A slow region in which the blood is constantly exchanged is less likely to clot than one in which it stays.
+**In short.** The wall shear rate describes how fast the blood moves close to the wall. In a tube it grows with the flow and falls with the third power of the radius. A narrowing that removes three quarters of the area halves the radius and therefore raises the shear rate at the wall eightfold, by the formula for a round tube with a parabolic profile and the same flow rate at both places. The factor compares two places at one moment, and not the throat before and after a clot has grown. In slow flow a second quantity is needed as well, the residence time, which states how long the blood has already been in a region. A slow region in which the blood is constantly exchanged is less likely to clot than one in which it stays.
 
 §1 used the words slow and fast without a number. To order the mechanisms of clotting, a measure is needed that can be computed for any vessel. The mean velocity is not suitable, because platelets and proteins react at the wall, where the velocity is zero, and the same mean velocity acts differently in a wide and in a narrow vessel. The wall shear rate is the usual choice. We first compute it for a straight tube and then for a narrowing, which is the main calculation of this lecture.
 
@@ -485,11 +485,11 @@ Write down the quantity that would settle your question, and choose the layer th
 
 ## 7. Summary
 
-**In short.** The flow at the site of a clot decides what it is made of, how fast it grows, and which mechanism a model has to contain. The wall shear rate measures this flow, and in slow blood the residence time is needed as well. The computation is divided into five layers, each with its own difficulty. Their results are tested against solvers, against experiments, or against outcomes, and these tests do not replace each other.
+**In short.** The flow at the site of a clot helps determine which mechanisms dominate, and the sources read here describe its composition and pace as tendencies that follow the flow. The flow therefore indicates which mechanism a model has to contain. The wall shear rate measures this flow, and in slow blood the residence time is needed as well. The computation is divided into five layers, each with its own difficulty. Their results are tested against solvers, against experiments, or against outcomes, and these tests do not replace each other.
 
 - **Clots.** Clots of slow flow are described as mostly fibrin with trapped red cells, and in one model of veins the production of thrombin accelerated only after hours. Clots of fast flow are described as mostly platelets, and in one simulation such a clot closed a narrowed small vessel within about three minutes. The composition is a tendency that three modelling groups report, without shares for a given shear rate. The flow at the site matters, and not whether the vessel is a vein or an artery.
-- **Shear rate.** A narrowing that removes the fraction $s$ of the area raises the wall shear rate by the factor $(1-s)^{-3/2}$. In slow flow, the residence time shows whether the reacting blood stays.
-- **Regimes.** From slow to fast, the clot is governed by the chemistry of coagulation, by activated platelets, and by von Willebrand factor. The order is well supported. The borders are a convention.
+- **Shear rate.** A narrowing that removes the fraction $s$ of the area raises the wall shear rate by the factor $(1-s)^{-3/2}$. This is an estimate for a round tube with a parabolic profile and the same flow rate upstream and at the throat. It compares two places at one moment. How the shear rate at the throat changes while a clot grows depends on whether the flow rate or the pressure difference is held constant. In slow flow, the residence time shows whether the reacting blood stays.
+- **Regimes.** From slow to fast, the clot is mainly governed by the chemistry of coagulation, by activated platelets, and by von Willebrand factor. The order is well supported. The borders are a convention.
 - **Layers.** Chemistry, cells, clot material, vessel flow, and patient cover too many scales for one model. They are joined by a summary, by an imposed condition, or by exchange.
 - **Difficulties.** The five layers are limited by fast reactions and thin layers, by the time step, by unknown laws, by shape and inflow, and by few outcomes. A learned method helps only if it addresses the difficulty that is present.
 - **Evidence.** A comparison with a solver, with an experiment, and with patients answer three different questions. A test in one shear regime does not cover the use in another.
@@ -532,7 +532,7 @@ In the running example these points come together. The device makes the blood in
 Answers
 
 1.  In slow flow the enzymes of the cascade stay near the wall and strengthen each other until thrombin is produced in large amounts. Such clots are described as mostly fibrin with trapped red cells. In very fast flow von Willebrand factor unrolls and catches platelets without prior activation. Such clots are described as mostly platelets (§1, §3).
-2.  The mechanism follows from the flow at the site and not from the kind of vessel. Behind the device the blood in the sac is slow and stays long, so enzymes accumulate. The model assumes clotting where the shear rate is below 25 s⁻¹ and the residence time above 5 s (§1, §2).
+2.  The flow at the site, and not the kind of vessel, indicates which mechanism dominates. Behind the device the blood in the sac is slow and stays long, so enzymes accumulate. The model assumes clotting where the shear rate is below 25 s⁻¹ and the residence time above 5 s (§1, §2).
 3.  The open area is 0.36 of the original one, so the radius is 0.6 of the original one, and the factor is $0.6^{-3} \approx 4.6$. The throat has about 2,300 s⁻¹, which is below the threshold. At 75% the factor is 8, which gives 4,000 s⁻¹, above the threshold. The estimate assumes a steady flow with a parabolic profile (§2).
 4.  The step has to stay below 2/200 s = 10 ms. Twenty minutes are 1,200 s, so at least 120,000 steps are needed, although the slow reaction has a time scale of 50 s (§5).
 5.  Five cells in 20 µm mean an edge of 4 µm, or 0.004 mm. The volume is π/6 × 5³ ≈ 65 mm³, so a uniform mesh needs about one billion cells. With an edge of 0.2 mm, about 8,000 are sufficient. A uniform mesh for the layer is wasteful, because the layer occupies only a thin region. The mesh should be refined at the wall alone, or the chemistry should be computed in another way, for example along the residence time (§5).
@@ -555,7 +555,7 @@ Three limitations concern the conclusions most.
 
 Statements without a coloured underline are general knowledge of physiology and fluid mechanics, or our own summary. The division into five layers, the names of the three ways of joining them, and the constructed questions are ours.
 
-Treat the regimes and the scaling of the shear rate as reliable, the numerical thresholds as dependent on their experiment or model, and the results on closure as preliminary.
+Treat the regimes, and the scaling of the shear rate for a round tube with a parabolic profile and the same flow rate, as reliable, the numerical thresholds as dependent on their experiment or model, and the results on closure as preliminary.
 
 Table of evidence
 

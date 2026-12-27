@@ -568,7 +568,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.24"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-27"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2544,12 +2544,13 @@ flow. A review of 17 learned models of risk for patients in hospital,
 with from 38 to 1,230 patients with a clot in the studies that give a
 count, found a pooled AUC of 0.85, with six of the studies at high risk
 of bias and two models tested in another centre. The meaning of an alarm
-depends on how common the clot is: with sensitivity and specificity of
-0.8, about 1 alarm in 25 is right where 1% of patients have a clot, and
-about 7 in 10 where 38% do. A mechanistic model of a clot in one femoral
-vein, run in the other leg of the same patient, matched the volume of
-the clot in the scan to within 4.2%. The veins are where the decisions
-are clearest and the flow models furthest from patients.</p>
+depends on how common the clot is: with sensitivity and specificity held
+at 0.8 in both settings, about 1 alarm in 25 is right where 1% of
+patients have a clot, and about 7 in 10 where 38% do. A mechanistic
+model of a clot in one femoral vein, run in the other leg of the same
+patient, matched the volume of the clot in the scan to within 4.2%. The
+veins are where the decisions are clearest and the flow models furthest
+from patients.</p>
 </div>
 <p>The veins differ from the earlier settings in two ways. The decisions
 are made for very many patients, in hospital wards, and the models in
@@ -2717,14 +2718,16 @@ returns to this relation for its own case, and
 treats the choice of a threshold (see
 <a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 11">Lecture 11</a>
 <a class="lec" href="../t8-credibility-priorities/index.html#error-and-threshold" title="Credibility, rules, and open problems, section 3">§3</a>).</p>
-<p>The same model can thus be useful in a group of patients in whom
-clots are common and nearly useless in one in which they are rare, with
-the same AUC. A study that reports only the AUC leaves out the number
-that the ward needs.</p>
+<p>The same model, with the same sensitivity and specificity, can thus
+be useful in a group of patients in whom clots are common and nearly
+useless in one in which they are rare. A study that reports only the AUC
+leaves out the number that the ward needs.</p>
 <div class="take">
 <p>Before you use a sensitivity and a specificity, put in the prevalence
-of the setting and compute the share of right alarms. The same rule
-gives 4% right alarms at a prevalence of 1% and 71% at 38%.</p>
+of the setting and compute the share of right alarms. With sensitivity
+and specificity held at 0.8, the same rule gives 4% right alarms at a
+prevalence of 1% and 71% at 38%. Whether they hold in a new setting is a
+separate question to check.</p>
 </div>
 <h3 id="a-mechanistic-model-of-one-vein">A mechanistic model of one
 vein</h3>
@@ -2780,14 +2783,16 @@ kinetic constants of a model of clotting chemistry, a simulation grows a
 clot with these constants, and a classifier predicts a second clot from
 the simulated clot size and six blood values. In 70 held-out patients
 with 15 second clots, the classifier reached an AUC of 0.872, against
-0.537 without the clot size, a value made optimistic because the network
-was chosen with results on these patients, and the paper suggests the
-same for the classifier. The simulated thrombin potential, before any
-clot was grown, already reached 0.851 on the same patients. The authors
-themselves warn that the clot size was fitted with knowledge of the
-outcomes, so the result supports the pipeline as a predictor and not the
-simulation as biology. Most second clots came after treatment had
-stopped, and the simulated ten minutes stand for years of follow-up.
+0.537 without the clot size. In our reading this value is exposed to an
+upward bias, because the network was chosen with results on these
+patients, and the paper suggests the same for the classifier, but how
+far this one value differs from the performance on new patients is not
+known. The simulated thrombin potential, before any clot was grown,
+already reached 0.851 on the same patients. The authors themselves warn
+that the clot size was fitted with knowledge of the outcomes, so the
+result supports the pipeline as a predictor and not the simulation as
+biology. Most second clots came after treatment had stopped, and the
+simulated ten minutes stand for years of follow-up.
 <a class="lec" href="../t8-credibility-priorities/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 11">Lecture 11</a>
 judges the study in full.</p>
 </div>
@@ -2950,14 +2955,16 @@ classifiers were chosen on the training patients
 alone</span><sup class="sn-ref"><a href="#note-67" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…">67c</a></sup>,
 but the classifier reported below is the one of <span class="claim"
 src="url_mdpi-com-2571-8800-9-4-31#p128">thirteen</span><sup class="sn-ref"><a href="#note-67" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…">67c</a></sup>
-with the highest AUC on the same test patients. Both choices make the
-reported values optimistic, by an amount that the paper does not
-estimate. This reading is ours. On the test patients, <span
-class="claim" src="url_mdpi-com-2571-8800-9-4-31#p129">the best
-classifier, a gradient-boosted tree, reached an AUC of 0.872 (95%
-interval 0.768 to 0.956), an accuracy of 0.886, a specificity of 0.909,
-and a sensitivity of 0.800, but its intervals overlapped those of every
-other
+with the highest AUC on the same test patients. A choice made on the
+test patients biases such values upward on average, so they are no
+longer independent estimates. How far, and even in which direction,
+these values differ from the performance on new patients is unknown, and
+the paper does not estimate the bias. This reading is ours. On the test
+patients, <span class="claim"
+src="url_mdpi-com-2571-8800-9-4-31#p129">the best classifier, a
+gradient-boosted tree, reached an AUC of 0.872 (95% interval 0.768 to
+0.956), an accuracy of 0.886, a specificity of 0.909, and a sensitivity
+of 0.800, but its intervals overlapped those of every other
 classifier</span><sup class="sn-ref"><a href="#note-67" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…">67c</a></sup>.
 With 15 events the rates become small counts: 12 second clots found and
 3 missed, 5 false alarms among 55 patients without one, and a rule that
@@ -2976,23 +2983,37 @@ src="url_mdpi-com-2571-8800-9-4-31#p127">the clot size alone did not
 significantly separate the patients with and without a second clot in
 the test
 set</span><label id="note-68" for="sn-212" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-212" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">A Hybrid Mechanistic–Machine Learning Framework for Patient-</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.3. Patient-Specific Clot Growth Simulation">3.3. Patient-Specific Clot Growth Simulation</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.1. Metaheuristic Optimization and Model Performance">4.1. Metaheuristic Optimization and Model Performance</a></span></span>.
-Its value lies in combination with the blood counts. The stage before
-the clot growth already separated the test patients: <span class="claim"
-src="url_mdpi-com-2571-8800-9-4-31#p140">the simulated thrombin
-potential of the chosen network had an AUC of
+<span class="claim" src="url_mdpi-com-2571-8800-9-4-31#p127">The authors
+take this as a reason to combine it with the blood
+counts</span><sup class="sn-ref"><a href="#note-68" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.3. Patient-Specific Clot Growth Simulation">68a</a></sup>.
+On 15 events, and on test patients that also chose the model, the two
+results do not show that its value arises only in combination. The stage
+before the clot growth already separated the test patients: <span
+class="claim" src="url_mdpi-com-2571-8800-9-4-31#p140">the simulated
+thrombin potential of the chosen network had an AUC of
 0.851</span><sup class="sn-ref"><a href="#note-68" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.1. Metaheuristic Optimization and Model Performance">68b</a></sup>,
 and, thresholded at its cutoff, it <span class="claim"
 src="url_mdpi-com-2571-8800-9-4-31#p140">missed one of the 15 second
 clots and raised 6 false alarms among the 55 patients without
 one</span><sup class="sn-ref"><a href="#note-68" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.1. Metaheuristic Optimization and Model Performance">68b</a></sup>,
 against 3 missed and 5 false alarms for the full pipeline. By this
-comparison, which is ours, the clot growth and the classifier raised the
-AUC from 0.851 to 0.872 on the same 15 events, so most of the separation
-was present before a clot was simulated. The value 0.851 is optimistic
-for the same reason as 0.872, because the network was chosen with these
-test results.</p>
+comparison, which is ours, adding the clot growth, the six blood values,
+and the classifier moved the AUC from 0.851 to 0.872 on the same 15
+events, a difference that the paper does not test and that is small
+against the interval of 0.872 (0.768 to 0.956), so most of the
+separation was present before a clot was simulated. The value 0.851 is
+exposed to the same upward bias as 0.872, because the network was chosen
+with these test results. Our proposal for a comparison that would show
+what the clot growth adds to prediction is to fit four models, the blood
+values alone, the thrombin potential alone, both together, and the blood
+values with the clot size, and to report paired intervals for the
+differences in AUC. All four would be tested on the same splits, in
+which the whole cohort is divided repeatedly into a training part and a
+test part, and inside each training part everything would be fitted and
+chosen anew, including the fitting of the network and its kinetic
+constants to the outcomes.</p>
 <p>The authors reported calibration and call it <span class="claim"
-src="url_mdpi-com-2571-8800-9-4-31#p134">acceptable</span><label id="note-69" for="sn-215" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-215" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">A Hybrid Mechanistic–Machine Learning Framework for Patient-</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility">3.5. Calibration and Clinical Utility</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.5. Binary Classification of RVTE Risk">4.5. Binary Classification of RVTE Risk</a></span></span>:
+src="url_mdpi-com-2571-8800-9-4-31#p134">acceptable</span><label id="note-69" for="sn-216" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-216" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">A Hybrid Mechanistic–Machine Learning Framework for Patient-</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility">3.5. Calibration and Clinical Utility</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.5. Binary Classification of RVTE Risk">4.5. Binary Classification of RVTE Risk</a></span></span>:
 <span class="claim" src="url_mdpi-com-2571-8800-9-4-31#p134">both the
 calibration intercept and slope had intervals that included their ideal
 values, and the observed rate of second clots rose from 0% in the fifth
@@ -3033,12 +3054,12 @@ generalises</span><sup class="sn-ref"><a href="#note-69" title="A Hybrid Mechani
 In our reading, an estimate without bias also requires that every choice
 was made on the training patients, which the choice of the network by
 its test results contradicts. We therefore read the result as an
-optimistic estimate for new patients of this clinic. It does not show
-that the simulated clot growth carries information about blood beyond
-what the network learned from the outcomes. For that, the authors ask
-for <span class="claim" src="url_mdpi-com-2571-8800-9-4-31#p155">a test
-on patients kept away from all fitting, the optimisation of the
-chemistry
+estimate for new patients of this clinic that is exposed to an upward
+bias of unknown size. It does not show that the simulated clot growth
+carries information about blood beyond what the network learned from the
+outcomes. For that, the authors ask for <span class="claim"
+src="url_mdpi-com-2571-8800-9-4-31#p155">a test on patients kept away
+from all fitting, the optimisation of the chemistry
 included</span><sup class="sn-ref"><a href="#note-69" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.5. Binary Classification of RVTE Risk">69b</a></sup>.</p>
 <p>A count makes the caution concrete, and it is our own. The network of
 stage 1 has 548 weights. They were fitted to separate 34 training
@@ -3051,13 +3072,13 @@ weights | Events in the training partition: 34 of 165 | Classifier with
 models names more than 10 events per variable as the usual guideline for
 regression models</span>, against the guideline of <span class="claim"
 src="pmc_PMC13246386#p44">more than 10 events per
-variable</span><label id="note-70" for="sn-223" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-223" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p44">Liu et al. 2026 (DVT prediction review), Results of quality assessment</a></span></span>
+variable</span><label id="note-70" for="sn-224" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13246386/" target="_blank" rel="noopener" title="paragraph p44">Liu et al. 2026 (DVT prediction review), Results of quality assessment</a></span></span>
 that the review of <a class="lec self" href="#veins">§6</a> applies. The
 guideline is meant for regression models, and a tree ensemble is not
 one, so the comparison is a rough measure of how many outcomes stand
 behind each fitted choice. The network’s size follows from the formula
 of the paper, <span class="claim"
-src="url_mdpi-com-2571-8800-9-4-31#p35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>θ</mi></msub><mo>=</mo><msub><mi>n</mi><mi>n</mi></msub><msub><mi>n</mi><mi>f</mi></msub><mo>+</mo><msub><mi>n</mi><mi>n</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub><msub><mi>n</mi><mi>n</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">n_\theta = n_n n_f + n_n + n_k n_n + n_k</annotation></semantics></math></span><label id="note-71" for="sn-224" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-224" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">A Hybrid Mechanistic–Machine Learning Framework for Patient-</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.2. Hybrid Model, ‘2.2.2. ANN Architecture and Parameterization’">2.2. Hybrid Model, ‘2.2.2. ANN Architecture and Parameterization’</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4. Discussion">4. Discussion</a></span></span>,
+src="url_mdpi-com-2571-8800-9-4-31#p35"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>θ</mi></msub><mo>=</mo><msub><mi>n</mi><mi>n</mi></msub><msub><mi>n</mi><mi>f</mi></msub><mo>+</mo><msub><mi>n</mi><mi>n</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub><msub><mi>n</mi><mi>n</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">n_\theta = n_n n_f + n_n + n_k n_n + n_k</annotation></semantics></math></span><label id="note-71" for="sn-225" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-225" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">A Hybrid Mechanistic–Machine Learning Framework for Patient-</span>, <span class="pl">a</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.2. Hybrid Model, ‘2.2.2. ANN Architecture and Parameterization’">2.2. Hybrid Model, ‘2.2.2. ANN Architecture and Parameterization’</a>; <span class="pl">b</span> <a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4. Discussion">4. Discussion</a></span></span>,
 with 18 inputs, <span class="claim"
 src="url_mdpi-com-2571-8800-9-4-31#p141">a hidden layer of 20
 units</span><sup class="sn-ref"><a href="#note-68" title="A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.1. Metaheuristic Optimization and Model Performance">68b</a></sup>,
@@ -3085,7 +3106,7 @@ Seconds and years
 <p>The pipeline runs on three clocks. The chemistry of stage 2 <span
 class="claim" src="url_mdpi-com-2571-8800-9-4-31#p42">is integrated over
 a time from 0 to
-10</span><label id="note-72" for="sn-228" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-228" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="paragraph p42">A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.2. Hybrid Model, ‘2.2.3. ODE System and Thrombin Generation’</a></span></span>,
+10</span><label id="note-72" for="sn-229" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-229" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="paragraph p42">A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.2. Hybrid Model, ‘2.2.3. ODE System and Thrombin Generation’</a></span></span>,
 whose unit we could not find in the paper, the clot of stage 3 grows for
 10 minutes, and the second clots were observed over up to 5 years. The
 simulated growth covers about one part in 260,000 of the follow-up <span
@@ -3120,7 +3141,7 @@ of risk</h3>
 src="url_mdpi-com-2571-8800-9-4-31#p168">external validation in
 independent, prospectively collected, multicentre cohorts is required
 before the framework could inform decisions on extended
-prevention</span><label id="note-73" for="sn-230" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-230" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="paragraph p168">A Hybrid Mechanistic–Machine Learning Framework for Patient-, 5. Conclusions</a></span></span>,
+prevention</span><label id="note-73" for="sn-231" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-231" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" title="paragraph p168">A Hybrid Mechanistic–Machine Learning Framework for Patient-, 5. Conclusions</a></span></span>,
 and name <span class="claim"
 src="url_mdpi-com-2571-8800-9-4-31#p165">bleeding as an outcome still to
 be
@@ -3203,17 +3224,18 @@ flow
 (<a class="lec self" href="#coronary-and-carotid-arteries">§5</a>).</li>
 <li><strong>Veins.</strong> Learned models of risk in hospital reach a
 pooled AUC of 0.85 with high heterogeneity and few external tests, and
-the share of right alarms depends on how common the clot is. A
-mechanistic model, run in the other leg of one man, matched the volume
-of the clot in his scan (<a class="lec self" href="#veins">§6</a>).</li>
+at a fixed sensitivity and specificity the share of right alarms depends
+on how common the clot is. A mechanistic model, run in the other leg of
+one man, matched the volume of the clot in his scan
+(<a class="lec self" href="#veins">§6</a>).</li>
 <li><strong>Second clots.</strong> A pipeline from blood values through
 chemistry and clot growth to a classifier reached an AUC of 0.872 on 15
-test events, an optimistic value because the network was chosen with the
-test results (and, the paper suggests, the classifier), and the
-simulated thrombin potential alone already reached 0.851 on the same
-patients. Its clot size was fitted with knowledge of the outcome, so the
-result supports the pipeline as a predictor, not the simulation as
-biology
+test events, a value exposed, in our reading, to an upward bias because
+the network was chosen with the test results (and, the paper suggests,
+the classifier), and the simulated thrombin potential alone already
+reached 0.851 on the same patients. Its clot size was fitted with
+knowledge of the outcome, so the result supports the pipeline as a
+predictor, not the simulation as biology
 (<a class="lec self" href="#from-blood-values-to-a-second-clot">§7</a>).</li>
 </ul>
 <div class="take">
@@ -3631,7 +3653,8 @@ externally tested</td>
 <td style="text-align: left;">Study of second clots</td>
 <td style="text-align: left;">patients, retrospective, one clinic</td>
 <td style="text-align: left;">235 patients, 70 tested, 15 test events,
-network and classifier chosen with test results, no external test</td>
+network chosen with test results, classifier probably as well, no
+external test</td>
 </tr>
 </tbody>
 </table>
@@ -3642,10 +3665,10 @@ network and classifier chosen with test results, no external test</td>
 <li>García-Villalba et al. (2021): the six-patient study of the
 appendage, with its comparison of moving and fixed walls and its own
 discussion of
-limits<label id="note-74" for="sn-232" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-232" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" data-title="Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk">García-Villalba et al. 2021</a>, <em>Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk</em></span></span>.</li>
+limits<label id="note-74" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.596596/full" target="_blank" rel="noopener" data-title="Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk">García-Villalba et al. 2021</a>, <em>Demonstration of Patient-Specific Simulations to Assess Left Atrial Appendage Thrombogenesis Risk</em></span></span>.</li>
 <li>De Vecchi et al. (2026): a statement on digital twins of thrombosis,
 with the clinical decisions in atrial fibrillation, venous clots, and
-atherosclerosis<label id="note-75" for="sn-233" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-233" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>, <em>Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions</em></span></span>.</li>
+atherosclerosis<label id="note-75" for="sn-234" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-234" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://livrepository.liverpool.ac.uk/3200530/1/1009539.pdf" target="_blank" rel="noopener" data-title="Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions">de Vecchi et al. 2026</a>, <em>Digital Twins for Predictive Modelling of Thrombosis and Stroke Risk: Current Approaches and Future Directions</em></span></span>.</li>
 <li>Fournel et al. (2025): learned volumes of the false lumen in two
 centres, a model of how to report a marker on
 outcomes<sup class="sn-ref"><a href="#note-30" title="Fournel et al. 2025 (false-lumen volumes)">30a</a></sup>.</li>
@@ -3654,7 +3677,7 @@ simple forecasts, and a frank result on simulated
 flow<sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.</li>
 <li>The study of second clots, read with its section on limitations,
 which states the central caution
-itself<label id="note-76" for="sn-236" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-236" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" data-title="A Hybrid Mechanistic–Machine Learning Framework for Patient-Specific Thrombin Generation and Interpretable Prediction of Recurrent Venous Thromboembolism">A Hybrid Mechanistic–Machine Learning Framework for Patient-</a></span></span>.</li>
+itself<label id="note-76" for="sn-237" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-237" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.mdpi.com/2571-8800/9/4/31" target="_blank" rel="noopener" data-title="A Hybrid Mechanistic–Machine Learning Framework for Patient-Specific Thrombin Generation and Interpretable Prediction of Recurrent Venous Thromboembolism">A Hybrid Mechanistic–Machine Learning Framework for Patient-</a></span></span>.</li>
 <li><a class="lec" href="../t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">Lecture 3</a>
 for the learned models of flow on meshes,
 <a class="lec" href="../t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">Lecture 6</a>
@@ -4357,6 +4380,6 @@ for the judgement of the study of second clots.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.24 · 2026-12-27 · 227 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-27 · 228 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
