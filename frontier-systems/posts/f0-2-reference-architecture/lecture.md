@@ -1,6 +1,6 @@
 # Reference architecture of the training and serving stack
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f0-2-reference-architecture/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f0-2-reference-architecture/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture describes the systems with which large language models are trained, evaluated, and served: the scheduler, the trainer, the data platform, the storage, the evaluation service, the serving fleet, and the services around them. It explains how each works in outline and how they depend on each other. A reference architecture is a general plan of such systems, which represents no particular organisation. Select a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked examples and one formula), or Research (adds one derivation, on the amount of data that must be in flight to use the full bandwidth of a long-distance link). Folded boxes contain comparisons, tables, and further examples, and the text can be understood without them. Terms with a dotted underline show a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 describes the stages of a model’s life and is recommended as preparation.*
@@ -198,11 +198,11 @@ A synchronous trainer is as fast as its slowest process and as reliable as all i
 
 A model learns from what the data platform delivers, and the trainer cannot check whether this is right. The platform has two parts, which differ in their speed and in their machines.
 
-**Preparation** takes place before the run. Raw documents, images, and code are collected, filtered, and freed of duplicates, and then mixed in chosen proportions. Text is usually converted into tokens in advance. Most of this work runs on machines without accelerators, although some steps, such as the transcription of documents by a model, require them (see Lecture 2.1 §3). Its result is a dataset with a version. If every team prepared its own data, two runs intended to differ in one setting could also differ in their data. Lectures 2.1 to 2.4 treat these steps.
+**Preparation** takes place before the run. Raw documents, images, and code are collected, filtered, and freed of duplicates, and then mixed in chosen proportions. Text is usually converted into tokens (see Lecture 2.4) in advance. Most of this work runs on machines without accelerators, although some steps, such as the transcription of documents by a model, require them (see Lecture 2.1 §3). Its result is a dataset with a version. If every team prepared its own data, two runs intended to differ in one setting could also differ in their data. Lectures 2.1 to 2.5 treat these steps.
 
 **Delivery** takes place during the run. The *data loader* determines which samples belong to the next batch, reads them from the storage, brings them into the form that the trainer requires, and places the batch in memory. It works ahead: while the GPUs compute one step, it prepares the data of future steps [Chen et al. 2026 (OSDI), Section 2.1 Pre-training Data Pipeline]. As long as this preparation takes less time than a step, the GPUs never wait for it. Each process must receive different samples, and all together must follow one order. The loader can be a part of the trainer or a service. Poolside, a company that builds coding models, runs such a service, which mixes the sources in given proportions, and keeps the composition of the whole batch consistent across the machines [Abadji et al. 2026, Section 3.1 Architecture & Training, ‘Data Loading and Checkpointing’].
 
-**How it fails.** Two kinds of failure have to be distinguished. If the data arrive *too late*, the GPUs are idle at the start of the step, and the throughput falls. This is visible at once. For text the volume is small, so the cause is usually a fault in the storage or in the loader, as in the run of SmolLM3 (§7). For images and video, the decoding of a single long sample can delay all processes, since they wait for each other (see Lecture 2.4 §8). If the data are *wrong*, for example repeated, badly shuffled, or converted with another tokenizer, the throughput is normal and no error is reported. Only the loss or a later evaluation may show it.
+**How it fails.** Two kinds of failure have to be distinguished. If the data arrive *too late*, the GPUs are idle at the start of the step, and the throughput falls. This is visible at once. For text the volume is small, so the cause is usually a fault in the storage or in the loader, as in the run of SmolLM3 (§7). For images and video, the decoding of a single long sample can delay all processes, since they wait for each other (see Lecture 2.5 §4). If the data are *wrong*, for example repeated, badly shuffled, or converted with another tokenizer, the throughput is normal and no error is reported. Only the loss or a later evaluation may show it.
 
 **Its connection with the scheduler.** Data have a place, and a job can run efficiently only near them. A scheduler that knows where the data are can place the job beside them, or have the data moved before the job starts.
 
@@ -435,7 +435,7 @@ Plan with the size for your kind of data: a dataset with images and video can be
 
 A trainer reads its data in batches, one for each step. For text the volume of data is seldom a limit. In one published run, by our estimate, the whole cluster read only about 36 MB per second (see the folded part “How much text a cluster reads per second” below).
 
-Images and video are different. The batches are loaded and preprocessed in advance, while the GPUs compute, but this can take longer than the computation. In a run at ByteDance about 94% of the loading time was spent on preprocessing [Chen et al. 2026 (OSDI), Section 5.2 Transformation Stalls], for example on decoding video. Lecture 2.4 §8 explains how teams shorten it.
+Images and video are different. The batches are loaded and preprocessed in advance, while the GPUs compute, but this can take longer than the computation. In a run at ByteDance about 94% of the loading time was spent on preprocessing [Chen et al. 2026 (OSDI), Section 5.2 Transformation Stalls], for example on decoding video. Lecture 2.5 §4 explains how teams shorten it.
 
 Both kinds share a requirement that is easily overlooked: the position in the data. A run that lasts for weeks will be interrupted many times. When it resumes, it has to know which batches it has already used and in which order the remaining ones should follow. Otherwise some data are read twice and others never. This position belongs in the checkpoint, together with the weights.
 
@@ -463,7 +463,7 @@ Three published designs differ in how they deliver data to the trainer and in wh
 | What determines the order | the trainer     | the list                  | the service      |
 | When text is tokenised    | before training | during training           | not described    |
 
-Lecture 2.4 §7 explains loaders whose order is independent of the number of machines.
+Lecture 2.5 §3 explains loaders whose order is independent of the number of machines.
 
 Before a run resumes on a different number of machines, identify the component that determines the order of the data.
 

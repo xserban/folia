@@ -1,6 +1,6 @@
 # Attention and its alternatives
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.20 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yuan et al. 2025a, Section 3.1 Background], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how attention works, why it becomes expensive with long contexts, and which designs reduce its cost. Each design is examined by the same four questions: what it saves, what is lost, what the evidence is, and at which scale it was obtained. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the results of single studies and consequences for other parts of a model). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.2.*
@@ -209,7 +209,7 @@ Moonshot adopted latent attention for Kimi K2 but halved the number of heads to 
 
 #### Consequences for normalisation and position (research level)
 
-In the rearranged form, the keys of the single heads are never computed. Whatever requires them is no longer available. One example is the normalisation of queries and keys, which many models use to limit the attention scores (see Lecture 3.1 §2). Moonshot notes that it cannot be applied to latent attention, because the keys are not fully materialised during inference [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Training instability when sc…]. Kimi K2 limits the scores through the optimiser instead (see Lecture 3.3 §8).
+In the rearranged form, the keys of the single heads are never computed. Whatever requires them is no longer available. One example is the normalisation of queries and keys, which many models use to limit the attention scores (see Lecture 3.1 §2). Moonshot notes that it cannot be applied to latent attention, because the keys are not fully materialised during inference [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Training instability when sc…]. Kimi K2 limits the scores through the optimiser instead (see Lecture 3.6 §6).
 
 The small rotated key can be omitted if other layers supply the order of the tokens. In Kimi Linear, a hybrid model (§6), the full layers have no position encoding, so that they can be run as pure multi-query attention [Team et al. 2025c, Section 4 The Kimi Linear Model Architecture, ‘No Position Encoding (NoPE) for MLA Layers’]. Qwen decided against this for its hybrid, because after post-training the variant without positions failed to end its answers much more often [Qiu et al. 2026c, Section 2.1 Attention, ‘GDN Parameterization’].
 

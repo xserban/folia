@@ -1,6 +1,6 @@
 # Scaling laws and experiment design
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-0-scaling-laws/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-0-scaling-laws/ · Version 0.16 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hoffmann et al. 2022, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training run that can be afforded only once is planned from far smaller runs: how the loss depends on model size and data, how such a law is fitted and extended, how serving changes the best size, and how small experiments decide between designs. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with one formula, its worked numbers, and the calculations), or Research (adds laws in which size and data interact, the cost of a scaling study, laws from public models, capability after reinforcement learning, and the disagreements between laws for mixtures of experts). Closed boxes hold derivations, further results, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 2.3, and opens Part 3.*
@@ -223,7 +223,7 @@ A forecast is tested when a team fits a law to small runs, states the expected f
 
 Delphi is a suite of dense models of the Marin project. Its first recipe produced a law that fitted the small runs cleanly and then failed at 30 and 300 times their compute. The author regards the learning rate as the probable main cause [Scaling Laws That Extrapolate 300× past the Fit, Delphi attempt 2: How do you fix a broken scaling suite?]: the longest runs used large batches and learning rates too high for their length. With a corrected rule for the learning rate, the same small budgets forecast the run at $10^{23}$ operations within 0.2%, and the author calls this forecast pre-registered [Scaling Laws That Extrapolate 300× past the Fit, ¶1]. Reflection’s forecast for Beam 2.0 was fitted to the smaller scaling-ladder tiers (T1–T3) [Reflection 2026, Beam 2.0 post, Perplexity evaluation methodology] and missed by about 1% over a factor of 361 in compute, measured in bits per byte (see Lecture 2.3, Background). The compute of Beam 2.0 and of its largest fitted run in the table are our estimates from $6ND$. Reflection’s post does not say when the forecast was fixed.
 
-A law therefore describes a recipe, including its rules for changing the learning rate and batch size with size and length (see Lecture 3.3 §5), and a clean fit does not show that those rules hold further out.
+A law therefore describes a recipe, including its rules for changing the learning rate and batch size with size and length (see Lecture 3.6 §3), and a clean fit does not show that those rules hold further out.
 
 Test the recipe, not only the fit: run at least one model well beyond the fitted range before relying on the forecast.
 
@@ -253,7 +253,7 @@ Budget the tuning of the small runs as part of the scaling study, because an unt
 
 #### Comparing models by their loss (research level)
 
-Losses of models with different tokenisers cannot be compared per token. Reflection therefore reports the validation loss of base models in bits per byte, measured on three held-out data sets, which makes models with different tokenisers comparable [Reflection 2026, Beam 2.0 post, Key takeaways]. Even in this unit, the tokeniser itself influences the value (see Lecture 2.4 §3). The ranking still depended on how the documents were formatted: when code was scored with its file names and neighbouring files, Beam 2.0 Base came first, whereas on raw files Amazon Ergo did [Reflection 2026, Beam 2.0 post, Formatting bias]. The authors kept raw files, each scored alone, for their main private evaluation on code [Reflection 2026, Beam 2.0 post, Formatting bias], the setting in which their own model does not lead, and ask for an independent procedure by which all models are evaluated on one common held-out data set [Reflection 2026, Beam 2.0 post, The path ahead].
+Losses of models with different tokenisers cannot be compared per token. Reflection therefore reports the validation loss of base models in bits per byte, measured on three held-out data sets, which makes models with different tokenisers comparable [Reflection 2026, Beam 2.0 post, Key takeaways]. Even in this unit, the tokeniser itself influences the value (see Lecture 2.4 §6). The ranking still depended on how the documents were formatted: when code was scored with its file names and neighbouring files, Beam 2.0 Base came first, whereas on raw files Amazon Ergo did [Reflection 2026, Beam 2.0 post, Formatting bias]. The authors kept raw files, each scored alone, for their main private evaluation on code [Reflection 2026, Beam 2.0 post, Formatting bias], the setting in which their own model does not lead, and ask for an independent procedure by which all models are evaluated on one common held-out data set [Reflection 2026, Beam 2.0 post, The path ahead].
 
 A comparison of losses across laboratories holds only for one format of the held-out data, and cannot be checked when the data are private.
 
@@ -442,7 +442,7 @@ Choose benchmarks for ablations by their signal-to-noise ratio, and use the prob
 
 “Change only one variable per ablation, while keeping everything else constant” [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens], in the words of the SmolLM3 account. “Everything else” must not include settings that should change with size or with the option. A small model run with the learning rate of a large one is mistuned, and the mistuning can be larger than the effect under test. DataDecide chose settings for each size because a difference in performance could otherwise reflect poorly chosen hyperparameters and nothing else [Magnusson et al. 2025, Section 2.1 The DataDecide Suite].
 
-Small experiments also have a reputation as unreliable. Lourie et al. dispute that large models are therefore needed and identify the tuning of hyperparameters as the confounding factor [Lourie et al. 2026, Abstract]. Rules that carry tuned settings from small to large models are the subject of Lecture 3.3 §5.
+Small experiments also have a reputation as unreliable. Lourie et al. dispute that large models are therefore needed and identify the tuning of hyperparameters as the confounding factor [Lourie et al. 2026, Abstract]. Rules that carry tuned settings from small to large models are the subject of Lecture 3.6 §3.
 
 Change one design choice per comparison, and tune the settings of each option at each size, because a mistuned small run can show an effect that is not there.
 
@@ -491,7 +491,7 @@ The model is dense, with 7 billion parameters, trained on 5.93 trillion tokens l
 - **Size.** The size is already fixed by the argument of §4, so no row searches for the best size.
 - **Cost.** Each row costs $6ND$ operations, without failed runs, restarts, or debugging.
 - **Noise.** Runs that differ only in their seed vary by 0.002 nats in loss and by 2 points in accuracy, at every size.
-- **Settings.** Only the smallest proxy has its settings searched. The others take them from a rule that carries settings across sizes (see Lecture 3.3 §5).
+- **Settings.** Only the smallest proxy has its settings searched. The others take them from a rule that carries settings across sizes (see Lecture 3.6 §3).
 - **Transfer.** The ranking found at one proxy size is assumed to hold at 7B, although the one measured rate, four decisions in five, is for a target of one billion parameters (§6).
 
 | Purpose                                                                       | Proxy                                                                         | Runs | Share of the main run |

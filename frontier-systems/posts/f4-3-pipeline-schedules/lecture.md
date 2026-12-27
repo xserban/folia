@@ -1,6 +1,6 @@
 # Pipeline schedules
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds schedules found by search, the effect of unequal pass times, and a pipeline over a slow link). Closed boxes hold tables, further measurements, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
@@ -79,7 +79,7 @@ $$
 
 In the example this is 3 ÷ 11, or 27%, as counted. The formula shows two properties. The duration of the passes has cancelled, so faster accelerators do not reduce the share. The idle time itself does not depend on the number of micro-batches. With 16 of them the stages still wait for 9 ticks, but the step takes 57 ticks, and the share decreases to 16%. With only 4 it increases to 43%.Other numbers of micro-batches \| 4 micro-batches: 9 ÷ (12 + 9) = 43% \| 16 micro-batches: 9 ÷ (48 + 9) = 16%
 
-A pipeline waits for the time of (stages − 1) micro-batches in every step. The share of the step is (stages − 1) ÷ (micro-batches + stages − 1).
+In the schedules of this section, and with stages and micro-batches that take equal times, a pipeline waits for the time of (stages − 1) micro-batches in every step. The share of the step is (stages − 1) ÷ (micro-batches + stages − 1).
 
 Two definitions of the idle share
 
@@ -93,7 +93,7 @@ Before comparing two idle shares, check whether they refer to the whole step or 
 
 ### The number of micro-batches
 
-According to the formula, enough micro-batches make the idle share as small as desired. In a real run the number is limited, because the batch of a step is determined by the optimisation (see Lecture 3.3 §5) and is shared by all copies of the model.
+According to the formula, enough micro-batches make the idle share as small as desired. In a real run the number is limited, because the batch of a step is determined by the optimisation (see Lecture 3.6 §2) and is shared by all copies of the model.
 
 **The running example.** A forward pass of one sequence on one stage takes 105 ms at the assumed rate, and the forward and backward passes together 314 ms. Each stage works for 32 × 314 ms = 10.1 s. It waits for the time of 15 sequences, which is 4.7 s. The step takes 14.8 s, and every GPU is idle for 32% of it.One step of the running example \| Forward pass of one sequence on one stage: 2 × 405 billion ÷ 16 × 8,192 ÷ (8 × 494.5 TFLOP/s) = 105 ms \| Forward and backward: 3 × 105 ms = 314 ms \| Work of a stage: 32 × 314 ms = 10.1 s \| Idle: 15 × 314 ms = 4.7 s \| Step: 14.8 s, of which idle 32%
 
@@ -132,7 +132,7 @@ Pipelines that do not wait for the update
 
 The idle time exists only because the pipeline is emptied before every update of the weights. Asynchronous pipelines omit this flush and accept that the weights may change while a micro-batch is under way [Narayanan et al. 2021, 2.2. Pipeline Model Parallelism]. Gradients are then computed with weights that are slightly out of date. The large runs described in this lecture do not use this method.
 
-A preprint of 2026 reports that the consequences depend on the optimiser. With gradients that are late by one step, AdamW degraded severely, whereas Muon tolerated the delay [Zmushko et al. 2026, Abstract] (on Muon, see Lecture 3.3 §7). The comparison used models with 135 and 360 million parameters [Zmushko et al. 2026, Table 1], and larger mixtures of experts with 2 and 10 billion [Zmushko et al. 2026, Section 5 Large Scale Experiments] were trained with Muon only. Whether the result holds for a frontier model is open.
+A preprint of 2026 reports that the consequences depend on the optimiser. With gradients that are late by one step, AdamW degraded severely, whereas Muon tolerated the delay [Zmushko et al. 2026, Abstract] (on Muon, see Lecture 3.6 §5). The comparison used models with 135 and 360 million parameters [Zmushko et al. 2026, Table 1], and larger mixtures of experts with 2 and 10 billion [Zmushko et al. 2026, Section 5 Large Scale Experiments] were trained with Muon only. Whether the result holds for a frontier model is open.
 
 Without a flush there is no idle time at the ends of a step, but the optimisation is no longer the same.
 
@@ -487,7 +487,7 @@ All schedules above were designed for passes of equal duration. A pipeline is se
 
 If one stage needs more time than the others, every micro-batch is delayed there, and all other stages wait. After the pipeline has been filled, it completes micro-batches at the rate of its slowest stage.
 
-The last stage is the usual candidate. After the last layer it multiplies the result by the output layer, which contains one vector for each entry of the vocabulary (see Lecture 2.4 §2), and computes the loss. The first stage has the embedding, but looking up a vector requires hardly any computation. The report on Llama 3 states that the output and the loss made the last stage the bottleneck [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’].
+The last stage is the usual candidate. After the last layer it multiplies the result by the output layer, which contains one vector for each entry of the vocabulary (see Lecture 2.4 §5), and computes the loss. The first stage has the embedding, but looking up a vector requires hardly any computation. The report on Llama 3 states that the output and the loss made the last stage the bottleneck [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’].
 
 **The running example.** With a vocabulary of 128,000 tokens [Grattafiori et al. 2024, Table 3] and a width of 16,384, the output layer has 2.1 billion weights. A normal layer has 3.2 billion. The matrix product of the output layer thus takes about as long as 0.65 layers. If every server held eight layers, the last one would have the work of 8.65 layers, and the whole pipeline would be about 8% slower. Without one layer it has the work of 7.65, less than the others.Weights of the output layer \| 16,384 × 128,000 = 2.1 billion \| One layer: 405 ÷ 126 = 3.2 billion \| 2.1 ÷ 3.2 = 0.65 layers \| 8 layers and the output layer: 8.65 ÷ 8 = 8% longer \| 7 layers and the output layer: 7.65
 
@@ -499,7 +499,7 @@ The slowest stage sets the pace. Divide the layers by times measured with all ov
 
 ### Uneven micro-batches
 
-Micro-batches with the same number of tokens can still differ in their work. When documents are packed into sequences, attention is computed only within each document (see Lecture 2.4 §6), and its cost increases with the square of the document’s length. A micro-batch with one long document therefore takes longer than one with many short documents.
+Micro-batches with the same number of tokens can still differ in their work. When documents are packed into sequences and a mask restricts attention to each document (see Lecture 2.5 §2), the work of attention increases with the square of the document’s length. A micro-batch with one long document can therefore take longer than one with many short documents.
 
 The effect can be seen in the small example with alternating passes. Let the first micro-batch take five times as long as each of the others. The work of a stage increases from 24 to 36 ticks, but the step from 33 to 81. Each stage is idle for 56% of the step. If the same work were divided equally, the step would take only 49.5 ticks.Ticks with one micro-batch five times as long \| Work of a stage: (5 + 7) × 3 = 36 ticks \| Step: 81 ticks \| Idle: 81 − 36 = 45, or 45 ÷ 81 = 56% \| The same work in equal parts: 36 + 3 × 4.5 = 49.5 ticks, of which 27% idle The reason is the dependence between the stages. The slow micro-batch occupies one stage after another, and while it is on one of them, the following stages have nothing to do. Figure 2 shows that the other schedules suffer in the same way.
 
@@ -563,9 +563,9 @@ Begin with the simplest schedule and its calculated idle share. Add a more compl
 
 ## 8. Summary
 
-**In short.** A pipeline waits for the time of (stages − 1) micro-batches in every step, and its first stage stores the activations of the whole model for one micro-batch. Three ideas reduce this: thinner chunks, a divided backward pass, and a balanced placement. In two published runs, uneven stages or micro-batches caused a large part of the idle time.
+**In short.** In the usual schedule, with one chunk on each device and with stages and micro-batches that take equal times, a pipeline waits for the time of (stages − 1) micro-batches in every step. Its first stage stores the activations of the whole model for one micro-batch. Three ideas reduce this: thinner chunks, a divided backward pass, and a balanced placement. In two published runs, uneven stages or micro-batches caused a large part of the idle time.
 
-- **Idle time.** It arises because the pipeline is filled and emptied in every step. Its share is (stages − 1) ÷ (chunks × micro-batches + stages − 1).
+- **Idle time.** It arises because the pipeline is filled and emptied in every step. With equal pass times and an undivided backward pass, its share is (stages − 1) ÷ (chunks × micro-batches + stages − 1).
 - **Batch.** At a fixed batch, more copies of the model leave fewer micro-batches for each pipeline and increase the idle share.
 - **Memory.** Alternate forward and backward passes. The first stage stores the most, and additional stages do not change this amount.
 - **Conditions.** “Zero” idle time assumes equal pass times and an update without a common wait.

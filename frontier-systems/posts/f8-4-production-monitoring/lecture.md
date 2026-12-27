@@ -1,6 +1,6 @@
 # Monitoring in production
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/ · Version 0.20 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [safeguard.sh 2026, GenAI conventions explainer, What should be sampled or dropped?], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what can be learned about the answers of a service for which no key exists, when the service should decline to answer, and how the cause of worse answers is found. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds why the test of a threshold keeps its promise). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on the evaluation of 200 questions in Lecture 8.1 and on the silent faults of Lecture 5.4. Lecture 8.5 continues with requests that are meant to cause harm.*
@@ -148,7 +148,7 @@ Model A has answered each of the 200 graded questions five times. For every ques
 | at most 2 of 5 |        30 |                    18 |         60% |
 | **All**        |   **200** |                **62** |     **31%** |
 
-The returned answer is right for 138 questions, or 69%, compared with 62% for a single attempt. Right answers after grouping \| 80 + 24 + 22 + 12 = 138 of 200 = 69% \| One attempt: (80 × 5 + 24 × 4 + 22 × 3 + 20 × 2 + 18 × 1) ÷ 1,000 = 62% The less the answers agree, the more often the returned one is wrong. In the first row, 12 answers are wrong with full agreement, as in the question about the lanes.
+The returned answer is right for 138 questions, or 69%, compared with 62% for a single attempt (see Lecture 7.8 §3 for the limits of such a vote). Right answers after grouping \| 80 + 24 + 22 + 12 = 138 of 200 = 69% \| One attempt: (80 × 5 + 24 × 4 + 22 × 3 + 20 × 2 + 18 × 1) ÷ 1,000 = 62% The less the answers agree, the more often the returned one is wrong. In the first row, 12 answers are wrong with full agreement, as in the question about the lanes.
 
 To compare signals, studies use one number, the AUROC. Take one question that was answered wrongly and one that was answered correctly, both at random. The AUROC is the probability that the signal rates the wrong one as more uncertain, where a tie counts as one half. A value of 0.5 corresponds to guessing and 1 to perfect separation. In the example it is 0.74. Pairs of a wrong and a right answer \| 62 wrong × 138 right = 8,556 pairs \| The wrong one has the smaller group in 5,356 pairs, both are equal in 1,900 \| (5,356 + 1,900 ÷ 2) ÷ 8,556 = 0.74
 

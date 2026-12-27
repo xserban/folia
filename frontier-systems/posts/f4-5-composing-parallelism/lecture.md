@@ -1,6 +1,6 @@
 # Combining forms of parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.25 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how the ways of dividing a model are combined for one training job, and how a team chooses the combination: which layouts the memory and the batch allow, how their steps are estimated and placed on the links of a cluster, and how the estimate is compared with measurements. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the tests of planning programs and of training across sites). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.4, which estimate and measure a step, and on Lectures 4.1 to 4.4, one for each way of dividing.*
@@ -71,29 +71,9 @@ The degrees multiply to the number of accelerators. More of one way leaves fewer
 
 Each copy of the model processes its own share of the batch. If the batch has $B$ sequences, each of the $d$ copies receives $B/d$ of them and, with one sequence in each micro-batch, has $B/d$ micro-batches to fill its pipeline. In the running example, $2{,}048/64 = 32$. This is the link between the degrees and the optimisation. More copies leave fewer micro-batches, and the idle share of a pipeline grows (see Lecture 4.3 §1). With $d = 2{,}048$ every copy would receive a single sequence. Data parallelism alone, with the state divided over whole servers, is the first choice of Lecture 4.1 §8 if each GPU receives at least one whole sequence. Here it would need 8,192 copies for 2,048 sequences and is therefore not possible. The GPUs of a copy have to divide its layers, its stack of layers, or both.
 
-The batch itself cannot be raised freely to make room for more copies. Up to a certain size, a larger batch reaches the same loss in fewer steps with little additional computation, and beyond it the additional sequences are largely wasted. The size at which this happens is called the critical batch size. Kaplan and colleagues found that it grows as the loss falls: a loss lower by $13\%$ roughly doubles it [Kaplan et al. 2020, Figure 10]. This is one reason to increase the batch during training. Llama 3 began with 4M tokens in a batch, in sequences of 4,096 [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’], and reached 16M, or 16.8 million, tokens once 2.87T tokens had been processed [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The report gives other reasons: stability at the beginning and efficiency later [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The number of copies is therefore bounded by the batch that the optimisation allows at each stage of the run, and the layout of the running example is the one for the largest batch.
+The batch itself cannot be raised freely to make room for more copies. As long as the batch is well below a certain size, a larger one reaches the same loss in fewer steps with little additional computation. Well above this size, the additional sequences are largely wasted. The size is called the critical batch size. Studies found it to be larger late in a run, or for a longer run, than at the beginning, although they disagree on what it depends on (see Lecture 3.6 §2). This is one reason to increase the batch during training. Llama 3 began with 4M tokens in a batch, in sequences of 4,096 [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’], and reached 16M, or 16.8 million, tokens once 2.87T tokens had been processed [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The report gives other reasons: stability at the beginning and efficiency later [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The number of copies is therefore bounded by the batch that the optimisation allows at each stage of the run, and the layout of the running example is the one for the largest batch.
 
 The batch is shared by all copies of the model. More copies leave fewer micro-batches for each pipeline, and the batch cannot grow beyond what the optimisation uses well.
-
-The critical batch size as a formula
-
-Kaplan and colleagues describe the trade between steps and sequences by one relation. If $S$ steps with batch $B$ reach a given loss, and $S_{\min}$ and $E_{\min}$ are the smallest number of steps and of training sequences that can reach it, then $S$ and $E = BS$ obey a simple relation [Kaplan et al. 2020, Section 5.1 Adjustment for Training at B crit ​ ( L ) Brm crit(L)]
-
-$$
-\left(\frac{S}{S_{\min}} - 1\right)\left(\frac{E}{E_{\min}} - 1\right) = 1 ,
-$$
-
-and the critical batch size is $B_{\mathrm{crit}} = E_{\min}/S_{\min}$ (Kaplan et al. 2020). Solving the relation for the two quantities gives
-
-$$
-S = S_{\min}\left(1 + \frac{B_{\mathrm{crit}}}{B}\right), \qquad E = E_{\min}\left(1 + \frac{B}{B_{\mathrm{crit}}}\right).
-$$
-
-At the critical batch size a run needs twice the minimum number of steps and twice the minimum data. At a quarter of it, the run needs five times the minimum steps but only 1.25 times the data. At four times the critical size it needs 1.25 times the steps and five times the data, so most of the additional accelerators would be spent on sequences that do not improve the model.
-
-The values of the critical batch size in the paper were measured on models of up to about a billion parameters, and later work has measured other values. The relation shows the direction of the trade, and the batch of a frontier run is chosen by experiment (see Lecture 3.3 §5).
-
-Below the critical batch size, more copies of the model shorten training at little cost. Above it, they mainly consume data.
 
 ### What a GPU has to hold
 
@@ -561,7 +541,6 @@ We hold no independent study that compares layouts, planning programs, or method
 - Grattafiori et al. 2024. The Llama 3 Herd of Models. https://arxiv.org/abs/2407.21783
 - Huawei 2026 (openPangu-2.0). openPangu-2.0: Towards Reliable and Efficient Agentic Reasoning. https://huggingface.co/openpangu/openPangu-2.0-Pro/blob/main/openPangu-2.0%20Tech%20Report.pdf
 - Jaghouar et al. 2024. INTELLECT-1 Technical Report. https://arxiv.org/abs/2412.01152
-- Kaplan et al. 2020. Scaling Laws for Neural Language Models. https://arxiv.org/abs/2001.08361
 - Karnati et al. 2026. Heterogeneous Parallelism for Multimodal Large Language Model Training. https://arxiv.org/abs/2605.27678
 - Kimi Team 2025 (Kimi K2). Kimi K2: Open Agentic Intelligence. https://arxiv.org/abs/2507.20534
 - Li et al. 2026j. ScaleAcross Explorer: Exploring Communication Optimization for Scale-Across AI Model Training. https://arxiv.org/abs/2605.24326

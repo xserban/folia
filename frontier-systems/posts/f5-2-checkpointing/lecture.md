@@ -1,6 +1,6 @@
 # Checkpointing
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/ · Version 0.25 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a training job saves its state, so that an interruption destroys only a few minutes of work. It follows one small checkpoint from the copy to the restart, determines how often a job should save, and shows how training can continue during the writing. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold tables, derivations, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.4 §3 (effective training time), 4.1 (which server holds which part of the state), and 5.1 (how often a job is interrupted).*
@@ -31,7 +31,7 @@ A training job can continue only if it finds the same state again. This state ha
 
 The large part is in the memory of the GPUs. It consists of the weights and the state of the optimiser, for example a copy of the weights in 32 bits and two running averages in Adam [Wan et al. 2024, Section 2.1 LFM development]. The two averages, called the *moments*, summarise the gradients of earlier steps. Without them, the optimiser would start again without its history, and the run would continue differently from an uninterrupted one.
 
-The small part is in the memory of the hosts. It includes the position in the data, the states of the random number generators, the step number, and the learning-rate schedule [Wan et al. 2024, Section 2.1 LFM development]. Without the position in the data, the job would see some documents twice (see Lecture 2.4 §7).
+The small part is in the memory of the hosts. It includes the position in the data, the states of the random number generators, the step number, and the learning-rate schedule [Wan et al. 2024, Section 2.1 LFM development]. Without the position in the data, the job would see some documents twice (see Lecture 2.5 §3).
 
 **The size for Llama 3 405B.** We assume the common form of training in mixed precision. For each parameter, the optimiser state contains three values of 4 bytes: the copy of the weight in 32 bits and the two moments. The weights in 16 bits add 2 bytes. Together these are 14 bytes for each parameter, and 5.7 TB for 405 billion parameters.Size of a checkpoint of Llama 3 405B \| Optimiser state: 405 billion × 3 values × 4 bytes = 4.86 TB \| Weights in 16 bits: 405 billion × 2 bytes = 0.81 TB \| Together 5.67 TB, or 14 bytes for each parameter \| With the gradients, another 2 bytes: 6.48 TB
 

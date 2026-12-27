@@ -1,6 +1,6 @@
 # Guardrails and monitors
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.22 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what safeguards around a deployed model can achieve: classifiers for rare harmful requests, several layers, boundaries for agents, tests by attackers, and monitors. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (opens further details). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 5.1 §2 (the range of a count), 8.1 §3 (the interval for a few events), and 1.6 §3 (rare faults), and it refers to 6.3 §7 (training against a monitor) and 6.4 §4 (isolation of an agent’s program).*
@@ -9,7 +9,7 @@ Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers
 
 A language model is trained to refuse harmful requests, and the training of Part 6 makes failures rare. It does not exclude them. Among millions of requests a day, some ask for help with an attack or a weapon, and some of the people behind them try again in other words until an answer comes. An agent that reads web pages and e-mails also meets instructions that other people have hidden there. A deployed model is therefore surrounded by *safeguards* that do not depend on its own judgement: classifiers that read requests and answers, rules in code that limit what an agent may do, and monitors that report suspicious behaviour.
 
-This lecture explains what such safeguards can achieve and how their quality is measured. Two properties of the problem make both difficult. Harmful requests are rare, so that even an accurate classifier raises mostly false alarms. And an attacker reacts to the defence, whereas the questions of a benchmark do not. The view is that of the defender throughout.
+This lecture explains what such safeguards can achieve and how their quality is measured. Two properties of the problem make both difficult. Harmful requests are rare, so that even a classifier that is right 99% of the time raises mostly false alarms. And an attacker reacts to the defence, whereas the questions of a benchmark do not. The view is that of the defender throughout.
 
 **Running example.** A service receives 1,000,000 requests a day, and 100 of them, or 1 in 10,000, are harmful. A classifier decides about each request and errs in 1% of cases, on harmful and on harmless ones alike. These numbers are invented. No provider in the texts that we read publishes the share of harmful requests in its traffic.
 
@@ -541,7 +541,7 @@ A rule of this kind can be checked only if it names a measurable quantity, such 
 
 ## 9. Summary
 
-**In short.** Harmful requests are rare, so most alarms are false. Two stages reduce cost and false alarms, and several layers reduce the misses if they fail for different reasons. A red team that found nothing sets a limit only for attempts of the same kind. Rules in code protect the actions of agents, and monitors help if somebody acts on their alarms.
+**In short.** Harmful requests are rare, so most alarms are false unless the false-positive rate is even smaller than the share of harmful requests. Two stages reduce cost and false alarms, and several layers reduce the misses if they fail for different reasons. A red team that found nothing sets a limit only for attempts of the same kind. Rules in code protect the actions of agents, and monitors help if somebody acts on their alarms.
 
 - **One classifier.** With 100 harmful requests in a million, recall of 99%, and a false-positive rate of 1%, 99 alarms are right and 9,999 are false. The false-positive rate has to be about as small as the base rate before half of the alarms are right.
 - **What it reads.** A classifier of answers refuses fewer harmless requests than one of requests alone. Whatever a safeguard does not read is an opening.

@@ -1,6 +1,6 @@
 # Reinforcement learning for agents
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-4-agentic-rl/ · Version 0.25 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-4-agentic-rl/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Jin et al. 2025 (Search-R1), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model learns to work with tools over many steps. It follows one small repair of a program from the first message to the update, describes how tasks and their tests are made and examined, what isolation has to prevent, and what a task costs. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (opens all details). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (template and loss mask), 6.3 (groups, advantage, and reward hacking), and 1.1 §1 (operations).*
@@ -485,7 +485,7 @@ Four questions help with any other result.
 
 **Could the model have known the task?** The tasks come from public projects, whose repairs may be part of the training data. All the models that OpenAI tested, from three companies, could reproduce the known solution or parts of the description of some tasks [Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities]. Lecture 8.3 treats this contamination.
 
-**How were the numbers combined?** A success rate of one attempt, the best of several attempts, and a choice among 26 attempts by further tests and models are three different quantities. For the same agent, R2E-Gym reports 34.4% with one attempt and 51.0% with a choice among 26 [Jain et al. 2025 (R2E-Gym), Section 4.3 Hybrid Inference Time Scaling].
+**How were the numbers combined?** A success rate of one attempt, the best of several attempts, and a choice among 26 attempts by further tests and models are three different quantities (see Lecture 7.8 §1). For the same agent, R2E-Gym reports 34.4% with one attempt and 51.0% with a choice among 26 [Jain et al. 2025 (R2E-Gym), Section 4.3 Hybrid Inference Time Scaling].
 
 Ask of each result: which scaffold, budget, number of attempts, version, and date? If one is missing, use the number only for changes within the same report.
 

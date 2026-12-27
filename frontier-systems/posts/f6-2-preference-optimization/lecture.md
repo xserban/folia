@@ -1,6 +1,6 @@
 # Preference optimisation
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a model learns from comparisons of two answers. It follows one pair through a reward model and through direct preference optimisation (DPO), compares the later methods and their cost, and shows what a model adopts from the preferences beyond what was intended. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the alignment tax and the loss of variety among answers). Closed boxes hold derivations, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (demonstrations) and on 1.1 §3 (memory of the training state).*
@@ -45,7 +45,7 @@ The policy is the model regarded as a distribution over answers. The KL divergen
 
 ## 1. What a comparison adds
 
-**In short.** A demonstration raises one answer, and the others together lose what it gains, whichever they are. A pair raises one answer and lowers another that it names. It says nothing about answers outside the pair. The comparisons come from people, from other models, or from a rule, and whatever their source prefers becomes the target of the training.
+**In short.** A demonstration raises one answer, and the others together lose what it gains, whichever they are. A pair raises one answer relative to another that it names, and both can still become less probable (§3). It says nothing about answers outside the pair. The comparisons come from people, from other models, or from a rule, and whatever their source prefers becomes the target of the training.
 
 ### One demonstration and one pair
 
@@ -461,7 +461,7 @@ In practice the true quality is unknown at every step, because constant judgemen
 
 The study supports four statements, for its setting.
 
-- The peak was present with reinforcement learning and with selection of the best of $n$ answers.
+- The peak was present with reinforcement learning and with selection of the best of $n$ answers (see Lecture 7.8 §2 for such a selection at inference).
 - A larger reward model changed the curves smoothly [Gao et al. 2022, Section 1 Introduction], with a higher and later peak.
 - With a reward model of fixed size, more comparisons improved the true score and reduced over-optimisation [Gao et al. 2022, Section 3.3 Scaling with RM Data Size]. Below about 2,000 comparisons, the reward models learned very little [Gao et al. 2022, Section 3.3 Scaling with RM Data Size]. The dependence on the number of comparisons was less regular than that on the size.
 - A stronger KL penalty did not improve the quality reached at a given distance [Gao et al. 2022, Section 3.6 Effect of KL Penalty]. It acted like stopping earlier. The authors add that this finding may depend on the settings.

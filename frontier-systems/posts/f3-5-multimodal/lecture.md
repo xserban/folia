@@ -1,6 +1,6 @@
 # Multimodal models
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-5-multimodal/ · Version 0.12 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-5-multimodal/ · Version 0.13 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 7.3 Model Scaling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture follows an image from its pixels into a language model, calculates what it costs, and shows what images, video, and sound change in training and serving at scale. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the studies of what an encoder contributes and of how its training should start). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on the count of operations in 1.1 and on the layers of a language model in 3.1 and 3.2, and §4 uses the idea of a pipeline from 4.3.*
@@ -13,7 +13,7 @@ Two properties of such inputs matter most at scale. The first is their length. A
 
 **Running example.** The lecture follows one screenshot of 1,920 × 1,080 pixels into Qwen2.5-VL, a family of open models published by Alibaba in February 2025. Its report states nearly all the sizes that are needed to calculate every step. The language model is taken in two sizes, called 7B and 72B, behind the same encoder.
 
-**Outline.** After the background, §1 follows the screenshot from its pixels to the language model and compares the ways of connecting the two. §2 shows how many tokens images, video, and sound produce in different models. §3 calculates the cost in operations, time, and memory, and describes how such models are trained. §4 explains how the uneven work of the encoder is distributed over many accelerators, and §5 what changes in serving. Three neighbouring subjects belong to other lectures: reading and decoding image files (see Lecture 2.4 §8), the share of image data in training (see Lecture 2.3 §3), and the comparison of two programs that process the same image (see Lecture 1.5 §3).
+**Outline.** After the background, §1 follows the screenshot from its pixels to the language model and compares the ways of connecting the two. §2 shows how many tokens images, video, and sound produce in different models. §3 calculates the cost in operations, time, and memory, and describes how such models are trained. §4 explains how the uneven work of the encoder is distributed over many accelerators, and §5 what changes in serving. Three neighbouring subjects belong to other lectures: reading and decoding image files (see Lecture 2.5 §4), the share of image data in training (see Lecture 2.3 §3), and the comparison of two programs that process the same image (see Lecture 1.5 §3).
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
@@ -25,7 +25,7 @@ For any new kind of input, ask two questions first: how many positions of the co
 
 ### Vectors as input
 
-A language model does not process words directly. The tokeniser divides a text into tokens, and each token is an entry of a fixed vocabulary (see Lecture 2.4 §1). The first step of the model replaces every token by a *vector*, a list of a few thousand numbers that is stored for this entry and learned in training. The length of the list is the *width* of the model. From this point on, all layers operate on a sequence of vectors.
+A language model does not process words directly. The tokeniser divides a text into tokens, and each token is an entry of a fixed vocabulary (see Lecture 2.4 §2). The first step of the model replaces every token by a *vector*, a list of a few thousand numbers that is stored for this entry and learned in training. The length of the list is the *width* of the model. From this point on, all layers operate on a sequence of vectors.
 
 Nothing in the layers requires that a vector comes from the vocabulary. If another network turns a part of an image into a vector of the same width, the vector can be placed in the sequence between those of the words, and attention relates the two in the same way as it relates two words. What has to be learned is the meaning: the network that produces the vectors, or the language model, must be trained until a vector for a part of an image represents its content in a form that the layers can use.
 
@@ -177,7 +177,7 @@ An encoder of fixed size is a shrinking part of a growing system, which by itsel
 | Own parameters for images, layers 1 to 8      | 45.0 [Brown et al. 2026, Table 3 (§5)] |              50.4 |
 | Own parameters for images, layers 21 to 28    | 35.1 [Brown et al. 2026, Table 3 (§5)] |              49.8 |
 
-**A loss that falls without the image.** A model can lower its loss on the text after an image without using the image, because much of the text is predictable from the words before it. Ge et al. therefore evaluate every checkpoint three times: with the image, with its patches in random order, and with a grey area in its place. In their models the image lowers the loss by 3% to 46%, depending on its type [Ge et al. 2026, Abstract]. With the patches in random order, models with and without an encoder had almost the same loss on five of six types [Ge et al. 2026, Abstract]. In these models, which have at most 1.04 billion parameters, the frozen encoder therefore adds mainly the arrangement of the parts, which matters most for reading text in images. Larger published models without an encoder, among them Gemma 4 12B, do acquire this information [Ge et al. 2026, Abstract].
+**A loss that falls without the image.** A model can lower its loss on the text after an image without using the image, because much of the text is predictable from the words before it. Ge et al. therefore evaluate every checkpoint three times: with the image, with its patches in random order, and with a grey area in its place. In their models the image reduces the loss by between 3% and 46%, according to its type [Ge et al. 2026, Abstract]. With the patches in random order, models with and without an encoder had almost the same loss on five of six types [Ge et al. 2026, Abstract]. In these models, which have at most 1.04 billion parameters, the frozen encoder therefore adds mainly the arrangement of the parts, which matters most for reading text in images. Larger published models without an encoder, among them Gemma 4 12B, do acquire this information [Ge et al. 2026, Abstract].
 
 Before trusting a trend between two designs, ask whether the encoder was trained beforehand, whether it grew with the model, and which kinds of images were tested. Test with a blank image whether a model uses the image at all.
 
@@ -386,7 +386,7 @@ In small models, an early start of the images is the safer choice for questions 
 
 **In short.** Large models are trained by dividing the work into equal parts that run in step. Images disturb this equality, because two parts with the same number of tokens can contain very different numbers of images. The accelerators that finish first have to wait. Three placements of the encoder are in use: on accelerators of its own, as the first part of the language model, or as a copy on every accelerator that runs before and after the language model. In a comparison by NVIDIA beside a language model of 120 billion parameters, encoders of up to 3 billion parameters ran better on shared accelerators, and encoders of 6 billion or more on separate ones.
 
-A large training run is efficient only if all accelerators finish their part of a step at nearly the same time. For text this is achieved by packing documents into sequences of equal length (see Lecture 2.4 §6). With images, equal length no longer means equal work.
+A large training run is efficient only if all accelerators finish their part of a step at nearly the same time. For text this is achieved by packing documents into sequences of equal length (see Lecture 2.5 §2). With images, equal length no longer means equal work.
 
 ### Uneven work
 

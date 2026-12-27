@@ -1,6 +1,6 @@
 # Performance accounting
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.30 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/ · Version 0.31 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shah et al. 2024, Section 3.1 Producer-Consumer asynchrony through warp-specialization and pingpong schedul…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture shows how to estimate on paper the duration of a training or inference step, its memory footprint, and the volume of data exchanged between accelerators. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (at present the same text as Mechanism, because the derivations stand in closed boxes). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 is a useful introduction, but not required.*
@@ -552,7 +552,7 @@ Our sum excludes the following parts of a real step.
 - **Work below the peak.** No computation sustains the peak rate of the chip all the time.
 - **Attention and the optimiser.** The attention scores would add 0.3 s (§1), and the update of the weights at the end also takes time.
 - **Kernel launches.** The CPU has to start each program, or *kernel*, on the accelerator, which adds overhead.
-- **Data loading.** The next batch has to be ready in time. For text the required bandwidth is small, typically below 1 MB/s [Reddi 2026, Section 4.2 Data (Movement & Pipelines)] for one server. Images, sound, and video require far more (see Lecture 2.4 §8).
+- **Data loading.** The next batch has to be ready in time. For text the required bandwidth is small, typically below 1 MB/s [Reddi 2026, Section 4.2 Data (Movement & Pipelines)] for one server. Images, sound, and video require far more (see Lecture 2.5 §4).
 - **Waiting and restarts.** Accelerators wait for the slowest one, and a run stops when a component fails.
 
 **A measured step.** One report divides a real step into parts, for a demonstration on 384 of Huawei’s Ascend 910C cards [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…] with two dies each, and with a mixture of experts of 505 billion parameters. It reports 65.1% computation, 31.4% exposed communication, and 3.5% idle time [Sun et al. 2026a, 7.3. Topology-Aware FSDP/HSDP Comparison, ‘Experiment D: 505B-Parameter Scale Demonstrati…]. For a whole step on NVIDIA chips we found no such division. Lecture 1.4 §5 works with these numbers.

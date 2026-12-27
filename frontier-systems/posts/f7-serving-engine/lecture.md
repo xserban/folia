@@ -1,6 +1,6 @@
 # The serving engine
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what happens to a request from its arrival to the last token of its answer, and how a serving engine processes many requests together. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds pipelines and the case for separate machines). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which introduces the key-value cache and the time of a step. Lecture 7.2 continues with the memory for the caches, and 7.3 with separate machines for the two phases.*
@@ -440,7 +440,7 @@ Without reservation, the memory can run out in the middle of an answer. An inter
 
 ### Sharing a common beginning
 
-The cache of a token depends only on this token and those before it. Two requests that begin with the same text therefore have the same cache for this part, and it can be used twice. This is prefix caching. It applies to the instructions that a service places before each conversation, to a document about which several questions are asked, and to a conversation that is sent again with each new message.
+The cache of a token depends only on this token and those before it. Two requests that begin with the same text therefore have the same cache for this part, and it can be used twice. This is prefix caching. It applies to the instructions that a service places before each conversation, to a document about which several questions are asked, and to a conversation that is sent again with each new message. Several answers to one prompt can share its cache in the same way (see Lecture 7.8 §5).
 
 If the first 3,072 tokens of our prompt are already in the cache, only 768 remain. The prefill takes 27 ms and not 136 ms. The shared blocks occupy 1.0 GB, once for all requests that use them. A shared beginning of 3,072 tokens \| Left to compute: 768 tokens, 27 ms and not 136 ms \| Memory: 3,072 × 327,680 bytes = 1.0 GB, once for all
 

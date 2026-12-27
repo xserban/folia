@@ -1,9 +1,9 @@
 # From web crawl to documents
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds newer methods of selecting documents). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2, 2.3, and 2.4 continue it.*
+*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds newer methods of selecting documents). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2 to 2.5 continue it.*
 
 ## Introduction
 
@@ -13,7 +13,7 @@ A large language model learns from the data it reads in pretraining, and nearly 
 
 The preparation matters for two reasons. First, the model never sees a page that has been removed, so every step also determines what the model can learn. Second, the steps run on the whole crawl, so that a step which takes a millisecond per page requires tens of thousands of hours of machine time in total. The preparation therefore has to be cheap, and its results have to be verified by counts, samples, and trained models, because no team can read billions of pages.
 
-This lecture covers the steps from the raw crawl to a set of *documents*, each a piece of clean text in an identified language that has passed the filters. Lecture 2.2 treats deduplication, the removal of repeated documents. Lecture 2.3 determines how often each kind of document is read in training, and Lecture 2.4 converts the documents into batches of tokens.
+This lecture covers the steps from the raw crawl to a set of *documents*, each a piece of clean text in an identified language that has passed the filters. Lecture 2.2 treats deduplication, the removal of repeated documents. Lecture 2.3 determines how often each kind of document is read in training, Lecture 2.4 divides the documents into tokens, and Lecture 2.5 arranges these in batches.
 
 **Running example.** Olmo 3, a family of open models published by the Allen Institute for AI in 2025, is the example of Lecture 0.1 and of this one. Its report describes every step from the crawl to the final mixture, gives the number of documents after each step, and states the cost of one large step (Olmo Team 2025 (Olmo 3)). Its web data are taken from 104 snapshots of Common Crawl, and further data from PDFs, code, and a few smaller sources.
 
@@ -33,7 +33,7 @@ Before the steps of the preparation can be compared, the objects they process an
 
 A web crawler is a program that fetches pages and follows their links. Common Crawl, a non-profit organisation, publishes a new crawl several times a year as a *snapshot*, and most open pipelines start from these. Each snapshot is available in two forms. WARC files (Web ARChive format) hold what the crawler received, the whole HTML of each page and metadata of the request, whereas WET files (WARC Encapsulated Text) hold only extracted text [Penedo et al. 2024, Section 3.2 Text extraction]. HTML is the markup that a browser renders as the visible page, and WARC files preserve it unchanged.
 
-A *document* is the text that a pipeline extracts from one page or one file. Pipelines count their data in documents and in tokens, the units a model reads. The number of tokens in a text depends on the tokeniser, the program that divides text into tokens (see Lecture 2.4), so token counts from two reports are only approximately comparable. The size of a corpus also changes at every step of the pipeline, and a count is therefore meaningful only together with the step after which it was made.
+A *document* is the text that a pipeline extracts from one page or one file. Pipelines count their data in documents and in tokens, the units a model reads. The number of tokens in a text depends on the tokeniser, the program that divides text into tokens (see Lecture 2.4 §5), so token counts from two reports are only approximately comparable. The size of a corpus also changes at every step of the pipeline, and a count is therefore meaningful only together with the step after which it was made.
 
 Before comparing two counts of data, establish after which step and with which tokeniser each was made.
 

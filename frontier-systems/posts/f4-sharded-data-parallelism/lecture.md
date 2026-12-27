@@ -1,6 +1,6 @@
 # Sharded data parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.28 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/ · Version 0.29 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how accelerators that process different data can share one copy of the training state, what they have to exchange for it, and when this costs time. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds recomputation in layers with experts, and the movement of single pages to the host). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which counts the memory and the traffic of a step, and on 1.2 for the links. Lecture 4.2 continues with the split of single layers.*
@@ -117,7 +117,7 @@ A training step consists of a forward pass, a backward pass, and the update by t
 
 Adam treats each number by itself: the new value of a weight depends only on its own gradient and its own state. A member can therefore update one part of the weights without knowing the rest.
 
-Plain data parallelism does not use this freedom. PyTorch’s implementation, DDP, keeps a full copy of the model on each device [Zhao et al. 2023, 2.1. Model Replication] and therefore requires all parameters, gradients, and optimiser states to fit in the memory of one GPU [Zhao et al. 2023, 2.1. Model Replication]. All copies perform the same update with the same averaged gradient, so 64 members calculate the same result 64 times. The method that removes this repetition is ZeRO, short for Zero Redundancy Optimizer (Rajbhandari et al. 2019).
+Plain data parallelism does not use this freedom. PyTorch’s implementation, DDP, keeps a full copy of the model on each device [Zhao et al. 2023, 2.1. Model Replication] and therefore requires that a single GPU can hold all parameters, gradients, and optimiser states [Zhao et al. 2023, 2.1. Model Replication]. All copies perform the same update with the same averaged gradient, so 64 members calculate the same result 64 times. The method that removes this repetition is ZeRO, short for Zero Redundancy Optimizer (Rajbhandari et al. 2019).
 
 The optimiser state is used once in a step, and the weights of a layer twice for a short time. All other copies of them are redundant.
 
@@ -458,7 +458,7 @@ Every exchange that starts early must still wait until its input has been writte
 
 ### Why a strip is not enough
 
-FSDP divides a matrix along its first dimension, so that each member holds some of its rows. Muon computes its update from the whole matrix. It applies a few matrix products that bring all directions of the update to a similar strength (see Lecture 3.3 §7), and requires each complete matrix as its input [Gao et al. 2026a, Abstract]. The rows of one member do not contain this information.
+FSDP divides a matrix along its first dimension, so that each member holds some of its rows. Muon computes its update from the whole matrix. It applies a few matrix products that bring all directions of the update to a similar strength (see Lecture 3.6 §5), and requires each complete matrix as its input [Gao et al. 2026a, Abstract]. The rows of one member do not contain this information.
 
 The simplest remedy is to gather every matrix on every member before the update. This has two disadvantages. The exchange is not hidden, because no other computation takes place at the end of the step, and all members perform the same matrix products, so the work is repeated once for each member of the group [Sun et al. 2026a, 6.1. Challenges: Matrix Semantics vs. Sharded Layouts].
 

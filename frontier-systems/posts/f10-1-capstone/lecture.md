@@ -1,6 +1,6 @@
 # Capstone: one model run from plan to release
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.13 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This last lecture follows one published run from the plan to the release and tests its numbers against one another. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture assumes the rest of the course and names the lecture that explains each step.*
@@ -35,7 +35,7 @@ The ten stages, their decisions, and the lectures
 
 | Stage                       | Artefact handed on                           | Decision that shaped it                                 | Main lectures                                  |
 |:----------------------------|:---------------------------------------------|:--------------------------------------------------------|:-----------------------------------------------|
-| 1\. Plan                    | recipe, token budget, schedule               | developed on models of 7B parameters or fewer           | Lecture 3.0 §6, Lecture 3.3 §5, Lecture 5.6 §1 |
+| 1\. Plan                    | recipe, token budget, schedule               | developed on models of 7B parameters or fewer           | Lecture 3.0 §6, Lecture 3.6 §3, Lecture 5.6 §1 |
 | 2\. Data                    | 950 files of tokens                          | code, mathematics, and papers read more than once       | Lecture 2.1 §1, Lecture 2.2 §4, Lecture 2.3 §2 |
 | 3\. Pretraining             | checkpoint of step 656,000 (inferred, §3)    | schedule cut at 5.5 of 5.93 trillion tokens             | Lecture 4.1 §3, Lecture 5.2 §2, Lecture 9.1 §6 |
 | 4\. Mid-training            | average of two runs                          | questions and answers in the data, without chat markers | Lecture 6.1 §1, Lecture 2.3 §5                 |
@@ -64,7 +64,7 @@ The table is our assessment from the public files. We did not run any of the scr
 
 | Part              | Published                             | Needed to run it again                                                                                               | Needed in addition for identical weights                                                                                                     |
 |:------------------|:--------------------------------------|:---------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
-| Pretraining       | token files, script, configurations   | a cluster and another launch program                                                                                 | the files as read, the same code, GPUs, and libraries in each launch, and a fixed order of additions (see Lecture 1.4 §6 and Lecture 2.4 §7) |
+| Pretraining       | token files, script, configurations   | a cluster and another launch program                                                                                 | the files as read, the same code, GPUs, and libraries in each launch, and a fixed order of additions (see Lecture 1.4 §6 and Lecture 2.5 §3) |
 | Mid-training      | two scripts, the weights of both runs | the same                                                                                                             | the configurations of the runs, not in the documents we read                                                                                 |
 | Context extension | script and weights                    | a changed starting point: the script loads a pretraining checkpoint, and the averaged model stands only in a comment | the original configuration                                                                                                                   |
 | SFT               | data, weights, script                 | the pretraining code                                                                                                 | the original configurations                                                                                                                  |
@@ -121,9 +121,9 @@ Treat a difference as a question about definitions: when was the rate measured, 
 
 ### The plan
 
-*Decided.* The goal was a fully open reasoning model. The recipe “was developed on 7B or smaller and applied to 32B rapidly” [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. Lecture 3.0 §6 explains when small experiments predict a large run, and Lecture 3.3 §5 how settings are transferred between sizes. The model is a dense decoder with 64 layers. In three of four layers, attention is limited to the last 4,096 tokens [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Architecture’], a decision that §6 follows through the later stages.
+*Decided.* The goal was a fully open reasoning model. The recipe “was developed on 7B or smaller and applied to 32B rapidly” [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. Lecture 3.0 §6 explains when small experiments predict a large run, and Lecture 3.6 §3 how settings are transferred between sizes. The model is a dense decoder with 64 layers. In three of four layers, attention is limited to the last 4,096 tokens [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Architecture’], a decision that §6 follows through the later stages.
 
-*Numbers.* The learning rate follows a cosine planned for 5.93 trillion tokens and cut at 5.5 [Olmo Team 2025 (Olmo 3), Table 35]. Lecture 3.3 §6 treats such schedules.
+*Numbers.* The learning rate follows a cosine planned for 5.93 trillion tokens and cut at 5.5 [Olmo Team 2025 (Olmo 3), Table 35]. Lecture 3.6 §4 treats such schedules.
 
 With the calculation of §1, a token budget becomes a duration before the run starts. At the stated rate on 1,024 GPUs, 5.93 trillion tokens require 34.2 days, and the part that was cut 2.5 days.The schedule as a duration \| 5.93 trillion ÷ (1,960 × 1,024 × 86,400 s) = 34.2 days \| The last 0.43 trillion: 2.5 days A plan would have to allow for pauses as well. Lecture 5.6 §2 shows how.
 
@@ -512,7 +512,7 @@ Parts of the course that this run did not need
 | Mixtures of experts                    | the model is dense                                                           | Lecture 3.3 §1, Lecture 4.4                   |
 | Automatic recovery several times a day | less than one relaunch a day                                                 | Lecture 5.3 §4                                |
 | Agents in environments                 | the rewards concern single answers                                           | Lecture 6.4                                   |
-| Operation of a product                 | the release consists of files                                                | Lectures 7.1 to 7.7, Lecture 8.4, Lecture 8.5 |
+| Operation of a product                 | the release consists of files                                                | Lectures 7.1 to 7.8, Lecture 8.4, Lecture 8.5 |
 
 Ask of every technique whether the run at hand needs it. Many techniques of this course become useful only above a certain size.
 
