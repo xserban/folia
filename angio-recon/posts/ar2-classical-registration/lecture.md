@@ -1,405 +1,556 @@
-# Classical reconstruction and differentiable 2D/3D registration
+# Reconstruction from two and from few views
 
-Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.11 (2026-12-22) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.17 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture builds on ar1.*
+Text in square brackets, such as [Akrawi et al. 2025 (VERMONT), 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+*This lecture explains what two or a few X-ray images determine about the shape of a coronary artery without a trained model, how exact the result is, and what has to be assumed. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the closed form of triangulation, the limits of matched points, and three tests for iterative methods). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lecture 1.*
 
 ## Introduction
 
-An angiogram is a projection. Each pixel records how much a ray from the X-ray source lost on its way through the patient, so depth along the ray is gone. There are three classical ways to get it back. The first uses two views: a vessel point seen in both is fixed where its two rays cross. The second uses many views from a rotating C-arm and solves for a whole volume, as computed tomography does. The third uses a volume acquired earlier, such as a CT angiogram, and searches for the C-arm pose under which a simulated radiograph of that volume matches the live image. This search is called 2D/3D registration.
+An angiogram records a coronary artery as a projection. Every point in the image belongs to a ray that starts at the X-ray source, and the depth along this ray is not recorded (see Lecture 1). An image from another direction supplies a second set of rays. This lecture examines how far such rays lead without any trained model: what two or a few images determine about the shape of an artery, how large the remaining errors are, and what has to be assumed where the images leave the answer open.
 
-Two cases recur. In the coronary case, two views of a coronary artery are taken at different moments, while the heart moves, and a review advises an angular difference between 35 and 145 degrees [Çimen et al. 2016, 4.2.2. Back-projection Based Methods]. In the cerebral case, a biplane system takes two views at right angles at the same moment, during one contrast injection [Frisken et al. 2025, Motivation], in the clinical case of §2 into the right internal carotid artery [Frisken et al. 2025, Data, ‘Clinical DSA’]. Head and brain vessels hardly move, but two views are still very few.
+The question has practical weight. Programs in clinical use and in trials already compute a 3D model of a coronary artery from two angiograms [Akrawi et al. 2025 (VERMONT), 1. Introduction] and calculate from it the fractional flow reserve (FFR), the ratio of the pressures behind and before a narrowing while the blood flow is at its maximum. The methods of Lectures 4 to 7 start from the same images, so the limits set by the geometry apply to them as well.
 
-**Overview.** §1 shows how two views fix a point, and how a calibration error and a patient motion each enter the result. §2 explains why two views of a vessel tree produce false vessels, called ghosts, and which extra information removes them. §3 treats tomographic reconstruction: filtered back projection, iterative row-by-row solvers, total-variation minimisation, and the use of a prior image, written in one form and compared on a small numerical experiment. §4 shows how a radiograph is simulated from a volume, and what a differentiable simulator adds. §5 describes how a C-arm pose is represented and compared. §6 covers 2D/3D registration, from the shape of the loss to three recent methods. §7 collects the reported numbers with their datasets and metrics. ar1 sets up the projection geometry and the physics this lecture uses, and fixes the C-arm distances of the worked numbers. Learned reconstruction starts in ar3, neural fields follow in ar4, datasets and metrics are compared in ar7, and clinical use is the topic of ar8.
+One operation connects all methods of this lecture, the back projection: a measured value is sent back along the ray on which it was measured. For a single detected point this gives a line in space, and two such lines fix a position where they cross. For a whole image it gives a volume, in which the contributions of all images are added. The two uses share their difficulties. Rays can miss each other, cross in the wrong place, or cross where there is no vessel.
 
-## Background
+**Running example.** The series follows one invented narrowing in the left anterior descending artery on the front of the heart (see Lecture 1). Its lumen, the open channel, is 3.0 mm wide and narrows to 1.2 mm over a length of 10 mm. Two views in directions 62 degrees apart show it. The source lies 765 mm from the centre of rotation and 990 mm from the detector, and a detector pixel is 0.278 mm wide. A narrowest diameter that is measured 0.15 mm too large is enough to move the calculated FFR of this lesion across the threshold for treatment (see Lecture 1). The real lesions of one study have diameters of a similar scale, but are on average longer and less severe. In these 205 lesions, with a mean length of 23 mm [Akrawi et al. 2025 (VERMONT), 3.2. Baseline Characteristics and Procedural Data], the lumen was on average 2.9 mm wide beside the lesion [Akrawi et al. 2025 (VERMONT), 3.2. Baseline Characteristics and Procedural Data, ‘Table 1’] and 1.6 mm at the narrowest point [Akrawi et al. 2025 (VERMONT), 3.2. Baseline Characteristics and Procedural Data].
 
-The ideas below are developed in ar1. They are restated here briefly, as standard background, not read for this lecture.
+**Outline.** The background recalls the terms. §1 explains where the partner of a point lies in the second image, and §2 how exact the resulting position and diameter are. §3 treats a wrong geometry and the motion of the heart, and §4 the false crossings that arise with several vessels. §5 reports how well measurements from two or more views agree with phantoms and with catheters inside the artery. §6 extends back projection from points to whole images, and §7 explains how a preference selects one of many possible volumes.
 
-**Projection through a C-arm.** A C-arm carries an X-ray source on one side of the patient and a flat detector on the other. The source is treated as a point, and every pixel receives the ray that runs from the source to that pixel. The C-arm turns about a fixed point, the isocentre. Two distances fix the geometry: source to detector (SDD) and source to isocentre (SOD). This lecture uses the running geometry of the series, set in ar1: SOD = 765 mm, SDD = 990 mm, and a detector pixel of 0.278 mm. A point at the isocentre is then imaged with a magnification of 990/765 = 1.294. A point 10 mm closer to the source is magnified 990/755 = 1.311 (ours). In matrix form, a 3 × 4 *projection matrix* $P = K[R\,|\,\mathbf t]$ maps a point in homogeneous coordinates to a pixel. $K$ holds the detector quantities (SDD, pixel size, and centre), and $R$ and $\mathbf t$ hold the pose of the C-arm.
+marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-**Line integrals.** The detector measures intensity. After the negative logarithm of the ratio to the unattenuated intensity, $-\ln(I/I_0)$, is taken, each pixel holds the integral of the attenuation coefficient along its ray. This is the Beer-Lambert law, with a single energy and no scatter.
+Every method in this lecture sends measured values back along their rays. For each one, ask how it combines the rays, and what it assumes where they leave the shape open.
 
-**A linear system.** Divide the volume into $n$ voxels and collect the $m$ pixel values of all views. The line integrals become $\mathbf y = A\mathbf x$, where row $i$ of $A$ holds the length of ray $i$ inside each voxel. With few views, $m$ is much smaller than $n$, and $A$ has a large null space: volumes whose integral along every measured ray is zero, and that can be added to any solution without changing the data. Reconstruction then needs extra assumptions, and choosing them is the subject of much of this series.
+## Background: rays and diameters
 
-## 1. Two-view geometry and triangulation
+**In short.** With a known position of source and detector, a point in an image corresponds to one ray through the patient. An error on the detector becomes smaller at the vessel, by the magnification. The diameter of a vessel is measured between its two edges in the image and then divided by the same magnification.
 
-**In short.** A vessel point seen in two views lies on two rays, one from each source, and the point is where the rays cross. If the views are nearly parallel, the rays cross at a shallow angle, and a small error in either ray moves the crossing far along the other: at 15 degrees the error is almost four times that at 90 degrees. A calibration error of the detector can move a ray without stopping the rays from crossing, so the data give no warning. A patient motion between the two views usually makes the rays miss each other, and the gap shows that something is wrong.
+Two ideas from Lecture 1 are used throughout: a point in the image fixes a ray, and all sizes in the image are magnified. Readers who have just finished that lecture can continue with §1.
 
-### Epipolar geometry
+### From a detected point to a ray
 
-Take two views, 1 and 2, with sources $S_1$ and $S_2$, and a vessel point $\mathbf X$. The two sources and $\mathbf X$ span a plane, the *epipolar plane* of $\mathbf X$. The ray from $S_1$ through $\mathbf X$ lies in this plane, so its image in view 2 is the line where the plane meets detector 2, the *epipolar line*. The image of $\mathbf X$ in view 2 must lie on that line. This is epipolar geometry (standard background, not read for this lecture). It turns the search for a matching point from a whole image into a search along a line. In coronary reconstruction, correspondences between the centrelines of two views are found with epipolar geometry [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], and the 3D points are then triangulated.
+A C-arm carries the X-ray source on one side of the patient and the detector on the other, and it rotates about a fixed point, the isocentre. The source is treated as a point. If its position and that of the detector are known, a projection matrix states where every point of the patient appears in the image. The matrix can also be read backwards. A pixel then corresponds to the ray from the source to that pixel, and every point on this ray produces the same pixel.
 
-The distance of a detected point from its epipolar line, measured on the detector, is the *epipolar distance*. With perfect geometry and a static patient it is zero. A non-zero value means the geometry, the detection, or the patient has changed between the views.
+In the example, an object at the isocentre is imaged with a magnification of 1.29. One detector pixel therefore covers 0.215 mm at the isocentre, and the narrowing is between five and six pixels wide.One pixel at the isocentre \| Magnification: 990 ÷ 765 = 1.294 \| 0.278 mm ÷ 1.294 = 0.215 mm \| The narrowing: 1.2 mm ÷ 0.215 mm = 5.6 pixels
 
-### Triangulation
+An error on the detector has to be divided by the magnification before it is compared with the size of a vessel.
 
-Each detected point $\mathbf p_k$ defines a ray $\mathbf o_k + t_k\mathbf d_k$, from the source $\mathbf o_k$ along a unit direction $\mathbf d_k$. With errors, two rays rarely meet. The *midpoint* method takes the two closest points, one on each ray, and returns their midpoint. Their distance is the *skew* of the two rays. With $b = \mathbf d_1\cdot\mathbf d_2$ and $\mathbf w = \mathbf o_1 - \mathbf o_2$, the closest points are at $$
-t_1 = \frac{b\,(\mathbf d_2\cdot\mathbf w) - \mathbf d_1\cdot\mathbf w}{1 - b^2}, \qquad
-t_2 = \frac{(\mathbf d_2\cdot\mathbf w) - b\,(\mathbf d_1\cdot\mathbf w)}{1 - b^2}.
-$$ The denominator $1 - b^2$ is $\sin^2\theta$, with $\theta$ the angle between the rays. It goes to zero as the views become parallel. This is where the sensitivity to the angle comes from.
+### Centreline, edges, and diameter
 
-### Error from a detector offset
+Two kinds of information are taken from an image. The centreline is the curve through the middle of the vessel and describes its course. The *edges* are the borders of the contrast-filled lumen, and their distance, divided by the magnification, is its width in this view. Measuring widths in this way is called quantitative coronary angiography (QCA). If the measurement rests on a reconstruction from two or more views, it is called 3D QCA. For a narrowing, two diameters are reported: the narrowest one, and the reference diameter of the normal vessel beside it. In the example they are 1.2 and 3.0 mm, a reduction by 60%.
 
-Consider a point at the isocentre and suppose detector 2 is off by 1 mm along its horizontal axis, for example from a calibration error. On the detector this is 1 mm. At the isocentre, divided by the magnification of 1.294, it moves ray 2 sideways by 0.773 mm. The crossing with ray 1 then slides along ray 1 by 0.773 mm divided by $\sin\theta$. Table 1 compares this rule with the exact error of the midpoint (ours).
+A centreline and a diameter are measured in different ways. An accurate course of the vessel does not guarantee an accurate width.
 
-| Angle between views   | 90°   | 60°   | 45°   | 30°   | 15°   | 10°   |
-|-----------------------|-------|-------|-------|-------|-------|-------|
-| Exact 3D error (mm)   | 0.773 | 0.893 | 1.094 | 1.548 | 2.997 | 4.476 |
-| Rule 0.773/sin θ (mm) | 0.773 | 0.892 | 1.093 | 1.545 | 2.986 | 4.450 |
+## 1. Matching points in two views
 
-*Table 1. 3D error of midpoint triangulation from a 1 mm offset of detector 2, point at the isocentre, SOD 765 mm, SDD 990 mm (ours).*
+**In short.** The partner of a point lies on a certain line in the other image, the epipolar line. This reduces the search from a whole image to one line. If a true partner lies beside its line, the assumed geometry is wrong, the vessel has moved, or the point was not detected exactly.
 
-At 15 degrees the error is 3.9 times that at 90 degrees. The skew and the epipolar distance are zero at every angle in Table 1 (ours). The offset lies in the epipolar plane, so it moves ray 2 within that plane, and the two rays still meet. They meet at the wrong place. Nothing in the two images reveals the error. Only a third view, a calibration object, or a registration to a known volume can reveal it.
+A position in space can be computed from two images only if it is known which points belong together. For a branching point of the artery an observer can decide this by eye. For the points along a smooth vessel there is no such mark, and the geometry has to supply the partner.
 
-Now keep the detectors exact and let the point move 5 mm along the rotation axis between the two acquisitions, which is perpendicular to the epipolar plane. The rays no longer meet. Their skew is 5.0 mm at every angle, and the image in view 2 lies 6.47 mm off the epipolar line, which is 5 mm times the magnification (ours). The midpoint is 2.50 mm from the true position at 90 degrees and 2.72 mm at 10 degrees (ours). Motion perpendicular to the epipolar plane is visible, and it splits the difference between the two positions. Motion within the plane behaves like the detector offset and remains hidden.
+Take a point of the vessel and the sources of the two views. These three points span a plane, the *epipolar plane* of the point. The ray of the first view lies in this plane, so its image in the second view is the line in which the plane meets the second detector. This line is called the *epipolar line*, and the image of the point in the second view must lie on it. The construction is known as epipolar geometry and is the same as for two photographs of one scene.
 
-**Figure 1.** Triangulation error against the angle between two views. Left: the plane that contains both sources, seen from above, with the true ray 2 in grey, the ray of an offset detector in colour, and the true and estimated points. Right: the 3D error against the angle for a 1 mm detector offset (line, with the rule 0.773/sin θ dashed) and for a 5 mm motion along the rotation axis (second line). *Try:* move the angle from 90 to 15 degrees and watch the estimate slide along ray 1, while the skew stays zero for the offset and 5 mm for the motion. Geometry of ar1: SOD 765 mm, SDD 990 mm, point at the isocentre.
+The partner of a point on the centreline is therefore found where the epipolar line crosses the centreline in the second image. One published method divides the centreline of the first view into points and computes each partner as this intersection [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography]. The intersection can be ambiguous. Where the vessel runs parallel to the epipolar line, many of its points lie close to the line. Where several vessels cross the line, there are several candidates (§4).
 
-The practical advice in coronary angiography follows from the same geometry. A review of coronary reconstruction asks for two views at the same cardiac phase, with an angular difference between 35 and 145 degrees [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], without overlap or foreshortening. By the rule above, 35 degrees costs a factor of 1.74 over 90 degrees (ours).
+The line also provides a test. The distance of a detected point from the epipolar line of its partner is called the *mismatch* in this lecture. It is measured on the detector, and it is zero if the geometry is exact, the vessel has not moved, and both points were detected correctly. A mismatch of many pixels shows that one of these conditions fails, although it does not show which. Because no detection is perfect, some methods accept partners near the line instead of only on it [Çimen et al. 2016, 4.2.2. Back-projection Based Methods] and require that neighbouring points receive neighbouring partners.
 
-#### Where the geometry comes from (research level)
+Use a few points with a certain partner, such as branching points, to test the geometry before the smooth parts of the vessel are matched with it.
 
-A C-arm reports its angles and distances in the image header, but this is not the full geometry. A recent registration paper notes that the stored positioner angles and distance give only three of the six degrees of freedom required to describe a C-arm pose [Gopalakrishnan et al. 2025b, Appendix M.8 Parsing partial pose parameters in DICOM headers]. During interventions the operator pans the detector and narrows the field, resulting in unique intrinsic parameters for each X-ray [Gopalakrishnan et al. 2025b, Section 4 Patient-specific networks in 5 minutes]. For coronary work, table movements are common during image acquisition [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], and some methods therefore estimate the geometry together with the vessels. The same review warns that joint optimisation aggravates the problem by increasing its ill-posedness [Çimen et al. 2016, 4.1.2. Image Acquisition Geometry and Calibration]. An early C-arm system for 3D angiography used projection matrices directly in a voxel-driven back projection [Navab et al. 1998 (abstract), Abstract], which makes the pixel size and the source-to-detector distance unnecessary. For the weighting of the projections it computed the C-arm motion without decomposing the matrices, because of the numerical instability of their decomposition into intrinsic and extrinsic parameters [Navab et al. 1998 (abstract), Abstract].
+## 2. Triangulation and its error
 
-Table 1 also checks the rule. It is a first-order result, exact at 90 degrees and 0.6% low at 10 degrees (ours), because the offset also changes the direction of ray 2 slightly.
+**In short.** Two rays that belong together fix a point near the place where they pass each other. The smaller the angle between the views, the further an error on the detector moves this point in depth. With views 30 degrees apart, the depth error is twice as large as at 90 degrees. The diameter behaves differently. It depends on the edges in the images and hardly on the depth, and two views with a small angle can both miss the short side of an oval lumen.
 
-## 2. Correspondence, ghosts, and constraints
+Once two points are matched, their rays can be intersected. The question is then how much an error in the images changes the result. This section derives the answer for the position of a point, applies it to the choice of views, and shows why a diameter follows another rule.
 
-**In short.** A vessel tree has many points on the same epipolar line, so a point in one view has several candidate partners in the other. Every wrong pairing produces a point in space that does not exist, a ghost, and the two images cannot tell it from a real one. More views remove ghosts, but cost dose and time. Extra information can do the same: the vessel radius, or the time at which the contrast agent arrives, must agree for a true pair. Moving vessels add a second problem, because the two views no longer show the same shape.
+### Position from two rays
 
-### Ghosts
+Computing a point from its rays in two views is called triangulation. With exact data the two rays meet. With real data they usually pass each other at a small distance, because each detected point is slightly wrong. A simple solution is the *midpoint method*: find the shortest connection between the two rays, and take its middle as the estimate. The length of this connection is called the *gap* here. It carries the same warning as the mismatch of §1, but is measured at the vessel and not on the detector.
 
-Put two vessel points $A$ and $B$ in the same epipolar plane. Each view shows two dots on one epipolar line. Pairing $A$ in view 1 with $A$ in view 2 gives $A$, and likewise for $B$. Pairing $A$ with $B$, and $B$ with $A$, gives two more crossings. All four pairs meet exactly, with zero skew (ours). With $A$ at (0, −10, 0) mm and $B$ at (10, 15, 0) mm, the false crossing of $A$ in view 1 with $B$ in view 2 lies at x = −35.2 mm for views 30 degrees apart and at x = 10.3 mm at 90 degrees (ours). Figure 2 shows the construction. A real tree has many vessels per epipolar line, and the false points form false vessels. A review of coronary methods notes that epipolar lines usually do not produce a single match [Çimen et al. 2016, 4.2.2. Back-projection Based Methods]. One remedy is a *soft* epipolar constraint, which allows a point in the first view to match a point that is not strictly on the epipolar line but around it [Çimen et al. 2016, 4.2.2. Back-projection Based Methods], and orders the matches along the vessel, for instance by dynamic programming. When there is substantial vessel overlap or foreshortening, two projection images are not enough for correspondence [Çimen et al. 2016, 4.2.4. Multi-view Model-based Reconstruction].
+Report the gap between the rays together with the position. A position alone does not show how well the two images agreed.
 
-**Figure 2.** Correspondence ghosts in one epipolar plane, seen from above. Two vessel points (black) are imaged by two views. Each view sees the two points on one epipolar line. The four pairings give four crossings: the two true points and two ghosts (open circles), all with zero skew. *Try:* change the angle between the views and watch the ghosts move, from 64 mm beyond the nearest true point at 20 degrees to within 0.4 mm of the corners of the rectangle spanned by the two true points at 90 degrees. Positions in mm, same geometry as Figure 1.
+### Depth error from an offset
 
-Matched and triangulated points give a centreline, not a vessel wall. Assessment of stenosis severity or simulations demand the reconstruction of arterial lumen walls [Çimen et al. 2016, 4.2.5. Vascular Lumen Reconstruction] as well. The basic classical approach uses the vessel diameter from only one view [Çimen et al. 2016, 4.2.5. Vascular Lumen Reconstruction], scales it to remove the magnification, and fits a circular cross section perpendicular to the 3D vessel axis [Çimen et al. 2016, 4.2.5. Vascular Lumen Reconstruction]. Later methods combine diameters from several views, for example with an ellipse fitting method for two views [Çimen et al. 2016, 4.2.5. Vascular Lumen Reconstruction]. Learned vessel models with radii are in ar3.
+Let the narrowing lie at the isocentre, and suppose that everything is exact except the second detector, which is displaced sideways by 1 mm. The calculation has two steps.
 
-### Volumetric reconstruction from two views
+1.  **From the detector to the vessel.** Divided by the magnification of 1.29, the offset of 1 mm on the detector moves the second ray by 0.77 mm at the isocentre.
+2.  **From the second ray to the crossing.** The estimate stays on the first ray, which is unchanged, and slides along it until it meets the displaced second ray. If the rays enclose the angle $\theta$, it slides by 0.77 mm divided by $\sin\theta$.
 
-Triangulation and the methods below are one operation seen at two scales (ours). Back-projecting a single detector point gives the ray through it, and triangulation keeps the place where the rays from two views cross. Back-projecting a whole image does the same for every pixel at once: each pixel’s value is spread along its ray, and the volume collects the sum. A ghost is the same event in both cases, rays from different vessels crossing where there is no vessel. With many views, the same back projection, after filtering, is the tomography of §3, and learned methods that back-project and then denoise (ar3) start from it too.
+At 90 degrees the depth error is therefore 0.77 mm, at 30 degrees 1.55 mm, and at 15 degrees 2.99 mm, almost four times the first value.Depth error of the example \| At the isocentre, 1 mm on the detector corresponds to 1 ÷ 1.294 = 0.773 mm \| 90 degrees: 0.773 ÷ 1 = 0.77 mm \| 62 degrees: 0.773 ÷ sin 62° = 0.773 ÷ 0.883 = 0.88 mm \| 30 degrees: 0.773 ÷ sin 30° = 0.773 ÷ 0.5 = 1.55 mm \| 15 degrees: 0.773 ÷ sin 15° = 0.773 ÷ 0.259 = 2.99 mm, and 2.99 ÷ 0.77 = 3.9 At 30 degrees the error exceeds the width of the narrowing, 1.2 mm. For the two views of the example, 62 degrees apart, it is 0.88 mm.
 
-A second family skips explicit matching. Each view is first turned into a map that is high on vessels, for example with a vesselness filter that uses all eigenvalues of the Hessian [Frangi et al. 1998 (abstract), Abstract]. The maps are back-projected into the volume, each along its rays, and the back-projected values are combined, for example by averaging or minimising distances, to give each voxel a vesselness value [Frisken et al. 2025, Reconstructing 3D vesselness volumes from biplanar DSA]. Ghosts appear here too: the volumes contain false vessel structure where the reconstruction is ambiguous [Frisken et al. 2025, Background].
+In general, an offset $\delta$ on the detector causes a depth error of about
 
-A study of cerebral angiography measured this on synthetic data (Frisken et al. 2025). The vessel models come from magnetic resonance angiograms (MRA) of 61 healthy adults [Frisken et al. 2025, Data, ‘Synthetic DSA’], and the projections use SDD 1000 mm and 0.25 mm pixels, values described as typical of clinical systems [Frisken et al. 2025, Data, ‘Synthetic DSA’] and close to the geometry of ar1. Table 2 reports one right internal carotid artery (RICA) circulation reconstructed from 2, 4, 8, and 16 views [Frisken et al. 2025, Synthetic DSA]. With two views, the reconstruction suffers from severe ghosting [Frisken et al. 2025, Reconstructing 3D vesselness volumes from biplanar DSA]. The study then adds constraints for two views. Each pixel of an annotated image stores the distance to the nearest centreline, the vessel radius, the contrast arrival time, and the projected contrast velocity [Frisken et al. 2025, Data, ‘Synthetic DSA’], and the reconstruction reduces the vesselness where the back-projected radius, arrival time, or shared velocity component of the two views differ by more than a threshold [Frisken et al. 2025, Reconstructing 3D vesselness volumes from biplanar DSA].
-
-| Reconstruction (one RICA circulation, synthetic) | Accuracy                                              | Sensitivity | Specificity | clDice |
-|--------------------------------------------------|-------------------------------------------------------|-------------|-------------|--------|
-| 2 views, no constraints (paper’s Table 1)        | 0.820 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00598     | 0.820       | 0.0520 |
-| 4 views, no constraints (paper’s Table 1)        | 0.946 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00519     | 0.946       | 0.154  |
-| 8 views, no constraints (paper’s Table 1)        | 0.977 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00501     | 0.977       | 0.303  |
-| 16 views, no constraints (paper’s Table 1)       | 0.984 [Frisken et al. 2025, Synthetic DSA, ‘Table 1’] | 0.00500     | 0.984       | 0.383  |
-| 2 views, no constraints (paper’s Table 2)        | 0.841 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00584     | 0.841       | 0.0583 |
-| 2 views, combined constraints (paper’s Table 2)  | 0.995 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’] | 0.00226     | 0.998       | 0.488  |
-
-*Table 2. Constrained two-view reconstruction against unconstrained reconstruction from 2 to 16 views, one synthetic right internal carotid circulation, the paper’s own method and numbers. Accuracy, specificity, and clDice are higher with constraints than with 16 views, while sensitivity decreases, which shows as gaps along vessels [Frisken et al. 2025, Synthetic DSA, ‘Table 1’].*
-
-#### Motion: gating and compensation (research level)
-
-Coronary arteries move with the heartbeat and with breathing. Breathing is reduced by a breath-hold [Çimen et al. 2016, 4.1.3. Handling of Cardiac and Respiratory Motion]. For the heartbeat, *retrospective ECG gating* selects the images taken at the same cardiac phase [Çimen et al. 2016, 4.1.3. Handling of Cardiac and Respiratory Motion]. Gating discards the images outside the chosen phase window, and a wider window keeps more images but also more motion. A trade-off has to be made regarding the size of the gating window [Schwemmer et al. 2013 (abstract), Abstract]. Motion compensation keeps all images and instead brings their contributions to the same time point [Çimen et al. 2016, 4.3.3. Motion Compensated Tomographic Reconstruction]. A common scheme reconstructs a gated volume first, then estimates the motion by registering forward projections of that volume to the X-ray images [Çimen et al. 2016, 4.3.4. Gated and Motion Compensated Tomographic Reconstruction], and reconstructs again with the motion applied. One such method uses a deformable 2D–2D registration between the forward projection of an initial gated reconstruction and the original projection data [Schwemmer et al. 2013 (abstract), Abstract]. On six clinical datasets [Schwemmer et al. 2013 (abstract), Abstract] it reports an average reduction of motion artefacts by 13 ± 6% and vessel sharpness improved by 25 ± 12% [Schwemmer et al. 2013 (abstract), Abstract]. Only the abstract of that paper was available for this lecture.
-
-#### Accuracy, sensitivity, and clDice in the two-view table (research level)
-
-Accuracy and specificity in Table 2 are equal to three digits in five of the six rows. Vessel voxels are a tiny fraction of the volume, so almost all voxels are background, and the fraction of all voxels classified correctly is almost the fraction of background voxels classified correctly. The paper names the cause for its sensitivity values: sensitivity is small and decreases due to unbalanced data [Frisken et al. 2025, Synthetic DSA]. In our reading, a sensitivity of 0.006 says more about the vesselness threshold than about missed vessels in the usual sense. clDice, which compares centrelines, is the more informative column here (ar7). In the paper’s Table 2, the three single-constraint rows are all labelled “Optimized” without naming the constraint. The text lists the constraints as radius, time, and velocity, but not the order of the rows, so they are left out of Table 2 above. The two “no constraints” rows differ, 0.820 against 0.841, and the paper does not say why.
-
-**A clinical case.** The study also reports one clinical biplane case, for which the geometry relative to the patient was found by registering the angiograms to the CT with xvr [Frisken et al. 2025, Registering x-rays to a CT volume], a method of §6. The authors state that their registration is accurate to within a few degrees [Frisken et al. 2025, Limitations]. A rotation error of 2 degrees about the isocentre moves a point 50 mm away from it by 1.7 mm (ours), seven times the 0.25 mm pixel of the study’s synthetic projections. Manual work is still large: contouring took about 15 minutes per view [Frisken et al. 2025, System].
-
-## 3. Tomographic reconstruction
-
-**In short.** With many views from a rotating C-arm, the whole volume can be computed instead of single points. The classical one-step method smears every projection back through the volume after sharpening it with a filter. With few views it leaves streaks. Iterative methods instead improve a guess until its simulated projections match the data, and they can add assumptions: no negative attenuation, few edges, or similarity to an earlier image. Contrast-filled vessels fill a small part of the volume, which is the kind of image such assumptions suit.
-
-### The linear system and its size
-
-Tomography solves $\mathbf y = A\mathbf x$ for the volume $\mathbf x$, as set up in the background. $A$ is very sparse but enormous: for a cone-beam geometry with 360 projections, one toolbox paper computes a matrix that requires 320 Gb of memory even using optimised sparse storage [Biguri et al. 2016, 2.2. Image reconstruction problem]. Practical codes therefore never store $A$. They compute $A\mathbf x$, the *forward projection*, and $A^\top\mathbf y$, the *back projection*, on the fly, ray by ray or voxel by voxel. Every method below is built from these two operations.
-
-### Filtered back projection and FDK
-
-Back projection alone spreads each measured value evenly along its ray, which blurs the volume. For complete parallel-beam data the exact inverse filters each projection first with a *ramp filter*, whose response grows linearly with spatial frequency, and then back-projects. This is filtered back projection (FBP) (standard background, not read for this lecture). Feldkamp, Davis, and Kress adapted the inversion to cone-beam geometry [Biguri et al. 2016, 2.2. Image reconstruction problem], and their algorithm, FDK, is the one most end users run. A C-arm usually rotates through a little more than 180 degrees, a *short scan*, and the doubly measured rays are then down-weighted (standard background, not read for this lecture).
-
-FDK is fast and needs no tuning. Its limits come from its assumptions. It performs poorly in less ideal scenarios [Biguri et al. 2016, 1. Introduction] and copes poorly with beam hardening or photon scattering [Biguri et al. 2016, 2.2. Image reconstruction problem]. With too few projections, streaking artefacts are inevitable [Chen et al. 2008, Abstract]. When data are incomplete, analytic algorithms implicitly make very unrealistic assumptions about the missing data [Sidky and Pan 2008, 1. Introduction].
-
-### SART
-
-Iterative methods start from a guess, usually zero, and correct it. The *algebraic reconstruction technique* (ART) takes one ray at a time, compares its measured value with the forward projection of the current guess, and spreads the difference back along that ray. The family of the simultaneous algebraic reconstruction technique (SART) derives from the Kaczmarz method and works projection by projection instead of row by row [Biguri et al. 2016, 2.4. Algorithms]. In the version used for the experiment below, one sweep visits the views in turn. For view $k$ with rays $i$, voxel $j$ is updated by $$
-x_j \leftarrow \max\!\Big(0,\; x_j + \lambda\,\frac{\sum_i a_{ij}\,(y_i - \mathbf a_i\cdot\mathbf x)/\sum_l a_{il}}{\sum_i a_{ij}}\Big),
-$$ where $\mathbf a_i$ is row $i$ of $A$ and $\lambda$ = 0.5 is a relaxation factor. Each ray’s error is divided by its length and spread back. The $\max(0,\cdot)$ enforces that attenuation is never negative, the *positivity* constraint.
-
-### Total-variation constrained reconstruction
-
-With few views, many volumes fit the data, and SART returns one of them depending on where it starts. Constrained total variation minimisation chooses the one with the smallest total variation, the sum of the gradient magnitude over the image, which favours piecewise-constant images with few edges. Sidky and Pan’s ASD-POCS algorithm, for adaptive steepest descent combined with projection onto convex sets (POCS), solves $$
-\min_{\mathbf x}\ \mathrm{TV}(\mathbf x) \quad\text{subject to}\quad \|A\mathbf x - \mathbf y\|_2 \le \varepsilon,\quad \mathbf x \ge 0 .
-$$ The data condition is an inequality because there will be inconsistencies, including a simplified data model, noise, and X-ray scatter [Sidky and Pan 2008, 2.2. Formulation of the optimization problem and constraints on the solution], and $\varepsilon$ accommodates all sources of data inconsistency [Sidky and Pan 2008, 2.2. Formulation of the optimization problem and constraints on the solution]. The algorithm combines two steps. ART together with the positivity projection is POCS [Sidky and Pan 2008, 2.4. ASD-POCS: an algorithm for constrained, TV-minimization, ‘2.4.1. ASD-POCS’], and the method alternates POCS steps with TV steepest descent [Sidky and Pan 2008, 2.4. ASD-POCS: an algorithm for constrained, TV-minimization, ‘2.4.1. ASD-POCS’]. This kind of reconstruction is related to compressed sensing: a signal that is sparse in some representation can be recovered from fewer measurements than its number of unknowns. Vessels fit the assumption well. Sidky and Pan cite earlier work in which images of contrast-filled vessels, sparse as voxels, were reconstructed accurately from as few as 15 projection views [Sidky and Pan 2008, 1. Introduction]. In a toolbox paper, the TV family is particularly good when the data are very noisy or the number of projections is reduced [Biguri et al. 2016, 2.4. Algorithms].
-
-### Prior image constrained compressed sensing
-
-In an ECG-gated cardiac acquisition, every heartbeat contributes a few views, but together all heartbeats sample the full set of angles [Chen et al. 2008, Abstract]. PICCS uses this. A prior image is reconstructed by FBP from the union of the interleaved data sets [Chen et al. 2008, Abstract], and each time frame is then reconstructed as $$
-\min_{\mathbf x}\ \kappa\,\|\Psi_1(\mathbf x - \mathbf x_P)\|_1 + (1-\kappa)\,\|\Psi_2\mathbf x\|_1 \quad\text{subject to}\quad A\mathbf x = \mathbf y ,
-$$ where $\mathbf x_P$ is the prior image and $\Psi_1, \Psi_2$ are sparsifying transforms, both the discrete gradient in the paper, so that both terms are total variations. The weight, called α in the paper and κ here to keep α for the C-arm angle, was 0.91 [Chen et al. 2008, Abstract]. The frame only has to differ from the prior by a sparse change. The validation used one anaesthetised 47 kg swine [Chen et al. 2008, Abstract].
-
-### The four methods in one constrained form
-
-The four methods differ in the term $\mathcal R$ they minimise and in how strictly they enforce the data: $$
-\min_{\mathbf x}\ \mathcal R(\mathbf x) \quad\text{subject to}\quad \|A\mathbf x - \mathbf y\|_2 \le \varepsilon,\quad \mathbf x \ge 0 .
+$$
+e \approx \frac{\delta}{M\,\sin\theta},
 $$
 
-| Method    | $\mathcal R(\mathbf x)$                                           | Data                 | What it adds             |
-|-----------|---------------------------------------------------|----------------------|--------------------------|
-| FBP / FDK | none (closed-form inversion, not an optimisation) | used once            | speed, no parameters     |
-| SART      | none, the starting point and the iteration decide | $\varepsilon \to 0$ by iteration | positivity, any geometry |
-| ASD-POCS  | $\mathrm{TV}(\mathbf x)$                                           | $\varepsilon > 0$              | few edges                |
-| PICCS     | $\kappa\,\mathrm{TV}(\mathbf x - \mathbf x_P) + (1-\kappa)\,\mathrm{TV}(\mathbf x)$                                           | $\varepsilon = 0$              | a prior image            |
+where $M$ is the magnification and $\theta$ the angle between the two rays. The table applies the rule to the offset of 1 mm and to an error of one pixel. An exact calculation differs from the rule by less than 1% down to 10 degrees. Figure 1 shows the construction and the whole curve.
 
-*Table 3. The four reconstruction methods in one constrained form. For PICCS the paper states only the data equation as the constraint.*
+| Angle between the views                        |  90° |  62° |  35° |  30° |  25° |  15° |
+|:-----------------------------------------------|-----:|-----:|-----:|-----:|-----:|-----:|
+| Depth error from an offset of 1 mm, in mm      | 0.77 | 0.88 | 1.35 | 1.55 | 1.83 | 2.99 |
+| Depth error from an offset of one pixel, in mm | 0.21 | 0.24 | 0.37 | 0.43 | 0.51 | 0.83 |
 
-### A numerical experiment with six discs
+**Figure 1.** The same offset costs more depth when the angle between the views is small. In the first drawing, the second ray (solid) is displaced from its true course (dashed), and the estimate slides along the first ray, away from the true point. The second drawing shows the depth error for every angle, with the width of the narrowing as a scale. *Try:* move the angle from 30 to 90 degrees. *Simplified:* one point at the isocentre and an offset of 1 mm in the plane of the two sources, where the two rays still meet and the images show no disagreement.
 
-Figure 3 runs three of the methods on a 40 × 40 image with six discs, like vessel cross-sections, value 1 on a background of 0 (ours). The projections are parallel beams over 180 degrees. Table 4 uses data without noise, so there the only difficulty is the number of views. A slider in the figure adds Gaussian noise whose standard deviation is a set percentage of the largest noise-free ray value, with one fixed random draw. Six views give 354 ray values for 1,600 unknowns. TV here is a simplified ASD-POCS: each SART sweep is followed by ten normalised TV descent steps whose size is scaled by the size of the SART step. It has no adaptive step reduction and no stopping test on $\varepsilon$. Table 4 gives the root-mean-square error (RMSE) against the true image and the Dice overlap.
+Estimate a depth error in two steps: divide the error on the detector by the magnification, then by the sine of the angle between the views.
 
-| Views | FBP RMSE / Dice | SART RMSE / Dice | TV RMSE / Dice |
-|-------|-----------------|------------------|----------------|
-| 4     | 0.363 / 0.539   | 0.110 / 0.900    | 0.101 / 0.900  |
-| 6     | 0.237 / 0.826   | 0.077 / 0.961    | 0.068 / 0.961  |
-| 8     | 0.167 / 0.933   | 0.039 / 0.989    | 0.029 / 1.000  |
-| 12    | 0.112 / 0.974   | 0.024 / 1.000    | 0.016 / 1.000  |
-| 20    | 0.068 / 0.992   | 0.013 / 1.000    | 0.009 / 1.000  |
-| 40    | 0.050 / 1.000   | 0.005 / 1.000    | 0.004 / 1.000  |
+### The angle between the views
 
-*Table 4. Root-mean-square error and Dice score (threshold 0.5) of the toy reconstructions, 50 iterations for SART and TV, no noise (ours).*
+By the rule, views at right angles are best, and angles above 90 degrees are as good as the corresponding angles below. The error rises slowly at first. At 60 degrees it is only 15% larger than at 90, but it doubles at 30 degrees and grows quickly below.
 
-FBP needs about 20 views for a Dice score above 0.99, and at 8 views its RMSE is 4.3 times that of SART. SART reaches a Dice score of 0.989 with 8 views and 1.000 with 12. TV lowers the RMSE of SART at every number of views, by 8% at 4 views and by up to 35% at 20 (ours, from the unrounded values of Table 4). Without noise the gain is modest, probably because positivity alone already excludes many of the images that fit the data. With noise, SART fits the noise as well, and the advantage of TV grows at every number of views (ours): at 8 views the RMSE of SART exceeds that of TV by 0.010 without noise and by 0.080 with noise of 10% (0.239 against 0.159, Dice 0.695 against 0.842), and the relative gain rises from 26% to 33%. The relative gain does not rise at every step in noise, but it is larger at 10% than without noise at every number of views. FBP does not catch up with the iterative methods even at 40 views, where its RMSE is still ten times that of SART (ours). It has no positivity, and a discrete ramp filter on this coarse grid is only an approximation of the exact inverse.
+The limits used in practice have been set in different ways. A study of 2004 compared 3D models, computed from two or more images of a phantom and of coronary arteries, with a known reference. It regarded an angle of about 35 to 145 degrees as sufficient for the system that it used [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images], with an error of the centreline below 0.8 mm [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images]. Only its abstract was available, which does not state the number of cases. At both ends of this range our rule gives 1.74 times the error at 90 degrees.Error at the limits of the range \| 35 degrees: 1 ÷ sin 35° = 1.74 times the error at 90 degrees \| 145 degrees: sin 145° = sin 35°, so the factor is the same \| 25 degrees: 1 ÷ sin 25° = 2.37 times Two of the studies in §5, one on patients and one on phantoms, accept smaller angles, at least 25 degrees [Tu et al. 2012, Three-dimensional quantitative coronary angiography] or at least 30 degrees [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography]. None of these limits marks a sudden change, since the error grows smoothly. The angle is also only one of several criteria for a second view (see Lecture 1). A view at a favourable angle is of little use if another vessel covers the narrowing in it.
 
-**Figure 3.** Reconstruction of six discs from few parallel-beam views. From left: the true image, filtered back projection, SART with positivity, and SART alternated with total-variation descent (a simplified ASD-POCS). The readout gives RMSE and Dice score at threshold 0.5. *Try:* with the noise at 0, go from 40 views down to 4 and watch the streaks of FBP appear first, while the iterative results recover every disc down to 8 views and lose the smallest disc, wholly or in part, at 4 to 6 views. Then raise the noise to 10% at 8 views: SART breaks up into scattered specks while the TV result keeps the discs more nearly whole, and the RMSE difference in the readout grows from 0.010 to 0.080. 50 iterations, 40 × 40 pixels, noise in % of the largest noise-free ray value (ours).
+Treat a minimum angle as a compromise of one system and not as a law. Calculate what the angle costs, and compare it with the accuracy that the task requires.
 
-#### Convergence, back projectors, and data sufficiency (research level)
+### Diameter from two widths
 
-**Optimality test.** At a solution of the constrained problem, the gradient of TV and the gradient of the data term, both masked by the indicator function of the image estimate [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution], that is, restricted to the voxels where the image is positive, must point in exactly opposite directions [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution]. ASD-POCS monitors the cosine of the angle between them, called $c_\alpha$ in the paper, ideally −1 [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution]. In the authors’ experience there are often only imperceptible changes in the image after [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution] the cosine falls below −0.5. Convergence is slow: the large number of iterations to achieve near convergence may lead to questions about the algorithm practicality [Sidky and Pan 2008, 3.2. Reconstructions from data generated by a continuous object data model, ‘3.2.2. Jaw p…], and one loop took 280 seconds for the jaw phantom [Sidky and Pan 2008, 2.4. ASD-POCS: an algorithm for constrained, TV-minimization, ‘2.4.2. Pseudo-code for the…] in 2008. On a simulated disc phantom with 25 views [Sidky and Pan 2008, 3.1. Reconstructions from data generated by the matched projection model], where the number of samples is a quarter of the number of voxels [Sidky and Pan 2008, 3.1. Reconstructions from data generated by the matched projection model], the TV result was very accurate, while POCS alone left significant artefacts [Sidky and Pan 2008, 3.1. Reconstructions from data generated by the matched projection model]. Our toy does not test the $\varepsilon$ condition, and in it the TV result fits the data less closely than SART at every number of views and every noise level of Figure 3, while its error against the truth is lower (ours). Without noise, at 4 views its total variation, 87.6, is below that of the true image, 102.0, and SART’s is above, 109.7 (ours): the prior pulls the image past the truth.
+The rule above concerns the position. For the width of the lumen, depth is almost irrelevant.
 
-**Variants of SART.** The simultaneous iterative reconstruction technique (SIRT), ordered-subsets SART (OS-SART), and SART update the image using all projections, subsets of projections, or projection by projection [Biguri et al. 2016, 2.4. Algorithms]. The more data used in one update, the faster each iteration, but the slower the convergence in number of iterations [Biguri et al. 2016, 2.4. Algorithms].
+A depth error of 1.55 mm changes the magnification of the narrowing by 0.2%, and the diameter of 1.2 mm by 0.002 mm. An error of a single pixel in the distance between the two edges changes it by 0.215 mm, or 18%, which is more than the 0.15 mm that matter in the example.Width and depth \| A depth error of 1.55 mm changes the magnification by about 1.55 ÷ 765 = 0.2% \| 1.2 mm × 0.2% = 0.002 mm \| An error of one pixel in the width: 0.215 mm, or 18% of 1.2 mm
 
-**Matched back projection.** The back projection in FDK uses its own distance weights, which makes the back projection operator not equivalent to the transpose of the projector [Biguri et al. 2016, 2.3. Toolbox structure, ‘2.3.1. Projection and back projection’]. Methods that assume $A^\top$, such as conjugate gradients, then solve a slightly different problem. The toy uses an exactly matched pair.
+The angle matters for the diameter in another way. Each view gives one width, and the shape of the cross-section has to be assumed. One method assumes a round lumen with the mean of the two widths as its diameter [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography], and another uses ellipses for the lumen [Tu et al. 2012, Three-dimensional quantitative coronary angiography]. Even two views at right angles can show equal widths of an oval lumen (see Lecture 1). With a small angle the risk is greater, because both views look at nearly the same side of the vessel.
 
-**Data sufficiency.** ar1 states the data-sufficiency condition for cone-beam reconstruction, Tuy’s condition, and shows that a circular run does not meet it. For coronary work, a review adds that even extended rotational angiography does not satisfy the Tuy-Smith data sufficiency condition [Çimen et al. 2016, 4.3. Tomographic Reconstruction].
+Suppose that the lumen is oval, 1.6 by 0.9 mm, which gives the same area as the round narrowing, and that two views 30 degrees apart lie 15 degrees to either side of the direction in which the lumen looks widest. Both then look at its broad side, and both show 1.56 mm. A round lumen of this diameter has 1.7 times the true area.Widths of an oval lumen \| Same area as the round narrowing: 1.6 × 0.9 = 1.44 = 1.2 × 1.2 \| Views at 45 degrees to both axes: √((1.6² + 0.9²) ÷ 2) = 1.30 mm in both \| Area of a circle of that width: (1.30 ÷ 1.2)² = 1.17 times the true area \| Two views 15 degrees to either side of the direction that shows the long axis: √((1.6 × cos 15°)² + (0.9 × sin 15°)²) = 1.56 mm in both, and (1.56 ÷ 1.2)² = 1.70 times the true area The two widths agree perfectly, and the narrowing appears much milder than it is.
 
-**Coronary tomography.** For coronary arteries, a review of the field makes similar points. Tomographic methods generally demand more X-ray images with a larger angular coverage [Çimen et al. 2016, 4.3. Tomographic Reconstruction], all of them assume calibrated geometry [Çimen et al. 2016, 4.1.2. Image Acquisition Geometry and Calibration], and gated methods use sparsity: the forward projection equations are used as constraints and the L1 norm of the reconstruction is minimised [Çimen et al. 2016, 4.3.2. Gated Tomographic Reconstruction].
+Judge a diameter by the quality of the edges and by the angle between the views. Two equal widths do not prove a round lumen, least of all if the views are close together.
 
-**PICCS protocol.** In the swine study of PICCS, the data were down-sampled by a factor of 32, which corresponds to 20 views per heartbeat [Chen et al. 2008, Abstract], and the frames were gated with a 261 ms window centred at 75% of the R-R interval [Chen et al. 2008, Abstract].
+#### The closest points of two rays (research level)
 
-## 4. Rendering a radiograph from a volume
+The midpoint method can be written in closed form, and the formula shows where the sine in the rule comes from. Let the rays be $\mathbf o_1 + t_1\mathbf d_1$ and $\mathbf o_2 + t_2\mathbf d_2$, where $\mathbf o_k$ is the source of view $k$, $\mathbf d_k$ a unit vector along the ray, and $t_k$ the distance from the source. The squared distance between two points on the rays is minimal where its derivatives with respect to $t_1$ and $t_2$ vanish. With $b = \mathbf d_1\cdot\mathbf d_2$ and $\mathbf w = \mathbf o_1 - \mathbf o_2$, this gives
 
-**In short.** Registration needs to simulate what the C-arm would see from a given pose. The simplest simulation adds up the CT values along each ray, voxel by voxel. This is fast and close to the real image, but it leaves out scattered radiation and the energy spread of the beam. More realistic simulators exist and are slower. A simulator written so that a computer can also report how each pixel would change if the pose changed slightly, a differentiable one, lets the pose be improved by following that slope.
+$$
+t_1 = \frac{b\,(\mathbf d_2\cdot\mathbf w) - \mathbf d_1\cdot\mathbf w}{1 - b^2}, \qquad t_2 = \frac{(\mathbf d_2\cdot\mathbf w) - b\,(\mathbf d_1\cdot\mathbf w)}{1 - b^2}.
+$$
 
-### Digitally reconstructed radiographs
+Since $b = \cos\theta$, the denominator is $\sin^2\theta$. It approaches zero as the rays become parallel. For an error in the plane of the rays, one factor $\sin\theta$ cancels against the numerator, and the other remains as the $1/\sin\theta$ of the rule.
 
-A digitally reconstructed radiograph (DRR) is a simulated radiograph of a CT volume. For a ray from source $\mathbf s$ to pixel $\mathbf p$, the attenuation is the line integral of the volume, and in a voxel grid it becomes a sum: the length of the ray inside each voxel times the voxel value. DiffDRR writes the total energy attenuation experienced by the X-ray by the time it reaches pixel $\mathbf p$ [Gopalakrishnan and Golland 2022, Section 2.1 DRR Generation] in exactly this form, with the ray parameterised from 0 at the source to 1 at the pixel. Siddon’s method provides a parametric method to identify the plane intersections [Gopalakrishnan and Golland 2022, Section 2.2 Siddon’s Method and Its GPU Extensions]: it computes where the ray crosses each plane of the voxel grid in x, y, and z, sorts the crossings [Gopalakrishnan and Golland 2022, Section 2.2 Siddon’s Method and Its GPU Extensions], and sums the segment lengths times the voxel values.
+The formula has no solution for parallel rays. Test the denominator before the division, and reject pairs of views with a very small angle.
 
-### Physics-realistic and differentiable renderers
+## 3. Wrong geometry and motion
 
-A DRR is the Beer-Lambert model with one energy and no scatter. DiffDRR states that this model does not account for patterns of reflection and scattering that are present in real X-ray systems [Gopalakrishnan and Golland 2022, Section 2.1 DRR Generation], and that such DRRs are not realistic because they do not model any form of scattering [Gopalakrishnan and Golland 2022, Section 4 Discussion]. DiffPose likewise ignores second-order effects such as scattering and beam hardening [Gopalakrishnan et al. 2023, Section 3 Preliminaries].
+**In short.** The recorded geometry is often wrong, because the table and the patient move between the two views. Some of these errors appear as a mismatch between the images and can be corrected with matched points. Others leave the two images in agreement and remain hidden. The heart also moves between the views, so both images have to show the same phase of the heartbeat.
 
-DeepDRR models the physics in more detail. Its authors point out that ray tracing only considers a single material in the mono-energetic case and thus fails to model beam hardening [Unberath et al. 2018, Section 2.1 Background and Requirements], and that statistical processes such as scattering cannot be modelled [Unberath et al. 2018, Section 2.1 Background and Requirements]. It was built to produce realistic training images. The paper does not mention gradients or differentiability.
+The calculation of §2 assumed an offset of 1 mm. This section asks where such errors come from, which of them the images reveal, and how they are corrected. In the usual coronary examination the two views are taken one after the other, so that both the equipment and the heart can move in between.
 
-DiffDRR is written in a framework with automatic differentiation, so the derivative of every pixel with respect to the pose comes from the same code that renders the image. The gradients it obtains this way are within 0.05 ± 0.01 of those computed via forward finite differences [Gopalakrishnan and Golland 2022, Section 3.1 Performance Analysis, ‘Results’], and are cheaper to compute, 35.1 ms against 400.5 ms [Gopalakrishnan and Golland 2022, Section 3.1 Performance Analysis, ‘Results’], a ratio of 11.4 (ours).
+### Sources of a wrong geometry
 
-| Renderer             | Physics                                            | Pose gradients            | Reported time                                                                      |
-|----------------------|----------------------------------------------------|---------------------------|------------------------------------------------------------------------------------|
-| Siddon DRR (DiffDRR) | line integral, one energy, no scatter              | automatic differentiation | 35.1 ms for a gradient (paper’s benchmark)                                         |
-| DeepDRR              | materials, energy spectrum, learned scatter, noise | not discussed             | 2.0 s per 615 × 479 image [Unberath et al. 2018, Section 3.1 Framework Validation] |
+Lecture 1 lists what the header of an image does not say: where the patient lies, how the table was moved between the views, and how far the arm bends. For a reconstruction from two views, the movements between the views matter most, because the two images then no longer show the vessel in the same place. The table is often moved to keep the artery in the image, and breathing displaces the heart. One coronary study names breathing and an offset of the isocentre as the errors that it had to correct [Tu et al. 2011, ¶14].
 
-*Table 5. Two ways to render a radiograph from CT, with each paper’s own timing. The hardware and image sizes differ, so the times are not comparable with each other.*
+A part of the problem can be avoided during the acquisition. The protocol of the study with 205 lesions asked for two views at least 30 degrees apart [Akrawi et al. 2025 (VERMONT), Appendix 10] and no movement of the table [Akrawi et al. 2025 (VERMONT), Appendix 10].
 
-Normalised and edge-based similarity measures discount a smooth additive background, which is one reason a simple DRR can be enough for registration (our reasoning, not tested in this lecture). §6 shows the results obtained with simple DRRs.
+When a reconstruction is reported, look for how movements of the table and of the patient between the two views were prevented or corrected.
 
-#### Ray-tracing variants (research level)
+### Visible and practically invisible errors
 
-Siddon-Jacobs finds the next crossing step by step [Gopalakrishnan and Golland 2022, Section 2.2 Siddon’s Method and Its GPU Extensions] instead of sorting all of them, and this variant is commonly implemented in CUDA and C++ [Gopalakrishnan and Golland 2022, Section 2.2 Siddon’s Method and Its GPU Extensions] in GPU renderers. The voxel-exact path lengths have a cost: a toolbox paper notes that Siddon’s method introduces discretisation square-block artefacts due to the finite size of the voxels [Biguri et al. 2016, 2.3. Toolbox structure, ‘2.3.1. Projection and back projection’] and offers an interpolating projector instead.
+The two sources and the vessel point span the epipolar plane. An error that moves a ray out of this plane separates the two rays, and the images then disagree. An error within the plane moves the crossing, but the rays still cross.
 
-**DeepDRR and DiffDRR in detail.** DeepDRR has four modules: material decomposition of the CT by a segmentation network, a material- and spectrum-aware ray-tracing projector, a neural-network estimate of Rayleigh scatter, and the injection of quantum and readout noise [Unberath et al. 2018, Section 2.2 DeepDRR, ‘Overview’]. DiffDRR’s geometry has a radius acting as a scaling factor, three rotational, and three translational degrees of freedom [Gopalakrishnan and Golland 2022, Section 2.4 Differentiating DRRs with Respect to Imaging Parameters].
+**Two movements of 5 mm.** Suppose that the narrowing moves by 5 mm between the two views. If it moves perpendicular to the plane of the sources, which for a C-arm without tilt is the direction of the rotation axis, its image lies 6.5 mm beside the epipolar line. This is a mismatch of 23 pixels and can hardly be missed. If it moves within the plane, at right angles to the second ray, the images agree. The estimated point is nevertheless wrong by 5.7 mm with the views of the example, and by 10 mm with views only 30 degrees apart.A movement of 5 mm between the views \| Perpendicular to the plane of the sources: the images disagree by 5 mm × 1.294 = 6.5 mm on the detector, or 6.47 ÷ 0.278 = 23 pixels \| The midpoint lies halfway between the two positions, 2.5 mm from each \| In the plane of the sources, at right angles to ray 2, 62 degrees: 5 ÷ sin 62° = 5.7 mm, and the images agree \| 30 degrees: 5 ÷ sin 30° = 10 mm
 
-## 5. Pose on SE(3)
+For points outside the plane of the two sources, a sideways error is not perfectly hidden. In the example, an offset of 1 mm on the detector causes a mismatch of 0.039 mm for a point 50 mm above this plane. This is about one seventh of a pixel. Even with views at right angles it is only a quarter of a pixel.How visible a sideways offset is \| Detector 2 shifted by 1 mm, point 50 mm above the plane of the sources \| Mismatch on the detector, computed exactly: 0.039 mm at 62 degrees and 0.065 mm at 90 degrees \| 0.039 ÷ 0.278 = 0.14 pixel, 0.065 ÷ 0.278 = 0.23 pixel Such an error is therefore *practically invisible*: it exists in the numbers, but the uncertainty of the detected points is likely to cover it.
 
-**In short.** The pose of a C-arm, or of a bone, is a rotation and a shift. Rotations are awkward to put into numbers: three angles lose a degree of freedom in some orientations, and averaging two rotations entry by entry gives something that is not a rotation. Recent registration methods describe a pose by six numbers in which rotation and shift are tied together, and they measure the distance between two poses in millimetres, so that an error in angle and an error in position can be added.
+What a hidden error does to the shape depends on whether it is the same for all points. A constant offset shifts the whole vessel in depth and leaves its form nearly unchanged. In the example, a segment of 10 mm perpendicular to the plane is still 10.01 mm long.A segment under a constant offset \| Two points 10 mm apart perpendicular to the plane of the two sources, detector 2 shifted by 1 mm, views 62 degrees apart \| Both estimates move by about 0.88 mm in the same direction \| Their distance becomes 10.01 mm, a change of 0.1% An error that differs from point to point distorts the vessel. If the error of a point changes by one pixel over a distance of 1 mm, the centreline there is tilted by about 14 degrees in depth.A centreline under an error of one pixel \| Depth error of one point: 0.215 ÷ sin 62° = 0.24 mm \| Over a distance of 1 mm this is a slope of 0.24, or arctan 0.24 = 14 degrees Uncertain detection has this effect, and so has a heart that deforms between the views.
 
-### Rotations, translations, and the C-arm angles
+A mismatch that is larger than the uncertainty of the detected points shows that the geometry, the match, or the shape is wrong. The absence of a mismatch does not prove that the reconstruction is right.
 
-A rigid motion maps a point $\mathbf X$ to $R\mathbf X + \mathbf t$, with $R$ a rotation matrix (orthogonal, determinant +1) and $\mathbf t$ a translation. In homogeneous coordinates it is the 4 × 4 matrix $$
-T = \begin{bmatrix} R & \mathbf t\\ \mathbf 0^\top & 1\end{bmatrix}.
-$$ All such matrices form the group SE(3). C-arms report rotations as angles: commercial C-arms define rotation matrices using Euler angles [Gopalakrishnan et al. 2025b, Geometry of the C-arm], $R = R_z(\alpha)R_x(\beta)R_y(\gamma)$, with $\alpha$ the left-right anterior oblique angle (LAO/RAO), $\beta$ the cranial-caudal angle (CRA/CAU), and $\gamma$ a third angle about the y axis, which the paper does not name. Their order agrees with ar1’s beam direction (details below). Euler angles, axis-angle vectors, and quaternions suffer from degeneracies that can make pose estimation difficult, such as gimbal lock or discontinuities in the representation space [Gopalakrishnan et al. 2023, Section 3 Preliminaries]. In gimbal lock, two of the three Euler axes line up, and one degree of freedom is lost.
+### Correction from matched points
 
-### The exponential map
+If the recorded geometry is only approximately right, it can be improved with the images themselves. The operator marks a few points that can be identified with certainty in both views, usually branching points or the tip of the catheter. A program then adjusts the position of one view until the epipolar lines pass through the marked partners.
 
-A pose can instead be written as a vector $\boldsymbol\xi = (\boldsymbol\omega, \mathbf u)$ of six numbers, an element of the Lie algebra se(3), the tangent space of SE(3) at the identity. Let $\theta = \|\boldsymbol\omega\|$ and let $W$ be the matrix with $W\mathbf v = \boldsymbol\omega\times\mathbf v$. The exponential map gives the pose (standard background, not read for this lecture): $$
-R = I + \frac{\sin\theta}{\theta}W + \frac{1-\cos\theta}{\theta^2}W^2, \qquad
-\mathbf t = \Omega\,\mathbf u,\quad \Omega = I + \frac{1-\cos\theta}{\theta^2}W + \frac{\theta-\sin\theta}{\theta^3}W^2 .
-$$ $R$ is a rotation by $\theta$ about the axis $\boldsymbol\omega/\theta$. The translation is not $\mathbf u$ itself, but $\mathbf u$ bent by the matrix $\Omega$, which depends on the rotation. Take $\boldsymbol\omega$ = 15 degrees about the z axis and $\mathbf u$ = (10, −5, 8) mm. Then $R$ turns by 15 degrees about z, and $\mathbf t$ = (10.54, −3.64, 8.00) mm (ours), not (10, −5, 8). The closed form agrees with the power series of the 4 × 4 matrix exponential to $10^{-15}$ (ours). The six numbers move rotation and translation together along a screw motion. Every vector $\boldsymbol\xi$ gives a valid pose, so a gradient step on $\boldsymbol\xi$ can never leave the set of rigid motions. DiffPose finds pose estimation and gradient-based optimisation most accurate when performed in se(3) [Gopalakrishnan et al. 2023, Section 3 Preliminaries].
+Two studies show how few points are used. In a study of 67 patients, one to three reference points were marked in both views [Tu et al. 2011, ¶14]. In its example the epipolar lines missed the reference points before the correction and passed through them afterwards [Tu et al. 2011, ¶15]. In a study on phantoms, three points, usually branching points, served to estimate the movement of the table by least squares [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography].
 
-### Distances between poses
+Other methods adjust the geometry and the shape of the vessel together. This uses more of the image, but it also adds unknowns to a problem that already has too many, and a review of the field doubts that it is realistic [Çimen et al. 2016, 4.1.2. Image Acquisition Geometry and Calibration].
 
-The angle between two rotations is $d_\theta = \arccos\big((\operatorname{tr}(R_A^\top R_B) - 1)/2\big)$. To add it to a distance in millimetres, DiffPose converts the angular distance to an arc length [Gopalakrishnan et al. 2023, Section 4.2 Registration Losses] at radius $f/2$, where $f$ is the focal length of the camera, for a C-arm the source-to-detector distance, and combines it with the translation distance: $$
-\mathcal L_{\mathrm{geo}} = \sqrt{\big(\tfrac f2\, d_\theta\big)^2 + \|\mathbf t_A - \mathbf t_B\|^2}.
-$$ At $f$ = 990 mm, the SDD of ar1, a rotation error of 1 degree counts as 8.64 mm (ours). The choice of radius sets the exchange rate between degrees and millimetres.
+A correction of this kind can remove only what the points reveal. The practically invisible errors remain, and a good fit to three points is weak evidence, because the adjustment was made for exactly these points.
 
-#### Euler order and averaging poses (research level)
+Test a corrected geometry on matched points that were not used for the correction.
 
-**Euler order of xvr.** The renderer’s depth is aligned with either the posterior-anterior or anterior-posterior dimension of the CT scan, the y axis [Gopalakrishnan et al. 2025b, Geometry of the C-arm]. If the beam runs along −y at zero angles, as ar1’s $\mathbf d(0, 0)$ does, $R_y(\gamma)$ turns the detector about the beam and leaves the beam direction unchanged, and $\beta$ tilts the beam before $\alpha$ turns it about the long axis z. The secondary tilt then lies within the plane of the primary angle, the same order as ar1’s beam direction $\mathbf d(\alpha, \beta)$, and the two directions agree up to the sign of the tilt (ours). Along +y the two in-plane components would change sign as well. The sign of the tilt depends on axis directions shown only in a figure of the paper, which was not inspected for this lecture.
+### Motion of the heart
 
-**Rotation parameterisations in practice.** DiffPose compared parameterisations for test-time optimisation from identical starting poses. On DeepFluoro, se(3) gave 87% [Gopalakrishnan et al. 2023, Table 3] sub-millimetre success, Euler angles with a separate translation 83% [Gopalakrishnan et al. 2023, Table 3], and axis-angle 75% [Gopalakrishnan et al. 2023, Table 3]. The metric is defined in §6. For a network that regresses a pose, xvr argues that Euler angles and quaternions both contain discontinuities that hinder rotation estimation with deep learning [Gopalakrishnan et al. 2025b, Section 3 A foundation model for pose regression], and it regresses the quaternion adjugate [Gopalakrishnan et al. 2025b, Section 3 A foundation model for pose regression]. In DiffPose’s table the same representation, used for test-time optimisation, gave 77% success and the largest mTRE of the table, 3.5 mm [Gopalakrishnan et al. 2023, Table 3]. Regression and iterative refinement are different uses, so the two findings do not contradict each other.
+In the example, the artery moves by several times the width of the narrowing with every heartbeat, and by several millimetres with breathing (see Lecture 1). Images are therefore selected at the same phase of the heartbeat with the electrocardiogram (ECG), which is called ECG gating. For 3D QCA, images from the end of diastole are common, shortly before the heart contracts. The question here is what remains after this selection, and what it does to the reconstruction.
 
-**Averaging.** Take two poses whose rotations differ by 79.2 degrees. Averaging their 4 × 4 matrices entry by entry gives a 3 × 3 block with determinant 0.594 and columns that are off orthonormal by 0.311 (ours): not a rotation, so the blend shrinks and shears space. Averaging their se(3) vectors and applying the exponential map gives a rotation to machine precision (ours). §6 uses this for deformable registration.
+Two differences remain even if the phases agree exactly. The heart need not have exactly the same shape at the same phase of two beats, and the electrocardiogram does not record breathing. In ten patients who breathed freely, the arteries moved towards the feet on breathing in, but the movement differs along the arteries and is more than a common shift [Shechter et al. 2006, IV. Discussion]. The remaining motion is thus partly a common shift, above all from breathing, and partly a deformation. The shift displaces the vessel, and the deformation distorts its centreline as described above. Of both, only the part across the epipolar plane is visible.
 
-## 6. 2D/3D registration
+The correction with matched points can remove the visible part of the shift. It cannot undo a deformation, because it changes the position of a whole view and not the shape of the heart.
 
-**In short.** Registration moves a virtual C-arm around a CT or MR volume until the simulated radiograph matches the real one. The match is scored by a similarity measure, and the pose is improved step by step. This works only if the start is close: further away, the score stops pointing towards the answer. Moving the patient sideways changes the image a lot, while moving them along the beam changes it hardly at all, so depth is the hardest direction. Recent methods train a network on simulated radiographs of the patient’s own scan to provide a close start, and then refine it with a differentiable renderer.
+Two images from the same phase of the heartbeat can still differ by the breath. Check whether a study controlled both.
 
-### The registration problem
+#### What matched points cannot determine (research level)
 
-Given a volume $V$ and a radiograph $I$, find the pose $T$ that maximises a similarity $\mathcal S\big(I, \mathrm{DRR}(V, T)\big)$. Traditional methods solve this iteratively, from an initial pose, with gradient-based or gradient-free optimisers [Unberath et al. 2021, Section 1.2 Problem Formulation]. When the data are sparse keypoints instead of images, the pose has an analytic solution, the perspective-n-point (PnP) algorithm [Unberath et al. 2021, Section 1.2 Problem Formulation]. A common similarity measure is the normalised cross-correlation (NCC): subtract each image’s mean, divide by its standard deviation, and average the product of the two. It is 1 for images that are equal up to a brightness offset and a positive contrast factor (standard background). Scatter adds a smooth background that is not uniform, so this helps with a DRR that lacks scatter only in part (our reasoning, as in §4).
+This part counts what a set of matched points can reveal about the geometry, and shows that one component always stays open. The position of the second view relative to the first has six unknowns, three for the rotation and three for the translation. A matched pair supplies four measured numbers, two in each image, and adds three unknowns, the position of the point. One condition remains for each pair: the two rays must lie in one plane with the line between the sources. If $\mathbf d_1$ and $\mathbf d_2$ are the directions of the two rays and $\mathbf t$ is the vector from one source to the other, the condition is
 
-### Capture range
+$$
+\mathbf d_1 \cdot (\mathbf t \times \mathbf d_2) = 0 .
+$$
 
-The *capture range* is how far from the true pose an optimiser can start and still arrive there. Similarity measures are generally non-convex and fail to accurately represent pose offsets when perturbations are large [Unberath et al. 2021, Section 1.2 Problem Formulation]. DiffPose states the problem more strongly: if the initial pose is even a few millimetres from the true pose, these methods can converge to a wrong solution [Gopalakrishnan et al. 2023, Section 1 Introduction].
+The equation still holds if $\mathbf t$ is multiplied by any number. The length of $\mathbf t$, and with it the size of the reconstructed vessel, can therefore not be found from matched points. Five unknowns remain, which need at least five pairs.
 
-Figure 4 shows why on a small example (ours). A tree of four vessel segments, about 60 mm across, is projected by one view and drawn with a blur of 1.6 mm on the detector, like a subtracted angiogram. The tree is then shifted, and 1 − NCC is computed against the unshifted image. A sideways shift of 2 mm gives 0.263, and 5 mm gives 0.830. At 10 mm the vessels no longer overlap and the value is 0.997, close to 1, and at 20 mm it is lower again, 0.945, because other branches begin to overlap. Beyond about 10 mm the measure no longer descends towards the true pose. With a blur of 8 mm, standing in for a coarse scale, the curve descends monotonically from 20 mm to the true pose, but at 2 mm it is only 0.014: wide capture, weak precision. The same trade-off is described for real registration. Local NCC has a sharp peak at the ground-truth pose but many local minima [Gopalakrishnan et al. 2023, Appendix B Visualizing Loss Landscapes for Multiple Image Similarity Metrics], global NCC is smoother with a less defined peak, and averaging NCC over several patch sizes [Gopalakrishnan et al. 2023, Section 4.2 Registration Losses], multiscale NCC (mNCC), combines both.
+If the angles are trusted and only a movement of the table is sought, three unknowns are left, the components of a shift. By the same argument, the component along the line between the sources stays undetermined, however many points are matched. Its effect is a change of size. In the example, a shift of 5 mm along this line changes all sizes by 0.6%, and the diameter of 3.0 mm by 0.02 mm. With views 30 degrees apart, the change of size doubles to 1.3%.A shift along the line between the sources \| Distance of the sources at 62 degrees: 2 × 765 × sin 31° = 788 mm \| A shift of 5 mm changes the size by 5 ÷ 788 = 0.6%, and 3.0 mm by 0.02 mm \| At 30 degrees: 2 × 765 × sin 15° = 396 mm, and 5 ÷ 396 = 1.3% The recorded distances, in particular the 765 mm, therefore fix the size.
 
-**Figure 4.** Shape of the registration loss for a small vessel tree seen by one view. Left: the reference image (grey) and the image after the shift (colour). Right: 1 − NCC against the shift, sideways in the detector plane and along the beam (depth), at a fine and a coarse scale. *Try:* shift sideways by 10 mm at the fine scale, where the loss is flat and gives no direction, then switch to the coarse scale. Then shift in depth by 20 mm and see how little the image changes. Geometry of ar1 (SOD 765 mm, SDD 990 mm), with the detector binned to 2 mm pixels for speed (ours).
+The size of a vessel reconstructed from matched points rests on a recorded distance or on an object of known size, and not on the match.
 
-### Depth from one view
+## 4. False crossings
 
-Moving the tree 20 mm along the beam changes 1 − NCC by only 0.017 (ours), about fifteen times smaller than the change for a 2 mm sideways shift. Along the beam, only the magnification changes, from 1.294 at the isocentre to 1.329 at 20 mm towards the source (ours). Registration from a single view therefore has an ambiguity: because the spatial information along the projection line is collapsed onto the imaging plane, it is hard to precisely recover the information in the projective direction [Unberath et al. 2021, Section 1.2 Problem Formulation]. xvr reports the same on real data. Before refinement, its rotation errors are about ±2.5 degrees and in-plane errors about ±1.5 mm [Gopalakrishnan et al. 2026 (Nature), Extended Data Fig. 4 Intraoperative pose refinement strategy], but the source-to-object distance incurs errors of ±15 mm [Gopalakrishnan et al. 2026 (Nature), Extended Data Fig. 4 Intraoperative pose refinement strategy].
+**In short.** If two vessels lie on the same epipolar line, their rays cross in four places, and only two of these are real. All four fit both images perfectly. More information is needed to select the right pair: the width of the vessels, their order and connection, the arrival of the contrast agent, or another view.
 
-### Differentiable registration
+So far each point had one certain partner. A coronary tree has many branches, and an epipolar line usually meets several of them. The rays then cross in more places than there are vessels.
 
-With a differentiable renderer, the gradient of the similarity with respect to the pose is available, and gradient descent can be used. In a synthetic test of DiffDRR, the target image was itself a DRR. The loss was locally convex for offsets drawn from ranges of 90° and 45° for the angles and 30 mm for the translations [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Image Similarit…], and for the gradient-descent runs the starting range was widened beyond this convex neighbourhood to 120° for the angles and 60 mm for the translations [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…]. Of 1,000 random starts, 745 converged and 255 failed [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…]. In one failure, the optimiser got stuck in a local minimum [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…] where the estimated DRR is orthogonal to the sagittal plane and looks similar to the coronal target [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…], giving the illusion of two lungs [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…].
+### Four crossings from two vessels
 
-### DiffPose: a patient-specific network and test-time optimisation
+Let the narrowing lie at the isocentre, and let a side branch pass through the same epipolar plane 27 mm away. Each view shows two points on one epipolar line. If the points are paired correctly, the rays cross at the narrowing and at the side branch. If they are paired the other way round, the rays cross as well, in two places where there is no vessel.
 
-DiffPose supplies the start with a network. Before the procedure, a pose-regression network is trained for each patient on DRRs of that patient’s CT, rendered at random poses. It was trained on 1,000,000 synthetic images, which took approximately 12 hours [Gopalakrishnan et al. 2023, Section 4.5 Implementation Details]. During the procedure the network predicts a pose, and *test-time optimisation* refines it: gradient descent on mNCC, with the pose in se(3), for 250 iterations [Gopalakrishnan et al. 2023, Section 4.5 Implementation Details]. The network alone placed 80% of test cases within 10 mm [Gopalakrishnan et al. 2023, Section 5.3 Results], and refinement led to 87% of test cases achieving sub-millimetre mTRE [Gopalakrishnan et al. 2023, Section 5.3 Results].
+These two places are false crossings, often called ghosts. The gap between the rays is zero for all four, so neither the mismatch of §1 nor the gap of §2 distinguishes them. Figure 2 shows the construction. With views at right angles the four points form nearly a rectangle. With a smaller angle the false crossings move away from the vessels. At 30 degrees they lie 32 and 36 mm from the nearest true point, still within the region of the heart.
 
-The target registration error (mTRE) is the mean distance between anatomical landmarks placed with the true pose and with the estimated pose. DiffPose counts a registration with mTRE of at most 1 mm as a success and reports the sub-millimetre success rate [Gopalakrishnan et al. 2023, Section 4.4 Landmark-Based Evaluation] (SMSR). DeepFluoro, the main dataset, has six CTs and 366 X-rays [Gopalakrishnan et al. 2023, Section 5.1 Datasets] of the pelvis from six cadavers [Gopalakrishnan et al. 2023, Section 5.1 Datasets]. On the cerebral Ljubljana data, with two 2D X-rays and one 3D volume per patient [Gopalakrishnan et al. 2023, Section 5.1 Datasets] for 10 patients, DiffPose reached 85% SMSR [Gopalakrishnan et al. 2023, Section 5.3 Results], against 25% for DiffDRR started from a posterior-anterior pose [Gopalakrishnan et al. 2023, Section 5.3 Results].
+**Figure 2.** Two vessels in one epipolar plane give two true and two false crossings. The filled points are the narrowing and a side branch, and the open circles are the false crossings. *Try:* change the angle between the views and follow the two false crossings. *Simplified:* one plane, two points without width, and exact rays. The positions are invented.
 
-| Method on DeepFluoro (paper’s own comparison)            | SMSR                                      |
-|----------------------------------------------------------|-------------------------------------------|
-| xReg, intensity-based                                    | 20% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffDRR with mNCC                                        | 37% [Gopalakrishnan et al. 2023, Table 1] |
-| PnP with regulariser, landmark-based, combined with xReg | 69% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffPose                                                 | 87% [Gopalakrishnan et al. 2023, Table 1] |
-| DiffPose without test-time optimisation                  | 1% [Gopalakrishnan et al. 2023, Table 2]  |
+The number of false crossings grows quickly. Two vessels give 4 crossings, three give 9, and five give 25, of which only five are real.Crossings on one epipolar line \| Two vessels: 2 × 2 = 4 crossings, 2 of them true \| Three vessels: 3 × 3 = 9 crossings, 3 of them true \| Five vessels: 5 × 5 = 25 crossings, 5 of them true If the vessels are followed over many neighbouring epipolar planes, the false crossings join into false vessels. This is the usual situation in practice. A review of coronary methods notes that an epipolar line rarely gives only one candidate [Çimen et al. 2016, 4.2.2. Back-projection Based Methods].
 
-*Table 6. Sub-millimetre success rate on DeepFluoro (6 cadavers, 366 pelvic X-rays, one view per registration), DiffPose’s Tables 1 and 2, with mTRE computed on the detector (see the details below).*
+A perfect crossing of two rays does not prove that the points belong together. Count the vessels on the epipolar line before trusting a match.
 
-The authors name two limits. DiffPose estimates a single rigid transformation [Gopalakrishnan et al. 2023, Section 6 Discussion], and its per-patient training may be too slow for emergency surgeries that do not allow for hours-long pretraining [Gopalakrishnan et al. 2023, Section 6 Discussion].
+### Information that separates true from false
 
-### xvr: a foundation model and five minutes of fine-tuning
+Since the positions in the two images cannot decide, other properties have to be compared.
 
-xvr addresses the second limit. A pose-regression network is first trained on 2,245 CT and MR volumes from four public datasets [Gopalakrishnan et al. 2025b, Section 3 A foundation model for pose regression], including time-of-flight magnetic resonance angiograms (MRAs) of 61 healthy subjects [Gopalakrishnan et al. 2025b, Section 4 Patient-specific networks in 5 minutes] for the cerebral vessels. It is then fine-tuned on the patient’s scan, with only 5 min of fine-tuning [Gopalakrishnan et al. 2026 (Nature), Abstract], achieving comparable accuracy to the de novo models [Gopalakrishnan et al. 2025b, Section 4 Patient-specific networks in 5 minutes] trained for 12 hours [Gopalakrishnan et al. 2025b, Section 4 Patient-specific networks in 5 minutes]. Refinement uses a mixed similarity: mNCC is relatively non-specific about the true pose [Gopalakrishnan et al. 2026 (Nature), Extended Data Fig. 4 Intraoperative pose refinement strategy], while gradient NCC, computed on edge images [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement, ‘Image similarity metric’], gives a more specific optimum at the expense of a rougher landscape further from the true pose [Gopalakrishnan et al. 2026 (Nature), Extended Data Fig. 4 Intraoperative pose refinement strategy]. xvr optimises the average of mNCC and gradNCC [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement, ‘Image similarity metric’], a compromise between the sharp and the smooth landscapes of Figure 4.
+- **Width.** The same vessel should have a similar width in both views after correction for magnification. In the example, the pair of a narrowing of 1.2 mm with a side branch of 2 mm can be rejected. Two branches of similar width cannot be separated in this way.
+- **Order and connection.** Neighbouring points of a vessel have neighbouring partners. If the whole course of a branch is matched at once, a pairing that jumps between branches becomes improbable.
+- **Contrast agent.** The contrast agent reaches a given point of a vessel at a certain time after the injection. In two views taken during the same injection, both points of a true pair fill at the same moment.
+- **Another view.** A false crossing of two views usually projects beside every vessel in a third. A review states that, with much overlap or foreshortening, two images do not suffice to establish the matches [Çimen et al. 2016, 4.2.4. Multi-view Model-based Reconstruction].
 
-On DeepFluoro, xvr reports SMSRs of 40.9% and 41.4% [Gopalakrishnan et al. 2025b, Refinement] for its fine-tuned and de novo networks with refinement. On Ljubljana, its median mTRE is 1.4 mm, with 35% SMSR [Gopalakrishnan et al. 2025b, Table S1].
+How much such information helps was measured in a study of cerebral arteries, which hardly move. It reconstructed one synthetic case [Frisken et al. 2025, Synthetic DSA] from two views, and compared the result with the known centrelines by a score between 0 and 1 (clDice, see Lecture 3 §4). The conditions on width, arrival time, and flow velocity raised the score from 0.06 to 0.49 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’], which is higher than the 0.38 reached with 16 views without them [Frisken et al. 2025, Synthetic DSA, ‘Table 1’]. The price was gaps in some vessels [Frisken et al. 2025, Synthetic DSA, ‘Table 1’]. The result is optimistic, since the authors chose the settings by the same score [Frisken et al. 2025, Reconstruction validation, ‘Synthetic DSA’], for all we can see on the same case, and worked with synthetic images, in which the properties of the vessels are known exactly. We found no comparable measurement for coronary arteries in the papers read.
 
-These SMSR values are lower than DiffPose’s 87% on the same cadavers, but they are not measured with the same metric. The details below explain the difference.
+Name the information that excludes false crossings in a method. If none is named, expect false or missing branches where vessels overlap.
 
-### PolyPose: deformable registration from rigid parts
+## 5. Three-dimensional measurement in hospitals
 
-Between the CT and the procedure, a patient moves non-rigidly: a leg turns at the hip, or the head turns on the neck. Dense deformable registration has a parameter per voxel and is badly constrained by two radiographs. PolyPose is built on the bones and was tested on datasets from orthopaedic surgery and radiotherapy [Gopalakrishnan et al. 2025a, Abstract], and the results below are for the femurs of an orthopaedic dataset. It serves as the deformable example here because we found no published result of deformable 2D/3D registration on vessels. It starts from the observation that bones are rigid bodies [Gopalakrishnan et al. 2025a, Section 1 Introduction]. Each bone $k$ gets its own pose $T_k$, and at a point $\mathbf X$ the deformation is a weighted average of the bone poses in the tangent space: $$
-\overline T(\mathbf X) = \exp\!\Big(\frac{\sum_k w_k(\mathbf X)\,\log T_k}{\sum_k w_k(\mathbf X)}\Big).
-$$ This reduces the number of optimisable parameters from the order of voxels in the CT volume to the order of the number of rigid components [Gopalakrishnan et al. 2025a, Section 1 Introduction]. Because the poses are averaged as se(3) vectors and not as matrices, every local transform is a rigid motion (§5), and the resulting polyrigid warp is diffeomorphic [Gopalakrishnan et al. 2025a, Section 3.1 Preliminaries], a smooth, invertible map without folds. The camera poses are first fixed with xvr, anchored on a structure visible in all views [Gopalakrishnan et al. 2025a, Section 3.2 Estimating the Camera Matrices].
+**In short.** Programs that compute a coronary segment from two views have been compared with phantoms of known size and with catheters that image the artery from inside. On phantoms the spread of a diameter is about 0.1 mm. In the largest patient study the short diameter was on average about 0.15 mm smaller than in the catheter image, and the long diameter 0.3 to 0.4 mm. By our calculation from its published values, the differences of the short diameter at single positions spread by 0.3 to 0.4 mm around their mean. A single narrowest diameter from few views therefore remains uncertain.
 
-On DeepFluoro, PolyPose used two X-rays capturing the left and right femurs [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup], taken from a limited viewing angle of about 30 degrees [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup], and evaluated on the X-rays not used to estimate the deformation [Gopalakrishnan et al. 2025a, Section 4.1 Datasets and Experimental Setup].
+The previous sections derived errors for ideal points. Measurements on phantoms and patients include everything else: blurred edges, the choice of the frame, the correction of the contour, and motion. We found four studies with diameters in millimetres in the papers read, two on phantoms and two on patients.
 
-| Method (DeepFluoro, 2 views, viewing range ~30°) | Femur L Dice / HD95                                | Femur R Dice / HD95 | Folds |
-|--------------------------------------------------|----------------------------------------------------|---------------------|-------|
-| PolyPose                                         | 0.98 / 1.48 [Gopalakrishnan et al. 2025a, Table 1] | 0.98 / 1.56         | 0.00% |
-| Dense displacement field                         | 0.97 / 3.29 [Gopalakrishnan et al. 2025a, Table 1] | 0.96 / 3.43         | 0.44% |
-| Rigid (xvr)                                      | 0.96 / 4.03 [Gopalakrishnan et al. 2025a, Table 1] | 0.94 / 6.51         | 0.00% |
+### From two images to a measurement
 
-*Table 7. Deformable 2D/3D registration of the femurs from two views, PolyPose’s Table 1, means, the paper’s own comparison. HD95 is the 95th-percentile Hausdorff distance between 2D segmentations on held-out X-rays. The paper does not state the unit of HD95.*
+The programs differ in detail, but the published protocols follow the same steps.
 
-Its limits are stated: it may fail where there are insufficient rigid bodies to constrain the deformation of soft tissues [Gopalakrishnan et al. 2025a, Section 5 Discussion], and separating a rigid body into two, such as opening the jaw, cannot be represented by a diffeomorphism [Gopalakrishnan et al. 2025a, Section 5 Discussion]. Coronary arteries move with a beating heart, which has no rigid parts. For cerebral vessels the skull is a single rigid anchor, and rigid registration may already be enough.
+1.  **Acquisition.** Two films are recorded, at least 25 to 30 degrees apart, if possible without overlap or strong foreshortening. In several of the studies read, a drug that widens the arteries was given before.
+2.  **Choice of the frames.** From each film one frame near the end of diastole is taken, in which the vessel is filled with contrast agent. In the study with 205 lesions, a program proposed it from the ECG and the operator could change it [Akrawi et al. 2025 (VERMONT), Appendix 10].
+3.  **Contour.** The edges of the lumen are detected automatically, and an operator corrects them where necessary. In the same study 8 to 10% of the contour was corrected on average [Akrawi et al. 2025 (VERMONT), 3.2. Baseline Characteristics and Procedural Data].
+4.  **Match.** One or more points are marked in both images (§3), and the two centrelines are matched.
+5.  **Model.** The centreline is triangulated, and round or elliptical cross-sections are placed along it.
 
-#### Two definitions of mTRE (research level)
+The operator can influence the choice of the views, the frame, the contour, and the marked points. A published accuracy therefore describes a program together with its users.
 
-DiffPose defines mTRE through the camera: it is defined as the average distance between the projections given by the ground truth and estimated camera poses [Gopalakrishnan et al. 2023, Section 4.4 Landmark-Based Evaluation], using the intrinsic matrix $K$. It measures error on the detector. xvr’s appendix defines mTRE as the distance that directly measures the distance between fiducial markers in world coordinates, ignoring the projection (i.e., in 3D) [Gopalakrishnan et al. 2025b, Appendix M.2 Pose estimation error metrics, ‘Preliminaries’], and reports a projected error separately. In 3D, a depth error of a few millimetres counts fully. On the detector, a depth error shows only through the magnification and counts little, as Figure 4 suggests. The 87% and 41% on DeepFluoro are therefore not comparable. A systematic review notes that studies may even use different definitions of the same quantity [Unberath et al. 2021, Section 3.2 Experimental Design, Reporting, and Reproducibility]. The journal version of xvr states that refinement takes about 1–10 s [Gopalakrishnan et al. 2026 (Nature), Extended Data Fig. 4 Intraoperative pose refinement strategy], and the preprint gives 1–8 s (below).
+Ask who chose the frames and corrected the contours, and whether a second person reached the same result.
 
-**Similarity measures.** DiffPose compared similarity losses from the same starting poses. Sparse mNCC gave 87% SMSR, global NCC 27% [Gopalakrishnan et al. 2023, Table 4], gradient NCC 9% [Gopalakrishnan et al. 2023, Table 4], and mean squared error 0% [Gopalakrishnan et al. 2023, Table 4]. Gradient NCC does badly on its own in DiffPose, and xvr uses it only in an average with mNCC. Both are consistent with the description of its landscape as specific but rough. Mean squared error, unlike NCC, does not discount differences in brightness and contrast between a DRR and an X-ray (standard background, not read for this lecture), which is consistent with its result.
+### Results on phantoms
 
-**Polyrigid weights.** The weight of bone $k$ at a point decays with the distance $d_k$ to the bone. The common choice $1/(1 + \epsilon d_k^2)$, with $\epsilon$ a tuning constant unrelated to the tolerance $\varepsilon$ of §3, produced inaccurate deformation fields for articulated bodies with very different sizes [Gopalakrishnan et al. 2025a, Section 3.3 Constructing the Polyrigid Deformation Field], so PolyPose multiplies by the normalised mass of [Gopalakrishnan et al. 2025a, Section 3.3 Constructing the Polyrigid Deformation Field] each bone, $w_k = m_k/(1 + d_k^2)$.
+A phantom is an object of known size that is imaged in place of a patient. The reference is then exact, and nothing moves unless the experiment provides for it.
 
-#### xvr in a clinical series (research level)
+In one study, whose authors tested their own method, narrowings with diameters between 0.74 and 1.77 mm were made by hand in seven aluminium rods, and their diameters were measured with a caliper. The narrowest diameter computed from two views differed from the caliper by 0.05 mm on average [Solanki et al. 2021, Accuracy of the method in reconstructing minimal lumen diameter]. The table had been moved between the views as in a normal examination, but the motion of the heart and of breathing was missing, so the errors may be larger in patients [Solanki et al. 2021, Discussion]. The paper also reports an error of less than 1%. This number refers to the percentage by which the lumen is narrowed. As a share of the diameter itself, the error is about 4%.Two ways to state the same errors \| Mean size of the seven errors: (0.01 + 0.07 + 0.05 + 0.07 + 0.05 + 0.02 + 0.08) ÷ 7 = 0.05 mm \| As a share of each narrowest diameter, on average 4% \| With signs, reconstruction minus caliper: mean +0.01 mm, standard deviation 0.06 mm Every phantom was imaged three times [Solanki et al. 2021, Phantom arterial models], but the paper gives one value for each rod and does not say whether it is a mean. A single reconstruction may therefore spread more than these values suggest.
 
-In a clinical series, xvr used no fine-tuning at all. A patient-agnostic pose network for skull radiographs [Gopalakrishnan et al. 2025b, Scalability on large datasets] registered 50 CT angiograms and 122 digital subtraction angiograms (DSAs) from neurosurgery patients [Gopalakrishnan et al. 2025b, Scalability on large datasets], with each pose estimated from the first presubtraction frame, which shows the bones of the skull [Gopalakrishnan et al. 2025b, Scalability on large datasets], and the run took 10 minutes, completely automatically, on a consumer-grade GPU [Gopalakrishnan et al. 2025b, Scalability on large datasets]. Refinement is still needed, and it currently adds 1–8 seconds of lag [Gopalakrishnan et al. 2025b, Section 7 Discussion, ‘Limitations and future work’].
+The other study used precisely manufactured phantoms of vessels with a side branch, and views at various angles. For the narrowest diameter it reports 0.013 ± 0.131 mm, as mean difference and standard deviation [Girasis et al. 2013 (abstract), ¶4]. Only its abstract was available, which does not state the number of phantoms.
 
-## 7. Reported results
+These two numbers have different roles. The mean difference, also called the *bias*, states by how much the method errs on average. The standard deviation describes the *spread* of the single measurements around this mean. If the differences follow a normal distribution, 95% of them lie within 1.96 standard deviations of the mean, between the limits of agreement (see Lecture 3 §5). In this phantom the limits are −0.24 and +0.27 mm.Limits in the phantom \| 0.013 ± 1.96 × 0.131 = −0.24 to +0.27 mm The bias is practically zero, yet a single measurement can miss the narrowest diameter by more than 0.15 mm.
 
-| Result                                | Data                                                                                | Views                      | Metric                         | Value                                                                                | Source                   |
-|---------------------------------------|-------------------------------------------------------------------------------------|----------------------------|--------------------------------|--------------------------------------------------------------------------------------|--------------------------|
-| Constrained two-view reconstruction   | one synthetic cerebral circulation (MRA models of healthy adults)                   | 2                          | clDice                         | 0.488, against 0.383 with 16 unconstrained views                                     | paper’s own, §2          |
-| Motion compensation of gated C-arm CT | 6 clinical cardiac datasets                                                         | rotational run             | artefact reduction / sharpness | 13 ± 6% / 25 ± 12%                                                                   | paper’s own abstract, §2 |
-| PICCS                                 | one swine, gated cardiac CT                                                         | 20 per heartbeat           | agreement of contrast curves   | qualitative, excellent agreement with fully sampled FBP [Chen et al. 2008, Abstract] | paper’s own, §3          |
-| FBP, SART, and TV on six discs        | 40 × 40 toy, without and with noise                                                 | 4 to 40                    | RMSE / Dice                    | e.g. 6 views, no noise: 0.237, 0.077, 0.068 RMSE                                     | ours, §3                 |
-| DiffDRR gradient descent              | synthetic DRR targets                                                               | 1                          | converged starts               | 745 of 1,000                                                                         | paper’s own, §6          |
-| DiffPose                              | DeepFluoro, 6 cadavers, 366 X-rays                                                  | 1                          | SMSR, mTRE on the detector     | 87%                                                                                  | paper’s own, §6          |
-| DiffPose                              | Ljubljana, 10 patients, 20 X-rays [Gopalakrishnan et al. 2023, Section 5.3 Results] | 1                          | SMSR, mTRE on the detector     | 85%                                                                                  | paper’s own, §6          |
-| xvr                                   | DeepFluoro                                                                          | 1                          | SMSR, mTRE in 3D               | 40.9% (fine-tuned), 41.4% (de novo)                                                  | paper’s own, §6          |
-| xvr                                   | Ljubljana                                                                           | 1                          | median mTRE in 3D / SMSR       | 1.4 mm / 35%                                                                         | paper’s own, §6          |
-| PolyPose                              | DeepFluoro, femurs                                                                  | 2, viewing range about 30° | Dice / HD95 on held-out views  | 0.98 / 1.48 (left femur, unit not stated)                                            | paper’s own, §6          |
+For a decision about one lesion, read the spread before the bias. Zero bias does not mean that a single measurement is exact.
 
-*Table 8. Reported results used in this lecture, with data, number of views, and metric. Rows with different metrics or datasets are not comparable with each other. The PICCS row is described in its paper, validated on one swine [Chen et al. 2008, Abstract].*
+### Results on patients
 
-No row compares classical tomography with registration, and none compares methods on coronary data. The review of coronary reconstruction names the reason: comparison is difficult because of the lack of a standard dataset and performance metrics [Çimen et al. 2016, 5. Evaluation Methods for Coronary Artery Reconstructions]. ar7 returns to this.
+In patients the true diameter is unknown. The comparison is made with a catheter that is pushed into the artery and images the lumen from inside, either with sound (intravascular ultrasound, IVUS) or with light (optical coherence tomography, OCT).
+
+The largest comparison that we read includes 74 patients from two hospitals [Tu et al. 2012, Study population], whose images were evaluated afterwards. Two views at least 25 degrees apart were reconstructed with a program whose maker employed several of the authors [Tu et al. 2012, Conflict of interest]. The authors compared the short and the long diameter of the cross-section at matched positions along the vessel, both normal and narrowed. An analyst who did not know the angiographic result measured the catheter images. Bifurcations were excluded [Tu et al. 2012, Frame selection and quantitative IVUS/OCT analysis], and positions with severe overlap were avoided.
+
+- **Against ultrasound.** At 519 positions in 40 vessels [Tu et al. 2012, Results], the short diameter from angiography was smaller by 0.16 mm [Tu et al. 2012, Results] on average, and the long diameter by 0.39 mm [Tu et al. 2012, Results].
+- **Against optical coherence tomography.** At 541 positions in 40 other vessels [Tu et al. 2012, Results], the short diameter was smaller by 0.14 mm [Tu et al. 2012, Results], and the long diameter by 0.30 mm [Tu et al. 2012, Results].
+
+The difference of the long diameter is about twice as large. According to the authors, a part of it could come from catheters that lie obliquely in curved vessels, so that a round lumen appears oval [Tu et al. 2012, Discussions]. Another possible part follows from §2, since two views can misjudge an oval lumen.
+
+The bias is only a part of the result. The text and the tables of the paper give no value for the spread at single positions, so we derived it from the published standard deviations and correlations. For the short diameter it is 0.39 mm against ultrasound and 0.31 mm against optical coherence tomography.Spread at single positions, derived from the published values \| Ultrasound: √(0.58² + 0.56² − 2 × 0.761 × 0.58 × 0.56) = 0.39 mm \| Optical coherence tomography: √(0.65² + 0.61² − 2 × 0.880 × 0.65 × 0.61) = 0.31 mm \| Check with the published confidence intervals: 0.41 and 0.30 mm \| 95% limits: −0.16 ± 1.96 × 0.39 = −0.9 to +0.6 mm, and −0.14 ± 1.96 × 0.31 = −0.7 to +0.5 mm At a single position the two methods can thus differ by half a millimetre or more in either direction. Averaging over the positions of one vessel, about 13 in number, reduces the spread but does not remove it. By our calculation from the published confidence intervals, which treats the 40 vessels of each group as independent, the mean differences of single vessels still spread by 0.25 mm against ultrasound and 0.16 mm against optical coherence tomography.Spread of the mean differences of single vessels, from the published confidence intervals \| Assumed: 40 independent vessels in each group, although they came from 37 patients \| Positions per vessel: 519 ÷ 40 = 13 and 541 ÷ 40 = 13.5 \| Ultrasound, interval 0.10 to 0.26 mm for 40 vessels: 0.08 ÷ 2.02 × √40 = 0.25 mm \| Optical coherence tomography, interval 0.09 to 0.19 mm: 0.05 ÷ 2.02 × √40 = 0.16 mm
+
+The second study shows what the third dimension improves. In 29 patients with 45 segments [Lee et al. 2012, Study population], the images came from a rotating C-arm. More than two images were therefore available, but the paper does not state how many the program used. Segments with unclear branching points, overlap, or severe calcification [Lee et al. 2012, Study population] were excluded, so the results do not cover these difficult cases. The length of a segment differed from ultrasound by 0.29 ± 1.06 mm [Lee et al. 2012, Vessel length measurement] with the 3D measurement, but by −1.78 ± 2.55 mm [Lee et al. 2012, Vessel length measurement] in a single projection, which foreshortens it. The mean difference of the diameter hardly changed, although its spread became smaller: −0.56 ± 0.52 mm in 3D [Lee et al. 2012, Vessel length measurement] against −0.64 ± 0.69 mm in 2D [Lee et al. 2012, Vessel length measurement]. The diameter was measured at the start of the segment and not at a narrowing. This agrees with §2: the third dimension corrects a length, while a diameter depends on the edges. Figure 3 compares the results on phantoms and on patients.
+
+**Figure 3.** On phantoms the diameters spread by about 0.1 mm, and in patients the single differences from a catheter measurement are several times larger. The dot marks the mean, and the bar contains 95% of the differences if they are normally distributed. The grey band marks ±0.15 mm, the error that matters in the example. *Simplified:* for the 74 patients only the short diameter is shown. Their bars and those of the aluminium rods are derived by us from published values. The studies differ in vessels, programs, and measured diameters, so the figure is not a ranking.
+
+The spread in patients does not belong to angiography alone. It also contains the errors of the catheter image and of matching the positions along the vessel. In the comparison with optical coherence tomography, two further differences are added: the catheter images could come from any phase of the heartbeat [Tu et al. 2012, Discussions], and the drug that widens the artery was not always given before both examinations [Tu et al. 2012, Limitations]. For ultrasound the authors name as a possible cause breathing during the slow movement of the catheter [Tu et al. 2012, Discussions], which could disturb the match of the positions. Neither catheter method is a true reference. The authors note that both measured a larger lumen than microscopy of the tissue in earlier studies [Tu et al. 2012, Discussions].
+
+Expect a larger gain from the third dimension for lengths than for diameters, because foreshortening affects only the length. In the patients studied, single diameters differed from catheter measurements by several tenths of a millimetre.
+
+### Consequences for the example
+
+In the example, a narrowest diameter that is 0.15 mm too large moves the calculated FFR across the threshold. Suppose that a program measures 1.2 mm. A known bias could be corrected: with the values above, the diameter seen by a catheter would be about 1.34 to 1.36 mm. The derived spread of 0.3 to 0.4 mm cannot be corrected, and it is two to three times the error that matters.What a correction would do \| Correcting the mean difference changes 1.2 mm to 1.2 + 0.14 = 1.34 mm or 1.2 + 0.16 = 1.36 mm \| The spread of 0.3 to 0.4 mm remains, 2.1 to 2.6 times 0.15 mm
+
+Whether these studies describe the narrowing well is uncertain. Most of their positions lie in wider parts of the vessel, and in the larger study the difference of the long diameter was greater in larger vessels [Tu et al. 2012, Results]. A mean difference over all positions may therefore not hold for a narrow lumen. No study in the papers read compares the narrowest diameter of real lesions with a catheter image. Solanki et al. cite a comparison with optical coherence tomography, for vessels with diameters of 0.72 to 1.03 mm and with an average error of 0.29 mm [Solanki et al. 2021, Discussion]. They state neither the number of vessels nor whether these belonged to patients, and we have not read the study itself.
+
+A pair of views can therefore support a diameter only under conditions, and each of them can be checked: a sufficient angle, both edges visible in both views, no overlap at the narrowing, frames of the same phase, a match tested on independent points, and a spread that is small compared with the error the decision tolerates. If the last condition fails, a third view may help. In one of the phantom studies it brought the observers closer together, whereas the spread against the true size did not fall significantly. Otherwise the decision needs another measurement, for example with a pressure wire. How an error of the diameter continues into the FFR is the subject of Lecture 9 §2.
+
+Compare the spread of a method with the error that the decision tolerates. An agreement of the means over many patients does not make a single value reliable.
+
+The four studies side by side
+
+| Study                         | Object                                       | Views                 | Comparator        | Measured                             | Mean difference ± standard deviation     |
+|:------------------------------|:---------------------------------------------|:----------------------|:------------------|:-------------------------------------|:-----------------------------------------|
+| Solanki et al. 2021           | 7 aluminium narrowings                       | 2, at least 30° apart | caliper           | narrowest diameter                   | +0.01 ± 0.06 mm (ours, from its Table 1) |
+| Girasis et al. 2013, abstract | phantoms of vessels with a side branch       | 2, various angles     | manufactured size | narrowest diameter                   | 0.013 ± 0.131 mm                         |
+| Tu et al. 2012                | 37 patients, 40 vessels, 519 positions       | 2, at least 25° apart | IVUS              | short diameter                       | −0.16 ± 0.39 mm (spread ours)            |
+| Tu et al. 2012                | 37 other patients, 40 vessels, 541 positions | 2, at least 25° apart | OCT               | short diameter                       | −0.14 ± 0.31 mm (spread ours)            |
+| Lee et al. 2012               | 29 patients, 45 segments                     | rotation              | IVUS              | diameter at the start of the segment | −0.56 ± 0.52 mm                          |
+
+The difference is always angiography minus comparator. In the study of Solanki et al., 45 reconstructions of printed coronary models were also compared as whole surfaces, with a distance of 0.65 ± 0.30 mm [Solanki et al. 2021, Accuracy of the method in reconstructing luminal surface topography]. The paper calls it the Hausdorff distance, but the value agrees with the mean of the root mean squares in its Table 2, and not with the largest distances. The comparison of a file with itself already gave 0.28 mm [Solanki et al. 2021, Best achieveable accuracy] because the surface was sampled.
+
+In the phantom study of Girasis et al., the variability between observers was 0.141 mm, and 0.101 mm after a third view was added [Girasis et al. 2013 (abstract), ¶4]. The spread against the true size fell from 0.131 to 0.109 mm, which was not statistically significant [Girasis et al. 2013 (abstract), ¶4], and measurements of length became less exact [Girasis et al. 2013 (abstract), ¶4].
+
+For the long diameter in the study of Tu et al., the mean differences are −0.39 mm (IVUS) and −0.30 mm (OCT).
+
+Compare the object, the comparator, and the place of the measurement before comparing two numbers from different studies.
+
+## 6. Back projection and iteration
+
+**In short.** Back projection can be applied to whole images instead of single points. The values of all images are smeared back along their rays and added. With few views this leaves streaks, which arise for the same reason as false crossings. Iteration compares the projections of the current volume with the measured images and sends the difference back. It improves the agreement with the data, but it stops at the first volume that fits, which need not be the right one.
+
+Matching needs points that can be recognised, and overlap makes this difficult. Another approach avoids the match. It divides the space into small cells, called voxels, and searches for the attenuation in each of them.
+
+### From points to whole images
+
+A pixel of an ideal X-ray image, after the logarithm, holds the sum of the attenuation along its ray (see Lecture 1). To back-project the image, the value of each pixel is distributed over the voxels on its ray. If this is done for all views, a voxel in the vessel receives high values from every view, and a voxel elsewhere usually receives a high value from only some of them.
+
+With two views the difficulty of §4 returns. The rays of a vessel in the first view cross those of another vessel in the second, and the voxels at this crossing receive high values from both views. With more views a true vessel stands out more clearly, because all rays agree there. The single rays remain visible around it as *streaks*. A streak is thus the volume counterpart of an unmatched ray, and a false crossing is a place where two streaks meet.
+
+Back projection marks where structures could be. Only agreement between many views shows where they are.
+
+### An example with four pixels
+
+A very small image shows what such a method can and cannot find. Let it have two by two pixels. Two of them, on one diagonal, contain contrast agent (value 1), and the other two are empty (value 0). These are two vessels, seen in cross-section. The first view measures the sum of each row and the second the sum of each column, so all four measured sums are 1.
+
+Back projection of the first view spreads each sum evenly over its row, and every pixel receives 0.5. The columns of this result also have the sum 1, exactly as measured. All data are explained, and there is nothing left to correct.Back projection on four pixels \| Rows: each measured sum 1 is spread over 2 pixels, 1 ÷ 2 = 0.5 each \| Columns of this result: 0.5 + 0.5 = 1, as measured, so nothing is corrected The result is a uniform grey, although the true image has two bright and two empty pixels. The opposite image, with the vessels on the other diagonal, fits just as well. This opposite image consists of the two false crossings of §4.
+
+Now add a third view along the true diagonal. It measures 2 on the diagonal that holds the vessels, and 0 at each of the two other corners. The grey image predicts 1, 0.5, and 0.5. If each difference is spread over the pixels of its ray, the correct image results in one step.The third view \| Diagonal: measured 2, predicted 0.5 + 0.5 = 1, difference 1, spread over 2 pixels: 0.5 + 0.5 = 1 \| Each corner: measured 0, predicted 0.5, difference −0.5: 0.5 − 0.5 = 0 One suitable measurement achieved what no further processing of the first two could.
+
+An image can explain all measurements and still be wrong in every pixel. If a further step of a method changes nothing, this shows agreement with the data and not with the truth.
+
+### Filtered back projection
+
+Simple back projection blurs the image, since each point adds its value along whole rays. *Filtered back projection* (FBP) corrects this. Before the smearing, each projection is filtered so that sharp changes are emphasised, and slow ones are weakened. With many views from all directions the unwanted contributions then cancel. The version for the diverging rays of a flat detector is named FDK, after its authors Feldkamp, Davis, and Kress. It is fast and in wide use, but it performs poorly if the data are not close to ideal [Biguri et al. 2016, 1. Introduction].
+
+With few views the contributions do not cancel, and strong streaks remain. The formula weights each view as if it stood for all directions around it, which is far from true if these are many. Such methods can make unrealistic assumptions about missing data without stating them [Sidky and Pan 2008, 1. Introduction].
+
+Filtered back projection needs many views from a wide range of directions. With a few views, streaks are to be expected and are not a fault of the program.
+
+### Correction by iteration
+
+Iterative methods start from a first volume, often an empty one, and repeat four steps.
+
+1.  **Project.** Compute the images that the current volume would produce.
+2.  **Compare.** Subtract them from the measured images.
+3.  **Back-project.** Distribute each difference over the voxels on its ray, in proportion to the length of the ray in each voxel.
+4.  **Correct.** Add the result to the volume, multiplied by a step size, and begin again.
+
+The family of these methods is known as *algebraic reconstruction*. Its members differ mainly in how many views are used before the volume is corrected [Biguri et al. 2016, 2.4. Algorithms]: SIRT uses all of them, and SART, the simultaneous algebraic reconstruction technique, one view at a time. In symbols, let $\mathbf x$ be the vector of voxel values, $\mathbf p$ the vector of measured sums, and $A$ the matrix with the length of every ray in every voxel. One correction is
+
+$$
+\mathbf x_{\text{new}} = \mathbf x + \lambda\, V A^{\mathsf T} W\,(\mathbf p - A\mathbf x).
+$$
+
+Here $\lambda$ is the step size, $A^{\mathsf T}$ the back projection, and $V$ and $W$ are weights that account for the lengths of the rays. Without the weights, this is gradient descent on the squared difference between predicted and measured images. The methods of Lectures 5 and 6, which are fitted to a single patient, follow the same loop with another description of the volume.
+
+Iteration uses the data better than one filtered back projection, and it does not assume anything about directions that were not measured. It does not add information about them either. Where the data leave a choice, the result depends on the first volume, as in the example with four pixels.
+
+For noisy images there is a second limit. Late iterations increasingly fit the noise, so it can be better to stop before the data are explained as closely as possible.
+
+Iteration makes a volume agree with the measured images. What the images do not determine is decided by the first volume and by the moment at which the iteration stops.
+
+Why coronary arteries need more than two views for this approach
+
+Tomographic methods for coronary arteries assume a calibrated system and need more images over a wider range of angles [Çimen et al. 2016, 4.3. Tomographic Reconstruction] than methods based on centrelines. They are therefore used with a C-arm that rotates around the patient during one injection. The heart beats during this rotation, so only images from a part of the heartbeat fit together, and the number of usable views falls again.
+
+One remedy estimates the motion that remains within the chosen part and corrects it during back projection. In six clinical datasets this reduced the artefacts of motion by 13 ± 6% and improved the sharpness of the vessels by 25 ± 12% [Schwemmer et al. 2013 (abstract), Abstract]. Only the abstract was available.
+
+For a rotational run, ask how many images remain after gating, not how many were taken.
+
+## 7. Preferences
+
+**In short.** Since many volumes fit a few views, a method has to prefer some of them. It combines a data term, which measures the disagreement with the images, with a preference, which measures how unusual the volume is. A classical preference favours volumes with few edges. It suppresses noise and streaks well, but it cannot supply a measurement that is missing.
+
+In the example with four pixels the starting image decided the result, without anyone having chosen it deliberately. A better way is to state openly which volume is wanted among all that fit.
+
+### Data term and preference
+
+Two demands are combined. The data term measures how far the projections of a volume are from the measured images. The *preference*, also called regulariser or prior, assigns a small value to volumes that look plausible. One way to combine them is to search for the most plausible volume that agrees with the data within a tolerance:
+
+$$
+\min_{\mathbf x}\; R(\mathbf x) \quad \text{such that} \quad \lVert A\mathbf x - \mathbf p\rVert \le \epsilon .
+$$
+
+$R$ is the preference, and $\epsilon$ is the permitted disagreement. The tolerance is not only for noise. It has to cover every inconsistency between model and data, including scatter and a simplified model [Sidky and Pan 2008, 2.2. Formulation of the optimization problem and constraints on the solution], and an error of the geometry belongs to it as well. Another common form minimises the sum of the data term and the preference, with a factor that sets the balance.
+
+The best-known preference in tomography is total variation (TV). It adds up the sizes of the differences between neighbouring voxels, without their signs, over the whole volume. The sum is small if the volume consists of a few uniform regions with short borders, and it grows with noise and streaks, which add many small differences. A lumen filled with contrast agent before an even background fits this description roughly.
+
+The preference can also be a reference image of the same patient. One method first reconstructed an average image from all views of a time series, and then allowed each moment only few differences from it. It was tested on the images of one pig in a CT scanner [Chen et al. 2008, Abstract], which is far from two views of a beating coronary artery. Lecture 7 §7 returns to such references.
+
+For every reconstruction method, ask what its data term compares and what its preference favours. Where the data are silent, the preference alone determines the result.
+
+### An experiment with six discs
+
+The effect of both terms can be tried on a simulated slice. It has 40 by 40 pixels and shows six bright discs, the cross-sections of vessels, on an empty background. Its projections are computed with parallel rays from views spread evenly over 180 degrees, and the slice is then reconstructed in three ways: by filtered back projection, by iteration, and by iteration with a preference for few edges. Both iterations run for 50 rounds. The error is the root mean square difference from the true slice (RMSE), where a vessel has the value 1. The noise is given relative to the largest measured sum.
+
+| Views | Noise | Filtered back projection | Iteration | Iteration with preference |
+|------:|------:|-------------------------:|----------:|--------------------------:|
+|     4 |  none |                    0.363 |     0.110 |                     0.101 |
+|     8 |  none |                    0.167 |     0.039 |                     0.029 |
+|    20 |  none |                    0.068 |     0.013 |                     0.009 |
+|     4 |   10% |                    0.643 |     0.245 |                     0.181 |
+|     8 |   10% |                    0.426 |     0.239 |                     0.159 |
+|    20 |   10% |                    0.272 |     0.214 |                     0.129 |
+
+The table and Figure 4 show three effects. Without noise, iteration removes most of the error of filtered back projection, and the preference adds less: with eight views the error falls from 0.039 to 0.029. With noise of 10%, the preference becomes more important, and the error falls from 0.239 to 0.159, by a third.Gain from the preference \| 8 views without noise: 0.039 to 0.029, or 26% less \| 8 views with 10% noise: 0.239 to 0.159, or 33% less The third effect concerns the number of views. With noise, additional views lower the error of the iteration only slowly, from 0.245 with four views to 0.214 with 20. Each row rests on a single random draw of the noise, so small differences between rows mean little.
+
+**Figure 4.** Iteration removes most streaks, and a preference for few edges lowers the remaining error, above all when there is noise. The grey images show the true slice and the three reconstructions, and the coloured ones the size of their errors. *Try:* choose eight views and raise the noise from 0 to 10%. *Simplified:* a slice of 40 by 40 pixels with parallel rays over 180 degrees, with one fixed random draw of the noise. The object consists of uniform discs, which is exactly what this preference favours, so its advantage is probably larger than for real vessels.
+
+A preference helps most when the data are noisy and the object really has the preferred property. Before trusting an improvement, check whether the test object was made of what the method prefers.
+
+### What a preference cannot decide
+
+Return to the four pixels. The two diagonal images and the uniform grey all fit the two views. A preference for few edges selects the grey, because it has no edges at all, and this is again the wrong answer. A preference for images with values of only 0 or 1 rejects the grey, but cannot choose between the two diagonals. Only a statement about this particular object, such as a third view or the known position of a vessel, can do this.
+
+The same holds for the narrowing. If both views show a width of 1.2 mm, a preference for round cross-sections selects a round lumen. If the lumen is oval and looks equally wide in both views, the images do not contradict this choice. The reconstruction looks smooth and plausible, and its area is wrong.
+
+The trained methods of Lectures 4 and 7 replace the simple rule by a preference taken from examples. A network that has seen many coronary trees knows more about them than the rule of few edges, so it can select better. The logic stays the same: where the images are silent, the result shows what is usual among the examples and not what was measured in this patient. A narrowing is by nature a deviation from the usual.
+
+A preference selects among the volumes that fit the data, and does not measure anything. For each part of a reconstruction, ask whether the images or the preference determined it.
+
+#### Optimality and matched back projection (research level)
+
+This part adds three tests for readers who run such an iteration. They show whether a solution of the problem above has been reached, whether the back projection is the right one, and when to stop.
+
+**Optimality.** At a solution with $\lVert A\mathbf x-\mathbf p\rVert=\epsilon$, no small change can lower $R$ without raising the disagreement. The two gradients must therefore point in opposite directions [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution]. With $\mathbf d_{R}=\nabla R$ and $\mathbf d_{\text{data}}=\nabla\lVert A\mathbf x-\mathbf p\rVert^2$, this means that the cosine of the angle between them,
+
+$$
+c = \frac{\mathbf d_{R}\cdot\mathbf d_{\text{data}}}{\lVert\mathbf d_{R}\rVert\,\lVert\mathbf d_{\text{data}}\rVert},
+$$
+
+is −1. Voxels that a condition such as non-negative values holds at its limit are left out of both vectors. In practice the value −1 is hard to reach, and one group reports that the image often changes only imperceptibly below −0.5 [Sidky and Pan 2008, 2.3. Algorithm selection and necessary conditions for the image solution] in its simulations of cone-beam CT.
+
+**Matched operators.** In the formula of the correction step, $A^{\mathsf T}$ is the transpose of the $A$ that computed the projections. Fast programs often calculate the two in different ways, for example with different interpolation, and the back projection is then called *unmatched*. This is harmless for many methods, but crucial for Krylov subspace methods [Biguri et al. 2016, 2.3. Toolbox structure, ‘2.3.1. Projection and back projection’] such as conjugate gradients, which rely on the exact transpose. The test uses random vectors $\mathbf u$ and $\mathbf v$. If the operators match, $(A\mathbf u)\cdot\mathbf v$ and $\mathbf u\cdot(A^{\mathsf T}\mathbf v)$ are equal up to rounding.
+
+**Stopping.** An iteration without a preference should end when the disagreement with the data has fallen to the level that noise and model errors explain, the $\epsilon$ above. Beyond this point it fits errors. If each of $m$ measured sums has independent noise with the standard deviation $\sigma$, the expected level is $\epsilon\approx\sigma\sqrt m$. Errors of the geometry raise this level, and they have to be estimated separately, for example from the mismatch of points that were not used for the correction (§3).
+
+If an iteration does not converge, test whether projection and back projection match before changing the step size. Stop when the disagreement with the data has reached the level of its known errors.
 
 ## 8. Summary
 
-**In short.** Two views fix a vessel point if the rays cross at a good angle and the views are matched correctly. Many views give a full volume, and with few views assumptions about the image fill the gaps. A pre-acquired volume can be aligned to a single view, which is precise sideways and weak in depth, and a learned first guess makes the alignment fast enough for use during a procedure.
+**In short.** Two views determine a position if the match is right and the geometry is correct. They do not determine the match, the shape of the cross-section, or everything about the geometry. In patients, diameters at single positions differed from catheter measurements by several tenths of a millimetre, so a single narrowest diameter from few views remains uncertain. A preference selects one of the possible volumes and leaves the missing information missing.
 
-- **Two views.** The triangulation error grows as 1/sin θ, 1.55 mm at 30 degrees for a 1 mm detector offset in the geometry of ar1. A calibration error within the epipolar plane is invisible in the data, while motion across it is visible as skew.
-- **Correspondence.** Several vessels on one epipolar line produce ghosts. Soft epipolar matching, more views, or constraints on radius, contrast arrival time, and velocity reduce them. Constraints helped in a synthetic cerebral study at the cost of sensitivity.
-- **Tomography.** FDK is fast and leaves streaks with few views. SART adds positivity and any geometry. ASD-POCS adds a preference for few edges, PICCS a prior image. All four fit one constrained form. In a small toy without noise, SART with TV steps reached a Dice score of 1.000 with 8 views, where FBP needed 20 views for 0.992.
-- **Rendering.** A Siddon DRR is a line integral without scatter. DeepDRR adds physics, DiffDRR adds gradients.
-- **Pose.** Six numbers in se(3) give a valid rigid motion for every value. The double geodesic distance converts angles to millimetres at radius f/2.
-- **Registration.** The capture range of a fine-scale similarity is a few millimetres, depth is weakly observed from one view, and a patient-specific network supplies a start for gradient-based refinement. Reported success rates depend on how mTRE is defined.
+- **Matching.** The partner of a point lies on the epipolar line in the other image. The distance from this line tests the geometry, the motion, and the detection together.
+- **Depth.** An error on the detector is divided by the magnification and by the sine of the angle between the views. For 1 mm this gives 0.77 mm at 90 degrees and 1.55 mm at 30 degrees.
+- **Diameter.** The width comes from the edges in the images and hardly depends on the depth. The shape of the cross-section is an assumption, and a small angle between the views makes this assumption riskier.
+- **Geometry and motion.** Tables and patients move between the views. An error across the plane of the sources is visible as a mismatch, but one within this plane is practically invisible. Matched points correct what they reveal, and never the overall size.
+- **False crossings.** Several vessels on one epipolar line produce crossings that fit both images perfectly. Widths, connections, contrast arrival, or a further view are needed to reject them.
+- **Accuracy.** On phantoms the spread of a diameter was 0.06 and 0.13 mm. In 74 patients it was 0.3 to 0.4 mm for the short diameter at single positions, as we derived from the published values. This is two to three times the error that matters in the example.
+- **Volumes.** Back projection and iteration need no match, but they need more views. Agreement with all images does not show that a volume is right.
+- **Preferences.** A preference removes noise and streaks if the object has the preferred property. It cannot replace a measurement.
+
+A single question applies to every reconstruction, whether classical or learned: which parts of the result were determined by the images, and which were filled in?
 
 ## 9. Open questions
 
-- **Coronary registration.** The registration results of §6 are for the pelvis, the femur, and the head. A beating coronary tree has no rigid parts, and a CT angiogram shows it in one cardiac phase. How a pose network and polyrigid models carry over to the heart is not shown in the papers read here.
-- **Sensitivity to the geometry.** The constrained cerebral reconstruction relies on a registration accurate to within a few degrees [Frisken et al. 2025, Limitations], and the authors leave the effect of that error open. The triangulation rule of §1 suggests that it matters at the scale of small vessels.
-- **Depth in single-view registration.** Refinement corrects the depth error of the network’s start in xvr’s examples, but the loss is flat along the beam. How large the remaining depth error is per X-ray, in 3D, is only partly visible in the reported medians.
-- **Common metrics.** DiffPose and xvr report mTRE with different definitions on the same cadavers. A shared definition, and the release of predictions so that both can be computed, would allow a comparison.
-- **Few-view tomography of vessels.** Sparse priors reconstruct vessels from tens of views on phantoms and animals. How they behave with gating errors, inconsistent contrast filling, and residual motion in patients is not covered by the papers read here, and ar3 to ar6 return to it with learned priors.
+- **How large is the spread at the narrowest diameter of real lesions?** The patient studies in the papers read compare positions along the whole vessel or its start. A decision depends on the narrowest place, where the lumen is only a few pixels wide.
+- **How much do errors within the plane of the sources matter in practice?** They are practically invisible in two views, so a study on patients cannot see them without a third view or another reference. We found no measurement of their size.
+- **Which information removes false crossings in coronary arteries?** The effect of widths and arrival times was measured on one synthetic case of cerebral arteries. Coronary arteries move, and their contrast agent arrives within a few heartbeats.
+- **When does a preference learned from examples hide a lesion?** A rule such as few edges fails in a way that can be predicted. A learned preference may complete a vessel plausibly where the images are silent. Lecture 7 §7 returns to this question.
 
 ## 10. Check yourself
 
-1.  Two vessel points lie in the same epipolar plane of a two-view acquisition. How many ray crossings are there, and how many are real?
-2.  A vessel tree moves 20 mm along the beam of a single view. Why is this hard to detect from the image?
-3.  With SOD 765 mm and SDD 990 mm, detector 2 is offset by 1 mm along its horizontal axis. What is the 3D error of a point at the isocentre for views 30 degrees apart, and what does the epipolar distance show?
-4.  Which of FDK, SART, ASD-POCS, and PICCS uses a prior image, which assumes few edges, and which needs no iteration?
-5.  What arc length does DiffPose’s double geodesic distance assign to a 1 degree rotation at f = 990 mm?
-6.  DiffPose reports 87% sub-millimetre success on DeepFluoro, and xvr 41.4%. Does this show that DiffPose is more accurate?
-7.  In the two-view vessel table, accuracy equals specificity to three digits in five of the six rows. Why?
+**Explain**
+
+1.  Two vessels lie on one epipolar line. Why do both images agree perfectly with a pair of false crossings?
+2.  What is the difference between a data term and a preference? Which of them decides where no ray distinguishes two volumes?
+3.  A phantom study reports 0.01 ± 0.13 mm for a diameter. What do the two numbers mean, and which is more important for a single patient?
+
+**Estimate**
+
+4.  A point near the isocentre is detected with an error of one pixel, which is 0.278 mm on the detector. The magnification is 1.29. How large is the depth error with views 20 degrees apart, and which angle keeps it below 0.4 mm?
+5.  Four vessels cross one epipolar line in both views. How many crossings arise, and how many are false?
+
+**Diagnose**
+
+6.  In a pair of views, three branching points lie 20 pixels beside their epipolar lines, all on the same side. What could have happened, and what do you do before reconstructing?
+7.  All branching points lie within one or two pixels of their epipolar lines, but the reconstructed vessel is displaced by about 10 mm from its position in a CT image. Which error fits both observations?
+
+**Decide**
+
+8.  For the narrowing of the example, two views are available, 28 degrees apart. The edges are sharp in both, and another vessel crosses close to the narrowing in one of them. Would you report a narrowest diameter?
+9.  A new method reconstructs vessels from four views with a much smaller error than filtered back projection. It was tested on smooth simulated vessels. Which two comparisons do you ask for?
+10. In two views taken one after the other, two branches of the same width cross the same epipolar line. Which information can still separate the true pairs from the false ones, and which cannot?
+
+**For the Research depth**
+
+11. The table was moved between the views, and the shift was estimated from eight matched points. The epipolar lines pass through all of them. Why can the vessel still have the wrong size, and by how much for an error of 5 mm along the line between the sources in the example?
+12. The disagreement with the data falls at first and then begins to rise again, although the step size is small. What do you test first?
 
 Answers
 
-1.  Four, two real and two ghosts, all with zero skew (§2).
-2.  Along the beam only the magnification changes, from 1.294 to 1.329 in the geometry of ar1, and 1 − NCC changes by 0.017, against 0.263 for a 2 mm sideways shift (§6).
-3.  0.773/sin 30° = 1.55 mm by the first-order rule, 1.548 mm exactly. The epipolar distance is zero, so the error cannot be seen from the two images (§1).
-4.  PICCS uses a prior image, ASD-POCS assumes few edges through total variation, and FDK is a closed-form inversion (§3).
-5.  (990/2) × π/180 = 8.64 mm (§5).
-6.  No. DiffPose measures mTRE between projected landmarks on the detector, xvr in 3D, where depth errors count fully (§6).
-7.  Vessel voxels are so rare that the fraction of all voxels classified correctly is almost the fraction of background voxels classified correctly (§2).
+1.  Each false crossing lies on one measured ray of either view, so its projections coincide with measured points. The images contain no other information about the position (§4).
+2.  The data term measures the disagreement with the images. The preference rates volumes without reference to the images. Where no ray distinguishes two volumes, the preference decides, or the first volume if there is no preference (§6, §7).
+3.  The first is the bias, the mean difference. The second is the spread, the standard deviation of single differences. For one patient the spread is more important, because the errors of many patients do not cancel in a single measurement (§5).
+4.  At the isocentre the error is 0.278 ÷ 1.294 = 0.215 mm, and the depth error is 0.215 ÷ sin 20° = 0.63 mm. The error stays below 0.4 mm if the sine exceeds 0.215 ÷ 0.4 = 0.54, which holds between about 33 and 147 degrees (§2).
+5.  4 × 4 = 16 crossings. Four are true and 12 are false (§4).
+6.  A common offset across the epipolar lines fits a movement of the table or of the patient between the views. A different phase of the heartbeat is possible as well, but would usually displace the points differently. Check the phase of both frames, correct the geometry with some of the points, and test it on the others (§3).
+7.  An error within the plane of the sources, for example a sideways movement between the views. It leaves the images in almost perfect agreement and shifts all points in depth by nearly the same amount (§3). An error in the alignment of the CT image is possible too.
+8.  With reservations at most. The angle costs little for the diameter as such, but both views see nearly the same side, so an oval lumen would be missed. The crossing vessel can disturb an edge. A third view, at a larger angle and without overlap, is the better choice. If it cannot be obtained, state the uncertainty (§2, §5).
+9.  A comparison with iteration and a simple preference, since filtered back projection is a weak reference with four views. And a test on objects that do not have the preferred property, such as narrowings with irregular edges (§7).
+10. A third view can, and so can the connection of each branch with the rest of the tree. The width cannot, because it is the same. The arrival of the contrast agent is of limited use here, since the two views were taken during different injections (§4).
+11. A shift along the line between the sources leaves every pair of rays in one plane, so matched points do not show it. The sources are 788 mm apart, and 5 mm change all sizes by 0.6% (§3).
+12. Whether the back projection is the transpose of the projection, with two random vectors (§7).
+
+## 11. Limits of the evidence
+
+**In short.** The geometry in this lecture is calculated and can be checked. The evidence on patients is thin: two studies with 103 patients together, both compared with catheter images that are not exact themselves. Results on the phantoms do not include the motion of the heart.
+
+The rules on matching, depth error, false crossings, and the four pixels follow from geometry and arithmetic. We calculated them for the invented narrowing and for ideal points, and they do not depend on a study. Four limitations concern the rest.
+
+- **Few patients.** The two studies on diameters include 74 and 29 patients. The spread for the first is derived by us from published standard deviations and correlations. It agrees with the published confidence intervals, which were calculated as if all positions were independent.
+- **Interests and imperfect references.** Several authors of the larger study worked for the maker of the program that was tested. Neither catheter method gives the true size, so a part of the differences belongs to them.
+- **Phantoms do not move.** They show the error of the program and of the images under favourable conditions.
+- **Abstracts only.** For the range of 35 to 145 degrees, the phantoms with a side branch, and the correction of motion in six datasets, only the abstracts were available. Their methods could not be checked.
+
+The experiment with the discs is a small simulation. The descriptions of the methods without a numbered note are common knowledge of the field or our own summary.
+
+Trust the geometry of this lecture as a calculation, and treat its accuracies in patients as results of two small studies.
+
+Table of evidence
+
+| Result                                                                         | Source                           | Kind of evidence            | Cases                                                       | Checked against               |
+|:-------------------------------------------------------------------------------|:---------------------------------|:----------------------------|:------------------------------------------------------------|:------------------------------|
+| Depth error, invisible errors, false crossings, four pixels                    | our calculations                 | geometry                    | invented points                                             | direct calculation            |
+| Range of 35 to 145 degrees, centreline error below 0.8 mm                      | Movassaghi et al. 2004, abstract | phantom and coronary images | not stated                                                  | predefined reference          |
+| Correction of the table movement with three points, narrowest diameter 0.05 mm | Solanki et al. 2021              | phantoms                    | 7 rods, 15 branches of six models printed from patient data | caliper, printed files        |
+| Narrowest diameter 0.013 ± 0.131 mm, effect of a third view                    | Girasis et al. 2013, abstract    | phantoms                    | not stated                                                  | manufactured size             |
+| Correction of the geometry with one to three points                            | Tu et al. 2011                   | patients, one example shown | 67                                                          | epipolar lines                |
+| Short and long diameter against IVUS and OCT, spread derived by us             | Tu et al. 2012                   | patients, retrospective     | 74                                                          | catheter images               |
+| Length and diameter against IVUS                                               | Lee et al. 2012                  | patients, rotational run    | 29, with 45 segments                                        | catheter images               |
+| Real size of lesions, protocol, contour correction                             | Akrawi et al. 2025 (VERMONT)     | patients                    | 205 lesions                                                 | no reference for the size     |
+| Breathing moves the arteries by more than a common shift                       | Shechter et al. 2006             | patients                    | 10                                                          | none                          |
+| Conditions against false crossings                                             | Frisken et al. 2025              | simulation, cerebral        | 1                                                           | known centrelines             |
+| Residual motion correction                                                     | Schwemmer et al. 2013, abstract  | rotational runs of patients | 6                                                           | first reconstruction          |
+| Reference image as a preference                                                | Chen et al. 2008                 | animal, CT scanner          | 1                                                           | reconstruction with all views |
+| Comparison of three reconstructions                                            | our simulation                   | six discs, 40 by 40 pixels  | 1                                                           | known slice                   |
+
+## Further reading
+
+- Çimen et al. (2016): a review of methods that reconstruct coronary arteries from X-ray images, from matching to tomography (Çimen et al. 2016).
+- Tu et al. (2012): 3D QCA against ultrasound and optical coherence tomography at more than 1,000 positions in 74 patients (Tu et al. 2012).
+- Solanki et al. (2021): a reconstruction from two views, tested on phantoms, with a clear description of the correction for table movement (Solanki et al. 2021).
+- Sidky and Pan (2008): how to minimise total variation under a limit on the disagreement with the data, and how to test the result (Sidky and Pan 2008).
+- Biguri et al. (2016): the TIGRE toolbox, open software with most of the iterative methods of §6 and §7 (Biguri et al. 2016).
 
 ## References
 
+- Akrawi et al. 2025 (VERMONT). VERMONT: Vessel Fractional Flow Reserve (vFFR) Assessment of Stenosis Severity: A Prospective Study. https://pmc.ncbi.nlm.nih.gov/articles/PMC12679524/
 - Biguri et al. 2016. TIGRE: a MATLAB-GPU toolbox for CBCT image reconstruction. https://doi.org/10.1088/2057-1976/2/5/055010
 - Chen et al. 2008. Prior image constrained compressed sensing (PICCS): A method to accurately reconstruct dynamic CT images from highly undersampled projection data sets. https://pmc.ncbi.nlm.nih.gov/articles/PMC2655145/
-- Frangi et al. 1998 (abstract). Multiscale vessel enhancement filtering. https://doi.org/10.1007/bfb0056195
 - Frisken et al. 2025. Spatiotemporally Constrained 3D Reconstruction from Biplanar Digital Subtraction Angiography. https://pmc.ncbi.nlm.nih.gov/articles/PMC12350070/
-- Gopalakrishnan and Golland 2022. Fast Auto-Differentiable Digitally Reconstructed Radiographs for Solving Inverse Problems in Intraoperative Imaging. https://arxiv.org/abs/2208.12737
-- Gopalakrishnan et al. 2023. Intraoperative 2D/3D Image Registration via Differentiable X-ray Rendering. https://arxiv.org/abs/2312.06358
-- Gopalakrishnan et al. 2025a. PolyPose: Deformable 2D/3D Registration via Polyrigid Transformations. https://arxiv.org/abs/2505.19256
-- Gopalakrishnan et al. 2025b. Rapid patient-specific neural networks for intraoperative X-ray to volume registration. https://arxiv.org/abs/2503.16309
-- Gopalakrishnan et al. 2026 (Nature). Rapid patient-specific neural networks for X-ray to volume registration. https://doi.org/10.1038/s41586-026-11045-x
-- Navab et al. 1998 (abstract). 3D reconstruction from projection matrices in a C-arm based 3D-angiography system. https://doi.org/10.1007/bfb0056194
+- Girasis et al. 2013 (abstract). Advanced three-dimensional quantitative coronary angiographic assessment of bifurcation lesions: methodology and phantom validation. https://ebi.ac.uk/europepmc/webservices/rest/article/MED/23680960?resultType=core&format=json
+- Lee et al. 2012. Assessment of three dimensional quantitative coronary analysis by using rotational angiography for measurement of vessel length and diameter. https://link.springer.com/article/10.1007/s10554-011-9993-0
+- Movassaghi et al. 2004 (abstract). A quantitative analysis of 3-D coronary modeling from two or more projection images.. https://read.qxmd.com/read/15575409/a-quantitative-analysis-of-3-d-coronary-modeling-from-two-or-more-projection-images
 - Schwemmer et al. 2013 (abstract). Residual motion compensation in ECG-gated interventional cardiac vasculature reconstruction. https://doi.org/10.1088/0031-9155/58/11/3717
+- Shechter et al. 2006. Displacement and Velocity of the Coronary Arteries: Cardiac and Respiratory Motion. https://pmc.ncbi.nlm.nih.gov/articles/PMC2396264/
 - Sidky and Pan 2008. Image reconstruction in circular cone-beam computed tomography by constrained, total-variation minimization. https://pmc.ncbi.nlm.nih.gov/articles/PMC2630711/
-- Unberath et al. 2018. DeepDRR -- A Catalyst for Machine Learning in Fluoroscopy-guided Procedures. https://arxiv.org/abs/1803.08606
-- Unberath et al. 2021. The Impact of Machine Learning on 2D/3D Registration for Image-Guided Interventions: A Systematic Review and Perspective. https://doi.org/10.3389/frobt.2021.716007
+- Solanki et al. 2021. The importance of three dimensional coronary artery reconstruction accuracy when computing virtual fractional flow reserve from invasive angiography. https://www.nature.com/articles/s41598-021-99065-7
+- Tu et al. 2011. In vivo assessment of optimal viewing angles from X-ray coronary angiography. https://eurointervention.pcronline.com/article/in-vivo-assessment-of-optimal-viewing-angles-from-x-ray-coronary-angiography
+- Tu et al. 2012. In vivo comparison of arterial lumen dimensions assessed by co-registered three-dimensional (3D) quantitative coronary angiography, intravascular ultrasound and optical coherence tomography. https://pmc.ncbi.nlm.nih.gov/articles/PMC3463784/
 - Çimen et al. 2016. Reconstruction of coronary arteries from X-ray angiography: A review. https://eprints.whiterose.ac.uk/id/eprint/100016/1/MEDIMA1082.pdf
