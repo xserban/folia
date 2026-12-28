@@ -1,6 +1,6 @@
 # Pretraining of 3D CT Encoders
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wald et al. 2025b, Section 3.1 Report preprocessing], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what the training of an encoder for chest CT rewards, and what it leaves unrewarded. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on equal reports in a batch), or Research (opens the folded parts, with tables of published encoders and three short derivations). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture builds on Lecture 1.1 and assumes that the reader knows transformers, the softmax, and the cross-entropy.*
@@ -626,7 +626,7 @@ With few pairs, only the strongest relations between image and text can be found
 
 - **Alignment with reports.** The encoder learns to choose the right report from a batch. It learns the features that distinguish these reports, and a single conspicuous finding can be enough. What the reports omit is not learned (§1).
 - **Equal reports.** If $m$ of $B$ reports say the same, the loss cannot fall below $(m/B) \log m$ by representing the findings. With three normal reports among eight, the limit is 0.41. A lower loss shows that the encoder uses something that the reports do not state (§2).
-- **Large batches.** False negatives grow with the square of the batch. On chest radiographs, training with a batch of 1,024 failed. In two studies, dividing reports into sentences or single findings helped more than the other steps tested (§2).
+- **Large batches.** The number of false negatives in a batch grows with the square of its size, and the number for each scan in proportion to it. On chest radiographs, training with a batch of 1,024 failed. In two studies, dividing reports into sentences or single findings helped more than the other steps tested (§2).
 - **Alignment by organ.** A single token has a weight of 0.007% in the mean of the scan and of 0.08% in the mean of the lungs. Comparing by organ reduces the dilution, but it makes equal texts more frequent. A learned query does not reliably look at its organ unless it is trained to do so (§3).
 - **Masked modelling.** The encoder restores hidden patches. No report is needed, and small parts at fine resolution suffice. Small abnormalities have almost no influence on the error (§4).
 - **Self-distillation.** The encoder reproduces the answer of its own running mean. Two opposite corrections prevent collapse. The choice of the views decides what the encoder is asked to ignore (§5).

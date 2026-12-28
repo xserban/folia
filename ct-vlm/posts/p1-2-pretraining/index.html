@@ -576,7 +576,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -3433,8 +3433,9 @@ by representing the findings. With three normal reports among eight, the
 limit is 0.41. A lower loss shows that the encoder uses something that
 the reports do not state
 (<a class="lec self" href="#equal-reports-as-false-negatives">§2</a>).</li>
-<li><strong>Large batches.</strong> False negatives grow with the square
-of the batch. On chest radiographs, training with a batch of 1,024
+<li><strong>Large batches.</strong> The number of false negatives in a
+batch grows with the square of its size, and the number for each scan in
+proportion to it. On chest radiographs, training with a batch of 1,024
 failed. In two studies, dividing reports into sentences or single
 findings helped more than the other steps tested
 (<a class="lec self" href="#equal-reports-as-false-negatives">§2</a>).</li>
@@ -4584,6 +4585,6 @@ collapse<label id="note-167" for="sn-356" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-28 · 279 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-28 · 279 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

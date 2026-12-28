@@ -582,7 +582,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.24"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.25"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -888,8 +888,9 @@ computing is stated for models with many zero weights.</p>
 billion parameters occupy 16 GB. The cache of one CT with 13,824 visual
 tokens adds 1.8 GB, and it grows in proportion to the number of tokens.
 During the prefill, temporary values are needed as well. In the
-published measurement of ORCA they took more memory than the cache, and
-because of them the model did not run on a GPU of 24 GB.</p>
+published measurement of ORCA, the peak was 9.2 GB above weights and
+cache together. We attribute this difference to such values. Without
+compression, the model did not fit on a GPU of 24 GB.</p>
 </div>
 <h3 id="weights">Weights</h3>
 <p>The weights are stored once, however many scans are processed. Their
@@ -991,14 +992,18 @@ src="2608.00345v1#Sx4.T8">27.1
 GB</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
 The difference of 9.2 GB <span class="calc">Temporary values at the peak
 | Weights and cache: 16.06 + 1.82 = 17.88 GB | 27.1 − 17.9 = 9.2
-GB</span> belongs to temporary values, the intermediate results of the
-layers that are discarded after use.</p>
-<p>What they consisted of is not reported. One candidate is a matrix
-that a program can avoid. After the last layer, each position can be
-given a score for every entry of the vocabulary. Only the last position
-is needed to predict the next token. If a program calculates the scores
-for all 13,888 positions, they occupy 3.56 GB <span class="calc">Scores
-for all positions | 13,888 positions × 128,256 entries × 2 bytes = 3.56
+GB</span> is not divided further in the paper. We attribute it to
+temporary values, the intermediate results of the layers that are
+discarded after use. The table supports this, because the difference
+almost vanishes with a short input. With 216 visual tokens it is 0.2 GB
+<span class="calc">The same difference with 216 visual tokens | 16.3 −
+16.06 − 0.04 = 0.2 GB</span>.</p>
+<p>One candidate for a part of them is a matrix that a program can
+avoid. After the last layer, each position can be given a score for
+every entry of the vocabulary. Only the last position is needed to
+predict the next token. If a program calculates the scores for all
+13,888 positions, they occupy 3.56 GB <span class="calc">Scores for all
+positions | 13,888 positions × 128,256 entries × 2 bytes = 3.56
 GB</span>. This is our conjecture and explains at most a part.</p>
 <p>The temporary values can be limited. The input is then read <span
 class="claim" src="2310.06825v1#S2.p4">in several pieces, each of which
@@ -2228,9 +2233,9 @@ the batch cannot be compared with any other.</p>
 <ul>
 <li><strong>The memory holds weights, cache, and temporary
 values.</strong> For Llama 3.1 8B in 16 bits, the weights need 16.06 GB
-and the cache of one CT with 13,888 tokens 1.82 GB. Temporary values
-raised the measured maximum to 27.1 GB
-(<a class="lec self" href="#memory">§1</a>).</li>
+and the cache of one CT with 13,888 tokens 1.82 GB. The measured maximum
+was 27.1 GB. We attribute the difference to temporary values, which the
+paper does not list (<a class="lec self" href="#memory">§1</a>).</li>
 <li><strong>Reading a CT costs about 244 trillion operations.</strong>
 Four fifths grow in proportion to the tokens and one fifth with their
 square
@@ -3342,6 +3347,6 @@ CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></s
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.24 · 2026-12-27 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.25 · 2026-12-28 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

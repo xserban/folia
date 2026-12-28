@@ -1,6 +1,6 @@
 # Memory and Time of Inference
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-4-inference-cost/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-4-inference-cost/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wald et al. 2025b, Section 3.1 Report preprocessing], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what one CT costs at the language model, in memory and in time, and which measure lowers which cost. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation from the structure of a model to the time of a report), or Research (opens the parts on the length at which attention dominates, on the data moved during the prefill, and on the length of the measured reports). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 2.1 on the number of visual tokens, on which this one builds. No knowledge of transformers or graphics processors is needed for the main text.*
@@ -72,7 +72,7 @@ Read three numbers from the data sheet of a GPU: size of the memory, speed of co
 
 ## 1. Memory
 
-**In short.** The weights of a language model with 8 billion parameters occupy 16 GB. The cache of one CT with 13,824 visual tokens adds 1.8 GB, and it grows in proportion to the number of tokens. During the prefill, temporary values are needed as well. In the published measurement of ORCA they took more memory than the cache, and because of them the model did not run on a GPU of 24 GB.
+**In short.** The weights of a language model with 8 billion parameters occupy 16 GB. The cache of one CT with 13,824 visual tokens adds 1.8 GB, and it grows in proportion to the number of tokens. During the prefill, temporary values are needed as well. In the published measurement of ORCA, the peak was 9.2 GB above weights and cache together. We attribute this difference to such values. Without compression, the model did not fit on a GPU of 24 GB.
 
 ### Weights
 
@@ -108,9 +108,9 @@ Estimate the cache before you choose a GPU: 2 × layers × heads for keys and va
 
 ### Temporary values
 
-Weights and cache of the example need 17.9 GB together. This would fit into the 24 GB of the small GPU, and yet the model did not run there without compression [Liang et al. 2026c, Efficiency]. The largest amount of memory in use was 27.1 GB [Liang et al. 2026c, Table 8]. The difference of 9.2 GB Temporary values at the peak \| Weights and cache: 16.06 + 1.82 = 17.88 GB \| 27.1 − 17.9 = 9.2 GB belongs to temporary values, the intermediate results of the layers that are discarded after use.
+Weights and cache of the example need 17.9 GB together. This would fit into the 24 GB of the small GPU, and yet the model did not run there without compression [Liang et al. 2026c, Efficiency]. The largest amount of memory in use was 27.1 GB [Liang et al. 2026c, Table 8]. The difference of 9.2 GB Temporary values at the peak \| Weights and cache: 16.06 + 1.82 = 17.88 GB \| 27.1 − 17.9 = 9.2 GB is not divided further in the paper. We attribute it to temporary values, the intermediate results of the layers that are discarded after use. The table supports this, because the difference almost vanishes with a short input. With 216 visual tokens it is 0.2 GB The same difference with 216 visual tokens \| 16.3 − 16.06 − 0.04 = 0.2 GB.
 
-What they consisted of is not reported. One candidate is a matrix that a program can avoid. After the last layer, each position can be given a score for every entry of the vocabulary. Only the last position is needed to predict the next token. If a program calculates the scores for all 13,888 positions, they occupy 3.56 GB Scores for all positions \| 13,888 positions × 128,256 entries × 2 bytes = 3.56 GB. This is our conjecture and explains at most a part.
+One candidate for a part of them is a matrix that a program can avoid. After the last layer, each position can be given a score for every entry of the vocabulary. Only the last position is needed to predict the next token. If a program calculates the scores for all 13,888 positions, they occupy 3.56 GB Scores for all positions \| 13,888 positions × 128,256 entries × 2 bytes = 3.56 GB. This is our conjecture and explains at most a part.
 
 The temporary values can be limited. The input is then read in several pieces, each of which adds its part to the cache [Jiang et al. 2023b, Section 2 Architectural details]. This is known as chunked prefill. Whether it would have made the example fit on the small GPU was not tested. With 216 visual tokens the largest amount was 16.3 GB [Liang et al. 2026c, Table 8], hardly more than the weights.
 
@@ -430,7 +430,7 @@ A time in seconds without the length of the output and the size of the batch can
 
 ## 7. Summary
 
-- **The memory holds weights, cache, and temporary values.** For Llama 3.1 8B in 16 bits, the weights need 16.06 GB and the cache of one CT with 13,888 tokens 1.82 GB. Temporary values raised the measured maximum to 27.1 GB (§1).
+- **The memory holds weights, cache, and temporary values.** For Llama 3.1 8B in 16 bits, the weights need 16.06 GB and the cache of one CT with 13,888 tokens 1.82 GB. The measured maximum was 27.1 GB. We attribute the difference to temporary values, which the paper does not list (§1).
 - **Reading a CT costs about 244 trillion operations.** Four fifths grow in proportion to the tokens and one fifth with their square (§2).
 - **Prefill waits for computing, and decoding waits for the memory.** In our calculation for an H100, the first token takes 0.62 seconds and every further one 0.010, and 0.25 to 0.62 and 0.005 to 0.020 with other shares of the peak. This is why the first word takes long and the others follow quickly (§3).
 - **Compression by 64 shortens the wait for the first token, and the writing hardly at all.** On a B200, one language model needed 97% less time for the prefill and 22% less for the report. Our calculation gives 98 and 28%, and between 20 and 40% for the report under other assumptions. It has the right direction, and the size only roughly. In other papers on CT the savings differ widely, and the calculation explains them only in part. The preparation of the scan can take longer than the report (§3).

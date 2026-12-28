@@ -592,7 +592,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.23"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.24"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -902,8 +902,8 @@ What the test leaves open is <em>which part</em> of the image they
 use.</p>
 <div class="take">
 <p>Read an F1 together with the F1 that the same model reaches on
-another patient’s scan. The part that remains with the wrong scan needs
-no knowledge of the patient.</p>
+another patient’s scan. A score that is reached with the wrong scan as
+well is no evidence that the model read the scan of this patient.</p>
 </div>
 </section>
 <section id="tokens-for-organs" class="core">
@@ -1468,9 +1468,13 @@ of the same model without the evidence.
 gave an example, and
 <a class="lec" href="../p4-4-evaluation/index.html" title="3D chest CT vision–language models, Lecture 4.4">Lecture 4.4</a>
 treats such runs as a part of every evaluation.</p>
-<p>The same comparison can be made for reports. In the study to which
-most of this section belongs, reports composed from the answers of
-CT-CHAT had a macro F1 of <span class="claim"
+<p>A related comparison can be made for reports without running the
+model again. The finished report is compared with the reference of
+another patient. If the scan is the only input that differs between
+patients, both comparisons measure the same chance level. If the system
+also receives other data of the patient, they can differ. In the study
+to which most of this section belongs, reports composed from the answers
+of CT-CHAT had a macro F1 of <span class="claim"
 src="2611.23529v1#S4.T3">0.405 on CT-RATE, of which 0.130 was lost when
 the report was compared with another
 patient</span><label id="note-39" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.23529v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Liu et al. 2026b, Table 3</a></span></span>.
@@ -3489,6 +3493,6 @@ method<label id="note-71" for="sn-171" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.23 · 2026-12-27 · 151 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.24 · 2026-12-28 · 151 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

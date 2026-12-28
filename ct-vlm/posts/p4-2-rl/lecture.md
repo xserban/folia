@@ -1,6 +1,6 @@
 # Training with Rewards and Preferences
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a report generator is trained further with a score of its own reports, or with pairs of a better and a worse report. It also asks whether such a stage gives more than longer supervised training. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on four reports and the studies on CT), or Research (opens the two losses as formulas and their origin). Closed boxes hold variants, settings, and a table of evidence for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores, Lecture 3.3 on the errors of reports, and Lecture 4.1 on training in stages.*
@@ -17,7 +17,7 @@ Both methods promise to train what is wanted, and both train only what is measur
 - Which errors does a reward see, and which can a model make without losing anything?
 - Is the additional stage the reason for better reports, or would longer supervised training have given the same?
 
-**Running example.** The constructed scan of this series shows a nodule of 6 mm in the right lower lobe, a small pleural effusion on the left, calcium in the coronary arteries, and a small pericardial effusion. A model writes four different reports for it. One names all four findings, one replaces the pericardial effusion by an emphysema that is not there, one is short and names two findings, and one calls the chest normal. A reward gives each report a number. Which of the four become more probable after the update, and by how much?
+**Running example.** The constructed scan of this series shows a nodule of 6 mm in the right lower lobe, a small pleural effusion on the left, calcium in the coronary arteries, and a small pericardial effusion. A model writes four different reports for it. One names all four findings, one replaces the pericardial effusion by an emphysema that is not there, one is short and names two findings, and one calls the chest normal. A reward gives each report a number. Which of the four does the update push towards a higher probability, and how strongly?
 
 **Outline.** The background compares the loss of supervised training with a reward and introduces the words policy, sample, and reward. §1 follows the four reports from their rewards to the update. This is the main calculation. §2 asks which errors a reward sees, and §3 explains training on pairs. §4 shows how a reward can rise while the reports do not improve, and §5 how a training is kept stable. §6 compares seven studies on CT volumes, and two on single images, with regard to the gain over supervised training and ends with a decision for the constructed hospital. The scores themselves are treated in Lectures 1.3 and 4.4, and the computers for such a training in Lecture 4.5.
 
@@ -61,7 +61,7 @@ Write down for each score in a study whether it was also the reward. A gain in a
 
 ## 1. From sampled reports to updates
 
-**In short.** The model writes several reports for the same scan. Their average reward is the reference point: a report above it becomes more probable, and one below it less probable. A good report among better ones is therefore pushed down. The update credits the whole report, with its right and its wrong sentences alike.
+**In short.** The model writes several reports for the same scan. Their average reward is the reference point: a report above it is pushed towards a higher probability, and one below it towards a lower one. A good report among better ones is therefore pushed down. The update credits the whole report, with its right and its wrong sentences alike.
 
 ### A group of four reports
 
@@ -86,10 +86,10 @@ Each reward is the sum of its parts, for A Reward of report A \| Findings: 2 × 
 
 The average is 1.65 Average of the group \| (2.5 + 2.0 + 1.583 + 0.5) ÷ 4 = 1.646. The distance of each report from it is divided by the standard deviation, so that the size of the update does not depend on the unit of the reward. The standard deviation of the four rewards is 0.74 Standard deviation of the group \| Squared distances from the average: 0.730, 0.125, 0.004, 1.313 \| Their mean: 0.543. Square root: 0.737. The result is the advantage.
 
-- A has an advantage of 1.16. It becomes clearly more probable.
-- B has 0.48 and becomes more probable too, although it contains a finding that does not exist.
-- C has −0.08 and becomes slightly less probable, although both of its findings are correct Advantages \| A: (2.500 − 1.646) ÷ 0.737 = 1.16 \| B: (2.000 − 1.646) ÷ 0.737 = 0.48 \| C: (1.583 − 1.646) ÷ 0.737 = −0.08 \| D: (0.500 − 1.646) ÷ 0.737 = −1.56.
-- D has −1.56 and becomes much less probable.
+- A has an advantage of 1.16. It is pushed up strongly.
+- B has 0.48 and is pushed up too, although it contains a finding that does not exist.
+- C has −0.08 and is pushed down slightly, although both of its findings are correct Advantages \| A: (2.500 − 1.646) ÷ 0.737 = 1.16 \| B: (2.000 − 1.646) ÷ 0.737 = 0.48 \| C: (1.583 − 1.646) ÷ 0.737 = −0.08 \| D: (0.500 − 1.646) ÷ 0.737 = −1.56.
+- D has −1.56 and is pushed down most.
 
 Written as a formula, the advantage of report $i$ in a group of $G$ reports is
 
@@ -101,15 +101,15 @@ where $\bar{R}$ is the average of the group and $s$ the standard deviation. The 
 
 The calculation contains assumptions, and other choices change its numbers. We divide by the standard deviation of the same four rewards and use $G$ in its denominator. Many programs use $G - 1$. The advantages are then 1.00, 0.42, −0.07, and −1.35 Advantages with G − 1 in the standard deviation \| Square root of 2.172 ÷ 3 = 0.851 \| A 1.00, B 0.42, C −0.07, D −1.35. NV-Reason-CT itself subtracts the average of the group but divides by the standard deviation of all rewards that are processed together [Myronenko et al. 2026, Section 3.7 Group Relative Policy Optimization], for which our single scan gives no value. In all these forms the signs and the order stay the same. We also assume that calcium, emphysema, and both effusions belong to the 30 findings of the chest that the reward knows. The text that we hold does not print this list.
 
-**Figure 1.** A report is pushed by its distance from the average of its group. Left: the rewards of the four reports, with their average as a dashed line. Right: the resulting advantages, upwards for more probable and downwards for less probable. *Try:* choose the group in which C stands beside three reports like D. C rises although its own reward has not changed. *Simplified:* one scan, four reports, and the standard deviation of these four with $G$ in the denominator.
+**Figure 1.** A report is pushed by its distance from the average of its group. Left: the rewards of the four reports, with their average as a dashed line. Right: the resulting advantages, upwards for a push to a higher probability and downwards for a push to a lower one. *Try:* choose the group in which C stands beside three reports like D. C rises although its own reward has not changed. *Simplified:* one scan, four reports, and the standard deviation of these four with $G$ in the denominator.
 
-The reference point depends on the company of a report. If the other three reports had all called the chest normal, the same report C would have an advantage of 1.73 Report C beside three reports like D \| Average: (1.583 + 3 × 0.5) ÷ 4 = 0.771, standard deviation 0.469 \| C: (1.583 − 0.771) ÷ 0.469 = 1.73. If all four rewards are equal, every advantage is zero, and the scan teaches nothing. This happens when a scan is too easy or too difficult, or when the model always writes the same report. A model with template collapse (see Lecture 3.3 §2) therefore gives this method nothing to compare.
+The reference point depends on the company of a report. If the other three reports had all called the chest normal, the same report C would have an advantage of 1.73 Report C beside three reports like D \| Average: (1.583 + 3 × 0.5) ÷ 4 = 0.771, standard deviation 0.469 \| C: (1.583 − 0.771) ÷ 0.469 = 1.73. If all four rewards are equal, every advantage is zero, and the reward gives no signal for this scan. Its reports can still change through a penalty (§5) and through the updates for other scans, because all share the same weights. This happens when a scan is too easy or too difficult, or when the model always writes the same report. A model with template collapse (see Lecture 3.3 §2) therefore gives this method nothing to compare.
 
-To predict an update, calculate the average of the group first and look at the signs. Scans on which all samples receive the same reward contribute nothing, so count how many of these a training contains.
+To predict an update, calculate the average of the group first and look at the signs. Scans on which all samples receive the same reward contribute no signal from the reward, so count how many of these a training contains.
 
 ### What an update changes
 
-The probability of a report is the product of the probabilities of its tokens. An update with a positive advantage raises the probability of each token of the report, given the tokens before it, and one with a negative advantage lowers it. Every token receives the same advantage. Report B is rewarded as a whole, and the sentence on the emphysema is pushed up with the three correct ones. Only the comparison over many scans corrects this. If reports with a false emphysema usually score lower than their siblings, the sentence loses in the sum.
+The probability of a report is the product of the probabilities of its tokens. A positive advantage pushes the probability of each token of the report upwards, given the tokens before it, and a negative one pushes it downwards. Every token receives the same advantage. The push is no guarantee. All tokens and reports share the same weights, and the pushes of the others can outweigh it. If, for example, report A already has a probability of 60% and B one of 10%, A can gain so much that B becomes less probable in spite of its positive advantage Report B beside a very probable report A \| Assumed: each report is one option of a softmax, with probabilities A 0.6, B, C, and D 0.1 each, and 0.1 for all others \| Push on each score, advantage ÷ 4: A 0.29, B 0.12, C −0.02, D −0.39 \| Mean push, weighted by probability: 0.6 × 0.29 + 0.1 × (0.12 − 0.02 − 0.39) = 0.145 \| Relative change of B, for a small step: 0.12 − 0.145 = −0.025, so B falls. Report B is rewarded as a whole, and the sentence on the emphysema is pushed up with the three correct ones. Only the comparison over many scans corrects this. If reports with a false emphysema usually score lower than their siblings, the sentence loses in the sum.
 
 This has three practical consequences.
 
@@ -503,7 +503,7 @@ For a small group, the order is: supervised training with cheap remedies, then p
 
 ## 7. Summary
 
-Supervised fine-tuning counts all words of a given report equally. Training with rewards scores reports that the model has written itself. The scores of a group for the same scan are compared with their average. A report above it becomes more probable as a whole, with its errors, and one below it less probable. For the constructed scan, the complete report received an advantage of 1.16, and a short report with two correct findings one slightly below zero.
+Supervised fine-tuning counts all words of a given report equally. Training with rewards scores reports that the model has written itself. The scores of a group for the same scan are compared with their average. A report above it is pushed as a whole, with its errors, towards a higher probability, and one below it towards a lower one. For the constructed scan, the complete report received an advantage of 1.16, and a short report with two correct findings one slightly below zero.
 
 A reward trains only what it sees. The published reward of NV-Reason-CT reacts to omitted and false findings in a list. It does not notice the wrong side of a nodule or a contradiction between list and text. The difference between the reward and its purpose is found by the training. On chest radiographs, a reward for RadGraph F1 led to reports of less than half the length. Three other rewards in the same study improved all scores. Normal sentences that were added by a rule raised GREEN by 0.08 as a mean over chest, abdomen, and pelvis, and by 0.03 for the chest.
 
@@ -532,7 +532,7 @@ The first question fits a student project, because public data and a small langu
 
 1.  Why does a supervised loss say little about the correctness of the findings in a report?
 2.  Why is the reward of a report compared with the average of its group?
-3.  Why can a report with two correct findings and no error become less probable after an update?
+3.  Why can an update push a report with two correct findings and no error towards a lower probability?
 4.  How do pairs from changed references differ from pairs that a score has ranked?
 5.  (Research) What does the clip in the loss of GRPO prevent, and what does it not prevent?
 

@@ -1,6 +1,6 @@
 # Tools, Retrieval, and Agents
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.22 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wasserthal et al. 2022, Conclusion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains systems in which a language model works with other programs, for example a segmenter, a classifier, a viewer, or a store of old reports. It asks what an agent adds when a simpler method receives the same tools, and how many scans a second reader would mark. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the comparisons and the calculation for 18 findings), or Research (opens the part with the formulas of the second reader). Closed boxes hold conditions and tables for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 3.3 on the errors of report writers.*
@@ -437,7 +437,7 @@ Trust a row in a table of results only if the authors ran that system themselves
 
 ## 6. A second reader
 
-**In short.** An independent program can check a finished report and mark every disagreement. For a single finding, this recovers many missed cases at a moderate number of marks. For 18 findings, by our calculation, it marks nearly every scan, about four times on average. The mark on the scan is then useless, and the list of single disagreements can still help. About half of the additions that the second reader proposes would be right.
+**In short.** An independent program can check a finished report and mark every disagreement. For a single finding, this recovers many missed cases at a moderate number of marks. For 18 findings, by our calculation, it marks a scan about four times on average, and nearly every scan if the findings are independent of each other. The mark on the scan is then useless, and the list of single disagreements can still help. About half of the additions that the second reader proposes would be right.
 
 ### One finding in 1,000 patients
 
@@ -595,7 +595,7 @@ Answers
 11. The agent saved time, or the radiologists knew the cases and the task better in the second week. The order would have to be exchanged for half of them (§4).
 12. The average over the findings, the labels, the test scans, and the state of the model that was chosen. A plain and a weighted mean can differ by 0.05 for the same reports (§5).
 13. Rule text with tuned thresholds, one language model that receives all results, and the agent, on the same scans of the hospital. Take the agent if its gain exceeds the width of the interval and remains when the tools make their usual errors (§2).
-14. Nearly every scan would be marked. With published rates it is 99.5%, and about 95% with a correlation of 0.5 between the readers, or the largest possible one. A radiologist has to read the scans in any case, and the list of possible additions can help her (§6).
+14. Nearly every scan would be marked. With published rates it is 99.5% if readers and findings are independent, and about 95% with a correlation of 0.5 between the readers, or the largest possible one. A radiologist has to read the scans in any case, and the list of possible additions can help her (§6).
 15. The loop, that is, an agent. A fixed list cannot foresee such questions. The errors of the loop have to be logged (§2).
 16. Take scans with and without an effusion. Generate each report several times with the original result, with the result removed, and with the result reversed. Count the statements on the effusion that change, and subtract the share that changes between repetitions with the original result (§3).
 

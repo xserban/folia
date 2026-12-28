@@ -590,7 +590,7 @@ canvas.plot { width: 100%; display: block; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -780,7 +780,7 @@ that a finding is absent. It is much higher (see
 <a class="lec" href="../p1-3-benchmarks/index.html#thresholds-and-averages-of-f1" title="Evaluation of CT encoders, section 3">§3</a>).</li>
 </ul>
 <div class="take">
-<p>An F1 for reports is defined by three things: the labeller, the
+<p>An F1 for reports depends on at least three things: the labeller, the
 average, and the list of scans. If one of them is missing in a paper,
 its value cannot be placed beside another.</p>
 </div>
@@ -871,7 +871,9 @@ and found nothing (see
 <div class="take">
 <p>Build such a set for your own reports before you choose a metric: a
 paraphrase, a wrong side, a denial, a normal report, and one with a
-single finding. Five short texts show what a metric cannot see.</p>
+single finding. Add a report with an invented finding, which is missing
+among our five. A few short texts show much of what a metric cannot
+see.</p>
 </div>
 <h3 id="scoring-by-hand">Scoring by hand</h3>
 <p><strong>Overlap of words.</strong> Take the changed sentence of B
@@ -1190,9 +1192,10 @@ many words and the errors few, which is the worst case for a comparison
 of words. It is still the case that a metric of correctness has to
 master.</p>
 <div class="take">
-<p>Paraphrase twenty of your references and score them. The mean is the
-highest value that a perfect system with its own style can expect, and
-it is often far below 1.</p>
+<p>Paraphrase twenty of your references and score them. The mean shows
+roughly what a correct report in another style receives, and it is often
+far below 1. It is no upper limit, because a system that imitates the
+style of the references can score higher in spite of errors.</p>
 </div>
 <h3 id="style-and-content">Style and content</h3>
 <p>A second experiment separates style from content in the reports of a
@@ -1233,9 +1236,9 @@ findings</span><label id="note-18" for="sn-31" class="margin-toggle sidenote-num
 There were only a few models, so the size of this relation means
 little.</p>
 <div class="take">
-<p>A loss in BLEU or ROUGE-L is no reason to reject a new model, and a
-gain is no reason to accept it. If you report them, call them measures
-of style.</p>
+<p>A loss in BLEU or ROUGE-L alone is no reason to reject a new model,
+and a gain alone is no reason to accept it. If you report them, call
+them measures of style.</p>
 </div>
 </section>
 <section id="labels-and-entities" class="core">
@@ -1282,8 +1285,8 @@ time</span><label id="note-22" for="sn-35" class="margin-toggle sidenote-number 
 The value of the weaker system, CT-CHAT, still moved <span class="claim"
 src="2605.30984v2#S5.T3">from 0.172 to
 0.222</span><sup class="sn-ref"><a href="#note-22" title="Maye-Lasserre et al. 2026, Table 3">22b</a></sup>.
-Large differences survive a change of the labeller, and small ones may
-not.</p>
+In this comparison the large difference survived the change of the
+labeller. A small one might not have.</p>
 <p>The <em>CRG score</em> is a further way to combine the same
 counts<label id="note-23" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.17167" target="_blank" rel="noopener" data-title="CRG Score: A Distribution-Aware Clinical Metric for Radiology Report Generation" data-authors="Ibrahim Ethem Hamamci, Sezgin Er, Suprosanna Shit, and 3 others">Hamamci et al. 2025b</a>, <em>CRG Score: A Distribution-Aware Clinical Metric for Radiology Report Generation</em></span></span>.
 It weights found and missed findings by <span class="claim"
@@ -1753,8 +1756,11 @@ CT-CHAT from the published counts | Recall: 2,224 ÷ (2,224 + 8,311) =
 0.211 | False-positive rate: 3,081 ÷ (3,081 + 41,086) = 0.070 | J =
 0.141, and 1 ÷ (3 − 0.283) = 0.368</span>.</p>
 <div class="take">
-<p>A CRG of 0.37 looks like a third of the way and is almost nothing.
-Subtract 1/3 before you judge a value.</p>
+<p>A CRG of 0.37 looks like a third of the way and is much less.
+Calculate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mi>/</mi><mtext mathvariant="normal">CRG</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">J = (3 - 1/\text{CRG})/2</annotation></semantics></math>
+before you judge a value. It is about 0.15 for a CRG of 0.37, and 0.50
+for a CRG of 0.50.</p>
 </div>
 </details>
 </section>
@@ -1762,11 +1768,14 @@ Subtract 1/3 before you judge a value.</p>
 <h2>4. Language models as judges</h2>
 <div class="l1">
 <p><strong>In short.</strong> A language model can read two reports and
-name matches and errors with their kind. This sees the wrong side and
-accepts a paraphrase. The best-known judge, GREEN, was trained with
-pairs of reports on chest radiographs. On CT its verdicts are less
-reliable, and they favour normal statements. Several studies found that
-GREEN and the F1 of the findings rank the same systems differently.</p>
+name matches and errors with their kind. This can reveal a wrong side.
+In the test of <a class="lec self" href="#overlap-of-words">§2</a>,
+GREEN also put paraphrases above reports with errors, although it did
+not count them as fully correct. The best-known judge, GREEN, was
+trained with pairs of reports on chest radiographs. On CT its verdicts
+are less reliable, and they favour normal statements. Several studies
+found that GREEN and the F1 of the findings rank the same systems
+differently.</p>
 </div>
 <h3 id="the-judges-in-use">The judges in use</h3>
 <p><span class="term"
@@ -2052,8 +2061,8 @@ but the F1 has its own blind spots
 (<a class="lec self" href="#labels-and-entities">§3</a>).</p>
 <div class="take">
 <p>Report one score for findings and one for whole reports. If they
-disagree, read twenty reports before you decide, and do not choose the
-metric that favours your system.</p>
+disagree, read about twenty reports to find the reason, and do not
+choose the metric that favours your system.</p>
 </div>
 </section>
 <section id="agreement-with-radiologists" class="core">
@@ -2061,11 +2070,11 @@ metric that favours your system.</p>
 <div class="l1">
 <p><strong>In short.</strong> A metric is trusted if it orders reports
 as radiologists do. Two orders have to be distinguished: reports for
-different patients, and several reports for the same scan. Only the
-second is needed to choose between two systems, and it is measured less
-often. On CT, the agreement found so far is weak for most metrics. In
-all three studies that compared several metrics on whole reports, the
-metric made by the authors came out best.</p>
+different patients, and several reports for the same scan. The choice
+between two systems concerns the second, which is measured less often.
+On CT, the agreement found so far is weak for most metrics. In all three
+studies that compared several metrics on whole reports, the metric made
+by the authors came out best.</p>
 </div>
 <h3 id="rank-correlation">Rank correlation</h3>
 <p>The usual measure is <span class="term"
@@ -2101,8 +2110,14 @@ and how many, how well these judges agree with each other, and which
 reports were compared.</p>
 <div class="take">
 <p>A rank correlation without the agreement between the radiologists has
-no scale. If two readers agree with 0.6, no metric can be expected to
-agree with either much better.</p>
+no scale. If two readers agree with 0.6, even a perfect metric stays
+well below 1. By our calculation it reaches about 0.71 with each of
+them, if their errors are independent and equally large, and if the true
+quality and the errors are normally distributed <span class="calc">A
+perfect metric beside two readers with a rank correlation of 0.60 |
+Correlation of the values: sin(π × 0.60 ÷ 2) = 0.809 | With each reader:
+√0.809 = 0.899 | As a rank correlation: 2 ÷ π × arcsin(0.899) =
+0.71</span>.</p>
 </div>
 <h3 id="between-patients-and-within-one-scan">Between patients and
 within one scan</h3>
@@ -2132,8 +2147,15 @@ class="calc">Pairs within and between scans | 150 reports: 150 × 149 ÷ 2
 = 11,175 pairs | Within scans: 50 × 3 = 150 | 150 ÷ 11,175 =
 1.3%</span>. A pooled value consists almost entirely of comparisons
 between patients.</p>
-<p>On chest radiographs both values were measured for the same reports,
-with 208 examinations and three candidates
+<p>A value within the scans has a limit as well, because it concerns
+single pairs of reports. If two systems are compared by their means over
+many scans, random errors of a metric cancel, whereas a constant
+preference, for example for normal sentences, remains. A low value
+therefore does not prove that a metric puts two systems in the wrong
+order, and a high one does not exclude it.</p>
+<p>On chest radiographs, the pooled value and the one within the scans
+were measured for the same reports, with 208 examinations and three
+candidates
 each<label id="note-80" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2509.18030" target="_blank" rel="noopener" data-title="RadEval: A framework for radiology text evaluation" data-authors="Justin Xu, Xi Zhang, Javid Abderezaei, and 9 others">Xu et al. 2025a</a>, <em>RadEval: A framework for radiology text evaluation</em></span></span>.
 BLEU had <span class="claim" src="2509.18030v1#S5.T2">no clear relation
 to the number of serious errors over all
@@ -2581,9 +2603,9 @@ readers.</p>
 scan of another patient still earned on average two thirds of the F1 of
 their findings and nine tenths of their GREEN. A language model without
 any scan answered 61% of the questions in one test on chest CT. A score
-has a meaning only as a distance from the score that is reached without
-the right scan. This <em>floor</em> has to be measured for each system
-and each metric.</p>
+can be judged only beside the score that is reached without the right
+scan. This <em>floor</em> has to be measured for each system and each
+metric.</p>
 </div>
 <h3 id="nine-variants-with-exchanged-scans">Nine variants with exchanged
 scans</h3>
@@ -2621,11 +2643,10 @@ F1: 0.277 ÷ 0.416 = 67% | GREEN: 0.289 ÷ 0.310 = 93%</span>.</p>
 <p><strong>Figure 3.</strong> The F1 separates the right scan from a
 wrong one, and GREEN hardly does. Each row is one variant of an encoder.
 The filled point is the score with the right scan, the open one the
-score with the scan of another patient, and the line between them is
-what the scan contributes. <em>Try:</em> change the metric, and compare
-the length of the lines. <em>Simplified:</em> one training for each
-variant on CT-RATE, and values rounded to two decimals by the
-authors.</p>
+score with the scan of another patient, and the line between them is the
+difference. <em>Try:</em> change the metric, and compare the length of
+the lines. <em>Simplified:</em> one training for each variant on
+CT-RATE, and values rounded to two decimals by the authors.</p>
 </div>
 <p>The mean hides a large spread. For the five best variants the F1
 gains 0.16 to 0.22 from the right scan. For the weakest,
@@ -2633,11 +2654,16 @@ gains 0.16 to 0.22 from the right scan. For the weakest,
 with averages over a grid, the scores with the right and the wrong scan
 <span class="claim" src="2607.22771v3#A3.T9">are both
 0.31</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
-Its reports have no measurable relation to the patient, and an F1 of
-0.31 alone would not have shown it. For GREEN the gain is between 0 and
-0.04 for all nine <span class="calc">Gain by the right scan, variant by
-variant | F1: 0, 0.07, 0.22, 0.22, 0.08, 0.09, 0.16, 0.20, 0.21 | GREEN:
-0, 0.01, 0.03, 0.04, 0.02, 0.02, 0.02, 0.03, 0.02</span>.</p>
+By this score, its reports fit the right patient no better than another
+one, and an F1 of 0.31 alone would not have shown it. Two equal averages
+do not prove that the model ignores the scan. Gains for some patients
+and losses for others can cancel, and the F1 does not see details such
+as the side. Whether the model uses the scan would have to be tested
+patient by patient and finding by finding. For GREEN the gain is between
+0 and 0.04 for all nine <span class="calc">Gain by the right scan,
+variant by variant | F1: 0, 0.07, 0.22, 0.22, 0.08, 0.09, 0.16, 0.20,
+0.21 | GREEN: 0, 0.01, 0.03, 0.04, 0.02, 0.02, 0.02, 0.03,
+0.02</span>.</p>
 <p>With noise, GREEN behaves differently. It hardly changes for one
 variant, from 0.33 to 0.31, and falls <span class="claim"
 src="2607.22771v3#A3.T9">to zero for
@@ -2766,7 +2792,8 @@ All five ended between 0.514 and 0.532. The AUROC has the same floor for
 every system, and the F1 does not.</p>
 <div class="take">
 <p>Print the floor in the same table as the score. A reader who sees
-0.31 beside a floor of 0.31 needs no further explanation.</p>
+0.31 beside a floor of 0.31 knows that this score gives no evidence that
+the scan was read.</p>
 </div>
 <h3 id="what-exactly-is-exchanged">What exactly is exchanged</h3>
 <p>An exchange tests only the path that it interrupts. In ConDiff,
@@ -2781,12 +2808,14 @@ This does not mean that the system ignores the scan. The scan enters
 through the classifiers, <span class="claim"
 src="2611.38834v1#A5.SS0.SSS0.Px9.p1">as the authors
 write</span><sup class="sn-ref"><a href="#note-115" title="Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’">115b</a></sup>.
-It does mean that the language model adds nothing of its own from the
-image that these metrics can see.</p>
+It does mean that, on average over these scans, the exchange of the
+visual tokens made no difference that these metrics can see.</p>
 <div class="take">
 <p>In a system with several parts, exchange the scan once for the whole
 system and once for each path. The first run gives the floor, and the
-others show which part does the reading.</p>
+others show what is lost if one path carries the wrong scan. If two
+paths carry the same information, the exchange of one alone changes
+little, although both depend on the scan.</p>
 </div>
 <h3 id="a-language-model-without-any-scan">A language model without any
 scan</h3>
@@ -2886,8 +2915,13 @@ organ</span><label id="note-120" for="sn-235" class="margin-toggle sidenote-numb
 for the lungs 67.2 and 29.4%).</p>
 <div class="take">
 <p>Before you use a collection of questions, let a language model answer
-it without images. Remove the questions with yes or no if both runs
-agree, and report the paired difference for the rest.</p>
+it without images. Report separately the kinds of questions that it
+answers far better than by guessing, for example those with yes or no,
+and give the paired difference between the runs with and without images
+for the other kinds. Do not remove single questions because they were
+answered correctly, since some of them were guessed. Equal results of
+both runs are no reason to remove a question, because the model may
+simply not have read the image.</p>
 </div>
 </section>
 <section id="what-to-report" class="core">
@@ -2960,10 +2994,9 @@ patients, and a constant normal report</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">6. Known errors</td>
-<td style="text-align: left;">the values of all metrics for five
-candidates like those of
-<a class="lec self" href="#five-candidate-reports">§1</a>, made from
-your own references</td>
+<td style="text-align: left;">the values of all metrics for candidates
+like those of <a class="lec self" href="#five-candidate-reports">§1</a>
+and one with an invented finding, made from your own references</td>
 <td style="text-align: left;">a metric that does not notice what you
 care about</td>
 </tr>
@@ -3004,9 +3037,14 @@ same number. Suppose that a radiologist prefers the new system for half
 of the scans. The 95% interval of this share is about 36 to 64% <span
 class="calc">Interval of a preference for 25 of 50 scans | Standard
 error: √(0.5 × 0.5 ÷ 50) = 0.071 | 0.5 ± 1.96 × 0.071 = 0.36 to
-0.64</span>. Only a clear preference, for at least two thirds of the
-scans, can be told from chance in this way. A smaller difference needs
-more scans.</p>
+0.64</span>. Only a clear preference, observed for about two thirds of
+the scans or more, can be told from chance in this way. Even a system
+that is truly preferred for two thirds of all scans reaches a clear
+result in only about 60% of such studies, and about 77 scans are needed
+for 80% <span class="calc">Chance of a clear result with a true
+preference of two thirds | 50 scans: at least 33 preferred, 60% | From
+77 scans on: always at least 80%</span>. A smaller difference needs more
+scans.</p>
 <p>The two radiologists should score the same scans independently. Their
 agreement with each other is a result of its own. If they often disagree
 on which report is better, the systems may be equally good for practical
@@ -3036,7 +3074,8 @@ radiologist and answers one narrow question. The five candidates for the
 constructed scan show how narrow. BLEU-4 and ROUGE-L gave 0.93 and 0.97
 to a report with the effusion on the wrong side, and 0.05 and 0.31 to a
 correct report in other words. The F1 of the findings gave 1.00 to both.
-Only a count of matches and errors by hand found the wrong side.</p>
+Of the four metrics, only a count of matches and errors by hand found
+the wrong side.</p>
 <p>On real CT reports the same pattern was measured. Four of seven
 metrics preferred reports with inserted errors to faithful paraphrases.
 GREEN, a judge trained with reports on radiographs, recognised the
@@ -3082,9 +3121,9 @@ radiologists. It gives one value for chest CT, abdominal CT, and
 radiographs together. Separate values, measured by a team without a
 metric of its own, are missing.</li>
 <li><strong>How well do two radiologists agree who write reports on the
-same CT?</strong> Their agreement would be the natural upper end of
-every scale. We found the agreement of radiologists as judges of
-reports, and not as their authors.</li>
+same CT?</strong> Their agreement would show which values can be
+expected of a good system. We found the agreement of radiologists as
+judges of reports, and not as their authors.</li>
 <li><strong>How should errors be weighted?</strong> POLAR gives
 omissions and abnormal findings more weight, with values set by hand. No
 study of CT reports in our collection derives the weights from
@@ -3197,11 +3236,16 @@ errors that GREEN lists. The prompt may have brought the layout closer
 to the reference
 (<a class="lec self" href="#language-models-as-judges">§4</a>).</li>
 <li>The same questions without the scan and with the scan of another
-patient. Only the difference shows reading
-(<a class="lec self" href="#scores-without-the-scan">§6</a>).</li>
-<li>That the F1 finds no relation to the patient. The model probably
-writes the frequent findings for everyone. An error in the program that
-passes the image to the model has to be excluded as well
+patient. Only the difference shows that the scan contributes. It does
+not show which part of the scan was used, or that a finding was seen
+(<a class="lec self" href="#scores-without-the-scan">§6</a>, and
+<a class="lec" href="../p2-3-region-tokens/index.html" title="3D chest CT vision–language models, Lecture 2.3">Lecture 2.3</a>
+<a class="lec" href="../p2-3-region-tokens/index.html#tests-by-editing-the-image" title="Region tokens and tests of image dependence, section 4">§4</a>).</li>
+<li>That this F1 gives no evidence of a relation to the patient. The
+model may write the frequent findings for everyone, or gains for some
+findings and patients may cancel losses for others. A comparison patient
+by patient and finding by finding can show which. An error in the
+program that passes the image to the model has to be excluded as well
 (<a class="lec self" href="#scores-without-the-scan">§6</a>).</li>
 <li>The macro F1 with its description, the same F1 with exchanged scans,
 and the count of wrong sides and denied findings
@@ -3214,8 +3258,12 @@ or by an instruction
 <a class="lec" href="../p1-3-benchmarks/index.html" title="3D chest CT vision–language models, Lecture 1.3">Lecture 1.3</a>
 <a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>),
 at the separate counts of step 3, and at the judgement of two
-radiologists on the same 50 scans. If all three show no difference, take
-the cheaper system
+radiologists on the same 50 scans. A difference that is not seen does
+not prove that the systems are equal, because 50 scans show only a clear
+preference. Take the cheaper system if you fixed beforehand which loss
+you accept, for the F1 and for the counts of step 3, and if the whole
+interval of each difference excludes a larger loss. Otherwise the
+question is open and needs more scans
 (<a class="lec self" href="#what-to-report">§7</a>).</li>
 </ol>
 </details>
@@ -4176,6 +4224,6 @@ volumes<sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2026-12-28 · 188 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-28 · 188 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

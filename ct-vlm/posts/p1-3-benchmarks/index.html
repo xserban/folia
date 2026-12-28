@@ -601,7 +601,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -899,8 +899,8 @@ width, which we chose. The scores of real models have other shapes.</p>
 <summary>
 Two measures between AUROC and F1
 </summary>
-<p>Two further measures keep the prevalence visible without fixing one
-threshold for all models.</p>
+<p>Two further measures do without one threshold fixed for all models.
+The first depends on the prevalence, and the second does not.</p>
 <p>The area under the curve of precision against sensitivity, the <span
 class="term"
 data-def="Area under the precision–recall curve. A classifier that guesses at random scores the prevalence, not 0.5."
@@ -1293,9 +1293,11 @@ is the true AUROC, the measured one is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mtext mathvariant="normal">measured</mtext></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>A</mi><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"></mspace><mi>η</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">A_{\text{measured}} = (1-\eta)\,A + \tfrac{1}{2}\,\eta .</annotation></semantics></math></p>
 <p>With 10% false positive labels, 0.87 becomes about 0.83<span
 class="calc">AUROC with false positive labels | Share of false positive
-labels 10%, true AUROC 0.87 | 0.9 × 0.87 + 0.1 × 0.5 = 0.833</span>. All
-models are pulled towards 0.5 in the same way, so their order would
-remain and the differences between them would shrink.</p>
+labels 10%, true AUROC 0.87 | 0.9 × 0.87 + 0.1 × 0.5 = 0.833</span>. For
+this finding, all models are pulled towards 0.5 in the same way, so
+their order would remain and the differences between them would shrink.
+The order by the mean over several findings can change if the share of
+false labels differs between the findings.</p>
 <p>This holds only if the errors are independent of the model. An
 encoder trained on reports from the same hospital can learn what these
 radiologists usually omit. It then agrees with an incomplete label, and
@@ -1306,9 +1308,9 @@ reports from which the labels were
 taken</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.04133v1#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Moreno-Aguado et al. 2026, Section 2.1 Classification</a></span></span>.
 They offer it as likely and did not test it.</p>
 <div class="take">
-<p>Errors that are the same for all models shrink differences. Errors
-that one model has learned from the same kind of report can reverse
-them.</p>
+<p>For a single finding, errors that are the same for all models shrink
+differences. Errors that one model has learned from the same kind of
+report can reverse them.</p>
 </div>
 </details>
 </section>
@@ -1709,8 +1711,8 @@ classifier at the same threshold would be 0.67<span class="calc">The
 same classifier when half of the scans have the finding | Of 1,000
 scans, 500 have it: 333.8 found, 166.2 missed, 166.2 false alarms |
 Precision and positive F1: 0.668</span>. The classifier would be no
-better. Only the false alarms would be fewer, because fewer scans could
-cause one.</p>
+better. More scans could give a correct alarm, and fewer could give a
+false one.</p>
 <p>The third choice is the threshold itself. If the scores are turned
 into correct probabilities, a natural rule is to say “yes” above 0.5.
 For a rare finding and a moderate classifier, hardly any scan reaches
@@ -1865,8 +1867,9 @@ an F1 on CT-RATE, where the average finding is present in 19% of the
 scans. A radiologist’s daily work is not balanced either.</p>
 <div class="take">
 <p>F1 values from two papers are comparable only if threshold, average,
-and test set are the same. If one of the three is not stated, compare
-the AUROC instead.</p>
+and test set are the same. If the threshold or the average is not
+stated, compare the AUROC instead, provided that the test set and the
+protocol are the same.</p>
 </div>
 <details class="box">
 <summary>
@@ -1945,13 +1948,18 @@ of 0.5.</li>
 </ul>
 <p>Scores of real models are skewed, and the two groups differ in width.
 The corner then no longer has equal sensitivity and specificity, and all
-values shift. The direction of the effects remains, because it follows
-from the counts and not from the shape of the curves.</p>
+values shift. Two directions remain, because they follow from the
+counts: at fixed sensitivity and specificity a rarer finding has a lower
+positive F1, and the negative F1 exceeds the positive one as long as
+there are more correct “no” than correct “yes” answers. The effect of
+the threshold has no fixed direction. In our model with an AUROC of
+0.92, the change from the corner to a probability of 0.5 raises the
+macro F1 from 0.63 to 0.65.</p>
 <div class="take">
-<p>The threshold that maximises F1 is half of the F1 that can be
-reached. If the scores are correct probabilities, a fixed 0.5 is
-therefore too strict for every imperfect classifier when the goal is the
-positive F1.</p>
+<p>If the scores are correct probabilities, the threshold that maximises
+F1 is half of the F1 that can be reached. For an imperfect classifier, a
+fixed 0.5 is therefore usually too strict when the goal is the positive
+F1.</p>
 </div>
 </details>
 </section>
@@ -1960,12 +1968,13 @@ positive F1.</p>
 <div class="l1">
 <p><strong>In short.</strong> A test set is a sample of patients, and
 another sample would give another score. For the mean over 18 findings
-on CT-RATE, the uncertainty is between 0.005 and 0.01. For a single rare
-finding it is 0.03 to 0.05. Two models should be compared on the same
-patients, because the difference between them is then known far more
-exactly than either score. If training is repeated, the score changes as
-well, and the interval of one trained model does not contain this
-change.</p>
+on CT-RATE, we calculate an uncertainty between 0.005 and 0.01 if the
+errors of the findings are independent, and more if they are correlated.
+For a single rare finding it is 0.03 to 0.05. Two models should be
+compared on the same patients, because the difference between them is
+then usually known more exactly than from two separate samples. If
+training is repeated, the score changes as well, and the interval of one
+trained model does not contain this change.</p>
 </div>
 <p>If two papers report 0.86 and 0.87, is the second model better? The
 answer requires the size of the differences that arise by chance.</p>
@@ -2036,7 +2045,13 @@ patients</h3>
 Most of the uncertainty of a score comes from the choice of patients:
 some samples are easy and others hard. If both models are tested on the
 <em>same</em> patients, a hard sample lowers both scores, and the
-difference between them changes little.</p>
+difference between them changes less. How much less depends on whether
+both models fail on the same scans. With a correlation of 0.9 between
+two equally uncertain scores, the interval of the difference is less
+than half as wide as that of one score. With 0.5 it is equally wide
+<span class="calc">Width of the interval of a difference, relative to
+one score | √(2 × (1 − ρ)) for equal uncertainty and the correlation ρ |
+ρ = 0.9: 0.45 | ρ = 0.5: 1.00 | ρ = 0: 1.41</span>.</p>
 <p>A <em>paired</em> comparison uses this. In each repetition of the
 bootstrap, the same patients are drawn for both models, and the
 difference is calculated. The interval of this difference is the
@@ -2097,7 +2112,7 @@ authors report <span class="claim" src="2606.24570v2#S4.T1">76.28 ±
 for the probe of CT-CLIP, on a scale to 100, which is 0.7628 ± 0.0003 in
 our form. The ± refers to the training of the <em>probe</em>, which was
 repeated five times on fixed features. It contains neither the choice of
-patients, which is about twenty times as large, nor a new training of
+patients, which is more than ten times as large, nor a new training of
 the encoder. Before you use a ±, find out what was repeated.</p>
 <p>The bootstrap has the same limit in the other direction. It describes
 one trained model. It cannot say whether the <em>method</em> would win
@@ -2166,8 +2181,9 @@ class="calc">Widths of the published intervals for 200 pairs | 3,002
 volumes: 0.028 − 0.014 = 0.014 | 1,293 volumes, one for each patient:
 0.031 − 0.015 = 0.016 | Independent volumes would give a ratio of
 √(3,002 ÷ 1,293) = 1.52, and 0.016 ÷ 0.014 = 1.14</span>. Counting
-patients is thus much nearer to the truth than counting volumes. The
-correlation
+patients is thus probably nearer to the truth than counting volumes. The
+published limits are rounded, so the ratio can lie between 1.0 and 1.3.
+The correlation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
 itself is not reported for any encoder that we examined.</p>
 <div class="take">
@@ -2188,8 +2204,9 @@ reached the model. The direct form, the same patient in training and
 test, is avoided in CT-RATE. The indirect form is common: sentences,
 thresholds, or classifiers are chosen by their results on the test set.
 Because CT-RATE has no separate test part, the same scans often serve
-for both. The gain from one such choice is usually small, but it can be
-as large as the differences between the best models.</p>
+for both. By our estimate, the gain by chance from one such choice is
+small, but it can be as large as the differences between the best
+models.</p>
 </div>
 <p>Leakage has been defined as <span class="claim"
 src="2207.07048v1#S2.SS1.p1">a relation between input and answer that
@@ -2241,12 +2258,15 @@ effect is larger.</p>
 <p>CT-CLIP’s authors also chose their thresholds <span class="claim"
 src="2403.17834v5#Sx4.SSx7.p1">with a tenth of each test
 set</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>.
-We simulated such a choice. The macro F1 and the weighted F1 came out
-too high by 0.001 to 0.004<span class="calc">Threshold chosen on 300 of
-the 3,002 scored volumes | Simulation with 400 repetitions, AUROC 0.73
-and 0.87 | Excess of the mean F1 over its value on new scans: 0.0014 to
-0.0035</span>. This is less than one might expect, because 300 scans
-determine a single number for each finding well.</p>
+The paper does not say whether these scans were left out when the scores
+were calculated. We simulated the case in which they were not. The macro
+F1 and the weighted F1 came out too high by 0.001 to 0.004<span
+class="calc">Threshold chosen on 300 of the 3,002 scored volumes |
+Simulation with 400 repetitions, AUROC 0.73 and 0.87 | Excess of the
+mean F1 over its value on new scans: 0.0014 to 0.0035</span>. The excess
+is small because nine tenths of the scored scans played no part in the
+choice. If the same 300 scans served for the choice and for the score,
+the macro F1 would be too high by about 0.03.</p>
 <p>Choices also occur in the training of an encoder. ULTRA’s authors
 <span class="claim" src="2612.00288v1#S4.SS1.p2">chose the training step
 of their encoder on the 1,564 scans of the test
@@ -2267,13 +2287,16 @@ step</span><label id="note-64" for="sn-120" class="margin-toggle sidenote-number
 and used the test set for the final results.</p>
 <p>The more often a public test set is used, the more a field adapts to
 it as a whole. Every published idea that survived on CT-RATE did so on
-the same 1,304 patients. No single paper can correct this. Results on a
-second data set that played no part in the choices are the only
-protection.</p>
+the same 1,304 patients. No single paper can correct this. The
+protection is a test on patients who played no part in the choices, best
+from a second data set.</p>
 <div class="take">
 <p>Make every choice on a part of the training patients, including the
-sentence, the threshold, and the learning rate. The gain by selection is
-small, but so are the differences among the best encoders.</p>
+sentence, the threshold, and the learning rate. By our estimate, chance
+in one choice on all 3,002 scans of this test set adds about 0.01 or
+less, but the differences among the best encoders are often no larger.
+If only one of two models may choose its sentence, its advantage can be
+much larger.</p>
 </div>
 <h3 id="knowledge-from-pretraining">Knowledge from pretraining</h3>
 <p>Large encoders are trained on collections that others have assembled.
@@ -2302,15 +2325,16 @@ clean division of patients excludes neither.</p>
 <h2>6. Published results</h2>
 <div class="l1">
 <p><strong>In short.</strong> We collected the published results on
-CT-RATE for four encoders and arranged them by test. Within a row, the
-scores can be compared. Between rows, they cannot. COLIPRI is above the
-Merlin model in every test on CT-RATE that includes both. The order of
-CT-CLIP and the Merlin model reverses between the zero-shot tests and
-the probes, although part of the difference with sentences comes from
-the choice of the sentences. All four encoders lose on scans from
-another hospital, with one exception: the Merlin model, for which both
-hospitals are foreign, does not lose when it is tested with
-sentences.</p>
+CT-RATE for four encoders and arranged them by test. Within a row, one
+team tested all models on the same scans, although some values are
+doubtful and the sentences may suit one model better than another.
+Between rows, the scores cannot be compared. COLIPRI is above the Merlin
+model in every test on CT-RATE that includes both. The order of CT-CLIP
+and the Merlin model reverses between the zero-shot tests and the
+probes, although part of the difference with sentences comes from the
+choice of the sentences. All four encoders lose on scans from another
+hospital, with one exception: the Merlin model, for which both hospitals
+are foreign, does not lose when it is tested with sentences.</p>
 </div>
 <h3 id="four-encoders-in-ten-tests">Four encoders in ten tests</h3>
 <p>The table contains only published weights and only papers whose text
@@ -2697,9 +2721,10 @@ also in its authors’ test. By
 <a class="lec self" href="#uncertainty-and-comparison">§4</a>, each has
 an uncertainty of about 0.005 to 0.01. NV-Reason-CT, VoxelFM, and Jolia
 have not been compared with each other on the same patients with a
-paired interval. We conclude that several approaches have arrived at
-about the same level, and that this test set can hardly separate them
-any more.</p>
+paired interval. We conclude that scores from different papers cannot
+put these approaches in an order. A paired test on the same patients
+could, as the interval of JECT’s authors in
+<a class="lec self" href="#uncertainty-and-comparison">§4</a> shows.</p>
 <p>Two results of <em>Jolia 2</em>, the successor of Jolia, look as if
 they belonged to this list, and they do not. Its authors report <span
 class="claim" src="2611.38128v1#S4.SS2.p2">a mean AUROC of 0.889 against
@@ -3139,10 +3164,10 @@ comparison.</p>
 a system that writes reports. To train a language model for every
 candidate costs hours for each. CheapCT asks whether a probe that is
 trained in less than a minute puts the encoders in the same order. In
-this study it did, with a rank correlation of 0.90. The evidence
+this study it nearly did, with a rank correlation of 0.90. The evidence
 consists of nine variants of six encoders on one data set. The same
 study shows that a report with the wrong patient’s scan still scores
-0.28, so only the part above this value comes from the image.</p>
+0.28, so a score means little without this value beside it.</p>
 </div>
 <p>The previous sections judged encoders by their own scores. In this
 series, the encoder is a means: it feeds a language model that writes
@@ -3203,7 +3228,9 @@ report generator against a probe | 10.7 hours × 3,600 ÷ 14 seconds =
 <div class="take">
 <p>If an inexpensive test is to replace an expensive one, let both judge
 the same candidates and compare the two orders. The rank correlation
-measures how far they agree.</p>
+measures how far they agree as a whole. It can be high although the
+order of the best is wrong, so compare the best candidates
+separately.</p>
 </div>
 <h3 id="limits-of-the-forecast">Limits of the forecast</h3>
 <p>Nine points are few, and they are not nine independent encoders.
@@ -3246,10 +3273,11 @@ The authors call their method <span class="claim"
 src="2607.22771v3#S6.p3">a forecast and no replacement for the
 training</span><sup class="sn-ref"><a href="#note-99" title="Liang et al. 2026b, Section 6 Discussion">99e</a></sup>.</p>
 <div class="take">
-<p>Use a probe to exclude weak encoders, and train the language model
-for the best few. The probe cannot choose among these.</p>
+<p>On the evidence of this one study, use a probe to exclude clearly
+weak encoders, and train the language model for the best few. The probe
+could not choose among these.</p>
 </div>
-<h3 id="the-part-that-comes-from-the-scan">The part that comes from the
+<h3 id="the-score-with-an-exchanged-scan">The score with an exchanged
 scan</h3>
 <p>An F1 of 0.42, the mean of the nine variants, sounds moderate. To see
 what the image contributes, the authors gave the trained language models
@@ -3265,15 +3293,19 @@ The F1 fell to 0.28.</li>
 <p>A language model that sees the wrong patient still writes a plausible
 report. It mentions the common findings, and by chance some of them are
 right. Two thirds of the mean score can thus be reached without the
-patient. The contribution of the scan is the remainder, 0.14<span
-class="calc">What the scan contributes to the F1 | 0.42 − 0.20 = 0.22
-above noise | 0.42 − 0.28 = 0.14 above an exchanged scan</span>.</p>
-<p>The distance to this <em>floor</em> is more informative than the
-score. For the weakest variant, with 0.31, <span class="claim"
+patient. The right scan adds 0.14<span class="calc">The F1 with the
+right scan above the two floors | 0.42 − 0.20 = 0.22 above noise | 0.42
+− 0.28 = 0.14 above an exchanged scan</span>.</p>
+<p>The distance to this <em>floor</em> has to be read beside the score.
+It does not divide the correct findings into guessed and seen ones. Even
+a system that finds everything would score about 0.19 with exchanged
+scans, the mean share of the findings, because patients share findings.
+For the weakest variant, with 0.31, <span class="claim"
 src="2607.22771v3#A3.T9">the floor was equally
 high</span><label id="note-101" for="sn-259" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-259" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2607.22771v3#A3.T9" target="_blank" rel="noopener" title="Liang et al. 2026b, Table 9">Table 9 (Appendix 3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2607.22771v3#A4.SS2.p1" target="_blank" rel="noopener" title="Liang et al. 2026b, D.2 Floor control per encoder">Appendix 4.2, ¶1</a></span></span>:
-its reports hardly depended on the patient. For the three best, <span
-class="claim" src="2607.22771v3#A3.T9">the distance was about
+by this measure, the right scan gave no better reports than a wrong one.
+For the three best, <span class="claim" src="2607.22771v3#A3.T9">the
+distance was about
 0.2</span><sup class="sn-ref"><a href="#note-101" title="Liang et al. 2026b, Table 9">101a</a></sup>.
 Scores that count common words did not notice the exchange. They <span
 class="claim" src="2607.22771v3#S5.SS5.p2">stayed almost as high as with
@@ -3303,7 +3335,7 @@ the scans in CT-RATE have this label, and be credited with a correct
 finding. It will hardly write “small pericardial effusion”, which occurs
 in 7%. Rare findings show whether a system looks at the patient.</p>
 </div>
-<p>This test costs almost nothing, since no training is needed. It
+<p>This test needs no further training, only a second set of reports. It
 should accompany every score for generated reports.</p>
 <p>A related test used <span class="claim"
 src="2612.03972v1#abstract">2,270 questions about places in 405 chest CT
@@ -3326,9 +3358,11 @@ models</span><sup class="sn-ref"><a href="#note-102" title="Kilicarslan 2026, Se
 examines the test.</p>
 <div class="take">
 <p>Score every report generator a second time with the scans exchanged
-between patients. Only the difference is evidence that it reads the
-scan. A good probe does not replace this test, because it shows what the
-features contain and not what the finished system uses.</p>
+between patients. A clear difference is evidence that it uses the scan.
+To choose between two systems, look at the score as well, because the
+floor also depends on how often a system reports a finding. A good probe
+does not replace this test, because it shows what the features contain
+and not what the finished system uses.</p>
 </div>
 </section>
 <section id="summary" class="core">
@@ -3350,13 +3384,16 @@ AUROC of 0.73 from 0.20 to 0.78. A program that always says “no” reaches
 a weighted F1 of 0.73 on CT-RATE
 (<a class="lec self" href="#thresholds-and-averages-of-f1">§3</a>).</li>
 <li><strong>The patient is the unit.</strong> The mean AUROC on CT-RATE
-is known to about 0.005 to 0.01, and that of a rare finding to 0.03 to
-0.05. The paired difference on the same patients is known far more
-exactly
+is known to about 0.005 to 0.01 if the errors of the findings are
+independent, and that of a rare finding to 0.03 to 0.05. The difference
+between two models is usually known more exactly if both are tested on
+the same patients
 (<a class="lec self" href="#uncertainty-and-comparison">§4</a>).</li>
 <li><strong>Selection raises scores.</strong> Sentences, thresholds, and
 settings that were chosen on the test set make a result too high. For
-sentences and thresholds, we estimate less than 0.01
+one choice of sentences or thresholds, we estimate less than 0.01 under
+simple assumptions. Repeated choices by many groups on the same test set
+are not covered
 (<a class="lec self" href="#leakage-and-choices-on-the-test-set">§5</a>).</li>
 <li><strong>Only results within one test can be compared.</strong> The
 order of CT-CLIP and the Merlin model reverses between sentences and
@@ -3528,8 +3565,10 @@ AUROC does not depend on either choice, but the scans and the protocol
 still have to agree
 (<a class="lec self" href="#thresholds-and-averages-of-f1">§3</a>).</li>
 <li>Whether the internal test was divided by patient. If it was divided
-by volume, reconstructions of the same examination lie on both sides. A
-second candidate is a setting that was chosen on the internal test
+by volume, reconstructions of the same examination lie on both sides. If
+it was divided by patient, ask whether the encoder had already been
+pretrained on these training scans and their reports. A setting that was
+chosen on the internal test probably explains only a small part
 (<a class="lec self" href="#leakage-and-choices-on-the-test-set">§5</a>).</li>
 <li>The interval of the <em>difference</em>, by a bootstrap that draws
 patients and uses the same patients for both encoders. The interval of
@@ -3541,8 +3580,8 @@ training gives the same order
 <li>Test all eight with one probe, one procedure, and each encoder’s own
 preprocessing, and choose the settings on training patients. Train the
 language model for the best two. Then score the reports also with
-exchanged scans, and prefer the encoder with the larger distance to this
-floor
+exchanged scans, and prefer the encoder with the higher score, provided
+that it lies clearly above this floor
 (<a class="lec self" href="#encoder-scores-as-forecasts">§7</a>).</li>
 <li>A linear probe on the same scans shows whether the features contain
 the findings. A second zero-shot test with several other sentences, or
@@ -4385,6 +4424,6 @@ CheapCT<sup class="sn-ref"><a href="#note-94" title="Same paper as note 94">94</
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-27 · 259 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-28 · 259 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

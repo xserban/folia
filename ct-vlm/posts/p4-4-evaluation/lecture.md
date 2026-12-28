@@ -1,6 +1,6 @@
 # Evaluation of Generated Reports
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.26 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Buess et al. 2026 (POLAR), Section 3.1 Multi-Modal Data Sources], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how generated reports on chest CT are scored, which errors each kind of score misses, how well the scores agree with radiologists, and what remains of them without the scan. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on five candidate reports and the studies on CT), or Research (opens the formula of the CRG score). Closed boxes hold further published values, the studies with readers, and a table of evidence for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on labels, F1, and uncertainty, and Lecture 3.3 on the errors of reports.*
@@ -48,7 +48,7 @@ The comparison gives a precision, a recall, and their combination F1 for each fi
 - **Weighted by frequency** means that the F1 of each finding enters the mean with the number of scans that show it.
 - **F1 of both classes** also rewards correct statements that a finding is absent. It is much higher (see Lecture 1.3 §3).
 
-An F1 for reports is defined by three things: the labeller, the average, and the list of scans. If one of them is missing in a paper, its value cannot be placed beside another.
+An F1 for reports depends on at least three things: the labeller, the average, and the list of scans. If one of them is missing in a paper, its value cannot be placed beside another.
 
 ## 1. Five candidate reports
 
@@ -72,7 +72,7 @@ Mediastinal lymphadenopathy means enlarged lymph nodes in the centre of the ches
 
 B is a serious error although a single word changed. A drain that is placed on the side named in the report would be placed on the wrong side. C is of a similar kind: fluid around the heart can hinder its filling, and a denial tells the next physician that somebody has looked and found nothing (see Lecture 3.3 §5).
 
-Build such a set for your own reports before you choose a metric: a paraphrase, a wrong side, a denial, a normal report, and one with a single finding. Five short texts show what a metric cannot see.
+Build such a set for your own reports before you choose a metric: a paraphrase, a wrong side, a denial, a normal report, and one with a single finding. Add a report with an invented finding, which is missing among our five. A few short texts show much of what a metric cannot see.
 
 ### Scoring by hand
 
@@ -140,7 +140,7 @@ GREEN shows a second weakness here. A faithful paraphrase should come close to 1
 
 The test has limits. A language model wrote both versions, and the text does not say that radiologists checked them. The paraphrases change many words and the errors few, which is the worst case for a comparison of words. It is still the case that a metric of correctness has to master.
 
-Paraphrase twenty of your references and score them. The mean is the highest value that a perfect system with its own style can expect, and it is often far below 1.
+Paraphrase twenty of your references and score them. The mean shows roughly what a correct report in another style receives, and it is often far below 1. It is no upper limit, because a system that imitates the style of the references can score higher in spite of errors.
 
 ### Style and content
 
@@ -148,7 +148,7 @@ A second experiment separates style from content in the reports of a trained mod
 
 The same is seen across systems. The authors of COLIPRI let one small language model, trained on the chest scans of CT-RATE [Wald et al. 2025b, Appendix 0.C Evaluation details, ‘0.C.4 Report generation’], write reports from nine encoders. The macro F1 ran from 0.143 to 0.449 [Wald et al. 2025b, Table 0.D.2], and ROUGE-L only from 0.524 to 0.552 [Wald et al. 2025b, Table 0.D.2]. For the models that the authors of CLarGen compared, a higher ROUGE-L or BLEU-4 went together with a lower F1 of the findings [Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…]. There were only a few models, so the size of this relation means little.
 
-A loss in BLEU or ROUGE-L is no reason to reject a new model, and a gain is no reason to accept it. If you report them, call them measures of style.
+A loss in BLEU or ROUGE-L alone is no reason to reject a new model, and a gain alone is no reason to accept it. If you report them, call them measures of style.
 
 ## 3. Labels and entities
 
@@ -163,7 +163,7 @@ The F1 of the findings is the most important metric for chest CT at present. In 
 - **Findings outside the list.** The 18 findings contain no fracture and no aneurysm of the aorta, a widening that can rupture. A report that misses one loses nothing.
 - **The end of long reports.** RadBERT reads at most 512 tokens. For one system with very long reports it saw only 34% of the text [Li et al. 2026b, Appendix E Additional Results, ‘CE-F1 truncation’].
 
-The labeller itself is a smaller problem than one might expect. The authors of CLarGen repeated the comparison of two systems with four labellers. The advantage of their own system lay between 0.28 and 0.32 each time [Maye-Lasserre et al. 2026, Section 5.5 Robustness to Label Extractors]. The value of the weaker system, CT-CHAT, still moved from 0.172 to 0.222 [Maye-Lasserre et al. 2026, Table 3]. Large differences survive a change of the labeller, and small ones may not.
+The labeller itself is a smaller problem than one might expect. The authors of CLarGen repeated the comparison of two systems with four labellers. The advantage of their own system lay between 0.28 and 0.32 each time [Maye-Lasserre et al. 2026, Section 5.5 Robustness to Label Extractors]. The value of the weaker system, CT-CHAT, still moved from 0.172 to 0.222 [Maye-Lasserre et al. 2026, Table 3]. In this comparison the large difference survived the change of the labeller. A small one might not have.
 
 The *CRG score* is a further way to combine the same counts (Hamamci et al. 2025b). It weights found and missed findings by the share of positive labels among all labels [Hamamci et al. 2025b, Section 2.1 CRG Score: A Distribution-Aware Metric], the same for each finding, and gives a report without any finding and one with all findings the same value, one third [Hamamci et al. 2025b, Section 2.2 Final Metric: Normalized CRG Score]. This fixed lowest useful value is its main advantage. CT-CHAT, with 0.368, is close to it.
 
@@ -249,11 +249,11 @@ $$
 
 A report without any finding has a recall and a false-positive rate of 0, one with all findings has 1 for both, and in either case $J = 0$ and the score is 1/3. A perfect system has $J = 1$ and a score of 1. The overall share of present findings has dropped out. Frequent findings still count more than rare ones, because the recall is taken over all findings together. For CT-CHAT, the published counts are 2,224 findings named correctly, 8,311 missed, 3,081 invented, and 41,086 correctly not named [Hamamci et al. 2025b, Table 2]. The formula returns the published 0.368 CRG of CT-CHAT from the published counts \| Recall: 2,224 ÷ (2,224 + 8,311) = 0.211 \| False-positive rate: 3,081 ÷ (3,081 + 41,086) = 0.070 \| J = 0.141, and 1 ÷ (3 − 0.283) = 0.368.
 
-A CRG of 0.37 looks like a third of the way and is almost nothing. Subtract 1/3 before you judge a value.
+A CRG of 0.37 looks like a third of the way and is much less. Calculate $J = (3 - 1/\text{CRG})/2$ before you judge a value. It is about 0.15 for a CRG of 0.37, and 0.50 for a CRG of 0.50.
 
 ## 4. Language models as judges
 
-**In short.** A language model can read two reports and name matches and errors with their kind. This sees the wrong side and accepts a paraphrase. The best-known judge, GREEN, was trained with pairs of reports on chest radiographs. On CT its verdicts are less reliable, and they favour normal statements. Several studies found that GREEN and the F1 of the findings rank the same systems differently.
+**In short.** A language model can read two reports and name matches and errors with their kind. This can reveal a wrong side. In the test of §2, GREEN also put paraphrases above reports with errors, although it did not count them as fully correct. The best-known judge, GREEN, was trained with pairs of reports on chest radiographs. On CT its verdicts are less reliable, and they favour normal statements. Several studies found that GREEN and the F1 of the findings rank the same systems differently.
 
 ### The judges in use
 
@@ -307,11 +307,11 @@ The column F1 compares the lists of findings, and the column GREEN contains the 
 
 None of these studies asked radiologists who is right. The known preference for normal statements makes GREEN the less credible one here, but the F1 has its own blind spots (§3).
 
-Report one score for findings and one for whole reports. If they disagree, read twenty reports before you decide, and do not choose the metric that favours your system.
+Report one score for findings and one for whole reports. If they disagree, read about twenty reports to find the reason, and do not choose the metric that favours your system.
 
 ## 5. Agreement with radiologists
 
-**In short.** A metric is trusted if it orders reports as radiologists do. Two orders have to be distinguished: reports for different patients, and several reports for the same scan. Only the second is needed to choose between two systems, and it is measured less often. On CT, the agreement found so far is weak for most metrics. In all three studies that compared several metrics on whole reports, the metric made by the authors came out best.
+**In short.** A metric is trusted if it orders reports as radiologists do. Two orders have to be distinguished: reports for different patients, and several reports for the same scan. The choice between two systems concerns the second, which is measured less often. On CT, the agreement found so far is weak for most metrics. In all three studies that compared several metrics on whole reports, the metric made by the authors came out best.
 
 ### Rank correlation
 
@@ -321,7 +321,7 @@ The usual measure is Kendall’s rank correlation $\tau_K$. It takes every pair 
 
 Three more things decide the meaning of a published value: who judged and how many, how well these judges agree with each other, and which reports were compared.
 
-A rank correlation without the agreement between the radiologists has no scale. If two readers agree with 0.6, no metric can be expected to agree with either much better.
+A rank correlation without the agreement between the radiologists has no scale. If two readers agree with 0.6, even a perfect metric stays well below 1. By our calculation it reaches about 0.71 with each of them, if their errors are independent and equally large, and if the true quality and the errors are normally distributed A perfect metric beside two readers with a rank correlation of 0.60 \| Correlation of the values: sin(π × 0.60 ÷ 2) = 0.809 \| With each reader: √0.809 = 0.899 \| As a rank correlation: 2 ÷ π × arcsin(0.899) = 0.71.
 
 ### Between patients and within one scan
 
@@ -331,7 +331,9 @@ Scans differ in difficulty. A scan with ten findings leads to many errors in eve
 
 The proportions explain it. Three reports for each of 50 scans form 11,175 pairs, and 150 of these concern the same scan, 1.3% Pairs within and between scans \| 150 reports: 150 × 149 ÷ 2 = 11,175 pairs \| Within scans: 50 × 3 = 150 \| 150 ÷ 11,175 = 1.3%. A pooled value consists almost entirely of comparisons between patients.
 
-On chest radiographs both values were measured for the same reports, with 208 examinations and three candidates each (Xu et al. 2025a). BLEU had no clear relation to the number of serious errors over all pairs [Xu et al. 2025a, Table 2] and a weak one in the right direction within the examinations, 0.15 [Xu et al. 2025a, Table 2]. GREEN had 0.18 [Xu et al. 2025a, Table 2] and 0.20 [Xu et al. 2025a, Table 2]. The values within the examinations rest on 89 of the 208 examinations for BLEU and 159 for GREEN. (The paper gives these values with a minus sign, because it correlates with errors.) The two kinds of comparison can thus lead to different conclusions, in either direction. All values are low, although GREEN reaches 0.63 [Ostmeier et al. 2024, Table 6] on ReXVal, the collection on which most metrics are tested.
+A value within the scans has a limit as well, because it concerns single pairs of reports. If two systems are compared by their means over many scans, random errors of a metric cancel, whereas a constant preference, for example for normal sentences, remains. A low value therefore does not prove that a metric puts two systems in the wrong order, and a high one does not exclude it.
+
+On chest radiographs, the pooled value and the one within the scans were measured for the same reports, with 208 examinations and three candidates each (Xu et al. 2025a). BLEU had no clear relation to the number of serious errors over all pairs [Xu et al. 2025a, Table 2] and a weak one in the right direction within the examinations, 0.15 [Xu et al. 2025a, Table 2]. GREEN had 0.18 [Xu et al. 2025a, Table 2] and 0.20 [Xu et al. 2025a, Table 2]. The values within the examinations rest on 89 of the 208 examinations for BLEU and 159 for GREEN. (The paper gives these values with a minus sign, because it correlates with errors.) The two kinds of comparison can thus lead to different conclusions, in either direction. All values are low, although GREEN reaches 0.63 [Ostmeier et al. 2024, Table 6] on ReXVal, the collection on which most metrics are tested.
 
 To choose between systems, look for agreement within one scan, between reports of real systems. A high value over reports of many patients answers another question.
 
@@ -404,7 +406,7 @@ Half of these studies compare a system with other systems. Only a comparison wit
 
 ## 6. Scores without the scan
 
-**In short.** In one study, systems that received the scan of another patient still earned on average two thirds of the F1 of their findings and nine tenths of their GREEN. A language model without any scan answered 61% of the questions in one test on chest CT. A score has a meaning only as a distance from the score that is reached without the right scan. This *floor* has to be measured for each system and each metric.
+**In short.** In one study, systems that received the scan of another patient still earned on average two thirds of the F1 of their findings and nine tenths of their GREEN. A language model without any scan answered 61% of the questions in one test on chest CT. A score can be judged only beside the score that is reached without the right scan. This *floor* has to be measured for each system and each metric.
 
 ### Nine variants with exchanged scans
 
@@ -412,9 +414,9 @@ The authors of CheapCT trained language models with the features of six encoders
 
 On average over the nine variants, the F1 falls from 0.42 to 0.28 with an exchanged scan and to 0.20 with noise [Liang et al. 2026b, Section 5.5 The floor control]. GREEN falls from 0.31 to 0.29 and 0.12 [Liang et al. 2026b, Table 2]. The wrong patient thus keeps 67% of the F1 and 93% of GREEN Share of the score that remains with an exchanged scan \| F1: 0.277 ÷ 0.416 = 67% \| GREEN: 0.289 ÷ 0.310 = 93%.
 
-**Figure 3.** The F1 separates the right scan from a wrong one, and GREEN hardly does. Each row is one variant of an encoder. The filled point is the score with the right scan, the open one the score with the scan of another patient, and the line between them is what the scan contributes. *Try:* change the metric, and compare the length of the lines. *Simplified:* one training for each variant on CT-RATE, and values rounded to two decimals by the authors.
+**Figure 3.** The F1 separates the right scan from a wrong one, and GREEN hardly does. Each row is one variant of an encoder. The filled point is the score with the right scan, the open one the score with the scan of another patient, and the line between them is the difference. *Try:* change the metric, and compare the length of the lines. *Simplified:* one training for each variant on CT-RATE, and values rounded to two decimals by the authors.
 
-The mean hides a large spread. For the five best variants the F1 gains 0.16 to 0.22 from the right scan. For the weakest, BTB3D with averages over a grid, the scores with the right and the wrong scan are both 0.31 [Liang et al. 2026b, Table 9]. Its reports have no measurable relation to the patient, and an F1 of 0.31 alone would not have shown it. For GREEN the gain is between 0 and 0.04 for all nine Gain by the right scan, variant by variant \| F1: 0, 0.07, 0.22, 0.22, 0.08, 0.09, 0.16, 0.20, 0.21 \| GREEN: 0, 0.01, 0.03, 0.04, 0.02, 0.02, 0.02, 0.03, 0.02.
+The mean hides a large spread. For the five best variants the F1 gains 0.16 to 0.22 from the right scan. For the weakest, BTB3D with averages over a grid, the scores with the right and the wrong scan are both 0.31 [Liang et al. 2026b, Table 9]. By this score, its reports fit the right patient no better than another one, and an F1 of 0.31 alone would not have shown it. Two equal averages do not prove that the model ignores the scan. Gains for some patients and losses for others can cancel, and the F1 does not see details such as the side. Whether the model uses the scan would have to be tested patient by patient and finding by finding. For GREEN the gain is between 0 and 0.04 for all nine Gain by the right scan, variant by variant \| F1: 0, 0.07, 0.22, 0.22, 0.08, 0.09, 0.16, 0.20, 0.21 \| GREEN: 0, 0.01, 0.03, 0.04, 0.02, 0.02, 0.02, 0.03, 0.02.
 
 With noise, GREEN behaves differently. It hardly changes for one variant, from 0.33 to 0.31, and falls to zero for another [Liang et al. 2026b, Table 9]. The authors explain that noise can still lead to fluent standard sentences, which GREEN partly rewards [Liang et al. 2026b, D.2 Floor control per encoder]. Our reading of both results is that GREEN recognises whether a text is a usual report, and hardly whether it is the report of this patient. The authors write that GREEN moves the same way [Liang et al. 2026b, Section 5.5 The floor control] as the F1, and it put the nine variants in nearly the same order as their probe, with a rank correlation (Spearman) of 0.97 [Liang et al. 2026b, Section 5.1 Forecast agreement]. In this experiment GREEN thus ordered the encoders, although its values changed little with the scan of another patient. Both can be true, because the order compares the averages of different encoders, which run from 0.25 to 0.35, and the exchange compares each encoder with itself, where the difference is at most 0.04. The averages with the wrong scan even follow nearly the same order, with a rank correlation (Spearman) of about 0.9 GREEN of the nine variants, right and exchanged scan \| Right scan: 0.25 to 0.35 \| Exchanged scan: 0.25 to 0.31 \| Spearman’s rank correlation of the two columns, from rounded values: 0.92. The order alone therefore does not show that the reports fit their patients.
 
@@ -442,13 +444,13 @@ The last row of the table is our example and depends on the number of normal sta
 
 The third row matters for questions with yes or no. A model that always answers yes finds everything, and a fifth of its answers are right F1 of a constant yes at a frequency of 20% \| Precision 0.20, recall 1 \| 2 × 0.20 × 1 ÷ (0.20 + 1) = 0.33. For the 18 findings of CT-RATE, the authors of DeCAD measured the constant yes and obtained a macro F1 of 0.310 [Wang et al. 2026h, E.3 Additional Analysis of Diagnostic VQA, ‘E.3.2 How the disease-specific yes/no formula…]. They also asked five models about each of the 18 findings, once with the right scan and once with that of another patient (Wang et al. 2026h). For CT-CHAT the F1 fell only from 0.314 to 0.267 [Wang et al. 2026h, Table 12], because it answered yes to most questions in both cases and still named 80% of the findings with the wrong scan. Its 0.314 is hardly more than the constant yes earns without any scan. The AUROC fell from 0.697 to 0.514, almost to chance. For the best of the five, a published model named RadSight, the F1 fell from 0.497 to 0.207 and the AUROC from 0.823 to 0.518 [Wang et al. 2026h, Table 12]. All five ended between 0.514 and 0.532. The AUROC has the same floor for every system, and the F1 does not.
 
-Print the floor in the same table as the score. A reader who sees 0.31 beside a floor of 0.31 needs no further explanation.
+Print the floor in the same table as the score. A reader who sees 0.31 beside a floor of 0.31 knows that this score gives no evidence that the scan was read.
 
 ### What exactly is exchanged
 
-An exchange tests only the path that it interrupts. In ConDiff, classifiers first read the scan and write a plan of the findings. A language model then writes the report from this plan and from the visual tokens. The authors exchanged the visual tokens and kept the plan. On 200 scans the F1, weighted by frequency, was 0.607 with the right tokens and 0.605 with those of another patient, and GREEN 0.498 in both cases [Li et al. 2026b, Table 20]. This does not mean that the system ignores the scan. The scan enters through the classifiers, as the authors write [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’]. It does mean that the language model adds nothing of its own from the image that these metrics can see.
+An exchange tests only the path that it interrupts. In ConDiff, classifiers first read the scan and write a plan of the findings. A language model then writes the report from this plan and from the visual tokens. The authors exchanged the visual tokens and kept the plan. On 200 scans the F1, weighted by frequency, was 0.607 with the right tokens and 0.605 with those of another patient, and GREEN 0.498 in both cases [Li et al. 2026b, Table 20]. This does not mean that the system ignores the scan. The scan enters through the classifiers, as the authors write [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’]. It does mean that, on average over these scans, the exchange of the visual tokens made no difference that these metrics can see.
 
-In a system with several parts, exchange the scan once for the whole system and once for each path. The first run gives the floor, and the others show which part does the reading.
+In a system with several parts, exchange the scan once for the whole system and once for each path. The first run gives the floor, and the others show what is lost if one path carries the wrong scan. If two paths carry the same information, the exchange of one alone changes little, although both depend on the scan.
 
 ### A language model without any scan
 
@@ -469,7 +471,7 @@ The study has limits that its author names. It covers a quarter of the questions
 
 Such shortcuts can be avoided when a test is built. The authors of OmniCT let a language model rewrite their questions and make the wrong options more plausible. With the scan of another patient, the share of right answers on CT volumes, averaged over 13 groups of organs of chest, abdomen, and spine, fell from about 77% to 28%, where guessing gives 25% Mean over the 13 organs in OmniCT’s test \| Right scan: 77.4% \| Exchanged scan: 27.8% \| Noise: 25.0% (values for each organ [Lin et al. 2026a, Table 14], for the lungs 67.2 and 29.4%).
 
-Before you use a collection of questions, let a language model answer it without images. Remove the questions with yes or no if both runs agree, and report the paired difference for the rest.
+Before you use a collection of questions, let a language model answer it without images. Report separately the kinds of questions that it answers far better than by guessing, for example those with yes or no, and give the paired difference between the runs with and without images for the other kinds. Do not remove single questions because they were answered correctly, since some of them were guessed. Equal results of both runs are no reason to remove a question, because the model may simply not have read the image.
 
 ## 7. What to report
 
@@ -486,7 +488,7 @@ The list assumes the constructed hospital with one GPU of 48 GB (see Lecture 2.4
 | 3\. Attributes    | wrong sides, wrong lobes, wrong sizes, and denied findings, each as a count per 100 reports                                                                    | errors that no label contains (§3)                |
 | 4\. Whole reports | one judge, with its exact version, and the number of normal statements and of words per report                                                                 | gains by normal sentences (§4)                    |
 | 5\. Floor         | steps 2 and 4 with the scans of other patients, and a constant normal report                                                                                   | scores that do not depend on the scan (§6)        |
-| 6\. Known errors  | the values of all metrics for five candidates like those of §1, made from your own references                                                                  | a metric that does not notice what you care about |
+| 6\. Known errors  | the values of all metrics for candidates like those of §1 and one with an invented finding, made from your own references                                      | a metric that does not notice what you care about |
 | 7\. Groups        | step 2 separately by sex, age, and scanner, as far as the numbers permit                                                                                       | a system that fails for some patients             |
 | 8\. Readers       | two radiologists compare the reports of both systems for the same 50 scans, without knowing the system, and also open the scan                                 | all errors shared by metric and reference         |
 
@@ -498,7 +500,7 @@ Write the list and choose the main metric before you see any result. A metric th
 
 ### What fifty scans can show
 
-Fifty scans are our choice, and MonteRET and MedRegion-CT used the same number. Suppose that a radiologist prefers the new system for half of the scans. The 95% interval of this share is about 36 to 64% Interval of a preference for 25 of 50 scans \| Standard error: √(0.5 × 0.5 ÷ 50) = 0.071 \| 0.5 ± 1.96 × 0.071 = 0.36 to 0.64. Only a clear preference, for at least two thirds of the scans, can be told from chance in this way. A smaller difference needs more scans.
+Fifty scans are our choice, and MonteRET and MedRegion-CT used the same number. Suppose that a radiologist prefers the new system for half of the scans. The 95% interval of this share is about 36 to 64% Interval of a preference for 25 of 50 scans \| Standard error: √(0.5 × 0.5 ÷ 50) = 0.071 \| 0.5 ± 1.96 × 0.071 = 0.36 to 0.64. Only a clear preference, observed for about two thirds of the scans or more, can be told from chance in this way. Even a system that is truly preferred for two thirds of all scans reaches a clear result in only about 60% of such studies, and about 77 scans are needed for 80% Chance of a clear result with a true preference of two thirds \| 50 scans: at least 33 preferred, 60% \| From 77 scans on: always at least 80%. A smaller difference needs more scans.
 
 The two radiologists should score the same scans independently. Their agreement with each other is a result of its own. If they often disagree on which report is better, the systems may be equally good for practical purposes, or the question was unclear, or the two weigh errors differently.
 
@@ -510,7 +512,7 @@ Let the readers say why they prefer a report, in one of the error categories of 
 
 ## 8. Summary
 
-A metric compares a generated report with the report of one radiologist and answers one narrow question. The five candidates for the constructed scan show how narrow. BLEU-4 and ROUGE-L gave 0.93 and 0.97 to a report with the effusion on the wrong side, and 0.05 and 0.31 to a correct report in other words. The F1 of the findings gave 1.00 to both. Only a count of matches and errors by hand found the wrong side.
+A metric compares a generated report with the report of one radiologist and answers one narrow question. The five candidates for the constructed scan show how narrow. BLEU-4 and ROUGE-L gave 0.93 and 0.97 to a report with the effusion on the wrong side, and 0.05 and 0.31 to a correct report in other words. The F1 of the findings gave 1.00 to both. Of the four metrics, only a count of matches and errors by hand found the wrong side.
 
 On real CT reports the same pattern was measured. Four of seven metrics preferred reports with inserted errors to faithful paraphrases. GREEN, a judge trained with reports on radiographs, recognised the errors. It also gave low values to paraphrases, rewarded normal sentences, and in four studies ranked systems differently from the F1.
 
@@ -527,7 +529,7 @@ When you read a new paper on report generation, look for three things first: the
 We searched the publications collected for this series for words such as reader study, blinded, Kendall, exchanged scan, blind, and the names of the metrics. The following questions remained open there. Other publications may have answered them.
 
 - **Which metric picks the better of two reports for the same chest CT?** ClinFusion’s study contains 100 chest scans and six radiologists. It gives one value for chest CT, abdominal CT, and radiographs together. Separate values, measured by a team without a metric of its own, are missing.
-- **How well do two radiologists agree who write reports on the same CT?** Their agreement would be the natural upper end of every scale. We found the agreement of radiologists as judges of reports, and not as their authors.
+- **How well do two radiologists agree who write reports on the same CT?** Their agreement would show which values can be expected of a good system. We found the agreement of radiologists as judges of reports, and not as their authors.
 - **How should errors be weighted?** POLAR gives omissions and abnormal findings more weight, with values set by hand. No study of CT reports in our collection derives the weights from consequences for patients.
 - **What does GREEN give for a constant normal report on CT?** We found no measured value.
 - **Can statements on change be scored?** “The nodule has grown” can be checked only with the earlier scan. GREEN has two error categories for comparisons, and we found no test of them on CT reports.
@@ -579,11 +581,11 @@ Answers
 10. $J = 0.50$, and 1 ÷ (3 − 1) = 0.50 (§3).
 11. The difference of 0.02 is smaller than the 0.065 that one model shows between four teams. Scans and perhaps the average, the labeller, and the inputs differ. One team has to run both systems under one protocol (§3).
 12. The number of normal statements and of words per report, and the errors that GREEN lists. The prompt may have brought the layout closer to the reference (§4).
-13. The same questions without the scan and with the scan of another patient. Only the difference shows reading (§6).
-14. That the F1 finds no relation to the patient. The model probably writes the frequent findings for everyone. An error in the program that passes the image to the model has to be excluded as well (§6).
+13. The same questions without the scan and with the scan of another patient. Only the difference shows that the scan contributes. It does not show which part of the scan was used, or that a finding was seen (§6, and Lecture 2.3 §4).
+14. That this F1 gives no evidence of a relation to the patient. The model may write the frequent findings for everyone, or gains for some findings and patients may cancel losses for others. A comparison patient by patient and finding by finding can show which. An error in the program that passes the image to the model has to be excluded as well (§6).
 15. The macro F1 with its description, the same F1 with exchanged scans, and the count of wrong sides and denied findings (§7).
 16. To report ROUGE-L as a measure of style, and to choose the system by the findings and the attributes. The layout can be changed afterwards, or by an instruction (§2).
-17. Look at the paired interval of the difference (see Lecture 1.3 §4), at the separate counts of step 3, and at the judgement of two radiologists on the same 50 scans. If all three show no difference, take the cheaper system (§7).
+17. Look at the paired interval of the difference (see Lecture 1.3 §4), at the separate counts of step 3, and at the judgement of two radiologists on the same 50 scans. A difference that is not seen does not prove that the systems are equal, because 50 scans show only a clear preference. Take the cheaper system if you fixed beforehand which loss you accept, for the F1 and for the counts of step 3, and if the whole interval of each difference excludes a larger loss. Otherwise the question is open and needs more scans (§7).
 
 ## 11. Limits of the evidence
 

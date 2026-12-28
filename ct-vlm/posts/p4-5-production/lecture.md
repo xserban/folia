@@ -1,6 +1,6 @@
 # Training on Several GPUs
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-5-production/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-5-production/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Myronenko et al. 2026, Section 3.9 Training and implementation details], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what a training step on whole CT scans needs in memory and time, and when a second graphics processor (GPU) helps. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation of the memory of one step and the ways to divide the work), or Research (opens the part on two ways to divide attention for very long inputs). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 2.4 on the memory of a language model in use and Lecture 3.2 on the choice between a frozen model, LoRA, and full training. The use of a finished system in a hospital is the subject of Lecture 5.2.*
@@ -38,7 +38,7 @@ The memory of a training step thus has two parts that behave differently.
 
 Several scans that lead to one common update form a batch. They need not be in memory at the same time. With gradient accumulation, a GPU processes one scan after the other, adds up the gradients, and updates the weights only at the end. NV-Reason-CT, whose language model receives all 13,824 visual tokens, was trained with one scan at a time on each GPU and two accumulated steps [Myronenko et al. 2026, Section 3.9 Training and implementation details]. The size of the batch is therefore no reason for a larger memory in the training of a language model. For the contrastive training of an encoder this is different, because there the scans of a batch are compared with each other (see Lecture 1.2).
 
-The backward pass is the reason why training needs much more memory than use. It can work only with values that were kept or that are calculated again.
+The backward pass is the reason why training a model needs more memory than using the same model. It can work only with values that were kept or that are calculated again.
 
 ### Several GPUs
 
@@ -56,7 +56,7 @@ Weights and training values have a fixed size. Intermediate results grow with th
 
 ## 1. Training on one GPU
 
-**In short.** Much can be trained on a single GPU. If the vision encoder stays frozen, its output can be calculated once and stored, and small models on top of it train in minutes or hours. A frozen language model with a trained projector and a language model with LoRA both fit on one GPU with 48 GB by our calculation, if most intermediate results are calculated twice. Full training of 8 billion weights does not fit.
+**In short.** Much can be trained on a single GPU. If the vision encoder stays frozen, its output can be calculated once and stored, and small models on top of it train in minutes or hours. A frozen language model with a trained projector and a language model with LoRA both fit on one GPU with 48 GB by our calculation, if most intermediate results are calculated twice. Full training of 8 billion weights does not fit if all its training values, 16 bytes for each weight, stay on the GPU.
 
 ### Stored features
 
@@ -83,7 +83,7 @@ The next larger set-ups contain a language model. The gradient has to pass throu
 | LoRA, rank 16, on all matrices   |                     16.7 GB |                       80 GB |                                   23 GB |
 | All 8 billion weights            |                    128.5 GB |                      192 GB |                                  134 GB |
 
-All values are calculated by us for Llama 3.1 8B, without the encoder, the projector, and temporary values. Both columns with a scan assume attention in blocks. Without it, 409 GB more would be stored in the first of the two. The last column also assumes recomputation. §3 explains both. With it, the GPU of the hospital can hold the frozen model and LoRA, and about half of its memory remains for the rest. Full training needs a single GPU with far more than 134 GB, such as the B200, for which one paper gives 180 GB [Liang et al. 2026c, A.3 Implementation details, ‘Hardware’] and another 192 [Liang et al. 2026b, C.2 Implementation details], or several GPUs.
+All values are calculated by us for Llama 3.1 8B, without the encoder, the projector, and temporary values. Both columns with a scan assume attention in blocks. Without it, 409 GB more would be stored in the first of the two. The last column also assumes recomputation. §3 explains both. With it, the GPU of the hospital can hold the frozen model and LoRA, and about half of its memory remains for the rest. With all training values on the GPU, full training needs a single GPU with far more than 134 GB, such as the B200, for which one paper gives 180 GB [Liang et al. 2026c, A.3 Implementation details, ‘Hardware’] and another 192 [Liang et al. 2026b, C.2 Implementation details], or several GPUs.
 
 Two more changes make the training smaller. Fewer visual tokens shorten the input (see Lecture 2.1), and storing the fixed weights in 4 bits reduces the 16 GB to about 6 (see Lecture 3.2 §2). Both may affect the reports and need a comparison.
 
@@ -159,7 +159,7 @@ Three remedies are open to a small group. They are ordered by effort.
 
 Stored files keep the state of the preparation at the time when they were written. If the preparation is changed later, they have to be written again. Lecture 1.1 §8 discusses checks for this.
 
-Measure the time to prepare one scan and the time of one step. Their ratio is the number of loading processes that each GPU needs. If the scans are the limit, a second GPU only waits as well.
+Measure the time to prepare one scan and the time of one step. Their ratio is the smallest number of loading processes that each GPU needs, if the processes do not hinder each other. If the scans are the limit, a second GPU in the same computer only waits as well.
 
 ## 3. The memory of a training step
 
@@ -181,7 +181,7 @@ A value for the memory means something only together with the number of tokens, 
 
 **Everything stored.** The weights with their training values take 128.5 GB Weights and training values \| Full: 8.03 billion × 16 bytes = 128.5 GB \| LoRA, rank 16: 8.03 billion × 2 bytes + 41.9 million × 16 bytes = 16.7 GB. In the attention of each layer, every token is compared with every other, once in each of the 32 heads. If all these attention weights are stored for the backward pass, one layer needs 12.8 GB, and all layers need 409 GB Weights of attention for one scan \| One layer: 32 heads × 14,138 × 14,138 tokens × 2 bytes = 12.8 GB \| 32 layers: 409 GB. The other intermediate results, such as the queries, keys, and values and the numbers of the feed-forward part, take 63 GB Other intermediate results, all kept \| 139,264 bytes for each token and layer × 14,138 tokens × 32 layers = 63 GB. Lecture 3.2 §2 derives this value. The scores of the output layer add 0.3 GB Scores of the output layer \| 250 positions × 128,256 entries × 8 bytes = 0.3 GB. The sum is about 600 GB Everything stored, full training \| 128.5 + 409 + 63 + 0.3 = 601 GB.
 
-**Attention in blocks.** The attention weights are needed only to combine the values of the tokens. The method FlashAttention computes them block by block, uses them at once, and drops them. In the backward pass it calculates them again instead of storing them [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation]. The result is exactly the same attention. The authors found that this is even faster on a GPU, because less has to be read from its main memory. It leaves 192 GB Without the weights of attention \| 128.5 + 63 + 0.3 = 192 GB. Nothing is given up for this, so it should always be switched on. Without it, the attention weights of at least one layer, 12.8 GB, have to be present at a time, even with the recomputation described next. LoRA would then need about 35 in place of 23 GB LoRA with stored attention weights of one layer \| In 16 bits: 16.73 + 5.68 + 0.26 + 12.79 = 35.5 GB, in place of 22.7 GB \| In 32 bits: 16.73 + 5.68 + 0.26 + 25.59 = 48.2 GB. That could still run on 48 GB, but with little left for the encoder. It holds only if the program keeps the attention weights in 16 bits, as we count here. In 32 bits the step would need 48 GB, and nothing would be left for the encoder and the temporary values. Without recomputation, all 409 GB would be needed, and twice as much in 32 bits. The part grows with the square of the number of tokens, so it does not matter for short texts and is the largest of all for a CT.
+**Attention in blocks.** The attention weights are needed only to combine the values of the tokens. The method FlashAttention computes them block by block, uses them at once, and drops them. In the backward pass it calculates them again instead of storing them [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation]. Apart from rounding, the result is the same attention. The authors found that this is even faster on a GPU, because less has to be read from its main memory. It leaves 192 GB Without the weights of attention \| 128.5 + 63 + 0.3 = 192 GB. It should therefore be the first choice. Whether it is also faster on another GPU is shown by the time of a step. Without it, the attention weights of at least one layer, 12.8 GB, have to be present at a time, even with the recomputation described next. LoRA would then need about 35 in place of 23 GB LoRA with stored attention weights of one layer \| In 16 bits: 16.73 + 5.68 + 0.26 + 12.79 = 35.5 GB, in place of 22.7 GB \| In 32 bits: 16.73 + 5.68 + 0.26 + 25.59 = 48.2 GB. That could still run on 48 GB, but with little left for the encoder. It holds only if the program keeps the attention weights in 16 bits, as we count here. In 32 bits the step would need 48 GB, and nothing would be left for the encoder and the temporary values. Without recomputation, all 409 GB would be needed, and twice as much in 32 bits. The part grows with the square of the number of tokens, so it does not matter for short texts and is the largest of all for a CT.
 
 **Recomputation.** The 63 GB can be reduced in the same spirit. With gradient checkpointing, only the input of each layer is kept in the forward pass. When the backward pass reaches a layer, the inside of this layer is calculated once more from the stored input [Chen et al. 2016, Section 4.1 General Methodology]. At any moment, only one layer is present in full. This leaves 5.7 GB Intermediate results with recomputation \| Input of every layer: 4,096 × 2 bytes × 14,138 × 32 = 3.7 GB \| One layer in full: 139,264 bytes × 14,138 = 2.0 GB \| Together 5.7 GB. The whole step now needs 134 GB in full training and 23 GB with LoRA With recomputation \| Full: 128.5 + 5.7 + 0.3 = 134 GB \| LoRA: 16.7 + 5.7 + 0.3 = 23 GB.
 
@@ -191,7 +191,7 @@ Figure 2 compares the four stages.
 
 **Figure 2.** Each measure removes a different part of the memory. One training step of Llama 3.1 8B with one whole CT, calculated. From top to bottom, each bar adds one measure to those above it. The dashed lines mark GPUs with 48 and 80 GB. *Try:* change from full training to LoRA, here on all matrices. The training values almost disappear, and the parts of the scan stay as they are. With recomputation, LoRA fits on one GPU. *Simplified:* the encoder, the projector, and temporary values are left out, and the scores of the output layer (0.3 GB) are not visible at this size.
 
-For a whole CT, the order of the measures is fixed by their price. Switch on attention in blocks first, because it changes no result and costs no time. Recomputation costs time on the same GPU. Division costs more GPUs and helps only against the weights and training values.
+For a whole CT, and if the number of GPUs is still open, the order of the measures follows from their price. Switch on attention in blocks first, because it calculates the same attention and was even faster in the tests of its authors. Recomputation costs time on the same GPU. Division costs more GPUs and helps only against the weights and training values. Whoever already has enough GPUs with enough memory can divide first and save the time of recomputation.
 
 ### The price of recomputation
 
@@ -199,13 +199,13 @@ Recomputation runs the forward pass twice. By our count of operations, a step be
 
 The step time of 5.3 seconds in §2 includes the recomputation.
 
-Plan for steps that are 33 to 45% longer with recomputation. Accept this for a whole CT, because without it even LoRA needs 80 GB by our calculation.
+Plan for steps that are 33 to 45% longer with recomputation. For a whole CT, accept this on a GPU with 48 GB, and for LoRA also on one with 80 GB. Without it, a frozen language model needs 55 GB and LoRA 80 GB by our calculation.
 
 ### Calculated and measured memory
 
 Three held studies show to a limited extent how far a real program is from such a calculation.
 
-**The same language model in use.** The nearest case is not a training. The authors of ORCA ran Llama 3.1 8B in 16 bits with all 13,824 visual tokens, and the peak of the memory was 27.1 GB [Liang et al. 2026c, Table 8]. Weights and cache explain 17.9 GB of this (see Lecture 2.4 §1), or 66% Calculated share of the measured memory in use \| Weights and cache: 16.06 + 1.82 = 17.9 GB \| 17.9 ÷ 27.1 = 66%. The rest belongs to temporary values. If a training step with LoRA needed the same 9 GB in addition, it would take about 32 GB in place of 23. Whether it does was not measured.
+**The same language model in use.** The nearest case is not a training. The authors of ORCA ran Llama 3.1 8B in 16 bits with all 13,824 visual tokens, and the peak of the memory was 27.1 GB [Liang et al. 2026c, Table 8]. Weights and cache explain 17.9 GB of this (see Lecture 2.4 §1), or 66% Calculated share of the measured memory in use \| Weights and cache: 16.06 + 1.82 = 17.9 GB \| 17.9 ÷ 27.1 = 66%. The paper does not say what the rest is. Temporary values and reserved space are likely. If a training step with LoRA needed the same 9 GB in addition, it would take about 32 GB in place of 23. Whether it does was not measured.
 
 **A model on CT slices.** DeepTumorVQA reports the only measured training memory that we found in the held papers for a language model on CT. A model with 4 billion parameters was trained with LoRA of rank 16 on four GPUs with 24 GB each. With recomputation and attention in blocks, the peak was about 21 GB, and without recomputation the memory did not suffice [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hardware requirements and compute time’]. This cannot be placed beside our 23 GB. The model is half as large, and the input is not a volume but five axial slices side by side in one image of at most 512 × 512 pixels [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Image preprocessing during training’], two such samples at a time [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Training configuration and convergence’]. The scans show mostly organs of the abdomen.
 
@@ -233,9 +233,9 @@ The methods are easier to compare if each is described by the same two points, w
 
 The number of scans per hour grows almost with the number of GPUs, provided that the loading keeps up. The memory on each GPU does not fall at all. This method therefore helps only when one scan already fits.
 
-It is also not the only way to a larger batch. Apart from random choices such as dropout, two GPUs with one scan each make the same update as one GPU that accumulates the gradients of two scans. The second GPU buys time and not a different result.
+It is also not the only way to a larger batch. Apart from random choices such as dropout, two GPUs with one scan each make the same update as one GPU that accumulates the gradients of two scans. At the same batch, the second GPU thus buys time and not a different result. If each further GPU adds a scan to the batch, the same scans give fewer updates, and the result can differ.
 
-More GPUs with a scan each shorten the training. They do not help a model that does not fit.
+More GPUs with a scan each shorten the training if the total number of scans stays the same. If the batch as a whole stays the same too, the result does not change, apart from random choices such as dropout. They do not help a model that does not fit.
 
 ### Weights and training values
 
@@ -266,7 +266,7 @@ The trained part of LoRA is below 1 GB at rank 16, and only stage 3 divides the 
 
 For full training choose stage 3, or stage 2 if the weights fit on each GPU. With LoRA on a model that fits, the stage hardly matters.
 
-Dividing the weights and training values makes full training of 8 billion weights possible, on at least four GPUs with 48 GB by our calculation, which is a lower limit.
+Dividing the weights and training values makes full training of 8 billion weights possible, on at least four GPUs with 48 GB by our calculation, which is a lower limit and assumes the usual 16 bytes for each weight.
 
 ### Matrices and layers
 
@@ -274,7 +274,7 @@ Dividing the weights and training values makes full training of 8 billion weight
 
 **Sent: intermediate results, in every layer.** Each layer needs two sums in the forward and two in the backward pass [Shoeybi et al. 2019, Section 3 Model Parallel Transformers] over all GPUs, and each sum covers the vectors of all tokens. Recomputation adds two more for the second forward pass [Rajbhandari et al. 2019, Section 8 Communication Analysis of ZeRO -R]. For one scan, these are about 44 GB in 192 separate exchanges Data sent with divided matrices \| Vectors of all tokens: 14,138 × 4,096 × 2 bytes = 116 MB \| 6 sums per layer × 32 layers × 2 × 116 MB = 44 GB. Because the GPUs wait for each other every time, this method needs very fast connections. It becomes necessary when a model is so large that even one scan is too slow on one GPU, or when the weights do not fit in any other way.
 
-**Divided: the layers.** In pipeline parallelism, the first GPU holds the first half of the layers and the second GPU the rest.
+**Divided: the layers.** In pipeline parallelism, the first GPU holds the first half of the layers and the second GPU the rest. Each GPU then also keeps only the intermediate results of its own layers.
 
 **Sent: the vectors between the two halves,** only 0.12 GB per scan from each of the two GPUs Data sent between two groups of layers \| 116 MB forward from the first GPU, 116 MB back from the second = 0.12 GB from each. But the second GPU cannot begin before the first has finished. With a single scan in a step, each of two GPUs is idle for half of the time. The idle share falls only if many scans follow each other in one step [Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.1. Default Schedule’], and then their intermediate results have to be kept at the same time.
 
@@ -338,7 +338,7 @@ When several reports are sampled for one scan, check that the program reads the 
 
 ## 6. Deciding on a second GPU
 
-**In short.** A second GPU helps in two cases. If the training fits but takes too long, each GPU gets its own scans or its own training. If the weights with their training values do not fit, they are divided. It does not help if the scans arrive too slowly, and for full training of 8 billion weights two GPUs with 48 GB are not enough.
+**In short.** A second GPU helps mainly in two cases. If the training fits but takes too long, each GPU gets its own scans or its own training. If the weights with their training values do not fit, they are divided. It does not help if the scans arrive too slowly, and for full training of 8 billion weights, with the usual 16 bytes for each, two GPUs with 48 GB are not enough.
 
 The question of the introduction can now be answered from a few measurements. They are taken in the order in which they exclude something.
 
@@ -346,22 +346,22 @@ The question of the introduction can now be answered from a few measurements. Th
 2.  **Does one step fit?** Test the longest input with one scan at a time, with attention in blocks and recomputation. If it does not fit, look at which part is the largest (§3).
 3.  **How many hours does the whole plan take?** Count all trainings, including the search for the learning rate and the repetitions with other seeds. One training alone is too optimistic.
 
-| Situation                                  | What a second GPU does                             | What to try before                                      |
-|:-------------------------------------------|:---------------------------------------------------|:--------------------------------------------------------|
-| The GPU waits for scans                    | nothing                                            | more loading processes, prepared scans, stored features |
-| Everything fits, the plan takes too long   | almost half the time                               | fewer visual tokens, fewer variants                     |
-| The intermediate results do not fit        | nothing, unless the tokens of one scan are divided | recomputation, one scan at a time, fewer tokens         |
-| The weights and training values do not fit | halves this part                                   | LoRA in place of full training, 4 bits, a smaller model |
+| Situation                                  | What a second GPU does                                      | What to try before                                      |
+|:-------------------------------------------|:------------------------------------------------------------|:--------------------------------------------------------|
+| The GPU waits for scans                    | nothing                                                     | more loading processes, prepared scans, stored features |
+| Everything fits, the plan takes too long   | almost half the time                                        | fewer visual tokens, fewer variants                     |
+| The intermediate results do not fit        | nothing, unless the calculation of one scan is divided (§4) | recomputation, one scan at a time, fewer tokens         |
+| The weights and training values do not fit | halves this part                                            | LoRA in place of full training, 4 bits, a smaller model |
 
 In the second row, the simplest use of two GPUs needs no connection between them. Most trainings of a plan do not depend on each other, for example those with different learning rates, and each GPU runs its own. Nothing is sent, no program has to be changed, and a failure stops only one training. Only a single long training has to be divided by scans.
 
 **The hospital’s decision.** Its set-ups are the frozen language model and LoRA. Both fit on the GPU with 48 GB with recomputation, at 21 and 23 GB by our calculation. At the assumed 40% of the nominal speed, the GPU does not wait with two loading processes, and the plan of 11 trainings takes about 6 days on one GPU. The projector has to be trained first, then the six trainings of the search follow, and then the four repetitions. With a second GPU of the same type, this takes six rounds, with six trainings on one GPU and five on the other, and the plan takes about 3 days The plan on two GPUs \| 11 trainings on two GPUs: 6 on one and 5 on the other \| 6 × 12.3 hours = 74 hours, or 3.1 days. The second GPU is thus a matter of time and not of possibility. *We recommend that the hospital begins with one.* It should measure the memory and the step time with its own scans in the first week, and rent or buy a second GPU if the measured plan takes longer than it can wait. These training times rest on the assumed 40% of the nominal speed. At 30% the plan would take 7.5 days and at 24% over 9 The plan at lower speeds, on one GPU \| At 30%: 5.64 days × 40 ÷ 30 = 7.5 days \| At 24%: 5.64 days × 40 ÷ 24 = 9.4 days. The second GPU would then become more attractive.
 
-For full training of the 8 billion weights, a second GPU with 48 GB would not help, because each would need 70 GB. Four would be the least by the calculation. On two GPUs, a model with 4 billion weights could be trained in full by the calculation, but with little to spare. The weights and training values alone take 31 GB on each, and the scan, the encoder, and the temporary values come in addition Full training of a smaller model on two GPUs \| 4 billion (Gemma 3): 3.88 billion × 16 bytes = 62 GB, on each of two GPUs 31 GB. Lecture 3.2 found no clear gain of full training over LoRA on CT, so this is no reason to buy one either.
+For full training of the 8 billion weights, a second GPU with 48 GB would not help, because with 16 bytes for each weight each GPU would need 70 GB. Four would be the least by the calculation. On two GPUs, a model with 4 billion weights could be trained in full by the calculation, but with little to spare. The weights and training values alone take 31 GB on each, and the scan, the encoder, and the temporary values come in addition Full training of a smaller model on two GPUs \| 4 billion (Gemma 3): 3.88 billion × 16 bytes = 62 GB, on each of two GPUs 31 GB. Lecture 3.2 found no clear gain of full training over LoRA on CT, so this is no reason to buy one either.
 
-More memory in one GPU is an alternative to a second GPU. It holds a longer input or a larger model without any division, and nothing has to be sent. For the hospital’s trainings, which fit already, it brings nothing except a higher speed of the newer type.
+More memory in one GPU is an alternative to a second GPU. It holds a longer input or a larger model without any division, and nothing has to be sent. For the hospital’s trainings, which fit already, it brings only speed. A newer type calculates faster, and with clearly more than 80 GB, LoRA can do without recomputation, which saves about a third of the operations.
 
-A second GPU shortens a training that already runs. It makes a new training possible only if the weights and training values are what does not fit, and if half of them, together with one scan, fits on each GPU.
+A second GPU shortens a training that already runs. It makes a larger training possible if half of the weights and training values, together with one scan, fits on each GPU. If the intermediate results are too large, try recomputation and fewer tokens before you divide the calculation of one scan.
 
 ## 7. Summary
 
@@ -371,15 +371,15 @@ Much fits on one GPU. With a frozen encoder, its output can be stored once, and 
 
 The preparation of a chest CT took 7.6 seconds at one hospital, and a training step with a language model takes about 5 seconds on the hospital’s GPU by our estimate. At this speed, which assumes 40% of the nominal value, two loading processes for each such GPU are enough. Faster GPUs and small models need more, or scans prepared in advance.
 
-The memory of a step can be calculated part by part. If full training stored everything, it would need about 600 GB. Attention in blocks removes 409 GB, does not change the result, and costs no time. Recomputation removes 57 of the remaining 63 GB of intermediate results and makes the step 33 to 45% longer. The 134 GB that are left consist almost only of weights and training values. Divided among eight GPUs, they leave 22 GB on each. Real programs need more. In the three cases with measurements, a clear part of the memory was not explained by the values that had been counted.
+The memory of a step can be calculated part by part. If full training stored everything, it would need about 600 GB. Attention in blocks removes 409 GB and calculates the same attention. In the tests of its authors it was also faster. Recomputation removes 57 of the remaining 63 GB of intermediate results and makes the step 33 to 45% longer. The 134 GB that are left consist almost only of weights and training values. Divided among eight GPUs, they leave 22 GB on each. Real programs need more. In the three cases with measurements, a clear part of the memory was not explained by the values that had been counted.
 
 Work can be divided by scans, by weights, by matrices or layers, and by tokens. Each method sends something different. For whole chest CTs and about 8 billion weights, dividing the scans and, if necessary, the weights with their training values is enough.
 
 When several reports are sampled for one scan, they can share its cache. Eight reports then need 2.1 in place of 14.8 GB.
 
-For the hospital with one GPU of 48 GB, a second GPU would halve the time of its plan, from about 6 to 3 days at the assumed speed. It would not make full training of 8 billion weights possible.
+For the hospital with one GPU of 48 GB, a second GPU would halve the time of its plan, from about 6 to 3 days at the assumed speed. It would not make full training of 8 billion weights possible with the usual 16 bytes for each.
 
-Switch on attention in blocks first, then trade time for memory on the same GPU, and only then add GPUs. Measure the loading time, the peak of the memory, and the time of one step before any of these decisions.
+If the number of GPUs is still open, switch on attention in blocks first, then trade time for memory on the same GPU, and only then add GPUs. Measure the loading time, the peak of the memory, and the time of one step before any of these decisions.
 
 ## 8. Open questions
 
@@ -398,7 +398,7 @@ Every group that trains such a model can contribute here with little work. A pap
 **Explain**
 
 1.  Which two parts fill the memory of a training step, and what does each depend on?
-2.  Why does attention in blocks give exactly the same result as attention with stored weights, and why does it matter much more for a CT than for a sentence?
+2.  Why does attention in blocks give the same result, apart from rounding, as attention with stored weights, and why does it matter much more for a CT than for a sentence?
 3.  Two GPUs each calculate a different scan with a full copy of the model. Why does the memory on each not fall?
 
 **Estimate**
@@ -431,7 +431,7 @@ Answers
 6.  12 ÷ 2 = 6 processes. With three, a scan arrives every 4 seconds, and the GPU works half of the time (§2).
 7.  3 billion × 16 bytes = 48 GB, half of it is 24 GB, and with the scan about 30 GB (§4).
 8.  32 heads × 3,770² × 2 bytes × 32 layers = 29 GB. A quarter of the visual tokens gives about a fourteenth of the 409 GB, because the text tokens stay (§3).
-9.  The loading. Both GPUs now wait for the same processes. Train for some steps on scans that are already in memory, or double the number of processes. If the steps become shorter, the loading was the limit (§2).
+9.  The loading. Both GPUs now wait for the same processes. Train for some steps on scans that are already in memory, or double the number of processes. If the steps become shorter, the loading was the limit (§2). If they do not, check whether the plan now processes twice as many scans. The training becomes shorter only if the total number of scans stays the same (§4).
 10. Recomputation. If all intermediate results are kept, LoRA needs 16.7 + 63 + 0.3 = 80 GB by the calculation, close to the measured value. Stored attention weights do not fit the number. Of one layer they would add only 12.8 GB to the 23, and of all layers 409 GB (§3).
 11. Not necessarily. It is a lower limit. The encoder, temporary values, and reserved space come in addition. For the same language model in use, 27.1 GB were measured where 17.9 had been calculated (§3).
 12. Very little. Stage 2 divides the gradients, the precise copies, and the averages, which are small with LoRA. The fixed weights stay on each GPU in full. If recomputation was switched on as well, it probably made the difference (§4).

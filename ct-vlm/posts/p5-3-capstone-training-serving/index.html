@@ -588,7 +588,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.22"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.23"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -702,7 +702,7 @@ in the margin marks the running example.</p>
 <div class="take">
 <p>Before you look at any score, write down the use, the test, and the
 result at which you would not release the system. If you cannot name
-such a result, the test cannot fail and tells you nothing.</p>
+such a result, the test cannot fail and decides nothing.</p>
 </div>
 <h2 id="background">Background</h2>
 <div class="l1">
@@ -992,7 +992,7 @@ A limit has to lie clearly above this value. Otherwise a system that
 repeats a usual report would pass.</li>
 <li><strong>From the uncertainty.</strong> A measured value has an
 interval. The condition should hold for its lower end, so that a lucky
-sample does not pass. This step decides how many cases are needed.</li>
+sample seldom passes. This step decides how many cases are needed.</li>
 </ol>
 <p>The third step often shows that a wish cannot be tested.</p>
 <div class="runex">
@@ -1014,21 +1014,38 @@ and 0.521 and the same number</span>.</p>
 <p>For an interval of 10 points to either side, about 91 effusions are
 needed, and therefore about 1,220 scans <span class="calc">Scans for an
 interval of ± 10 points | Cases: 0.62 × 0.38 × 1.96² ÷ 0.10² = 90.5, so
-91 | Scans at 7.44%: 91 ÷ 0.0744 = 1,223</span>. The own test set is too
-small for this question, and no better model would change that.</p>
+91 | Scans at 7.44%: 91 ÷ 0.0744 = 1,223</span>. This number answers how
+precisely the sensitivity is known, and not how probable it is that the
+system passes. A system with a true sensitivity of 62% passes the limit
+of 50% with a probability of 24% if there are 30 effusions, and of 66%
+if there are 91. For a probability of 80% it needs about 135 <span
+class="calc">Chance to reach a lower limit of 50%, binomial
+distribution, independent cases | 30 cases, true sensitivity 62%: at
+least 21 found, 24% | 91 cases, true sensitivity 62%: at least 55 found,
+66% | 30 cases, true sensitivity 80%: at least 21 found, 94% | From 135
+cases on, a system with 62% always has a chance of at least 80% | 135 ÷
+0.0744 = 1,815 scans</span>. With the 400 test scans, only a clearly
+better system would pass this limit reliably, for example one with a
+sensitivity of 80%. Several conditions together are harder to meet. If a
+system passes each of ten independent limits with a probability of 94%,
+it passes all ten in only about half of the tests <span class="calc">Ten
+independent limits | 0.94¹⁰ = 0.54</span>.</p>
 </div>
 <p>Three ways lead out. The hospital can collect more scans, for example
 in a silent run
 (<a class="lec self" href="#place-in-the-hospital-regulation-and-monitoring">§5</a>).
 It can search its archive for reports with the finding, which gives
 cases for the sensitivity but says nothing about the precision, because
-the share of effusions is then artificial. Or it can state openly that
-the system was not tested for this finding, and tell its
-radiologists.</p>
+the share of effusions is then artificial. Or it can leave this finding
+out of the test, state openly that the system was not tested for it, and
+tell its radiologists.</p>
 <div class="take">
 <p>Count the positive cases of a finding before you set a limit for it.
 With about 30 cases, a sensitivity is known to within roughly 17 points,
-and with about 90 to within 10.</p>
+and with about 90 to within 10. Then calculate how probable it is that a
+system as good as you expect would pass, for this finding and for all
+conditions together. If this probability is low, a failed test says
+little about the system.</p>
 </div>
 </section>
 <section id="tests-of-findings-and-of-dependence-on-the-image"
@@ -1038,18 +1055,18 @@ class="core">
 <p><strong>In short.</strong> Before radiologists see any draft, the
 reports are tested on stored scans. The list has seven rows. The rows on
 findings, sides, and exchanged scans come from earlier lectures. New
-here is that each has a limit, and that the decision has to be the same
-with two labellers, the programs that read the findings from a
-report.</p>
+here is that all but the row on groups have a limit, and that the
+decision has to be the same with two labellers, the programs that read
+the findings from a report.</p>
 </div>
 <h3 id="the-list">The list</h3>
 <p><a class="lec" href="../p4-4-evaluation/index.html" title="3D chest CT vision–language models, Lecture 4.4">Lecture 4.4</a>
 <a class="lec" href="../p4-4-evaluation/index.html#what-to-report" title="Evaluation of generated reports, section 7">§7</a>
 lists what a small group should report during development. A release
-uses most of the same measurements and adds a limit to each. The limits
-in the last column are examples of ours for the constructed hospital.
-They have to be discussed with its radiologists, and we found no study
-that supports the numbers.</p>
+uses most of the same measurements and adds a limit to all but one, the
+comparison of groups. The limits in the last column are examples of ours
+for the constructed hospital. They have to be discussed with its
+radiologists, and we found no study that supports the numbers.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -1068,30 +1085,36 @@ that supports the numbers.</p>
 <td style="text-align: left;">1. Complete runs</td>
 <td style="text-align: left;">a scan without a draft, or a draft for the
 wrong series</td>
-<td style="text-align: left;">each of the 400 test scans gives a draft
-or a visible message</td>
+<td style="text-align: left;">at least 95% of the 400 test scans give a
+draft of the right series, and all others give a visible message. In the
+other rows, the findings of a scan without a draft count as missed</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2. Findings one by one</td>
 <td style="text-align: left;">a finding that is hardly ever written (see
 <a class="lec" href="../p3-3-failure-modes/index.html" title="3D chest CT vision–language models, Lecture 3.3">Lecture 3.3</a>
-<a class="lec" href="../p3-3-failure-modes/index.html#rare-findings-and-one-threshold" title="Errors in generated CT reports, section 3">§3</a>)</td>
-<td style="text-align: left;">sensitivity for each finding on a chosen
-list, lower end of the interval at 50% or more</td>
+<a class="lec" href="../p3-3-failure-modes/index.html#rare-findings-and-one-threshold" title="Errors in generated CT reports, section 3">§3</a>),
+or one that is often invented</td>
+<td style="text-align: left;">for each finding on a chosen list,
+sensitivity with the lower end of the interval at 50% or more, and false
+alarms in at most 10% of the scans without the finding, by the upper
+end</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">3. A second labeller</td>
 <td style="text-align: left;">a result that belongs to the program that
 reads the reports</td>
-<td style="text-align: left;">rows 2 and 5 pass with both</td>
+<td style="text-align: left;">rows 2 and 5 pass with both, for the same
+findings and with the same rule for uncertain statements</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">4. Side, size, and denial</td>
 <td style="text-align: left;">errors that no label contains (see
 <a class="lec" href="../p4-4-evaluation/index.html" title="3D chest CT vision–language models, Lecture 4.4">Lecture 4.4</a>
 <a class="lec" href="../p4-4-evaluation/index.html#labels-and-entities" title="Evaluation of generated reports, section 3">§3</a>)</td>
-<td style="text-align: left;">no wrong side in 100 drafts that are
-compared by hand</td>
+<td style="text-align: left;">no wrong side in 100 drafts that name a
+side and are compared by hand. Omitted sides, sizes, and denials are
+counted and need limits of their own</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">5. Exchanged scans</td>
@@ -1105,7 +1128,9 @@ end of the interval</td>
 <td style="text-align: left;">6. Groups</td>
 <td style="text-align: left;">a system that fails for some patients</td>
 <td style="text-align: left;">sensitivity by sex, age, and scanner is
-reported with intervals, and a gap that excludes zero is explained</td>
+reported with intervals and numbers of cases. A gap whose interval
+excludes zero is explained, and a group with too few cases is named as
+not tested</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">7. Later scans</td>
@@ -1116,15 +1141,46 @@ months</td>
 </tr>
 </tbody>
 </table>
-<p>“Lower end” means the lower end of the 95% interval over patients
-(see
+<p>“Lower end” and “upper end” mean those of the 95% interval over
+patients (see
 <a class="lec" href="../p1-3-benchmarks/index.html" title="3D chest CT vision–language models, Lecture 1.3">Lecture 1.3</a>
-<a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>).
-Row 4 looks strict and is weaker than it seems. If 100 drafts contain no
-wrong side, the true rate can still be close to 3% <span class="calc">No
-error in 100 drafts | Largest rate r with (1 − r)¹⁰⁰ = 0.05 | r = 1 −
-0.05^(1 ÷ 100) = 0.030</span>. At 100 scans a day, this would be up to
-three wrong sides each day.</p>
+<a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>).</p>
+<p>Row 2 needs both limits. A system that writes “pericardial effusion”
+in every report has a sensitivity of 100%, and only the limit for false
+alarms rejects it. In the test set, about 370 scans have no effusion. A
+measured share of 7% would just pass <span class="calc">Half width for
+7% false alarms | Scans without the finding: 400 − 30 = 370 | 1.96 ×
+√(0.07 × 0.93 ÷ 370) = 0.026 | Upper end: 0.07 + 0.026 = 0.096</span>. A
+system whose true share is 7% passes in only about 64% of such tests,
+and the system of
+<a class="lec self" href="#conditions-set-in-advance">§1</a>, with 10%,
+in about 4% <span class="calc">Chance to stay below 10% by the upper
+end, binomial distribution, 370 scans | Largest number that passes: 27
+of 370, 0.073 + 0.027 = 0.099 | True share 7%: 64%, true share 10%:
+4%</span>. For a rare finding, even 10% are many: in the calculation of
+<a class="lec self" href="#conditions-set-in-advance">§1</a>, two of
+three reported effusions were false. The radiologists therefore have to
+say how many false alarms they accept for each finding.</p>
+<p>Row 1 separates two questions, how often the system gives a draft and
+whether the draft is right. If every scan led to an error message,
+nothing would be hidden, but the system would be useless. If scans
+without a draft were left out of the sensitivity, a system could improve
+it by failing on difficult scans. Their findings therefore count as
+missed. From the share of false alarms in row 2 they are left out, so
+that they do not count as correct. This share can still look better than
+it is if the drafts fail on difficult scans, and row 1 only limits how
+many are missing.</p>
+<p>Row 4 looks strict and is weaker than it seems. If 100 drafts contain
+no wrong side, the true rate can still be close to 3% <span
+class="calc">No error in 100 drafts | Largest rate r with (1 − r)¹⁰⁰ =
+0.05 | r = 1 − 0.05^(1 ÷ 100) = 0.030</span>. With 100 drafts a day that
+name a side, this would be up to three wrong sides each day. The row can
+also reject a good system: one with a wrong side in 1 of 100 drafts
+fails in 63% of such tests <span class="calc">A true rate of 1% in 100
+drafts | At least one wrong side: 1 − 0.99¹⁰⁰ = 0.63</span>. Only drafts
+that name a side count here. If there were only 12 of them, a rate of up
+to 22% would still be possible <span class="calc">No error in 12 drafts
+| 1 − 0.05^(1 ÷ 12) = 0.22</span>.</p>
 <div class="take">
 <p>“No error found” is a statement about the number of drafts that were
 read. Without this number it cannot be used as a condition: 100 drafts
@@ -1235,17 +1291,20 @@ is RadBERT with the 18 labels, because its values can be compared with
 papers (see
 <a class="lec" href="../p4-4-evaluation/index.html" title="3D chest CT vision–language models, Lecture 4.4">Lecture 4.4</a>
 <a class="lec" href="../p4-4-evaluation/index.html#labels-and-entities" title="Evaluation of generated reports, section 3">§3</a>).
-The second is a language model that receives a list of findings written
-by the radiologists of the hospital. If a new version of the report
-generator is better by the first and worse by the second, it is not
-released until someone has read the reports on which the two
+The second is a language model. For rows 2 and 5 it reads the same
+findings as RadBERT, with the same rule for uncertain statements,
+because otherwise a difference could come from the list. In a separate
+run it receives a longer list written by the radiologists of the
+hospital, which shows what the 18 labels leave out. If a new version of
+the report generator is better by the first and worse by the second, it
+is not released until someone has read the reports on which the two
 disagree.</p>
 </div>
 <div class="take">
 <p>Choose two labellers that fail in different ways, for example a fixed
-classifier and a language model with a longer list. If they lead to
-different decisions, read the reports. A mean of the two would hide the
-reason.</p>
+classifier and a language model. Let both read the same findings. If
+they lead to different decisions, read the reports. A mean of the two
+would hide the reason.</p>
 </div>
 <h3 id="dependence-on-the-image">Dependence on the image</h3>
 <p>In a comparison of nine variants of encoders on CT-RATE, reports for
@@ -1259,7 +1318,8 @@ was 0.31 in both cases (see
 <a class="lec" href="../p4-4-evaluation/index.html" title="3D chest CT vision–language models, Lecture 4.4">Lecture 4.4</a>
 <a class="lec" href="../p4-4-evaluation/index.html#scores-without-the-scan" title="Evaluation of generated reports, section 6">§6</a>).
 A release condition that asks only for an F1 above 0.30 would therefore
-have accepted a system whose F1 shows no relation to the patient.</p>
+have accepted a system whose F1 was no higher for the right scan than
+for a wrong one.</p>
 <p>Row 5 of the list asks for the difference and not for the value. The
 exchanged scan is the cheapest test of this kind, since the system runs
 a second time with the scans in another order. Tests that edit a single
@@ -1292,9 +1352,10 @@ and for lung cancer <span class="claim"
 src="2612.02207v1#Ax1.T36">nearly the
 same</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</p>
 <p>The paper does not separate the reasons. The two groups differ in
-time and also in how the patients were selected. For a hospital the size
-of the fall matters more than its reason, because its own system will
-meet both changes at once.</p>
+time and also in how the patients were selected. The size of the fall
+cannot be carried over to another hospital, where the selection may not
+change. It shows that a value from the internal test can be too high for
+later patients.</p>
 <div class="take">
 <p>Keep the final test on your own scans, and add scans that are newer
 than everything used in the training. If the two results differ, the
@@ -1467,10 +1528,11 @@ where the version made with general texts had kept 53.1%.</p>
 questions about emergencies, one model <span class="claim"
 src="2609.22216v1#Sx5.T1">lost 9.4% with 8 bits and 26.8% with 4
 bits</span><sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.
-The interval of its score with 16 bits runs from 0.09 to 0.49, so 19
-questions prove neither a loss nor its absence. The authors themselves
-call the result <span class="claim" src="2609.22216v1#Sx5.SSx4.p2">a
-preliminary
+The interval of its score with 16 bits runs from 0.09 to 0.49. It
+describes this one score and not the difference between two versions
+that answered the same 19 questions, so it proves neither a loss nor its
+absence. The authors themselves call the result <span class="claim"
+src="2609.22216v1#Sx5.SSx4.p2">a preliminary
 signal</span><label id="note-30" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22216v1#Sx5.SSx4.p2" target="_blank" rel="noopener" title="paragraph Sx5.SSx4.p2">Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification</a></span></span>.</p>
 <div class="take">
 <p>A mean over many questions says little about the rare and urgent
@@ -1500,7 +1562,13 @@ Lost 3, gained 1: (1 − 3) ÷ 30 = −0.067 | Standard error: √(3 + 1 − (3 
 1)² ÷ 30) ÷ 30 = 0.066 | −0.067 ± 1.96 × 0.066 = −0.195 to 0.062</span>.
 If the condition allows a loss of 5 points, the test has not shown that
 the smaller version is good enough. It has not shown the opposite
-either.</p>
+either. With 30 cases, even an equal version can hardly meet this limit:
+one loss and one gain already give an interval of 9 points to either
+side. If no answer changes, the formula gives a width of zero, although
+30 cases without a loss cannot exclude a true loss of up to about 10%
+<span class="calc">Small samples of 30 cases | One loss and one gain:
+1.96 × √2 ÷ 30 = 0.09 | No loss among 30: 1 − 0.05^(1 ÷ 30) =
+0.095</span>.</p>
 </div>
 <p>“No significant difference” is therefore no proof that two versions
 are equal. The condition has to state the largest loss that would be
@@ -1879,12 +1947,18 @@ them, the trial yields 80 chances to notice an error <span
 class="calc">Chances to notice an error | 20 drafts × 4 readers =
 80</span>. These are fewer than 80 independent cases, because the
 readers judge the same drafts. The condition written down in advance
-concerns the errors that remain. The saved time is a second result.</p>
+compares the errors that remain in the signed reports with those in the
+reports written without drafts. The saved time is a second result. Since
+half of the drafts are known to be wrong, neither the time nor the total
+number of errors holds for daily work. The errors are therefore given
+separately for the scans with a wrong draft and for the others.</p>
 </div>
 <div class="take">
 <p>Make the errors that remain in the signed report the main result of a
-trial, and the time the second. A draft that saves time and passes on
-its omissions is not ready for release.</p>
+trial, compared with reports written without drafts, and the time the
+second. Drafts that save time are not ready for release if, with as many
+wrong drafts as in daily work, they leave more omissions than work
+without them.</p>
 </div>
 </section>
 <section id="place-in-the-hospital-regulation-and-monitoring"
@@ -1938,8 +2012,8 @@ the radiologist has to see that no draft exists. Silence could be read
 as a normal result.</p>
 <div class="take">
 <p>Store the draft, the version that wrote it, and the signed report
-together from the first day. Without this triple, none of the questions
-after the start can be answered.</p>
+together from the first day. Without this triple, an error found later
+cannot be traced to a draft and a version.</p>
 </div>
 <h3 id="what-the-official-texts-say">What the official texts say</h3>
 <p>This part describes texts and is no legal advice. Whether a certain
@@ -2031,8 +2105,8 @@ December
 src="url_ai-act-service-desk-ec-europa-eu-en-ai-act-article-113#p2">from
 2 August
 2026</span><label id="note-69" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113" target="_blank" rel="noopener" title="paragraph p2">AI Act Service Desk - Article 113: Entry into force and appl, Article 113: Entry into force and application</a></span></span>,
-with exceptions in both directions. The rules for high-risk systems
-apply later: <span class="claim"
+with exceptions in both directions. Sections 1 to 3 of Chapter III, with
+the rules for high-risk systems, apply later: <span class="claim"
 src="url_ai-act-service-desk-ec-europa-eu-en-ai-act-article-113#p10">from
 2 December
 2027</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>
@@ -2216,7 +2290,10 @@ success.</p>
 week, chosen by chance, the radiologist reports without seeing the
 draft, which is stored in silence. Only these pairs measure the system
 independently, and they also show whether signed reports have become
-different since the drafts exist.</p>
+different since the drafts exist. For rare findings the answer comes
+slowly: with ten such scans a week, 30 pericardial effusions would take
+about 40 weeks <span class="calc">Waiting for 30 effusions | 30 ÷ 0.0744
+÷ 10 scans a week = 40 weeks</span>.</p>
 <div class="runex">
 <p><strong>A weekly count.</strong> The hospital makes 100 chest CTs a
 day in our example, so 700 a week. If its drafts name a pericardial
@@ -2231,15 +2308,22 @@ this way, about one of them leaves its range every week without any
 reason <span class="calc">False alarms with 18 findings | 18 × 0.05 =
 0.9 for each week</span>. The hospital therefore asks for two unusual
 weeks in a row, or for a change after a known event such as an update,
-before it stops the system.</p>
+before it stops the system. The price is a delay: after a fall by a
+quarter, two such weeks in a row come only after about six weeks on
+average <span class="calc">Two low weeks in a row after a fall by a
+quarter | Chance of a week with at most 38 of 700, at 5.55%: 0.487 |
+Average delay: (1 + 0.487) ÷ 0.487² = 6.3 weeks</span>. If a finding
+disappears from the drafts altogether, the hospital does not wait.</p>
 <p>A silent run before the start uses the same tools. At 100 scans a
 day, the 91 pericardial effusions of
 <a class="lec self" href="#conditions-set-in-advance">§1</a> come
 together in about 12 days of scans, and at 10 scans a day in four months
 <span class="calc">Duration of a silent run for 91 effusions | 91 ÷
 0.0744 = 1,223 scans | 1,223 ÷ 100 = 12 days | 1,223 ÷ 10 = 122
-days</span>. The labels come from the signed reports, which were written
-without the drafts.</p>
+days</span>. The 135 effusions of
+<a class="lec self" href="#conditions-set-in-advance">§1</a>, for a
+chance of 80% to pass, take about 18 days at 100 scans a day. The labels
+come from the signed reports, which were written without the drafts.</p>
 </div>
 <p>Before the start it is also decided who watches these numbers, who
 may switch the system off, and what the radiologists do on that day. A
@@ -2263,13 +2347,15 @@ They can be derived from the use, from the score of a system that knows
 nothing about the patient, and from the number of cases. The last point
 is often the hardest. In a test set of 400 scans, about 30 show a
 pericardial effusion, and a sensitivity can then be known only to within
-about 17 points.</p>
-<p>The tests on stored scans cover each finding, the side, a second
-labeller, exchanged scans, and scans from later months. They hold for
-the version that was tested. A version with fewer bits or on another
-server is a new one. The studies on fewer bits that we compared concern
-language models with text. They show losses, gains, and one gain that
-probably came from the judge, and none concerns reports on CT.</p>
+about 17 points. A system with a true sensitivity of 62% would reach a
+lower limit of 50% in only about one of four such tests.</p>
+<p>The tests on stored scans cover each finding, with a limit for missed
+and one for invented ones, the side, a second labeller, exchanged scans,
+and scans from later months. They hold for the version that was tested.
+A version with fewer bits or on another server is a new one. The studies
+on fewer bits that we compared concern language models with text. They
+show losses, gains, and one gain that probably came from the judge, and
+none concerns reports on CT.</p>
 <p>In all five experiments with radiologists the help came with shorter
 times. The makers ran every one of them. Two began for all readers
 without the system, so that practice may explain a part. The largest
@@ -2319,11 +2405,12 @@ that we found reports an outcome of patients. It would need a trial in
 routine work, with an ethics committee and probably many hospitals.</li>
 <li><strong>How often does an omission of the draft survive in the
 signed report?</strong> The studies compare times, preferences, and
-scores of whole reports. Drafts with known errors would answer the
-question with few scans.</li>
+scores of whole reports. Drafts with known errors would give a first
+estimate with few scans.</li>
 <li><strong>What do 8 or 4 bits do to reports on CT?</strong> One
-hospital with a finished system could answer it with two runs over the
-same scans.</li>
+hospital could answer it for its own system and for frequent findings
+with two runs over the same scans. Rare findings need more cases
+(<a class="lec self" href="#the-model-that-runs">§3</a>).</li>
 <li><strong>Which sensitivity is enough for which finding?</strong> This
 is no technical question. It needs radiologists, the doctors who ask for
 the scan, and patients.</li>
@@ -2332,9 +2419,9 @@ later patients concerns scores for diseases at one hospital over four
 months. We found no such measurement for reports.</li>
 </ul>
 <div class="take">
-<p>The second and the third question can be answered by one hospital
-with one GPU. Their results would help every group that wants to use
-such a system.</p>
+<p>One hospital with one GPU can give a first answer to the second and
+the third question. It holds for its own system, and other groups can
+repeat the test with theirs.</p>
 </div>
 </section>
 <section id="check-yourself" class="core">
@@ -2373,9 +2460,10 @@ the same scans with drafts in the second week. They need 30% less time.
 What do you ask?</li>
 <li>Three months after the start, 98% of the drafts are signed without a
 change. The head of the department is pleased. What do you propose?</li>
-<li>The written condition asks for two labellers. A system passes with
-the 18 labels and fails with a language model that extracts 60 findings.
-The team wants to report the first result only. What do you answer?</li>
+<li>The written condition asks for two labellers, each with its own
+list. A system passes with the 18 labels and fails with a language model
+that extracts 60 findings. The team wants to report the first result
+only. What do you answer?</li>
 </ol>
 <p><strong>Decide</strong></p>
 <ol start="13" type="1">
@@ -2426,19 +2514,27 @@ the time that is spent on each case. The number can mean good drafts or
 missing checks
 (<a class="lec self" href="#place-in-the-hospital-regulation-and-monitoring">§5</a>).</li>
 <li>That the condition named both labellers. The reports on which they
-disagree have to be read. A narrower use, in which only the 18 findings
-are promised, is a changed condition. It is written down first and then
-tested with new scans
+disagree have to be read. Because the two lists differ, the cause can
+lie in the longer list and not in the reading, which is why
+<a class="lec self" href="#tests-of-findings-and-of-dependence-on-the-image">§2</a>
+lets both read the same findings. A narrower use, in which only the 18
+findings are promised, is a changed condition. It is written down first
+and then tested with new scans
 (<a class="lec self" href="#conditions-set-in-advance">§1</a>,
 <a class="lec self" href="#tests-of-findings-and-of-dependence-on-the-image">§2</a>).</li>
 <li>The condition is not met: 19 of 30 is 63%, and the interval begins
-at about 46%. The hospital does not release the system for this use. It
-can collect more effusions, or state a new use in which the finding is
-named as not tested, and then test with new scans
+at about 46%. The hospital does not release the system for this use. The
+result does not show that the system is bad, since one with a true
+sensitivity of 62% would fail in about three of four such tests. The
+hospital can collect more effusions and test again, with a number of
+cases that is fixed beforehand. Or it states a new use without this
+finding, tells the radiologists that the finding was tested and the
+condition not met, and tests with new scans
 (<a class="lec self" href="#conditions-set-in-advance">§1</a>).</li>
-<li>The errors that remain, with the time as a second result. A gain in
-time does not make up for omissions that are passed on to the signed
-report, and the studies we found have not counted them
+<li>The errors that remain, compared with reports written without
+drafts, and the time as a second result. A gain in time does not make up
+for omissions that are passed on to the signed report, and the studies
+we found have not counted them
 (<a class="lec self" href="#readers">§4</a>).</li>
 </ol>
 </details>
@@ -3375,6 +3471,6 @@ on the scores of reports.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.22 · 2026-12-27 · 115 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.23 · 2026-12-28 · 115 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

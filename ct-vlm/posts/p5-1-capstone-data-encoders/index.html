@@ -596,7 +596,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1897,9 +1897,11 @@ NV-Reason-CT is such a system, and training it further is the second
 path of the study. We calculate the composed system, because its
 language model has about twice as many weights. We expect that it needs
 more memory than the other path.</p>
-<p>In use, the weights, the cache, and the temporary values need about
-27 GB. This is the peak that was <span class="claim"
-src="2608.00345v1#Sx4.T8">measured for 13,824 visual
+<p>In use, the weights, the cache, and the temporary values of the
+language model need about 27 GB. The encoder and the projector, which
+have to process every new scan first, are not included. The 27 GB are
+the peak that was <span class="claim" src="2608.00345v1#Sx4.T8">measured
+for 13,824 visual
 tokens</span><label id="note-37" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>
 with Llama 3.1 8B on a larger GPU, and the 250 tokens of the report add
 little <span class="calc">Memory in use, research design | Weights:
@@ -1915,9 +1917,10 @@ Intermediate results with recomputation: 14,138 tokens × (32 × 8,192 +
 projector and the temporary values, whose size in training was not
 measured. With the same 9 GB as in use, the step would take about 32 GB.
 Without recomputation, 80 GB would be needed. Full training of all 8
-billion weights is excluded, because the weights and training values
-alone need about 128 GB <span class="calc">Full training of 8 billion
-weights | 8.03 billion × 16 bytes = 128 GB</span>.</p>
+billion weights is excluded as long as everything stays on the GPU,
+because the weights and training values alone need about 128 GB <span
+class="calc">Full training of 8 billion weights | 8.03 billion × 16
+bytes = 128 GB</span>.</p>
 <p>By this calculation the design can fit, but only with recomputation,
 one scan at a time, and an encoder that is not trained. A test with the
 longest input has to confirm it. If the hospital wished to train the
@@ -2132,7 +2135,7 @@ reports</td>
 <td style="text-align: left;">1,024</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Memory in use</td>
+<td style="text-align: left;">Memory in use, language model alone</td>
 <td style="text-align: left;">27 GB, measured with Llama 3.1 8B</td>
 <td style="text-align: left;">above 16 GB, calculated</td>
 </tr>
@@ -2332,9 +2335,10 @@ measured (see
 <a class="lec" href="../p4-5-production/index.html#the-memory-of-a-training-step" title="Training on several GPUs, section 3">§3</a>).
 Weights of 8 billion parameters in 4 bits are the other way, with an
 untested effect on the reports. In use, the temporary values have to be
-measured, since they alone were about 9 GB for the larger model. With
-13,824 visual tokens, Llama 3.1 8B <span class="claim"
-src="2608.00345v1#Sx4.T8">did not run on a GPU with 24
+measured, since the measured peak of the larger model lay about 9 GB
+above its weights and cache. With 13,824 visual tokens, Llama 3.1 8B
+<span class="claim" src="2608.00345v1#Sx4.T8">did not run on a GPU with
+24
 GB</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>
 even in use. The encoder must be frozen and its output stored. The
 licence and the grid are not affected.</li>
@@ -3282,6 +3286,6 @@ papers<label id="note-57" for="sn-101" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2026-12-27 · 80 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-28 · 80 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Region Tokens and Tests of Image Dependence
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how visual tokens are formed for single organs, and how one tests whether a statement of a model depends on the scan. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation, which compares the effect of an erased organ with that of a control), or Research (opens the constructed model of scores and the loss for dependence as formulas). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, Lecture 1.3 on scores, and Lecture 2.1 on the number of tokens.*
@@ -75,7 +75,7 @@ The same can be observed in real models. A study asked five of them about 18 fin
 
 The AUROC tells more here. With the exchanged scan it fell to between 0.514 [Wang et al. 2026h, Table 12] and 0.532 [Wang et al. 2026h, Table 12], close to the 0.5 of guessing, because the scores of the wrong patient no longer order the scans. Every one of the five models therefore uses the image. The authors conclude the same: scores and answers depend on the visual input [Wang et al. 2026h, E.3 Additional Analysis of Diagnostic VQA, ‘E.3.1 Whether VQA captures vision-conditioned…]. What the test leaves open is *which part* of the image they use.
 
-Read an F1 together with the F1 that the same model reaches on another patient’s scan. The part that remains with the wrong scan needs no knowledge of the patient.
+Read an F1 together with the F1 that the same model reaches on another patient’s scan. A score that is reached with the wrong scan as well is no evidence that the model read the scan of this patient.
 
 ## 2. Tokens for organs
 
@@ -203,7 +203,7 @@ Compare the regions that a segmenter outlines with those that your reports descr
 
 The simplest edit replaces everything. The model receives the scan of another patient, noise, or no image, and its score is compared with the normal run. Chance is then no longer a theoretical value but the score of the same model without the evidence. §1 gave an example, and Lecture 4.4 treats such runs as a part of every evaluation.
 
-The same comparison can be made for reports. In the study to which most of this section belongs, reports composed from the answers of CT-CHAT had a macro F1 of 0.405 on CT-RATE, of which 0.130 was lost when the report was compared with another patient [Liu et al. 2026b, Table 3]. An F1 of 0.275 thus needed no knowledge of the patient. For NV-Reason-CT the values were 0.600 and 0.373 [Liu et al. 2026b, Table 3], and 0.227 needed noneF1 of the same report compared with another patient \| CT-CHAT: 0.405 − 0.130 = 0.275 \| NV-Reason-CT: 0.600 − 0.373 = 0.227.
+A related comparison can be made for reports without running the model again. The finished report is compared with the reference of another patient. If the scan is the only input that differs between patients, both comparisons measure the same chance level. If the system also receives other data of the patient, they can differ. In the study to which most of this section belongs, reports composed from the answers of CT-CHAT had a macro F1 of 0.405 on CT-RATE, of which 0.130 was lost when the report was compared with another patient [Liu et al. 2026b, Table 3]. An F1 of 0.275 thus needed no knowledge of the patient. For NV-Reason-CT the values were 0.600 and 0.373 [Liu et al. 2026b, Table 3], and 0.227 needed noneF1 of the same report compared with another patient \| CT-CHAT: 0.405 − 0.130 = 0.275 \| NV-Reason-CT: 0.600 − 0.373 = 0.227.
 
 Such a result is easily read as more than it is. If the score falls, the model uses the image. The fall does not say which part it uses. If the score does not fall, the model may still use the image by another route. ConDiff is an instructive case (Li et al. 2026b). Its report is written from a plan of findings, which a classifier makes from the scan, and from visual tokens. When only these tokens were taken from another patient, 88% of the report sections stayed unchanged [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] in the authors’ own test on 200 scans. The image reached the report mainly through the classifier [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] (see Lecture 4.4 §6).
 
