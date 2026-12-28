@@ -584,7 +584,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1207,16 +1207,20 @@ the computer. A study on chest X-rays with outlines of organs gives an
 example. The outlines filled so much main memory that <span
 class="claim" src="2507.16623v2#Sx2.SSx2.p1">the authors call the number
 of processes the limit of their running
-time</span><label id="note-26" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2507.16623v2#Sx2.SSx2.p1" target="_blank" rel="noopener" title="paragraph Sx2.SSx2.p1">Jonske et al. 2025, Compute overhead and training times</a></span></span>.
-<span class="claim" src="2507.16623v2#Sx2.SSx2.p1">Slightly more than 1
-TB allowed four processes, and the running time was then comparable to
-that of the model without
-outlines</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>.</p>
+time</span><label id="note-26" for="sn-42" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Jonske et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.16623v2#Sx2.SSx2.p1" target="_blank" rel="noopener" title="Jonske et al. 2025, Compute overhead and training times">unnumbered section 2.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.16623v2#Sx2.SSx1.p2" target="_blank" rel="noopener" title="Jonske et al. 2025, Implementation Details">unnumbered section 2.1, ¶2</a></span></span>.
+Their computer had <span class="claim"
+src="2507.16623v2#Sx2.SSx1.p2">800
+GB</span><sup class="sn-ref"><a href="#note-26" title="Jonske et al. 2025, Implementation Details">26b</a></sup>,
+and they trained with two processes when outlines were used. They state
+that <span class="claim" src="2507.16623v2#Sx2.SSx2.p1">slightly more
+than 1 TB would allow four, with a running time comparable to that of
+the model without
+outlines</span><sup class="sn-ref"><a href="#note-26" title="Jonske et al. 2025, Compute overhead and training times">26a</a></sup>.</p>
 <p>A company report describes a similar limit at a larger scale. When
 the developers of the X-ray model Harrison.Rad 1.5 changed to faster
 GPUs, this <span class="claim" src="2607.05880v1#S1.SS1.SSS1.p1">moved
 the bottleneck from calculation to data and
-memory</span><label id="note-27" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05880v1#S1.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S1.SS1.SSS1.p1">Mall et al. 2026, Section 1.1 Training Methodology, ‘1.1.1 Scaling Training to B200-Class Hardware’</a></span></span>.
+memory</span><label id="note-27" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.05880v1#S1.SS1.SSS1.p1" target="_blank" rel="noopener" title="paragraph S1.SS1.SSS1.p1">Mall et al. 2026, Section 1.1 Training Methodology, ‘1.1.1 Scaling Training to B200-Class Hardware’</a></span></span>.
 They give no numbers.</p>
 <p>Three remedies are open to a small group. They are ordered by
 effort.</p>
@@ -1228,7 +1232,7 @@ same result each time are done once, and the result is stored. Random
 changes of the image come afterwards, in every pass. The library MONAI
 offers this <span class="claim" src="2211.02701v1#S2.SS7.SSS2.p4">with
 storage on disk, which it recommends for 3D
-data</span><label id="note-28" for="sn-45" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS7.SSS2.p4">Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’</a></span></span>.</li>
+data</span><label id="note-28" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.02701v1#S2.SS7.SSS2.p4" target="_blank" rel="noopener" title="paragraph S2.SS7.SSS2.p4">Cardoso et al. 2022, Section 2.7 Datasets and IO, ‘2.7.2 Extended dataset functionality’</a></span></span>.</li>
 <li><strong>Stored features</strong>
 (<a class="lec self" href="#training-on-one-gpu">§1</a>). Then the
 encoder drops out as well.</li>
@@ -1280,7 +1284,7 @@ removes one part after the other. The assumptions are these.</p>
 <li><strong>The model.</strong> <span class="claim"
 src="2407.21783v3#S3.T3">32 layers, vectors of 4,096 numbers, and a
 feed-forward part of
-14,336</span><label id="note-29" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>,
+14,336</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>,
 and 8.03 billion weights in all.</li>
 <li><strong>The input.</strong> One scan at a time on each GPU, with
 14,138 tokens <span class="calc">Tokens of one training example | 13,824
@@ -1290,7 +1294,7 @@ visual tokens are not compressed.</li>
 and intermediate results. 32 bits for the precise copy of each trained
 weight and the two averages of Adam, as in <span class="claim"
 src="1910.02054v3#S3.SS1.p2">the usual mixed
-training</span><label id="note-30" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters</a></span></span>.</li>
+training</span><label id="note-30" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters</a></span></span>.</li>
 <li><strong>The loss.</strong> Only the 250 positions of the report
 receive scores.</li>
 <li><strong>Left out.</strong> The vision encoder, the projector,
@@ -1328,7 +1332,7 @@ needed only to combine the values of the tokens. The method
 FlashAttention computes them block by block, uses them at once, and
 drops them. In the backward pass it <span class="claim"
 src="2205.14135v2#S3.SS1.p4">calculates them again instead of storing
-them</span><label id="note-31" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
+them</span><label id="note-31" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#S3.SS1.p4" target="_blank" rel="noopener" title="paragraph S3.SS1.p4">Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation</a></span></span>.
 The result is exactly the same attention. The authors found that this is
 even faster on a GPU, because less has to be read from its main memory.
 It leaves 192 GB <span class="calc">Without the weights of attention |
@@ -1353,7 +1357,7 @@ tabindex="0">gradient checkpointing</span>, only the input of each layer
 is kept in the forward pass. When the backward pass reaches a layer, the
 inside of this layer <span class="claim" src="1604.06174v2#S4.SS1.p2">is
 calculated once more from the stored
-input</span><label id="note-32" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1604.06174v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chen et al. 2016, Section 4.1 General Methodology</a></span></span>.
+input</span><label id="note-32" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1604.06174v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Chen et al. 2016, Section 4.1 General Methodology</a></span></span>.
 At any moment, only one layer is present in full. This leaves 5.7 GB
 <span class="calc">Intermediate results with recomputation | Input of
 every layer: 4,096 × 2 bytes × 14,138 × 32 = 3.7 GB | One layer in full:
@@ -1370,7 +1374,7 @@ Weights and training values: 128.5 ÷ 8 = 16.1 GB | Own scan: 5.68 + 0.26
 collect the weights of this layer from the others for a moment. The
 memory is therefore <span class="claim" src="2304.11277v2#S3.p1">the
 divided model plus the largest unit that is present in
-full</span><label id="note-33" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zhao et al. 2023b, 3. System Design</a></span></span>.
+full</span><label id="note-33" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zhao et al. 2023b, 3. System Design</a></span></span>.
 For this model the unit has 0.4 to 1.1 GB <span class="calc">Weights
 collected at one time | One layer: 218 million × 2 bytes = 0.4 GB | The
 input or the output table: 525 million × 2 bytes = 1.1 GB</span>, with
@@ -1406,14 +1410,14 @@ class="calc">Operations of a step with and without recomputation | LoRA:
 +33%</span>. The authors of DeepTumorVQA give <span class="claim"
 src="2605.09679v1#A5.SS3.SSS0.Px7.p1">about 30% more training time for
 about half the
-memory</span><label id="note-34" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph A5.SS3.SSS0.Px7.p1">Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Gradient checkpointing and flash attention’</a></span></span>.
+memory</span><label id="note-34" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph A5.SS3.SSS0.Px7.p1">Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Gradient checkpointing and flash attention’</a></span></span>.
 They do not say how they found this value, and their own set-up did not
 fit without recomputation. For a large text model that recalculated
 whole layers, <span class="claim"
-src="2205.05198v1#S6.SS2.p2">39%</span><label id="note-35" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>
+src="2205.05198v1#S6.SS2.p2">39%</span><label id="note-35" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S6.SS2.p2" target="_blank" rel="noopener" title="paragraph S6.SS2.p2">Korthikanti et al. 2022, Section 6.2 Execution Time per Layer</a></span></span>
 were measured. The same study kept the results that are expensive to
 calculate and recalculated only the others, and then lost
-7%<label id="note-36" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>, <em>Reducing Activation Recomputation in Large Transformer Models</em></span></span>.
+7%<label id="note-36" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener" data-title="Reducing Activation Recomputation in Large Transformer Models" data-authors="Vijay Korthikanti, Jared Casper, Sangkug Lym, and 4 others">Korthikanti et al. 2022</a>, <em>Reducing Activation Recomputation in Large Transformer Models</em></span></span>.
 That selection removed mainly the attention weights, which attention in
 blocks avoids already.</p>
 <p>The step time of 5.3 seconds in
@@ -1432,7 +1436,7 @@ from such a calculation.</p>
 not a training. The authors of ORCA ran Llama 3.1 8B in 16 bits with all
 13,824 visual tokens, and <span class="claim"
 src="2608.00345v1#Sx4.T8">the peak of the memory was 27.1
-GB</span><label id="note-37" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>.
+GB</span><label id="note-37" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>.
 Weights and cache explain 17.9 GB of this (see
 <a class="lec" href="../p2-4-inference-cost/index.html" title="3D chest CT vision–language models, Lecture 2.4">Lecture 2.4</a>
 <a class="lec" href="../p2-4-inference-cost/index.html#memory" title="Memory and time of inference, section 1">§1</a>),
@@ -1452,7 +1456,7 @@ This cannot be placed beside our 23 GB. The model is half as large, and
 the input is not a volume but <span class="claim"
 src="2605.09679v1#A5.SS3.SSS0.Px2.p1">five axial slices side by side in
 one image of at most 512 × 512
-pixels</span><label id="note-38" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Image preprocessing during training’">Appendix 5.3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Training configuration and convergence’">Appendix 5.3 (paragraph heading 4), ¶1</a></span></span>,
+pixels</span><label id="note-38" for="sn-57" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-57" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2026a</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Image preprocessing during training’">Appendix 5.3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px4.p1" target="_blank" rel="noopener" title="Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Training configuration and convergence’">Appendix 5.3 (paragraph heading 4), ¶1</a></span></span>,
 <span class="claim" src="2605.09679v1#A5.SS3.SSS0.Px4.p1">two such
 samples at a
 time</span><sup class="sn-ref"><a href="#note-38" title="Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Training configuration and convergence’">38b</a></sup>.
@@ -1478,7 +1482,7 @@ ran. On 64 GPUs with 32 GB each, <span class="claim"
 src="1910.02054v3#S7.T2">2 billion parameters should have fitted and 1.3
 billion did. With the averages and the precise copies divided, it was
 7.6 against 6.2
-billion</span><label id="note-39" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.T2" target="_blank" rel="noopener" title="paragraph S7.T2">Rajbhandari et al. 2019, Table 2</a></span></span>.
+billion</span><label id="note-39" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.T2" target="_blank" rel="noopener" title="paragraph S7.T2">Rajbhandari et al. 2019, Table 2</a></span></span>.
 That is 65 and 82% <span class="calc">Measured against calculated size
 of the model | 1.3 ÷ 2 = 65%, and 6.2 ÷ 7.6 = 82%</span>. Their
 calculation counted only the weights and training values, so a part of
@@ -1499,7 +1503,7 @@ training. If it is trained too, it can need as much as the language
 model. For one encoder on volumes of 480 × 480 × 240 voxels, <span
 class="claim" src="2612.00288v1#A2.T6">a peak of 54.5 to 57.5 GiB was
 measured without
-recomputation</span><label id="note-40" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.00288v1#A2.T6" target="_blank" rel="noopener" title="paragraph A2.T6">Yu et al. 2026, Table S6</a></span></span>
+recomputation</span><label id="note-40" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.00288v1#A2.T6" target="_blank" rel="noopener" title="paragraph A2.T6">Yu et al. 2026, Table S6</a></span></span>
 for one volume, which is 59 to 62 GB <span class="calc">The same in GB |
 54.5 GiB × 1.074 = 59 GB, and 57.5 GiB × 1.074 = 62 GB</span>. It was
 trained with LoRA in 32 bits. In that form it would not fit on the
@@ -1534,7 +1538,7 @@ tabindex="0">data parallelism</span>.</p>
 <p><strong>Sent: the gradients of the trained weights,</strong> once in
 each step. The sum over all GPUs moves <span class="claim"
 src="1910.02054v3#S7.SS1.p2">twice the amount of the
-gradients</span><label id="note-41" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS1.p2" target="_blank" rel="noopener" title="paragraph S7.SS1.p2">Rajbhandari et al. 2019, Section 7.1 Data Parallel Communication Volume</a></span></span>.
+gradients</span><label id="note-41" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS1.p2" target="_blank" rel="noopener" title="paragraph S7.SS1.p2">Rajbhandari et al. 2019, Section 7.1 Data Parallel Communication Volume</a></span></span>.
 With LoRA this is 0.17 GB, and in full training 32 GB <span
 class="calc">Data sent by each GPU in one step | The sum of the
 gradients moves each of them about twice (2 bytes per number) | LoRA:
@@ -1565,7 +1569,7 @@ data-def="ZeRO, the Zero Redundancy Optimizer: sharded data parallelism in three
 tabindex="0">ZeRO</span> removes these copies. Each GPU keeps only its
 part of them, and <span class="claim" src="1910.02054v3#S5.SS3.p1">the
 memory falls with the number of
-GPUs</span><label id="note-42" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Rajbhandari et al. 2019, Section 5.3 P p : Parameter Partitioning</a></span></span>.
+GPUs</span><label id="note-42" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S5.SS3.p1" target="_blank" rel="noopener" title="paragraph S5.SS3.p1">Rajbhandari et al. 2019, Section 5.3 P p : Parameter Partitioning</a></span></span>.
 PyTorch contains the same idea under the name <span class="term"
 data-def="Fully Sharded Data Parallel: PyTorch’s sharded data parallelism. With full sharding each GPU holds a fraction of the parameters, gradients, and optimiser states and gathers a layer’s parameters before using it, as in ZeRO stage 3."
 tabindex="0">fully sharded data parallel</span>, in which <span
@@ -1574,14 +1578,14 @@ class="claim" src="2304.11277v2#S3.SS2.p1">each of
 GPUs holds the fraction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">1/W</annotation></semantics></math>
 of the
-model</span><label id="note-43" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Zhao et al. 2023b, 3.2. Sharding Strategies</a></span></span>.</p>
+model</span><label id="note-43" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2304.11277v2#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Zhao et al. 2023b, 3.2. Sharding Strategies</a></span></span>.</p>
 <p><strong>Sent: the gradients and the weights.</strong> Before a layer
 is calculated, its weights are collected from all GPUs, and they are
 dropped afterwards. This happens in the forward and in the backward
 pass. Together with the gradients, <span class="claim"
 src="1910.02054v3#S7.SS2.SSS2.p2">one and a half times as much is sent
 as in the plain
-method</span><label id="note-44" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p2">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>,
+method</span><label id="note-44" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.SS2.SSS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.SSS2.p2">Rajbhandari et al. 2019, Section 7.2 ZeRO -DP Communication Volume, ’7.2.2 Communication Volume with P o ​ s + g +…</a></span></span>,
 about 48 GB <span class="calc">Data sent with all parts divided | Three
 times 8.03 billion × 2 bytes = 48 GB</span>.</p>
 <p>Papers name three stages of ZeRO. Stage 1 divides the averages and
@@ -1608,13 +1612,13 @@ still make it fail. A count by other authors confirms the order of size.
 For 7 billion parameters on eight GPUs they calculate <span
 class="claim" src="2405.09673v2#A8.SS2.p3">about 14 GB on each, without
 intermediate
-results</span><label id="note-45" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A8.SS2.p3" target="_blank" rel="noopener" title="paragraph A8.SS2.p3">Biderman et al. 2024, H.2 Training on Multiple GPUs with Fully Sharded Data Parallelism</a></span></span>.</p>
+results</span><label id="note-45" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.09673v2#A8.SS2.p3" target="_blank" rel="noopener" title="paragraph A8.SS2.p3">Biderman et al. 2024, H.2 Training on Multiple GPUs with Fully Sharded Data Parallelism</a></span></span>.</p>
 </div>
 <p>The method also makes LoRA possible for models whose fixed weights
 are too large for one GPU. CT-CHAT with 70 billion parameters was
 trained <span class="claim" src="2403.17834v5#Sx4.SSx12.p1">in this way
 on four
-GPUs</span><label id="note-46" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx12.p1">Hamamci et al. 2024b, Computational hardware and software</a></span></span>.
+GPUs</span><label id="note-46" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2403.17834v5#Sx4.SSx12.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx12.p1">Hamamci et al. 2024b, Computational hardware and software</a></span></span>.
 <a class="lec" href="../p3-2-adaptation/index.html" title="3D chest CT vision–language models, Lecture 3.2">Lecture 3.2</a>
 <a class="lec" href="../p3-2-adaptation/index.html#memory" title="Fine-tuning of the language model, section 2">§2</a>
 gives its memory. The fixed weights have no gradients, but they too have
@@ -1658,7 +1662,7 @@ GB</span>.</p>
 <td style="text-align: right;">44 GB</td>
 <td style="text-align: left;"><span class="claim"
 src="1910.02054v3#S7.p1">the
-same</span><label id="note-47" for="sn-68" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Rajbhandari et al. 2019, Section 7 Communication Analysis of ZeRO -DP</a></span></span></td>
+same</span><label id="note-47" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S7.p1" target="_blank" rel="noopener" title="paragraph S7.p1">Rajbhandari et al. 2019, Section 7 Communication Analysis of ZeRO -DP</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">2</td>
@@ -1704,11 +1708,11 @@ matrix, and all of them work on the same scan at the same time.</p>
 <p><strong>Sent: intermediate results, in every layer.</strong> Each
 layer needs <span class="claim" src="1909.08053v4#S3.p4">two sums in the
 forward and two in the backward
-pass</span><label id="note-48" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>
+pass</span><label id="note-48" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1909.08053v4#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Shoeybi et al. 2019, Section 3 Model Parallel Transformers</a></span></span>
 over all GPUs, and each sum covers the vectors of all tokens.
 Recomputation adds <span class="claim" src="1910.02054v3#S8.p3">two more
 for the second forward
-pass</span><label id="note-49" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S8.p3" target="_blank" rel="noopener" title="paragraph S8.p3">Rajbhandari et al. 2019, Section 8 Communication Analysis of ZeRO -R</a></span></span>.
+pass</span><label id="note-49" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/1910.02054v3#S8.p3" target="_blank" rel="noopener" title="paragraph S8.p3">Rajbhandari et al. 2019, Section 8 Communication Analysis of ZeRO -R</a></span></span>.
 For one scan, these are about 44 GB in 192 separate exchanges <span
 class="calc">Data sent with divided matrices | Vectors of all tokens:
 14,138 × 4,096 × 2 bytes = 116 MB | 6 sums per layer × 32 layers × 2 ×
@@ -1728,7 +1732,7 @@ cannot begin before the first has finished. With a single scan in a
 step, each of two GPUs is idle for half of the time. The idle share
 falls only if <span class="claim" src="2104.04473v5#S2.SS2.SSS1.p1">many
 scans follow each other in one
-step</span><label id="note-50" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.1. Default Schedule’</a></span></span>,
+step</span><label id="note-50" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2104.04473v5#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.1. Default Schedule’</a></span></span>,
 and then their intermediate results have to be kept at the same
 time.</p>
 <p>For 8 billion weights neither is needed. Developers of models with
@@ -1772,12 +1776,12 @@ one GPU. With 13,824 visual tokens and recomputation it is not.</p>
 Attention, each GPU keeps its queries, and <span class="claim"
 src="2310.01889v4#abstract">the blocks of keys and values are passed
 from GPU to GPU while the attention is
-calculated</span><label id="note-51" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.01889v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2023d, abstract</a></span></span>.
+calculated</span><label id="note-51" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.01889v4#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liu et al. 2023d, abstract</a></span></span>.
 The length of the input can then grow with the number of GPUs. In
 DeepSpeed-Ulysses, all GPUs exchange their parts once before the
 attention, so that <span class="claim" src="2309.14509v2#S1.p4">each
 receives all tokens but only some of the
-heads</span><label id="note-52" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.14509v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Jacobs et al. 2023, Section 1 Introduction</a></span></span>.
+heads</span><label id="note-52" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2309.14509v2#S1.p4" target="_blank" rel="noopener" title="paragraph S1.p4">Jacobs et al. 2023, Section 1 Introduction</a></span></span>.
 A second exchange restores the division by tokens. The number of heads
 then limits the number of GPUs.</p>
 <p>The term sequence parallelism also has a narrower meaning.
@@ -1785,7 +1789,7 @@ Korthikanti and others use it for a supplement to divided matrices. Some
 intermediate results that every GPU would otherwise hold in full are
 divided along the tokens, and <span class="claim"
 src="2205.05198v1#S4.SS2.SSS2.p6">the amount sent does not
-grow</span><label id="note-53" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p6">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>.
+grow</span><label id="note-53" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.05198v1#S4.SS2.SSS2.p6" target="_blank" rel="noopener" title="paragraph S4.SS2.SSS2.p6">Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’</a></span></span>.
 When a paper uses the term, its text has to show which meaning is
 intended.</p>
 <p>We found no CT report model in the held papers that was trained with
@@ -1874,10 +1878,10 @@ describes a training in which the model writes several reports for the
 same scan and learns from their rewards. The hospital of that lecture
 samples eight reports for each scan. The report model Astra used <span
 class="claim" src="2605.31437v3#S4.SS5.SSS1.p1">the same
-number</span><label id="note-54" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31437v3#S4.SS5.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.SSS1.p1">Wang et al. 2026b, Section 4.5 Implementation details, ‘4.5.1 Training settings’</a></span></span>,
+number</span><label id="note-54" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.31437v3#S4.SS5.SSS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS5.SSS1.p1">Wang et al. 2026b, Section 4.5 Implementation details, ‘4.5.1 Training settings’</a></span></span>,
 and NV-Reason-CT <span class="claim" src="2609.27511v2#S3.SS9.p3">16
 answers for each
-request</span><label id="note-55" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p3" target="_blank" rel="noopener" title="paragraph S3.SS9.p3">Myronenko et al. 2026, Section 3.9 Training and implementation details</a></span></span>.</p>
+request</span><label id="note-55" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS9.p3" target="_blank" rel="noopener" title="paragraph S3.SS9.p3">Myronenko et al. 2026, Section 3.9 Training and implementation details</a></span></span>.</p>
 <p>The step then has a new part, the writing. A model writes word by
 word and stores the keys and values of all earlier tokens, its <span
 class="term"
@@ -1907,7 +1911,7 @@ seconds</span>.</p>
 class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p1">recognise
 a common beginning and use its stored blocks
-again</span><label id="note-56" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener" title="paragraph p1">Automatic Prefix Caching¶, Automatic Prefix Caching</a></span></span>,
+again</span><label id="note-56" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener" title="paragraph p1">Automatic Prefix Caching¶, Automatic Prefix Caching</a></span></span>,
 a method called <span class="term"
 data-def="Sharing one stored KV cache of a common prefix among sequences, at once (a GRPO group sampled for the same CT) or across later requests that start with the same tokens, which saves its memory and its prefill."
 tabindex="0">prefix caching</span>. According to its documentation, the
@@ -1929,14 +1933,14 @@ different ways. A study on the organisation of such trainings notes that
 <span class="claim" src="2409.19256v2#S2.SS3.p2">passing the changed
 weights of a model with 70 billion parameters from one group of GPUs to
 another moves 140 GB each
-time</span><label id="note-57" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Sheng et al. 2024, 2.3. RLHF Characteristics</a></span></span>.
+time</span><label id="note-57" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2409.19256v2#S2.SS3.p2" target="_blank" rel="noopener" title="paragraph S2.SS3.p2">Sheng et al. 2024, 2.3. RLHF Characteristics</a></span></span>.
 A small group avoids this if the same GPU writes and trains in turn.
 With LoRA only the small matrices change.</p>
 <p>The number of reports in a group can also be limited by the memory.
 In a training on chest X-rays with a model of 7 billion parameters,
 <span class="claim" src="2607.10147v2#Pt0.A5.p1">GPUs with 32 GB allowed
 no more than
-four</span><label id="note-58" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.10147v2#Pt0.A5.p1" target="_blank" rel="noopener" title="paragraph Pt0.A5.p1">Guo et al. 2026a, Appendix 0.E Impact of Group Size on Stability</a></span></span>.</p>
+four</span><label id="note-58" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.10147v2#Pt0.A5.p1" target="_blank" rel="noopener" title="paragraph Pt0.A5.p1">Guo et al. 2026a, Appendix 0.E Impact of Group Size on Stability</a></span></span>.</p>
 <div class="take">
 <p>When several reports are sampled for one scan, check that the program
 reads the scan only once. Otherwise the same scan is read again for
@@ -2309,9 +2313,9 @@ What each main statement rests on
 <td style="text-align: left;">601, 192, 134, and 22 GB for one step</td>
 <td style="text-align: left;">calculated by us</td>
 <td style="text-align: left;">structure of Llama
-3.1<label id="note-59" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,
+3.1<label id="note-59" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span>,
 bytes per
-weight<label id="note-60" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>, <em>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</em></span></span></td>
+weight<label id="note-60" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener" data-title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models" data-authors="Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He">Rajbhandari et al. 2019</a>, <em>ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</em></span></span></td>
 <td style="text-align: left;">without encoder and temporary values</td>
 </tr>
 <tr class="even">
@@ -2319,7 +2323,7 @@ weight<label id="note-60" for="sn-85" class="margin-toggle sidenote-number"></la
 weights on slices</td>
 <td style="text-align: left;">measured by the authors</td>
 <td
-style="text-align: left;">DeepTumorVQA<label id="note-61" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>, <em>DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents</em></span></span>,
+style="text-align: left;">DeepTumorVQA<label id="note-61" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.09679" target="_blank" rel="noopener" data-title="DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents" data-authors="Yixiong Chen, Wenjie Xiao, Pedro R. A. S. Bassi, and 7 others">Chen et al. 2026a</a>, <em>DeepTumorVQA: A Hierarchical 3D CT Benchmark for Stage-Wise Evaluation of Medical VLMs and Tool-Augmented Agents</em></span></span>,
 preprint</td>
 <td style="text-align: left;">cause of the difference not stated</td>
 </tr>
@@ -2328,7 +2332,7 @@ preprint</td>
 whole CT, in use</td>
 <td style="text-align: left;">measured by the authors</td>
 <td
-style="text-align: left;">ORCA<label id="note-62" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>, <em>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression</em></span></span>,
+style="text-align: left;">ORCA<label id="note-62" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>, <em>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression</em></span></span>,
 preprint</td>
 <td style="text-align: left;">not a training</td>
 </tr>
@@ -2344,7 +2348,7 @@ style="text-align: left;">ZeRO<sup class="sn-ref"><a href="#note-60" title="Same
 <td style="text-align: left;">Encoder with 54.5 to 57.5 GiB</td>
 <td style="text-align: left;">measured by the authors</td>
 <td
-style="text-align: left;">ULTRA<label id="note-63" for="sn-89" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.00288" target="_blank" rel="noopener" data-title="ULTRA: A Unified Lifted Transformer for 3D CT Vision-Language Pretraining with 2D X-rays" data-authors="Yinghong Yu, Tianming Du, Simon Ging, and 11 others">Yu et al. 2026</a>, <em>ULTRA: A Unified Lifted Transformer for 3D CT Vision-Language Pretraining with 2D X-rays</em></span></span>,
+style="text-align: left;">ULTRA<label id="note-63" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.00288" target="_blank" rel="noopener" data-title="ULTRA: A Unified Lifted Transformer for 3D CT Vision-Language Pretraining with 2D X-rays" data-authors="Yinghong Yu, Tianming Du, Simon Ging, and 11 others">Yu et al. 2026</a>, <em>ULTRA: A Unified Lifted Transformer for 3D CT Vision-Language Pretraining with 2D X-rays</em></span></span>,
 preprint</td>
 <td style="text-align: left;">32 bits, no recomputation</td>
 </tr>
@@ -2353,7 +2357,7 @@ preprint</td>
 <td style="text-align: left;">measured by the authors</td>
 <td style="text-align: left;">Table 42 of a study on scans of several
 body
-regions<label id="note-64" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02207" target="_blank" rel="noopener" data-title="A generalizable vision-language CT foundation model for real-world clinical utility" data-authors="Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others">Zhuang et al. 2026</a>, <em>A generalizable vision-language CT foundation model for real-world clinical utility</em></span></span>,
+regions<label id="note-64" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02207" target="_blank" rel="noopener" data-title="A generalizable vision-language CT foundation model for real-world clinical utility" data-authors="Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others">Zhuang et al. 2026</a>, <em>A generalizable vision-language CT foundation model for real-world clinical utility</em></span></span>,
 preprint</td>
 <td style="text-align: left;">one hospital, not a training</td>
 </tr>
@@ -2413,30 +2417,30 @@ and training values, with a clear count of the memory of a
 training<sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.</li>
 <li>Zhao et al. (2023): <em>PyTorch FSDP</em>, the same idea as a part
 of PyTorch, with practical
-experience<label id="note-65" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023b</a>, <em>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</em></span></span>.</li>
+experience<label id="note-65" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener" data-title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel" data-authors="Yanli Zhao, Andrew Gu, Rohan Varma, and 15 others">Zhao et al. 2023b</a>, <em>PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</em></span></span>.</li>
 <li>Korthikanti et al. (2022): <em>Reducing Activation Recomputation in
 Large Transformer Models</em>, the count of the intermediate results and
 a selection of what to calculate
 twice<sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>.</li>
 <li>Dao et al. (2022): <em>FlashAttention</em>, attention in
-blocks<label id="note-66" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.</li>
+blocks<label id="note-66" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.</li>
 <li>Chen et al. (2016): <em>Training Deep Nets with Sublinear Memory
 Cost</em>, the origin of
-recomputation<label id="note-67" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1604.06174" target="_blank" rel="noopener" data-title="Training Deep Nets with Sublinear Memory Cost" data-authors="Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin">Chen et al. 2016</a>, <em>Training Deep Nets with Sublinear Memory Cost</em></span></span>.</li>
+recomputation<label id="note-67" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1604.06174" target="_blank" rel="noopener" data-title="Training Deep Nets with Sublinear Memory Cost" data-authors="Tianqi Chen, Bing Xu, Chiyuan Zhang, Carlos Guestrin">Chen et al. 2016</a>, <em>Training Deep Nets with Sublinear Memory Cost</em></span></span>.</li>
 <li>Shoeybi et al. (2019): <em>Megatron-LM</em>, the division of
-matrices<label id="note-68" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener" data-title="Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism" data-authors="Mohammad Shoeybi, Mostofa Patwary, Raul Puri, and 3 others">Shoeybi et al. 2019</a>, <em>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</em></span></span>.</li>
+matrices<label id="note-68" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener" data-title="Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism" data-authors="Mohammad Shoeybi, Mostofa Patwary, Raul Puri, and 3 others">Shoeybi et al. 2019</a>, <em>Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</em></span></span>.</li>
 <li>Liu et al. (2023): <em>Ring Attention</em>, and Jacobs et
 al. (2023): <em>DeepSpeed-Ulysses</em>, two ways to divide a long
-input<label id="note-69" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.01889" target="_blank" rel="noopener" data-title="Ring Attention with Blockwise Transformers for Near-Infinite Context" data-authors="Hao Liu, Matei Zaharia, Pieter Abbeel">Liu et al. 2023d</a>, <em>Ring Attention with Blockwise Transformers for Near-Infinite Context</em></span></span><label id="note-70" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.14509" target="_blank" rel="noopener" data-title="DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models" data-authors="Sam Ade Jacobs, Masahiro Tanaka, Chengming Zhang, and 4 others">Jacobs et al. 2023</a>, <em>DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models</em></span></span>.</li>
+input<label id="note-69" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2310.01889" target="_blank" rel="noopener" data-title="Ring Attention with Blockwise Transformers for Near-Infinite Context" data-authors="Hao Liu, Matei Zaharia, Pieter Abbeel">Liu et al. 2023d</a>, <em>Ring Attention with Blockwise Transformers for Near-Infinite Context</em></span></span><label id="note-70" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.14509" target="_blank" rel="noopener" data-title="DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models" data-authors="Sam Ade Jacobs, Masahiro Tanaka, Chengming Zhang, and 4 others">Jacobs et al. 2023</a>, <em>DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models</em></span></span>.</li>
 <li>Chen et al. (2026): <em>DeepTumorVQA</em>. Its appendix reports
 memory and hours of a training on CT
 slices<sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup>.</li>
 <li>Maye-Lasserre et al. (2026): <em>CLarGen</em>, a report system with
 very few trained
-parameters<label id="note-71" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>, <em>Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation</em></span></span>.</li>
+parameters<label id="note-71" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.30984" target="_blank" rel="noopener" data-title="Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation" data-authors="Tom Maye-Lasserre, Yitong Li, Bailiang Jian, and 3 others">Maye-Lasserre et al. 2026</a>, <em>Generating Reports or Repeating Templates? Measuring and Mitigating Template Collapse in 3D CT Report Generation</em></span></span>.</li>
 <li>Cardoso et al. (2022): <em>MONAI</em>, with tools for storing
 prepared
-scans<label id="note-72" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener" data-title="MONAI: An open-source framework for deep learning in healthcare" data-authors="M. Jorge Cardoso, Wenqi Li, Richard Brown, and 54 others">Cardoso et al. 2022</a>, <em>MONAI: An open-source framework for deep learning in healthcare</em></span></span>.</li>
+scans<label id="note-72" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.02701" target="_blank" rel="noopener" data-title="MONAI: An open-source framework for deep learning in healthcare" data-authors="M. Jorge Cardoso, Wenqi Li, Richard Brown, and 54 others">Cardoso et al. 2022</a>, <em>MONAI: An open-source framework for deep learning in healthcare</em></span></span>.</li>
 </ul>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../p4-4-evaluation/index.html">← Lecture 4.4: Evaluation of generated reports</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p5-1-capstone-data-encoders/index.html">Lecture 5.1: Design of a CT report generator →</a></span></nav>
@@ -3133,6 +3137,6 @@ scans<label id="note-72" for="sn-103" class="margin-toggle sidenote-number"></la
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2026-12-27 · 81 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2026-12-28 · 82 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

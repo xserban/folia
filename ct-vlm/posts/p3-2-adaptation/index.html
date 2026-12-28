@@ -582,7 +582,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.28"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.29"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1318,10 +1318,10 @@ Input of every layer: 4,096 × 2 bytes × 14,138 × 32 = 3.7 GB | One layer
 in full: 139,264 bytes × 14,138 = 2.0 GB | Together 5.7 GB</span>. The
 price is time. A study with a 4-billion model on slices of CT states
 that recomputation <span class="claim"
-src="2605.09679v1#A5.SS3.SSS0.Px7.p1">roughly halves the memory and
-makes the training about 30%
+src="2605.09679v1#A5.SS3.SSS0.Px7.p1">roughly halves the peak memory of
+the GPU, which also holds the weights, and makes the training about 30%
 longer</span><label id="note-60" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.09679v1#A5.SS3.SSS0.Px7.p1" target="_blank" rel="noopener" title="paragraph A5.SS3.SSS0.Px7.p1">Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Gradient checkpointing and flash attention’</a></span></span>.
-The authors do not say how they found this value.</p>
+The authors do not say how they found these values.</p>
 <p>The output layer adds a small amount. It gives a score to each entry
 of the vocabulary, but only the 250 positions of the report enter the
 loss, which requires 0.3 GB <span class="calc">Scores of the output
@@ -3809,6 +3809,6 @@ training<label id="note-112" for="sn-248" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.28 · 2026-12-27 · 182 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.29 · 2026-12-28 · 182 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
