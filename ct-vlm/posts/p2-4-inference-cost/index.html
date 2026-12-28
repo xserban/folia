@@ -582,7 +582,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -890,8 +890,9 @@ billion parameters occupy 16 GB. The cache of one CT with 13,824 visual
 tokens adds 1.8 GB, and it grows in proportion to the number of tokens.
 During the prefill, temporary values are needed as well. In the
 published measurement of ORCA, the peak was 9.2 GB above weights and
-cache together. We attribute this difference to such values. Without
-compression, the model did not fit on a GPU of 24 GB.</p>
+cache together. The paper does not divide it further, and such values
+are the probable cause. Without compression, the model did not fit on a
+GPU of 24 GB.</p>
 </div>
 <h3 id="weights">Weights</h3>
 <p>The weights are stored once, however many scans are processed. Their
@@ -991,11 +992,11 @@ compression</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-
 The largest amount of memory in use was <span class="claim"
 src="2608.00345v1#Sx4.T8">27.1
 GB</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
-The difference of 9.2 GB <span class="calc">Temporary values at the peak
-| Weights and cache: 16.06 + 1.82 = 17.88 GB | 27.1 − 17.9 = 9.2
-GB</span> is not divided further in the paper. We attribute it to
-temporary values, the intermediate results of the layers that are
-discarded after use. The table supports this, because the difference
+The difference of 9.2 GB <span class="calc">Memory at the peak beyond
+weights and cache | Weights and cache: 16.06 + 1.82 = 17.88 GB | 27.1 −
+17.9 = 9.2 GB</span> is not divided further in the paper. Temporary
+values, the intermediate results of the layers that are discarded after
+use, are the probable cause. The table fits this, because the difference
 almost vanishes with a short input. With 216 visual tokens it is 0.2 GB
 <span class="calc">The same difference with 216 visual tokens | 16.3 −
 16.06 − 0.04 = 0.2 GB</span>.</p>
@@ -1198,12 +1199,14 @@ the two shares, from the full values of the data sheet to a quarter of
 the speed of reading. A result that depends on them is given for 40 and
 50% first, and then as the range over the four combinations. The range
 shows how sensitive a result is. It is not a limit, because a real
-system can lie outside. With the two shares measured on the L4, 24 and
-65%, compression by 64 would save 41% of a report, slightly more than in
-any of the four <span class="calc">Saving with the shares measured on
-the L4 | 24% of the computing and 65% of the reading rate, used for the
-H100 | All tokens: 1.03 s + 250 × 7.73 ms = 2.96 s | 216 tokens: 0.02 s
-+ 250 × 6.91 ms = 1.74 s | Saving: 41%</span>.</p>
+system can lie outside. The two shares from the L4 are no measurements
+either. The 24% rest on our count of operations, and the 65% are a lower
+limit from another prefill. If both held for the H100, compression by 64
+would save 41% of a report, slightly more than in any of the four <span
+class="calc">Saving with the shares estimated from the L4 | 24% of the
+computing and 65% of the reading rate, used for the H100 as an example |
+All tokens: 1.03 s + 250 × 7.73 ms = 2.96 s | 216 tokens: 0.02 s + 250 ×
+6.91 ms = 1.74 s | Saving: 41%</span>.</p>
 <div id="fig-limits" class="figure" data-widget="limits">
 <p><strong>Figure 1.</strong> What each phase waits for. Time for
 computing and for reading from memory, for the prefill of one CT and for
@@ -2246,8 +2249,9 @@ the batch cannot be compared with any other.</p>
 <li><strong>The memory holds weights, cache, and temporary
 values.</strong> For Llama 3.1 8B in 16 bits, the weights need 16.06 GB
 and the cache of one CT with 13,888 tokens 1.82 GB. The measured maximum
-was 27.1 GB. We attribute the difference to temporary values, which the
-paper does not list (<a class="lec self" href="#memory">§1</a>).</li>
+was 27.1 GB. The paper does not say what the other 9.2 GB contained.
+Temporary values are the probable cause
+(<a class="lec self" href="#memory">§1</a>).</li>
 <li><strong>Reading a CT costs about 244 trillion operations.</strong>
 Four fifths grow in proportion to the tokens and one fifth with their
 square
@@ -2460,8 +2464,9 @@ Compression by 64 leaves little of a nodule of 6 mm (see
 cache follows from the structure of the model and was confirmed by one
 measurement. The times are estimates for an H100 with two assumed shares
 of the peak. They show the direction of an effect and its size only
-roughly. We hold no measurement of them. On the L4, the shares were 24
-and 65% in place of the assumed 40 and 50%
+roughly. We hold no measurement of them. From two measurements on the L4
+we estimate 24% for the computing and at least 65% for the reading, in
+place of the assumed 40 and 50%
 (<a class="lec self" href="#time">§3</a>).</li>
 <li><strong>Measured once.</strong> All measured times that separate
 prefill and report come from one table with one language model. The
@@ -3361,6 +3366,6 @@ CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></s
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2026-12-28 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2026-12-28 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

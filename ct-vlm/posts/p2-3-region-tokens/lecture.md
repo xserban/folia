@@ -1,6 +1,6 @@
 # Region Tokens and Tests of Image Dependence
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.26 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how visual tokens are formed for single organs, and how one tests whether a statement of a model depends on the scan. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation, which compares the effect of an erased organ with that of a control), or Research (opens the constructed model of scores and the loss for dependence as formulas). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, Lecture 1.3 on scores, and Lecture 2.1 on the number of tokens.*
@@ -411,21 +411,23 @@ The loss fixes a sufficient difference and not the largest one. A probability 2.
 
 ## 6. A set of tests
 
-**In short.** Each failure needs its own test, and no single number covers them. We propose five tests for a paper on a model for chest CT. Each has been used in at least one published study. One study used all five kinds, but no single model in it went through all of them.
+**In short.** Each failure needs its own test, and no single number covers them. For a paper on a model for chest CT, we propose tests that answer five questions. Each has been used in at least one published study. One study has a test for each of the five, but no single model in it went through all of them.
 
 ### One test for each question
 
-The tests of §4 can be ordered by the question that they answer. The set in this table is our proposal: all five for the same model. The study of ORGANIC-3D contains every kind of test, but it divides them. The lesion and the side were tested only for encoders, and withdrawn statements only for models that answer questions.
+The tests of §4 can be ordered by the question that they answer. The set in this table is our proposal: a test for each of five questions, all for the same model. The second and third row are variants of the first. The study of ORGANIC-3D has a test for each question, but it divides them. The lesion and the side were tested only for encoders, and withdrawn statements only for models that answer questions.
 
-| Question                                | Test                                                      | Used by                                                                                                                                | What it leaves open                                          |
-|:----------------------------------------|:----------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------|
-| Does the score need the patient’s scan? | the scan of another patient, for every entry of the image | ORGANIC-3D (Liu et al. 2026b), Wang and colleagues (Wang et al. 2026h), ConDiff (Li et al. 2026b), Ker-VLJEPA (Bumgardner et al. 2026) | which part of the scan is used                               |
-| Does the statement need its organ?      | target organ erased, minus control organ erased           | ORGANIC-3D (Liu et al. 2026b)                                                                                                          | whether the finding or another sign in the organ is used     |
-| Does it need the lesion?                | lesion erased, against the same edit at a healthy place   | ORGANIC-3D, for encoders (Liu et al. 2026b)                                                                                            | by how much the score falls, and findings without an outline |
-| Does it use the side?                   | side exchanged in the sentence, left and right separately | ORGANIC-3D, for encoders (Liu et al. 2026b)                                                                                            | which side is written in a report                            |
-| Does it need accompanying findings?     | matched pairs of patients                                 | ORGANIC-3D (Liu et al. 2026b)                                                                                                          | differences that no label records                            |
+| Question                                      | Test                                                                | Used by                                                                      | What it leaves open                                                                                   |
+|:----------------------------------------------|:--------------------------------------------------------------------|:-----------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------|
+| Does the score need the patient’s scan?       | the scan of another patient, for every entry of the image           | Wang and colleagues (Wang et al. 2026h), Ker-VLJEPA (Bumgardner et al. 2026) | which part of the scan is used                                                                        |
+| The same, without a second run                | the finished report, compared with the reference of another patient | ORGANIC-3D (Liu et al. 2026b)                                                | the same. It equals the first row only if the scan is the one input that differs between the patients |
+| Does the writing need one of several entries? | another patient’s scan for this entry alone, the others kept        | ConDiff, for the visual tokens with the plan kept (Li et al. 2026b)          | whether the scan is used through the other entries                                                    |
+| Does the statement need its organ?            | target organ erased, minus control organ erased                     | ORGANIC-3D (Liu et al. 2026b)                                                | whether the finding or another sign in the organ is used                                              |
+| Does it need the lesion?                      | lesion erased, against the same edit at a healthy place             | ORGANIC-3D, for encoders (Liu et al. 2026b)                                  | by how much the score falls, and findings without an outline                                          |
+| Does it use the side?                         | side exchanged in the sentence, left and right separately           | ORGANIC-3D, for encoders (Liu et al. 2026b)                                  | which side is written in a report                                                                     |
+| Does it need accompanying findings?           | matched pairs of patients                                           | ORGANIC-3D (Liu et al. 2026b)                                                | differences that no label records                                                                     |
 
-Four of the five rows rest on this study alone, among the papers that we hold for chest CT. The tests therefore still need to be repeated by a group that does not test its own model.
+The last four rows rest on this study alone, among the papers that we hold for chest CT. The tests therefore still need to be repeated by a group that does not test its own model.
 
 Choose the test by its question, and write beside the result what this test leaves open. Check also whether all tests were run on the same model.
 

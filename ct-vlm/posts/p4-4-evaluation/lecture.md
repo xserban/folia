@@ -1,6 +1,6 @@
 # Evaluation of Generated Reports
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.26 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-4-evaluation/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Buess et al. 2026 (POLAR), Section 3.1 Multi-Modal Data Sources], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how generated reports on chest CT are scored, which errors each kind of score misses, how well the scores agree with radiologists, and what remains of them without the scan. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on five candidate reports and the studies on CT), or Research (opens the formula of the CRG score). Closed boxes hold further published values, the studies with readers, and a table of evidence for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on labels, F1, and uncertainty, and Lecture 3.3 on the errors of reports.*
@@ -422,7 +422,7 @@ With noise, GREEN behaves differently. It hardly changes for one variant, from 0
 
 The scores for wording are no better: BLEU-4 is about 0.20 [Liang et al. 2026b, Table 2] with the right scan and 0.18 with a wrong one.
 
-Released models have such floors as well. The authors of ORGANIC-3D built reports from the answers of each model and also compared them with another patient (Liu et al. 2026b). CT-CHAT kept an F1 of 0.275 of its 0.405, and NV-Reason-CT 0.227 of its 0.600 (see Lecture 2.3 §4).
+Released models have such floors as well. The authors of ORGANIC-3D built reports from the answers of each model and also compared them with the reference of another patient (Liu et al. 2026b). CT-CHAT kept an F1 of 0.275 of its 0.405, and NV-Reason-CT 0.227 of its 0.600 (see Lecture 2.3 §4).
 
 Noise is a poor substitute for an exchanged scan, because it can also destroy the language. Use the scan of another patient, and report the difference for each metric.
 

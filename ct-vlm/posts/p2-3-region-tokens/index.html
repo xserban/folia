@@ -592,7 +592,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2314,19 +2314,20 @@ probability 2.7 times as high on the own scan ends the demand.</p>
 <h2>6. A set of tests</h2>
 <div class="l1">
 <p><strong>In short.</strong> Each failure needs its own test, and no
-single number covers them. We propose five tests for a paper on a model
-for chest CT. Each has been used in at least one published study. One
-study used all five kinds, but no single model in it went through all of
-them.</p>
+single number covers them. For a paper on a model for chest CT, we
+propose tests that answer five questions. Each has been used in at least
+one published study. One study has a test for each of the five, but no
+single model in it went through all of them.</p>
 </div>
 <h3 id="one-test-for-each-question">One test for each question</h3>
 <p>The tests of
 <a class="lec self" href="#tests-by-editing-the-image">§4</a> can be
 ordered by the question that they answer. The set in this table is our
-proposal: all five for the same model. The study of ORGANIC-3D contains
-every kind of test, but it divides them. The lesion and the side were
-tested only for encoders, and withdrawn statements only for models that
-answer questions.</p>
+proposal: a test for each of five questions, all for the same model. The
+second and third row are variants of the first. The study of ORGANIC-3D
+has a test for each question, but it divides them. The lesion and the
+side were tested only for encoders, and withdrawn statements only for
+models that answer questions.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2348,13 +2349,30 @@ answer questions.</p>
 scan?</td>
 <td style="text-align: left;">the scan of another patient, for every
 entry of the image</td>
-<td
-style="text-align: left;">ORGANIC-3D<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
-Wang and
+<td style="text-align: left;">Wang and
 colleagues<sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>,
-ConDiff<sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>,
-Ker-VLJEPA<label id="note-63" for="sn-156" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-156" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.23308" target="_blank" rel="noopener" data-title="Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression" data-authors="V. K. Cody Bumgardner, Mitchell A. Klusty, Mahmut S. Gokmen, Evan W. Damron">Bumgardner et al. 2026</a>, <em>Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression</em></span></span></td>
+Ker-VLJEPA<label id="note-63" for="sn-154" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.23308" target="_blank" rel="noopener" data-title="Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression" data-authors="V. K. Cody Bumgardner, Mitchell A. Klusty, Mahmut S. Gokmen, Evan W. Damron">Bumgardner et al. 2026</a>, <em>Curriculum-Driven 3D CT Report Generation via Language-Free Visual Grafting and Zone-Constrained Compression</em></span></span></td>
 <td style="text-align: left;">which part of the scan is used</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The same, without a second run</td>
+<td style="text-align: left;">the finished report, compared with the
+reference of another patient</td>
+<td
+style="text-align: left;">ORGANIC-3D<sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup></td>
+<td style="text-align: left;">the same. It equals the first row only if
+the scan is the one input that differs between the patients</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Does the writing need one of several
+entries?</td>
+<td style="text-align: left;">another patient’s scan for this entry
+alone, the others kept</td>
+<td style="text-align: left;">ConDiff, for the visual tokens with the
+plan
+kept<sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
+<td style="text-align: left;">whether the scan is used through the other
+entries</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Does the statement need its organ?</td>
@@ -2391,8 +2409,8 @@ style="text-align: left;">ORGANIC-3D<sup class="sn-ref"><a href="#note-2" title=
 </tr>
 </tbody>
 </table>
-<p>Four of the five rows rest on this study alone, among the papers that
-we hold for chest CT. The tests therefore still need to be repeated by a
+<p>The last four rows rest on this study alone, among the papers that we
+hold for chest CT. The tests therefore still need to be repeated by a
 group that does not test its own model.</p>
 <div class="take">
 <p>Choose the test by its question, and write beside the result what
@@ -3535,6 +3553,6 @@ method<label id="note-71" for="sn-173" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2026-12-28 · 153 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-28 · 153 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

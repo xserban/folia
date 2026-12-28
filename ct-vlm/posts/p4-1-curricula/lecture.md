@@ -1,6 +1,6 @@
 # Training Stages and Data Mixtures
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-1-curricula/ · Version 0.26 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-1-curricula/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains why systems for CT reports are trained in stages, how often each example is seen when data are mixed, and what a later stage can destroy. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation of the repetitions and the studies on CT), or Research (opens the part on the penalty as a formula). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores, Lecture 2.1 on the projector, and Lecture 3.2 on the fine-tuning of the language model.*
@@ -52,7 +52,7 @@ A training takes examples from a collection, a few at a time. Each example taken
 
 As long as there is only one collection, passes and steps lead to the same statement. With several collections they do not. “Two passes” then refers to the mixture as a whole, and a small collection inside it may have been used six times. §2 shows how.
 
-Convert every training into draws first. Divided by the size of the collection, they show how often each example was seen. Compare the number of steps as well, because the same draws in larger batches change the weights less often.
+Convert every training into draws first. The draws from one collection, divided by its size, show how often each of its examples was seen on average. Compare the number of steps as well, because the same draws in larger batches change the weights less often.
 
 ### Scores in this lecture
 

@@ -596,7 +596,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1905,30 +1905,30 @@ NV-Reason-CT is such a system, and training it further is the second
 path of the study. We calculate the composed system, because its
 language model has about twice as many weights. We expect that it needs
 more memory than the other path.</p>
-<p>In use, the weights, the cache, and the temporary values of the
-language model need about 27 GB. The encoder and the projector, which
-have to process every new scan first, are not included. The 27 GB are
-the peak that was <span class="claim" src="2608.00345v1#Sx4.T8">measured
-for 13,824 visual
+<p>In use, the language model needs about 27 GB for the weights, the
+cache, and a rest that is probably temporary values. The encoder and the
+projector, which have to process every new scan first, are not included.
+The 27 GB are the peak that was <span class="claim"
+src="2608.00345v1#Sx4.T8">measured for 13,824 visual
 tokens</span><label id="note-37" for="sn-64" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>
 with Llama 3.1 8B on a larger GPU, and the 250 tokens of the report add
 little <span class="calc">Memory in use, research design | Weights:
 16.06 GB | Cache: 13,824 + 64 + 250 = 14,138 tokens × 131,072 bytes =
-1.85 GB | Temporary values, from the measured peak, with the cache of
-13,888 tokens: 27.1 − 16.06 − 1.82 = 9.2 GB | Together 16.06 + 1.85 +
-9.2 = 27.1 GB</span>. In training with LoRA, the calculated values are
-23 GB with recomputation <span class="calc">Memory in training, research
-design | Weights and training values with LoRA of rank 16: 16.7 GB |
-Intermediate results with recomputation: 14,138 tokens × (32 × 8,192 +
-139,264) bytes = 5.7 GB | Scores of the output layer: 0.3 GB | Together
-22.7 GB, 47% of 48 GB</span>. This leaves 25 of the 48 GB for the
-projector and the temporary values, whose size in training was not
-measured. With the same 9 GB as in use, the step would take about 32 GB.
-Without recomputation, 80 GB would be needed. Full training of all 8
-billion weights is excluded as long as everything stays on the GPU,
-because the weights and training values alone need about 128 GB <span
-class="calc">Full training of 8 billion weights | 8.03 billion × 16
-bytes = 128 GB</span>.</p>
+1.85 GB | Rest of the measured peak, probably temporary values, with the
+cache of 13,888 tokens: 27.1 − 16.06 − 1.82 = 9.2 GB | Together 16.06 +
+1.85 + 9.2 = 27.1 GB</span>. In training with LoRA, the calculated
+values are 23 GB with recomputation <span class="calc">Memory in
+training, research design | Weights and training values with LoRA of
+rank 16: 16.7 GB | Intermediate results with recomputation: 14,138
+tokens × (32 × 8,192 + 139,264) bytes = 5.7 GB | Scores of the output
+layer: 0.3 GB | Together 22.7 GB, 47% of 48 GB</span>. This leaves 25 of
+the 48 GB for the projector and the temporary values, whose size in
+training was not measured. With the same 9 GB as in use, the step would
+take about 32 GB. Without recomputation, 80 GB would be needed. Full
+training of all 8 billion weights is excluded as long as everything
+stays on the GPU, because the weights and training values alone need
+about 128 GB <span class="calc">Full training of 8 billion weights |
+8.03 billion × 16 bytes = 128 GB</span>.</p>
 <p>By this calculation the design can fit, but only with recomputation,
 one scan at a time, and an encoder that is not trained. A test with the
 longest input has to confirm it. If the hospital wished to train the
@@ -3309,6 +3309,6 @@ papers<label id="note-57" for="sn-101" class="margin-toggle sidenote-number"></l
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-28 · 80 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-28 · 80 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>
