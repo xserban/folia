@@ -1,6 +1,6 @@
 # Tools, Retrieval, and Agents
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wasserthal et al. 2022, Conclusion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains systems in which a language model works with other programs, for example a segmenter, a classifier, a viewer, or a store of old reports. It asks what an agent adds when a simpler method receives the same tools, and how many scans a second reader would mark. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the comparisons and the calculation for 18 findings), or Research (opens the part with the formulas of the second reader). Closed boxes hold conditions and tables for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 3.3 on the errors of report writers.*
@@ -71,7 +71,7 @@ The same set of tools can be used with more or less freedom.
 | All results at once | fixed list                       | a language model, in a single pass                          |
 | Agent               | the language model, step by step | the language model                                          |
 
-Each row adds one freedom to the one above it. The difference between the last two shows what the *choice* of tools is worth. The difference between the second and the third shows what the language model adds as a writer. A comparison of an agent with a model that has no tools shows neither.
+Each row adds one freedom to the one above it. The difference between the last two shows what the *choice* of tools and the work in several rounds are worth together. A loop that uses the tools in a fixed order would separate the two. The difference between the second and the third shows what the language model adds as a writer. A comparison of an agent with a model that has no tools shows neither.
 
 Before you build an agent, build the second and third row of the table. They need the same tools and hardly any further work.
 
@@ -123,7 +123,7 @@ Store every tool result with the report, whatever the design. Without it nobody 
 
 RadAgent is an agent for chest CT whose choice of tools was trained. A language model with 14 billion parameters receives a draft of the model CT-CHAT, follows a checklist, and may call ten tools, among them a classifier, a segmenter, and CT-CHAT itself for questions. The training used rewards. On the official CT-RATE test set, the macro F1 was 0.058 higher than that of CT-CHAT, a relative gain of 35.4%, and the micro F1 was 0.051 or 18.6% higher [Roschewitz et al. 2026, Report generation results, ‘Improving tool-using capabilities with reinforcement learni…’]. The two kinds of gain together give the values themselves, about 0.16 and 0.22 for the macro F1 Scores of RadAgent and CT-CHAT from the two kinds of gain \| Macro F1: 0.058 ÷ 0.354 = 0.164 for CT-CHAT, and 0.164 + 0.058 = 0.222 for RadAgent \| Micro F1: 0.051 ÷ 0.186 = 0.274, and 0.274 + 0.051 = 0.325.
 
-CT-CHAT had neither the classifier nor the checklist. The gain therefore belongs to the whole system. The authors made a second comparison, in which the tools, the instructions, and the checklist were equal and only the training of the agent was missing. The untrained agent already exceeded CT-CHAT in macro F1 [Roschewitz et al. 2026, Report generation results, ‘Training-free results’], and training improved it further. On RAD-ChestCT, a data set from another hospital, the training decided the result. There CT-CHAT was better than the untrained agent in micro F1 and worse than the trained one [Roschewitz et al. 2026, Report generation results, ‘Training-free results’]. This shows what the training of the choice adds. A control without any choice is missing in the paper. The authors themselves consider it possible to turn the learned sequence into a fixed one [Roschewitz et al. 2026, Discussion].
+CT-CHAT had neither the classifier nor the checklist. The gain therefore belongs to the whole system. The authors made a second comparison, in which the tools, the instructions, and the checklist were equal and only the training of the agent was missing. The untrained agent already exceeded CT-CHAT in macro F1 [Roschewitz et al. 2026, Report generation results, ‘Training-free results’], and training improved it further. On RAD-ChestCT, a data set from another hospital, the training decided the result. There CT-CHAT was better than the untrained agent in micro F1 and worse than the trained one [Roschewitz et al. 2026, Report generation results, ‘Training-free results’]. This shows what the training of the agent adds, for its choice of tools and its writing together. A control without any choice is missing in the paper. The authors themselves consider it possible to turn the learned sequence into a fixed one [Roschewitz et al. 2026, Discussion].
 
 Two other results have the same limit. ClinFusion was tested with and without its tools in two sizes. In both, the F1 of the reports on CT-RATE rose by 0.037 with the tools [Yuan et al. 2026b, Section 2.5 Practical Extension with Agentic Tool Use], in the smaller one from 0.216 to 0.253 [Yuan et al. 2026b, Table in S5 Supplementary Tables]. This F1 rests on the verdicts of a language model [Yuan et al. 2026b, Section 2.1 Overview, ‘2.1.2 Evaluation Settings’] and not on the 18 findings. CT-Flow gave general models tools instead of selected slices. On its own test with 300 questions on chest CT, two large models gained 10 and 14 percentage points, and a small one lost 3 [Gu et al. 2026, Section 5.3 Analysis of Tool-mediated Reasoning]. In both studies, the control has no tools.
 
@@ -200,7 +200,7 @@ One row in the paper looks like the rule text of this lecture and is something e
 
 Scores on labels are usually an upper reference for a report with the same evidence. Do not set them beside the scores of reports as if a system had written them.
 
-If a question to the tool is cheap, ask all of them. A choice is worth something only when the tools are slow, numerous, or dependent on each other.
+If a question to the tool is cheap, try all of them first. A choice can help when the tools are slow, numerous, or dependent on each other, or when the language model does worse with all results at once, as in MedScribe.
 
 ### The five studies together
 
@@ -244,7 +244,7 @@ Count calls to missing tools, wrong arguments, and reached step limits for every
 
 **The constructed hospital** has one graphics processor with 48 GB and about 100 chest CTs a day (see Lecture 2.4 §6). RadAgent was run on eight processors in two computers [Roschewitz et al. 2026, RadAgent Toolbox], and its authors call it possibly too demanding for places with few resources [Roschewitz et al. 2026, Discussion]. An agent like that of MedScribe has a language model with 8 billion parameters, which would fit. At the published speed, 100 scans would take about half an hour on an H100, to which the segmentation and the slower processor have to be added Time of an agent for one day of the hospital \| 100 scans × 17.57 s = 1,757 s, or 29 minutes, on an H100 and without the segmentation. The language model alone would thus not fill the day. Whether the whole system is fast enough has to be measured with the segmentation, on the hospital’s own processor.
 
-Our advice follows from the evidence above and is not itself tested. The hospital should run the segmenter and a classifier once for every scan, before the writing, and compare three systems on its own validation scans: rule text with thresholds set on other scans of the hospital, one language model that receives all results, and an agent. It should choose the agent only if two conditions hold. Its gain over the better of the two others has to exceed the width of the interval. The gain must also remain when the tools make their usual errors. For the wording, a language model is useful in any case.
+Our advice follows from the evidence above and is not itself tested. The hospital should run the segmenter and a classifier once for every scan, before the writing, and compare three systems on its own validation scans: rule text with thresholds set on other scans of the hospital, one language model that receives all results, and an agent. It should choose the agent only if two conditions hold. The interval of its paired difference to the better of the two others has to lie above zero (see Lecture 1.3 §4), and the gain has to be worth the additional time. The gain must also remain when the tools make their usual errors. For the wording, a language model is useful in any case.
 
 An agent is the natural choice where the next question depends on the last answer, for example in a dialogue with a radiologist, who asks for something that no list foresaw. The studies of this section did not test that use.
 
@@ -252,7 +252,7 @@ Start with fixed tools and one language model. Move to an agent when you can nam
 
 ## 3. Dependence of the report on the tool
 
-**In short.** A record of tool calls does not prove that the report rests on them. RadAgent kept more of its correct statements than CT-CHAT when a false hint stood in the request, but it admitted the influence of a hint in little more than a third of the cases. Such a hint is not an error of a tool. Where tool results themselves were made worse, answers and reports became worse as well. Which of the two a report follows has to be tested for each system.
+**In short.** A record of tool calls does not prove that the report rests on them. RadAgent kept more of its correct statements than CT-CHAT when a false hint stood in the request, but it admitted the influence of a hint in little more than a third of the cases. Such a hint is not an error of a tool. Where tool results themselves were made worse, answers became worse as well, and in one study the scores of reports fell slightly. Which of the two a report follows has to be tested for each system.
 
 ### A false hint
 
@@ -302,15 +302,15 @@ Count separately how often a system repeats a wrong result of its tools and how 
 
 The published tests suggest a simple procedure for any system that stores its tool results. It is our proposal. Change one result, keep everything else, and generate the report again.
 
-| Change of the tool result                | Report changes accordingly                   | Report stays the same                              |
-|:-----------------------------------------|:---------------------------------------------|:---------------------------------------------------|
-| Result removed                           | The statement rested on the tool             | It came from another source, for example the draft |
-| Correct result reversed                  | The system trusts the tool blindly           | It has other evidence, or it ignores the tool      |
-| Same request repeated without any change | Chance, to be subtracted from the rows above | The output is stable                               |
+| Change of the tool result                | Report changes accordingly                                                      | Report stays the same                              |
+|:-----------------------------------------|:--------------------------------------------------------------------------------|:---------------------------------------------------|
+| Result removed                           | The statement rested on the tool                                                | It came from another source, for example the draft |
+| Correct result reversed                  | The system trusts the tool, and blindly so if the finding is clear in the image | It has other evidence, or it ignores the tool      |
+| Same request repeated without any change | Chance, to be subtracted from the rows above                                    | The output is stable                               |
 
-For every row, count the reports out of 100 that change *at the finding in question*. The second row needs a reading together with the first. A report that ignores both changes has never used the tool. A report that follows the removal and resists the reversal weighs the result against the image, which is what one would wish for.
+For every row, count the reports out of 100 that change *at the finding in question*. The second row needs a reading together with the first. A report that ignores both changes did not depend on this result: the tool was ignored, or other evidence was stronger. A report that follows the removal had no other support for its statement, so it should follow the reversal as well. Compare clear and doubtful scans for this reason. A system that weighs the result against the image resists the reversal where the image is clear and follows it more often where the image is doubtful.
 
-**The constructed scan.** The detector says “yes” for the pericardial effusion, and the final report states it. We remove this answer, and the report returns to “No pericardial effusion.” We reverse the answer in a scan with a large effusion, and the report denies the effusion. This system copies its tool. Its reports are as good as the detector, and a reader should be told so.
+**The constructed scan.** The detector says “yes” for the pericardial effusion, and the final report states it. We remove this answer, and the report returns to “No pericardial effusion.” We reverse the answer in a scan with a large effusion, and the report denies the effusion. In these two scans, the system copied its tool. If this is the rule, its statements on this finding are only as good as the detector, and a reader should be told so.
 
 Test the dependence on a tool by removing and reversing its results. Report the share of changed statements next to the share that changes by chance.
 
@@ -340,7 +340,7 @@ After the training by rewards, the finished agent was tested again with single t
 
 Each tool helps the kind of question for which it was made. The presence and the place of a finding hardly depend on the two tools.
 
-Is the agent more than its tools? Other models received the same five tools [Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses] without training on them, and the best of them reached 33.3%. The training was therefore necessary for using the tools. A fixed sequence, such as “measure the lesion in question and pass the result on”, was not tested.
+Is the agent more than its tools? Other models received the same five tools [Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses] without training on them, and the best of them reached 33.3%. This suggests that the training was necessary for using the tools, although these models differ from ACTOR in more than the training. A fixed sequence, such as “measure the lesion in question and pass the result on”, was not tested.
 
 Another study asked what a viewer adds for a general model without any training for this task (Kilicarslan 2026). Claude Opus 5.5 by Anthropic answered 2,270 questions on places in chest CT twice. The model and the text of the questions were equal, and only one of the two runs could open the scan [Kilicarslan 2026, Figure 1]. With the viewer the accuracy was 68.4%, higher by 7.4 percentage points with an interval of 5.6 to 9.3 [Kilicarslan 2026, Abstract]. This viewer could also measure and name the side of a point, and the author notes that a part of the gain on questions about the side may come from this help [Kilicarslan 2026, Section 4 Discussion, ‘Limitations’]. Three language models judged the answers, two of them from the family of the tested model. By the third judge alone, the gain was similar, 8.3 percentage points [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. Each run was made once, and a repetition with 280 questions gave 63.6 instead of 65.0% [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. The gain came from the open questions, with 10.4 percentage points [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. In the questions with yes or no there was none, with 91.6% with the viewer and 92.6% without it. The comparison shows that looking at the scan through this viewer helped where the answer had to be formulated. It does not show what the free choice of the views adds to a fixed set of views. What a model reaches without the scan is a subject of Lecture 4.4.
 
@@ -470,9 +470,9 @@ Figure 4 shows how the share grows with the number of findings that are checked.
 
 **Figure 4.** Share of scans marked by a second reader. The findings are added in the order of how often a proposed addition is right. With two findings, 42% of the scans are marked, with 18 nearly all. The recovered findings rise as well, from 0.2 to 1.5 for each scan. *Try:* move the slider, or restrict the list to the two effusions. *Simplified:* readers and findings are independent of each other. The rates are measured by finding, one published system for each reader.
 
-To mark at most one scan in five, a system for 18 findings may allow a disagreement in only 1.2% of the scans for each finding Permitted disagreement for each finding \| 1 − 0.8 to the power of 1/18 = 1.2%. The disagreements of the two real systems lie between 8 and 50%. A better second reader alone does not solve this either, because it would then disagree with every error of the first. The marks fall only if both are good.
+To mark at most one scan in five, a system for 18 findings may allow a disagreement in only 1.2% of the scans for each finding Permitted disagreement for each finding \| 1 − 0.8 to the power of 1/18 = 1.2%. The disagreements of the two real systems lie between 8 and 50%. A better second reader alone does not solve this either, because it would then disagree with every error of the first. The marks become few only if both are good, or if both make the same errors.
 
-A filter that sends every scan with a disagreement to a radiologist saves nothing if it checks many findings. Before you plan one, multiply the shares without a disagreement.
+A filter that sends every scan with a disagreement to a radiologist saves little if it checks many findings with error rates like these. Before you plan one, calculate the share of marked scans for independent findings. If the disagreements fall on the same scans, the true share is lower, but never below the largest share of a single finding.
 
 ### What the assumptions change
 
@@ -484,7 +484,7 @@ A filter that sends every scan with a disagreement to a radiologist saves nothin
 
 **Correct decisions on every mark.** With four marks for each scan, a radiologist may stop looking carefully. How radiologists respond to such marks was not measured in the held papers.
 
-The average number of disagreements holds without independence between the findings. Give this number, and give the share of marked scans only together with its assumptions.
+The average number of disagreements holds without independence between the findings, but it falls if the two readers make the same errors. Give this number, and give the share of marked scans only together with its assumptions.
 
 ### Use of the list
 
@@ -526,11 +526,11 @@ Put your own values of $\pi$, sensitivity, and precision into the first two form
 
 ## 7. Summary
 
-An agent is a language model that chooses tools step by step. Tools such as segmenters and classifiers help a CT system, and nearly every published comparison shows this. Whether the *choice* by a language model helps is another question. It can be answered only against a control with the same tools.
+An agent is a language model that chooses tools step by step. Tools such as segmenters and classifiers help a CT system, and most of the comparisons that we hold show this. Whether the *choice* by a language model helps is another question. It can be answered only against a control with the same tools.
 
 Five held studies come near to such a control. On chest CT, the best fixed use that was tested had a higher F1 than the free use in three of four studies. In the fourth, MedScribe, it had a lower F1 with a higher precision and recall. There, the agent with 8 billion parameters was ahead of prepared sentences by 0.03 to 0.05 in macro F1, and ahead of the same language model with all results at once by 0.06. With 70 billion parameters, its lead over the prepared sentences was 0.06 to 0.08. The free use needed no separate choice of thresholds or intervals, and in two studies its wording was nearer to the reference. On questions about abdominal tumours, one language model did better with the measurements handed over as text, and another did better as an agent.
 
-A stored list of tool calls does not show that the report rests on them. RadAgent kept 83.7% of its correct statements under a false hint, and mentioned the hint in 37.0% of the cases in which it followed one. This test changes the request and not the tools. In tumour questions, worse measurements led to worse answers, and in one system for chest CT, distorted outlines led to slightly worse reports.
+A stored list of tool calls does not show that the report rests on them. RadAgent kept 83.7% of its correct statements under a false hint, and mentioned the hint in 37.0% of the cases in which it followed one. This test changes the request and not the tools. In tumour questions, worse measurements led to worse answers, and in one system for chest CT, the scores of the reports were slightly lower with distorted outlines, without an interval.
 
 ACTOR operates a viewer and gained most in questions on size, where its tool and the correct answers came from the same program. Retrieved sentences raised the F1 of AdaRAG-CT by 0.018, and wrong sentences did not change it.
 
@@ -582,7 +582,7 @@ The first question is the cheapest one. Whoever has an agent already has its too
 
 Answers
 
-1.  All results given at once to the same language model, which removes only the choice. Rule text from the same results, which also removes the writer (background).
+1.  All results given at once to the same language model, which removes the choice and the work in rounds. Rule text from the same results, which also removes the writer (background).
 2.  CT-CHAT had neither the other tools nor the checklist. The untrained and the trained agent had equal tools, and their comparison shows the value of the training (§2).
 3.  It finds sentences that resemble the draft, and most of them therefore deny the finding as well (§5).
 4.  Marks of both kinds. The second reader finds fewer of the cases that the first missed, and fewer false alarms fall on scans where the first is right (§6).
@@ -594,7 +594,7 @@ Answers
 10. Nothing about findings. In AdaRAG-CT, BLEU-4 rose at least as much with random sentences (§5).
 11. The agent saved time, or the radiologists knew the cases and the task better in the second week. The order would have to be exchanged for half of them (§4).
 12. The average over the findings, the labels, the test scans, and the state of the model that was chosen. A plain and a weighted mean can differ by 0.05 for the same reports (§5).
-13. Rule text with tuned thresholds, one language model that receives all results, and the agent, on the same scans of the hospital. Take the agent if its gain exceeds the width of the interval and remains when the tools make their usual errors (§2).
+13. Rule text with tuned thresholds, one language model that receives all results, and the agent, on the same scans of the hospital. Take the agent if the interval of the paired difference to the better of the two others lies above zero, and if the gain is worth the additional time and remains when the tools make their usual errors (§2).
 14. Nearly every scan would be marked. With published rates it is 99.5% if readers and findings are independent, and about 95% with a correlation of 0.5 between the readers, or the largest possible one. A radiologist has to read the scans in any case, and the list of possible additions can help her (§6).
 15. The loop, that is, an agent. A fixed list cannot foresee such questions. The errors of the loop have to be logged (§2).
 16. Take scans with and without an effusion. Generate each report several times with the original result, with the result removed, and with the result reversed. Count the statements on the effusion that change, and subtract the share that changes between repetitions with the original result (§3).

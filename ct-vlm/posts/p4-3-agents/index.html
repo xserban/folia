@@ -587,7 +587,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.23"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.24"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -826,10 +826,11 @@ called a <em>template</em></td>
 </tbody>
 </table>
 <p>Each row adds one freedom to the one above it. The difference between
-the last two shows what the <em>choice</em> of tools is worth. The
-difference between the second and the third shows what the language
-model adds as a writer. A comparison of an agent with a model that has
-no tools shows neither.</p>
+the last two shows what the <em>choice</em> of tools and the work in
+several rounds are worth together. A loop that uses the tools in a fixed
+order would separate the two. The difference between the second and the
+third shows what the language model adds as a writer. A comparison of an
+agent with a model that has no tools shows neither.</p>
 <div class="take">
 <p>Before you build an agent, build the second and third row of the
 table. They need the same tools and hardly any further work.</p>
@@ -991,10 +992,11 @@ another hospital, the training decided the result. There CT-CHAT was
 <span class="claim" src="2604.15231v2#Sx2.SSx3.SSS0.Px3.p1">better than
 the untrained agent in micro F1 and worse than the trained
 one</span><sup class="sn-ref"><a href="#note-12" title="Roschewitz et al. 2026, Report generation results, ‘Training-free results’">12a</a></sup>.
-This shows what the training of the choice adds. A control without any
-choice is missing in the paper. The authors themselves consider it
-possible to <span class="claim" src="2604.15231v2#Sx3.p2">turn the
-learned sequence into a fixed
+This shows what the training of the agent adds, for its choice of tools
+and its writing together. A control without any choice is missing in the
+paper. The authors themselves consider it possible to <span
+class="claim" src="2604.15231v2#Sx3.p2">turn the learned sequence into a
+fixed
 one</span><sup class="sn-ref"><a href="#note-12" title="Roschewitz et al. 2026, Discussion">12b</a></sup>.</p>
 <p>Two other results have the same limit. ClinFusion was tested with and
 without its tools in two sizes. In both, <span class="claim"
@@ -1411,9 +1413,10 @@ system had written them.</p>
 </div>
 </details>
 <div class="take">
-<p>If a question to the tool is cheap, ask all of them. A choice is
-worth something only when the tools are slow, numerous, or dependent on
-each other.</p>
+<p>If a question to the tool is cheap, try all of them first. A choice
+can help when the tools are slow, numerous, or dependent on each other,
+or when the language model does worse with all results at once, as in
+MedScribe.</p>
 </div>
 <h3 id="the-five-studies-together">The five studies together</h3>
 <p>AdaRAG-CT (<a class="lec self" href="#retrieval">§5</a>) adds a
@@ -1636,10 +1639,14 @@ The hospital should run the segmenter and a classifier once for every
 scan, before the writing, and compare three systems on its own
 validation scans: rule text with thresholds set on other scans of the
 hospital, one language model that receives all results, and an agent. It
-should choose the agent only if two conditions hold. Its gain over the
-better of the two others has to exceed the width of the interval. The
-gain must also remain when the tools make their usual errors. For the
-wording, a language model is useful in any case.</p>
+should choose the agent only if two conditions hold. The interval of its
+paired difference to the better of the two others has to lie above zero
+(see
+<a class="lec" href="../p1-3-benchmarks/index.html" title="3D chest CT vision–language models, Lecture 1.3">Lecture 1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>),
+and the gain has to be worth the additional time. The gain must also
+remain when the tools make their usual errors. For the wording, a
+language model is useful in any case.</p>
 <p>An agent is the natural choice where the next question depends on the
 last answer, for example in a dialogue with a radiologist, who asks for
 something that no list foresaw. The studies of this section did not test
@@ -1657,8 +1664,9 @@ the report rests on them. RadAgent kept more of its correct statements
 than CT-CHAT when a false hint stood in the request, but it admitted the
 influence of a hint in little more than a third of the cases. Such a
 hint is not an error of a tool. Where tool results themselves were made
-worse, answers and reports became worse as well. Which of the two a
-report follows has to be tested for each system.</p>
+worse, answers became worse as well, and in one study the scores of
+reports fell slightly. Which of the two a report follows has to be
+tested for each system.</p>
 </div>
 <h3 id="a-false-hint">A false hint</h3>
 <p>The authors of RadAgent added a false remark to the request, such as
@@ -1885,7 +1893,8 @@ the draft</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Correct result reversed</td>
-<td style="text-align: left;">The system trusts the tool blindly</td>
+<td style="text-align: left;">The system trusts the tool, and blindly so
+if the finding is clear in the image</td>
 <td style="text-align: left;">It has other evidence, or it ignores the
 tool</td>
 </tr>
@@ -1900,16 +1909,21 @@ above</td>
 </table>
 <p>For every row, count the reports out of 100 that change <em>at the
 finding in question</em>. The second row needs a reading together with
-the first. A report that ignores both changes has never used the tool. A
-report that follows the removal and resists the reversal weighs the
-result against the image, which is what one would wish for.</p>
+the first. A report that ignores both changes did not depend on this
+result: the tool was ignored, or other evidence was stronger. A report
+that follows the removal had no other support for its statement, so it
+should follow the reversal as well. Compare clear and doubtful scans for
+this reason. A system that weighs the result against the image resists
+the reversal where the image is clear and follows it more often where
+the image is doubtful.</p>
 <div class="runex">
 <p><strong>The constructed scan.</strong> The detector says “yes” for
 the pericardial effusion, and the final report states it. We remove this
 answer, and the report returns to “No pericardial effusion.” We reverse
 the answer in a scan with a large effusion, and the report denies the
-effusion. This system copies its tool. Its reports are as good as the
-detector, and a reader should be told so.</p>
+effusion. In these two scans, the system copied its tool. If this is the
+rule, its statements on this finding are only as good as the detector,
+and a reader should be told so.</p>
 </div>
 <div class="take">
 <p>Test the dependence on a tool by removing and reversing its results.
@@ -2033,10 +2047,11 @@ presence and the place of a finding hardly depend on the two tools.</p>
 <p>Is the agent more than its tools? Other models received <span
 class="claim" src="acl_2026.emnlp-main.2402#p137">the same five
 tools</span><label id="note-52" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://aclanthology.org/2026.emnlp-main.2402.pdf" target="_blank" rel="noopener" title="paragraph p137">Qian et al. 2026 (ACTOR), C Additional Tool and Evidence Analyses</a></span></span>
-without training on them, and the best of them reached 33.3%. The
-training was therefore necessary for using the tools. A fixed sequence,
-such as “measure the lesion in question and pass the result on”, was not
-tested.</p>
+without training on them, and the best of them reached 33.3%. This
+suggests that the training was necessary for using the tools, although
+these models differ from ACTOR in more than the training. A fixed
+sequence, such as “measure the lesion in question and pass the result
+on”, was not tested.</p>
 <p>Another study asked what a viewer adds for a general model without
 any training for this
 task<label id="note-53" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.03972" target="_blank" rel="noopener" data-title="The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA" data-authors="Burak Kilicarslan">Kilicarslan 2026</a>, <em>The Value of the CT in the Scores: A Text-Only Baseline and a Multimodal LLM CT Reader on CT-SpatialVQA</em></span></span>.
@@ -2534,11 +2549,14 @@ class="calc">Permitted disagreement for each finding | 1 − 0.8 to the
 power of 1/18 = 1.2%</span>. The disagreements of the two real systems
 lie between 8 and 50%. A better second reader alone does not solve this
 either, because it would then disagree with every error of the first.
-The marks fall only if both are good.</p>
+The marks become few only if both are good, or if both make the same
+errors.</p>
 <div class="take">
 <p>A filter that sends every scan with a disagreement to a radiologist
-saves nothing if it checks many findings. Before you plan one, multiply
-the shares without a disagreement.</p>
+saves little if it checks many findings with error rates like these.
+Before you plan one, calculate the share of marked scans for independent
+findings. If the disagreements fall on the same scans, the true share is
+lower, but never below the largest share of a single finding.</p>
 </div>
 <h3 id="what-the-assumptions-change">What the assumptions change</h3>
 <p><strong>Common errors of the readers.</strong> If both tend to fail
@@ -2571,8 +2589,9 @@ each scan, a radiologist may stop looking carefully. How radiologists
 respond to such marks was not measured in the held papers.</p>
 <div class="take">
 <p>The average number of disagreements holds without independence
-between the findings. Give this number, and give the share of marked
-scans only together with its assumptions.</p>
+between the findings, but it falls if the two readers make the same
+errors. Give this number, and give the share of marked scans only
+together with its assumptions.</p>
 </div>
 <h3 id="use-of-the-list">Use of the list</h3>
 <p>The same calculation contains a favourable result. For each scan, the
@@ -2690,8 +2709,8 @@ numbers that a table of results for each finding contains.</p>
 <section id="summary" class="core">
 <h2>7. Summary</h2>
 <p>An agent is a language model that chooses tools step by step. Tools
-such as segmenters and classifiers help a CT system, and nearly every
-published comparison shows this. Whether the <em>choice</em> by a
+such as segmenters and classifiers help a CT system, and most of the
+comparisons that we hold show this. Whether the <em>choice</em> by a
 language model helps is another question. It can be answered only
 against a control with the same tools.</p>
 <p>Five held studies come near to such a control. On chest CT, the best
@@ -2711,7 +2730,8 @@ them. RadAgent kept 83.7% of its correct statements under a false hint,
 and mentioned the hint in 37.0% of the cases in which it followed one.
 This test changes the request and not the tools. In tumour questions,
 worse measurements led to worse answers, and in one system for chest CT,
-distorted outlines led to slightly worse reports.</p>
+the scores of the reports were slightly lower with distorted outlines,
+without an interval.</p>
 <p>ACTOR operates a viewer and gained most in questions on size, where
 its tool and the correct answers came from the same program. Retrieved
 sentences raised the F1 of AdaRAG-CT by 0.018, and wrong sentences did
@@ -2830,8 +2850,8 @@ Answers
 </summary>
 <ol type="1">
 <li>All results given at once to the same language model, which removes
-only the choice. Rule text from the same results, which also removes the
-writer (background).</li>
+the choice and the work in rounds. Rule text from the same results,
+which also removes the writer (background).</li>
 <li>CT-CHAT had neither the other tools nor the checklist. The untrained
 and the trained agent had equal tools, and their comparison shows the
 value of the training
@@ -2866,8 +2886,9 @@ differ by 0.05 for the same reports
 (<a class="lec self" href="#retrieval">§5</a>).</li>
 <li>Rule text with tuned thresholds, one language model that receives
 all results, and the agent, on the same scans of the hospital. Take the
-agent if its gain exceeds the width of the interval and remains when the
-tools make their usual errors
+agent if the interval of the paired difference to the better of the two
+others lies above zero, and if the gain is worth the additional time and
+remains when the tools make their usual errors
 (<a class="lec self" href="#agent-or-rule-text">§2</a>).</li>
 <li>Nearly every scan would be marked. With published rates it is 99.5%
 if readers and findings are independent, and about 95% with a
@@ -3825,6 +3846,6 @@ used<label id="note-80" for="sn-207" class="margin-toggle sidenote-number"></lab
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.23 · 2026-12-28 · 159 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.24 · 2026-12-28 · 159 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

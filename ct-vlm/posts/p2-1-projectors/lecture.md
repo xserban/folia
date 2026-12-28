@@ -1,6 +1,6 @@
 # Projectors and Token Compression
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-1-projectors/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-1-projectors/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hamamci et al. 2024b, Developing the CT-CHAT model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains the module that connects the encoder of a CT scan with a language model, and what is lost when it passes on fewer tokens than it receives. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on a nodule of 6 mm in averages and under attention), or Research (opens the parts on correlated noise, on scattered scores, and on the limits of the central study). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, and experience with transformers.*
@@ -132,11 +132,11 @@ Suppose that the encoder has recognised the nodule. It has written the value 1 i
 
 **The effusion.** The layer of fluid is about one token thick, and it extends over many centimetres in the two other directions. A block of 2 × 2 × 2 tokens at the back of the left lung contains four marked tokens, and its average is 1/2. In a block of 4 × 4 × 4 tokens it is 1/4 A layer of marked tokens in an average \| The layer is one token thick and fills the block in the two other directions \| Block of 2 × 2 × 2: 4 of 8 tokens = 1/2 \| Block of 4 × 4 × 4: 16 of 64 tokens = 1/4. In addition, many neighbouring blocks show the same.
 
-An average thus divides a finding by the number of tokens in the block, and multiplies it by the number of tokens that the finding occupies. A nodule has only one. For a finding that is larger than the block, such as a lung filled with fluid, nothing is lost.
+An average thus divides a finding by the number of tokens in the block, and multiplies it by the number of tokens that the finding occupies. A nodule has only one. For a finding that fills the whole block, such as a lung filled with fluid, nothing is lost.
 
 A small value is not necessarily an unreadable one. If all other tokens carried exactly 0, the language model could multiply 1/64 by 64. The limit is set by the variation of the other tokens, which we call *noise* here. It includes vessels, small scars, and everything else that moves the same direction a little. An average reduces independent noise as well, by the factor $1/\sqrt{r}$. The ratio of signal to noise therefore falls by $\sqrt{r}$ and not by $r$: to 1/2.8 for 8 tokens, and to 1/8 for 64 Nodule against noise in an average \| Signal: 1/r. Noise of r independent values: 1/√r. Ratio: 1/√r of the original ratio \| r = 8: 1/2.8. r = 64: 1/8. For a block of 8, the value of the finding thus falls to 1/8 and its ratio to the noise only to 1/2.8, because the noise falls as well. The first number matters if the network behind the projector cannot amplify a small value, and the second if noise is the only limit.
 
-An average over $r$ tokens leaves $1/r$ of a finding that occupies one of them. It is safe for findings that are larger than the block, and only for them.
+An average over $r$ tokens leaves $1/r$ of a finding that occupies one of them. It is safe for findings that fill whole blocks. For all others, calculate what remains.
 
 ### Neighbours joined into one vector
 
@@ -188,7 +188,7 @@ $$
 
 With $\Delta = 0$ the query is an average, and $a = 1/n$. To reach half of the weight, $e^{\Delta}$ has to equal the number of the other tokens.
 
-**The nodule among all tokens.** Half of the weight needs a margin of 4.1 among 64 tokens, of 7.1 among the 1,221 tokens that lungs of 5 litres fill (see Lecture 1.2 §3), and of 9.5 among all 13,824 Margin for half of the weight \| exp(Δ) = number of the other tokens, so Δ = ln(n − 1) \| 64 tokens: ln 63 = 4.1 \| 1,221 tokens: ln 1,220 = 7.1 \| 13,824 tokens: ln 13,823 = 9.5. A margin of 5 looks large and gives the nodule 70% of the weight among 64 tokens. Among all tokens it gives 1.1% Weight at a margin of 5 \| exp(5) = 148 \| 64 tokens: 148 ÷ (148 + 63) = 70% \| 13,824 tokens: 148 ÷ (148 + 13,823) = 1.1%. This is still 150 times the share of 0.007% in an average over the whole scan.
+**The nodule among all tokens.** Half of the weight needs a margin of 4.1 among 64 tokens, of 7.1 among the 1,221 tokens that lungs of 5 litres fill (see Lecture 1.2 §3), and of 9.5 among all 13,824 Margin for half of the weight \| exp(Δ) = number of the other tokens, so Δ = ln(n − 1) \| 64 tokens: ln 63 = 4.1 \| 1,221 tokens: ln 1,220 = 7.1 \| 13,824 tokens: ln 13,823 = 9.5. A margin of 5 looks large and gives the nodule 70% of the weight among 64 tokens. Among all tokens it gives 1.1% Weight at a margin of 5 \| exp(5) = 148 \| 64 tokens: 148 ÷ (148 + 63) = 70% \| 13,824 tokens: 148 ÷ (148 + 13,823) = 1.1%. This is still 150 times the share of 0.007% in an average over the whole scan. As in §2, the ratio to independent noise falls less than the value. At a margin of 5, the query keeps 78% of it over the whole grid, more than an average over 8 tokens Nodule against noise for a query \| Weight a on the nodule, the rest spread evenly over n − 1 tokens. Ratio: a ÷ √(a² + (1 − a)² ÷ (n − 1)) of the original \| 13,824 tokens, margin 5, a = 0.0106: 0.78. Average over 8 tokens: 1/√8 = 0.35 \| Margin with the same ratio as this average: ln √(13,823 ÷ 7) = 3.8. Half of the weight is thus a strict condition.
 
 The margin grows only with the logarithm of the number of tokens. A tenfold sequence costs 2.3 more, which a trained network can provide What the margins mean \| Tenfold number of tokens: ln 10 = 2.3 more \| Margin 9.5: exp(9.5) = 13,400, about the number of tokens. The difficulty is rather that it has to *learn* the margin. A query that is to find nodules needs many reports in which a nodule changes the words, and it learns nothing about a rare finding that hardly occurs. An average needs no learning, and it treats a finding that nobody mentioned like any other.
 
@@ -347,7 +347,7 @@ A larger difference appears if each encoder is taken with the compressing projec
 
 It is also open why the weak encoders are weak. Architecture, training objective, amount of training data, and number of tokens all differ at once [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The convolutional networks return at most 1,728 tokens, and the transformers at least 8,192.
 
-Replace a weak encoder before working on the projector. With the usual input and similar compression, the difference between the two good encoders of this study was no larger than that between projectors or between language models.
+On the evidence of this study, replace a weak encoder before working on the projector. With the usual input and similar compression, the difference between the two good encoders of this study was no larger than that between projectors or between language models.
 
 ### The price of compression
 
@@ -365,7 +365,7 @@ The projectors also fail in different ways. On CT-RATE, the average and joining 
 
 The projectors with queries change little with the factor [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. This agrees with §2 and §3, where an average weakens a finding in proportion to the block and a query need not. The single layer of queries, the kind that CT-CHAT uses, is stable but low, and the Perceiver resampler with several layers is better [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression].
 
-With a good 3D transformer, plan for a loss when you compress, and use the uncompressed projector as the reference. At factors around 8 a plain average is hard to beat. At 64, start with the Perceiver resampler, and compare it with TokenPacker, which led in one of four settings.
+Behind Primus, every compression lowered the F1. Plan for such a loss with a good 3D transformer, and use the uncompressed projector as the reference. At factors around 8 a plain average is hard to beat. At 64, start with the Perceiver resampler, and compare it with TokenPacker, which led in one of four settings.
 
 ### Other comparisons on CT
 
@@ -391,7 +391,7 @@ Four points deserve attention when these results are used for a decision.
 
 **Tuning.** The settings were searched for Primus on CT-RATE. The search began at a compression of 8 [Suprijadi et al. 2026, Section 3.4 Hyperparameter Selection], and the three best learning rates of each projector were then tried again at 27 and 64 [Suprijadi et al. 2026, Section 3.4 Hyperparameter Selection]. The strong compressions were thus tuned as well, though with fewer candidates. The paper does not say how the uncompressed projector was tuned. For the other encoders and for all abdominal data, the settings were taken over without a new search [Suprijadi et al. 2026, Section 3.4 Hyperparameter Selection]. The result for Primus on CT-RATE is therefore the best tuned one. A low value of another encoder may partly show settings that do not suit it, so the difference between encoders is less certain than the difference between projectors behind Primus.
 
-**The score.** The labels come from a program, and the authors note that the F1 measures agreement with an imperfect teacher and not the clinical truth [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. They still consider it more meaningful than the overlap of words. For the question of this lecture, a further point matters. The F1 counts whether a nodule is mentioned, and not whether it is the right one. A model that writes “nodule” in every second report by habit is not punished for having lost the nodule.
+**The score.** The labels come from a program, and the authors note that the F1 measures agreement with an imperfect teacher and not the clinical truth [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. They still consider it more meaningful than the overlap of words. For the question of this lecture, a further point matters. The F1 counts whether a nodule is mentioned, and not whether it is the right one. If half of the scans have a nodule, a model that writes “nodule” in every second report by habit reaches an F1 of 0.50 for it, so the loss of the nodule may not show.
 
 **The level.** At about 50% precision and recall [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], no system of the study could be used in a hospital, as its authors say. An order among projectors may change when the systems become better.
 
@@ -435,7 +435,7 @@ A budget often requires fewer tokens, however. The authors compared the crop wit
 
 The crop does two things at once. It raises the resolution, and it removes tissue that could distract the model. The study does not separate them. A crop at an unchanged voxel spacing would show the second effect alone, and it would save tokens instead of refining them.
 
-With the number of tokens held equal, a crop to the region that the reports describe was the most reliable improvement. The gain was small for an encoder that already saw fine detail.
+With the number of tokens held equal, a crop was the most reliable improvement in this study, measured by findings that lie mostly inside the box. The gain was small for an encoder that already saw fine detail.
 
 ### Finer input at a fixed number of tokens
 
@@ -477,8 +477,8 @@ Keep all tokens if you can. If not, we suggest a crop to the region of the repor
 ## 7. Summary
 
 - **The number of tokens is set before the projector.** Extent, spacing, and patch decide it. Compression by 64 reduced the time to read the input by 97%, and the time for a report by 22% (§1).
-- **An average divides small findings.** An average over 8 tokens leaves 1/8 of a finding that occupies one token, and 1/2.8 of its ratio to independent noise. Findings larger than the block lose nothing (§2).
-- **A query can find one token, if it has learned to.** If all other tokens score equally, half of the weight among 13,824 tokens needs a margin of 9.5. The order of the output says nothing about the place (§3).
+- **An average divides small findings.** An average over 8 tokens leaves 1/8 of a finding that occupies one token, and 1/2.8 of its ratio to independent noise. Findings that fill the whole block lose nothing (§2).
+- **A query can find one token, if it has learned to.** If all other tokens score equally, half of the weight among 13,824 tokens needs a margin of 9.5. Against independent noise, a smaller margin can suffice. The order of the output says nothing about the place (§3).
 - **Merging by content and a written coordinate do different things.** The first kept more contrast with four of five encoders, and not with CT-CLIP. The second made location readable. With 216 tokens and two of three chest encoders it did so for a plain average almost as well, and with 27 tokens much less so. In reports and questions with 216 tokens, neither ORCA nor a plain average was better throughout. What pruning removes is lost, and its effect on small findings in reports is not known (§4).
 - **In the largest controlled comparison, no compressed projector reached the uncompressed one for a 3D transformer.** The scans were cropped, and one small language model wrote the reports. For a 2D encoder on chest CT some did, within the variation between trainings. Good and weak encoders differed by 0.15, and two good ones, with the usual input and similar compression, by 0.004 to 0.029 (§5).
 - **A crop was the most reliable gain at a fixed number of tokens, and it is not free.** It needs a program that finds the organ in every scan, and it removes everything else. Finer input helped only the Perceiver resampler and TokenPacker, and not with every encoder (§6).
@@ -536,9 +536,9 @@ Answers
 8.  The training reports describe the liver, although the crop has removed it. The model was rewarded for a guess. The F1 of the 18 chest findings does not include the liver and would not show it. A comparison of the statements with the content of the box would (§6).
 9.  The questions may be answerable without the image, which a test with exchanged or removed scans would show (see Lecture 1.3 §7). And the score may not contain small findings, so that their loss is not noticed. Test the method on nodules by size (§4).
 10. Little. The projector may be worse with B, or only its settings may not suit B, and the average may be less sensitive to them. In the study of §5 the settings were searched for Primus on CT-RATE alone, and its authors call the other results lower bounds. Before a conclusion on B, both projectors have to be tuned with B, with equal effort (§5).
-11. Compression by 8 leaves the nodule 0.35% of an output token, and a pruning rule may discard its token. A crop to the lungs with finer tokens is the better start. If it still exceeds the budget, compress it moderately, with a projector that selects. Plan for scans in which the lungs are not found, and check nodules by size (§6).
-12. The findings are larger than the blocks, so a plain average with a strong factor is reasonable. No crop is needed, and the failure of a lung outline with a large effusion is avoided. Compare with the uncompressed projector once, on a larger computer (§2, §6).
-13. Keep the encoder and the scans fixed. Train the same probe for nodules on the uncompressed tokens and on their averages over 8, several times each. Report the detection separately for classes of size, on scans of patients who were not used for training. A loss through compression would show as a larger fall for nodules that are small compared with the block than for large ones. If the probe falls and the mean F1 of the reports does not, the F1 has hidden the loss. If the probe does not fall, the encoder has probably spread the nodule over its neighbours, or the probe can read a weak signal, or the scans contain too few small nodules to show a loss (§2, §8).
+11. Compression by 8 leaves the nodule 0.35% of an output token, and a pruning rule may discard its token. A crop to the lungs is the better start, but it is not enough. If the box measures 320 mm, each of 2,000 tokens covers a cube of about 25 mm, and the nodule fills 0.69% of it. With tokens of 8 mm this is a compression by 32, so use a projector that selects, and ask whether the budget can be raised. Plan for scans in which the lungs are not found, and check nodules by size (§6).
+12. The findings fill whole blocks for the most part, so a plain average with a strong factor is reasonable. No crop is needed, and the failure of a lung outline with a large effusion is avoided. Compare with the uncompressed projector once, on a larger computer (§2, §6).
+13. Keep the encoder and the scans fixed. Train the same probe for nodules on the uncompressed tokens and on their averages over 8, several times each. Report the detection separately for classes of size, on scans of patients who were not used for training. A loss through compression would show as a larger fall for nodules that are small compared with the block than for large ones. The probe shows what the tokens still contain. For the whole system, train the language model on both inputs as well and count the nodules in its reports by size. If the probe falls and the mean F1 of the reports does not, the F1 may have hidden the loss. If the probe does not fall, the encoder has probably spread the nodule over its neighbours, or the probe can read a weak signal, or the scans contain too few small nodules to show a loss (§2, §8).
 
 ## 10. Limits of the evidence
 

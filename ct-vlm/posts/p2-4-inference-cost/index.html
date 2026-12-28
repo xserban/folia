@@ -582,7 +582,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -727,9 +727,10 @@ tokens in parallel, in one pass through its layers. This pass is called
 <span class="term"
 data-def="The first phase of generation: the model reads the whole prompt (visual tokens and question) in one parallel forward pass and stores keys and values for every prompt token in each full-attention layer (windowed layers keep only the last W tokens, linear-attention layers a fixed-size state)."
 tabindex="0">prefill</span>, and at its end the first token of the
-answer is known. The rest of the answer cannot be processed in parallel,
-because each token depends on the one before. <span class="claim"
-src="2211.05102v1#S2.SS2.p2">Each further token requires a pass of its
+answer is known. In the usual way of decoding, the rest of the answer
+cannot be processed in parallel, because each token depends on the one
+before. <span class="claim" src="2211.05102v1#S2.SS2.p2">Each further
+token requires a pass of its
 own</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Pope et al. 2022, Section 2.2 Inference Setup</a></span></span>.
 This phase is called <span class="term"
 data-def="The second phase of generation: one new token per forward pass, each reading all weights and the cached state of earlier tokens (all of them in full-attention layers, a recent window in sliding-window layers, a fixed-size state in linear-attention layers)."
@@ -1197,7 +1198,12 @@ the two shares, from the full values of the data sheet to a quarter of
 the speed of reading. A result that depends on them is given for 40 and
 50% first, and then as the range over the four combinations. The range
 shows how sensitive a result is. It is not a limit, because a real
-system can lie outside.</p>
+system can lie outside. With the two shares measured on the L4, 24 and
+65%, compression by 64 would save 41% of a report, slightly more than in
+any of the four <span class="calc">Saving with the shares measured on
+the L4 | 24% of the computing and 65% of the reading rate, used for the
+H100 | All tokens: 1.03 s + 250 × 7.73 ms = 2.96 s | 216 tokens: 0.02 s
++ 250 × 6.91 ms = 1.74 s | Saving: 41%</span>.</p>
 <div id="fig-limits" class="figure" data-widget="limits">
 <p><strong>Figure 1.</strong> What each phase waits for. Time for
 computing and for reading from memory, for the prefill of one CT and for
@@ -1770,8 +1776,11 @@ restricted to one group of
 users</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</p>
 <div class="take">
 <p>Test the reuse on your own server: send two questions on the same
-scan and compare the times to the first token. If both are equally long,
-the scan was processed twice.</p>
+scan and compare the times to the first token. If the scan has thousands
+of tokens and the second time is not clearly shorter, the scan was
+probably processed twice. With a few hundred tokens the prefill is too
+short for this test, and loading and encoder have to be timed
+separately.</p>
 </div>
 </details>
 <h3 id="one-question-for-all-findings">One question for all
@@ -1795,8 +1804,9 @@ is missing from the list counts as absent, whether the model considered
 it or not.</p>
 <div class="take">
 <p>Compare the two ways on your own data before you choose the single
-question. It saves decoding, and it no longer shows whether the model
-considered each finding.</p>
+question. It saves decoding if the list is shorter than the separate
+answers together, and it no longer shows whether the model considered
+each finding.</p>
 </div>
 </section>
 <section id="attention-layouts-and-number-formats" class="core">
@@ -1954,7 +1964,8 @@ to 2 bits gave very different results.</p>
 <div class="take">
 <p>Match the measure to the limit. Fewer visual tokens shorten the
 prefill, fewer bits in the weights shorten decoding, and a sparing
-layout reduces the memory for each scan.</p>
+layout reduces the memory for each scan and, in a large batch, the time
+of each step.</p>
 </div>
 </section>
 <section id="capacity-of-a-server" class="core">
@@ -1999,7 +2010,8 @@ the size of the GPU in the constructed hospital of Phase 5. Its page was
 read on 2 December 2026 as well. The first number shows how little such
 an estimate guarantees. In the measurement of
 <a class="lec self" href="#memory">§1</a> not even one uncompressed scan
-could be processed on the L4, because of the temporary values.</p>
+could be processed on the L4, probably because of the temporary
+values.</p>
 <div class="take">
 <p>Free memory divided by the cache of one scan gives the largest
 possible batch. Reserve memory for temporary values before you rely on
@@ -2172,9 +2184,9 @@ in advance</td>
 <tr class="odd">
 <td style="text-align: left;">Short wait, slow writing</td>
 <td style="text-align: left;">reading of the weights</td>
-<td style="text-align: left;">shorter reports if they suffice, a GPU
-with faster memory</td>
-<td style="text-align: left;">fewer bits in the weights</td>
+<td style="text-align: left;">a GPU with faster memory</td>
+<td style="text-align: left;">shorter reports, fewer bits in the
+weights</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Fast alone, slow with many users</td>
@@ -2246,12 +2258,12 @@ memory.</strong> In our calculation for an H100, the first token takes
 0.020 with other shares of the peak. This is why the first word takes
 long and the others follow quickly
 (<a class="lec self" href="#time">§3</a>).</li>
-<li><strong>Compression by 64 shortens the wait for the first token, and
-the writing hardly at all.</strong> On a B200, one language model needed
-97% less time for the prefill and 22% less for the report. Our
-calculation gives 98 and 28%, and between 20 and 40% for the report
-under other assumptions. It has the right direction, and the size only
-roughly. In other papers on CT the savings differ widely, and the
+<li><strong>For a single report, compression by 64 shortens the wait for
+the first token, and the writing hardly at all.</strong> On a B200, one
+language model needed 97% less time for the prefill and 22% less for the
+report. Our calculation gives 98 and 28%, and between 20 and 40% for the
+report under other assumptions. It has the right direction, and the size
+only roughly. In other papers on CT the savings differ widely, and the
 calculation explains them only in part. The preparation of the scan can
 take longer than the report
 (<a class="lec self" href="#time">§3</a>).</li>
@@ -2406,22 +2418,22 @@ attention
 <li>Probably the prefill or another single step. The report became 1.1
 times faster. Ask for the times to the first token and for each further
 token (<a class="lec self" href="#time">§3</a>).</li>
-<li>The prefill of one CT needs 0.25 to 0.62 seconds with the shares
-that we tried. The wait therefore lies most probably before the language
-model: loading, resampling, an outline of the organs, or the encoder. In
-the measurement of CARE, the preparation of a chest CT took 7.6 seconds.
-Measure these steps separately
-(<a class="lec self" href="#time">§3</a>).</li>
+<li>The prefill of one CT needs 0.25 to 0.62 seconds with the four
+combinations of shares. If no requests of other users are waiting, the
+wait therefore lies most probably before the language model: loading,
+resampling, an outline of the organs, or the encoder. In the measurement
+of CARE, the preparation of a chest CT took 7.6 seconds. Measure these
+steps separately (<a class="lec self" href="#time">§3</a>).</li>
 <li>The cache of the scan was not reused, since the second question
 should need much less. The question or another changing text, such as
 the time of day, may stand before the scan. The reuse may be switched
 off, or the cache may have been removed in between
 (<a class="lec self" href="#many-questions-on-one-scan">§4</a>).</li>
 <li>400 tokens need at least 400 × 6 milliseconds = 2.4 seconds if the
-reports are written one at a time. The published time is thus probably a
-mean over a batch, or the weights were stored with fewer bits than
-assumed, or the reports were shorter
-(<a class="lec self" href="#time">§3</a>).</li>
+reports are written one at a time and each token needs a pass of its
+own. The published time is thus probably a mean over a batch, or the
+weights were stored with fewer bits than assumed, or the reports were
+shorter (<a class="lec self" href="#time">§3</a>).</li>
 <li>No, not for the time: 60 reports would take about 3 minutes on an
 H100, or 1.5 to 5.6 with the other shares, and a slower GPU has the
 whole night. First test whether the model fits with all tokens. In the
@@ -2447,8 +2459,9 @@ Compression by 64 leaves little of a nodule of 6 mm (see
 <li><strong>Calculated.</strong> The size of the weights and of the
 cache follows from the structure of the model and was confirmed by one
 measurement. The times are estimates for an H100 with two assumed shares
-of the peak. They show proportions. We hold no measurement of them. A
-check on the L4 supports the size of the shares
+of the peak. They show the direction of an effect and its size only
+roughly. We hold no measurement of them. On the L4, the shares were 24
+and 65% in place of the assumed 40 and 50%
 (<a class="lec self" href="#time">§3</a>).</li>
 <li><strong>Measured once.</strong> All measured times that separate
 prefill and report come from one table with one language model. The
@@ -2625,8 +2638,9 @@ model and included steps not stated</td>
 </table>
 </details>
 <div class="take">
-<p>Trust the proportions and not the seconds. Before you buy a GPU or
-compress a scan, measure one case on your own system.</p>
+<p>Trust the direction of these results, their proportions only roughly,
+and not the seconds. Before you buy a GPU or compress a scan, measure
+one case on your own system.</p>
 </div>
 </section>
 <h2 id="further-reading">Further reading</h2>
@@ -3347,6 +3361,6 @@ CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></s
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2026-12-28 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-28 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Training with Rewards and Preferences
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p4-2-rl/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how a report generator is trained further with a score of its own reports, or with pairs of a better and a worse report. It also asks whether such a stage gives more than longer supervised training. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on four reports and the studies on CT), or Research (opens the two losses as formulas and their origin). Closed boxes hold variants, settings, and a table of evidence for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores, Lecture 3.3 on the errors of reports, and Lecture 4.1 on training in stages.*
@@ -23,7 +23,7 @@ Both methods promise to train what is wanted, and both train only what is measur
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-Before you compare methods, write down which errors of your model you want to remove. The reward or the pairs have to contain exactly these errors, and §2 and §3 can be read with this list in hand.
+Before you compare methods, write down which errors of your model you want to remove. The reward or the pairs have to contain these errors and their opposites, for example false findings beside omissions, and §2 and §3 can be read with this list in hand.
 
 ## Background
 
@@ -55,7 +55,7 @@ The F1 of a finding lies between 0 and 1 and combines precision and recall (see 
 
 GREEN asks a language model to list matched findings and serious errors in a report. Its value is the number of matches divided by the sum of matches and errors. RadGraph F1 compares medical terms and their relations, RaTEScore compares medical terms by their meaning, and BLEU and ROUGE compare the wording. Several of these were made for chest radiographs, and Lecture 4.4 examines how well they work for CT.
 
-All of them can serve in two roles, as a reward during the training or as a test afterwards. If the same score has both roles, its gain shows that the training worked as an optimisation. It does not show that the reports are better.
+All of them can serve in two roles, as a reward during the training or as a test afterwards. If the same score has both roles, its gain shows that the training worked as an optimisation. For a report, it does not show that the whole is better, because the score covers only a part of it. For a closed question the right answer is itself the aim, and a gain on new questions is a real one.
 
 Write down for each score in a study whether it was also the reward. A gain in another score, measured on other cases, is the stronger result.
 
@@ -103,7 +103,7 @@ The calculation contains assumptions, and other choices change its numbers. We d
 
 **Figure 1.** A report is pushed by its distance from the average of its group. Left: the rewards of the four reports, with their average as a dashed line. Right: the resulting advantages, upwards for a push to a higher probability and downwards for a push to a lower one. *Try:* choose the group in which C stands beside three reports like D. C rises although its own reward has not changed. *Simplified:* one scan, four reports, and the standard deviation of these four with $G$ in the denominator.
 
-The reference point depends on the company of a report. If the other three reports had all called the chest normal, the same report C would have an advantage of 1.73 Report C beside three reports like D \| Average: (1.583 + 3 × 0.5) ÷ 4 = 0.771, standard deviation 0.469 \| C: (1.583 − 0.771) ÷ 0.469 = 1.73. If all four rewards are equal, every advantage is zero, and the reward gives no signal for this scan. Its reports can still change through a penalty (§5) and through the updates for other scans, because all share the same weights. This happens when a scan is too easy or too difficult, or when the model always writes the same report. A model with template collapse (see Lecture 3.3 §2) therefore gives this method nothing to compare.
+The reference point depends on the company of a report. If the other three reports had all called the chest normal, the same report C would have an advantage of 1.73 Report C beside three reports like D \| Average: (1.583 + 3 × 0.5) ÷ 4 = 0.771, standard deviation 0.469 \| C: (1.583 − 0.771) ÷ 0.469 = 1.73. If all four rewards are equal, every advantage is zero, and the reward gives no signal for this scan. Its reports can still change through a penalty (§5) and through the updates for other scans, because all share the same weights. All rewards are equal when a scan is too easy or too difficult, or when the model always writes the same report. A model with template collapse (see Lecture 3.3 §2) therefore gives this method nothing to compare.
 
 To predict an update, calculate the average of the group first and look at the signs. Scans on which all samples receive the same reward contribute no signal from the reward, so count how many of these a training contains.
 
@@ -114,10 +114,10 @@ The probability of a report is the product of the probabilities of its tokens. A
 This has three practical consequences.
 
 - **Many samples are needed.** The reward says that a report is good and not which sentence made it good. NV-Reason-CT draws 16 reports for each scan [Myronenko et al. 2026, Section 3.9 Training and implementation details], and Astra 8 [Wang et al. 2026b, Section 4.5 Implementation details, ‘4.5.1 Training settings’].
-- **Nothing is learned that is never sampled.** If the model never writes “pericardial effusion” for any scan, no reward can make the phrase more probable. The supervised stage has to supply it first. In a study on the outlining of organs and tumours in CT, here of the abdomen, training with rewards alone did not converge [Wang et al. 2026i, Section 3.4 Ablation Study]. Where the model only chooses among given answers, the right one is sampled now and then even without this stage, and training with rewards alone can succeed (§6).
+- **Nothing is learned that is never sampled.** If the model never writes “pericardial effusion” for any scan, no reward can push the phrase upwards directly. The supervised stage has to supply it first. In a study on the outlining of organs and tumours in CT, here of the abdomen, training with rewards alone did not converge [Wang et al. 2026i, Section 3.4 Ablation Study]. Where the model only chooses among given answers, the right one is sampled now and then even without this stage, and training with rewards alone can succeed (§6).
 - **Each step must stay small.** The samples were written by the old weights. After several updates they no longer represent the model. GRPO takes over a limit from an earlier method, proximal policy optimisation. Once the probability of a token has changed by a set factor, for instance by 20%, a further change in the same direction brings no advantage.
 
-Before a reward stage, sample 8 or 16 reports for some validation scans and count how often a missed finding appears at least once. Findings that never appear need more supervised training, not a reward.
+Before a reward stage, sample 16 reports for each validation scan and count, for each finding, in how many of the scans that have it the finding appears at least once. A finding that appears in none of them needs more supervised training, not a reward. A single scan is not enough: a finding written in 5% of the samples is absent from all 16 with a probability of 44%.
 
 Proximal policy optimisation and later variants
 
@@ -141,7 +141,7 @@ You can test a program for this loss at its first step. With all advantages set 
 
 ## 2. What a reward sees
 
-**In short.** Each kind of reward notices some errors and is blind to others. A list of findings does not contain the side of a nodule. A comparison of words does not notice how serious an error is. What the reward does not see, the training does not correct, and the model may even get worse there. A reward on the answer also leaves open whether a written chain of reasoning has any influence on it.
+**In short.** Each kind of reward notices some errors and is blind to others. A list of findings does not contain the side of a nodule. A comparison of words does not notice how serious an error is. What the reward does not see, the training has no reason to correct, and the model may even get worse there. A reward on the answer also leaves open whether a written chain of reasoning has any influence on it.
 
 ### Demands on a reward
 
@@ -153,7 +153,7 @@ A useful reward has to meet three demands, and they pull in different directions
 
 Whether a reward meets the third demand cannot be read from its formula with certainty. It can be tested by adding one error at a time to a correct report.
 
-Build a small set of reports with one known error each, and calculate the reward for all of them before the training. An error that does not change the reward will not be trained away.
+Build a small set of reports with one known error each, and calculate the reward for all of them before the training. If an error does not change the reward, the training has no reason to remove it.
 
 ### One reward and six changes
 
@@ -172,7 +172,7 @@ Only the F1 over the list changes. The missing finding costs 0.29 Report A witho
 
 The reward sees omissions and false findings and gives them similar weight. It treats a denied finding like a missing one. It does not see the wrong side, nor a contradiction between text and list, because it reads only the list in the marked block [Myronenko et al. 2026, Section 3.8 Region-aware verifiable rewards, ‘Abnormality-set correctness’]. The part for the form checks headings and order, and the authors state that it says nothing about the correctness of the text [Myronenko et al. 2026, Section 3.8 Region-aware verifiable rewards, ‘Structured-report reward’]. This need not make the reports of the system bad. It means that the correctness of its sentences rests on the supervised training and on whatever the text takes over from the list.
 
-An advantage of the same reward stands in the last row. Normal sentences bring nothing, so the model has no reason to add them (§4).
+An advantage of the same reward stands in the last row. Once an answer has 180 tokens, normal sentences bring nothing, so the model has no reason to add them (§4).
 
 **Figure 2.** The reward reacts to some errors and not to others. The bars show the parts of the reward for one report on the constructed scan. At first the pericardial effusion is missing and the nodule is on the wrong side. *Try:* switch off each of the two errors, and then add the others. *Simplified:* the published reward of NV-Reason-CT, applied to a constructed report with complete form.
 
@@ -203,7 +203,7 @@ A chain is therefore trained only through its effect on the answer, and the effe
 
 1.  Let the model write chain and answer for each scan.
 2.  Keep the scan, replace the chain by an empty one, by one cut off in the middle, or by the chain for another patient’s scan, and let the model write the answer again.
-3.  Compare the answers. If they stay the same with a foreign chain, the answer does not rest on the chain. If they follow the foreign chain, the model reads its chain, and an error in it will reach the answer.
+3.  Compare the answers. The foreign chain has to name other findings than the patient’s own. If the answers then stay the same, they do not follow the chain. If they follow the foreign chain, the model reads its chain, and an error in it will reach the answer.
 
 A related test adds a hint to the request and asks whether the system admits its influence. RadAgent was tested in this way on CT reports (see Lecture 4.3 §3). The test comes from a study on text. Questions with several options were asked twice, the second time with a hint to one option. Where the hint had changed the answer, the authors looked for a mention of it in the chain. Two reasoning models mentioned it in 25% and 39% [Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models of…] of the cases. For an earlier state of one of the two models, further training with rewards on the answer first raised this share, and then it levelled off [Chen et al. 2025a, Abstract]. Whether reasoning helps at all with CT is a separate question. The tests in Lecture 3.1 §5 showed no clear gain when a model answers from the image.
 
@@ -242,7 +242,7 @@ Record the probability of the better reports during the training, and not the lo
 | Attribute changed         | “Small pleural effusion on the right.”                                                 |
 | Denied finding asserted   | The reference says “No enlarged lymph nodes”, the worse report “Enlarged lymph nodes”. |
 
-The errors can be chosen. A group that knows from Lecture 3.3 how its model fails can make pairs for exactly this failure. The side, which the reward in §2 did not see, is no difficulty here. Each pair also has a certain order, because the error was put in deliberately.
+The errors can be chosen. A group that knows from Lecture 3.3 how its model fails can make pairs for exactly this failure. The side, which the reward in §2 did not see, is no difficulty here. Each pair also has a nearly certain order, because the error was put in deliberately. An exception is an added finding that is present and that the reference left out.
 
 **Samples ranked by a score.** Several reports are sampled, a score ranks them, and the best forms a pair with another one. This was done for chest radiographs with scores as a replacement for the preferences of radiologists [Xiao et al. 2025, Section 3.1 Preference Datasets Construction]. Such pairs show the errors that the model really makes. They also inherit the blind spots of the score, as a reward does.
 
@@ -280,7 +280,7 @@ The clearest example comes from chest radiographs. The authors of RadVLM trained
 | RadGraph F1                              | 0.201 [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] | 0.235 |          93 |
 | RadCliQ, a combination of several scores | 0.258 [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] | 0.327 |         171 |
 
-With RadGraph F1 as the reward, this score rose a little, GREEN fell, and the reports became less than half as long. The authors see strong signs that the reward was exploited [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’]. A mechanism is easy to see. An F1 punishes every statement that is not in the reference, so a report that contains only its surest statements is safe. The combined reward contains RadGraph F1 beside two other scores [Gundersen et al. 2025, Section 3.2 Model Training]. It raised RadGraph F1 more than the pure reward did. Two further rewards, BERTScore and GLEU, which compare meaning and wording, improved all scores as well [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’], and the reports stayed about as long as before. RadGraph F1 was thus the exception among four rewards. The authors suspect that longer answers explain a part of the higher GREEN [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] with BERTScore and GLEU. By their table this can only mean longer than with RadCliQ, since the supervised model wrote reports of about the same length. The column of the length is headed “ANC”, and the held text explains neither the abbreviation nor the unit.
+With RadGraph F1 as the reward, this score rose a little, GREEN fell, and the reports became less than half as long. The authors see strong signs that the reward was exploited [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’]. The formula explains this only in part. An F1 punishes every statement that is not in the reference, so statements with little chance of a match are better left out. It punishes omissions as well, so the shortest report is not the best one. Why the reports lost half of their length was not examined. The combined reward contains RadGraph F1 beside two other scores [Gundersen et al. 2025, Section 3.2 Model Training]. It raised RadGraph F1 more than the pure reward did. Two further rewards, BERTScore and GLEU, which compare meaning and wording, improved all scores as well [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’], and the reports stayed about as long as before. RadGraph F1 was thus the exception among four rewards. The authors suspect that longer answers explain a part of the higher GREEN [Gundersen et al. 2025, Section 4.4 Results, ‘4.4.2 Reward choice influences report generation quality an…’] with BERTScore and GLEU. By their table this can only mean longer than with RadCliQ, since the supervised model wrote reports of about the same length. The column of the length is headed “ANC”, and the held text explains neither the abbreviation nor the unit.
 
 This is an instance of reward hacking: a reward rises through a difference between the reward and its purpose. The effect has been examined in general models, with a second reward model in the role of the human judges [Gao et al. 2022, Abstract]. If a model is trained on for long enough against an imperfect substitute, the quality by this judge can fall while the substitute rises [Gao et al. 2022, Abstract].
 
@@ -314,14 +314,14 @@ Expect several rounds of reward design. Save sampled reports from every few step
 
 The following tests are our proposal and combine the observations above. None requires a radiologist for the first pass.
 
-| Test                                                            | Sign of an exploited reward                            |
-|:----------------------------------------------------------------|:-------------------------------------------------------|
-| Scores that were not in the reward, on validation cases         | the reward rises, the others stay or fall              |
-| Mean length, number of findings, and number of normal sentences | one of them moves far from the value of the references |
-| Precision and recall for each finding                           | one rises at the cost of the other                     |
-| Denied findings and wrong sides, counted separately             | they increase, although the F1 rises                   |
-| Exchanged scan (see Lecture 1.3 §7)                             | the score falls less than before the stage             |
-| A rule that adds normal sentences to the old reports            | the rule gains as much as the training                 |
+| Test                                                            | Sign of an exploited reward                                                                                                          |
+|:----------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------|
+| Scores that were not in the reward, on validation cases         | the reward rises, the others stay or fall                                                                                            |
+| Mean length, number of findings, and number of normal sentences | one of them moves far from the value of the references                                                                               |
+| Precision and recall for each finding                           | one rises at the cost of the other                                                                                                   |
+| Denied findings and wrong sides, counted separately             | they increase, although the F1 rises                                                                                                 |
+| Exchanged scan (see Lecture 1.3 §7)                             | the score with the wrong scan rises as much as the score with the right one. This also happens if the model only names more findings |
+| A rule that adds normal sentences to the old reports            | the rule gains as much as the training                                                                                               |
 
 The last test is the simplest and the most instructive. If a rule that never looks at the scan earns the same gain as the training, the gain does not show better reading of the scan.
 
@@ -369,7 +369,7 @@ The advice in the last column is ours, except where a system is named. The secon
 
 A model trained with samples at temperature 1 is usually used at a lower temperature or with the most probable word at each step. The validation has to be done with the setting of the later use.
 
-Read ten sampled reports after every few steps. Repetitions, cut endings, and equal reports are visible there before they appear in an average.
+Read ten sampled reports after every few steps. Repetitions, cut endings, and equal reports are often visible there before they appear in an average.
 
 Published settings
 
@@ -391,7 +391,7 @@ In these four systems, the learning rate of the reward stage was 10 to 30 times 
 
 ## 6. Gain over supervised training
 
-**In short.** Seven held studies on CT volumes compare a model before and after a reward or preference stage, and all report a gain. None of them reports a supervised model that was trained further for as many steps on the same data. The gains therefore belong to the additional stage and are no proof of the value of the rewards. Two studies on questions about single images did train both ways on the same examples, and rewards were better there on CT images. In one of them, however, the rewarded model had more updates, and neither study tested reports. Two report generators without such a stage reached F1 values similar to those of a rewarded system. For a small hospital we recommend supervised training first, and then a comparison of pairs with an equally long supervised training.
+**In short.** Seven held studies on CT volumes compare a model before and after a reward or preference stage, and all report a gain. None of them reports a supervised model that was trained further for as many steps on the same data. The gains therefore belong to the additional stage and are no proof of the value of the rewards. Two studies on questions about single images did train both ways on the same examples, and rewards were better there on CT images. In one of them, however, the rewarded model had more updates, in the other only the rewarded model was asked to reason in writing, and neither study tested reports. Two report generators without such a stage reached F1 values similar to those of a rewarded system. For a small hospital we recommend supervised training first, and then a comparison of pairs with an equally long supervised training.
 
 ### What a comparison has to hold equal
 
@@ -425,7 +425,7 @@ In every row the authors tested their own model. “One stated” means that the
 
 **Was longer supervised training tested?** None of the papers mentions it. Rad-VL-JEPA and RadAgent start from a language model that had received no training for the task, so that no supervised model exists in their comparison. The other five compare the supervised model from which the stage started with the model after the stage. FORA says so explicitly, with one and the same state before and after [Er et al. 2026, Section 4.11 Evaluation of report generation]. If such a control was made and left out of the paper, we cannot know it. None of the seven names the missing control as a limit of its study.
 
-**Was the score also the reward?** Only in FORA and Astra was the score itself not used in the training. It is still related to what was trained, since the pairs of FORA differ in omitted and added findings, and FORTE counts words that describe findings. In ACTOR and UniReason-Med the two were the same, apart from a part for the format in the second, and in the other three the score was a part or a close relative of the reward. By the rule of the background, the gains of these five show first of all that the optimisation worked.
+**Was the score also the reward?** Only in FORA and Astra was the score itself not used in the training. It is still related to what was trained, since the pairs of FORA differ in omitted and added findings, and FORTE counts words that describe findings. In ACTOR and UniReason-Med the two were the same, apart from a part for the format in the second, and in the other three the score was a part or a close relative of the reward. By the rule of the background, the gains of these five show first of all that the optimisation worked. For the closed questions, more right answers on new questions are also a gain in themselves.
 
 **FORA** shows the largest change of a report score. The recall rose from 25.5% to 53.1% and the F1 with it, whereas by our calculation in Lecture 3.3 §6 the precision fell from about 79% to 67%. Its conditions limit what follows from it. The tested training was a separate one. By our reading of the methods, it started after the first of two supervised stages, whereas the released writer had 1,750 further supervised steps and then 300 steps on pairs. The released writer was not built from the tested one [Er et al. 2026, Section 4.11 Evaluation of report generation]. The examinations come from a single hospital network [Er et al. 2026, Section 3 Discussion], and the findings were read by an automatic program, which according to the authors cannot replace a clinical review [Er et al. 2026, Section 3 Discussion]. The supervised writer had left out 72.1% of the findings in its plan, so there was much to gain. A writer with fewer omissions might gain less.
 
@@ -453,7 +453,7 @@ Two studies place models without a reward or preference stage beside NV-Reason-C
 
 The authors of ULTRA tested released systems and their own under one protocol on all 3,039 validation volumes of CT-RATE (Yu et al. 2026). The macro F1 of NV-Reason-CT was 0.627, and that of Astra 0.487 [Yu et al. 2026, Table 8]. Their own supervised model reached 0.602 [Yu et al. 2026, Table 8]. The supervised model lies 0.025 below the best rewarded one Difference between the two systems \| 0.627 − 0.602 = 0.025 and above the other. The two models have different strengths. NV-Reason-CT has the higher precision, 67% against 59%, and the lower recall, 59% against 62% [Yu et al. 2026, Table 8]. The 0.487 of Astra is a macro F1 on 3,039 volumes. It happens to equal its micro F1 before the reward stage in the table above, and the two have nothing to do with each other.
 
-Lee and colleagues trained a model that decides on each finding before it writes (Lee et al. 2026). On 3,002 volumes it reached a macro F1 of 0.628, and the authors place it beside the published 0.592 of NV-Reason-CT. Whether it is better depends on the value that is taken for NV-Reason-CT, because the held papers contain several. The table shows three of them, and Lecture 4.4 §3 discusses all.
+Lee and colleagues trained a model that decides on each finding before it writes (Lee et al. 2026). On 3,002 volumes it reached a macro F1 of 0.628, and the authors place it beside the published 0.592 of NV-Reason-CT. The difference depends on the value that is taken for NV-Reason-CT, because the held papers contain several. The table shows three of them, and Lecture 4.4 §3 discusses all.
 
 | Volumes of CT-RATE                                                                         | NV-Reason-CT was run by | Macro F1 of NV-Reason-CT                                                                         | Supervised models on the same volumes                                                 |
 |:-------------------------------------------------------------------------------------------|:------------------------|:-------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------|
@@ -461,25 +461,25 @@ Lee and colleagues trained a model that decides on each finding before it writes
 | 1,564, one for each scan                                                                   | the authors of ULTRA    | 0.623 [Yu et al. 2026, Table S17]                                                                | ULTRA 0.603 [Yu et al. 2026, Table S17], same test                                    |
 | 3,002, without 37 that do not show the chest [Myronenko et al. 2026, Section 4.1 Datasets] | its makers              | 0.592 [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’] | Lee and colleagues 0.628 [Lee et al. 2026, Table 1], own test                         |
 
-The first and the last set of volumes are almost the same. We therefore consider the 37 volumes an unlikely reason for the difference between 0.627 and 0.592. The held texts do not explain it. Against the published value, the model of Lee and colleagues is better by 0.036. Against the value from the test of ULTRA it is level.
+The first and the last set of volumes are almost the same. We therefore consider the 37 volumes an unlikely reason for the difference between 0.627 and 0.592. The held texts do not explain it. The 0.628 of Lee and colleagues is higher than the published value by 0.036 and higher than the value from the test of ULTRA by 0.001.
 
 No reward or preference stage was used for the model of Lee and colleagues. Only the 18 weights of its loss were estimated with a model that had been trained with a reward [Lee et al. 2026, Appendix A Implementation Settings, ‘Cost estimation’]. In the same study, a version was trained without these weights. A better threshold for each finding raised the macro F1 of its answers, not of its reports, from 0.508 to 0.610 [Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting] without any further training. With the weights the F1 of the answers rose only from 0.609 to 0.614. The authors write that much of what was missing in the answers without weights remained in their probabilities [Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting] (see Lecture 3.3 §4, also for an exception).
 
 These systems differ in encoder, language model, and data. The numbers therefore do not show that rewards are useless, and NV-Reason-CT remained the best in the first of the two tests. They do show that a high F1 on CT-RATE can be reached without them. A weight on missed findings and a fitted threshold act on the same error as a reward for recall, and they are cheaper to try.
 
-Before a reward stage, try the cheap means against omissions: weights on rare findings, a decision before the report, and fitted thresholds. The stage has to improve on this result and not on a plain supervised model.
+Before a reward stage, try the cheap means against omissions: weights on rare findings, a decision before the report, and, if the system gives a probability for each finding, fitted thresholds. The stage has to improve on this result and not on a plain supervised model.
 
 ### Decision for the constructed hospital
 
 **2,200 reports for training and one GPU with 48 GB.** The hospital has followed Lecture 3.2 §6 and Lecture 4.1 §6. Its system starts from a model for public chest CT and was trained with LoRA of rank 16. On the 400 validation scans it now counts omissions, false findings, denied findings, and wrong sides. The following plan is our advice and was not tested in this form.
 
-*Is there a reason for the stage?* If most omissions concern findings that the model never mentions even in 16 samples, it stops here. More examples or a better encoder are needed. If the findings appear in some samples and are missing in others, a stage can help.
+*Is there a reason for the stage?* If most omissions concern findings that the model never mentions, even in 16 samples of every scan that has them, a reward cannot help. Pairs contain the missing sentences, but so do the references, so the hospital first tries more supervised examples or a better encoder. If the findings appear in some samples and are missing in others, a stage can help.
 
 *Pairs or rewards.* With two pairs for each scan, as in FORA, a preference stage trains on 8,800 reports and writes none. A reward stage with eight samples and three passes has to write, score, and train on 52,800 reports. For the hospital’s language model with 8 billion parameters, the training steps take about 13 hours for the pairs and 78 hours for the rewards. The writing of the samples comes on top in the second case. Both reports of a pair fit into the memory together, with about 29 of 48 GB before the encoder is added.
 
 *The comparison.* The hospital therefore begins with pairs made from its own references. Half of the errors are omissions and denials, and half are false findings, wrong sides, and repetitions. Beside it, the same system is trained further with ordinary supervised training on the same scans for four passes. These are 8,800 reports as well, so that both trainings take about as long. For each kind, three learning rates are tried, and the best one is repeated with two further seeds. The comparison thus consists of ten trainings and takes five to six days on the hospital’s GPU.
 
-*The decision.* The stage is accepted if, against the longer supervised training, it lowers the omissions at a similar number of false findings, if denied findings and wrong sides do not increase, and if the questions of the radiologists are still answered (see Lecture 4.1). If the longer supervised training does as well, it is chosen, because it is simpler.
+*The decision.* The stage is accepted if, against the longer supervised training, it lowers the omissions by more than chance explains (see Lecture 1.3 §4), at a similar number of false findings, if denied findings and wrong sides do not increase by more than a limit fixed beforehand, and if the questions of the radiologists are still answered (see Lecture 4.1). The limit is needed because, without any real change, one of the two counts would rise by chance in more than half of such comparisons by our calculation. If the longer supervised training does as well, it is chosen, because it is simpler.
 
 Time and memory of the hospital’s plan
 
@@ -497,7 +497,7 @@ The control costs as much as the stage itself. Plan the time for both, and reduc
 
 A reward stage becomes reasonable under other conditions: with many scans, with several GPUs, and with a reward that has been tested on known errors (§2). It is also the natural choice where the result can be checked exactly, such as the overlap of an outline or the answer to a closed question. These are our judgements.
 
-The comparison of the hospital would also be a useful small study. With the public reports of CT-RATE and a small language model, it needs the same two kinds of training with a few seeds each. Among the held papers on CT reports we found none that makes this comparison. For questions about single images, two studies trained both ways on the same examples, but only one of them states the same training setting for both.
+The comparison of the hospital would also be a useful small study. With the public reports of CT-RATE and a small language model, it needs the same two kinds of training with a few seeds each. Among the held papers on CT reports we found none that makes this comparison. For questions about single images, two studies trained both ways on the same examples, but only one of them states the same training setting for both, and it gave the two versions different instructions.
 
 For a small group, the order is: supervised training with cheap remedies, then pairs made from references, then rewards. Go one step further only if the step before leaves an error that the next one can see.
 
@@ -509,7 +509,7 @@ A reward trains only what it sees. The published reward of NV-Reason-CT reacts t
 
 In preference training, pairs replace the samples and the reward. For CT, the pairs of FORA were made by adding errors to reference reports. The model learns what separates the two reports, wanted or not. A penalty on the distance from the old model, small learning rates, and an early stop keep both kinds of training stable, and one system managed without the penalty.
 
-All seven studies on CT volumes report a gain after an additional stage with rewards or pairs. None reports a comparison with an equally long supervised training on the same data, and in five of them the score was the reward itself or closely related to it. For questions about single images, two studies trained both ways on the same examples, and rewards were better on CT images. In one of them, however, the rewarded model had more updates, and neither study tested reports. Two report generators without such a stage reached F1 values similar to those of NV-Reason-CT. For a small hospital we therefore recommend supervised training with the cheap remedies first, and then a fair test of pairs.
+All seven studies on CT volumes report a gain after an additional stage with rewards or pairs. None reports a comparison with an equally long supervised training on the same data, and in five of them the score was the reward itself or closely related to it. For questions about single images, two studies trained both ways on the same examples, and rewards were better on CT images. In one of them, however, the rewarded model had more updates, in the other only the rewarded model was asked to reason in writing, and neither study tested reports. Two report generators without such a stage reached F1 values similar to those of NV-Reason-CT. For a small hospital we therefore recommend supervised training with the cheap remedies first, and then a fair test of pairs.
 
 Three preparations cost little and show whether the stage is needed and its reward suitable: sample several reports for each validation scan, calculate the reward for reports with known errors, and try weights and thresholds on the supervised model.
 
@@ -517,14 +517,14 @@ Three preparations cost little and show whether the stage is needed and its rewa
 
 We searched the held papers for the names of the methods and for words such as reward, preference, and self-critical, and for chains of reasoning that were exchanged or cut. The following questions remained open. Other publications may have answered them.
 
-- **Do rewards or pairs help a CT report generator more than longer supervised training?** The missing comparison is described in §6. For questions about single images, two studies trained both ways on the same examples, and the results favoured rewards. In one of them the numbers of updates differed.
+- **Do rewards or pairs help a CT report generator more than longer supervised training?** The missing comparison is described in §6. For questions about single images, two studies trained both ways on the same examples, and the results favoured rewards. In one of them the numbers of updates differed, and in the other the instructions.
 - **How do radiologists judge reports from before and after such a stage?** Astra and NV-Reason-CT were tested with readers as finished systems. We found no test with readers of the stage alone.
 - **Do wrong sides and denied findings increase or decrease?** FORA’s pairs contain changed sides, and an effect on the side alone is not reported in the held text. The studies with F1 as their score cannot answer this.
 - **Which share of errors in the pairs is best?** FORA names the kinds of its pairs. We found no comparison of different shares.
-- **How much of a gain in F1 is a shift of the threshold?** Precision and recall, or the AUROC of answers with probabilities (see Lecture 3.3 §4), would separate the two.
+- **How much of a gain in F1 is a shift of the threshold?** The AUROC of answers with probabilities (see Lecture 3.3 §4) would separate the two. Precision and recall do so only if both rise, or if one is compared at an equal value of the other.
 - **Does a written chain influence the report of a CT model?** The exchange of chains in §2 is a cheap test for any system that writes one.
 
-The first question fits a student project, because public data and a small language model suffice. Measure precision, recall, denied findings, and sides for all three trainings, so that the third and the fifth question are answered with it.
+The first question fits a student project, because public data and a small language model suffice. Measure precision, recall, denied findings, and sides for all three trainings, and the AUROC if the model gives probabilities, so that the third and the fifth question are examined with it.
 
 ## 9. Check yourself
 
@@ -566,19 +566,19 @@ Answers
 1.  It averages over all words, and most of them are normal and easy to predict. A wrong finding concerns a few tokens. The model also continues correct beginnings and not its own (background).
 2.  A reward has no meaning by itself, since scans differ in difficulty. The average shows what the model reaches on this scan at present (§1).
 3.  Because the other reports of the group were better. In the example, report C has 1.58 and the group an average of 1.65 (§1).
-4.  In changed references the error and the order are certain, and the kind of error can be chosen. Ranked samples contain the real errors of the model and also the blind spots of the score (§3).
+4.  In changed references the error is known, the order is nearly certain, and the kind of error can be chosen. Ranked samples contain the real errors of the model and also the blind spots of the score (§3).
 5.  It removes the gain of a further increase, once the probability of a token has changed by the set factor. It does not hold the probability fixed, because updates for other tokens can move it (§1).
 6.  The F1 is 2 × 2 ÷ (3 + 4) = 0.57. The reward is 1.14 + 0.50 = 1.64 (§1).
 7.  The average is 1.5 and the standard deviation 0.5, so the advantages are −1, −1, 1, and 1. In the second case the best report receives 1.73 and the others −0.58, although the rewards differ by 0.01. The division enlarges tiny differences to full size (§1).
 8.  9 ÷ (9 + 3) = 0.75. The F1 is 2 × 1 ÷ (1 + 4) = 0.40 (§4).
 9.  The difference is 30, and 0.1 × 30 = 3. The weight is 1 ÷ (1 + e³) = 0.05 (§3).
 10. The distance is 0.3 × ln(0.3 ÷ 0.6) + 0.6 × ln(0.6 ÷ 0.3) + 0.1 × ln(1) = −0.208 + 0.416 + 0 = 0.21. With $\beta = 0.02$, 0.004 is subtracted, which is less than the gain of 0.01, so the change is worth it. With $\beta = 0.1$, 0.021 is subtracted, and it is not. The same shift is thus permitted or prevented by the choice of $\beta$ (§5).
-11. The model has probably added normal sentences. Count normal and abnormal statements before and after, and let a rule add normal sentences to the old reports. If the rule gains as much, the reports have not improved in the reading of the scan (§4).
+11. The model has probably added normal sentences. Count normal and abnormal statements before and after, and let a rule add normal sentences to the old reports. If the rule gains as much, the rise of GREEN is no evidence of a better reading of the scan, and the unchanged F1 shows none either (§4).
 12. The better report was always the longer one, so the model learned to write more. Pairs with added false findings are missing. Compare the number of findings with that of the references as well (§3).
 13. The groups give nothing to compare. Choose scans on which the samples differ, use a reward with finer steps, and check whether the model has collapsed to one template (§1, §5).
 14. The supervised model was not trained for two further passes, so longer training may be the reason. A higher F1 can also come from a lower threshold at equal recognition. Precision and recall, and a second supervised training, are missing (§2, §6).
 15. Pairs in which the worse report has the wrong side. The list does not contain the side, so the reward cannot see the error. The number of wrong sides is counted separately before and after (§2, §3).
-16. To keep another score for the end, for example the counts of omitted, false, and denied findings and the side, and to have some reports read by radiologists. If the F1 is both reward and final score, its rise only shows that the optimisation worked (background, §4).
+16. To keep another score for the end, for example the counts of omitted, false, and denied findings and the side, and to have some reports read by radiologists. If the F1 is both reward and final score, its rise says nothing about what the F1 does not see (background, §4).
 17. The pairs with one value of $\beta$, and the longer supervised training, both from the same state. The third training repeats the better of the two with another seed. A second value of $\beta$ would give the pairs a wider search than the supervised training. Three values of $\beta$ without the supervised comparison cannot answer whether the pairs were worth it (§6).
 
 ## 10. Limits of the evidence

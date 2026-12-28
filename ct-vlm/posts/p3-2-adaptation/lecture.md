@@ -1,6 +1,6 @@
 # Fine-Tuning of the Language Model
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.29 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.30 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liang et al. 2026c, Table 8], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how much of a language model to train for CT reports: nothing, a small addition, or all of it. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation of the memory for each choice and the comparisons on CT), or Research (opens the parts on the rank of the change and on a small search for the settings). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 2.4 on the memory of a language model in use. Lecture 3.1 treats the choice of the language model.*
@@ -49,7 +49,7 @@ The scores are written from 0 to 1, and some shares of right answers in per cent
 
 Two trainings with the same data and settings do not end with the same score, because the order of the examples and some first values are drawn at random. A seed fixes this draw. In one comparison of five language models for CT reports, with three seeds for each setting, the standard deviation of the macro F1 lay between 0.002 [Suprijadi et al. 2026, Table 6] and 0.041 [Suprijadi et al. 2026, Table 6]. The largest value belongs to abdominal scans. On chest CT the largest was 0.015 [Suprijadi et al. 2026, Table 6]. Most comparisons in this lecture have one training for each regime.
 
-With one training for each regime, a difference of 0.01 cannot be told from chance. Differences of 0.1 are another matter.
+With one training for each regime, a difference of 0.01 cannot be told from chance. Differences of 0.1 are far beyond chance on chest CT. On abdominal scans, with the largest spread, even they can arise by chance.
 
 ## 1. The regimes
 
@@ -61,7 +61,7 @@ The two extremes come first. In the first, the *frozen* regime, the language mod
 
 “Frozen” does not mean that the language model is skipped during the training. The gradient has to pass through all its layers to reach the projector. This has a consequence for the memory (§2).
 
-Nothing is forgotten in this regime, because no weight of the language model changes. The model can only do what it could do before. If the style of the reports or a rare term is foreign to it, the projector alone has to bring it about.
+The language model itself forgets nothing in this regime, because none of its weights changes. The system can still lose an ability, because the vectors that the model receives change (§5). The model can only do what it could do before. If the style of the reports or a rare term is foreign to it, the projector alone has to bring it about.
 
 At the other end, in *full training*, every weight may change. The change can have any form, including the storage of much new knowledge. In the same way it can overwrite old knowledge. Often the encoder is trained as well. NV-Reason-CT took a published encoder as a starting point and not as a fixed part [Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods] and trained encoder, projector, and language model together. For this it used 16 computers with eight large GPUs each [Myronenko et al. 2026, Section 3.9 Training and implementation details] and about 550,000 examples from 70,111 scans [Myronenko et al. 2026, Section 1 Introduction].
 
@@ -172,7 +172,7 @@ Now the regimes can be compared for a real training step with one scan. A frozen
 
 These values shift the comparison in two ways. First, LoRA on all matrices does not reduce the intermediate results, because each of its small matrices needs the input of the matrix beside it. Second, the length of the input decides which part is larger. CT-CHAT gives its language model 256 visual tokens [Hamamci et al. 2024b, Developing the CT-CHAT model]. For such an input all intermediate results of LoRA together take 2.5 GB The same with 256 visual tokens \| 256 + 64 + 250 = 570 tokens \| 139,264 bytes × 570 × 32 = 2.5 GB, and the training values dominate. With 13,824 tokens the opposite holds for LoRA. The measures against this part of the memory are the subject of Lecture 4.5.
 
-If LoRA does not fit with a whole CT, switch on recomputation first and shorten the input next. Freezing the language model instead would save only about 1.4 GB more.
+If LoRA does not fit with a whole CT, switch on recomputation first. The fixed weights are then the largest part, 16 of about 23 GB. Storing them in 4 bits saves about 10 GB, and halving the visual tokens about 3 GB. Both can cost quality, so score the finished model. Freezing the language model would save only about 1.4 GB.
 
 ### Several GPUs and measured savings
 
@@ -212,7 +212,7 @@ It is no surprise [Biderman et al. 2024, Section 4.3 The Learning-Forgetting Tra
 
 What does this say about CT reports? Two features of the task point in different directions. The language of reports is narrow and close to what the model has read, which speaks for a low rank. The visual tokens are something entirely new, but the projector is trained for them in any case. Which of the two dominates cannot be read from experiments on text.
 
-A low rank protects old abilities and limits new ones, and the rank moves the model between the two. Which exchange is better depends on the subject and was not measured for CT reports.
+In these tests on text, a low rank protected old abilities and limited new ones, and the rank moved the model between the two. Which exchange is better depends on the subject and was not measured for CT reports.
 
 ### General knowledge in a medical model
 
@@ -309,7 +309,7 @@ The second is **ULTRA-VLM** with a language model of 9 billion parameters (Yu et
 
 In both studies, other decisions moved the score far more. In ULTRA-VLM, a list of abnormalities before the report raised the F1 from 0.535 [Yu et al. 2026, Table 8] to 0.591 [Yu et al. 2026, Table 8], five times the gain from full training. Neither study contains a frozen language model. Neither states a repetition, and both were tested on collections from which the training data came as well.
 
-If a colleague asks for full training because of a gain of 0.01, ask for a second seed first. With one scan and recomputation, it needs almost six times the memory of LoRA.
+If a colleague asks for full training because of a gain of 0.01, ask first how much the score varies between several trainings of each regime. A single further seed would confirm the gain in half of all cases even if the regimes were equal. With one scan and recomputation, full training needs almost six times the memory of LoRA.
 
 ### Two stages of one training
 
@@ -362,7 +362,7 @@ The learning rate sets how far each step moves the weights. If it is too low, th
 
 NV-Reason-CT, which trains all three together, shows the order (Myronenko et al. 2026). The language model has a rate of 0.00002 [Myronenko et al. 2026, Section 3.9 Training and implementation details], the projector five times as much and the encoder a tenth [Myronenko et al. 2026, Section 3.9 Training and implementation details] Learning rates of the parts of NV-Reason-CT \| Language model: 0.00002 \| Encoder: 0.1 × 0.00002 = 0.000002 \| Projector: 5 × 0.00002 = 0.0001. ULTRA-VLM used a rate for LoRA ten times as high as for full training (§4). We found no ablation of these factors in either paper.
 
-This order bears on the comparisons of §4. If all regimes receive the same rate, at most one of them receives its best. In U-VLM and, as far as stated, in the study on AMOS-MM, the rate was common to all. Part of the loss of full training on the 1,287 cases may be a loss by a rate that was too high for it.
+This order bears on the comparisons of §4. If all regimes receive the same rate, probably not all of them receive their best. In U-VLM and, as far as stated, in the study on AMOS-MM, the rate was common to all. Part of the loss of full training on the 1,287 cases may be a loss by a rate that was too high for it.
 
 If you move from LoRA to full training, begin the search near a tenth of the rate. The factor comes from text and from one CT system, so test values on both sides of it.
 
@@ -410,13 +410,13 @@ A search over all settings is too expensive for CT. DeepTumorVQA shows a modest 
 | Learning rate        | 0.00001: 0.647, 0.00002: 0.663, 0.00005: 0.639 [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’] | 0.00002 |
 | Passes over the data | 1: 0.612, 2: 0.648, 3: 0.663, 4: 0.659 [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]         | 3       |
 
-One setting was changed at a time, and each training took 48 GPU-hours [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]. Three points can be learned from the table. Over the values tried, the number of passes changed the accuracy most, by 0.051, then the rank by 0.032, and the learning rate by 0.024 Best minus worst accuracy in the search \| Passes: 0.663 − 0.612 = 0.051 \| Rank: 0.663 − 0.631 = 0.032 \| Learning rate: 0.663 − 0.639 = 0.024. For each setting the best value lies between two worse ones, so the ranges were wide enough. And a rank above 16 gained nothing here, whereas the programming tasks of §3 needed 256. The values themselves belong to this task. The differences between neighbouring values are partly as small as 0.004, which a single training cannot settle.
+One setting was changed at a time, and each training took 48 GPU-hours [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]. Three points can be learned from the table. Over the values tried, the number of passes changed the accuracy most, by 0.051, then the rank by 0.032, and the learning rate by 0.024 Best minus worst accuracy in the search \| Passes: 0.663 − 0.612 = 0.051 \| Rank: 0.663 − 0.631 = 0.032 \| Learning rate: 0.663 − 0.639 = 0.024. For each setting the best value lies between two worse ones, so the ranges were probably wide enough. And a rank above 16 gained nothing here, whereas the programming tasks of §3 needed 256. The values themselves belong to this task. The differences between neighbouring values are partly as small as 0.004, which a single training cannot settle.
 
 Choose at least three values for each setting. If the best one lies at the edge of the range, continue in that direction, and repeat the training where two neighbours differ by less than 0.01.
 
 ## 6. Choosing a regime
 
-**In short.** The decision has to be made with little evidence, so its parts should be kept apart: what was measured on CT, what can be calculated, and what is only advice. For a hospital with 3,000 scans and one GPU, we recommend the frozen language model as the first system. The reason is not that few reports speak for it, since the studies disagree on this. It arises in any case when the projector is trained first, and it is the comparison that LoRA has to beat. Full training is excluded there by the memory.
+**In short.** The decision has to be made with little evidence, so its parts should be kept apart: what was measured on CT, what can be calculated, and what is only advice. For a hospital with 3,000 scans and one GPU, we recommend the frozen language model as the first system. The reason is not that few reports speak for it, since the studies disagree on this. It arises in any case when the projector is trained first, and it is the comparison that LoRA has to beat. Full training is excluded there by the memory, as long as all its training values stay on the GPU.
 
 ### Measured, calculated, and recommended
 
@@ -439,7 +439,7 @@ Write beside each setting of your plan whether it was measured, calculated, or t
 
 ### The constructed hospital
 
-**3,000 scans and one GPU with 48 GB.** The hospital first asks what is possible. Full training of 8 billion weights is not. With 16 bytes for each weight, even a model of 3 billion would fill the GPU by itself Largest language model for full training on 48 GB \| 48 GB ÷ 16 bytes = 3 billion parameters, before anything else is stored \| 4 billion (Gemma 3): 3.88 × 16 = 62 GB. LoRA needs about 23 GB with recomputation and one scan at a time LoRA on the hospital’s GPU \| States at rank 16: 16.7 GB. One scan with recomputation: 5.7 GB. Scores: 0.3 GB \| Together 23 of 48 GB. The rest is for the encoder, the projector, and temporary values. This leaves room for the encoder.
+**3,000 scans and one GPU with 48 GB.** The hospital first asks what is possible. Full training of 8 billion weights is not, as long as everything stays on the GPU. With 16 bytes for each weight, even a model of 3 billion would fill the GPU by itself Largest language model for full training on 48 GB \| 48 GB ÷ 16 bytes = 3 billion parameters, before anything else is stored \| 4 billion (Gemma 3): 3.88 × 16 = 62 GB. LoRA needs about 23 GB with recomputation and one scan at a time LoRA on the hospital’s GPU \| States at rank 16: 16.7 GB. One scan with recomputation: 5.7 GB. Scores: 0.3 GB \| Together 23 of 48 GB. The rest is for the encoder, the projector, and temporary values. This leaves room for the encoder.
 
 The hospital then divides its patients. Of the 3,000 scans, 400 are kept as a validation set for all choices and 400 for one final test. No patient appears in two parts. The remaining 2,200 are used for training. This is more than the 1,287 cases on which freezing was best, and more than the 328 persons on whom a further stage with LoRA helped Persons for training in Brain3D \| 70% of 468 = 328. Neither number tells the hospital which regime will win.
 
@@ -448,7 +448,7 @@ It proceeds in four steps, which are our advice.
 1.  **Start from a system that has already been trained on CT**, if the licence permits it (see Lecture 5.1). The own scans then only have to teach the differences. With a language model that has never received a CT, 2,200 reports have to teach everything.
 2.  **Train the projector alone** and score the system. This is the first candidate.
 3.  **Add LoRA** with rank 16 on all matrices, at three learning rates. Score after every pass over the data and keep the best state on the validation set. Train the system of step 2 further for the same number of steps, with the language model still frozen and with three learning rates as well, so that a gain by longer training is not taken for a gain by LoRA. Repeat both with three seeds.
-4.  **Compare** both on the final test set. LoRA is accepted if it finds more, does not add serious errors, and does not lose the old abilities that the hospital needs (§3).
+4.  **Compare** both on the final test set. Before the test, the hospital states how much more LoRA has to find and how many additional serious errors it would tolerate. LoRA is accepted if the differences on the same patients, with their intervals, meet these limits (see Lecture 1.3 §4), and if it does not lose the old abilities that the hospital needs (§3).
 
 What would change the advice? With 20,000 or more own reports, we would plan the time for LoRA from the beginning. U-VLM and ULTRA-VLM found it close to full training on data of this size, and we found no reports by a frozen model that reads visual tokens on so many scans. CLarGen, whose frozen model reads predicted findings as text, is a different design (see Lecture 3.3). If the aim is mainly the style of the hospital, LoRA has a good case even with few reports, because a frozen model can take on a style only through the projector. If a large computer is available and many tasks have to be learned at once, as in NV-Reason-CT, full training is reasonable. All three statements are our judgement.
 
@@ -468,7 +468,7 @@ The comparisons of §4 were hard to read because settings were missing. A paper 
 - The same system with a frozen language model, and the score with exchanged scans.
 - A test of old abilities before and after the training.
 
-A result on fine-tuning without its learning rates and its frozen comparison cannot be repeated or judged.
+Without its learning rates, a result on fine-tuning cannot be repeated. Without a frozen comparison, it does not show what training the language model added.
 
 ## 7. Summary
 
@@ -495,7 +495,7 @@ We searched the held papers. The following questions remained open. Other public
 - **Can one model serve several hospitals with a pair of small matrices for each?** The method allows it. We found no study on CT reports.
 - **Does training on weights in 4 bits harm the reports?** On text, the authors of the method found no loss, and a study on medical questions found mixed results (§2). We found no comparison on CT.
 
-A hospital can answer the first question for its own system. Train both regimes on a quarter, on half, and on all of the reports, and see whether the distance between them still changes.
+A hospital can approach the first question for its own system. Train both regimes on a quarter, on half, and on all of the reports, each with several seeds, and see whether the distance between them changes. With single trainings and the largest spread on chest CT, 0.015, a change below about 0.06 could be chance by our calculation.
 
 ## 9. Check yourself
 
@@ -535,11 +535,11 @@ Answers
 6.  81,920 × 64 × 32 layers = 168 million trained numbers. × 16 bytes = 2.7 GB. With the fixed weights 16.1 + 2.7 = 18.7 GB, calculated with unrounded values (§2).
 7.  Weights and training values stay at 16.7 GB. The intermediate results double to 11.4 GB and the scores to 0.5 GB. Together about 29 GB. This fits into 48 GB if the encoder needs less than the rest (§2).
 8.  32 × 14,138² × 2 bytes = 12.8 GB for one layer, and 409 GB for all 32. The program must not store them. It has to calculate them in blocks and again in the backward pass (§2).
-9.  A learning rate that does not suit the fifth model. Equal failure in three repetitions does not speak against this. Search the rate for this model, for example three and ten times lower, and compare again (§5).
-10. Mostly the way of writing of the reports. Whether it reads the scan better can be tested with exchanged scans and with a count of serious errors, as in the study on Jolia (§4).
+9.  A setting that does not suit the fifth model, most likely the learning rate, or a fault in the way it is connected, such as its request format. Equal failure in three repetitions speaks against neither. Check the format and the course of the loss. Then search the rate for this model, for example three and ten times lower and, if the loss hardly falls, also higher, and compare again (§5).
+10. Mostly the way of writing of the reports. Look at the F1 of each finding as well, since gains and losses can cancel in the mean. Whether it reads the scan better can be tested with exchanged scans and with a count of serious errors, as in the study on Jolia (§4).
 11. It has forgotten how to follow a form, probably because the training contained only one kind of request. Some requests with a prescribed form, answered before and after the training, would have shown it. Lecture 4.1 discusses mixed training data (§3).
 12. That LoRA wins at this rate. Full training often needs a lower one, about a tenth in the comparison on text. Without a search for each regime, the order remains open (§5).
-13. The frozen language model with a trained projector, if possible from a system that already knows CT. The reason is not the small number of cases, on which the studies disagree. This system arises first in any case, and it is needed for the comparison. LoRA would have to find more on patients who were not used, in several repetitions, without more serious errors, and against a frozen system trained for as many steps. With 800 scans, overfitting is likely, so the state has to be chosen on a validation set (§6).
+13. The frozen language model with a trained projector, if possible from a system that already knows CT. The reason is not the small number of cases, on which the studies disagree. This system arises first in any case, and it is needed for the comparison. LoRA would have to find more on patients who were not used, in several repetitions, without more additional serious errors than the clinic has set as its limit, and against a frozen system trained for as many steps. With 800 scans, overfitting is likely, so the state has to be chosen on a validation set (§6).
 14. Not with this reason. Divided among eight GPUs, full training of 8 billion weights needs 16 GB on each for weights and training values, and the scan adds 6 GB with recomputation. Both regimes fit. On CT-RATE neither was clearly better. LoRA may still be chosen because it needs less memory and forgot less in tests on text, or both can be compared (§2, §4).
 
 ## 10. Limits of the evidence

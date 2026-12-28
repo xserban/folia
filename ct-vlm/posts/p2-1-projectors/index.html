@@ -606,7 +606,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1096,7 +1096,7 @@ same.</p>
 </div>
 <p>An average thus divides a finding by the number of tokens in the
 block, and multiplies it by the number of tokens that the finding
-occupies. A nodule has only one. For a finding that is larger than the
+occupies. A nodule has only one. For a finding that fills the whole
 block, such as a lung filled with fluid, nothing is lost.</p>
 <p>A small value is not necessarily an unreadable one. If all other
 tokens carried exactly 0, the language model could multiply 1/64 by 64.
@@ -1122,8 +1122,8 @@ limit.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
 tokens leaves
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">1/r</annotation></semantics></math>
-of a finding that occupies one of them. It is safe for findings that are
-larger than the block, and only for them.</p>
+of a finding that occupies one of them. It is safe for findings that
+fill whole blocks. For all others, calculate what remains.</p>
 </div>
 <h3 id="neighbours-joined-into-one-vector">Neighbours joined into one
 vector</h3>
@@ -1292,7 +1292,16 @@ of the weight among 64 tokens. Among all tokens it gives 1.1% <span
 class="calc">Weight at a margin of 5 | exp(5) = 148 | 64 tokens: 148 ÷
 (148 + 63) = 70% | 13,824 tokens: 148 ÷ (148 + 13,823) = 1.1%</span>.
 This is still 150 times the share of 0.007% in an average over the whole
-scan.</p>
+scan. As in
+<a class="lec self" href="#projectors-that-keep-the-grid">§2</a>, the
+ratio to independent noise falls less than the value. At a margin of 5,
+the query keeps 78% of it over the whole grid, more than an average over
+8 tokens <span class="calc">Nodule against noise for a query | Weight a
+on the nodule, the rest spread evenly over n − 1 tokens. Ratio: a ÷ √(a²
++ (1 − a)² ÷ (n − 1)) of the original | 13,824 tokens, margin 5, a =
+0.0106: 0.78. Average over 8 tokens: 1/√8 = 0.35 | Margin with the same
+ratio as this average: ln √(13,823 ÷ 7) = 3.8</span>. Half of the weight
+is thus a strict condition.</p>
 </div>
 <p>The margin grows only with the logarithm of the number of tokens. A
 tenfold sequence costs 2.3 more, which a trained network can provide
@@ -2044,10 +2053,10 @@ once</span><sup class="sn-ref"><a href="#note-64" title="Suprijadi et al. 2026,
 The convolutional networks return at most 1,728 tokens, and the
 transformers at least 8,192.</p>
 <div class="take">
-<p>Replace a weak encoder before working on the projector. With the
-usual input and similar compression, the difference between the two good
-encoders of this study was no larger than that between projectors or
-between language models.</p>
+<p>On the evidence of this study, replace a weak encoder before working
+on the projector. With the usual input and similar compression, the
+difference between the two good encoders of this study was no larger
+than that between projectors or between language models.</p>
 </div>
 <h3 id="the-price-of-compression">The price of compression</h3>
 <p><a class="figref" href="#fig-rmr">Figure 3</a> shows the F1 for all
@@ -2139,11 +2148,11 @@ but low, and <span class="claim" src="2608.08713v1#S4.SS2.p5">the
 Perceiver resampler with several layers is
 better</span><sup class="sn-ref"><a href="#note-69" title="Same paper as note 69">69</a></sup>.</p>
 <div class="take">
-<p>With a good 3D transformer, plan for a loss when you compress, and
-use the uncompressed projector as the reference. At factors around 8 a
-plain average is hard to beat. At 64, start with the Perceiver
-resampler, and compare it with TokenPacker, which led in one of four
-settings.</p>
+<p>Behind Primus, every compression lowered the F1. Plan for such a loss
+with a good 3D transformer, and use the uncompressed projector as the
+reference. At factors around 8 a plain average is hard to beat. At 64,
+start with the Perceiver resampler, and compare it with TokenPacker,
+which led in one of four settings.</p>
 </div>
 <h3 id="other-comparisons-on-ct">Other comparisons on CT</h3>
 <p>Other studies are smaller, and they do not all agree.</p>
@@ -2254,9 +2263,10 @@ and not the clinical
 truth</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>.
 They still consider it more meaningful than the overlap of words. For
 the question of this lecture, a further point matters. The F1 counts
-whether a nodule is mentioned, and not whether it is the right one. A
-model that writes “nodule” in every second report by habit is not
-punished for having lost the nodule.</p>
+whether a nodule is mentioned, and not whether it is the right one. If
+half of the scans have a nodule, a model that writes “nodule” in every
+second report by habit reaches an F1 of 0.50 for it, so the loss of the
+nodule may not show.</p>
 <p><strong>The level.</strong> <span class="claim"
 src="2608.08713v1#S5.p4">At about 50% precision and
 recall</span><sup class="sn-ref"><a href="#note-63" title="Same paper as note 63">63</a></sup>,
@@ -2432,9 +2442,10 @@ separate them. A crop at an unchanged voxel spacing would show the
 second effect alone, and it would save tokens instead of refining
 them.</p>
 <div class="take">
-<p>With the number of tokens held equal, a crop to the region that the
-reports describe was the most reliable improvement. The gain was small
-for an encoder that already saw fine detail.</p>
+<p>With the number of tokens held equal, a crop was the most reliable
+improvement in this study, measured by findings that lie mostly inside
+the box. The gain was small for an encoder that already saw fine
+detail.</p>
 </div>
 <h3 id="finer-input-at-a-fixed-number-of-tokens">Finer input at a fixed
 number of tokens</h3>
@@ -2605,13 +2616,13 @@ to read the input by 97%, and the time for a report by 22%
 (<a class="lec self" href="#tokens-and-their-number">§1</a>).</li>
 <li><strong>An average divides small findings.</strong> An average over
 8 tokens leaves 1/8 of a finding that occupies one token, and 1/2.8 of
-its ratio to independent noise. Findings larger than the block lose
+its ratio to independent noise. Findings that fill the whole block lose
 nothing
 (<a class="lec self" href="#projectors-that-keep-the-grid">§2</a>).</li>
 <li><strong>A query can find one token, if it has learned to.</strong>
 If all other tokens score equally, half of the weight among 13,824
-tokens needs a margin of 9.5. The order of the output says nothing about
-the place
+tokens needs a margin of 9.5. Against independent noise, a smaller
+margin can suffice. The order of the output says nothing about the place
 (<a class="lec self" href="#projectors-with-queries">§3</a>).</li>
 <li><strong>Merging by content and a written coordinate do different
 things.</strong> The first kept more contrast with four of five
@@ -2787,14 +2798,16 @@ the other results lower bounds. Before a conclusion on B, both
 projectors have to be tuned with B, with equal effort
 (<a class="lec self" href="#a-controlled-comparison">§5</a>).</li>
 <li>Compression by 8 leaves the nodule 0.35% of an output token, and a
-pruning rule may discard its token. A crop to the lungs with finer
-tokens is the better start. If it still exceeds the budget, compress it
-moderately, with a projector that selects. Plan for scans in which the
-lungs are not found, and check nodules by size
+pruning rule may discard its token. A crop to the lungs is the better
+start, but it is not enough. If the box measures 320 mm, each of 2,000
+tokens covers a cube of about 25 mm, and the nodule fills 0.69% of it.
+With tokens of 8 mm this is a compression by 32, so use a projector that
+selects, and ask whether the budget can be raised. Plan for scans in
+which the lungs are not found, and check nodules by size
 (<a class="lec self" href="#how-to-spend-a-token-budget">§6</a>).</li>
-<li>The findings are larger than the blocks, so a plain average with a
-strong factor is reasonable. No crop is needed, and the failure of a
-lung outline with a large effusion is avoided. Compare with the
+<li>The findings fill whole blocks for the most part, so a plain average
+with a strong factor is reasonable. No crop is needed, and the failure
+of a lung outline with a large effusion is avoided. Compare with the
 uncompressed projector once, on a larger computer
 (<a class="lec self" href="#projectors-that-keep-the-grid">§2</a>,
 <a class="lec self" href="#how-to-spend-a-token-budget">§6</a>).</li>
@@ -2803,11 +2816,13 @@ nodules on the uncompressed tokens and on their averages over 8, several
 times each. Report the detection separately for classes of size, on
 scans of patients who were not used for training. A loss through
 compression would show as a larger fall for nodules that are small
-compared with the block than for large ones. If the probe falls and the
-mean F1 of the reports does not, the F1 has hidden the loss. If the
-probe does not fall, the encoder has probably spread the nodule over its
-neighbours, or the probe can read a weak signal, or the scans contain
-too few small nodules to show a loss
+compared with the block than for large ones. The probe shows what the
+tokens still contain. For the whole system, train the language model on
+both inputs as well and count the nodules in its reports by size. If the
+probe falls and the mean F1 of the reports does not, the F1 may have
+hidden the loss. If the probe does not fall, the encoder has probably
+spread the nodule over its neighbours, or the probe can read a weak
+signal, or the scans contain too few small nodules to show a loss
 (<a class="lec self" href="#projectors-that-keep-the-grid">§2</a>,
 <a class="lec self" href="#open-questions">§8</a>).</li>
 </ol>
@@ -3730,6 +3745,6 @@ coordinates<sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8<
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2026-12-27 · 156 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2026-12-28 · 156 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

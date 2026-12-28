@@ -1,6 +1,6 @@
 # Memory and Time of Inference
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-4-inference-cost/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-4-inference-cost/ · Version 0.26 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wald et al. 2025b, Section 3.1 Report preprocessing], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what one CT costs at the language model, in memory and in time, and which measure lowers which cost. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation from the structure of a model to the time of a report), or Research (opens the parts on the length at which attention dominates, on the data moved during the prefill, and on the length of the measured reports). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 2.1 on the number of visual tokens, on which this one builds. No knowledge of transformers or graphics processors is needed for the main text.*
@@ -31,7 +31,7 @@ Before you choose a remedy for a slow or expensive system, find out which resour
 
 A language model produces its answer token by token. A token is a word or a part of a word. Each new token is predicted from all tokens before it, appended to the sequence, and used for the next prediction.
 
-At the start, the input is complete: the text before the scan, the visual tokens, and the question. The model can process all of these tokens in parallel, in one pass through its layers. This pass is called prefill, and at its end the first token of the answer is known. The rest of the answer cannot be processed in parallel, because each token depends on the one before. Each further token requires a pass of its own [Pope et al. 2022, Section 2.2 Inference Setup]. This phase is called decoding.
+At the start, the input is complete: the text before the scan, the visual tokens, and the question. The model can process all of these tokens in parallel, in one pass through its layers. This pass is called prefill, and at its end the first token of the answer is known. In the usual way of decoding, the rest of the answer cannot be processed in parallel, because each token depends on the one before. Each further token requires a pass of its own [Pope et al. 2022, Section 2.2 Inference Setup]. This phase is called decoding.
 
 The two phases have separate measures. The time to the first token describes the wait before the answer begins, and the time for each output token describes the speed of writing [Zhong et al. 2024, Section 1 Introduction]. Which one matters depends on the use. A radiologist who asks a short question at the screen notices the first. For a report that is prepared before the radiologist opens the case, only the sum counts, and often not even that.
 
@@ -170,7 +170,7 @@ Real programs do not reach the values of the data sheet. For the calculation we 
 
 The measurement of ORCA on the small L4 allows a check of both. The prefill of a scan with 8 visual tokens and the text took 77.0 milliseconds [Liang et al. 2026c, Table 8]. In this time all weights had to be read once, which requires at least 65% of the speed of the data sheet Share of the speed of reading on the L4 \| Weights without the input table: 15.01 GB ÷ 0.0770 s = 195 GB per second \| 195 ÷ 300 = 65%. The prefill with 216 visual tokens took 132.9 milliseconds [Liang et al. 2026c, Table 8]. By our count of operations this is 24% of the speed of computing Share of the speed of computing on the L4 \| 216 visual tokens: 3.93 trillion operations ÷ 0.1329 s = 30 trillion per second \| 30 ÷ 121 = 24%. Our shares of 40 and 50% are thus plausible and not exact: on the L4, the share of computing was lower and that of reading higher. The L4 is a different GPU, and a longer prefill can use the computing units better.
 
-For this reason we repeat the calculations with four combinations of the two shares, from the full values of the data sheet to a quarter of the speed of reading. A result that depends on them is given for 40 and 50% first, and then as the range over the four combinations. The range shows how sensitive a result is. It is not a limit, because a real system can lie outside.
+For this reason we repeat the calculations with four combinations of the two shares, from the full values of the data sheet to a quarter of the speed of reading. A result that depends on them is given for 40 and 50% first, and then as the range over the four combinations. The range shows how sensitive a result is. It is not a limit, because a real system can lie outside. With the two shares measured on the L4, 24 and 65%, compression by 64 would save 41% of a report, slightly more than in any of the four Saving with the shares measured on the L4 \| 24% of the computing and 65% of the reading rate, used for the H100 \| All tokens: 1.03 s + 250 × 7.73 ms = 2.96 s \| 216 tokens: 0.02 s + 250 × 6.91 ms = 1.74 s \| Saving: 41%.
 
 **Figure 1.** What each phase waits for. Time for computing and for reading from memory, for the prefill of one CT and for one step of decoding, on a logarithmic axis. The longer bar decides. Prefill waits for computing, and decoding for the memory. *Try:* compress the scan, or let one step serve 32 scans. *Simplified:* Llama 3.1 8B in 16 bits on an H100, with 40% of the speed of computing and 50% of the speed of reading, both assumed. The data moved during the prefill are a lower limit.
 
@@ -305,7 +305,7 @@ When memory becomes scarce, a part of the stored caches has to give way. In SGLa
 
 A server that several hospitals share needs a further precaution. From the waiting time, a user could infer whether an input had been read before. vLLM allows the reuse to be restricted to one group of users [Automatic Prefix Caching¶, Automatic Prefix Caching].
 
-Test the reuse on your own server: send two questions on the same scan and compare the times to the first token. If both are equally long, the scan was processed twice.
+Test the reuse on your own server: send two questions on the same scan and compare the times to the first token. If the scan has thousands of tokens and the second time is not clearly shorter, the scan was probably processed twice. With a few hundred tokens the prefill is too short for this test, and loading and encoder have to be timed separately.
 
 ### One question for all findings
 
@@ -313,7 +313,7 @@ The alternative is to ask once and let the model name all findings that are pres
 
 One question needs one prefill and writes one list. With a reused cache the prefill is no longer an argument, and what remains is the length of the answers. The single question also changes the task. A finding that was named first can influence the next, and a finding that is missing from the list counts as absent, whether the model considered it or not.
 
-Compare the two ways on your own data before you choose the single question. It saves decoding, and it no longer shows whether the model considered each finding.
+Compare the two ways on your own data before you choose the single question. It saves decoding if the list is shorter than the separate answers together, and it no longer shows whether the model considered each finding.
 
 ## 5. Attention layouts and number formats
 
@@ -355,7 +355,7 @@ How far one can go depends on the way of rounding. The authors of KIVI stored th
 
 In our calculation, fewer bits in the cache save time mainly when many scans are processed together. Ask for the way of rounding as well as for the number of bits: in one study with text, two ways of rounding to 2 bits gave very different results.
 
-Match the measure to the limit. Fewer visual tokens shorten the prefill, fewer bits in the weights shorten decoding, and a sparing layout reduces the memory for each scan.
+Match the measure to the limit. Fewer visual tokens shorten the prefill, fewer bits in the weights shorten decoding, and a sparing layout reduces the memory for each scan and, in a large batch, the time of each step.
 
 ## 6. Capacity of a server
 
@@ -365,7 +365,7 @@ Match the measure to the limit. Fewer visual tokens shorten the prefill, fewer b
 
 In decoding, the units that compute are idle for most of the time, while the weights are read for a single token. If several reports are written together, each weight that arrives is used for all of them. Such a group is called a batch. A batch raises the number of reports per hour, the *throughput*. Each single report takes longer, since its waiting time, the latency, now includes the work for the others.
 
-Every scan in the batch needs a cache of its own, because the cache, unlike the weights, belongs to one sequence [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’]. The memory that the weights leave free, divided by the cache of one scan, is thus the largest possible batch. For the three GPUs that matter in this series it is 4, 17, and 34 scans, if temporary values are neglected Scans that fit at the same time, without temporary values \| Cache at the end of a report: (13,888 + 250) tokens = 1.85 GB \| L4: (24 − 16.06) ÷ 1.85 = 4 \| L40S: (48 − 16.06) ÷ 1.85 = 17 \| H100: (80 − 16.06) ÷ 1.85 = 34. The middle one is the L40S with 48 GB [NVIDIA L40S GPU, ¶1], the size of the GPU in the constructed hospital of Phase 5. Its page was read on 2 December 2026 as well. The first number shows how little such an estimate guarantees. In the measurement of §1 not even one uncompressed scan could be processed on the L4, because of the temporary values.
+Every scan in the batch needs a cache of its own, because the cache, unlike the weights, belongs to one sequence [Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’]. The memory that the weights leave free, divided by the cache of one scan, is thus the largest possible batch. For the three GPUs that matter in this series it is 4, 17, and 34 scans, if temporary values are neglected Scans that fit at the same time, without temporary values \| Cache at the end of a report: (13,888 + 250) tokens = 1.85 GB \| L4: (24 − 16.06) ÷ 1.85 = 4 \| L40S: (48 − 16.06) ÷ 1.85 = 17 \| H100: (80 − 16.06) ÷ 1.85 = 34. The middle one is the L40S with 48 GB [NVIDIA L40S GPU, ¶1], the size of the GPU in the constructed hospital of Phase 5. Its page was read on 2 December 2026 as well. The first number shows how little such an estimate guarantees. In the measurement of §1 not even one uncompressed scan could be processed on the L4, probably because of the temporary values.
 
 Free memory divided by the cache of one scan gives the largest possible batch. Reserve memory for temporary values before you rely on it.
 
@@ -401,12 +401,12 @@ If a throughput was measured only after compression, ask for the one with all vi
 
 The limit differs with the use. A laboratory that has 50,000 scans described by a model needs throughput, and a tool that answers questions at the screen needs a short time to the first token. The following table lists what to look for when a system is too slow or does not run.
 
-| Observation                                 | Probable limit                                   | Measures without loss of information                      | Measures that may change the reports         |
-|:--------------------------------------------|:-------------------------------------------------|:----------------------------------------------------------|:---------------------------------------------|
-| Does not start, or stops during the prefill | memory, often temporary values                   | read the input in pieces, score only the last position    | fewer visual tokens, fewer bits              |
-| Long wait, then fast writing                | computing in the prefill, or the steps before it | reuse the cache, prepare the visual tokens in advance     | fewer visual tokens                          |
-| Short wait, slow writing                    | reading of the weights                           | shorter reports if they suffice, a GPU with faster memory | fewer bits in the weights                    |
-| Fast alone, slow with many users            | prefills and caches of the others                | separate GPUs for the two phases                          | fewer visual tokens, fewer bits in the cache |
+| Observation                                 | Probable limit                                   | Measures without loss of information                   | Measures that may change the reports         |
+|:--------------------------------------------|:-------------------------------------------------|:-------------------------------------------------------|:---------------------------------------------|
+| Does not start, or stops during the prefill | memory, often temporary values                   | read the input in pieces, score only the last position | fewer visual tokens, fewer bits              |
+| Long wait, then fast writing                | computing in the prefill, or the steps before it | reuse the cache, prepare the visual tokens in advance  | fewer visual tokens                          |
+| Short wait, slow writing                    | reading of the weights                           | a GPU with faster memory                               | shorter reports, fewer bits in the weights   |
+| Fast alone, slow with many users            | prefills and caches of the others                | separate GPUs for the two phases                       | fewer visual tokens, fewer bits in the cache |
 
 Separate GPUs are mentioned because the phases disturb each other. A long prefill delays the output tokens of all other reports on the same GPU [Zhong et al. 2024, Section 1 Introduction]. The study that proposed the separation used text and not scans.
 
@@ -433,7 +433,7 @@ A time in seconds without the length of the output and the size of the batch can
 - **The memory holds weights, cache, and temporary values.** For Llama 3.1 8B in 16 bits, the weights need 16.06 GB and the cache of one CT with 13,888 tokens 1.82 GB. The measured maximum was 27.1 GB. We attribute the difference to temporary values, which the paper does not list (§1).
 - **Reading a CT costs about 244 trillion operations.** Four fifths grow in proportion to the tokens and one fifth with their square (§2).
 - **Prefill waits for computing, and decoding waits for the memory.** In our calculation for an H100, the first token takes 0.62 seconds and every further one 0.010, and 0.25 to 0.62 and 0.005 to 0.020 with other shares of the peak. This is why the first word takes long and the others follow quickly (§3).
-- **Compression by 64 shortens the wait for the first token, and the writing hardly at all.** On a B200, one language model needed 97% less time for the prefill and 22% less for the report. Our calculation gives 98 and 28%, and between 20 and 40% for the report under other assumptions. It has the right direction, and the size only roughly. In other papers on CT the savings differ widely, and the calculation explains them only in part. The preparation of the scan can take longer than the report (§3).
+- **For a single report, compression by 64 shortens the wait for the first token, and the writing hardly at all.** On a B200, one language model needed 97% less time for the prefill and 22% less for the report. Our calculation gives 98 and 28%, and between 20 and 40% for the report under other assumptions. It has the right direction, and the size only roughly. In other papers on CT the savings differ widely, and the calculation explains them only in part. The preparation of the scan can take longer than the report (§3).
 - **For the cost, the scan belongs before the question.** Its cache then serves all questions. Eighteen questions need 17 times fewer operations than with a repeated prefill (§4).
 - **A sparing layout saves memory, and fewer bits in the weights save decoding time.** Both are changes of the model that have to be tested (§5).
 - **In a batch the balance changes.** With 32 scans at once, the calculation gives 11 times as many reports per hour after compression, and 8 to 17 times under other assumptions. The encoder is not included (§6).
@@ -492,15 +492,15 @@ Answers
 7.  Prefill: 244 ÷ (0.4 × 121) = 5.0 seconds. One token: 16.83 ÷ (0.5 × 300) = 0.112 seconds, so 250 tokens take 28 seconds. On this GPU the prefill has a share of 15% (§3).
 8.  150 million ÷ 2,560 = 58,600 tokens, if all layers have full attention (§2).
 9.  Probably the prefill or another single step. The report became 1.1 times faster. Ask for the times to the first token and for each further token (§3).
-10. The prefill of one CT needs 0.25 to 0.62 seconds with the shares that we tried. The wait therefore lies most probably before the language model: loading, resampling, an outline of the organs, or the encoder. In the measurement of CARE, the preparation of a chest CT took 7.6 seconds. Measure these steps separately (§3).
+10. The prefill of one CT needs 0.25 to 0.62 seconds with the four combinations of shares. If no requests of other users are waiting, the wait therefore lies most probably before the language model: loading, resampling, an outline of the organs, or the encoder. In the measurement of CARE, the preparation of a chest CT took 7.6 seconds. Measure these steps separately (§3).
 11. The cache of the scan was not reused, since the second question should need much less. The question or another changing text, such as the time of day, may stand before the scan. The reuse may be switched off, or the cache may have been removed in between (§4).
-12. 400 tokens need at least 400 × 6 milliseconds = 2.4 seconds if the reports are written one at a time. The published time is thus probably a mean over a batch, or the weights were stored with fewer bits than assumed, or the reports were shorter (§3).
+12. 400 tokens need at least 400 × 6 milliseconds = 2.4 seconds if the reports are written one at a time and each token needs a pass of its own. The published time is thus probably a mean over a batch, or the weights were stored with fewer bits than assumed, or the reports were shorter (§3).
 13. No, not for the time: 60 reports would take about 3 minutes on an H100, or 1.5 to 5.6 with the other shares, and a slower GPU has the whole night. First test whether the model fits with all tokens. In the measurement of §1, 27.1 GB were needed without the encoder. If it does not fit, read the input in pieces before you give up detail (§6).
 14. First the measures without loss: large batches, input in pieces, and visual tokens prepared in advance. At 3,750 reports per hour, the 50,000 scans need about 13 hours, or 6 to 18 hours with the other shares, without the encoder. This may be acceptable. If not, fewer bits in the cache or a moderate compression come next, each tested on nodules by size (§6). Compression by 64 leaves little of a nodule of 6 mm (see Lecture 2.1 §2).
 
 ## 10. Limits of the evidence
 
-- **Calculated.** The size of the weights and of the cache follows from the structure of the model and was confirmed by one measurement. The times are estimates for an H100 with two assumed shares of the peak. They show proportions. We hold no measurement of them. A check on the L4 supports the size of the shares (§3).
+- **Calculated.** The size of the weights and of the cache follows from the structure of the model and was confirmed by one measurement. The times are estimates for an H100 with two assumed shares of the peak. They show the direction of an effect and its size only roughly. We hold no measurement of them. On the L4, the shares were 24 and 65% in place of the assumed 40 and 50% (§3).
 - **Measured once.** All measured times that separate prefill and report come from one table with one language model. The authors propose a compression method and measured it themselves. They do not state the length of the reports, the text in the input, or the number of scans processed at once.
 - **Measured by others, without the phases.** The times of Photon, MedARC, and MedScribe come from the authors of these systems. They include steps that are not listed, and they cannot be compared with each other.
 - **Stated by the maker.** The numbers of the GPUs come from the maker’s pages. Those for computing were halved. The maker states this for the L4, and the report on Llama 3 agrees with it for the H100.
@@ -527,7 +527,7 @@ Table of evidence
 | 11 times as many reports in a batch of 32                                          | our calculation                                | assumed shares of 40 and 50%. With others 8 to 17 times                             | one H100, 250 output tokens, encoder not included                                                                                   |
 | 1,564 reports in 71 s                                                              | (Liang et al. 2026d)                           | preprint, authors of the method, one time                                           | one B200, 216 visual tokens, language model and included steps not stated                                                           |
 
-Trust the proportions and not the seconds. Before you buy a GPU or compress a scan, measure one case on your own system.
+Trust the direction of these results, their proportions only roughly, and not the seconds. Before you buy a GPU or compress a scan, measure one case on your own system.
 
 ## Further reading
 

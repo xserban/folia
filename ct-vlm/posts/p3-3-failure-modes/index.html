@@ -583,7 +583,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.28"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -699,7 +699,8 @@ in the margin marks the running example.</p>
 </div>
 <div class="take">
 <p>A fluent report does not show what it leaves out. Judge a model by
-the findings that its reports miss, and not by their style.</p>
+the findings that its reports miss or invent, and not by their
+style.</p>
 </div>
 <h2 id="background">Background</h2>
 <div class="l1">
@@ -818,8 +819,9 @@ as absent in both (see
 <a class="lec" href="../p1-3-benchmarks/index.html#data-sets-and-their-labels" title="Evaluation of CT encoders, section 1">§1</a>).</p>
 <div class="take">
 <p>Compare a probe with the report before you change a model. If the
-probe fails too, look at the scan and the encoder. If it succeeds, look
-at the writing.</p>
+probe fails too, look at the scan, the encoder, and the probe itself,
+since a probe on the mean of all tokens can miss a small finding. If it
+succeeds, look at the writing.</p>
 </div>
 <section id="five-kinds-of-error" class="core">
 <h2>1. Five kinds of error</h2>
@@ -1072,8 +1074,10 @@ src="2605.30984v2#S5.SS1.p1">2,402</span><sup class="sn-ref"><a href="#note-16" 
 and the four compared systems between 271 and 1,393.</p>
 <div class="take">
 <p>Unique reports do not exclude collapse. Also look at the recall of
-the rarest findings, which was below 10% in all four compared
-systems.</p>
+the most common findings, which was at most 30% in all four compared
+systems. A low recall of rare findings alone can also follow from the
+threshold
+(<a class="lec self" href="#rare-findings-and-one-threshold">§3</a>).</p>
 </div>
 <h3 id="encoder-and-set-up">Encoder and set-up</h3>
 <p>A weak encoder would be a simple explanation. The authors tested it
@@ -1163,7 +1167,8 @@ program that reads the reports. The check says nothing about whether the
 radiologists’ reports are complete.</p>
 <div class="take">
 <p>Never accept a score for word overlap, or GREEN alone, as proof of
-content. Ask for recall by finding, with the rare ones listed.</p>
+content. Ask for recall and precision by finding, with the rare ones
+listed.</p>
 </div>
 </section>
 <section id="rare-findings-and-one-threshold" class="core">
@@ -1400,7 +1405,9 @@ src="2611.36668v1#S2.SS2.p2">above the probability
 A weight of 4 thus stands for a limit of 20%.</p>
 <div class="take">
 <p>Weighting the loss and lowering the threshold are the same operation
-in this model. If you use both, you apply the shift twice.</p>
+in this model. If you derive both from the same costs, you apply the
+shift twice. A threshold that is fitted after the weighted training
+already takes the weights into account.</p>
 </div>
 </details>
 </section>
@@ -2024,7 +2031,8 @@ separately</span><label id="note-51" for="sn-115" class="margin-toggle sidenote-
 for several kinds of images, CT among them. A denied finding is no
 category of its own there.</p>
 <div class="take">
-<p>Count stated negatives that contradict the reference. If your score
+<p>Count stated negatives that contradict the reference, beside the
+missing findings, since an empty report denies nothing. If your score
 uses labels only, a model can turn its omissions into denials without
 any change in the score.</p>
 </div>
@@ -2060,7 +2068,8 @@ zero</span><sup class="sn-ref"><a href="#note-53" title="Li et al. 2026b, Table
 The advantage of a denial is therefore uncertain. A penalty for it was
 not found. This is a statistical relation and no controlled change of
 single sentences. A judge that recognises a contradiction in a clean
-text can thus miss it in the texts of real models.</p>
+text may miss it in the texts of real models, or other differences
+between the reports may outweigh the penalty.</p>
 <p>This matters for training. A model that is rewarded with such a score
 is not discouraged from denying what it does not see (see
 <a class="lec" href="../p4-2-rl/index.html" title="3D chest CT vision–language models, Lecture 4.2">Lecture 4.2</a>
@@ -2175,8 +2184,10 @@ special training, and small probabilities of rare findings look
 calibrated almost by themselves.</p>
 <div class="take">
 <p>Do not rely on a confidence that a model writes until it has been
-compared with the share of correct sentences. If it is reliable, use it
-to decide what to check first, and not what to delete.</p>
+compared with the share of correct sentences, and until it is higher for
+correct sentences than for wrong ones. The same confidence beside every
+sentence can be calibrated and is of no use. If it passes both tests,
+use it to decide what to check first, and not what to delete.</p>
 </div>
 </section>
 <section id="remedies" class="core">
@@ -2186,11 +2197,12 @@ to decide what to check first, and not what to delete.</p>
 can be compared: the names of the findings in the prompt, a decision
 before the text, the output of a classifier as an additional input,
 rules that correct a finished draft, and a training that prefers
-complete reports. All of them raised the recall, and nearly all also
-raised the number of false findings. SelfCue, which gives the writer its
-own internal findings, is the exception. Higher precision is no proof of
-fewer false findings, because the reports also state more. A classifier
-alone often reaches the same F1 as the improved report.</p>
+complete reports. Each of them raised the recall in most of the tests
+that give it, and nearly all also raised the number of false findings.
+SelfCue, which gives the writer its own internal findings, is the
+exception. Higher precision is no proof of fewer false findings, because
+the reports also state more. A classifier alone often reaches the same
+F1 as the improved report.</p>
 </div>
 <h3 id="overview">Overview</h3>
 <p>The table compares the remedies by what they add. The rows come from
@@ -2629,8 +2641,9 @@ often.</p>
 </details>
 <div class="take">
 <p>A writer repeats the findings that it receives, right or wrong. Judge
-such a system by its classifier, and test the writer without the
-classifier’s text to see whether it still reads the scan.</p>
+its list of findings by the classifier. To see whether the writer uses
+the scan, keep the classifier’s text, remove or exchange the scan, and
+ask for what the list does not contain, such as the lobe.</p>
 </div>
 <h3 id="corrections-of-a-finished-draft">Corrections of a finished
 draft</h3>
@@ -2809,12 +2822,14 @@ some of the remedies on the same model. The following order is therefore
 our own proposal, based on the measurements above.</p>
 <ol type="1">
 <li><strong>Count identical reports and the recall of each
-finding.</strong> If one text dominates, the writer has collapsed, and
-corrections of single sentences will not be sufficient
-(<a class="lec self" href="#template-collapse">§2</a>).</li>
+finding.</strong> If one text dominates, the writer has collapsed
+(<a class="lec self" href="#template-collapse">§2</a>). Corrections of
+single sentences can then bring in the findings of a classifier, but the
+rest of the text stays the same for every patient.</li>
 <li><strong>Test a probe or a classifier on the visual tokens.</strong>
-If it misses the finding as well, no remedy of this section will
-help.</li>
+If it misses the finding as well, a remedy that changes only the writing
+will not help. A separate classifier that reads the scan itself still
+may.</li>
 <li><strong>Choose by what may be changed.</strong> With a finished
 model that cannot be trained, test the names of the findings in the
 prompt first. Corrections and a separate writer are the other
@@ -2858,8 +2873,8 @@ findings for each report
 <li><strong>Template collapse is recognised by counting.</strong>
 CT-CHAT wrote one normal report for 28.9% of 1,564 scans. Varied wording
 does not exclude the failure, since two systems with almost only unique
-reports wrote less than 10% of the rarest findings. The flat F1 with
-better encoders belongs to one set-up
+reports wrote at most 30% of the most common findings and less than 10%
+of the rarest. The flat F1 with better encoders belongs to one set-up
 (<a class="lec self" href="#template-collapse">§2</a>).</li>
 <li><strong>A single threshold penalises rare findings.</strong> With
 two bell curves and an AUROC of 0.85, a model that writes what is more
@@ -4058,6 +4073,6 @@ networks<label id="note-104" for="sn-265" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2026-12-28 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2026-12-28 · 206 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

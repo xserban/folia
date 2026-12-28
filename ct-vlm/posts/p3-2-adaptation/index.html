@@ -582,7 +582,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.29"><meta name="date" content="2026-12-28"><style>
+<meta name="version" content="0.30"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -810,7 +810,9 @@ src="2608.08713v1#S4.T6">0.015</span><sup class="sn-ref"><a href="#note-3" title
 Most comparisons in this lecture have one training for each regime.</p>
 <div class="take">
 <p>With one training for each regime, a difference of 0.01 cannot be
-told from chance. Differences of 0.1 are another matter.</p>
+told from chance. Differences of 0.1 are far beyond chance on chest CT.
+On abdominal scans, with the largest spread, even they can arise by
+chance.</p>
 </div>
 <section id="the-regimes" class="core">
 <h2>1. The regimes</h2>
@@ -835,10 +837,13 @@ model</span><label id="note-4" for="sn-8" class="margin-toggle sidenote-number">
 training. The gradient has to pass through all its layers to reach the
 projector. This has a consequence for the memory
 (<a class="lec self" href="#memory">§2</a>).</p>
-<p>Nothing is forgotten in this regime, because no weight of the
-language model changes. The model can only do what it could do before.
-If the style of the reports or a rare term is foreign to it, the
-projector alone has to bring it about.</p>
+<p>The language model itself forgets nothing in this regime, because
+none of its weights changes. The system can still lose an ability,
+because the vectors that the model receives change
+(<a class="lec self" href="#schedules-and-learning-rates">§5</a>). The
+model can only do what it could do before. If the style of the reports
+or a rare term is foreign to it, the projector alone has to bring it
+about.</p>
 <p>At the other end, in <em>full training</em>, every weight may change.
 The change can have any form, including the storage of much new
 knowledge. In the same way it can overwrite old knowledge. Often the
@@ -1367,9 +1372,11 @@ values dominate. With 13,824 tokens the opposite holds for LoRA. The
 measures against this part of the memory are the subject of
 <a class="lec" href="../p4-5-production/index.html" title="3D chest CT vision–language models, Lecture 4.5">Lecture 4.5</a>.</p>
 <div class="take">
-<p>If LoRA does not fit with a whole CT, switch on recomputation first
-and shorten the input next. Freezing the language model instead would
-save only about 1.4 GB more.</p>
+<p>If LoRA does not fit with a whole CT, switch on recomputation first.
+The fixed weights are then the largest part, 16 of about 23 GB. Storing
+them in 4 bits saves about 10 GB, and halving the visual tokens about 3
+GB. Both can cost quality, so score the finished model. Freezing the
+language model would save only about 1.4 GB.</p>
 </div>
 <h3 id="several-gpus-and-measured-savings">Several GPUs and measured
 savings</h3>
@@ -1556,9 +1563,10 @@ are something entirely new, but the projector is trained for them in any
 case. Which of the two dominates cannot be read from experiments on
 text.</p>
 <div class="take">
-<p>A low rank protects old abilities and limits new ones, and the rank
-moves the model between the two. Which exchange is better depends on the
-subject and was not measured for CT reports.</p>
+<p>In these tests on text, a low rank protected old abilities and
+limited new ones, and the rank moved the model between the two. Which
+exchange is better depends on the subject and was not measured for CT
+reports.</p>
 </div>
 <h3 id="general-knowledge-in-a-medical-model">General knowledge in a
 medical model</h3>
@@ -1997,8 +2005,10 @@ language model. Neither states a repetition, and both were tested on
 collections from which the training data came as well.</p>
 <div class="take">
 <p>If a colleague asks for full training because of a gain of 0.01, ask
-for a second seed first. With one scan and recomputation, it needs
-almost six times the memory of LoRA.</p>
+first how much the score varies between several trainings of each
+regime. A single further seed would confirm the gain in half of all
+cases even if the regimes were equal. With one scan and recomputation,
+full training needs almost six times the memory of LoRA.</p>
 </div>
 <h3 id="two-stages-of-one-training">Two stages of one training</h3>
 <p>Two further studies on CT score the same model twice, as Brain3D did:
@@ -2235,10 +2245,10 @@ high as for full training
 ablation of these factors in either paper.</p>
 <p>This order bears on the comparisons of
 <a class="lec self" href="#comparisons-on-ct">§4</a>. If all regimes
-receive the same rate, at most one of them receives its best. In U-VLM
-and, as far as stated, in the study on AMOS-MM, the rate was common to
-all. Part of the loss of full training on the 1,287 cases may be a loss
-by a rate that was too high for it.</p>
+receive the same rate, probably not all of them receive their best. In
+U-VLM and, as far as stated, in the study on AMOS-MM, the rate was
+common to all. Part of the loss of full training on the 1,287 cases may
+be a loss by a rate that was too high for it.</p>
 <div class="take">
 <p>If you move from LoRA to full training, begin the search near a tenth
 of the rate. The factor comes from text and from one CT system, so test
@@ -2476,11 +2486,12 @@ number of passes changed the accuracy most, by 0.051, then the rank by
 worst accuracy in the search | Passes: 0.663 − 0.612 = 0.051 | Rank:
 0.663 − 0.631 = 0.032 | Learning rate: 0.663 − 0.639 = 0.024</span>. For
 each setting the best value lies between two worse ones, so the ranges
-were wide enough. And a rank above 16 gained nothing here, whereas the
-programming tasks of <a class="lec self" href="#forgetting">§3</a>
-needed 256. The values themselves belong to this task. The differences
-between neighbouring values are partly as small as 0.004, which a single
-training cannot settle.</p>
+were probably wide enough. And a rank above 16 gained nothing here,
+whereas the programming tasks of
+<a class="lec self" href="#forgetting">§3</a> needed 256. The values
+themselves belong to this task. The differences between neighbouring
+values are partly as small as 0.004, which a single training cannot
+settle.</p>
 <div class="take">
 <p>Choose at least three values for each setting. If the best one lies
 at the edge of the range, continue in that direction, and repeat the
@@ -2498,7 +2509,8 @@ what can be calculated, and what is only advice. For a hospital with
 first system. The reason is not that few reports speak for it, since the
 studies disagree on this. It arises in any case when the projector is
 trained first, and it is the comparison that LoRA has to beat. Full
-training is excluded there by the memory.</p>
+training is excluded there by the memory, as long as all its training
+values stay on the GPU.</p>
 </div>
 <h3 id="measured-calculated-and-recommended">Measured, calculated, and
 recommended</h3>
@@ -2590,16 +2602,17 @@ from habit.</p>
 <h3 id="the-constructed-hospital">The constructed hospital</h3>
 <div class="runex">
 <p><strong>3,000 scans and one GPU with 48 GB.</strong> The hospital
-first asks what is possible. Full training of 8 billion weights is not.
-With 16 bytes for each weight, even a model of 3 billion would fill the
-GPU by itself <span class="calc">Largest language model for full
-training on 48 GB | 48 GB ÷ 16 bytes = 3 billion parameters, before
-anything else is stored | 4 billion (Gemma 3): 3.88 × 16 = 62 GB</span>.
-LoRA needs about 23 GB with recomputation and one scan at a time <span
-class="calc">LoRA on the hospital’s GPU | States at rank 16: 16.7 GB.
-One scan with recomputation: 5.7 GB. Scores: 0.3 GB | Together 23 of 48
-GB. The rest is for the encoder, the projector, and temporary
-values</span>. This leaves room for the encoder.</p>
+first asks what is possible. Full training of 8 billion weights is not,
+as long as everything stays on the GPU. With 16 bytes for each weight,
+even a model of 3 billion would fill the GPU by itself <span
+class="calc">Largest language model for full training on 48 GB | 48 GB ÷
+16 bytes = 3 billion parameters, before anything else is stored | 4
+billion (Gemma 3): 3.88 × 16 = 62 GB</span>. LoRA needs about 23 GB with
+recomputation and one scan at a time <span class="calc">LoRA on the
+hospital’s GPU | States at rank 16: 16.7 GB. One scan with
+recomputation: 5.7 GB. Scores: 0.3 GB | Together 23 of 48 GB. The rest
+is for the encoder, the projector, and temporary values</span>. This
+leaves room for the encoder.</p>
 <p>The hospital then divides its patients. Of the 3,000 scans, 400 are
 kept as a validation set for all choices and 400 for one final test. No
 patient appears in two parts. The remaining 2,200 are used for training.
@@ -2623,9 +2636,14 @@ state on the validation set. Train the system of step 2 further for the
 same number of steps, with the language model still frozen and with
 three learning rates as well, so that a gain by longer training is not
 taken for a gain by LoRA. Repeat both with three seeds.</li>
-<li><strong>Compare</strong> both on the final test set. LoRA is
-accepted if it finds more, does not add serious errors, and does not
-lose the old abilities that the hospital needs
+<li><strong>Compare</strong> both on the final test set. Before the
+test, the hospital states how much more LoRA has to find and how many
+additional serious errors it would tolerate. LoRA is accepted if the
+differences on the same patients, with their intervals, meet these
+limits (see
+<a class="lec" href="../p1-3-benchmarks/index.html" title="3D chest CT vision–language models, Lecture 1.3">Lecture 1.3</a>
+<a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>),
+and if it does not lose the old abilities that the hospital needs
 (<a class="lec self" href="#forgetting">§3</a>).</li>
 </ol>
 </div>
@@ -2678,8 +2696,9 @@ exchanged scans.</li>
 <li>A test of old abilities before and after the training.</li>
 </ul>
 <div class="take">
-<p>A result on fine-tuning without its learning rates and its frozen
-comparison cannot be repeated or judged.</p>
+<p>Without its learning rates, a result on fine-tuning cannot be
+repeated. Without a frozen comparison, it does not show what training
+the language model added.</p>
 </div>
 </section>
 <section id="summary" class="core">
@@ -2757,9 +2776,11 @@ a study on medical questions found mixed results
 CT.</li>
 </ul>
 <div class="take">
-<p>A hospital can answer the first question for its own system. Train
-both regimes on a quarter, on half, and on all of the reports, and see
-whether the distance between them still changes.</p>
+<p>A hospital can approach the first question for its own system. Train
+both regimes on a quarter, on half, and on all of the reports, each with
+several seeds, and see whether the distance between them changes. With
+single trainings and the largest spread on chest CT, 0.015, a change
+below about 0.06 could be chance by our calculation.</p>
 </div>
 </section>
 <section id="check-yourself" class="core">
@@ -2852,13 +2873,17 @@ GB. This fits into 48 GB if the encoder needs less than the rest
 32. The program must not store them. It has to calculate them in blocks
 and again in the backward pass
 (<a class="lec self" href="#memory">§2</a>).</li>
-<li>A learning rate that does not suit the fifth model. Equal failure in
-three repetitions does not speak against this. Search the rate for this
-model, for example three and ten times lower, and compare again
+<li>A setting that does not suit the fifth model, most likely the
+learning rate, or a fault in the way it is connected, such as its
+request format. Equal failure in three repetitions speaks against
+neither. Check the format and the course of the loss. Then search the
+rate for this model, for example three and ten times lower and, if the
+loss hardly falls, also higher, and compare again
 (<a class="lec self" href="#schedules-and-learning-rates">§5</a>).</li>
-<li>Mostly the way of writing of the reports. Whether it reads the scan
-better can be tested with exchanged scans and with a count of serious
-errors, as in the study on Jolia
+<li>Mostly the way of writing of the reports. Look at the F1 of each
+finding as well, since gains and losses can cancel in the mean. Whether
+it reads the scan better can be tested with exchanged scans and with a
+count of serious errors, as in the study on Jolia
 (<a class="lec self" href="#comparisons-on-ct">§4</a>).</li>
 <li>It has forgotten how to follow a form, probably because the training
 contained only one kind of request. Some requests with a prescribed
@@ -2875,9 +2900,9 @@ a system that already knows CT. The reason is not the small number of
 cases, on which the studies disagree. This system arises first in any
 case, and it is needed for the comparison. LoRA would have to find more
 on patients who were not used, in several repetitions, without more
-serious errors, and against a frozen system trained for as many steps.
-With 800 scans, overfitting is likely, so the state has to be chosen on
-a validation set
+additional serious errors than the clinic has set as its limit, and
+against a frozen system trained for as many steps. With 800 scans,
+overfitting is likely, so the state has to be chosen on a validation set
 (<a class="lec self" href="#choosing-a-regime">§6</a>).</li>
 <li>Not with this reason. Divided among eight GPUs, full training of 8
 billion weights needs 16 GB on each for weights and training values, and
@@ -3809,6 +3834,6 @@ training<label id="note-112" for="sn-248" class="margin-toggle sidenote-number">
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.29 · 2026-12-28 · 182 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.30 · 2026-12-28 · 182 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Language Models for CT Reports
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-1-backbones/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-1-backbones/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hamamci et al. 2024b, Developing the CT-CHAT model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture asks which properties of the language model matter for a report on a chest CT: its size, what it was trained on before, the layout of its attention, and the way it reasons and cuts words. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with the comparisons and their conditions, and the slices within one window of attention), or Research (opens the parts on a test that would settle the question of size, on the errors of small differences, and on layers with a fixed state). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 2.1 on the number of visual tokens. The list of models dates from December 2026.*
@@ -123,7 +123,7 @@ Do not choose a size because others use it. The usual size shows what groups cou
 
 ## 2. Size
 
-**In short.** The held comparisons point in both directions: between two sizes of one family, the F1 of reports on chest CT fell by up to 0.06 where the language model of a system for radiology was exchanged, and mostly rose, by up to 0.12, where published models for many kinds of images were compared. The losses lie between 0.005 and 0.063, and the smallest of them show no direction. The published models of two sizes were trained separately by their makers. Judges of the whole report disagreed as well. In AdaRAG-CT and CT-CHAT the loss was almost entirely a loss of recall. The difference between a weak and a good encoder was much larger than most of these effects. Among good encoders, the encoder and the language model mattered about equally.
+**In short.** The held comparisons point in both directions: between two sizes of one family, the F1 of reports on chest CT fell by up to 0.06 where the language model of a system for radiology was exchanged, and mostly rose, by up to 0.12, where published models for many kinds of images were compared. The losses lie between 0.005 and 0.063, and the smallest of them show no direction. The published models of two sizes were trained separately by their makers. Judges of the whole report disagreed as well. In AdaRAG-CT and CT-CHAT the loss was almost entirely a loss of recall. The difference between a weak and a good encoder was much larger than most of these effects. Among good encoders, the encoder and the language model mattered about equally, but most of the language models had not been tuned.
 
 ### The expectation from text
 
@@ -200,7 +200,7 @@ Figure 1 shows the single values.
 
 **The models with 27 billion parameters.** Size does not explain the order of the four models. The two models with 27 billion parameters stand below the one with 8 billion. All four were trained with the same learning rates [Liang et al. 2026b, C.2 Implementation details], and one setting need not suit them all. In a later study of the same group, a search for MedGemma chose a learning rate four times lower [Liang et al. 2026d, Section 5.1 Setup]. The GREEN of both models is low as well. The reports of Gemma 3 contained phrases of conversation [Liang et al. 2026b, D.3 Downstream scores per backbone]. They were therefore written again with an instruction to give the report alone [Liang et al. 2026b, D.3 Downstream scores per backbone], and the values in the table come from these second reports. The authors suspect that the judge is not used to the style of this model [Liang et al. 2026b, D.3 Downstream scores per backbone]. For MedGemma, whose GREEN is no higher, they name no cause.
 
-**Limits.** Each system was trained once. Each score was read at the training step with the best result on the validation set [Liang et al. 2026b, C.2 Implementation details]. The paper does not state how the F1 is averaged over the findings. The two sizes of Llama belong to different versions, 3.1 and 3.3, and the adaptation of the larger one had a smaller rank [Liang et al. 2026b, C.2 Implementation details] (see Lecture 3.2). A difference of 0.01 between two signs is therefore not evidence. The agreement of eight of the nine variants carries more weight, although they share the same two language models and the same test set.
+**Limits.** Each system was trained once. Each score was read at the training step with the best result on the validation set [Liang et al. 2026b, C.2 Implementation details]. The paper does not state how the F1 is averaged over the findings. The two sizes of Llama belong to different versions, 3.1 and 3.3, and the adaptation of the larger one had a smaller rank [Liang et al. 2026b, C.2 Implementation details] (see Lecture 3.2). A difference of 0.01 between two signs is therefore not evidence. That six variants were lower and only one was higher carries a little more weight, although all share the same two language models and the same test set.
 
 If a judge and a count of findings disagree about a larger model, measure the judge’s floor for both sizes. Without it, better style and better content cannot be told apart.
 
@@ -212,7 +212,7 @@ The study *Resolution Meets Reduction*, which Lecture 2.1 §5 describes, compare
 
 The comparison of good encoders gives the same picture as in CheapCT. On average over the ways of compression, the two good encoders of this study differed by no more than its language models (see Lecture 2.1 §5). With the best way of compression for each, Curia was ahead of Primus on chest CT with all five language models, by 0.025 with one of them (0.473 [Suprijadi et al. 2026, Table 6] against 0.498 [Suprijadi et al. 2026, Table 6]) and by up to 0.051 with another. This is about as much as the language models differ. The language models had unequal chances, however. The learning rates were searched with Qwen3-VL-2B alone [Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice], and the other models had to work with them. The authors say themselves that the other results may be too low [Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice]. The encoders were fixed, the scans were cropped, and the values come from the validation sets. The step from 2 to 4 billion parameters is also a small one.
 
-Replace a weak encoder first. Once the encoder is good, compare encoders and language models with the same care, because both choices then move the F1 by about the same amount.
+Replace a weak encoder first. Once the encoder is good, compare encoders and language models with the same care, because both choices then moved the F1 by about the same amount in two studies. Most of the language models there had not been tuned.
 
 ### Eight against seventy billion parameters
 
@@ -227,7 +227,7 @@ Two systems were trained by their own authors with 8 and with 70 billion paramet
 | CT-CHAT                               |                      8 |     0.331 |  0.366 | 0.224 [Liang et al. 2026a, Table 11] |
 |                                       |                     70 |     0.334 |  0.131 | 0.161 [Liang et al. 2026a, Table 11] |
 
-The F1 fell in all three pairs. A judge that rated the whole reports, Llama 3.1 with 70 billion parameters, also preferred the smaller model in all three, for example with 7.30 [Liang et al. 2026a, Table 11] against 7.10 [Liang et al. 2026a, Table 11] for AdaRAG-CT without retrieved sentences. The scale of this judge is its own, and the values cannot be set beside GREEN. The direction is the opposite of that in CheapCT. The overlap in wording by ROUGE-L was higher with the larger model in all three pairs. The columns for precision and recall show where the F1 was lost. Precision hardly changed, and recall fell by 0.10 to 0.24 Change from 8 to 70 billion parameters \| AdaRAG-CT: precision −0.006, recall −0.096 \| AdaRAG-CT with retrieved sentences: precision −0.019, recall −0.107 \| CT-CHAT: precision +0.003, recall −0.235. The larger models were as reliable as the smaller ones in what they stated, and they stated fewer of the findings that were present.
+The F1 fell in all three pairs. A judge that rated the whole reports, Llama 3.1 with 70 billion parameters, also preferred the smaller model in all three, for example with 7.30 [Liang et al. 2026a, Table 11] against 7.10 [Liang et al. 2026a, Table 11] for AdaRAG-CT without retrieved sentences. The scale of this judge is its own, and the values cannot be set beside GREEN. The direction is the opposite of that in CheapCT. The overlap in wording by ROUGE-L was higher with the larger model in all three pairs. The columns for precision and recall show where the F1 was lost. Precision hardly changed, and recall fell by 0.10 to 0.24 Change from 8 to 70 billion parameters \| AdaRAG-CT: precision −0.006, recall −0.096 \| AdaRAG-CT with retrieved sentences: precision −0.019, recall −0.107 \| CT-CHAT: precision +0.003, recall −0.235. The larger models stated fewer of the findings that were present, and the findings that they stated were no more often correct. A stricter threshold alone does not explain this, because it normally raises the precision.
 
 The authors conclude that both models read the same poor image information [Liang et al. 2026a, Section 5.2 Main Results]. AdaRAG-CT passes five visual tokens for a whole scan [Liang et al. 2026a, Section 4.1 Base Model]. This may explain why the larger model gained nothing. It does not explain why it lost. If the information is the same, a larger model could at least write the same report.
 
@@ -269,11 +269,11 @@ A larger language model is most promising where it has to combine facts that are
 
 Three reasons may explain why the F1 did not rise in CheapCT, AdaRAG-CT, and CT-CHAT. The explanation is ours, and none of the held studies has separated them.
 
-1.  **The information is missing.** A finding that the encoder or the projector has lost cannot be written. This limits every language model in the same way, and it would explain why the differences are smallest with the weakest encoders.
+1.  **The information is missing.** A finding that the encoder or the projector has lost cannot be written on the evidence of the scan. This limits every language model in the same way, and it would explain why the differences are smallest with the weakest encoders.
 2.  **The score does not ask for what the larger model adds.** Eighteen findings, stated or not, can be expressed in short standard sentences. A better explanation or a more careful comparison with an earlier report earns no F1.
 3.  **The adaptation is not equally good.** The number of reports stays the same, and the settings are often those of another model. A larger model may need different ones, and searching for them costs more, so that it is often omitted.
 
-The order of these reasons gives an order for the search when a system disappoints. A test of the visual tokens without a language model shows whether the finding is still there (see Lecture 1.3 §7). If it is, the threshold and the training come next. The size comes last.
+The order of these reasons gives an order for the search when a system disappoints. A test of the visual tokens without a language model can show that the finding is still there (see Lecture 1.3 §7). If it fails, the test may be too weak, for example because it reads only the mean of all tokens. If the finding is still there, the threshold and the training come next. The size comes last.
 
 Before you train a larger model, find out whether the missing findings are absent from the visual tokens or only absent from the report.
 
@@ -320,7 +320,7 @@ The model with images was better in all four settings, by 0.006 to 0.008 on ches
 
 Three reservations apply. The differences on chest CT are about as large as the variation between trainings. The learning rates had been searched for the winner, Qwen3-VL-2B, so that the test was tuned in its favour. Finally, it is not known whether the images made the difference or the additional training as such. The paper does not describe how the two models came about.
 
-Prefer a language model that has already read images, if two are otherwise equal. The advantage on chest CT is unproven, but the choice has no known disadvantage.
+Prefer a language model that has already read images, if two are otherwise equal. The advantage on chest CT is unproven, and we found no disadvantage in the one study that compared such a pair.
 
 ### Medicine before CT
 
@@ -397,13 +397,13 @@ Divide the window by the tokens for each slice. For MedGemma 1.5 this gives at m
 
 **The nodule outside the window.** Suppose that a language model with the layout of Gemma 3 reads the constructed scan with all 13,824 visual tokens, followed by a question of 44 tokens. One layer of the token grid has 576 tokens and a thickness of 16 mm. The window of the last token of the question contains 980 visual tokens, which are 1.7 layers or 27 mm of the chest Layers of the token grid within the window \| 1,024 − 44 tokens of the question = 980 visual tokens \| 980 ÷ 576 = 1.7 layers of the grid, × 16 mm = 27 mm. These are the uppermost ones, because the numbering begins at the feet (see Lecture 2.2 §1).
 
-The nodule’s token has the number 4,950. It lies 8,917 places before the end of the question Distance from the end of the question to the nodule \| Visual tokens after the nodule’s token: 13,824 − 1 − 4,950 = 8,873 \| With the 44 tokens of the question: 8,917 places \| Five local layers reach 5,115 places. No local layer reads it from there, and even five local layers in a row do not reach it. It is read directly in the global layers, or not at all.
+The nodule’s token has the number 4,950. It lies 8,917 places before the end of the question Distance from the end of the question to the nodule \| Visual tokens after the nodule’s token: 13,824 − 1 − 4,950 = 8,873 \| With the 44 tokens of the question: 8,917 places \| Five local layers reach 5,115 places. No local layer reads it from there, and even five local layers in a row do not reach it. It is read directly only in the global layers. The other layers can learn of it only from tokens into which earlier layers have written something about it.
 
-**After compression the difference disappears.** With 216 tokens, or with the 256 of CT-CHAT, scan and question fit into one window The compressed scan and the question \| 216 + 44 = 260 tokens, less than 1,024 \| 256 + 44 = 300 tokens, less than 1,024. Every layer then sees everything that the projector has left over.
+**After compression the difference disappears.** With 216 tokens, or with the 256 of CT-CHAT, scan and question fit into one window The compressed scan and the question \| 216 + 44 = 260 tokens, less than 1,024 \| 256 + 44 = 300 tokens, less than 1,024. Every layer then sees everything that the projector has left over, until question and written text together exceed the rest of the window. With 256 visual tokens and this question, this happens after 724 written tokens.
 
 This shows a connection between two decisions that are usually made apart. A strong compression loses detail, and it brings the whole scan within reach of every layer. A long sequence keeps the detail and leaves most of it to a few layers. NV-Reason-CT has chosen the second way, with 13,824 tokens and a language model in which eight layers read them directly.
 
-With a few hundred visual tokens, the layout of attention hardly matters. With thousands, it decides how many layers can read a small finding.
+With a few hundred visual tokens and a short text, a window of 1,024 tokens hardly matters. Layers with a fixed state still keep only a summary. With thousands of visual tokens, the layout decides how many layers can read a small finding.
 
 ### What has been measured
 
@@ -425,7 +425,7 @@ A layer with a fixed state is a learned compression inside the language model. I
 
 ## 5. Written reasoning
 
-**In short.** Some language models write intermediate steps before they answer. On chest radiographs, such models were not better at reports than those that answer directly, and mostly a little worse. For CT we found two comparisons. In one, on questions about images, reasoning in words brought no clear gain. In the other, a request for reasoning helped a model that rewrote reports from text. The written steps take time, and they are no record of how the answer came about.
+**In short.** Some language models write intermediate steps before they answer. In one study on chest radiographs, such models were not better at reports than those that answer directly, and mostly a little worse. For CT we found two comparisons. In one, on questions about images, reasoning in words lowered the share of right answers to closed questions by 3 points and hardly changed the open answers. In the other, a model that rewrote reports from text had a higher F1 with a request for reasoning, but the intervals overlap. The written steps take time, and they are no record of how the answer came about.
 
 ### A choice of the model and of its mode
 
@@ -453,7 +453,7 @@ An objection suggests itself. The examples of reasoning for RadVLM had been writ
 
 Among the possible causes that the authors name, one is of special interest for CT: no image enters during the reasoning [Gundersen et al. 2025, Section 5 Conclusion, Discussion, Future Work]. The written steps can combine what has been read. They cannot look at the scan more closely than the visual tokens allow.
 
-On chest radiographs, reasoning did not improve the reports, whether its examples were written with or without the correct report. For CT this is an indication and no proof.
+In one study on chest radiographs, reasoning did not improve the reports, whether its examples were written with or without the correct report. For CT this is an indication and no proof.
 
 ### Evidence on CT
 
@@ -463,7 +463,7 @@ The second comparison is of another kind. MonteRET lets a language model rewrite
 
 A study on questions about single medical images, among them CT slices, found that a model trained without reasoning transferred better to other kinds of images [Lai et al. 2025, IV-D Analysis of No-Think]. NV-Reason-CT was trained to reason before its reports, and its authors demand separate tests of this part [Myronenko et al. 2026, Section 6 Limitations]. Until they exist, one cannot say what the reasoning contributes to its results.
 
-Ask what the reasoning works on. In the held tests on CT, it may have helped a model that rewrote texts, and it brought no clear gain to one that read images.
+Ask what the reasoning works on. In the held tests on CT, it may have helped a model that rewrote texts, and one that read images answered closed questions somewhat worse with it.
 
 ### Reasoning and computation
 
@@ -475,7 +475,7 @@ Read written reasoning as a text that can be checked against the scan. It does n
 
 ## 6. Medical words
 
-**In short.** A tokeniser made from general text cuts rare medical words into several pieces. For a report on CT this means more steps of writing and hardly a longer input, because the scan has far more tokens than the report. Own vocabularies for radiology helped small models that were trained from the start. For a finished language model, the exchange of the tokeniser needs far more text than all reports of CT-RATE.
+**In short.** A tokeniser made from general text cuts rare medical words into several pieces. For a report on CT this means more steps of writing and hardly a longer sequence if all visual tokens are kept, because the scan then has far more tokens than the report. Own vocabularies for radiology helped small models that were trained from the start. For a finished language model, the exchange of the tokeniser needs far more text than all reports of CT-RATE.
 
 ### Pieces of words
 
@@ -497,7 +497,7 @@ A findings section of CT-RATE has 196 words on average [Warr et al. 2025, Table 
 
 Another tokeniser, made for texts on chest radiographs, needed 243 tokens for the same section [Wald et al. 2025b, Appendix 0.B Extended methods and ablations, ‘Report length’], about 1.2 for each word.
 
-Rare words lengthen the writing of a report by seconds at most. They do not make the input of a CT system noticeably longer.
+On a large GPU, rare words lengthen the writing of a report by a few seconds at most. They do not make the input of a CT system noticeably longer.
 
 ### A vocabulary for radiology
 
@@ -505,7 +505,7 @@ A word in pieces might also be harder to understand. One study tested this with 
 
 A finished language model is another case. All that it has learned is tied to the entries of its vocabulary. A new tokeniser would make much of this useless, and in practice the old one is kept [Dagan et al. 2024, Abstract]. In a study on program code, the exchange paid from about 50 billion tokens of further training [Dagan et al. 2024, Abstract]. All reports of CT-RATE together have about 14 million tokens, some 3,500 times fewer Text in CT-RATE against the amount in the test on program code \| 22,999 reports × (196 + 34) words × 2.7 = 14 million tokens \| 50 billion ÷ 14 million = about 3,500. The threshold was found for code, and it need not be the same for reports. A distance of this size leaves little doubt, however.
 
-Keep the tokeniser of a finished language model. A vocabulary of your own is an option only for a small model that you train from the start.
+Keep the tokeniser of a finished language model. A vocabulary of your own in its place is an option only for a small model that you train from the start.
 
 ## 7. A choice under limits
 
@@ -530,7 +530,7 @@ The weights in 16 bits need two bytes for each parameter Weights in 16 bits \| G
 | Gemma 3 or MedGemma, 27 billion |            54 GB |           14 GB | not in 16 bits, probably with rounded weights                      |
 | Llama 3.1, 70 billion           |           141 GB |           35 GB | not in 16 bits, doubtful with rounded weights                      |
 
-The table leaves out the encoder. For 4 billion parameters, the estimate adds to the weights the cache of 1.8 GB and the temporary values of 9.2 GB that belong to Llama 3.1 with 8 billion Memory with one CT of 13,824 visual tokens \| Gemma 3, 4 billion: 7.8 + 1.8 + 9.2 = 18.8 GB \| Cache of Llama with 70 billion: 80 layers × 2 × 8 heads × 128 numbers × 2 bytes × 13,824 = 4.5 GB \| With weights in 4 bits: 48 − 35.3 − 4.5 = 8.2 GB for temporary values. For 70 billion, the cache of one CT is larger, because there are 80 layers in place of 32. With weights in 4 bits, about 8 GB remain for temporary values, less than the smaller model needed. None of these estimates was measured.
+The table leaves out the encoder. For 4 billion parameters, the estimate adds to the weights the cache of 1.8 GB and the 9.2 GB by which the measured peak of Llama 3.1 with 8 billion exceeded its weights and cache, probably temporary values Memory with one CT of 13,824 visual tokens \| Gemma 3, 4 billion: 7.8 + 1.8 + 9.2 = 18.8 GB \| Cache of Llama with 70 billion: 80 layers × 2 × 8 heads × 128 numbers × 2 bytes × 13,824 = 4.5 GB \| With weights in 4 bits: 48 − 35.3 − 4.5 = 8.2 GB for temporary values. For 70 billion, the cache of one CT is larger, because there are 80 layers in place of 32. With weights in 4 bits, about 8 GB remain for temporary values, less than the smaller model needed. None of these estimates was measured.
 
 Rounding to 4 bits makes larger models possible, and it changes them. Its effect on reports of CT is untested (see Lecture 5.2 §3).
 
@@ -550,18 +550,18 @@ Two bytes for each parameter give the weights in 16 bits. Add the cache and the 
 
 With another aim the decision changes. If the system is to answer questions of physicians, compare the scan with earlier letters, or combine the results of other programs, much of the work is done on text. Then a larger model has a better case (§2), and it can run on a server, separate from the processor that reads the scan.
 
-Exclude by licence and memory, then compare two candidates with equal effort. Take the larger one only if it wins on the findings that matter to you.
+Exclude by licence and memory, then compare two candidates with equal effort. Take the larger one only if it wins on the findings that matter to you, and by more than the trainings of one model differ.
 
 ## 8. Summary
 
 - **Five questions describe a language model:** size, starting point, layout of attention, licence, and memory. Of 19 systems in our table of December 2026, 16 use 2 to 8 billion parameters (§1).
 - **The held comparisons point in both directions:** between two sizes of one family, the F1 of reports on chest CT fell by up to 0.06 where the language model of a system for radiology was exchanged, and mostly rose, by up to 0.12, where published models for many kinds of images were compared. With nine encoder variants on chest CT, the F1 with 70 billion parameters was higher only once than with 8 billion. The score of a judge for whole reports was higher every time, by 0.02 to 0.06. In a second study, another judge preferred the smaller model (§2).
-- **The encoder comes first while it is weak.** Weak and good encoders differ by about 0.15 in F1. Among good encoders the difference is about as large as among language models (§2).
+- **The encoder comes first while it is weak.** Weak and good encoders differ by about 0.15 in F1. Among good encoders the difference is about as large as among language models, most of which had not been tuned (§2).
 - **In AdaRAG-CT and CT-CHAT, the loss with 70 billion parameters was a loss of recall.** The larger models stated fewer findings at nearly equal precision. In one study, two models with different F1 ranked the patients equally well (§2).
 - **Larger models helped where they worked on text,** as in MedScribe, which writes from the results of other programs. On scans, the larger Hulu-Med led in four evaluations, by 0.051 to 0.075, but its versions were trained separately (§2).
 - **A multimodal start was ahead in four of four settings.** The difference on chest CT was small, and the training had been tuned for the winner. After each exchange the learning rate has to be searched again (§3).
 - **A window of 1,024 tokens contains at most four slices of MedGemma 1.5,** and less than two of the 24 layers of the constructed scan. After strong compression the whole scan fits. No held study measured the effect on reports (§4).
-- **Written reasoning did not improve reports on chest radiographs,** with or without the correct report in view when the examples were made. It takes time, and it is no record of the calculation (§5).
+- **Written reasoning did not improve reports on chest radiographs in one study,** with or without the correct report in view when the examples were made. It takes time, and it is no record of the calculation (§5).
 - **Rare words cost steps of writing and hardly any input.** The tokeniser of a finished model should be kept (§6).
 
 Choose a language model that the licence permits and the memory holds, tune it with care, and look for missing findings in the visual tokens before you look for them in the number of parameters.
@@ -574,7 +574,7 @@ We searched the held papers. Other publications may have answered these question
 - **Is the loss of recall a matter of size or of training?** The studies with 70 billion parameters changed the version or the settings of the training as well. A search of the learning rate and of the threshold for each size would separate the causes.
 - **Why do the judges disagree?** The judge of AdaRAG-CT preferred the smaller model in all three pairs. The GREEN of CheapCT rose with 70 billion parameters for every encoder variant. The value for a wrong patient’s scan was measured only with the small model, so that better content and better style cannot be told apart.
 - **What do windows and fixed states cost on CT?** We found no comparison of layouts in a language model for CT reports. It would need findings at known distances.
-- **Does reasoning help on CT, when the model reads visual tokens?** We found one comparison with images, on questions about CT, and reasoning in words brought no clear gain. For reports from visual tokens we found none.
+- **Does reasoning help on CT, when the model reads visual tokens?** We found one comparison with images, on questions about CT, and reasoning in words lowered the share of right closed answers by 3 points, with hardly any change in the open ones. For reports from visual tokens we found none.
 - **How many tokens do current tokenisers need for a CT report?** We found no count. It would take an afternoon.
 - **How do these models write in other languages?** Almost all results concern English texts, and those of CT-RATE were translated.
 
@@ -610,7 +610,7 @@ The count of tokens would take an afternoon. The question on size needs language
 
 Answers
 
-1.  Both models read the same visual tokens. A finding that the weak encoder has not recorded cannot be written by either. Knowledge of medicine does not tell which patient has the finding (§2).
+1.  Both models read the same visual tokens. A finding that the weak encoder has not recorded cannot be written by either on the evidence of the scan. Knowledge of medicine does not tell which patient has the finding (§2).
 2.  The judge also rewards what a list of findings does not contain, such as details, order, and usual wording. The larger model may write these better. Whether its content is better is seen only if the floor for a wrong patient’s scan is known as well (§2).
 3.  With a larger model of the same family, the F1 of reports on chest CT fell where the language model of a system for radiology was exchanged, and mostly rose where published models for many kinds of images were compared. The gain of Hulu-Med belongs to the second kind. It was found in four evaluations, so that it is no accident of one score. The versions were trained separately by their maker, however, and in the systems for radiology whose language model was exchanged, the F1 did not rise. No held study shows why the two kinds of comparison differ. The result is a reason to test a larger model, and not a reason to expect a gain (§2).
 4.  2,048 ÷ 196 = 10.4, so 10 whole slices (§4).
@@ -618,12 +618,12 @@ Answers
 6.  Without reasoning 0.62 + 2.5 = 3.1 seconds, with it 0.62 + 12.5 = 13.1 seconds. It takes about four times as long (§5).
 7.  28 GB and 7 GB, without the cache and without temporary values (§7).
 8.  Nothing certain about either. A was tuned and the others were not, so that a lead of 0.01 is no proof. D probably failed because of the settings. Search the learning rate for both and train them again (§3).
-9.  First the ranking of the patients for each finding, for example the AUROC. If it is unchanged, the threshold has moved. Second, several trainings with a search of the learning rate for the larger model (§2, §3).
+9.  First the ranking of the patients for each finding, for example the AUROC. A stricter threshold alone would normally raise the precision, so its equal value suggests a poorer ranking. If the ranking is unchanged nevertheless, another threshold may recover the recall. Second, several trainings with a search of the learning rate for the larger model (§2, §3).
 10. Whether the model was allowed to reason. This version reasons unless it is switched off, and the sign that worked with the earlier version is not officially supported (§5).
 11. The standard error is √((0.010² + 0.012²) ÷ 3) = 0.009. The lead is 1.3 standard errors and not secure (§3).
-12. First everything whose licence forbids commercial use, including encoder and data. Then those with 27 billion parameters or more, because their weights do not fit in 16 bits. Eight billion fit only with a compressed scan, since the measured peak is 27.1 GB. Four billion probably fit with all tokens (§7).
+12. First everything whose licence forbids commercial use, including encoder and data. Then those with 27 billion parameters or more, because their weights do not fit in 16 bits. With eight billion and all tokens, the measured peak of 27.1 GB is too high. Test whether reading the input in pieces lowers it enough before you compress the scan (see Lecture 2.4 §1). Four billion probably fit with all tokens (§7).
 13. Here the larger model has a good case, because the work is done on text. MedScribe gained 0.030 in F1 and needed 2.7 times as long. Test both on your own cases, and include the time and the cost of the server (§2).
-14. Refuse, unless it can show results on CT. The knowledge of the finished model is tied to its old vocabulary, and the reports of a clinic are far too few to build it anew. Rare words cost only a few seconds of writing (§6).
+14. Refuse, unless it can show results on CT. The knowledge of the finished model is tied to its old vocabulary, and the reports of a clinic are far too few to build it anew. On a large GPU, rare words cost only a few seconds of writing (§6).
 
 ## 11. Limits of the evidence
 

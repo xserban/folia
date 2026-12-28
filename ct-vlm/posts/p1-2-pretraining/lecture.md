@@ -1,6 +1,6 @@
 # Pretraining of 3D CT Encoders
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p1-2-pretraining/ · Version 0.29 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Wald et al. 2025b, Section 3.1 Report preprocessing], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what the training of an encoder for chest CT rewards, and what it leaves unrewarded. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on equal reports in a batch), or Research (opens the folded parts, with tables of published encoders and three short derivations). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture builds on Lecture 1.1 and assumes that the reader knows transformers, the softmax, and the cross-entropy.*
@@ -21,7 +21,7 @@ The lecture builds on Lecture 1.1 and uses its scan, its grid, and its descripti
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-For every pretrained encoder, find out first what its training error depended on. A finding that did not influence the error is represented only by luck.
+For every pretrained encoder, find out first what its training error depended on. Do not count on a finding that had no influence on the error, and test whether the encoder represents it.
 
 ## Background
 
@@ -98,11 +98,11 @@ The loss asks only for the right choice within the batch. If two pairs differ in
 
 **The constructed scan in its batch.** Report 1 is the only one that mentions calcium in an artery or fluid around the heart. An encoder that detects one of these two findings identifies report 1 among the eight. Its loss for this pair is then nearly zero, whether or not the encoder represents the nodule of 6 mm. The nodule would help only against a report that agrees in everything else, and a batch of eight contains no such report.
 
-Larger batches make such near matches more frequent, which is one reason to want them. A second limit lies in the text. A finding that the report omits, or states without a size or a place, cannot be learned from it. The authors of Jolia 2 describe the same limit [Khlaut et al. 2026b, Section 1 Introduction]: the text says little, and the scan is compressed into one vector before it meets the text.
+Larger batches make such near matches more frequent, which is one reason to want them. A second limit lies in the text. If the report omits a finding, or states it without a size or a place, the loss does not ask for this information. The authors of Jolia 2 describe the same limit [Khlaut et al. 2026b, Section 1 Introduction]: the text says little, and the scan is compressed into one vector before it meets the text.
 
 What alignment does teach is the vocabulary of findings, and this without a person marking any scan. In the original study, CT-CLIP reached an AUROC 0.102 higher than a supervised classifier [Hamamci et al. 2024b, Surpassing supervised levels with CT-CLIP’s zero-shot multi-abnormality detection] without training on labels. The classifier, CT-Net, had been retrained by the same authors on labels taken from the same reports [Hamamci et al. 2024b, Surpassing supervised levels with CT-CLIP’s zero-shot multi-abnormality detection], so the result compares two ways of using the reports, not reports with expert labels.
 
-Read a sample of the reports before the training and note what they leave out. A size or a place that the text does not state cannot be learned from it, however many scans are added.
+Read a sample of the reports before the training and note what they leave out. A size or a place that the text does not state is never asked for, however many scans are added.
 
 ### Small batches
 
@@ -158,7 +158,7 @@ A hospital record contains more than the report. The Merlin model was trained on
 
 Codes describe the patient and not the scan. A code may name a disease that no CT can show, so check a code against the reports before you train on it.
 
-Alignment teaches what distinguishes the reports of a batch. For a small finding, ask whether any other report in the batch would be confused with this one if the finding were ignored. If not, the loss did not train the encoder to see it.
+Alignment teaches what distinguishes the reports of a batch. For a small finding, ask whether any other report in the batch would be confused with this one if the finding were ignored. If not, the loss did not require the encoder to see it.
 
 ## 2. Equal reports as false negatives
 
@@ -178,9 +178,9 @@ $$
 \ell_{\min} = \frac{m}{B} \log m .
 $$
 
-It depends on the reports alone, and no better encoder, longer training, or larger data set changes it.
+It depends on the reports alone, and no better encoder, longer training, or larger data set changes it. If a batch contains several groups of equal reports, their limits add up.
 
-Calculate the limit $(m/B) \log m$ for a typical batch of your own reports. If the loss is already close to it, a better encoder will not lower it by representing the findings.
+Calculate the limit $(m/B) \log m$ for each group of equal reports in a typical batch of your own, and add the values. If the loss is already close to it, a better encoder will not lower it by representing the findings.
 
 ### Equal content in different words
 
@@ -226,13 +226,15 @@ Five kinds of remedy are in use. They differ in how much has to be known about t
 
 **A shared target for scan 2.** Let its own report receive half of the target and each of the other normal reports a quarter. Report 4 now has a probability of 0.14 and a target of 0.25. The gradient changes its sign. Before, the loss pushed scan 2 away from report 4. Now it draws them together Gradient at report 4, probability minus target, divided by the temperature \| One correct report: (0.142 − 0) ÷ 0.07 = +2.0, pushed apart \| Shared target: (0.142 − 0.25) ÷ 0.07 = −1.5, drawn together. Figure 1 shows both kinds of target.
 
-In two studies, each by the authors of a method, the unit of text mattered most. On the abdominal Merlin data, CorLIP reached 0.679 with whole reports, 0.758 with sentences, and 0.793 when the target was corrected as well [Gao et al. 2026, Section 5 Experiments]. About two thirds of the gain came from the division into sentences Two steps of the gain \| Sentences: 0.758 − 0.679 = 0.079 \| Corrected target: 0.793 − 0.758 = 0.035 \| Share of the first: 0.079 ÷ 0.114 = 69%.
+In two experiments on CT, each by the authors of a method, the unit of text brought the larger part of the gain. In both, it was changed first. On the abdominal Merlin data, CorLIP reached 0.679 with whole reports, 0.758 with sentences, and 0.793 when the target was corrected as well [Gao et al. 2026, Section 5 Experiments]. About two thirds of the gain came from the division into sentences Two steps of the gain \| Sentences: 0.758 − 0.679 = 0.079 \| Corrected target: 0.793 − 0.758 = 0.035 \| Share of the first: 0.079 ÷ 0.114 = 69%.
 
 STAT carried this further on chest CT, with fixed encoders and only a small trained layer between them (Durugöl et al. 2026). The AUROC on CT-RATE was 0.615 with whole reports [Durugöl et al. 2026, Table 2], 0.807 with sentences [Durugöl et al. 2026, Table 2], and 0.852 with single findings, each marked as present or absent [Durugöl et al. 2026, Table 2]. Comparing each finding with the patch features instead of one vector for the scan added 0.025, and 0.036 at an external hospital [Durugöl et al. 2026, Table 2]. The mark matters because a text encoder hardly separates a statement from its denial. The vectors of “no X” and “X” were more alike than those of two different findings [Durugöl et al. 2026, Section 3 Method].
 
+On chest radiographs, CorLIP’s authors also tested each step alone, and there the order was reversed. At the best point of the training, whole reports with the usual target gave 0.661 [Gao et al. 2026, Table 5]. Sentences alone raised this to 0.682 [Gao et al. 2026, Table 5], and the corrected target alone to 0.773 [Gao et al. 2026, Table 5] or 0.741 [Gao et al. 2026, Table 5], depending on the program that reads the findings. The program with the higher value uses labels of the same kind as the test [Gao et al. 2026, Section 5 Experiments]. Which step helps more thus depends on the data.
+
 Two reservations apply. The findings on which STAT trains include those of the test, and without them the result falls by 0.098 [Durugöl et al. 2026, Section 4.1 Zero-shot classification]. It is then closer to a classifier with labels from reports than to open matching. And division has a price. For Merlin it was essential for zero-shot classification, but slightly harmful for retrieval [Blankemeier et al. 2024, Section 3 Discussion], which needs the report as a whole.
 
-Consider dividing the reports into sentences or findings first, and correcting the target as the second step. Measure retrieval as well as classification, because the division can help one and harm the other.
+Consider both dividing the reports into sentences or findings and correcting the target, and test each step alone as well. Division makes equal texts more frequent. Measure retrieval as well as classification, because the division can help one and harm the other.
 
 Published remedies in comparison
 
@@ -250,7 +252,7 @@ The rows use different data, encoders, and tests, and no source that we read com
 
 Before you correct the target, write down which differences the model must keep. Side, size, and number should make two findings unequal if the reports of the final model are to state them.
 
-Watch the test score and not only the loss. If the loss falls below the limit set by the equal reports while the score on held-out scans declines, stop the training or correct the target. More data of the same kind will not help.
+Watch the test score and not only the loss. If the loss falls below the limit set by the equal reports while the score on held-out scans declines, stop the training or correct the target. More data does not change the limit, although it makes it harder to memorise single pairs.
 
 #### The share of the useful gradient (research level)
 
@@ -262,11 +264,11 @@ $$
 
 This is the result of CorLIP written in our symbols. In the constructed batch, 24% of the squared gradient of a normal scan is useful. If the same three eighths of a batch of 1,024 were normal, it would be 0.16% Useful share of the gradient for a normal scan \| B = 8, m = 3: (8 − 3) ÷ (3 × 7) = 0.24 \| B = 1,024, m = 384: (1,024 − 384) ÷ (384 × 1,023) = 0.0016. If $m$ stays fixed while $B$ grows, the share approaches $1/m$ and does not vanish. The harm therefore comes from content that recurs in a fixed proportion of all reports, not from the size of the batch as such.
 
-A larger batch is harmful only if equal content grows with it. Before enlarging a batch, count what share of the reports agrees with a typical normal scan.
+By this calculation, a larger batch reduces the useful share strongly only if equal content grows with it. Before enlarging a batch, count what share of the reports agrees with a typical normal scan.
 
 ## 3. Alignment by organ
 
-**In short.** One vector for a whole scan is an average over thousands of tokens, of which a small nodule touches one or two. Alignment by organ compares the lung with the sentences on the lung, the heart with those on the heart, and so on. This makes the share of a small finding larger, and it also reduces false negatives, since two patients can agree in one organ and differ in all others. The regions come from organ outlines or from learned queries. Learned queries do not by themselves look at the right organ, and outlines used only during training can correct this.
+**In short.** One vector for a whole scan is an average over thousands of tokens, of which a small nodule touches only a few. Alignment by organ compares the lung with the sentences on the lung, the heart with those on the heart, and so on. This makes the share of a small finding larger, but it also makes false negatives more frequent, since two patients can agree in one organ and differ in all others. The regions come from organ outlines or from learned queries. Learned queries do not by themselves look at the right organ, and outlines used only during training can correct this.
 
 ### Small findings in an average
 
@@ -284,9 +286,9 @@ Estimate the weight of a finding that lies inside one token as one divided by th
 
 The program TotalSegmentator outlines 104 structures in a CT scan [Wasserthal et al. 2022, Materials and Methods] without human help. fVLM groups them into 36 regions [Shui et al. 2025, Section 3.1 Data Pre-processing], and a language model divides each report into sentences for the same regions [Shui et al. 2025, Section 3.1 Data Pre-processing]. The contrastive loss is then calculated for each region separately (Shui et al. 2025). The lungs of scan 1 are compared with the lung sentences of all reports in the batch.
 
-This changes the false negatives in both directions. Two patients who differ as a whole can have the same disease of one organ [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs]. And an organ is normal more often than a whole patient. In the abdominal data of fVLM, only 0.2% of the scans were normal throughout [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs], but the number of normal cases rises substantially when each organ is counted by itself [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs]. The remedies of §2 are thus more necessary with organs than without. fVLM treats all normal examples of an organ as equal.
+This makes false negatives more frequent, for two reasons. Two patients who differ as a whole can have the same disease of one organ [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs]. And an organ is normal more often than a whole patient. In the abdominal data of fVLM, only 0.2% of the scans were normal throughout [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs], but the number of normal cases rises substantially when each organ is counted by itself [Shui et al. 2025, Section 3.3 Reducing false negatives in image-report pairs]. The remedies of §2 are thus more necessary with organs than without. fVLM treats all normal examples of an organ as equal.
 
-**The batch by organ.** For the heart, scans 2, 4, 5, 7, and 8 of the constructed batch all have a normal heart. Five of eight entries are now equal, not three, and the limit of the loss rises from 0.41 to 1.01 Limit for the heart \| Five equal entries among eight: (5 ÷ 8) × ln 5 = 1.01. For the lungs, scan 1 is the only one with a nodule on the right, and its nodule no longer competes with the calcium and the fluid around the heart.
+**The batch by organ.** For the heart, scans 2, 4, 5, 7, and 8 of the constructed batch all have a normal heart. Scans 3 and 6 both have an enlarged heart. Five entries are now equal, and so are two others, and the limit of the loss rises from 0.41 to 1.18 Limit for the heart \| Five normal and two enlarged hearts among eight: (5 × ln 5 + 2 × ln 2) ÷ 8 = 1.18. For the lungs, scan 1 is the only one with a nodule on the right, and its nodule no longer competes with the calcium and the fluid around the heart.
 
 On its own abdominal test set, fVLM reached an AUROC of 0.813 against 0.684 for plain alignment [Shui et al. 2025, Section 4.2 Zero-shot Abnormality Detection]. On chest CT, trained on CT-RATE, it reached 0.778 against 0.704 for CT-CLIP [Shui et al. 2025, Table 2], both on the scans of CT-RATE that are kept for testing. These values cover 16 of the 18 findings [Wald et al. 2025b, Section 5.2 Zero-shot classification]. Enlarged lymph nodes and medical devices are left out, because they belong to no organ. The method needs the outlines when it is used, not only in training [Wald et al. 2025b, Table 2], and where the outline fails, so does the comparison.
 
@@ -331,9 +333,9 @@ Results of alignment by organ, for looking up
 | ORGANIC-3D (Liu et al. 2026b) | 16 groups, left and right separate [Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Architecture’] | in training only    | 0.877 against 0.864 for the same encoder without the additions [Liu et al. 2026b, Table 1]                                                                                     | CT-RATE                                                                               |
 | Jolia 2 (Khlaut et al. 2026b) | queries, guided by outlines                                                                           | in training only    | AUROC +0.018 and Dice +0.030 over ConQuer                                                                                                                                      | mean of five image encoders                                                           |
 
-The rows cannot be ranked. They differ in the test, the training data, the image encoder, and the use of labels. The differences inside a row are more reliable, because the authors changed one part of their own model.
+The rows cannot be ranked. They differ in the test, the training data, the image encoder, and the use of labels. The differences inside a row are more reliable where the authors changed one part of their own model. The row of fVLM compares with the model of another team, and those of ORGANIC-3D and Jolia 2 add several parts at once.
 
-Read such a table by rows. A method that wins by 0.01 against its own baseline tells more than a method that leads the column by 0.05.
+Read such a table by rows. A gain over the method’s own baseline tells more than a lead in the column. A gain of about 0.01 in a single training can still be chance.
 
 Alignment by organ helps when the report names the organ and a program can find it. It does not tell the model where in the organ a finding lies. For small nodules, plan for a further source of supervision, such as marked positions.
 
@@ -397,15 +399,15 @@ In self-distillation, two copies of the encoder see different views of one image
 
 The output is a distribution over many learned categories without names, called prototypes. A typical number is 65,536 [Moreno-Aguado et al. 2026, Section 4.2 Pre-training Strategy, ‘4.2.1 Model Architecture’]. The student sees small crops, and the teacher sees large ones. To predict the teacher’s answer from a small crop, the student has to recognise which larger whole the crop belongs to.
 
-The task has an easy solution that is useless: teacher and student give the same answer for every image. This is called collapse. It has two forms. Either all images are assigned to one prototype, or every image is spread evenly over all of them. In both cases the loss is minimal and the output says nothing about the image.
+The task has an easy solution that is useless: teacher and student give the same answer for every image. This is called collapse. It has two forms. Either all images are assigned to one prototype, or every image is spread evenly over all of them. In both cases the student can match the teacher without looking at the image, and the output says nothing about it.
 
 DINO uses two corrections, each of which prevents one form and promotes the other. *Centring* subtracts a running mean of the teacher’s outputs. It prevents one prototype from dominating, but favours the even spread [Caron et al. 2021, Section 3.1 SSL with Knowledge Distillation, ‘Avoiding collapse’]. *Sharpening* uses a low temperature for the teacher and has the opposite effect. Figure 3 shows the balance.
 
 **Figure 3.** The teacher’s output for eight images over 16 prototypes. With both corrections, each image selects a prototype clearly, and different images select different ones. Without centring, all images select the first prototype. At a high temperature, no image selects any. *Try:* switch the centring off, then switch it on again and raise the temperature. *Simplified:* the scores are chosen by us, with one prototype that all images favour, and real models use thousands of prototypes.
 
-The spread of the answers can be measured by the entropy, once for each image and once for the mean over all images. A healthy teacher has a low entropy for each image and a high one for the mean Entropies in the figure, at most ln 16 = 2.77 \| Both corrections: 0.00 for each image, 2.08 = ln 8 for the mean, so eight images use eight prototypes \| Without centring: 0.00 and 0.00, one prototype for all \| Centring with temperature 1: 2.52 for each image, close to the even spread. The two values are worth recording during training, since the loss alone does not reveal a collapse.
+The spread of the answers can be measured by the entropy, once for each image and once for the mean over all images. A healthy teacher has a low entropy for each image and a high one for the mean Entropies in the figure, at most ln 16 = 2.77 \| Both corrections: 0.00 for each image, 2.08 = ln 8 for the mean, so eight images use eight prototypes \| Without centring: 0.00 and 0.00, one prototype for all \| Centring with temperature 1: 2.52 for each image, close to the even spread. The two values are worth recording during training, since the loss alone is hard to read. It is near zero if one prototype takes all images, which looks like success, and it stays near the logarithm of the number of prototypes if the spread is even.
 
-Record two entropies of the teacher during the training, one for each image and one for the mean over all images. The first should stay low and the second high, and the loss alone does not show when this fails.
+Record two entropies of the teacher during the training, one for each image and one for the mean over all images. The first should stay low and the second high. A low loss alone does not show this.
 
 ### From one vector to patch features
 
@@ -424,7 +426,7 @@ The encoder is asked to give one answer for all views of a scan. Whatever differ
 - **Mirrored views.** If a scan and its mirror image shall receive the same answer, the encoder is asked to ignore the side (§3). The heart still shows it, but the loss gives no reason to use this.
 - **Changed grey values.** Random changes of the HU interval make the encoder tolerant of different settings. They also give it a reason to neglect the absolute value, which separates fluid from soft tissue (see Lecture 1.1 §3).
 
-**The four findings under these views.** The coronary calcification lies in one or two tokens near the heart. Most small crops do not contain it, and the student cannot be asked for it. The effusion beside the left lung reaches over several tokens, but its side brings no reward if mirrored views count as equal. The nodule suffers from both. None of the four findings is excluded from being learned. The objective simply contains no reward for it.
+**The four findings under these views.** The coronary calcification lies in one or two tokens near the heart. Most small crops do not contain it, and the student cannot be asked for it. The effusion beside the left lung reaches over several tokens, but its side brings no reward if mirrored views count as equal. The nodule suffers from both. None of the four findings is excluded from being learned. The objective gives little reward for them, and none for the side if mirrored views count as equal.
 
 Before the training starts, look at the crops of some scans with a known lesion. Count those that are mostly air and those that miss the lesion, since neither kind gives the encoder a reason to represent it.
 
@@ -432,7 +434,7 @@ Before the training starts, look at the crops of some scans with a known lesion.
 
 A joint-embedding predictive architecture, or JEPA, hides regions of an image and predicts their features instead of their voxels [Assran et al. 2023, Abstract]. The model is thus not forced to describe noise. The authors of JECT examined what this means for findings in chest CT. The best prediction for a hidden region is what the surroundings suggest, and this is usually normal anatomy. A finding that the surroundings do not announce gives the encoder no signal to learn it [Ko et al. 2026, Section 1 Introduction]. This is the argument of §4 for the nodule, carried over to features.
 
-They tried two uses of the report. If the report is given to the network as an aid for the prediction, the prediction improves, but the encoder gains little [Ko et al. 2026, Section 1 Introduction], because the text now supplies the finding. If the encoder must instead predict the report from the image, it has to represent the finding. Small findings were then separated from normal tissue with an AUROC of 0.89 [Ko et al. 2026, S4 Testing the context shortcut, ‘Small findings’] instead of 0.77 [Ko et al. 2026, S4 Testing the context shortcut, ‘Small findings’]. The lesson extends beyond this method. A report helps the encoder only if the encoder has to produce it, and not if it is allowed to read it.
+They tried two uses of the report. If the report is given to the network as an aid for the prediction, the prediction improves, but the encoder gains little [Ko et al. 2026, Section 1 Introduction], because the text now supplies the finding. If the encoder must instead predict the report from the image, it has to represent the finding. Small findings were then separated from normal tissue with an AUROC of 0.89 [Ko et al. 2026, S4 Testing the context shortcut, ‘Small findings’] instead of 0.77 [Ko et al. 2026, S4 Testing the context shortcut, ‘Small findings’]. This suggests a question for other methods: is the output of the encoder compared with the report, as in §1 and here, or may the network simply read the report? In the second case the encoder may gain little.
 
 If a method that predicts features also uses reports, find out whether the report is given as an aid or has to be predicted. An aid already supplies the finding, so the encoder has little reason to represent it.
 
@@ -580,7 +582,7 @@ The table combines the results. Its recommendations are our conclusions from few
 | Read by a language model for reports | alignment by organ or sentence, with a second objective on the patch features | findings from the reports, and place from the patches (§3), and better generated reports in COLIPRI | the one test on chest reports that we found changed the start and the scans together with the objective |
 | Side and small nodules               | additional supervision for the side or the position                           | neither alignment with whole reports nor an objective on images rewards them (§1, §4, and §5)       | whether the language model uses the information (see Lecture 2.3)                                       |
 
-**A decision for the constructed scan.** A report generator shall state all four findings. The two effusions and the calcification occur in many reports and are named with their organ, so alignment by organ gives them a clear reward. The side of the pleural effusion needs separate regions for the two lungs and no random mirroring. The nodule of 6 mm has a reward only in the lung sentences, over a region of about 1,221 tokens. For it, marked positions or a separate test would be the first investment.
+**A decision for the constructed scan.** A report generator shall state all four findings. The two effusions and the calcification occur in many reports and are named with their organ, so alignment by organ gives them a clear reward. The side of the pleural effusion needs separate regions for the two lungs and no random mirroring without an exchange of the words. The nodule of 6 mm has a reward only in the lung sentences, over a region of about 1,221 tokens. For it, marked positions or a separate test would be the first investment.
 
 List the findings that your reports must state, and mark for each which part of the training rewards it. A finding without a mark needs its own supervision or its own test.
 
@@ -608,7 +610,7 @@ CARE shows the present scale of such recipes. In its authors’ tests of the cla
 
 Use this table to judge whether you can repeat a recipe. A batch size without the number of scans, or a graphics card without the hours, is not enough to reproduce a result.
 
-For a report generator, a reasonable first choice is an encoder trained on reports by organ or by sentence and with a second objective on the patches. In the held sources we found no study that isolates the effect of the objective on chest reports, so compare at least two encoders on your own reports. Before you pretrain one of your own, train a simple classifier on a public encoder. If it already recognises the findings you need, the money is better spent on the reports and the tests.
+For a report generator, a reasonable first choice is an encoder trained on reports by organ or by sentence and with a second objective on the patches. In the held sources we found no study that isolates the effect of the objective on chest reports, so compare at least two encoders on your own reports. Before you pretrain one of your own, train a simple classifier on a public encoder. If it already recognises the findings you need from the patch features, including their side and the small nodules, the money is better spent on the reports and the tests.
 
 #### How many pairs a linear map needs (research level)
 
@@ -624,9 +626,9 @@ With few pairs, only the strongest relations between image and text can be found
 
 ## 7. Summary
 
-- **Alignment with reports.** The encoder learns to choose the right report from a batch. It learns the features that distinguish these reports, and a single conspicuous finding can be enough. What the reports omit is not learned (§1).
+- **Alignment with reports.** The encoder learns to choose the right report from a batch. It learns the features that distinguish these reports, and a single conspicuous finding can be enough. What the reports omit is not rewarded (§1).
 - **Equal reports.** If $m$ of $B$ reports say the same, the loss cannot fall below $(m/B) \log m$ by representing the findings. With three normal reports among eight, the limit is 0.41. A lower loss shows that the encoder uses something that the reports do not state (§2).
-- **Large batches.** The number of false negatives in a batch grows with the square of its size, and the number for each scan in proportion to it. On chest radiographs, training with a batch of 1,024 failed. In two studies, dividing reports into sentences or single findings helped more than the other steps tested (§2).
+- **Large batches.** The number of false negatives in a batch grows with the square of its size, and the number for each scan in proportion to it. On chest radiographs, training with a batch of 1,024 failed. In two experiments on CT, dividing reports into sentences or single findings brought the larger part of the gain (§2).
 - **Alignment by organ.** A single token has a weight of 0.007% in the mean of the scan and of 0.08% in the mean of the lungs. Comparing by organ reduces the dilution, but it makes equal texts more frequent. A learned query does not reliably look at its organ unless it is trained to do so (§3).
 - **Masked modelling.** The encoder restores hidden patches. No report is needed, and small parts at fine resolution suffice. Small abnormalities have almost no influence on the error (§4).
 - **Self-distillation.** The encoder reproduces the answer of its own running mean. Two opposite corrections prevent collapse. The choice of the views decides what the encoder is asked to ignore (§5).
@@ -682,12 +684,12 @@ Answers
 3.  It shows that the presence of an effusion is recognised. The AUROC for presence does not ask for the side. Mirrored views that count as equal give the encoder no reason to represent the side. Whether it has lost the side is not known from this argument, so a test with two sentences that differ only in the side is needed (§3, §5).
 4.  (4 ÷ 16) × ln 4 = 0.35. Guessing gives ln 16 = 2.77 (§2).
 5.  There are now 16 equal reports among 64, and (16 ÷ 64) × ln 16 = 0.69. Guessing gives ln 64 = 4.16. The limit has doubled, while the loss of guessing has grown by half. The share of the loss that no knowledge of findings can remove rises from one eighth to one sixth (§2).
-6.  One token has 4.096 ml, so the gland fills about one token, whose weight is near 100%. In the mean over the scan it is 0.007%. The gland is represented by one or two tokens that also contain neighbouring tissue. Alignment by organ removes the dilution, but it cannot separate the gland from its surroundings inside a token. Smaller patches would (§3, and Lecture 1.1 §7).
+6.  One token has 4.096 ml, about the volume of the gland. If the gland lay exactly in one token, the weight would be near 100%. In the mean over the scan it is 0.007%. In practice the gland crosses the borders of the grid and lies in several tokens that also contain neighbouring tissue. Alignment by organ removes the dilution, but it cannot separate the gland from its surroundings inside a token. Smaller patches would (§3, and Lecture 1.1 §7).
 7.  (100 − 10) ÷ (10 × 99) = 9.1%. In the larger batch, (1,000 − 100) ÷ (100 × 999) = 0.9%. The proportion of correct reports is the same, and the useful share has fallen to a tenth (§2).
 8.  False negatives are a likely cause, since their number grows with the square of the batch. Count equal and nearly equal reports in the batches, and calculate the limit. Then repeat the training with a target that treats equal reports as correct. If the decline disappears, this supports the explanation. A supervised classifier on the same scans shows whether ordinary overfitting is the reason (§2).
 9.  All images receive the same answer, one prototype for all. This is the collapse that centring prevents. Check whether the centre is updated and subtracted, and whether the temperature of the teacher is too low. Crops that contain only air can contribute as well (§5).
 10. It need not be an error for the classification, since signs outside the heart can be related to heart disease, such as fluid beside the lungs. But the score then rests on such signs. It can fail in patients without them, and a language model that receives this query as “the heart” receives information on the lungs. A test that erases the organ shows how much the score depends on it (§3, and Lecture 2.3).
-11. First train a simple classifier on the features of public encoders with labels from the 3,000 reports, which costs little. If this is not sufficient, train an encoder further on the 200,000 scans with an objective that needs no report, for example masked modelling, and repeat the test. In COLIPRI’s comparison, masked modelling with additional scans recognised findings as well as alignment did. Alignment with 3,000 pairs alone is unlikely to be the best use, because the list of findings is fixed and a classifier answers it directly (§4, §6).
+11. First train a simple classifier on the features of public encoders with labels from a part of the 3,000 reports, which costs little, and keep the other patients for the test. If this is not sufficient, train an encoder further on the 200,000 scans with an objective that needs no report, for example masked modelling, and repeat the test. In COLIPRI’s comparison, masked modelling with additional scans recognised findings as well as alignment did. Alignment with 3,000 pairs alone is unlikely to be the best use, because the list of findings is fixed and a classifier answers it directly (§4, §6).
 12. The one aligned by organ, if left and right lung are separate regions. The evidence is one ablation, in which queries for the organs, with left and right apart, raised the accuracy for the side from 53% to 69% on CT-RATE. Before attaching the language model, test the side with pairs of sentences, and the nodules with a classifier on the patch features, by size. If the patch features do not show nodules of 6 mm, no language model can report them reliably (§3, §6).
 
 ## 10. Limits of the evidence

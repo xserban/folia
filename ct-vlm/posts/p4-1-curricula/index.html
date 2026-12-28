@@ -595,7 +595,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.26"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -817,8 +817,10 @@ refers to the mixture as a whole, and a small collection inside it may
 have been used six times. <a class="lec self" href="#mixtures">§2</a>
 shows how.</p>
 <div class="take">
-<p>Convert every training into draws first. Steps and passes can be
-compared between two papers only by way of this number.</p>
+<p>Convert every training into draws first. Divided by the size of the
+collection, they show how often each example was seen. Compare the
+number of steps as well, because the same draws in larger batches change
+the weights less often.</p>
 </div>
 <h3 id="scores-in-this-lecture">Scores in this lecture</h3>
 <p>The F1 is calculated for each finding from the reports, by a program
@@ -1133,9 +1135,9 @@ abilities and the length of the training on reports change together. A
 comparison with and without old data would thus measure both.</p>
 <div class="take">
 <p>Calculate for every collection its share times the number of draws,
-divided by its size. Values far above the number of passes warn of
-learning by heart, and values far below one mean that most of the
-collection was never used.</p>
+divided by its size. High values are a reason to look for learning by
+heart, also if they equal the number of passes, and values far below one
+mean that most of the collection was never used.</p>
 </div>
 <h3 id="another-share-or-another-length">Another share, or another
 length</h3>
@@ -1223,17 +1225,18 @@ examples and share of the loss</h3>
 the usual form every token of an answer counts equally. A report with
 250 tokens then weighs as much as fifty answers with 5 tokens. If half
 of the examples are reports and half are short answers, the short
-answers supply only about 2% of the loss <span class="calc">Share of the
-short answers in the loss | Two reports and two short answers: 2 × 5 ÷
-(2 × 5 + 2 × 250) = 2%</span>. On paper the mixture is balanced, and in
-effect the model practises reports.</p>
+answers supply only about 2% of the loss, if every token has about the
+same loss <span class="calc">Share of the short answers in the loss |
+Two reports and two short answers: 2 × 5 ÷ (2 × 5 + 2 × 250) =
+2%</span>. On paper the mixture is balanced, and in effect the model
+practises reports.</p>
 <p>RadSight avoids this. Its loss is <span class="claim"
 src="2607.22293v1#S4.SS3.p1">averaged within each
 answer</span><sup class="sn-ref"><a href="#note-9" title="Liu et al. 2026a, Section 4.3 Training Objectives">9b</a></sup>
 before the examples are added, so that a short answer counts as much as
-a report. The share of the examples is then also the share of the loss.
-This has its own price, since each single word of a report counts less.
-The paper does not compare the two forms. NV-Reason-CT <span
+a report. The share of the examples is then also their weight in the
+loss. This has its own price, since each single word of a report counts
+less. The paper does not compare the two forms. NV-Reason-CT <span
 class="claim" src="2609.27511v2#S3.SS6.p2">adds up all tokens of an
 answer</span><label id="note-21" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S3.SS6.p2" target="_blank" rel="noopener" title="paragraph S3.SS6.p2">Myronenko et al. 2026, Section 3.6 Supervised fine-tuning</a></span></span>,
 so that a long report weighs more than a short answer. For most of the
@@ -1623,8 +1626,8 @@ mentions the effusion in the sixth sentence. The program that scores the
 answers searches for “yes” or “no” and counts a mistake. Has the system
 forgotten the finding, or only the form? The report shows that the
 finding is still there. The hospital should therefore count two numbers:
-how many answers have the requested form, and how many of these are
-right.</p>
+how many answers have the requested form, and how many have the right
+content, whatever their form.</p>
 </div>
 <div class="take">
 <p>Test the old task and the new one before and after each stage, with
@@ -1793,9 +1796,9 @@ strength</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 
 It is therefore a simpler method than the original one. Its result says
 little about what the original method would do for CT.</p>
 <div class="take">
-<p>A fixed part is the strongest protection and the easiest to explain.
-After fixing it, test the old abilities all the same, because the inputs
-of the part have changed.</p>
+<p>Fixing a part protects its weights completely, but not every ability
+of the system. Test the old abilities all the same, because the inputs
+of the part can change.</p>
 </div>
 <h3 id="averages-of-two-models">Averages of two models</h3>
 <p>If a model was trained further, its weights and those of its
@@ -1855,8 +1858,9 @@ circumvented. Many small changes, each almost free, can together change
 the output. The penalty measures the path of the weights and not the
 behaviour of the model, which is what one wants to preserve.</p>
 <div class="take">
-<p>Report the score of the old task for at least three strengths of a
-penalty. A single value of
+<p>Report the scores of the old and of the new task for at least three
+strengths of a penalty. The strongest one keeps the old task best and
+may learn nothing. A single value of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 cannot be transferred to another model.</p>
 </div>
@@ -1870,7 +1874,7 @@ training in stages beat its alternatives, which were a <span
 class="term"
 data-def="A training on all collections from the first to the last step, without stages."
 tabindex="0">joint training</span> or one that left stages or tasks out.
-For one encoder, a training on everything at once was as good for
+For one encoder, a training on everything at once was about as good for
 findings and better in the search for the findings section of a report.
 A gain by stages can come from the order, from additional data, from the
 number of times the reports are seen, or from the settings of each
@@ -2235,17 +2239,20 @@ trained parts, and the same number of steps.</p>
 or without old data.</li>
 <li><strong>Joint.</strong> All collections from the first to the last
 step, with the shares that give the same number of draws for each.</li>
-<li><strong>Reversed or shuffled stages.</strong> The same stages in
-another order.</li>
+<li><strong>Earlier stages exchanged.</strong> The same stages in
+another order, with the reports still last. If the reports came first, a
+loss could also arise because later stages overwrite them.</li>
 </ul>
 <p>If the joint training is as good as the stages, the order is not
-needed. If the reversed order is as good, “from easy to hard” is not the
-reason. Each variant needs its own search for the learning rate, and at
-least three repetitions. One difficulty remains. In stages, the reports
-come last, and the final state is fitted to them. A joint training can
-be given a short last part on reports alone, and this is again a stage.
-The question is then no longer whether stages are needed, but how
-many.</p>
+needed. If the exchanged order is as good, “from easy to hard” is not
+the reason. Each variant needs its own search for the learning rate, and
+at least three repetitions. What counts as equally good has to be set
+beforehand. With three repetitions and a spread of 0.015, a true
+difference of 0.03 is found in only about half of such tests by our
+calculation. One difficulty remains. In stages, the reports come last,
+and the final state is fitted to them. A joint training can be given a
+short last part on reports alone, and this is again a stage. The
+question is then no longer whether stages are needed, but how many.</p>
 <p>We found no such test for CT reports. What would it cost? With three
 learning rates for each variant, and two further repetitions with the
 best one, 15 trainings are needed. If each is as long as a training of
@@ -2308,7 +2315,7 @@ supply 0.5% of the loss <span class="calc">Loss of the old examples in
 the hospital’s mixture | 1,650 short answers × 5 tokens = 8,250 | 6,600
 reports × 250 tokens = 1,650,000 | 8,250 ÷ 1,658,250 = 0.5%</span>. The
 hospital therefore lets its program average within each answer. The old
-examples then have the 20% that were planned.</p>
+examples then have the weight of 20% that was planned.</p>
 <p><em>The time.</em> Each old example brings a whole scan, so every
 training takes a quarter longer than with the reports alone. The
 language model of the example has 8 billion parameters. It needs 244
@@ -2515,23 +2522,27 @@ last stage of RadSight, which has two passes, this gives, by our
 calculation, 5.8 for each report and 0.2 for an old example of the
 perception stage. The number of tokens in the answers matters as well.
 If the loss is averaged over tokens, a collection of short answers can
-be half of the examples and only 2% of the loss.</p>
-<p>A later stage can destroy earlier abilities. In chest CT, the
-clearest case is the last stage of Ker-VLJEPA. Its paper reports a lower
-F1 after the unprotected stage, but the size of the loss cannot be
-determined from its values. With a fixed visual connection and a penalty
-together, the F1 stayed near its earlier value. The penalty alone gained
-almost nothing, and the fixed connection alone was not tested.</p>
+be half of the examples and only about 2% of the loss, if every token
+has about the same loss.</p>
+<p>A later stage can destroy earlier abilities. In chest CT, CT-CLIP
+became much worse at finding the scan that belongs to a report after it
+had been trained further to name findings. The case followed in most
+detail is the last stage of Ker-VLJEPA. Its paper reports a lower F1
+after the unprotected stage, but the size of the loss cannot be
+determined from its values, and the task had changed as well. With a
+fixed visual connection and a penalty together, the F1 stayed near its
+earlier value. The penalty alone gained almost nothing, and the fixed
+connection alone was not tested.</p>
 <p>In the four studies on CT reports in
 <a class="lec self" href="#the-effect-of-the-order">§5</a>, the full
 training in stages did better than its alternatives, which were a joint
 training or one that left stages or tasks out. For the encoder of
-Merlin, a joint training was as good for findings and much better in the
-search for the findings section of a report. None of these studies shows
-what the order alone contributes. On CT reports, the stages also
-differed from their alternatives in data or steps, or the paper does not
-state them. In RadSight, by our calculation, the variants with a higher
-F1 would also have seen each report more often.</p>
+Merlin, a joint training was about as good for findings and much better
+in the search for the findings section of a report. None of these
+studies shows what the order alone contributes. On CT reports, the
+stages also differed from their alternatives in data or steps, or the
+paper does not state them. In RadSight, by our calculation, the variants
+with a higher F1 would also have seen each report more often.</p>
 <p>For a small group, we recommend few stages, a mixture that keeps an
 example of every ability, and a test of each ability after each
 stage.</p>
@@ -2656,9 +2667,9 @@ stage with a mixture that contains the same additional data
 <li>The two passes refer to the whole mixture. The reports were repeated
 until they made up half of it. A set of 363,000 reports was drawn 2.112
 million times (<a class="lec self" href="#mixtures">§2</a>).</li>
-<li>The projector was trained on captions only. It learned to deliver
-vectors that lead the fixed language model to a caption, whatever is
-asked
+<li>The projector was trained on captions only. It probably learned to
+deliver vectors that lead the fixed language model to a caption,
+whatever is asked
 (<a class="lec self" href="#forgetting-between-stages">§3</a>).</li>
 <li>It keeps the weights near their old values. It does not hold the
 answers of the model fixed. Many small changes that cost little can
@@ -2712,12 +2723,13 @@ style. The ability to name findings is practised with its own reports
 and is tested before and after the training
 (<a class="lec self" href="#remedies">§4</a>,
 <a class="lec self" href="#a-recipe-for-a-small-group">§6</a>).</li>
-<li>The stages in the planned order, the same stages in another order,
-and one mixture of all three collections from the first to the last
-step. Equal have to be the number of draws from each collection, the
-trained parts, and the number of steps. The learning rate has to be
-searched for each with the same effort. Each training is repeated with
-at least three seeds, and all abilities are scored at the end
+<li>The stages in the planned order, the same stages with property and
+diagnosis exchanged and the reports still last, and one mixture of all
+three collections from the first to the last step. Equal have to be the
+number of draws from each collection, the trained parts, and the number
+of steps. The learning rate has to be searched for each with the same
+effort. Each training is repeated with at least three seeds, and all
+abilities are scored at the end
 (<a class="lec self" href="#the-effect-of-the-order">§5</a>).</li>
 </ol>
 </details>
@@ -3661,6 +3673,6 @@ repair<sup class="sn-ref"><a href="#note-71" title="Same paper as note 71">71</a
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2026-12-27 · 142 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2026-12-28 · 142 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

@@ -595,7 +595,7 @@ details.box[open]:has(table) { clear: both; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.22"><meta name="date" content="2026-12-27"><style>
+<meta name="version" content="0.23"><meta name="date" content="2026-12-28"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -736,9 +736,9 @@ data-def="Which side of the body a finding is on. Reports state it (“right low
 tabindex="0">laterality</span> of a finding. A side is one of two
 possibilities and a lobe one of five, so the same share of correct
 answers means different things for the two.</p>
-<p>Which end of an array is the right side is not visible in the
-numbers. It is recorded in the affine, and a scan can be mirrored by
-mistake.
+<p>Which end of an array is the right side does not follow from the
+order of the numbers. It is recorded in the affine, and a scan can be
+mirrored by mistake.
 <a class="lec" href="../p1-preprocessing/index.html" title="3D chest CT vision–language models, Lecture 1.1">Lecture 1.1</a>
 <a class="lec" href="../p1-preprocessing/index.html#orientation" title="Preprocessing of chest CT, section 4">§4</a>
 explains both. This lecture assumes that all scans have been brought to
@@ -746,7 +746,8 @@ the same orientation.</p>
 <div class="take">
 <p>Before you judge a side, check that all scans have the same
 orientation and that “left” and “right” are those of the patient. The
-numbers of the array do not show it.</p>
+order of the array does not show it, and the position of the heart and
+the liver has to confirm it.</p>
 </div>
 <h3 id="order-and-rotary-positions">Order and rotary positions</h3>
 <p>Attention compares every token with every other one and forms a
@@ -1087,7 +1088,11 @@ have a column offset of 13 to 24, and all of the left half one of 1 to
 12 <span class="calc">Column offsets of the two halves | Right half:
 columns 0 to 11, positions 20 to 31, offsets 44 − 31 = 13 to 44 − 20 =
 24 | Left half: columns 12 to 23, positions 32 to 43, offsets 1 to
-12</span>. For later words both intervals shift by the same amount.</p>
+12</span>. For later words both intervals shift by the same amount.
+Twelve words later, at position 56, the left half has the offsets 13 to
+24 that the right half had before. The offset to a word thus gives the
+side only together with the position of this word, whereas the offset
+between two visual tokens does not shift.</p>
 </div>
 <div id="fig-posid" class="figure" data-widget="posid">
 <p><strong>Figure 2.</strong> Where the question starts. Positions of a
@@ -1475,10 +1480,11 @@ side in written reports there are a few measurements on chest CT and one
 on the brain, each by the authors of a model. A report that names both
 sides whenever it finds something can score well on some of these
 measures without knowing the side. One model with three axes named the
-other side whenever a scan was mirrored, so it reads the side from the
-image. No experiment in the held papers trains the same CT model with
-one and with three axes and then tests the side. Whether three
-coordinates improve the side in CT reports is therefore open.</p>
+other side of an effusion in all 55 mirrored scans that were counted, so
+it reads this side from the image. No experiment in the held papers
+trains the same CT model with one and with three axes and then tests the
+side. Whether three coordinates improve the side in CT reports is
+therefore open.</p>
 </div>
 <h3 id="purpose-and-evidence">Purpose and evidence</h3>
 <p>The report on NV-Reason-CT explains its three coordinates by their
@@ -2007,14 +2013,18 @@ linear classifier of DCP-PD, for example, reached <span class="claim"
 src="2604.10437v1#Pt0.A4.T15">0.786 for an effusion on the
 right</span><label id="note-43" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2604.10437v1#Pt0.A4.T15" target="_blank" rel="noopener" title="paragraph Pt0.A4.T15">Wang et al. 2026a, Table 15</a></span></span>.
 The calculation shows something else: an F1 of 0.8 for the right side is
-compatible with perfect and with absent knowledge of the side. It
-measures mostly whether the finding was detected. The calculation is no
+compatible with perfect and with absent knowledge of the side. Where
+many findings lie on both sides, as here, it measures mostly whether the
+finding was detected. If every finding lay on one side, half of them on
+each, the same generator would reach only 0.67. The calculation is no
 yardstick for the F1 of MedScribe, whose definition is not given and
 whose 302 scans are a selection.</p>
 <p>A better score uses only the findings that the reference places on
 one side and that the report mentions. It counts four answers: the
 correct side, the wrong side, both, and none. For the generator above,
-“both” would then stand at 100%, and the correct side at 0%.</p>
+“both” would then stand at 100%, and the correct side at 0%. For
+findings on both sides, count separately how often one side is
+missing.</p>
 <div class="take">
 <p>Count the side only among findings on one side, and count “both”
 separately. An F1 for each side mixes detection with laterality.</p>
@@ -2066,8 +2076,10 @@ src="2612.03972v1#S3.SS3.p1">33%</span><sup class="sn-ref"><a href="#note-45" ti
 </tbody>
 </table>
 <p>Without the scan, the model tended to say “right”, which is the more
-frequent answer. With the scan, only the findings on the left improved.
-A test that reports a single number would hide this, and a test with
+frequent answer. With the scan, only the share for findings on the left
+rose. The equal share on the right does not show that the scan was of no
+use there, because different findings may have been named correctly. A
+test that reports a single number would hide this, and a test with
 findings mostly on the right would show almost no gain. The mean over
 the two sides, 47% without and 62% with the scan, shows it <span
 class="calc">Mean over the sides | Without the scan: (33 + 61) ÷ 2 = 47%
@@ -2237,7 +2249,11 @@ usual place from the other two (see
 three coordinates whose code is open. It has a weakness: the content and
 the coordinate now contradict each other, which never happened in
 training, and the answer may simply become worse. Only a change to the
-opposite side is informative.</p>
+opposite side is informative, and guessing alone would give it in half
+of the cases. As a control, mirror the rows from front to back in the
+same way. This contradicts the content too, but should leave the side
+unchanged. The model reads the column if the side changes clearly more
+often than in this control.</p>
 <p>The number of findings limits the result. With 256 findings on one
 side, the 95% interval of a share near one half is ±6 points, and with
 100 it is ±10 <span class="calc">Half width of a 95% interval | 1.96 ×
@@ -2294,9 +2310,10 @@ findings.</strong> Brain3D measured it for the brain, and DCP-PD and
 MedScribe for some findings in the chest. In the reports of the model by
 Lee and colleagues, 51% of 901 findings that the reports stated and the
 reference placed on one side were described on both.</li>
-<li><strong>An F1 for each side mostly measures detection.</strong> A
-report that finds every effusion, invents none, and always names both
-sides reaches about 0.90.</li>
+<li><strong>An F1 for each side can mostly measure detection.</strong>
+In CT-RATE, where many effusions lie on both sides, a report that finds
+every effusion, invents none, and always names both sides reaches about
+0.90.</li>
 <li><strong>The side can be learned from the image.</strong> Separate
 queries for the organs raised the side score of one encoder from 52.7%
 to 68.7%, and all steps together to 76.9%. NV-Reason-CT read an effusion
@@ -2317,9 +2334,11 @@ CT reports. If you choose it, test the side all the same.</p>
 <li><strong>Does a third axis improve the side in CT reports?</strong>
 The experiment of
 <a class="lec self" href="#measured-side-and-place">§5</a> would answer
-it. It needs two trainings that differ only in the numbering, and about
-3,900 findings on one side for a chance of 80% to find a gain of 2
-points, if the two versions disagree on a fifth of the findings.</li>
+it. It needs trainings that differ only in the numbering, several for
+each version, because two trainings differ by chance as well. It also
+needs about 3,900 findings on one side for a chance of 80% to find a
+gain of 2 points, if the two versions disagree on a fifth of the
+findings.</li>
 <li><strong>Do language models read the coordinate or the
 content?</strong> The exchange of the column index would show it for any
 open model with three coordinates. A mirrored scan cannot, because it
@@ -2353,7 +2372,8 @@ this did to the side.</li>
 <div class="take">
 <p>If you have an open model with three coordinates, begin with the
 exchange of the column index. It needs no training, whereas the
-comparison of one axis with three needs two trainings.</p>
+comparison of one axis with three needs several trainings of each
+version.</p>
 </div>
 </section>
 <section id="check-yourself" class="core">
@@ -2451,11 +2471,13 @@ and the number of tokens changed together, so the difference cannot be
 assigned to one of them. An interval for the difference is missing as
 well (<a class="lec self" href="#measured-side-and-place">§5</a>).</li>
 <li>Give each visual token the mirrored column index and leave its
-vector unchanged. If the named side changes to the opposite one, the
-model reads the index. If it stays, the side may come from the content,
-from the place in the sequence, or from the usual place. Add a run with
-the mirrored scan, which should change the side in any model that looks
-at the scan, and a run without the scan
+vector unchanged. Mirror the row index as a control, which should not
+change the side. If the named side changes to the opposite one clearly
+more often with the mirrored column than in the control, the model reads
+the index. If it does not, the side may come from the content, from the
+place in the sequence, or from the usual place. Add a run with the
+mirrored scan, which should change the side in any model that looks at
+the scan, and a run without the scan
 (<a class="lec self" href="#measured-side-and-place">§5</a>).</li>
 <li>Separately for findings on the right and on the left, with the
 number of cases and an interval for each, and with “both” and “none”
@@ -3364,6 +3386,6 @@ scan<sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a><
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.22 · 2026-12-27 · 108 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.23 · 2026-12-28 · 108 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 </body>
 </html>

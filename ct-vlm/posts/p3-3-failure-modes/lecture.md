@@ -1,6 +1,6 @@
 # Errors in Generated CT Reports
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-3-failure-modes/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-3-failure-modes/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liang et al. 2026d, Section 3.2 The gap along the pipeline], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture asks why a model leaves findings out of a report that can be read from its own internal states, which other errors generated reports contain, and what the tested remedies cost in false findings. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with the calculation for a common and a rare finding, its tests, and the comparison of remedies), or Research (opens the derivation of the threshold). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores. Most results come from studies of the year 2026.*
@@ -19,7 +19,7 @@ This lecture asks why that happens, which other errors generated reports contain
 
 marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-A fluent report does not show what it leaves out. Judge a model by the findings that its reports miss, and not by their style.
+A fluent report does not show what it leaves out. Judge a model by the findings that its reports miss or invent, and not by their style.
 
 ## Background
 
@@ -49,7 +49,7 @@ A *probe* is a small network that is trained to read a finding from the internal
 
 Two limits belong to this measurement. The probe was trained on many thousand labelled scans. That it can read a finding does not prove that the language model could have used the information in the same way. And probe and report are both compared with labels that a program read from the radiologist’s report. A finding that the radiologist left out counts as absent in both (see Lecture 1.3 §1).
 
-Compare a probe with the report before you change a model. If the probe fails too, look at the scan and the encoder. If it succeeds, look at the writing.
+Compare a probe with the report before you change a model. If the probe fails too, look at the scan, the encoder, and the probe itself, since a probe on the mean of all tokens can miss a small finding. If it succeeds, look at the writing.
 
 ## 1. Five kinds of error
 
@@ -112,7 +112,7 @@ The table contains a second pattern. The reports of Reg2RG and Hulu-Med are almo
 
 The authors compared each generated report with typical normal reports, using the similarity of their embeddings. By this measure the reports of Reg2RG were the closest of all to normal ones, with 0.923, against 0.877 for CT-CHAT and 0.730 for CLarGen [Maye-Lasserre et al. 2026, Table 1]. They also counted how many pairs of adjacent words are effectively in use. The radiologists used 2,402 [Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse] and the four compared systems between 271 and 1,393.
 
-Unique reports do not exclude collapse. Also look at the recall of the rarest findings, which was below 10% in all four compared systems.
+Unique reports do not exclude collapse. Also look at the recall of the most common findings, which was at most 30% in all four compared systems. A low recall of rare findings alone can also follow from the threshold (§3).
 
 ### Encoder and set-up
 
@@ -132,7 +132,7 @@ GREEN reads the content and is not free of the effect. Lee and colleagues kept t
 
 The low F1 might itself be an error of RadBERT. The authors of CLarGen tested this (Maye-Lasserre et al. 2026). Three other language models, from different makers, read the findings from the same reports. The lead of CLarGen over CT-CHAT was 0.287 with RadBERT and between 0.280 and 0.323 with the three others [Maye-Lasserre et al. 2026, Table 3]. On 60 reports of radiologists, RadBERT and each of the three agreed in at least 98.2% of the entries [Maye-Lasserre et al. 2026, Section 5.5 Robustness to Label Extractors]. The difference between the two systems therefore does not depend on the program that reads the reports. The check says nothing about whether the radiologists’ reports are complete.
 
-Never accept a score for word overlap, or GREEN alone, as proof of content. Ask for recall by finding, with the rare ones listed.
+Never accept a score for word overlap, or GREEN alone, as proof of content. Ask for recall and precision by finding, with the rare ones listed.
 
 ## 3. Rare findings and one threshold
 
@@ -203,7 +203,7 @@ where $\Phi$ is the cumulative standard normal distribution. The second term con
 
 A limit other than one half, for example $\tau$, adds $\ln(\tau/(1-\tau))/\delta$ to the threshold. Training can produce the same shift: if a missed finding is given the weight $c$ in the loss, a yes becomes the better answer above the probability $1/(1+c)$ [Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens]. A weight of 4 thus stands for a limit of 20%.
 
-Weighting the loss and lowering the threshold are the same operation in this model. If you use both, you apply the shift twice.
+Weighting the loss and lowering the threshold are the same operation in this model. If you derive both from the same costs, you apply the shift twice. A threshold that is fitted after the weighted training already takes the weights into account.
 
 ## 4. Tests of the prediction
 
@@ -328,13 +328,13 @@ The count has its own limits. What counts as denied depends on the wording. For 
 
 In the held texts, we found no second study on CT that reports how often written reports deny a present finding. Others touch the subject. The metric POLAR counts errors on normal and abnormal statements separately [Buess et al. 2026 (POLAR), Section 1 Introduction] for several kinds of images, CT among them. A denied finding is no category of its own there.
 
-Count stated negatives that contradict the reference. If your score uses labels only, a model can turn its omissions into denials without any change in the score.
+Count stated negatives that contradict the reference, beside the missing findings, since an empty report denies nothing. If your score uses labels only, a model can turn its omissions into denials without any change in the score.
 
 ### The value of a denial in the scores
 
 The same study asked how scores react to the two errors. First, the authors changed reports of radiologists by hand-made rules. In 504 of them they either removed the sentence on one finding or replaced it by its denial. The F1 of the labels, here weighted by the number of scans with each finding [Li et al. 2026b, Appendix E Additional Results, ‘Results per finding’], was calculated over all 1,564 reference reports, the unchanged ones included, and was the same for both changes, 0.937 [Li et al. 2026b, Table 15]. GREEN noticed the denial and subtracted 0.035 more for each changed report [Li et al. 2026b, Appendix D Evaluation Details, ‘Controlled edits’].
 
-The second test used 7,820 reports written by five systems, four of them variants by the authors. Here the result was different. Compared with silence on the same scan, a false negation went together with a GREEN that was higher by 0.010, as much as for a correct statement of the finding [Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’]. The interval reaches from 0.002 to 0.020 [Li et al. 2026b, Table 14]. Over 14 systems the value was 0.006, with an interval that includes zero [Li et al. 2026b, Table 14]. The advantage of a denial is therefore uncertain. A penalty for it was not found. This is a statistical relation and no controlled change of single sentences. A judge that recognises a contradiction in a clean text can thus miss it in the texts of real models.
+The second test used 7,820 reports written by five systems, four of them variants by the authors. Here the result was different. Compared with silence on the same scan, a false negation went together with a GREEN that was higher by 0.010, as much as for a correct statement of the finding [Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’]. The interval reaches from 0.002 to 0.020 [Li et al. 2026b, Table 14]. Over 14 systems the value was 0.006, with an interval that includes zero [Li et al. 2026b, Table 14]. The advantage of a denial is therefore uncertain. A penalty for it was not found. This is a statistical relation and no controlled change of single sentences. A judge that recognises a contradiction in a clean text may miss it in the texts of real models, or other differences between the reports may outweigh the penalty.
 
 This matters for training. A model that is rewarded with such a score is not discouraged from denying what it does not see (see Lecture 4.2 §2).
 
@@ -368,11 +368,11 @@ Read a calibration error beside the frequency of the finding, and check whether 
 
 The box can be summarised in one point: where written confidence was measured, for reports on chest radiographs, it was unreliable before a special training, and small probabilities of rare findings look calibrated almost by themselves.
 
-Do not rely on a confidence that a model writes until it has been compared with the share of correct sentences. If it is reliable, use it to decide what to check first, and not what to delete.
+Do not rely on a confidence that a model writes until it has been compared with the share of correct sentences, and until it is higher for correct sentences than for wrong ones. The same confidence beside every sentence can be calibrated and is of no use. If it passes both tests, use it to decide what to check first, and not what to delete.
 
 ## 6. Remedies
 
-**In short.** Five kinds of remedy tested on chest CT can be compared: the names of the findings in the prompt, a decision before the text, the output of a classifier as an additional input, rules that correct a finished draft, and a training that prefers complete reports. All of them raised the recall, and nearly all also raised the number of false findings. SelfCue, which gives the writer its own internal findings, is the exception. Higher precision is no proof of fewer false findings, because the reports also state more. A classifier alone often reaches the same F1 as the improved report.
+**In short.** Five kinds of remedy tested on chest CT can be compared: the names of the findings in the prompt, a decision before the text, the output of a classifier as an additional input, rules that correct a finished draft, and a training that prefers complete reports. Each of them raised the recall in most of the tests that give it, and nearly all also raised the number of false findings. SelfCue, which gives the writer its own internal findings, is the exception. Higher precision is no proof of fewer false findings, because the reports also state more. A classifier alone often reaches the same F1 as the improved report.
 
 ### Overview
 
@@ -455,7 +455,7 @@ SelfCue is slow, because it calculates every word twice. The authors therefore l
 
 The changed decoding strengthens whatever stands in the list. Improve the list first, because a stronger contrast also writes its errors more often.
 
-A writer repeats the findings that it receives, right or wrong. Judge such a system by its classifier, and test the writer without the classifier’s text to see whether it still reads the scan.
+A writer repeats the findings that it receives, right or wrong. Judge its list of findings by the classifier. To see whether the writer uses the scan, keep the classifier’s text, remove or exchange the scan, and ask for what the list does not contain, such as the lobe.
 
 ### Corrections of a finished draft
 
@@ -499,8 +499,8 @@ Silence can be better than a denial. A system that plans its report should be ab
 
 The studies used different starting models, and only DeCAD compared some of the remedies on the same model. The following order is therefore our own proposal, based on the measurements above.
 
-1.  **Count identical reports and the recall of each finding.** If one text dominates, the writer has collapsed, and corrections of single sentences will not be sufficient (§2).
-2.  **Test a probe or a classifier on the visual tokens.** If it misses the finding as well, no remedy of this section will help.
+1.  **Count identical reports and the recall of each finding.** If one text dominates, the writer has collapsed (§2). Corrections of single sentences can then bring in the findings of a classifier, but the rest of the text stays the same for every patient.
+2.  **Test a probe or a classifier on the visual tokens.** If it misses the finding as well, a remedy that changes only the writing will not help. A separate classifier that reads the scan itself still may.
 3.  **Choose by what may be changed.** With a finished model that cannot be trained, test the names of the findings in the prompt first. Corrections and a separate writer are the other possibilities. A model in training can be given a decision before the text.
 4.  **Set the threshold for each finding** on scans that are not used for the final test, and state the cost that it assumes.
 5.  **Report false, missing, denied, and misplaced findings side by side,** and place the F1 of the classifier beside that of the report.
@@ -512,7 +512,7 @@ The right remedy depends on who reads the report next. State this before the thr
 ## 7. Summary
 
 - **Reports contain five kinds of error:** missing, false, and denied findings, wrong sides or places, and a wrong degree of certainty. The F1 of the 18 findings counts the first two correctly. In the reports of one system, a judge counted 3.45 missing and 1.47 false findings for each report (§1).
-- **Template collapse is recognised by counting.** CT-CHAT wrote one normal report for 28.9% of 1,564 scans. Varied wording does not exclude the failure, since two systems with almost only unique reports wrote less than 10% of the rarest findings. The flat F1 with better encoders belongs to one set-up (§2).
+- **Template collapse is recognised by counting.** CT-CHAT wrote one normal report for 28.9% of 1,564 scans. Varied wording does not exclude the failure, since two systems with almost only unique reports wrote at most 30% of the most common findings and less than 10% of the rarest. The flat F1 with better encoders belongs to one set-up (§2).
 - **A single threshold penalises rare findings.** With two bell curves and an AUROC of 0.85, a model that writes what is more likely than not states 72% of the nodules (45% of the scans) and 15% of the pericardial effusions (7%). This is our prediction under stated assumptions (§3).
 - **The measurements answer different questions.** Systems without a remedy leave out rare findings more often, as predicted. The F1 of the answers of one model was 0.508 with the usual limit and 0.610 with a fitted limit for each finding, at equal ranking. After a training with weights it was 0.609 and 0.614. The measured loss of AUROC between probe and report is largest on average for the rarest findings, but frequent ones lose ranking as well. This last measurement does not test the threshold, because the prediction is for a plain yes or no and the measurement used graded probabilities (§4).
 - **High recall in answers proves little by itself.** A model that always says yes reaches an F1 of about 0.31. The AUROC and a test with exchanged scans show whether the answers rest on the image (§4).

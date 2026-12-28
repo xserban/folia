@@ -1,6 +1,6 @@
 # Region Tokens and Tests of Image Dependence
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p2-3-region-tokens/ · Version 0.25 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how visual tokens are formed for single organs, and how one tests whether a statement of a model depends on the scan. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation, which compares the effect of an erased organ with that of a control), or Research (opens the constructed model of scores and the loss for dependence as formulas). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, Lecture 1.3 on scores, and Lecture 2.1 on the number of tokens.*
@@ -53,7 +53,7 @@ Do not read a Dice coefficient averaged over all structures as the quality of on
 
 ## 1. Three sentences and three failures
 
-**In short.** A missing nodule, an effusion on the wrong side, and a calcification written from habit look alike in a list of errors. They have different causes. Finer tokens help the first, information on the position the second, and neither of them the third. A usual accuracy score hardly separates the third from a correct reading of the scan.
+**In short.** A missing nodule, an effusion on the wrong side, and a calcification written from habit look alike in a list of errors. They have different causes. Finer tokens help the first, training that rewards the correct side the second, and neither of them the third. A usual accuracy score hardly separates the third from a correct reading of the scan.
 
 ### Size, side, and habit
 
@@ -79,7 +79,7 @@ Read an F1 together with the F1 that the same model reaches on another patient�
 
 ## 2. Tokens for organs
 
-**In short.** A region token summarises one organ and tells the language model which organ it is. This helps to keep statements on the heart and the lungs apart. It does not make a small nodule easier to see, because the token of a lung averages hundreds of ordinary tokens. In published comparisons the gain ranges from none to substantial, and in one study it depended on how the encoder had been trained. Whether region tokens make a model depend more on the image has hardly been measured.
+**In short.** A region token summarises one organ and tells the language model which organ it is. This helps to keep statements on the heart and the lungs apart. If the token of a lung is an average of hundreds of ordinary tokens, it does not make a small nodule easier to see. In published comparisons the gain ranges from none to substantial, and in one study it depended on how the encoder had been trained. Whether region tokens make a model depend more on the image has hardly been measured.
 
 ### Designs
 
@@ -93,13 +93,13 @@ The tokens of an encoder with cubic patches cover cubes of equal size, whatever 
 
 The language model also has to know which token stands for which organ. MedRegion-CT marks the places in the prompt with a special token [Kyung et al. 2025b, Section 3.2 Mask-Driven Visual Extractor], and ORGANIC-3D uses a fixed order [Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Architecture’]. Reg2RG takes the opposite way. It shuffles the regions, and the model must first name the region that it describes [Chen et al. 2024g, III-D Region-Report Alignment Training Strategy]. This has a benefit for testing, since a wrong name reveals that the token was not understood.
 
-Ask of every design how the language model learns which organ a token stands for. Without an order, a marker, or a name, a region token is one more vector.
+Ask of every design how the language model learns which organ a token stands for. Without an order, a marker, or a name, the model has to recognise the organ from the content of the token, which can fail for organs that lie close together.
 
 ### Identity and resolution
 
 The mean over an organ has a price that can be calculated. Suppose that the encoder has marked the token of the nodule clearly, as in Lecture 1.2 §3, and that each region token is a plain mean.
 
-**The nodule in the token of the lung.** We assume a right lung of 2.75 litres, which is a value chosen for this example. It holds 671 tokens of 16 mm. The marked token enters the mean with a weight of 1/671. In the mean over the whole scan its weight is 1/13,824, and in a block of 4 × 4 × 4 neighbouring tokens it is 1/64Weight of the nodule’s token in a mean \| 16³ mm³ = 4.096 mL for each token \| Block of 4 × 4 × 4 tokens: 1 ÷ 64 \| Right lung: 2,750 ÷ 4.096 = 671 tokens, 1 ÷ 671 \| Both lungs: 5,000 ÷ 4.096 = 1,221 tokens, 1 ÷ 1,221 \| Whole scan: 1 ÷ 13,824. The organ token is thus 21 times better than one vector for the whole scan, and about 10 times worse than an ordinary block of tokens, which needs no maskComparison of the weights \| Right lung against the scan: 13,824 ÷ 671 = 21 \| Block against the right lung: 671 ÷ 64 = 10. A region that joins both lungs halves the weight again.
+**The nodule in the token of the lung.** We assume a right lung of 2.75 litres, which is a value chosen for this example. It holds 671 tokens of 16 mm. The marked token enters the mean with a weight of 1/671. In the mean over the whole scan its weight is 1/13,824, and in a block of 4 × 4 × 4 neighbouring tokens it is 1/64Weight of the nodule’s token in a mean \| 16³ mm³ = 4.096 mL for each token \| Block of 4 × 4 × 4 tokens: 1 ÷ 64 \| Right lung: 2,750 ÷ 4.096 = 671 tokens, 1 ÷ 671 \| Both lungs: 5,000 ÷ 4.096 = 1,221 tokens, 1 ÷ 1,221 \| Whole scan: 1 ÷ 13,824. The weight in the organ token is thus 21 times larger than in one vector for the whole scan, and about 10 times smaller than in an ordinary block of tokens, which needs no maskComparison of the weights \| Right lung against the scan: 13,824 ÷ 671 = 21 \| Block against the right lung: 671 ÷ 64 = 10. A region that joins both lungs halves the weight again.
 
 The token of the lung adds something else. It carries the statement “this is the right lung”. A block of tokens carries a place, from which the organ has to be inferred.
 
@@ -109,7 +109,7 @@ The authors of MedRegion-CT suspect this effect in their own model. The large ai
 
 Two of the designs can escape the calculation. Learned queries need not weigh all tokens equally, and eight queries can divide a lung among them. A second reading at higher resolution gives new detail, at the price of further runs of the encoder. The gain then comes from the finer input and not from the organ as such. The remedy for small findings therefore remains the one of Lecture 2.1 §6.
 
-A region token gives identity and not resolution. For a small nodule, look first at the voxel, the patch, and the number of tokens that are averaged.
+A region token that is a mean gives identity and not resolution. For a small nodule, look first at the voxel, the patch, and the number of tokens that are averaged.
 
 ### Measured gains
 
@@ -140,7 +140,7 @@ Ask how the encoder was trained before you expect a gain. In the one study that 
 
 ## 3. The segmenter
 
-**In short.** Region tokens depend on a program that outlines the organs. If it overlooks a nodule, a system that relies on its lesion outlines overlooks it too. If the outline of a lung ends where the fluid begins, the token of the lung does not contain the effusion. We found no measurement of how well organ outlines work in severely diseased lungs.
+**In short.** Region tokens depend on a program that outlines the organs. If it overlooks a nodule, a system that relies on its lesion outlines will probably overlook it too. If the outline of a lung ends where the fluid begins, the token of the lung does not contain the effusion. We found no measurement of how well organ outlines work in severely diseased lungs.
 
 ### Small lesions
 
@@ -157,15 +157,15 @@ Its authors report the detection of nodules by size, which few papers do. The ta
 
 Two patterns deserve attention. The model with region tokens and lesion outlines is the best in the two middle classes and by far the worst for the smallest nodules. The authors see the main cause in the segmenter, which had missed the nodule in 110 of 160 cases with very small nodules [Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size], or 69%Nodules missed by the segmenter \| 110 ÷ 160 = 69%. The paper does not say how these cases relate to the smallest class of the table. We suppose that the language model takes a prompt without a nodule as the answer “no nodule”.
 
-The second pattern concerns the other five models. Their rates depend on the size less than one would expect, since a small nodule is much harder to see than a large one. RadFM stays between 30% and 35% in all four classes. Even the steepest rise, that of Med3DVLM, only leads from 29% to 43%. This suggests, and it is our reading, that a part of their nodule sentences comes from habit. A model that mentions a nodule in every third report finds a third of the small nodules and a third of the large ones. To test this reading, one would need the share of patients *without* a nodule for whom the models mention one. The paper does not give it.
+The second pattern concerns the other five models. Their rates depend on the size less than one would expect, since a small nodule is much harder to see than a large one. RadFM stays between 30% and 35% in all four classes. Even the steepest rise, that of Med3DVLM, only leads from 29% to 43%. This suggests, and it is our reading, that a part of their nodule sentences comes from habit. A model that mentions a nodule in every third report finds a third of the small nodules and a third of the large ones. To test this reading, one would need the share of patients *without* a nodule for whom the models mention one. The paper does not give it. For the same reason, the 13% of MedRegion-CT may partly mean that this model guesses less often.
 
-Ask for detection by size. If the rate is nearly the same for small and large nodules, suspect habit, because small ones should be harder to read from the image.
+Ask for detection by size. If the rate is low and nearly the same for small and large nodules, suspect habit, because small ones should be harder to read from the image. Ask also how often a nodule is reported in patients without one.
 
 ### Diseased organs
 
 An organ outline can fail in a second way. A lung filled with fluid or inflamed tissue no longer has the low values that mark a lung.
 
-**The effusion and the outline of the lung.** The effusion of the constructed scan is a layer of at most 12 mm between the left lung and the chest wall. If the outline of the lung includes only tissue that contains air, the effusion lies outside it. The mean over the left lung then contains no token that lies in the fluid, except at the border. The model receives a token called “left lung” that says nothing about the main finding beside this lung.
+**The effusion and the outline of the lung.** The effusion of the constructed scan is a layer of at most 12 mm between the left lung and the chest wall. If the outline of the lung includes only tissue that contains air, the effusion lies outside it. The mean over the left lung then contains no token that lies in the fluid, except at the border. The model receives a token called “left lung” that may say little about the main finding beside this lung. Only what the encoder has mixed into the tokens of the lung can point to it.
 
 This case occurs in a widely used data set. RadGenome-ChestCT supplies outlines of ten regions for the scans of CT-RATE. The authors of a later method examined them and found that the outline of the pleura is identical to that of the lung and covers only the lung that contains air, so that effusions lie outside both [Li et al. 2026b, Appendix B Method Details, ‘Region masks’]. They added separate outlines of the fluid. This enlarged the region of the pleura in 18.7% of 1,564 validation scans [Li et al. 2026b, Appendix B Method Details, ‘Region cells’]. Reg2RG, which was trained on these regions, could name most of them from their tokens with an F1 of at least 0.96, but lung and pleura only with 0.44 [Chen et al. 2024g, Table in IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’]. Its authors attribute this to outlines that hardly separate the two [Chen et al. 2024g, IV-C Quantitative Results, ‘IV-C 3 Region Recognition Results’].
 
@@ -180,11 +180,11 @@ Before you trust a region token, look at outlines of the sickest patients. Check
 
 ### Masks in training only
 
-A design can avoid the dependence at the time of use. ORGANIC-3D needs no masks and no edited scans when it is applied [Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’]. The outlines only teach the queries where to look, and an error in one training scan is averaged with many correct ones. Jolia 2 follows the same principle (see Lecture 1.2 §3). A segmenter at the time of use, in contrast, passes each of its errors on to one patient. RADAR+, an encoder that reads each organ inside its mask, shows this in an extreme case, the erasure test of §4. It returns no score if the outline of the organ is lost [Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Baselines’].
+A design can avoid the dependence at the time of use. ORGANIC-3D needs no masks and no edited scans when it is applied [Liu et al. 2026b, Section 3.2 ORGANIC-3D encoder, ‘Encoder training losses’]. The outlines only teach the queries where to look, and an error in one training scan is averaged with many correct ones. This does not help against an error that is the same in every scan, such as the outline of the pleura above. Jolia 2 follows the same principle (see Lecture 1.2 §3). A segmenter at the time of use, in contrast, passes each of its errors on to one patient. RADAR+, an encoder that reads each organ inside its mask, shows this in an extreme case, the erasure test of §4. It returns no score if the outline of the organ is lost [Liu et al. 2026b, Section 4.2 Implementation details and baselines, ‘Baselines’].
 
 A middle way keeps the tokens of the whole scan beside the region tokens, as OmniCT and Reg2RG do. A finding outside every mask then still has a path to the language model. Whether the model uses this path is a question for the tests of the next section.
 
-Prefer masks in training to masks at the time of use. Where a mask is needed for each patient, keep tokens of the whole scan as a second path.
+Prefer masks in training to masks at the time of use, provided that the outlines are not wrong in the same way in every scan. Where a mask is needed for each patient, keep tokens of the whole scan as a second path.
 
 Choosing a segmenter
 
@@ -197,15 +197,15 @@ Compare the regions that a segmenter outlines with those that your reports descr
 
 ## 4. Tests by editing the image
 
-**In short.** To find out whether a statement depends on an organ, one erases the organ and looks whether the statement disappears. The erasure itself is unusual and can change the answer. The same is therefore done with an organ that has nothing to do with the finding, and its effect is subtracted. This removes a reaction to the edit only roughly in the share of withdrawn statements, and completely in the AUROC if the reaction is the same in every scan. In one study, seven public models gave up between 11% and 67% of their correct statements on the chest scans of CT-RATE, after subtraction.
+**In short.** To find out whether a statement depends on an organ, one erases the organ and looks whether the statement disappears. The erasure itself is unusual and can change the answer. The same is therefore done with an organ that has nothing to do with the finding, and its effect is subtracted. This removes a reaction to the edit only roughly in the share of withdrawn statements, and completely in the AUROC if the scans with and without the finding are edited and all react equally. In one study, seven public models gave up between 11% and 67% of their correct statements on the chest scans of CT-RATE, after subtraction.
 
 ### Another scan or no scan
 
 The simplest edit replaces everything. The model receives the scan of another patient, noise, or no image, and its score is compared with the normal run. Chance is then no longer a theoretical value but the score of the same model without the evidence. §1 gave an example, and Lecture 4.4 treats such runs as a part of every evaluation.
 
-A related comparison can be made for reports without running the model again. The finished report is compared with the reference of another patient. If the scan is the only input that differs between patients, both comparisons measure the same chance level. If the system also receives other data of the patient, they can differ. In the study to which most of this section belongs, reports composed from the answers of CT-CHAT had a macro F1 of 0.405 on CT-RATE, of which 0.130 was lost when the report was compared with another patient [Liu et al. 2026b, Table 3]. An F1 of 0.275 thus needed no knowledge of the patient. For NV-Reason-CT the values were 0.600 and 0.373 [Liu et al. 2026b, Table 3], and 0.227 needed noneF1 of the same report compared with another patient \| CT-CHAT: 0.405 − 0.130 = 0.275 \| NV-Reason-CT: 0.600 − 0.373 = 0.227.
+A related comparison can be made for reports without running the model again. The finished report is compared with the reference of another patient. If the scan is the only input that differs between patients, both comparisons measure the same chance level. If the system also receives other data of the patient, they can differ. In the study to which most of this section belongs, reports composed from the answers of CT-CHAT had a macro F1 of 0.405 on CT-RATE, of which 0.130 was lost when the report was compared with another patient [Liu et al. 2026b, Table 3]. An F1 of 0.275 can thus be reached without knowledge of the patient. For NV-Reason-CT the values were 0.600 and 0.373 [Liu et al. 2026b, Table 3], which leaves 0.227F1 of the same report compared with another patient \| CT-CHAT: 0.405 − 0.130 = 0.275 \| NV-Reason-CT: 0.600 − 0.373 = 0.227.
 
-Such a result is easily read as more than it is. If the score falls, the model uses the image. The fall does not say which part it uses. If the score does not fall, the model may still use the image by another route. ConDiff is an instructive case (Li et al. 2026b). Its report is written from a plan of findings, which a classifier makes from the scan, and from visual tokens. When only these tokens were taken from another patient, 88% of the report sections stayed unchanged [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] in the authors’ own test on 200 scans. The image reached the report mainly through the classifier [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] (see Lecture 4.4 §6).
+Such a result is easily read as more than it is. If the score falls with the scan of another patient, the model uses the image. With noise or no image, the fall can also be a reaction to the unusual input. The fall does not say which part it uses. If the score does not fall, the model may still use the image by another route. ConDiff is an instructive case (Li et al. 2026b). Its report is written from a plan of findings, which a classifier makes from the scan, and from visual tokens. When only these tokens were taken from another patient, 88% of the report sections stayed unchanged [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] in the authors’ own test on 200 scans. The image reached the report mainly through the classifier [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’] (see Lecture 4.4 §6).
 
 Exchange the scan at every entry of the image into the system. A test at one entry shows only what passes there.
 
@@ -247,7 +247,7 @@ The AUROC behaves differently. It counts how often a scan with a nodule has a hi
 
 The two measures also differ when the reaction is not equal for both organs. The lungs are larger than the liver, and erasing them changes more of the scan. Suppose that model C reacts more strongly to the empty lungs than to the missing liver, by 2.5 instead of 1.5 points of the score. The difference of the withdrawal rates then rises from 18% to 49%, although the model reads the nodule no better. The loss of AUROC stays 0.06Model C with a stronger reaction to the erased lungs \| Withdrawn: 85.7% − 36.8% = 48.9%, with equal reactions 17.9% \| Loss of AUROC: 0.062, with equal reactions 0.062. This loss changes only if the reaction varies from scan to scan. With such a variation the loss is 0.39 instead of 0.46 for model DModel D with a reaction that varies from scan to scan \| Standard deviation of the reaction: 1 \| Lungs against liver: 0.894 − 0.500 = 0.394, with a constant reaction 0.461. The loss can also grow. If only the reaction to the empty lungs varies, with a standard deviation of 2, the loss of model C rises from 0.06 to 0.17 without any more use of the noduleModel C with a reaction that varies only for the erased lungs \| Standard deviation of the reaction: 2 for the lungs, 0 for the liver \| Lungs against liver: 0.839 − 0.671 = 0.167, with a constant reaction 0.062.
 
-In the share of withdrawn statements, the subtraction removes a reaction to the edit only roughly, even if it is equally strong for both organs, whereas in the AUROC a reaction that is the same in every scan cancels completely, even if it is stronger for one of the organs. Both measures are therefore reported side by side. The AUROC shows whether the order of the scans depends on the organ, and the withdrawal rate shows what a reader of the reports would notice.
+In the share of withdrawn statements, the subtraction removes a reaction to the edit only roughly, even if it is equally strong for both organs, whereas in the AUROC a reaction that is the same in every scan, with and without the finding, cancels completely, even if it is stronger for one of the organs. Both measures are therefore reported side by side. The AUROC shows whether the order of the scans depends on the organ, and the withdrawal rate shows what a reader of the reports would notice.
 
 Three limits hold for both measures.
 
@@ -263,11 +263,11 @@ The study applied the test to seven public models that answer questions on a sca
 
 **Figure 3.** Accuracy and dependence of nine models, as measured by the authors of ORGANIC-3D. On CT-RATE, the most accurate public model also depends most on the organ. In the middle, models of nearly equal AUROC have hit rates from 31% to 60%. Two models are the authors’ own. In the one with the usual training, the language model learned only from answers and reports. In ORGANIC-3D, it was also trained with this kind of erasure (§5). *Try:* change to the abdominal scans. *Simplified:* one point per model, without intervals, because the paper gives none.
 
-Figure 3 shows that the two measurements are related but do not replace each other. On 464 of the test scans of CT-RATE, those with outlined lesions, the most accurate public model was not the most dependent one. NV-Reason-CT had an AUROC of 0.786 and a hit rate of 65% [Liu et al. 2026b, Table 2], and OmniCT had 0.712 and 69% [Liu et al. 2026b, Table 2]. On CT-RATE, the authors’ own language model with the usual training had a higher AUROC than Hulu-Med and OmniCT and about half of their hit rate. M3D-LaMed, with an AUROC of 0.579 [Liu et al. 2026b, Table 2] close to guessing, still had a hit rate of 40%. A hit rate describes the correct statements of a model and says nothing about how many there are.
+Figure 3 shows that the two measurements are related but do not replace each other. On 464 of the test scans of CT-RATE, those with outlined lesions, the most accurate public model was not the most dependent one. NV-Reason-CT had an AUROC of 0.786 and a hit rate of 65% [Liu et al. 2026b, Table 2], and OmniCT had 0.712 and 69% [Liu et al. 2026b, Table 2]. On CT-RATE, the authors’ own language model with the usual training had a higher AUROC than Hulu-Med and OmniCT and about half of their hit rate. M3D-LaMed, with an AUROC of 0.579 [Liu et al. 2026b, Table 2] close to guessing, still had a hit rate of 40%. A hit rate describes the correct statements of a model and says nothing about how many there are. It also depends on how readily a model says “yes”. If model A stated a nodule from a score of 0 instead of 1, 50% and not 83% of its correct statements would be withdrawn, although its AUROC and its use of the nodule are the same.
 
 These numbers have limits that the paper does not discuss in its main text. They come without intervals and without the number of statements behind each percentage. For the Merlin data, the labels of the test scans were extracted anew from the reports by a language model and confirmed by a second one [Liu et al. 2026b, Section 4.1 Datasets]. The main text does not say whether this was also done for CT-RATE. The same group designed the test and the model that does best in it (§5).
 
-A hit rate needs its AUROC beside it. High dependence with poor accuracy is of no use, and high accuracy with low dependence is not to be trusted.
+A hit rate needs its AUROC beside it. High dependence with poor accuracy is of no use. High accuracy with a low hit rate is a reason to look at both withdrawal rates and at the loss of AUROC, because a strong reaction to every edit lowers the hit rate as well.
 
 ### Erasing a lesion
 
@@ -277,7 +277,7 @@ This control is much closer to the target than the liver is to the lung. Both ed
 
 On 464 chest scans with outlined lesions, public encoders reached from 51% [Liu et al. 2026b, Table 1] to 70% [Liu et al. 2026b, Table 1], and CT-CLIP 56% [Liu et al. 2026b, Table 1]. This share counts how often the score falls more, and not by how much. It is another measure than the hit rate of the erased organ. The test was made for encoders. For the models that answer questions, the main text gives no such result.
 
-Erase the lesion and not the organ wherever outlines of lesions exist. The control edit then resembles the target in size, tissue, and place.
+Erase the lesion and not the organ wherever outlines of lesions exist. If a scan holds several lesions of the same kind, erase all of them, since the statement otherwise stays correct. The control edit then resembles the target in size, tissue, and place.
 
 ### Exchanging the side in the sentence
 
@@ -287,7 +287,7 @@ The method has two advantages. Nothing in the scan is edited, so that no reactio
 
 The test examines the match between a scan and a sentence. It does not show which side a model writes in a report. It also gives a language model the benefit of a hint, since the sentence already names the finding. Lecture 2.2 gives the results for the public encoders, most of which are close to 50%, and describes tests of the side in reports and with mirrored scans.
 
-Test the side with sentence pairs that differ in this one word, and average the left and the right separately before you combine them.
+Test the side with sentence pairs that differ in this one word, in patients with the finding on one side only, and average the left and the right separately before you combine them.
 
 ### Matched pairs
 
@@ -295,7 +295,7 @@ A last test compares patients instead of edits. A *matched pair* for an effusion
 
 The scans are real, which is the strength of the test. Its weakness is that only labelled findings are matched. Two patients who agree in 17 labels can still differ in age, scanner, and everything that the labels do not name.
 
-Matched pairs remove the help of other *labelled* findings without any edit. Use them beside an erasure, because the two tests fail in different ways.
+Matched pairs reduce the help of other *labelled* findings without any edit, though a finding with the same label can differ in extent. Use them beside an erasure, because the two tests fail in different ways.
 
 ### Places of the evidence
 
@@ -307,7 +307,7 @@ A classifier that weighs its tokens by attention can state directly where its ev
 
 For chest findings of all kinds, the hit rate was 28% [Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence], and it rose from 11% for lesions smaller than 0.5 mL to 42% for those of at least 50 mL [Er et al. 2026, Section 2.3 Report supervision yields spatially accurate evidence]. The constructed nodule, with 0.11 mL, belongs to the smallest class. The authors also state what such maps do not show. They are different from causal dependence, which needs a test by intervention [Er et al. 2026, Section 3 Discussion].
 
-A map shows where a score comes from, and an edit shows whether it depends on that place. Compare hit rates only together with their chance levels, and only for targets of similar size.
+A map of attention shows which place received the most weight, and an edit shows whether the score depends on that place. Compare hit rates only together with their chance levels, and only for targets of similar size.
 
 #### The constructed model in formulas (research level)
 
@@ -347,7 +347,7 @@ Training on reports or on answers rewards the correct word. It does not ask wher
 
 The third demand is the subtraction of §4, moved into training. Without it, the model could learn to answer “no” to every scan that contains an empty block. The loss therefore also penalises the answer “no” when the control organ was erased [Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’]. The encoder was trained before with related terms (see Lecture 1.2 §3).
 
-A loss for dependence needs a demand for change and a demand for no change. With the first alone, a model learns to recognise the edit.
+A loss for dependence needs a demand for change and a demand for no change. With the first alone, a model can learn to recognise the edit.
 
 ### The result and its scope
 
@@ -387,11 +387,11 @@ Dependence on an organ was trained successfully in one study, which tested with 
 
 ### Pairs of reports
 
-Another way leaves the scan as it is and changes the report. In preference optimisation, a model sees two reports for the same scan and learns to prefer the better one. FORA’s authors built the worse report themselves, by leaving out a finding, adding one, or changing its side or size [Er et al. 2026, Section 4.6 Report generation]. On 500 internal validation scans of several body regions [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness], the report writer then left out 41% of those findings of the reference that stood in its plan, instead of 72% [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness].
+Another way leaves the scan as it is and changes the report. In preference optimisation, a model sees two reports for the same scan and learns to prefer the better one. FORA’s authors built the worse report themselves, by leaving out a finding, adding one, or changing its side or size [Er et al. 2026, Section 4.6 Report generation]. On 500 internal validation scans of several body regions [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness], the report writer then left out 41% of those findings of the reference that stood in its plan, instead of 72% [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness]. It also stated more: 7.1 findings for each report instead of 2.8 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness]. By our calculation, the share of its statements that agreed with the reference fell from about 0.79 to 0.67 Precision from recall and F1 \| F1 × recall ÷ (2 × recall − F1) \| Before: 0.385 × 0.255 ÷ (0.510 − 0.385) = 0.79 \| After: 0.592 × 0.531 ÷ (1.062 − 0.592) = 0.67 \| From the mean numbers of findings, 9.6 in the reference: 0.255 × 9.6 ÷ 2.8 = 0.87 and 0.531 × 9.6 ÷ 7.1 = 0.72, while the F1 rose from 0.385 to 0.592 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness].
 
-This shows that the writer follows its plan better. The plan was the same in both cases, and the gain does not say whether the writer looks at the scan. Pairs of scans train dependence on the image, and pairs of reports train the wording of what is already known. Lecture 4.2 treats such training in detail.
+The two shares are uncertain, because the numbers of findings in the paper give somewhat higher ones, but these fall as well. The writer thus used more of its plan, and more of its statements were not in the reference. The plan was the same in both cases, and the gain does not say whether the writer looks at the scan. Pairs of scans train dependence on the image directly. Pairs of reports do so only if neither the text nor a plan shows which report is better. Lecture 4.2 treats such training in detail.
 
-Ask what differs within a training pair. If only the text differs, the model learns about texts.
+Ask what differs within a training pair. If only the text differs, the model has to use the scan only where neither the text nor a plan shows which report is better.
 
 #### The loss in detail (research level)
 
@@ -433,9 +433,9 @@ Choose the test by its question, and write beside the result what this test leav
 
 The four findings of the constructed scan need different tests.
 
-**Four findings, four tests.** For the *nodule*, the question is whether the model sees it at all. The test is an erased lesion, with the results by size (§3). An erased lung would not be enough, because the lung holds many other signs. For the *effusion*, it is the side, with sentence pairs and a mirrored scan (see Lecture 2.2). For the *calcium*, it is habit. The scan of another patient shows how much of the F1 remains, and an erased heart, compared with an erased control organ, whether the statement depends on this organ. For the *fluid around the heart*, it is the number of cases. If only 7% of the scans have the finding and the model states half of them, 700 scans yield about 25 correct statements, and a withdrawal rate from 25 statements is uncertain by 20 points in each directionHalf width of a 95% interval \| 100 statements: 1.96 × √(0.5 × 0.5 ÷ 100) = 0.10 \| 25 statements: 1.96 × √(0.5 × 0.5 ÷ 25) = 0.20.
+**Four findings, four tests.** For the *nodule*, the question is whether the model sees it at all. The test is an erased lesion, with the results by size (§3). An erased lung would not be enough, because the lung holds many other signs. For the *effusion*, it is the side, with sentence pairs and a mirrored scan (see Lecture 2.2). For the *calcium*, it is habit. The scan of another patient shows how much of the F1 remains, and an erased heart, compared with an erased control organ, whether the statement depends on this organ. For the *fluid around the heart*, it is the number of cases. If only 7% of the scans have the finding and the model states half of them, 700 scans yield about 25 correct statements, and a withdrawal rate from 25 statements is uncertain by 20 points in each direction if it lies near 50%Half width of a 95% interval \| 100 statements: 1.96 × √(0.5 × 0.5 ÷ 100) = 0.10 \| 25 statements: 1.96 × √(0.5 × 0.5 ÷ 25) = 0.20.
 
-This last point applies to all rates in this lecture. With 100 statements, the 95% interval still reaches 10 points to each side. The difference of two rates on the same scans can be somewhat more precise, since the same statements enter both. It has to be calculated from the statements themselves, for instance with the bootstrap over patients (see Lecture 1.3 §4).
+This last point applies to all rates in this lecture. With 100 statements, the 95% interval still reaches 10 points to each side. The difference of two rates on the same scans is usually more precise than one from two separate samples, since the same statements enter both. It can still be less certain than a single rate. It has to be calculated from the statements themselves, for instance with the bootstrap over patients (see Lecture 1.3 §4).
 
 Report a test for each finding, with its number of statements. An average over all findings hides the rare one, for which the test is most uncertain.
 
@@ -458,10 +458,10 @@ Compare a paper with this list before you rely on its rate, and note each item t
 - **Correct is not the same as dependent.** Two models with an AUROC of 0.821 and 0.808 withdrew 31% and 60% of their correct statements after the organ of the finding had been erased and the control subtracted.
 - **Failures have different causes.** A nodule is lost through its size, an effusion is placed on the wrong side, and a calcification may be written from habit. Each needs its own remedy.
 - **A part of the F1 remains without the patient’s scan.** CT-CHAT kept 85% of its F1 when it was given the scan of another patient, while its AUROC fell to 0.514.
-- **A region token gives identity and not resolution.** In the mean over a right lung of 671 tokens, the token of the nodule has a tenth of the weight that it has in a block of 64.
+- **A region token that is a mean gives identity and not resolution.** In the mean over a right lung of 671 tokens, the token of the nodule has a tenth of the weight that it has in a block of 64.
 - **The gains of region tokens are mixed.** Restricting five existing models to the tokens of the region changed their F1 on CT-RATE by at most 0.015. In the same study, one model gained 0.105 when its encoder had been trained by region.
 - **A region token contains the errors of the segmenter.** MedRegion-CT mentioned a nodule in 13% of the patients of the class with the smallest nodules, less often than the five models with which it was compared. Its authors see the main cause in the segmenter, which had missed the nodule in 110 of 160 cases with very small nodules. In one widely used set of outlines, pleural effusions lie outside both the lung and the pleura.
-- **An erased organ needs an erased control.** In the constructed example, 55 withdrawn statements become 18 after the subtraction. A reaction to the edit is removed only roughly in this share, and completely in the AUROC if it is the same in every scan (§4). What remains shows at most the use of the organ, and not of the finding.
+- **An erased organ needs an erased control.** In the constructed example, 55 withdrawn statements become 18 after the subtraction. A reaction to the edit is removed only roughly in this share, and completely in the AUROC if it is the same in every scan, with and without the finding (§4). What remains shows at most the use of the organ, and not of the finding.
 - **Smaller edits give stronger evidence.** An erased lesion, with the same edit at a healthy place as control, comes closest to the question whether the finding was seen. Public encoders scored 51% to 70% on chest lesions, where we expect 50% by chance.
 - **Dependence on an organ was trained in one study.** Three changes of the training together raised the hit rate on CT-RATE from 31% to 97%, measured with the kind of edit used in training. With an erased lesion, which was not used in training, the encoder led its counterpart with the usual training by 6.5 points in the chest and 0.6 points in the abdomen.
 - **A paper should combine tests.** We propose the exchanged scan, the erased organ, the erased lesion, the exchanged side, and matched pairs, each with its control, its number of cases, and its relation to the training.
@@ -470,7 +470,7 @@ Compare a paper with this list before you rely on its rate, and note each item t
 
 - **How good are organ outlines in the sickest lungs?** We found no Dice coefficient or failure rate for lungs with large effusions or consolidation. A set of a few hundred such scans with corrected outlines would answer it, and would show how much of a region token is lost.
 - **Does trained dependence survive a new edit?** The edit of ORGANIC-3D’s training filled an organ with one value and noise. With other fillings, water and the median of the organ, both models still responded strongly by the authors’ account (§5). An erased lesion was tested only on the encoder. The same test on the language model, with the number of lesions and an interval, is missing.
-- **Which control organ is the best?** One could erase several organs one after another and compare the differences. If they agree, the choice does not matter. For findings close to the diaphragm, a control far from the lungs should be among them.
+- **Which control organ is the best?** One could erase several organs one after another and compare the differences. If they agree, the choice among them does not matter, although all of them can still differ from the target organ, for example in size. For findings close to the diaphragm, a control far from the lungs should be among them.
 - **What is the right answer on an edited scan?** The loss of §5 lowers the probability of “yes” when the organ of the finding is erased. If only two answers exist, this raises the probability of “no”, which is not correct either. A model that could say “cannot be determined” would make the test clearer. We found no model for chest CT that was tested for this answer after an erasure.
 - **Can dependence be tested in free reports?** The erasure was applied to answers to single questions. In a report, a sentence can also disappear because the text before it has changed.
 - **Do region tokens change dependence?** For one encoder, learned queries for the organs changed it only a little on CT-RATE (§2). We found no study that compares one language model with and without region tokens by an erasure. A model could receive a token for each organ and still write from habit.
@@ -505,7 +505,7 @@ The first question needs no new model. A few hundred scans of lungs with severe 
 Answers
 
 1.  The AUROC measures whether scans with the finding receive higher scores. A sign elsewhere in the scan or an accompanying disease can achieve this as well (Background and §1).
-2.  Any edit can change the answer, because the scan looks unusual. The control measures this reaction. In the share of withdrawn statements, the subtraction removes a reaction to the edit only roughly, even if it is equally strong for both organs, whereas in the AUROC a reaction that is the same in every scan cancels completely, even if it is stronger for one of the organs. Neither measure shows which sign inside the organ was used (§4).
+2.  Any edit can change the answer, because the scan looks unusual. The control measures this reaction. In the share of withdrawn statements, the subtraction removes a reaction to the edit only roughly, even if it is equally strong for both organs, whereas in the AUROC a reaction that is the same in every scan, with and without the finding, cancels completely, even if it is stronger for one of the organs. Neither measure shows which sign inside the organ was used (§4).
 3.  The token is a mean of several hundred tokens, and the token of the nodule has a small weight in it. The region token states the organ. The detail has to come from the input (§2).
 4.  124 of 200 are 62%, and 82 of 200 are 41%. The hit rate is 21%. Without the control one would have concluded that most of the statements depend on the pleura and the lungs (§4).
 5.  The nodule has a volume of 0.52 mL. The chance is 0.52 ÷ 2,750, or 0.019%. The rate of 20% is about 1,050 times as high. The large factor comes from the small target (§4).
@@ -514,7 +514,7 @@ Answers
 8.  At the segmenter. A nodule that it misses has no measurement, and the language model may take it as absent. Compare the outlines with the reference for the small nodules (§3).
 9.  It shows that the model reacts to the edit that it was trained on. Ask for the rate with an edit that was not used in training, best an erased lesion, and for the rate with a control organ (§5).
 10. The lesion. The control edit at a healthy place of the lung then has the same size and tissue, and other diseases of the lung stay in the scan (§4).
-11. Pairs of sentences that differ only in the side, or mirrored scans if the model writes reports. Report left and right separately before the average, with the number of effusions on each side (§4, and Lecture 2.2).
+11. Pairs of sentences that differ only in the side, or mirrored scans if the model writes reports. Use patients with an effusion on one side only. Report left and right separately before the average, with the number of effusions on each side (§4, and Lecture 2.2).
 
 ## 10. Limits of the evidence
 
@@ -544,7 +544,7 @@ Table of evidence
 | Places of the evidence                                       | FORA’s authors, own model                              | strongest point inside the outline          | 33 scans with clots, 489 with kidney masses, 414 chest scans                                                                                                                 |
 | Pairs of reports                                             | FORA’s authors, own model                              | omitted findings                            | 500 scans, internal validation                                                                                                                                               |
 
-The way to calculate an effect against a control is secure. The published values come mostly from one study and wait for a repetition by an independent group.
+That an effect needs a control is secure. The subtraction itself is only an approximation for the share of withdrawn statements. The published values come mostly from one study and wait for a repetition by an independent group.
 
 ## Further reading
 
