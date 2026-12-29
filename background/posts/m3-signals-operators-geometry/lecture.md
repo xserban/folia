@@ -1,6 +1,6 @@
 # Signals, operators, geometry and imaging
 
-Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.4 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *The introduction may be added in later versions.*
@@ -74,7 +74,7 @@ $$
 \widetilde{(f \circledast g)}_k = \frac1N\sum_{l} g_l\, e^{-\mathrm i kx_l}\;\frac1N\sum_{j} f_{j-l}\, e^{-\mathrm i kx_{j-l}} = \tilde f_k\,\tilde g_k ,
 $$
 
-the convolution theorem for the DFT (ours, stated by Trefethen). Multiplication by the circulant matrix with entries $g_{j-l}/N$ (M2 S2) is this convolution, with eigenvalues $\tilde g_k$ (ours). A circular convolution thus costs three FFTs and $N$ products, or two FFTs in a Fourier layer, which stores its weights (pn2, t2). Setting $\tilde f_k = 0$ for $|k| > k_{\max}$ is a low-pass filter, the truncation of a Fourier layer, and the rest of $f$ forms a high band, which fm1 and fm2 treat apart.
+the convolution theorem for the DFT (ours, stated by Trefethen). Multiplication by the circulant matrix with entries $g_{j-l}/N$ (M2 S2) is this convolution, with eigenvalues $\tilde g_k$ (ours). A circular convolution thus costs three FFTs and $N$ products, or two FFTs in a Fourier layer, which stores its weights (pn2, t2). Setting $\tilde f_k = 0$ for $|k| > k_{\max}$ is a low-pass filter, the truncation of a Fourier layer, and the rest of $f$ forms a high band.
 
 Differentiation multiplies $e^{\mathrm i kx}$ by $\mathrm ik$, so a smooth periodic $f$ has $\widehat{(f')}_k = \mathrm ik\hat f_k$ and $\widehat{(f'')}_k = -k^2\hat f_k$ (ours), the $k^2$ of pn3. Spectral differentiation does this on the grid: multiply $\tilde f_k$ by $\mathrm ik$, set the coefficient at $N/2$ to zero for derivatives of odd order, and invert (Trefethen). The zero keeps real data real, since the derivative of $\cos(Nx/2)$ vanishes at the nodes (ours). Even orders keep the mode (Trefethen), and odd $N$ has none. For $f$ band-limited to $K < N/2$ the result is exact up to rounding (ours). The central difference $(f_{j+1} - f_{j-1})/(2h)$ instead multiplies mode $k$ by $\mathrm i\sin(kh)/h$ (ours), close to $\mathrm ik$ only for $kh \ll 1$ and 0.64 times it at $k = N/4$. For $f = \exp(\sin x)$ the largest errors at the nodes are (ours):
 
@@ -267,7 +267,7 @@ Shifting a periodic signal by $t$, $s(x) \mapsto s(x - t)$, multiplies its Fouri
 
 ### Discrete groups of grid models
 
-The group p4 contains the translations by whole cells and the rotations by 90° about grid points, and p4m adds reflections. Both are infinite, but the stabiliser of a grid point has 4 and 8 elements (Cohen and Welling, text read). On a cubic grid the stabiliser, with reflections, is the 48 matrices with one entry $\pm 1$ in each row and column, the full octahedral group that fm1 §5 uses, and 24 of them are rotations (ours).
+The group p4 contains the translations by whole cells and the rotations by 90° about grid points, and p4m adds reflections. Both are infinite, but the stabiliser of a grid point has 4 and 8 elements (Cohen and Welling, text read). On a cubic grid the stabiliser, with reflections, is the 48 matrices with one entry $\pm 1$ in each row and column, the full octahedral group, and 24 of them are rotations (ours).
 
 A group convolution uses one rotated or reflected copy of each filter per stabiliser element, each giving an output channel, and for p4 rotating the input rotates the channels and permutes them cyclically (Cohen and Welling, Bronstein et al., text read; ours, checked). Against a planar layer with as many filters, the first layer costs 4, 8, 24, or 48 times as much and later layers, whose inputs carry these channels, 16 to 2,304 times (Cohen and Welling, text read; ours for the cube).
 

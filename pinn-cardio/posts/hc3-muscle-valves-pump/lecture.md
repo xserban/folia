@@ -1,6 +1,6 @@
 # Heart muscle, valves, and the pumping heart
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.6 (2026-12-17) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.7 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lazarus et al. 2022, Discussion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture builds on hc1 (the clinical questions), pn2 (neural operators) and pn4 (hard constraints), and on cm6 (laws of the muscle), cm5 (valves) and t4 (constitutive neural networks); pn3 and fm4 are useful but not required.*
@@ -17,7 +17,7 @@ The evidence is uneven. For the muscle, learned material laws have been fitted t
 
 **Overview.** The Background fixes the wall law, what the clinic measures, the pressure gradient across a valve, the pressure–volume loop, and the evidence ladder. §1 shows with the toy and two classical studies what images determine about passive stiffness. §2 treats learned material laws: fits to excised human tissue, one fit to a living heart, and, at research depth, a law for the pulmonary artery in the Ross procedure. §3 covers physics-informed networks that estimate stiffness, scar and active tension from displacement data. §4 turns to the native valves: a physics-informed network that fails in turbulent transvalvular flow, and a neural operator for the closure of mitral and tricuspid valves. §5 treats pressure–volume loops and whole-heart models replaced by learned reduced models, with what each speed-up times. §6 collects the evidence, §7 summarises, and §8 lists open questions.
 
-**Related lectures.** cm6 teaches the laws of the muscle, the Holzapfel–Ogden constants and the pressure-scale problem, and t4 the constitutive artificial neural network and the basics of stretch and stress. cm5 treats valves in a flow and the classical fluid–structure methods, cm2 and cm7 the heart in a circulation, and cm9 the calibration of many parameters. pn3 uses the scar-estimation study of §3 as its running case, pn4 teaches hard constraints, and pn6 recomputes the break-even of the valve operator of §4. fm4 treats the latent neural ODE of §5 as a hybrid model. hc1 §4 defines the evidence ladder, and hc9 the digital twins that would use these models.
+**Related lectures.** cm6 teaches the laws of the muscle, the Holzapfel–Ogden constants and the pressure-scale problem, and t4 the constitutive artificial neural network and the basics of stretch and stress. cm5 treats valves in a flow and the classical fluid–structure methods, cm2 and cm7 the heart in a circulation, and cm9 the calibration of many parameters. pn3 uses the scar-estimation study of §3 as its running case, pn4 teaches hard constraints, and pn6 recomputes the break-even of the valve operator of §4. hc1 §4 defines the evidence ladder, and hc9 the digital twins that would use these models.
 
 ## Background: the wall law, what the clinic measures, and the evidence levels
 
@@ -286,7 +286,7 @@ The Background introduced the pressure–volume loop, and §1 its lower edge: th
 
 ### A latent neural ODE for a four-chamber heart
 
-The held study trained a latent neural ODE (fm4) on 400 3D-0D whole-heart [Salvador et al. 2023, Abstract] electromechanical simulations of one heart-failure patient. The anatomy comes from the end-diastolic CT image of a 77-year-old [Salvador et al. 2023, Appendix A Four-chamber heart geometry] woman with heart failure and atrial fibrillation, but every simulation runs 5 heartbeats in sinus rhythm [Salvador et al. 2023, Section 2 Methods], so the model does not represent her arrhythmia. The 43 varied parameters cover electrophysiology, active and passive mechanics and the circulation; they were chosen by an earlier study starting from 117 model parameters [Salvador et al. 2023, Appendix C Model parameters].
+The held study trained a latent neural ODE on 400 3D-0D whole-heart [Salvador et al. 2023, Abstract] electromechanical simulations of one heart-failure patient. The anatomy comes from the end-diastolic CT image of a 77-year-old [Salvador et al. 2023, Appendix A Four-chamber heart geometry] woman with heart failure and atrial fibrillation, but every simulation runs 5 heartbeats in sinus rhythm [Salvador et al. 2023, Section 2 Methods], so the model does not represent her arrhythmia. The 43 varied parameters cover electrophysiology, active and passive mechanics and the circulation; they were chosen by an earlier study starting from 117 model parameters [Salvador et al. 2023, Appendix C Model parameters].
 
 The learned model is a small network that gives the rate of change of a state vector:
 

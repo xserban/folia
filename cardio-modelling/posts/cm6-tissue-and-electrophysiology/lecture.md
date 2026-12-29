@@ -1,6 +1,6 @@
 # Three-dimensional tissue mechanics, electrophysiology, and electromechanics
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.8 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Brown et al. 2025, Section 3 Myocardial mesostructure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Hover to see the passage they rest on. This lecture builds on cm1.*
@@ -223,7 +223,7 @@ Two human ventricular models were compared in the same cable with the same condu
 
 Neighbouring cells are connected by gap junctions [Sali 2016, thesis, Section 1.1 Functioning of the heart], channels that let ions pass. Averaged over many cells, they let the potential spread by diffusion. With the cell of §3 at every point, the tissue obeys $$
 \frac{\partial v}{\partial t} = \nabla\cdot(\mathbf D\,\nabla v) + k\,v\,(v-v_\text{th})(1-v) - \frac{v\,w}{\tau} ,
-$$ where the tensor $\mathbf D$ holds one diffusion coefficient along the fibres and a smaller one across. At the front of the wave the tissue is still rested, $w=0$. Diffusion carries the potential from the excited side into the resting side, and once it has passed the threshold there, the reaction lifts it to 1. The only time scale is $1/k$ and the only length $\sqrt{D/k}$, so the speed must be a multiple of their ratio $\sqrt{kD}$. Inserting a profile that moves without changing shape, $v(x-\vartheta t)$, gives an exact travelling wave, $v = 1/\big(1+e^{(x-\vartheta t)\sqrt{k/2D}}\big)$ (standard background, not read for this lecture). We checked that it solves the equation, which fm4 also uses. Its speed, and its width from 10% to 90% of the step, are $$
+$$ where the tensor $\mathbf D$ holds one diffusion coefficient along the fibres and a smaller one across. At the front of the wave the tissue is still rested, $w=0$. Diffusion carries the potential from the excited side into the resting side, and once it has passed the threshold there, the reaction lifts it to 1. The only time scale is $1/k$ and the only length $\sqrt{D/k}$, so the speed must be a multiple of their ratio $\sqrt{kD}$. Inserting a profile that moves without changing shape, $v(x-\vartheta t)$, gives an exact travelling wave, $v = 1/\big(1+e^{(x-\vartheta t)\sqrt{k/2D}}\big)$ (standard background, not read for this lecture). We checked that it solves the equation. Its speed, and its width from 10% to 90% of the step, are $$
 \vartheta = \sqrt{\frac{kD}{2}}\,(1-2v_\text{th}), \qquad
 \ell = 2\ln 9\,\sqrt{\frac{2D}{k}} \approx 4.4\,\sqrt{\frac{2D}{k}} .
 $$ Both grow with the square root of $D$, so a slower direction has a narrower front. The speed grows with the rate $k$ and the width shrinks with it. At a threshold of one half the pull down to 0 and the push up to 1 balance, and the front stands still.
