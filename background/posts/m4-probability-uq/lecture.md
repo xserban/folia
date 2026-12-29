@@ -1,6 +1,6 @@
 # Probability, inference and uncertainty
 
-Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.4 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *The introduction may be added in later versions.*
@@ -106,7 +106,7 @@ Marginal coverage averages over the data that set the interval, the new input, a
 
 For a band over times or locations, pointwise coverage holds at each point separately and simultaneous coverage for the whole output at once. Simultaneous coverage implies pointwise coverage, but not the reverse (ours). The running example’s 95% band $\hat P_e(t) \pm 1.96\,\sigma_{\mathrm{fit}}(t)$ contains the true curve at a given time in 95.0% of 2,000 data sets on average, but the whole curve in only 86.6%. To first order the curve’s error is $\nabla_{\mathbf m}u^{\top}\mathbf d$, with $\mathbf d = \hat{\mathbf m} - \mathbf m$, and by the Cauchy–Schwarz inequality the whole curve lies inside the band $\hat P_e(t) \pm 2.45\,\sigma_{\mathrm{fit}}(t)$ whenever $\mathbf d^{\top}F\mathbf d \le 2.45^2$. This quantity approximately follows the chi-squared distribution with two degrees of freedom, that of a sum of two squared independent standard normals, whose 95% quantile is $5.99 < 2.45^2$, so the band covers at least 95% of whole curves, 95.3% in the simulation (ours).
 
-A calibration plot repeats the check at every nominal level, plotting the observed against the nominal fraction (Psaros et al., text read). With $\sigma$ assumed half its true value, the running example’s over-confident central intervals fall below the diagonal at every level, and the nominal 95% interval for $\tau_{\mathrm{WK}}$ covers in 67% of data sets (ours). pn5 §6 treats recalibration.
+A calibration plot repeats the check at every nominal level, plotting the observed against the nominal fraction (Psaros et al., text read). With $\sigma$ assumed half its true value, the running example’s over-confident central intervals fall below the diagonal at every level, and the nominal 95% interval for $\tau_{\mathrm{WK}}$ covers in 67% of data sets (ours). pn5 §7 treats recalibration.
 
 ### Checking coverage by simulation
 
@@ -165,7 +165,7 @@ The model must be fixed without the calibration and test cases (Tibshirani et al
 
 If new cases come from another distribution, exchangeability fails and the guarantee lapses (Angelopoulos and Bates, text read). Under a distribution shift that makes the test noise $\kappa$ times larger, the coverage for the true curve is $2\Phi(1.645/\kappa) - 1$: its calibration score is $|Z|$, its test score $\kappa|Z|$, with $Z$ standard normal and $\Phi$ its distribution function, and for large $n$, $\hat q$ approaches $\Phi^{-1}(0.95) = 1.645$. This is 0.727 for $\kappa = 1.5$ and 0.589 for $\kappa = 2$ (ours). The width does not change, so nothing in the output signals the loss.
 
-Under covariate shift only the input distribution changes, not the distribution of $y$ given the input. Weighted conformal prediction then restores the guarantee (Tibshirani et al., text read): with the known density ratio $w(t) = p_{\mathrm{te}}(t)/p_{\mathrm{tr}}(t)$ of new to calibration inputs (S6), finite where new inputs occur, $\hat q$ is the $1-\alpha$ quantile of the calibration scores weighted by $w(t_i)$, with the new case’s weight at a score of $+\infty$. Weighting cannot repair the noise shift, which changes $y$ given $t$ (ours). Adaptive conformal inference is left to t5 and pn5 §8.
+Under covariate shift only the input distribution changes, not the distribution of $y$ given the input. Weighted conformal prediction then restores the guarantee (Tibshirani et al., text read): with the known density ratio $w(t) = p_{\mathrm{te}}(t)/p_{\mathrm{tr}}(t)$ of new to calibration inputs (S6), finite where new inputs occur, $\hat q$ is the $1-\alpha$ quantile of the calibration scores weighted by $w(t_i)$, with the new case’s weight at a score of $+\infty$. Weighting cannot repair the noise shift, which changes $y$ given $t$ (ours). Adaptive conformal inference is left to t5.
 
 **References for this section.**
 
@@ -195,7 +195,7 @@ Noise whose variance depends on the input is heteroscedastic. A network can outp
 
 ### Limits of the split
 
-Adding an input feature that separates overlapping classes can turn aleatoric uncertainty into epistemic, so the distinction holds only within a chosen set of inputs, outputs, and model class (Hüllermeier and Waegeman, text read). pn5 §1 shows one paper using “aleatoric” both for noise and for scarce data. The epistemic term is only as good as the inference: a single trained network, a point estimate, reports none (Psaros et al., text read). Model-form error, an error in the equations themselves, is identified by neither term, because the split assumes the model class contains the truth (Hüllermeier and Waegeman, text read). It biases the mean, and a fitted noise variance absorbs part of it (ours). pn5 §1 shows a band narrowing around a wrong curve as data grow, and M8 treats such errors.
+Adding an input feature that separates overlapping classes can turn aleatoric uncertainty into epistemic, so the distinction holds only within a chosen set of inputs, outputs, and model class (Hüllermeier and Waegeman, text read). The epistemic term is only as good as the inference: a single trained network, a point estimate, reports none (Psaros et al., text read). Model-form error, an error in the equations themselves, is identified by neither term, because the split assumes the model class contains the truth (Hüllermeier and Waegeman, text read). It biases the mean, and a fitted noise variance absorbs part of it (ours). pn5 §1 shows a band narrowing around a wrong curve as data grow, and M8 treats such errors.
 
 **References for this section.**
 
@@ -244,7 +244,7 @@ $$ Maximising the evidence lower bound (ELBO), which does not need $p(D)$, there
 
 The mean-field family takes $q$ as a product of one density per parameter, so it ignores every correlation (Blei et al., text read). For a Gaussian posterior with precision matrix (inverse covariance) $\Lambda$ and Gaussian factors of standard deviation $s_i$, the divergence is $\tfrac12\sum_i(\Lambda_{ii}s_i^2 - \log s_i^2)$ plus terms free of the $s_i$, smallest at $s_i^2 = 1/\Lambda_{ii}$, the variance of parameter $i$ with the others held fixed (S1; ours). With two parameters of correlation $\rho$ this is the marginal variance times $1 - \rho^2$. For S1’s Fisher matrix at the truth ($\rho = -0.835$) the standard deviation of $\tau_{\mathrm{WK}}$ shrinks by $\sqrt{1-\rho^2} = 0.550$, from 0.0576 s to 0.0317 s, S1’s value with $P_{e,0}$ known, and by 0.544 for this trace’s posterior (ours). Blei et al. call this underestimation common and trace it to the direction of the divergence: $\mathrm{KL}(q\,\|\,p)$ penalises mass of $q$ where $p$ has little, the reverse less (text read).
 
-Two equal Gaussian modes at $\pm 2$, each of standard deviation 0.6, separate the two directions (ours). The Gaussian that minimises $\mathrm{KL}(q\,\|\,p)$ sits on one mode, with mean 2.00 and standard deviation 0.60. The one that minimises $\mathrm{KL}(p\,\|\,q)$ matches the mean and variance of $p$, mean 0 and standard deviation 2.09, and covers both modes and the empty region between them. The first behaviour is called mode-seeking and the second mass-covering (standard background, not read). pn5 §3 discusses dropout as approximate VI. t7’s particle filter weights samples by the likelihood of each new observation (Sanz-Alonso and Al-Ghattas, text read; weight collapse in S6).
+Two equal Gaussian modes at $\pm 2$, each of standard deviation 0.6, separate the two directions (ours). The Gaussian that minimises $\mathrm{KL}(q\,\|\,p)$ sits on one mode, with mean 2.00 and standard deviation 0.60. The one that minimises $\mathrm{KL}(p\,\|\,q)$ matches the mean and variance of $p$, mean 0 and standard deviation 2.09, and covers both modes and the empty region between them. The first behaviour is called mode-seeking and the second mass-covering (standard background, not read). pn5 §5 discusses dropout as approximate VI. t7’s particle filter weights samples by the likelihood of each new observation (Sanz-Alonso and Al-Ghattas, text read; weight collapse in S6).
 
 **References for this section.**
 

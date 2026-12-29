@@ -1,6 +1,6 @@
 # Evaluation, error budgets and clinical statistics
 
-Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.3 (2026-12-12) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.4 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *The introduction may be added in later versions.*
@@ -121,7 +121,7 @@ A model’s score on its own training data, its apparent performance, is optimis
 
 ### The unit of splitting
 
-Give each of the cohort’s 200 patients three scans, each five numbers that differ little within a patient, and a coin-toss outcome. A nearest-neighbour classifier, copying the outcome of the closest training scan, has accuracy 0.973 when a random fifth of the scans is held out and 0.50, chance, when a fifth of the patients is (200 repetitions, ours). A held-out scan usually has a sibling in training, so the classifier recognises the patient, not the outcome (Varoquaux and Cheplygina 2022). With probability about $0.2^2 = 0.04$ both siblings are held out too and it copies another patient, a coin toss, so the expected accuracy is at most about $1 - 0.04/2 = 0.98$ (ours). Scans of one patient are pseudoreplicates, not independent cases (standard background, not read), as are time steps of one simulation and solver runs sharing a geometry (t2 §5 and pn6 §7 item 7).
+Give each of the cohort’s 200 patients three scans, each five numbers that differ little within a patient, and a coin-toss outcome. A nearest-neighbour classifier, copying the outcome of the closest training scan, has accuracy 0.973 when a random fifth of the scans is held out and 0.50, chance, when a fifth of the patients is (200 repetitions, ours). A held-out scan usually has a sibling in training, so the classifier recognises the patient, not the outcome (Varoquaux and Cheplygina 2022). With probability about $0.2^2 = 0.04$ both siblings are held out too and it copies another patient, a coin toss, so the expected accuracy is at most about $1 - 0.04/2 = 0.98$ (ours). Scans of one patient are pseudoreplicates, not independent cases (standard background, not read), as are time steps of one simulation and solver runs sharing a geometry (t2 §5).
 
 ### Selection on test data and nested cross-validation
 
@@ -281,7 +281,7 @@ Coverage is read with width, per subgroup, and at several levels in a calibratio
 
 ### Baselines and ablations
 
-A baseline is what a new method must beat. Trivial ones (the majority class, the constant mean, and the last value carried forward) can be hard to beat: at sensitivity 0.80, S2’s risk score is less accurate than always answering “no thrombus” (0.661 against 0.850), though always “no” has AUC 0.5. The metric must match the use (S2). S1’s constant mean scores VRMSE 1. A strong baseline is the best classical method, tuned with equal effort. One with underestimated performance is weak. A learned solver should be compared at equal accuracy or runtime with an efficient numerical method (McGreivy and Hakim 2024), as in pn6 §2-§4. Clinical practice without imaging is a baseline too (Varoquaux and Cheplygina 2022).
+A baseline is what a new method must beat. Trivial ones (the majority class, the constant mean, and the last value carried forward) can be hard to beat: at sensitivity 0.80, S2’s risk score is less accurate than always answering “no thrombus” (0.661 against 0.850), though always “no” has AUC 0.5. The metric must match the use (S2). S1’s constant mean scores VRMSE 1. A strong baseline is the best classical method, tuned with equal effort. One with underestimated performance is weak. A learned solver should be compared at equal accuracy or runtime with an efficient numerical method (McGreivy and Hakim 2024), as in pn6 §2-§3. Clinical practice without imaging is a baseline too (Varoquaux and Cheplygina 2022).
 
 An ablation removes one component at a time and measures again. Without it the source of a gain stays hidden, and sometimes one change among several produced all of it (Lipton and Steinhardt 2018). S4 gives the interval each comparison needs, pn6 §7 what to report.
 

@@ -32,7 +32,7 @@ The series so far asked whether one pretrained model can serve a new patient’s
 
 **Overview.** §1 places the six regimes on one axis. §2 covers physics-informed fine-tuning, §3 low-rank updates and added layers, §4 adaptation without any weight update (conditioning, routing, and data consistency), §5 forgetting, replay, and joint training, and §6 distillation. §7 gives the anchor in full, §8 the evidence by claim, §9 defaults, and §10 open questions.
 
-**Related lectures.** Hypernetworks and the Meta-Auto-Decoder are pn2 §6. The conditioning of residual losses and its preconditioned remedy are pn3 §1 and §6. Uncertainty of adapted models is pn5, and whether an adapted surrogate repays its cost is pn6 §5. Pretraining is fm1, generative reconstruction fm3.
+**Related lectures.** Hypernetworks and the Meta-Auto-Decoder are pn2 §1. The conditioning of residual losses and its preconditioned remedy are pn3 §1 and §8. Uncertainty of adapted models is pn5, and whether an adapted surrogate repays its cost is pn6 §5. Pretraining is fm1, generative reconstruction fm3.
 
 ## Background: pretraining, shift, wall shear, and MRI
 
@@ -97,7 +97,7 @@ where $L_{\text{lab}}$ compares predictions with labels of the new setting, the 
 | 5\. Full fine-tuning, replay     | all of $\theta_0$                           | $\lambda_{\text{lab}} > 0$, $\lambda_{\text{rep}} \ge 0$                                          | a few to many             | highest                     | naive fine-tuning, replay (§5) |
 | 6\. Distillation                 | a new student $\phi_S$, teacher frozen    | the teacher’s outputs                                     | teacher-labelled          | not applicable              | TREX (§6)                      |
 
-The rows are ordered by the trainable set, with one exception: regime 3 is defined by its signal, a residual instead of labels, and can train all of $\theta_0$ (as regime 5 does) or only adapters (as regime 4 does). The regimes combine. UPAO trains low-rank adapters (regime 4) under a residual loss (regime 3), and replay is a version of full fine-tuning. Hypernetwork personalisation (pn2 §6), which generates task-specific weights from a description of the task, would be a seventh regime between 1 and 4.
+The rows are ordered by the trainable set, with one exception: regime 3 is defined by its signal, a residual instead of labels, and can train all of $\theta_0$ (as regime 5 does) or only adapters (as regime 4 does). The regimes combine. UPAO trains low-rank adapters (regime 4) under a residual loss (regime 3), and replay is a version of full fine-tuning. Hypernetwork personalisation (pn2 §1), which generates task-specific weights from a description of the task, would be a seventh regime between 1 and 4.
 
 ### The anchor’s four families on the axis
 
@@ -172,7 +172,7 @@ The paper’s headline factor changes the backbone and the adapter together: the
 
 #### Conditioning of the residual loss (research level)
 
-A residual loss inherits the ill-conditioning of pn3 §1: for a second-order elliptic operator discretised at mesh size $h$, the condition number of the loss’s Hessian grows like $h^{-4}$. Wen et al.’s preconditioned loss reduces physics-induced ill-conditioning from $\mathcal{O}(h^{-4})$ to $\mathcal{O}(1)$ for elliptic problems [Wen et al. 2026, Section 1.1 Main Contributions] and, since no labels are needed, samples can moreover be drawn afresh at every step [Wen et al. 2026, Section 1.1 Main Contributions]. pn3 §6 teaches the method. It trains neural operators from initialisation. None of the papers read here applies it to fine-tuning a pretrained model, so whether it speeds up PIFT is an open question (§10).
+A residual loss inherits the ill-conditioning of pn3 §1: for a second-order elliptic operator discretised at mesh size $h$, the condition number of the loss’s Hessian grows like $h^{-4}$. Wen et al.’s preconditioned loss reduces physics-induced ill-conditioning from $\mathcal{O}(h^{-4})$ to $\mathcal{O}(1)$ for elliptic problems [Wen et al. 2026, Section 1.1 Main Contributions] and, since no labels are needed, samples can moreover be drawn afresh at every step [Wen et al. 2026, Section 1.1 Main Contributions]. pn3 §8 teaches the method. It trains neural operators from initialisation. None of the papers read here applies it to fine-tuning a pretrained model, so whether it speeds up PIFT is an open question (§10).
 
 ### The anchor and the toy
 
@@ -507,7 +507,7 @@ Status: *supported* (the paper’s numbers show it in the setting stated), *part
 
 - **Continual adaptation of a foundation model on patient-specific haemodynamics.** The anchor adapts a 2.41M single-domain FNO on idealised geometries. Whether an added task-specific part keeps a multi-physics foundation model from forgetting, across patient geometries and measured inflows, is untested.
 - **Routing for the newest task.** All of the anchor’s routing errors fall on task D, the newest, whose samples the KPCA model of the largest task, A, absorbed. D’s KPCA model is fitted on 8 training samples and A’s on 160. How to route reliably to a new task that has few samples is open.
-- **Physics-informed fine-tuning beyond 1D families and 2D elliptic problems.** No study read here fine-tunes a pretrained model with the residual of a cardiovascular equation, or applies a preconditioned residual (pn3 §6) inside fine-tuning.
+- **Physics-informed fine-tuning beyond 1D families and 2D elliptic problems.** No study read here fine-tunes a pretrained model with the residual of a cardiovascular equation, or applies a preconditioned residual (pn3 §8) inside fine-tuning.
 - **Predicting forgetting before fine-tuning.** Two quantities computed on Walrus before fine-tuning explained 82% of the variance in degradation, on ten datasets and one target flow. Whether this holds for other models and targets is open.
 - **Adaptation at a new site without labels and without regression elsewhere.** CardioMM changes no weights at a new site, so nothing earlier can regress, but it can only reach what its conditioning and training data span. SLE-FNO avoids forgetting but needs labels. No method read here updates weights without labels and also guarantees no loss on earlier settings.
 - **Uncertainty for adapted and distilled models.** None of the adapted models in this lecture reports calibrated uncertainty under the shift it was adapted to (pn5).
