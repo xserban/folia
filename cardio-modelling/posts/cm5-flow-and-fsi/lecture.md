@@ -1,6 +1,6 @@
 # Three-dimensional blood flow and fluid-structure interaction
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.8 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *Hover to see the passage they rest on. This lecture builds on cm1, cm2, and cm4.*
@@ -198,7 +198,7 @@ The formulas are evaluated at the largest flow. The simulated values are the lar
 
 In a laboratory model of one asymmetric narrowing, with water as the fluid [Gamilov et al. 2026, Validation of the synthetic database], a rigid three-dimensional simulation of steady flow differed from the measured pressure drops by 3.55% on average [Gamilov et al. 2026, Validation of the synthetic database].
 
-In patients with a coarctation, a narrowing of the aorta present from birth, the results are mixed. A thesis reports an earlier study of 13 patients with rigid walls and steady flow at peak systole, in which the absolute error against the catheter was 1.45 ± 0.76 mmHg [Mercuri 2019, thesis, Section 1.5 Assessment of aortic coarctationwithanumericalmodel]. For the 11 patients of the thesis itself, with a moving wall, even the definition of the pressure difference that agreed best had a mean difference of −9 mmHg, with limits of −28 and +10 mmHg [Mercuri 2019, thesis, Section 6.3.2 Pressure gradients]. cm10 discusses the laboratory model and the thesis further.
+In patients with a coarctation, a narrowing of the aorta present from birth, the results are mixed. In a study of 13 patients, with rigid walls and steady flow at peak systole, the computed and the measured pressure difference differed on average by −0.5 ± 3.3 mmHg before the treatment [Goubergrits et al. 2015 (abstract), ¶4] and 3.0 ± 2.9 mmHg after it [Goubergrits et al. 2015 (abstract), ¶4] (mean and standard deviation). We hold the abstract of this study, which does not say which value was subtracted from which. A later thesis studied 11 patients. For these, with a moving wall, even the definition of the pressure difference that agreed best had a mean difference of −9 mmHg, with limits of −28 and +10 mmHg [Mercuri 2019, thesis, Section 6.3.2 Pressure gradients]. cm10 discusses the laboratory model and the thesis further.
 
 ### The clinical rule and the recovered pressure
 
@@ -220,7 +220,7 @@ $$
 
 #### A second study of coarctation (research level)
 
-The thesis reports another earlier study, of five patients with rigid walls and pulsating flow. Its error was −4.2 ± 4.9 mmHg at rest and −4.4 ± 21.9 mmHg under stress [Mercuri 2019, thesis, Section 1.5 Assessment of aortic coarctationwithanumericalmodel]. The average error is similar in both states, but it scatters far more under stress. We know this study and the one of 13 patients only from the thesis.
+The thesis reports another earlier study, of five patients with rigid walls and pulsating flow. Its error was −4.2 ± 4.9 mmHg at rest and −4.4 ± 21.9 mmHg under stress [Mercuri 2019, thesis, Section 1.5 Assessment of aortic coarctationwithanumericalmodel]. The average error is similar in both states, but it scatters far more under stress. We know this study only from the thesis.
 
 #### Mesh and subgrid models behind the throat (research level)
 
@@ -575,6 +575,7 @@ Answers
 - Evju et al. 2017. Robustness of common hemodynamic indicators with respect to numerical resolution in 38 middle cerebral artery aneurysms. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0177566
 - Figueroa et al. 2006. A coupled momentum method for modeling blood flow in three-dimensional deformable arteries. https://bloodflow.engin.umich.edu/wp-content/uploads/sites/165/2014/07/CMM-CMAME-2006.pdf
 - Gamilov et al. 2026. COMPUTER RESEARCH AND MODELING 2026 VOL. 18 NO. 3 P. e621-e641. https://crm-en.ics.org.ru/uploads/crmissues/crm_2026_3/14_gamilov_en.pdf
+- Goubergrits et al. 2015 (abstract). MRI-based computational fluid dynamics for diagnosis and treatment prediction: clinical validation study in patients with coarctation of aorta. https://ebi.ac.uk/europepmc/webservices/rest/article/MED/24723299?resultType=core&format=json
 - Kaiser et al. 2020. A Design-Based Model of the Aortic Valve for Fluid-Structure Interaction. https://arxiv.org/abs/2010.02346
 - Mancini et al. 2019. High-Frequency Fluctuations in Post-stenotic Patient Specific Carotid Stenosis Fluid Dynamics: A Computational Fluid Dynamics Strategy Study. https://pmc.ncbi.nlm.nih.gov/articles/PMC6527791/
 - Mercuri 2019, thesis. TUNING OF BOUNDARY CONDITIONS PARAMETERS FOR HEMODYNAMICS SIMULATION USING PATIENT DATA. https://etheses.whiterose.ac.uk/id/eprint/27193/1/Mercuri_Massimiliano_Thesis.pdf
