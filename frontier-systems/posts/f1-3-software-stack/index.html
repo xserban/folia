@@ -593,6 +593,22 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 .pubfoot a{color:inherit}
 </style>
 <style>.bar-nav{display:inline-flex;gap:.15rem;margin-left:auto}@media (min-width:641px){.bar-nav+.rd-tools{margin-left:0}}.bar-nav a{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;border-radius:50%;font:500 1.05rem var(--sans);color:var(--ink-3);text-decoration:none}.bar-nav a:hover{background:var(--panel);color:var(--ink)}.bar-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.bar-nav{display:none}}</style>
+<style>/* The notes in a column of their own (js/notescol.js). Without script, in print, on narrow screens, and beside a second lecture the notes stay where module.css puts them. */
+#notes-col{display:none}
+@media screen{
+.notes-col .content .nc-moved{display:none!important}
+.notes-col #notes-col{display:block;position:fixed;bottom:0;z-index:1;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+#notes-col .sidenote{display:block!important;float:none!important;width:auto!important;margin:0 0 .8rem!important;cursor:pointer}
+#notes-col .sidenote::before{content:attr(data-n) " "!important}
+#notes-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nc-flash{outline:2px solid var(--accent);outline-offset:3px}
+.notes-col .nc-wide{display:block;max-width:var(--col)!important;overflow-x:auto}
+}
+.bar-nav button{display:grid;place-items:center;min-width:2.2rem;height:2.2rem;padding:0;border:0;border-radius:50%;background:none;font:500 1.05rem var(--sans);color:var(--ink-3);cursor:pointer}
+.bar-nav button:hover{background:var(--panel);color:var(--ink)}
+.bar-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){.bar-nav button{display:none}}
+</style>
 </head>
 <body>
 <header class="bar"><div class="bar-inner">
@@ -3512,5 +3528,100 @@ compiler<label id="note-74" for="sn-120" class="margin-toggle sidenote-number"><
 })();
 </script>
 <footer class="pubfoot">Version 0.28 · 2026-12-27 · 108 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
+   a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
+   and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,
+   beside the lecture arrows of the bar (.bar-nav), if the page has them. */
+(() => {
+  const root = document.documentElement, body = document.querySelector('.content'), bar = document.querySelector('header.bar');
+  if (!body || document.getElementById('notes-col')) return;
+  const top = () => (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 8;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+  const nav = document.querySelector('.bar-nav');
+  if (nav) {
+    const step = dir => {
+      const hs = [...body.querySelectorAll('h1,h2,h3')].filter(h => h.getClientRects().length).map(h => h.getBoundingClientRect().top - top() - 8);
+      const go = dir > 0 ? hs.find(y => y > 12) : hs.reverse().find(y => y < -12);
+      if (go !== undefined) scrollBy(0, go); else scrollTo(0, dir > 0 ? root.scrollHeight : 0);
+    };
+    [['↓', 'Next section', 1], ['↑', 'Previous section', -1]].forEach(([sign, label, dir]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = sign; b.title = label; b.setAttribute('aria-label', label);
+      b.onclick = () => step(dir); nav.prepend(b);
+    });
+  }
+
+  if (!document.querySelector('.sidenote')) return;
+  const col = document.createElement('aside'); col.id = 'notes-col'; col.tabIndex = 0; col.setAttribute('aria-label', 'References'); document.body.append(col);
+  let map = [], frame = 0, busy = false, timer = 0, sig = '', on = false, TOP = 0;
+  const flash = el => { el.classList.add('nc-flash'); setTimeout(() => el.classList.remove('nc-flash'), 1200); };
+  const target = () => {      // the note beside the reading line, a third down the window
+    const F = Math.max(TOP + 40, innerHeight * .35), Y = scrollY + F, i = map.findIndex(x => x.y > Y); let P;
+    if (i === 0) P = map[0].p - (map[0].y - Y);
+    else if (i < 0) { const z = map[map.length - 1]; P = z.p + Math.min(Y - z.y, z.el.offsetHeight); }
+    else { const a = map[i - 1], b = map[i]; P = a.p + (b.p - a.p) * (Y - a.y) / Math.max(1, b.y - a.y); }
+    return Math.max(0, Math.min(col.scrollHeight - col.clientHeight, P - (F - TOP)));
+  };
+  const follow = () => {
+    cancelAnimationFrame(frame); if (!on || !map.length) return;
+    const go = () => {
+      const t = target(), gap = t - col.scrollTop;
+      if (Math.abs(gap) < 2 || calm.matches) { col.scrollTop = t; return; }
+      col.scrollTop += gap > 0 ? Math.max(1, gap * .3) : Math.min(-1, gap * .3); frame = requestAnimationFrame(go);
+    };
+    go();
+  };
+  const build = () => {
+    busy = true; root.classList.remove('notes-col');
+    const shown = e => e.getClientRects().length > 0, own = [...body.querySelectorAll('.sidenote, .marginnote')].filter(e => !e.closest('td,th'));
+    own.forEach(e => e.classList.add('nc-moved'));
+    let n = 0; const num = new Map(); body.querySelectorAll('label.sidenote-number').forEach(l => { if (shown(l)) num.set(l, l.dataset.n || ++n); });
+    const list = own.map(e => { let l = e.previousElementSibling; if (l && !l.matches('label')) l = l.previousElementSibling;
+      if (e.matches('.marginnote')) { l = e.parentElement; num.set(l, ''); }   // a remark without a number stands beside its paragraph
+      return {e, l}; })
+      .filter(x => x.l && num.has(x.l) && shown(x.e) && getComputedStyle(x.e).float === 'right');
+    on = list.length > 0;
+    if (!on) { sig = ''; map = []; } else {
+      const box = list[0].e.getBoundingClientRect(); TOP = top();
+      col.style.top = TOP + 'px'; col.style.left = box.left + 'px'; col.style.width = box.width + 14 + 'px';
+      body.querySelectorAll('table').forEach(t => { if (!t.closest('.sidenote') && t.getBoundingClientRect().right > box.left - 4) t.classList.add('nc-wide'); });
+      root.classList.add('notes-col');
+      const now = list.map(x => num.get(x.l) + x.l.id).join() + list.length, y = l => l.getBoundingClientRect().top + scrollY;
+      if (now !== sig || col.children.length !== list.length) {
+        sig = now;
+        col.replaceChildren(...list.map(x => {
+          const c = x.e.cloneNode(true); c.classList.remove('nc-moved'); c.classList.add('sidenote'); c.removeAttribute('id');
+          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); c.dataset.n = num.get(x.l); return c;
+        }));
+      }
+      col.style.paddingTop = Math.max(0, y(list[0].l) - TOP) + 'px'; col.style.paddingBottom = '60vh';
+      const c0 = col.getBoundingClientRect().top - col.scrollTop;
+      map = list.map((x, i) => ({y: y(x.l), p: col.children[i].getBoundingClientRect().top - c0, el: col.children[i], l: x.l}));
+      follow();
+    }
+    setTimeout(() => { busy = false; }, 0);
+  };
+  const soon = () => { if (!busy) { clearTimeout(timer); timer = setTimeout(build, 120); } };
+  const show = x => {
+    cancelAnimationFrame(frame); const r = x.el.getBoundingClientRect();
+    if (r.top < TOP || r.bottom > innerHeight) col.scrollTop = x.p - 40; flash(x.el);
+  };
+  addEventListener('scroll', follow, {passive: true}); addEventListener('resize', soon); document.addEventListener('toggle', soon, true);
+  new MutationObserver(l => { if (l.some(x => x.attributeName !== 'class' || root.classList.contains('cmp-beside') === on)) soon(); })
+    .observe(root, {attributes: true, attributeFilter: ['data-level', 'class', 'style']});
+  new MutationObserver(soon).observe(document.body, {attributes: true, attributeFilter: ['data-level', 'class', 'style']});
+  new ResizeObserver(soon).observe(body); if (document.fonts) document.fonts.ready.then(soon);
+  col.addEventListener('click', e => {
+    if (e.target.closest('a')) return; const c = e.target.closest('.sidenote'), x = map.find(k => k.el === c); if (!x) return;
+    const r = x.l.getBoundingClientRect(); if (r.top < TOP + 20 || r.bottom > innerHeight - 20) scrollBy(0, r.top - innerHeight * .35); flash(x.l);
+  });
+  body.addEventListener('click', e => {
+    if (!on || !e.target.closest) return;
+    const a = e.target.closest('sup.sn-ref a[href^="#"]'), l = a ? document.getElementById(a.getAttribute('href').slice(1)) : e.target.closest('label.sidenote-number');   // "27a" names a note further up
+    const x = l && map.find(k => k.l === l); if (x) { e.preventDefault(); show(x); }
+  });
+  build();
+})();
+</script>
 </body>
 </html>
