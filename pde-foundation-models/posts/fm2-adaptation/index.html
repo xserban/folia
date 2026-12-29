@@ -580,18 +580,18 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <p class="notice">Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Hypernetworks and the
 Meta-Auto-Decoder are
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#amortising-pinns-across-tasks-hypernetworks-and-meta-learning" title="Neural operators and amortised solvers, section 6">§6</a>.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#from-one-solution-to-a-family" title="Neural operators, section 1">§1</a>.
 The conditioning of residual losses and its preconditioned remedy are
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#ill-conditioning-from-differential-operators" title="Optimisation and conditioning, section 1">§1</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#conditioning" title="Training of physics-informed networks, section 1">§1</a>
 and
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioned-physics-informed-operator-losses" title="Optimisation and conditioning, section 6">§6</a>.
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioning" title="Training of physics-informed networks, section 8">§8</a>.
 Uncertainty of adapted models is
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>,
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>,
 and whether an adapted surrogate repays its cost is
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-accounting-and-the-break-even-number-of-queries" title="Benchmarks, baselines, and speedups, section 5">§5</a>.
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-and-break-even" title="Comparison of learned and classical solvers, section 5">§5</a>.
 Pretraining is
 <a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>,
 generative reconstruction
@@ -783,9 +783,9 @@ provides.</strong> We assume
 continuum foundation models (Poseidon, Walrus, MORPH and others), their
 pretraining corpora and objectives, and which parameters are trained at
 pretraining. The FNO, PINO, and hypernetwork personalisation are
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s.
 The conditioning of residual losses is
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>’s.</p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>’s.</p>
 <p><strong>Overview.</strong>
 <a class="lec self" href="#the-adaptation-axis-what-is-frozen-what-is-trained-what-supervises-it">§1</a>
 places the six regimes on one axis.
@@ -915,8 +915,8 @@ Each Fourier layer takes the Fourier transform of the hidden field on
 the grid, multiplies a truncated set of modes by learned weights,
 transforms back, adds a pointwise linear map, and applies a nonlinear
 activation.
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#the-neural-operator-layer-and-the-fourier-neural-operator" title="Neural operators and amortised solvers, section 2">§2</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#the-fourier-layer" title="Neural operators, section 2">§2</a>
 derives it. The anchor’s update
 (<a class="lec self" href="#parameter-efficient-adaptation-low-rank-updates-masks-and-added-layers">§3</a>)
 adds a layer next to the frozen Fourier layers.</p>
@@ -1140,8 +1140,8 @@ all of
 combine. UPAO trains low-rank adapters (regime 4) under a residual loss
 (regime 3), and replay is a version of full fine-tuning. Hypernetwork
 personalisation
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#amortising-pinns-across-tasks-hypernetworks-and-meta-learning" title="Neural operators and amortised solvers, section 6">§6</a>),
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#from-one-solution-to-a-family" title="Neural operators, section 1">§1</a>),
 which generates task-specific weights from a description of the task,
 would be a seventh regime between 1 and 4.</p>
 <h3 id="the-anchors-four-families-on-the-axis">The anchor’s four
@@ -1326,7 +1326,7 @@ L_{\text{pde}}(\phi) = \frac{1}{|\mathcal Z|}\sum_{a\in\mathcal Z}\big\lVert \ma
 </annotation></semantics></math></p>
 <p>with the same form for the boundary and initial operators. The
 residual is the PINN loss of
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>,
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>,
 applied to an operator that already starts close to a solution. Because
 no solution is needed, the set
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒵</mi><annotation encoding="application/x-tex">\mathcal Z</annotation></semantics></math>
@@ -1353,7 +1353,7 @@ zero Dirichlet boundary conditions, eliminating the typical need for
 soft penalty terms in the loss
 function</span><sup class="sn-ref"><a href="#note-23" title="Medvedev et al. 2026, Section 3 Methodology">23b</a></sup>,
 a hard constraint in the sense of
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>.</p>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>.</p>
 <p>The study reports three results on
 adaptation<label id="note-24" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.15431" target="_blank" rel="noopener" data-title="Physics-informed fine-tuning of foundation models for partial differential equations" data-authors="Vlad Medvedev, Leon Armbruster, Christopher Straub, and 2 others">Medvedev et al. 2026</a>, <em>Physics-informed fine-tuning of foundation models for partial differential equations</em></span></span>:</p>
 <ul>
@@ -1469,8 +1469,8 @@ updates fail.</p>
 </details>
 <details class="deep" id="conditioning-of-the-residual-loss"><summary>Conditioning of the residual loss <span class="lvl-tag">Research level</span></summary>
 <p>A residual loss inherits the ill-conditioning of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#ill-conditioning-from-differential-operators" title="Optimisation and conditioning, section 1">§1</a>:
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#conditioning" title="Training of physics-informed networks, section 1">§1</a>:
 for a second-order elliptic operator discretised at mesh size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
 the condition number of the loss’s Hessian grows like
@@ -1486,8 +1486,8 @@ problems</span><label id="note-32" for="sn-60" class="margin-toggle sidenote-num
 and, since <span class="claim" src="2609.36216v1#S1.SS1.p1">no labels
 are needed, samples can moreover be drawn afresh at every
 step</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioned-physics-informed-operator-losses" title="Optimisation and conditioning, section 6">§6</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioning" title="Training of physics-informed networks, section 8">§8</a>
 teaches the method. It trains neural operators from initialisation. None
 of the papers read here applies it to fine-tuning a pretrained model, so
 whether it speeds up PIFT is an open question
@@ -2786,8 +2786,8 @@ Distillation becomes relevant when an adapted billion-parameter
 foundation model has to run many times, inside an optimisation loop or
 on a device in theatre. Whether the student then pays off against a
 classical solver is a break-even calculation over the number of queries
-(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-accounting-and-the-break-even-number-of-queries" title="Benchmarks, baselines, and speedups, section 5">§5</a>).
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#full-cost-and-break-even" title="Comparison of learned and classical solvers, section 5">§5</a>).
 The toy is not used here.</p>
 <div id="fig-distillation" class="figure" data-widget="distil">
 <p><strong>Figure 6.</strong> Teacher and student pairs as reported.
@@ -3333,10 +3333,10 @@ measured, noisy data.</li>
 <li>Physics-informed fine-tuning of a pretrained model on a
 cardiovascular equation, and with a preconditioned residual.</li>
 <li>Adaptation with calibrated uncertainty
-(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>).</li>
 <li>An adapted model compared with a classical solver at matched
 accuracy and counted cost
-(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>).</li>
 </ul>
 </section>
 <section id="summary-and-defaults" class="core">
@@ -3372,8 +3372,8 @@ fine-tuning with freshly sampled inputs
 (<a class="lec self" href="#physics-informed-fine-tuning">§2</a>),
 checking that the model’s outputs are the variables the equation is
 written in. Expect the residual’s ill-conditioning
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#ill-conditioning-from-differential-operators" title="Optimisation and conditioning, section 1">§1</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#conditioning" title="Training of physics-informed networks, section 1">§1</a>).</li>
 <li><em>A handful of labels, and old skills to keep</em>: an added
 task-specific part on a frozen backbone
 (<a class="lec self" href="#parameter-efficient-adaptation-low-rank-updates-masks-and-added-layers">§3</a>),
@@ -3419,8 +3419,8 @@ samples is open.</li>
 elliptic problems.</strong> No study read here fine-tunes a pretrained
 model with the residual of a cardiovascular equation, or applies a
 preconditioned residual
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioned-physics-informed-operator-losses" title="Optimisation and conditioning, section 6">§6</a>)
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#preconditioning" title="Training of physics-informed networks, section 8">§8</a>)
 inside fine-tuning.</li>
 <li><strong>Predicting forgetting before fine-tuning.</strong> Two
 quantities computed on Walrus before fine-tuning explained 82% of the
@@ -3435,7 +3435,7 @@ guarantees no loss on earlier settings.</li>
 <li><strong>Uncertainty for adapted and distilled models.</strong> None
 of the adapted models in this lecture reports calibrated uncertainty
 under the shift it was adapted to
-(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>).</li>
 <li><strong>Change control.</strong> A deployed clinical model that is
 adapted becomes a different model. How an added layer, a router, or
 replay of patient data fits a predetermined change-control plan is a

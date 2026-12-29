@@ -580,14 +580,14 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <p class="notice">Sentences that report a result from a source have a numbered note in the margin that names the source and the place in it (section, paragraph or table), with a link to the source.</p>
 <details class="related"><summary>Related lectures</summary><p>Neural operators, FNO, and
 DeepONet are in
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>.
 Hard constraints in deterministic models (distance functions, vector
 potentials, projections) are in
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>.
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>.
 Sources of uncertainty, coverage, and conformal calibration are in
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>,
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>,
 and benchmark audits and cost accounting in
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>.
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>.
 Pretraining is in
 <a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 and adaptation in
@@ -609,13 +609,13 @@ version and setting behind each headline). Terms with a dotted underline
 have a short definition on hover. Sentences with a coloured underline
 are claims taken from a paper. Hover to see the passage they rest on.
 This lecture builds on
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>,
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>,
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>,
 and
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>.</em></p>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A neural operator
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>)
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>)
 trained with a squared-error loss returns one field for each input. When
 the input is a handful of sensor values, many full fields agree with it,
 and the squared-error optimum is their average, which may be no physical
@@ -866,12 +866,12 @@ calibrated, and each sample costs many network evaluations.
 <a class="lec" href="../fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">Lecture 4</a>
 adds hybrids with classical solvers and the open problems. The pinns
 layers stay in force:
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s
 operators are the backbones of function-space diffusion and flow
 matching,
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>’s
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>’s
 hard constraints become inference-time projections, and
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>’s
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>’s
 coverage and calibration are the test the sample spread has to pass.</p>
 <p><strong>Fast <span class="term"
 data-def="Phase-contrast magnetic resonance imaging that measures the three components of blood velocity over a three-dimensional volume through the cardiac cycle. Its resolution is coarse (millimetres) and its data are noisy. Each time frame is an average over many heartbeats, synchronised with the ECG."
@@ -898,7 +898,7 @@ conserve mass. The deterministic physics-informed route, a network that
 representation of the velocity to hard-impose mass
 conservation</span><label id="note-10" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2308.00927v1#S2.SS2.p8" target="_blank" rel="noopener" title="paragraph S2.SS2.p8">Garay et al. 2023, Section 2.2 Physics-Informed Neural Networks (PINNs)</a></span></span>,
 is
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>’s
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>’s
 subject. A generative prior would return many such fields with a spread
 instead of one.</p>
 <p>The closest generative result on heart flow is a study of the left
@@ -1613,7 +1613,7 @@ parameterized by a Neural Operator which is forward compatible to
 operate on functional
 spaces</span><label id="note-34" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2506.04171v2#S3.SS2.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.p2">Utkarsh et al. 2025, Section 3.2 Generative Models via Flow-Based Dynamics</a></span></span>.
 This is where
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s
 operators return: the FNO is the backbone of the generative model, not
 the model itself.</p>
 <details class="deep" id="score-sde-edm-and-function-space"><summary>Score SDE, EDM, and function space <span class="lvl-tag">Research level</span></summary>
@@ -1928,7 +1928,7 @@ class="claim" src="2406.17763v2#A8.T5">31.3% (DeepONet), 32.6% (PINO),
 and <span class="claim" src="2406.17763v2#A8.p1">the overall error
 compared to the ground truth remains much higher than
 DiffusionPDE</span><sup class="sn-ref"><a href="#note-42" title="Huang et al. 2024, Appendix H Baseline Optimization">42d</a></sup>.
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 treats this kind of comparison in general.</p>
 <p>Against methods that do take sparse input, the margins are smaller
 but still clear. On the bounded Navier–Stokes inverse problem, <span
@@ -2460,7 +2460,7 @@ thrombosis series
 (<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Inferring what cannot be measured”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#the-law-as-a-penalty" title="Inferring what cannot be measured, section 2">§2</a>)
 and of
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>,
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>,
 and it inherits the same trade-off: <span class="claim"
 src="2403.14404v4#S3.SS3.SSS0.Px2.p4">as usual in multi-objective
 optimization, trade-offs between the different loss contributions are
@@ -2617,8 +2617,8 @@ has mass 2.5. Projecting onto mass 5 adds 2.5 to every cell, giving
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3.5</mn><mo>,</mo><mn>4.5</mn><mo>,</mo><mn>5.5</mn><mo>,</mo><mn>6.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3.5, 4.5, 5.5, 6.5)</annotation></semantics></math>,
 whose mass is exactly 5 (ours). The step moves the field by the smallest
 amount, uniformly here because every cell enters the constraint equally.
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#conservation-by-construction-stream-functions-vector-potentials-and-projections" title="Hard constraints, conservation, and symmetry, section 3">§3</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#conservation-of-mass" title="Built-in constraints, conservation, and symmetry, section 3">§3</a>
 builds such projections into deterministic models (Leray projection,
 vector potential, ProbConserv); PCFM applies them inside a sampler.</p>
 <p>PCFM’s tables report the cost. Against DiffusionPDE on Burgers’
@@ -2895,8 +2895,8 @@ src="2603.01949v2#A4.SS1.p3">an SSR of 1 is only a necessary but not a
 sufficient condition for a perfect
 forecast</span><sup class="sn-ref"><a href="#note-73" title="Diaconu et al. 2026, D.1 Metrics">73b</a></sup>.
 Coverage of intervals, the check
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#calibration-and-coverage" title="Uncertainty for physics-informed models, section 6">§6</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#coverage-of-an-interval" title="Uncertainty of physics-informed estimates, section 3">§3</a>
 builds, asks a further question: how often the truth falls inside a
 stated range.</p>
 <h3 id="gencast-a-diffusion-ensemble-for-weather">GenCast: a diffusion
@@ -3362,18 +3362,18 @@ page’s 10 to 50 times undersampling is in k-space, not in grid
 values.</li>
 <li><em>Exact conservation on each sample.</em> Incompressibility and
 no-slip are not enforced in either model.
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>’s
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>’s
 vector potential or a PCFM-style projection
 (<a class="lec self" href="#where-the-physics-enters-training-sampling-projection-or-distillation">§5</a>)
 would add them, at a cost not yet measured on cardiac fields.</li>
 <li><em>A scored and calibrated spread.</em> No study we read reports
 CRPS, spread–skill ratio, or coverage for a generative reconstruction of
 blood flow.
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>’s
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>’s
 conformal calibration would be the test.</li>
 <li><em>A cost compatible with the clinic.</em> Minutes per sample on
 one GPU, times the number of samples, times the number of time frames.
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>’s
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>’s
 accounting applies, with the simulation cost of the training corpus
 included.</li>
 </ol>
@@ -3664,7 +3664,7 @@ spread</td>
 <td style="text-align: left;">many cases with a known truth</td>
 <td
 style="text-align: left;"><a class="lec self" href="#probabilistic-forecasts-and-their-scores">§6</a>,
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a></td>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></td>
 </tr>
 <tr>
 <td style="text-align: left;">Is the comparison fair?</td>
@@ -3676,7 +3676,7 @@ setting</td>
 <td
 style="text-align: left;"><a class="lec self" href="#posterior-sampling-from-sparse-observations">§3</a>,
 <a class="lec self" href="#diffusionpde-in-full-and-the-step-to-a-patient">§7</a>,
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a></td>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a></td>
 </tr>
 </tbody>
 </table>
@@ -3689,7 +3689,7 @@ a known truth.</li>
 with the fair estimator for small ensembles), together with the
 spread–skill ratio. Report coverage when the samples are used as
 intervals
-(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>).</li>
 <li>Impose linear constraints, such as fixed total flow or mass, by
 projecting final samples: one Gauss–Newton step is exact. Impose
 nonlinear constraints on final samples, by iterated projection or by

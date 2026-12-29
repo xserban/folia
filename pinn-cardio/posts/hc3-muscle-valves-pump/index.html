@@ -593,13 +593,13 @@ and
 the heart in a circulation, and
 <a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 9">“Parameter estimation, uncertainty quantification, and reduced-order models”</a>
 the calibration of many parameters.
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 uses the scar-estimation study of
 <a class="lec self" href="#stiffness-scar-and-active-tension-from-displacement-data">§3</a>
 as its running case,
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 teaches hard constraints, and
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 recomputes the break-even of the valve operator of
 <a class="lec self" href="#native-valves-the-gradient-across-a-narrowed-valve-and-whether-a-valve-closes">§4</a>.
 <a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers, applications, and open problems”</a>
@@ -625,9 +625,9 @@ underline are claims taken from a paper; hover to see the passage they
 rest on. This lecture builds on
 <a class="lec" href="../hc1-clinical-questions/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 1">Lecture 1</a>
 (the clinical questions),
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 (neural operators) and
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 (hard constraints), and on
 <a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>
 (laws of the muscle),
@@ -635,7 +635,7 @@ rest on. This lecture builds on
 (valves) and
 <a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and walls”</a>
 (constitutive neural networks);
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 and
 <a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers, applications, and open problems”</a>
 are useful but not required.</em></p>
@@ -1854,12 +1854,12 @@ and for planning therapy, and the force of contraction for judging a
 failing heart. The method studied most is the <span class="term"
 data-def="Physics-informed neural network: a network of the coordinates trained so that its output satisfies a differential equation, usually by adding the equation’s residual at sample points to the loss as a penalty (a soft constraint), as well as fitting data; conditions can also be built into the network (a hard constraint). The loss is a weighted sum of mean squared residual, boundary and data terms, whose weights also absorb the terms’ different units. Second derivatives of the network enter many residuals, so smooth activations such as tanh are used: ReLU has a zero second derivative almost everywhere (lecture pn1)."
 tabindex="0">physics-informed neural network</span> (PINN) of
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>,
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>,
 here used for an inverse problem: one network represents the
 displacement field, a second network or a scalar represents the unknown
 material parameter, and the loss adds the misfit to measured
 displacements to the residual of the equilibrium equation.
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 follows one of the studies below in detail as its running case,
 including its training difficulties; this section summarises what the
 studies show and where they stand.</p>
@@ -1955,7 +1955,7 @@ in another form. Training needs care: with the Adam optimiser alone the
 stiffness error is <span class="claim" src="2312.09787v3#A3.T8">44.1%
 against 0.8% with the proposed two-stage
 training</span><sup class="sn-ref"><a href="#note-37" title="Caforio et al. 2023, Table 8">37b</a></sup>
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>).
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>).
 A new network is trained for each case; the authors call this cheap, but
 <span class="claim" src="2312.09787v3#S4.p1">give no
 times</span><sup class="sn-ref"><a href="#note-36" title="Same paper as note 36">36</a></sup>
@@ -2388,7 +2388,7 @@ Its model, PCNO, is <span class="claim" src="2609.23826v2#Sx2.p5">a
 neural operator architecture that predicts the loaded mid-systolic
 configuration</span><label id="note-54" for="sn-186" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-186" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.23826v2#Sx2.p5" target="_blank" rel="noopener" title="paragraph Sx2.p5">Koohy et al. 2026, Introduction</a></span></span>
 and the leaflet stress and strain fields
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>).
 The word physics in its name <span class="claim"
 src="2609.23826v2#Sx2.p5">refers to the physical
 parameters</span><sup class="sn-ref"><a href="#note-54" title="Same paper as note 54">54</a></sup>
@@ -2557,7 +2557,7 @@ as many queries as it has training examples. Counting only the training
 of the network, 12.29 GPU hours equal 52 fine or 3,256 coarse solver
 runs (ours); such a figure leaves out the 21,310 hours of data and is
 not a break-even.
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 follows this accounting in detail.</p>
 <details class="deep" id="the-classical-alternative-and-its-own-limits"><summary>The classical alternative and its own limits <span class="lvl-tag">Research level</span></summary>
 <p>The classical tool for a valve in a flow is <span class="term"
@@ -2602,7 +2602,7 @@ research into it. Three reasons are standard in the PINN literature and
 are offered here as background, not as findings of the study. A
 turbulent jet has thin shear layers and recirculation, sharp features
 that a network fitted by gradient descent learns last
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 discusses this bias towards smooth functions). The mixing-length closure
 makes the viscosity depend on the gradient of the solution, which
 stiffens the residual. And without data the pressure is fixed only

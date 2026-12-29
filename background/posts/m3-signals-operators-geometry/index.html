@@ -594,25 +594,25 @@ later versions.</em></p>
 </thead>
 <tbody>
 <tr>
-<td><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a></td>
+<td><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a></td>
 <td>S1-S3</td>
 <td>band doubling (S1), message passing (S2)</td>
 </tr>
 <tr>
-<td><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a></td>
+<td><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a></td>
 <td>S1</td>
 <td></td>
 </tr>
 <tr>
-<td><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a></td>
+<td><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a></td>
 <td>S1, S2, S4</td>
 <td>PhysCARD learns S2’s flux coefficients
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>)</td>
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#plausible-against-accurate" title="Built-in constraints, conservation, and symmetry, section 7">§7</a>)</td>
 </tr>
 <tr>
-<td><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>,
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a></td>
+<td><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>,
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a></td>
 <td>S2, S3</td>
 <td></td>
 </tr>
@@ -695,13 +695,13 @@ is read at a lower wavenumber, which is aliasing.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 samples of a periodic function tell us about it, and when do they
 mislead? The Fourier layers of
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 and
 <a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>,
 the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>
 of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>,
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>,
 and the k-space of S5 rest on the answer. We work on one period
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mi>π</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0, 2\pi)</annotation></semantics></math>.
 On a period of length
@@ -746,7 +746,7 @@ is the wavenumber, the number of oscillations per period. When
 is time,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 counts harmonics, as of the heart rate in
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>.
 A real
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
 has
@@ -771,7 +771,7 @@ extension. Unequal end values make a jump, with coefficients of order
 (Osgood) and Gibbs overshoot at the edges, and a wave with a fractional
 number of periods spreads over every wavenumber (ours). FNO codes pad
 such a window
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>).
 The odd extension of a function on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math>
 gives M1 S3’s sine series (ours).
@@ -860,7 +860,7 @@ returns a real function for every real input only if
 data-def="A neural operator whose layers each take the Fourier transform of the hidden field, multiply a truncated set of modes by learned weights and discard the rest (a learned global convolution, computed with the FFT on a regular grid), transform back, add a pointwise linear map, and apply a nonlinear activation (FNO; see pn2). TFNO factorises those weights (pn6)."
 tabindex="0">Fourier neural operator</span> imposes this symmetry on its
 weights
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>).
 With indices modulo
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k = 0</annotation></semantics></math>
@@ -975,7 +975,7 @@ tabindex="0">circulant matrix</span> with entries
 (ours). A circular convolution thus costs three FFTs and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 products, or two FFTs in a Fourier layer, which stores its weights
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>).
 Setting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>f</mi><mo accent="true">̃</mo></mover><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tilde f_k = 0</annotation></semantics></math>
@@ -1001,7 +1001,7 @@ and
 (ours), the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mn>2</mn></msup><annotation encoding="application/x-tex">k^2</annotation></semantics></math>
 of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.
 <span class="term"
 data-def="Differentiating grid data through its DFT: multiply coefficient k by ik (by −k² for a second derivative) and transform back. For derivatives of odd order and even N, the coefficient at N/2 is set to zero, which keeps the derivative of real data real. Even orders keep it. The result is exact for data band-limited below N/2. For smooth periodic functions the error is of the size of the coefficients beyond N/2, so it falls geometrically with N for analytic ones."
 tabindex="0">Spectral differentiation</span> does this on the grid:
@@ -1091,7 +1091,7 @@ when
 and nothing folds when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>4</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">N &gt; 4K</annotation></semantics></math>
 (ours, as
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>).
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>).
 With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi mathvariant="normal">max</mi></msub><mo>=</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k_{\max} = K</annotation></semantics></math>
 the condition is
@@ -1383,8 +1383,8 @@ data-def="The update rule of a graph neural network: each node gathers messages 
 tabindex="0">message passing</span> with fixed messages (ours). PhysCARD
 learns the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{ij}</annotation></semantics></math>
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#operator-splitting-as-architecture-physcard" title="Hard constraints, conservation, and symmetry, section 7">§7</a>)
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#plausible-against-accurate" title="Built-in constraints, conservation, and symmetry, section 7">§7</a>)
 and graph networks the messages
 (<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Vessel geometries”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html#a-mesh-as-a-graph" title="Vessel geometries, section 2">§2</a>),
@@ -1712,8 +1712,8 @@ a pointwise nonlinear activation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>,
 and a learned matrix-valued kernel in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒦</mi><annotation encoding="application/x-tex">\mathcal K</annotation></semantics></math>
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#the-neural-operator-layer-and-the-fourier-neural-operator" title="Neural operators and amortised solvers, section 2">§2</a>).
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#the-fourier-layer" title="Neural operators, section 2">§2</a>).
 No parameter belongs to a grid. Three kernels recur, each cheaper than
 the full sum (Kovachki et al.).</p>
 <ul>
@@ -1858,7 +1858,7 @@ size, data, or optimisation (Kovachki, Lanthaler, and Stuart). Of a
 trained network’s approximation, optimisation, and generalisation errors
 (Lu et al.), they bound only the first, at an unstated network size and
 only on the compact set. Rates are in
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s
 Background.
 </p>
 <p><strong>References for this section.</strong></p>

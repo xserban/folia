@@ -584,9 +584,9 @@ owns the MRI background (k-space, coil maps, undersampling) and the
 CardioMM study in detail, as a case of adaptation without retraining;
 <a class="lec self" href="#accelerated-cardiac-mri">§1</a> recalls both
 briefly.
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 owns spectral bias, Fourier features and sine-activated networks, and
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 exact incompressibility (stream functions, vector potentials, the Leray
 projection).
 <a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>
@@ -615,9 +615,9 @@ taken from a paper; hover to see the passage they rest on. This lecture
 builds on
 <a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adapting foundation models”</a>
 (MRI reconstruction and data consistency),
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 (spectral bias and sine-activated networks) and
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 (exact incompressibility);
 <a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>
 and
@@ -823,7 +823,7 @@ weight. The result satisfies the law approximately.</li>
 <li><strong>An exact constraint.</strong> The output is built so that
 the law holds whatever the network’s weights, for example as the curl of
 a vector potential
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>).</li>
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>).</li>
 </ul>
 <p>The review of deep learning for MRI reconstruction adds a caution
 about the first: the forward model is <span class="claim"
@@ -1433,7 +1433,7 @@ no spread is reported (settings below).</p>
 <p><strong>A network fitted to one scan, with the flow
 equations.</strong> Shone and co-workers represent the left-ventricular
 flow as a function of position and time, with sine activations
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>),
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>),
 and enforce <span class="claim"
 src="url_eprints-whiterose-ac-uk-id-eprint-197135-1-deep-4dflow-sr-pd#p13">the
 Navier–Stokes equations and the endocardial no-slip condition
@@ -1494,7 +1494,7 @@ and mostly are not.</p>
 <h3 id="what-mass-conservation-removes-on-the-toy">What mass
 conservation removes, on the toy</h3>
 <p>A divergence penalty or an exact divergence-free construction
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>)
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>)
 can only remove the part of the error that violates mass conservation.
 Take a two-dimensional periodic flow and add independent noise of
 standard deviation 0.3 times the peak flow speed to each component.
@@ -1517,7 +1517,7 @@ divergence is discretised). The remaining noise is itself
 divergence-free. Removing it needs other information: smoothness, the
 momentum equation, or the time course. In a vessel the projection also
 needs boundary conditions, and the plain projection of
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>,
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>,
 with zero normal velocity on every boundary, removes the through-flow;
 the periodic box avoids that issue and shows the constraint without
 boundary effects. Measured phase errors are not white. They include
@@ -1920,10 +1920,10 @@ of position and time with <span class="claim"
 src="2608.11282v1#S2.SS2.p2">three networks, all
 SIRENs</span><label id="note-49" for="sn-171" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-171" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Tsepas et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11282v1#S2.SS2.p2" target="_blank" rel="noopener" title="Tsepas et al. 2026, Section 2.2 PINNs with implicit neural representations">§2.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11282v1#S2.SS2.p1" target="_blank" rel="noopener" title="Tsepas et al. 2026, Section 2.2 PINNs with implicit neural representations">§2.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.11282v1#S2.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Tsepas et al. 2026, Section 2.2 PINNs with implicit neural representations, ‘Loss function’">§2.2 (paragraph heading 2), ¶1</a></span></span>,
 sine-activated networks
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>),
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>),
 and a fourth map from position to the parameters. Two changes follow
 from
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.
 A tanh network, the authors argue, <span class="claim"
 src="2608.11282v1#S2.SS2.p1">oversmooths the sharp
 wash-in</span><sup class="sn-ref"><a href="#note-49" title="Tsepas et al. 2026, Section 2.2 PINNs with implicit neural representations">49b</a></sup>,
@@ -1981,7 +1981,7 @@ and note that <span class="claim" src="2608.11282v1#S4.p3">the SIREN
 frequencies must be set separately for each
 signal</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
 the frequency-scale choice of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.</p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.</p>
 </details>
 <h3 id="patients-and-what-they-show">Patients and what they show</h3>
 <p>The first study applied its network to <span class="claim"
@@ -2299,7 +2299,7 @@ and that <span class="claim" src="2611.27917v1#S1.p3">spectral bias
 smooths the fields and leads to underestimated peak pressure
 fluctuations</span><sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>,
 the bias of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.
 The primary paper is not held. No held text compares a learned
 intraventricular pressure with a catheter measurement or with the M-mode
 estimate.</p>
@@ -2607,7 +2607,7 @@ which the authors attribute to <span class="claim"
 src="url_biorxiv-org-content-10-64898-2026-03-31-715623-full-pdf#p125">spectral
 bias towards smooth
 solutions</span><sup class="sn-ref"><a href="#note-70" title="Maidu et al. 2026 (preprint), Section 4 Discussion">70i</a></sup>
-(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>).</p>
+(<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>).</p>
 </details>
 </section>
 <section id="evidence" class="core">
@@ -2953,7 +2953,7 @@ cardiac study measures hallucination or loss of a small lesion, and none
 returns an uncertainty map; CardioMM’s authors ask for both. No study
 here reports the spread of an inferred physiological quantity either
 (blood flow to the muscle, residence time, stiffness);
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
 treats uncertainty of fitted parameters.</li>
 <li><strong>Flow against an independent measurement.</strong> Learned
 4D-flow, Doppler and CT flow have been compared with simulations and

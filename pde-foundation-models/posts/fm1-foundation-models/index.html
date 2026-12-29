@@ -588,14 +588,14 @@ this literature disagree with the papers). Terms with a dotted underline
 have a short definition on hover. Sentences with a coloured underline
 are claims taken from a paper. Hover to see the passage they rest on.
 This lecture builds on
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 and
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.</em></p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>The series on physics-informed neural networks asked how to estimate
 the stiffness of a vessel wall and the unmeasured pressure from
 non-invasive data, for many patients, with a stated uncertainty.
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 answered “many patients” with one neural operator trained on one family
 of simulations. This series asks the next question: can one pretrained
 model serve a new patient’s anatomy with few or no labels, and what does
@@ -609,7 +609,7 @@ samples plausible fields from sparse observations.
 <a class="lec" href="../fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">Lecture 4</a>
 combines learned and classical solvers and lists what is still open.</p>
 <p>A neural operator
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>)
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>)
 is trained for one family of partial differential equations (PDEs): one
 equation, one range of coefficients, one kind of domain. A PDE <span
 class="term"
@@ -934,11 +934,11 @@ suffices
 All toy numbers are ours
 (§12).</p>
 <p>Related lectures:
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 (neural operators),
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
 (optimisation of physics-informed training),
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 (benchmarks and baselines),
 <a class="lec" href="../fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">Lecture 2</a>,
 <a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>,
@@ -978,7 +978,7 @@ neural operators</h3>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u(t)</annotation></semantics></math>
 at later times (up to a final time, and for nonlinear flows with shocks
 only in the weak, entropy sense, see
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>).
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>).
 The map from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
 to
@@ -988,12 +988,12 @@ is the solution operator, written
 by Poseidon’s authors and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>G</mi><mo>†</mo></msup><annotation encoding="application/x-tex">G^\dagger</annotation></semantics></math>
 in
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>.
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>.
 A neural operator
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">G_\theta</annotation></semantics></math>
 is a network that approximates it between function spaces, so that it
 can be queried on new inputs at the cost of one forward pass.
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 treats architectures (the <span class="term"
 data-def="A neural operator whose layers each take the Fourier transform of the hidden field, multiply a truncated set of modes by learned weights and discard the rest (a learned global convolution, computed with the FFT on a regular grid), transform back, add a pointwise linear map, and apply a nonlinear activation (FNO; see pn2). TFNO factorises those weights (pn6)."
 tabindex="0">Fourier neural operator</span> and its relatives) and the
@@ -1112,7 +1112,7 @@ This is just below 1, and it falls further only when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
 is comparable to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>.
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 discusses the metric and its alternatives.</p>
 <h3 id="the-embryo">The embryo</h3>
 <p><span class="claim" src="2610.16236v1#S1.p1">Morphogenesis is the
@@ -1206,7 +1206,7 @@ A PDE foundation model approximates a family of them with one set of
 weights. To produce the right output it needs, besides the current
 state, some information about which equation it faces and which member
 of that equation’s family: its coefficients, its forcing. Using
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s
 notation for a description of the task,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>,
 the model is a single map</p>
@@ -1221,7 +1221,7 @@ GINOT<label id="note-19" for="sn-57" class="margin-toggle sidenote-number"></lab
 Transolver,
 Transolver++<label id="note-20" for="sn-58" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-58" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2502.02414" target="_blank" rel="noopener" data-title="Transolver++: An Accurate Neural Solver for PDEs on Million-Scale Geometries" data-authors="Huakun Luo, Haixu Wu, Hang Zhou, and 4 others">Luo et al. 2025</a>, <em>Transolver++: An Accurate Neural Solver for PDEs on Million-Scale Geometries</em></span></span>)
 are
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>’s
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>’s
 topic.</p>
 <h3 id="learning-the-equation-from-a-history-of-snapshots">Learning the
 equation from a history of snapshots</h3>
@@ -1695,9 +1695,9 @@ parsed into expression trees and the required derivatives are computed
 to form the residual
 losses</span><sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup>.
 This is the physics-informed loss of
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
 written once for all families. It inherits the difficulties of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>:
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>:
 the terms have different scales and must be weighted, and the residual
 can stall training.</p>
 <p>The derivatives inside the residual can be computed by finite
@@ -2304,7 +2304,7 @@ the embryos away from the training conditions.</p>
 </div>
 <p>A claim that pretraining “helps” needs a baseline, a metric, a target
 budget, and a cost. This section collects the measurements, and
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 discusses the protocol behind any such comparison.</p>
 <h3 id="how-poseidon-measures-transfer">How Poseidon measures
 transfer</h3>
@@ -2444,7 +2444,7 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>96</mn><mo>≈</mo><mn>38.4</mn></mrow><annotation encoding="application/x-tex">400{,}000 \times 96 \approx 38.4</annotation></semantics></math>M
 (ours). Whether pretraining pays off for one user depends on how many
 targets share its cost, the break-even question of
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>.</p>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>.</p>
 <div id="fig-efficiency-gain" class="figure" data-widget="egain">
 <p><strong>Figure 5.</strong> Poseidon-L’s efficiency gain on its 15
 downstream tasks, sorted, on a log axis: how many times fewer task
@@ -2819,7 +2819,7 @@ on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>128</mn><mn>3</mn></msup><annotation encoding="application/x-tex">128^3</annotation></semantics></math>
 grids</span><sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>,
 by the kind of hard constraint taught in
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>.</p>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>.</p>
 <p>SPEAR routes by frequency. It <span class="claim"
 src="2610.03265v1#abstract">decouples latent features into low- and
 high-frequency components, for shared modelling of transferable dynamics
@@ -2887,7 +2887,7 @@ residual connection gives
 still within the high-frequency module. Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 is SPEAR’s fusion weight, not the loss weight of
-<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Optimisation and conditioning”</a>.</p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>.</p>
 <p>The ablation table puts the mixture’s contribution in proportion.
 Averaged over the six ablation tasks (the main comparison has 12), <span
 class="claim" src="2610.03265v1#Sx4.T5">the full model reaches 0.0198

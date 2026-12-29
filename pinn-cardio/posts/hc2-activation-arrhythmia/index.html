@@ -585,12 +585,12 @@ owns the ionic, monodomain and eikonal models and their reduction;
 the excitable sheet;
 <a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 8">“Numerical methods and software”</a>
 the numerics, including operator splitting and time-step limits.
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 teaches neural operators, including the architecture of the operator
 taught here as an application, and meta-learned PINNs.
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 treats operator splitting as architecture,
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
 uncertainty,
 <a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers, applications, and open problems”</a>
 hybrid solvers. Imaging-derived inputs are
@@ -610,11 +610,11 @@ a coloured underline are claims taken from a paper; hover to see the
 passage they rest on. This lecture builds on
 <a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 6">“Three-dimensional tissue mechanics, electrophysiology, and electromechanics”</a>
 (the monodomain and eikonal models of cardiac tissue) and
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 (neural operators);
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
 and
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 are useful but not required.</em></p>
 <h2 id="introduction">Introduction</h2>
 <p>A catheter ablation for <span class="term"
@@ -1238,7 +1238,7 @@ class="claim" src="doi_10.3389_fphy.2020.00042#p26">an ensemble of
 networks initialised with different prior
 functions</span><label id="note-15" for="sn-26" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Physics-Informed Neural Networks for Cardiac Activation Mapp</span>, <span class="pl">a</span> <a href="https://www.frontiersin.org/articles/10.3389/fphy.2020.00042/pdf" target="_blank" rel="noopener" title="Physics-Informed Neural Networks for Cardiac Activation Mapp, 2.2. Uncertainty Quantification">2.2. Uncertainty Quantification</a>; <span class="pl">b</span> <a href="https://www.frontiersin.org/articles/10.3389/fphy.2020.00042/pdf" target="_blank" rel="noopener" title="Physics-Informed Neural Networks for Cardiac Activation Mapp, 3.2. Uncertainty Quantification">3.2. Uncertainty Quantification</a>; <span class="pl">c</span> <a href="https://www.frontiersin.org/articles/10.3389/fphy.2020.00042/pdf" target="_blank" rel="noopener" title="Physics-Informed Neural Networks for Cardiac Activation Mapp, 4. DISCUSSION">4. DISCUSSION</a></span></span>,
 each trained on noise-perturbed data (randomised prior functions,
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>).
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>).
 <span class="claim" src="doi_10.3389_fphy.2020.00042#p50">Regions of
 high entropy are co-located with regions of high error, and the point of
 maximum entropy is close to the point of maximum
@@ -1712,7 +1712,7 @@ are usually
 available</span><label id="note-30" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.frontiersin.org/journals/cardiovascular-medicine/articles/10.3389/fcvm.2021.768419/full" target="_blank" rel="noopener" title="paragraph p25">EP-PINNs: Cardiac Electrophysiology Characterisation Using P, 2.3. Physics Informed Neural Networks (PINNs)</a></span></span>,
 so the recovery variable is pinned down by the equations alone. This is
 the same trick as a hidden-field PINN in fluid mechanics
-(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>):
+(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>):
 the unobserved variable is reconstructed because the physics ties it to
 the observed one.</p>
 <h3
@@ -2161,7 +2161,7 @@ parameter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
 is a few principal components of landmark displacements, and the
 operator on the reference domain is a multiple-input operator network
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>);
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>);
 the details follow. The output is not the wave but two of its
 functionals, the activation and repolarisation time at each point.</p>
 <p>The construction has one hard limit: <span class="claim"
@@ -2201,7 +2201,7 @@ the network and the computational cost of
 training</span><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</p>
 <p>The operator on the reference domain is a multiple-input operator
 network, which
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 teaches: the authors extend a universal approximation result so that the
 latent operator <span class="claim" src="pmc_PMC11659174#p5">can be
 approximated by adopting a multiple-input operator
@@ -2334,7 +2334,7 @@ times</span><sup class="sn-ref"><a href="#note-44" title="Yin et al. 2024, Netw
 Taken together these support the reading that 0.045 is the mean relative
 error of activation times and 0.018 that of repolarisation times, which
 is how
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 reads it and how a later paper cites it, and which also follows from the
 sizes involved, since repolarisation times are several hundred
 milliseconds against activation times under a hundred, so the same
@@ -2366,7 +2366,7 @@ solution of a PDE on an unseen geometry by a factor of up to
 compares one GPU with 48 CPU nodes and excludes the training set, the
 segmentation, the meshing and the registration to the template, which
 the authors say explicitly for the solver side.
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>’s
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>’s
 accounting applies: the ratio is real for the inner loop and overstates
 the clinical gain.</p>
 </details>
@@ -2414,7 +2414,7 @@ tabindex="0">cardiac resynchronisation therapy</span> is the clearest
 case of a many-query problem: the activation map must be predicted for
 every candidate site. Naghavi et al. trained two surrogates for it, a
 graph network and a geometry-informed neural operator
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 teaches both), on 35,000 finite-element simulations on synthetic
 ventricles, with <span class="claim" src="pmc_PMC12992576#p11">both
 models trained on four H200 GPUs at 47 s and 55 s per
@@ -2529,7 +2529,7 @@ re-entry. The details are below.</p>
 </div>
 <p>The same idea on patient anatomies, with the physics built into the
 architecture rather than the loss, is PhysCARD, whose construction
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 teaches. Trained on anatomies from <span class="claim"
 src="2611.39819v1#S4.SS1.p1">multi-view cine MRI from 37
 post-myocardial-infarction patients at one
@@ -2708,7 +2708,7 @@ Re-entry, the thing the rollout exists for, is still untested.</p>
 <details class="deep" id="personalisation-amortised-and-its-two-animal-tests"><summary>Personalisation amortised, and its two animal tests <span class="lvl-tag">Research level</span></summary>
 <p>A third variant amortises not the forward solve but the fit. The
 eikonal meta-PINN of Toloubidokhti et al., which
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 describes, generates a PINN’s weights from embeddings inferred from a
 few context maps, so a new case needs no retraining; its data are <span
 class="claim" src="miccai_miccai-2025_3583#p33">four human ventricular
@@ -3015,7 +3015,7 @@ result (<a class="lec self" href="#evidence">§8</a>).</p>
 <p>What none of this yet supplies is a calibrated interval on a clinical
 quantity: an activation-time map with a stated coverage, or a
 probability that a given isthmus is critical.
-<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty for physics-informed models”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
 explains why ensembles of this kind are rarely calibrated and what would
 be needed; the application-side obstacle here is simply that no held-out
 measurement exists to calibrate against. The usable conclusion for a
@@ -3546,7 +3546,7 @@ replicated</span><sup class="sn-ref"><a href="#note-93" title="Schrotter et al.�
 The comparison that matters for this lecture is not learned against
 classical in the abstract, but learned against a well-tuned reduced
 classical model, which is what
-<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
 argues in general and which almost no paper here does.</p>
 </details>
 </section>
@@ -3608,7 +3608,7 @@ on the real anatomies was still a simulation.</p>
 represent re-entry; use the monodomain model with a cell model, and
 prefer an architecture in which conservation, the resting equilibrium
 and scar insulation hold by construction
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>).
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>).
 Check re-excitation as an outcome, since it is measured rather than
 guaranteed, and report a physical-validity measure next to accuracy: a
 surrogate with a modest mean error re-excited more than a third of the

@@ -586,13 +586,13 @@ three-dimensional flow, <span class="term"
 data-def="The tangential force per unit area that flowing blood exerts on the vessel wall, written τ_w throughout the series: the tangential part of the fluid’s traction on the wall. At a stationary no-slip wall it equals the viscosity times the derivative of the tangential velocity with the distance from the wall (the wall shear rate); for blood, whose viscosity depends on the shear rate, the viscosity is taken at the wall shear rate. In steady, fully developed tube flow it equals GR/2, with G the pressure gradient, whatever the viscosity law. Low or oscillating values are associated with clotting and disease. Both low and high values have been associated with aneurysm rupture."
 tabindex="0">wall shear stress</span>, and the classical discriminants
 of aneurysm rupture.
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
 teaches the physics-informed neural network (PINN),
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 and
 <a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Vessel geometries”</a>
 graph networks, and
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
 symmetry built into a network.
 <a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 9">“Devices”</a>
 covers flow diverters and clot,
@@ -617,11 +617,11 @@ passage they rest on. This lecture builds on
 <a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html" title="Computational cardiovascular modelling, Lecture 5">“Three-dimensional blood flow and fluid-structure interaction”</a>
 (three-dimensional flow, wall shear stress and aneurysm haemodynamics)
 and
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
 (the physics-informed neural network);
 <a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 3">“One-dimensional arterial wave models”</a>,
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>,
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>,
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Vessel geometries”</a>
 and
 <a class="lec" href="../hc1-clinical-questions/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 1">Lecture 1</a>
@@ -964,7 +964,7 @@ tabindex="0">graph neural network</span> on points that pools features
 from neighbourhoods at several scales by <span class="term"
 data-def="The update rule of a graph neural network: each node gathers messages computed from its neighbours’ features and combines them with its own state."
 tabindex="0">message passing</span>
-(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>,
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>,
 <a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Vessel geometries”</a>).
 In one variant <span class="claim" src="2408.07110v2#S3.SS2.SSS3.p1">the
 layers are steerable, equivariant under rotations and
@@ -978,8 +978,8 @@ rotates every predicted velocity by the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒙</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(R\mathbf x) = R f(\mathbf x)</annotation></semantics></math>,
 so the model need not learn each orientation separately
-(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Hard constraints, conservation, and symmetry”</a>
-<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#symmetry-equivariance-and-canonicalisation" title="Hard constraints, conservation, and symmetry, section 5">§5</a>).</p>
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#symmetry" title="Built-in constraints, conservation, and symmetry, section 6">§6</a>).</p>
 <p>Training combines a data term with two residuals of the <span
 class="term"
 data-def="The equations of motion of a viscous fluid: conservation of momentum, with pressure, viscous, and body forces, and conservation of mass. For an incompressible fluid such as blood, with density 1, they read u_t + (u·∇)u + ∇p = νΔu + b and ∇·u = 0, with ν the kinematic viscosity (M1 writes ε). The pressure has no evolution equation of its own: it keeps ∇·u = 0, and when the velocity is given on the whole boundary it is fixed only up to a constant. In this form, with density 1, p stands for the pressure divided by the density."
@@ -1368,7 +1368,7 @@ misfit to the measured velocity and to the predicted area at the
 measured positions, the residuals of the one-dimensional mass and
 momentum balances along the vessel, and penalties at each junction that
 require flow to balance and pressure to match. As in
-<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>,
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>,
 the residual lets the networks carry information from the measured
 vessels into the unmeasured ones, and the networks need no inflow or
 outflow conditions of their own. <span class="claim"
@@ -1755,7 +1755,7 @@ simulations.</p>
 dye</h3>
 <p>Contrast agent moving through an aneurysm is visible on angiography,
 while the velocity that carries it is not. Hidden fluid mechanics
-(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed networks: residuals, error, and stability”</a>)
+(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>)
 fits a network for the concentration of a <span class="term"
 data-def="A transported quantity, such as the concentration of a dye, a contrast agent or a dilute drug, that is carried by the flow and diffuses but does not affect the flow. In an incompressible flow its concentration c obeys ∂c/∂t + u·∇c = D_cΔc. In coagulation models fibrin and bound platelets do change the flow, as a porous clot (S6), so those species are not passive."
 tabindex="0">passive scalar</span>, the velocity, and the pressure, so
@@ -1872,8 +1872,8 @@ data-def="Applying a one-step model repeatedly to its own predictions, each pred
 tabindex="0">autoregressive rollout</span>
 (<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Vessel geometries”</a>
 <a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html#flow-over-a-heartbeat" title="Vessel geometries, section 5">§5</a>,
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators and amortised solvers”</a>
-<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#operators-for-irregular-geometries" title="Neural operators and amortised solvers, section 7">§7</a>).
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#vessels-and-hearts-of-different-shape" title="Neural operators, section 7">§7</a>).
 The error of one step is small, but errors accumulate over a
 rollout.</p>
 <p>The physics-constrained graph network In-PI-MGN was trained on the
@@ -2033,7 +2033,7 @@ sixty-fold gain itself comes from the network’s coarser mesh and tenfold
 time step. The account holds only for cases like the training set, since
 outside it the network’s answer is less accurate and would need a solver
 run to check
-(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Benchmarks, baselines, and speedups”</a>).</p>
+(<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>).</p>
 <h3 id="a-larger-network-on-patient-aneurysms">A larger network on
 patient aneurysms</h3>
 <p>Garnier and co-workers trained a larger graph network with attention,
