@@ -1,663 +1,495 @@
-# Multiscale coupling, the whole heart, growth, and remodelling
+# The heart joined to the circulation
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Hover to see the passage they rest on. This lecture builds on cm1 and cm2. cm3 (waves), cm5 (outlets and added mass), and cm6 (muscle) are helpful.*
+Text in square brackets, such as [Shi et al. 2011, Multi-scale modelling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+*This lecture joins a model of the heart to a model of the circulation around it. It explains what the two exchange at their border, how short the time steps have to be, how much of the circulation a question needs, and how one sees that a calculation is finished. It then looks at published models of the whole heart, at a prediction in one patient, and at the nerves that regulate the pressure. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 3 gives the lumped models and the smaller closed loop used here, and its §§2 and 4 are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
-A detailed model covers only a part of the circulation. A three-dimensional model of the aorta ends at cut surfaces, and a model of the ventricular wall needs a pressure inside the cavity. What lies outside is usually described by a lumped-parameter model, with one pressure per compartment. The joined model is called multiscale. It can fail at the joint although each part is correct by itself.
+Suppose you have a detailed model of a beating heart, with its shape taken from images and its muscle fibre by fibre. Now ask it how much blood it pumps. It cannot answer alone. The amount depends on the pressure in the arteries that it has to overcome, and on the blood that the veins bring back. Both depend on what the heart pumped a few beats before.
 
-This lecture asks how models of different dimension and different physics are joined into one heart and circulation, what must be matched at each interface, and what changes when the model must also describe months of growth and remodelling. Three time scales appear: milliseconds for the exchange between two solvers, seconds to a minute until the heartbeat repeats itself, and months for growth.
+A detailed model therefore needs surroundings: a simpler model of the rest of the circulation, joined to it at its borders. This lecture explains how the two are joined. Most of its problems can be seen, and calculated, with small models. The same questions then return for a simulation that needs a large computer.
 
-The running example is the illustrative adult at rest of cm1 and cm2.
+**Running example.** The made-up adult of Lectures 1 and 3 returns: 72 beats per minute, 70 mL per beat, and a total resistance of 1.00 mmHg·s/mL. The left ventricle fills to 134 mL and empties to 64 mL. In this lecture the adult gets a right heart, lungs, and later nerves. The values are chosen to be of the usual size and come from different groups. They do not describe anyone in particular.
 
-| Quantity                             | Value                                                                                                                                                                                                                                                   | Origin                                                                                                                      |
-|--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| Heart rate, period                   | 1.2 Hz, 0.833 s                                                                                                                                                                                                                                         | cm1                                                                                                                         |
-| Flow into the ascending aorta        | 70 mL in 0.30 s, half sine, peak 367 mL/s                                                                                                                                                                                                               | cm2, idealised                                                                                                              |
-| Ascending aorta                      | 32 mm, pulse wave speed 5 m/s                                                                                                                                                                                                                           | cm1. The speed is a round value, measured between the carotid and the femoral artery and reported second-hand (cm3)         |
-| Segment resolved in three dimensions | 5 cm long                                                                                                                                                                                                                                               | Our choice                                                                                                                  |
-| Arterial resistance and compliance   | 0.95 mmHg·s/mL distal, 0.05 proximal, 1.5 mL/mmHg                                                                                                                                                                                                       | cm2                                                                                                                         |
-| Left ventricle                       | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] and 0.06 mmHg/mL [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024) |
+**Outline.** §1 describes what two models tell each other at a border. §2 calculates how often they have to do so. §3 asks how much of the circulation a question needs. §4 closes the loop through both sides of the heart and shows when such a calculation is finished. §5 looks at published models of the whole heart, and at one patient in whom a prediction could be compared with a later measurement. §6 adds the nerves that regulate the pressure. How the heart and the vessels change over weeks and months is the subject of Lecture 9.
 
-**Overview.** §1 states what is exchanged at an interface and what is lost there. §2 treats the exchange in time, with an example that fails above a certain time step. §3 compares zero-dimensional, one-dimensional, and closed-loop surroundings for a three-dimensional region. §4 connects a ventricle to a closed circulation and asks when the result is periodic. §5 assembles the whole heart, and §6 adds the fast regulation of pressure. §7 and §8 ask how a wall adapts to a lasting load and whether the adaptation ends, and §9 lists parameter values.
+marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-**Related lectures.** cm2 derives the circuit elements and the elastance model. cm3 owns the one-dimensional equations and the conditions at vessel junctions. cm5 treats three-dimensional flow, the moving wall, and the instability of outlets with inflow. cm6 describes the muscle. Linear solvers and discretisation belong to cm8, calibration to cm9, and verification to cm10.
+The surroundings of a detailed model are part of the model. Whoever chooses them also chooses part of the answer.
 
 ## Background
 
-*Standard background, stated here without a source read for this lecture.*
+**In short.** The right heart pumps blood through the lungs, the left heart pumps it through the rest of the body, and each receives what the other has sent. How much a ventricle ejects depends on its filling and on its load. Only the part of the blood that stretches the walls creates pressure.
 
-**Dimension of a model.** A 3D model gives velocity $\boldsymbol u$ and pressure $p$ at every point of a region. A 1D model gives the flow rate $Q$, the mean pressure, and the cross-sectional area along a vessel. A 0D model gives one pressure and one flow per compartment, as functions of time.
+**Two pumps in a circle.** The heart has two sides. The right ventricle sends blood through the lungs, and the left ventricle sends it through the body. Above each ventricle lies an atrium, a smaller chamber that collects the returning blood. The two sides stand in one circle, so each depends on the other. Valves let the blood pass in one direction only.
 
-**Explicit and implicit steps.** A time step of size $\Delta t$ leads from time $t_n$ to $t_{n+1}$. An explicit method uses known values at $t_n$ on the right-hand side. An implicit method uses the unknown values at $t_{n+1}$ and has to solve for them (explicit and implicit methods). If each step multiplies an error by a factor whose size exceeds 1, the method is unstable.
+**One beat.** In systole the ventricles contract, and in diastole they fill. The stroke volume is the filled volume minus the emptied volume. The ejection fraction is the stroke volume divided by the filled volume.
 
-**Conditions at a boundary.** A boundary condition that prescribes the velocity is called a Dirichlet condition. One that prescribes the traction, here mostly the pressure, is the Neumann condition of the flow equations. A coupling in which one side receives the velocity and the other the traction is called Dirichlet–Neumann.
+**Filling and load.** A ventricle that is filled more before the beat ejects more. This filling is its preload. A ventricle that has to eject against a higher pressure ejects less. This load is its afterload. Lecture 3 §4 explains both with a chamber that becomes stiffer and softer during the beat.
 
-**Heartbeat.** Blood passes from the right heart through the lungs to the left heart and from there through the body. Each ventricle has an inlet valve (tricuspid on the right, mitral on the left) and an outlet valve (pulmonary and aortic). A beat has four phases: filling, contraction with all valves of the chamber closed (isovolumetric), ejection, and relaxation with closed valves. Contraction and ejection form systole, relaxation and filling diastole. Pressure plotted against volume gives a closed pressure–volume loop, whose area is the work of the beat (cm2).
+**Lumped models.** A *lumped model*, also written 0D, gives a whole part of the circulation one pressure and one volume. The Windkessel is its simplest form: a store for the blood and a resistance behind it (see Lecture 3 §2).
 
-**Elastance.** The ventricular pressure is $p_{lv} = E(t)\,(V - V_0)$, with the volume $V$, the volume $V_0$ at zero pressure, and an elastance $E(t)$ that rises and falls once per beat (cm2).
+**Blood that stretches.** Most of the blood fills the vessels without stretching their walls. It is called *unstressed*. Only the rest, the *stressed* volume, creates pressure. A model that knows only pressures and flows needs only the stressed part. This becomes important in §6, because nerves can move blood from one part to the other by tightening the veins.
 
-**Stress in a wall.** In a thin-walled sphere of radius $r$ and wall thickness $h$ under the pressure $p$, the mean stress in the wall is $\sigma = p\,r/(2h)$, valid for $h \ll r$. In a long thin cylinder the circumferential stress is $p\,r/h$.
+Filling and load are not properties of the heart alone. The heart and the circulation around it decide them together, so neither can be read from a model of the heart by itself.
 
-**Stretch.** The stretch $\lambda$ is the current length of a fibre divided by a reference length. The reference is a choice (cm6).
+## 1. What crosses the border
 
-**Constituents of a wall.** Collagen forms stiff fibres that are renewed throughout life. Elastin is a soft elastic network, formed early in life and hardly renewed. Muscle cells are hardly replaced, but the proteins inside them are. The stretch at which cells deposit new fibres is called the preferred stretch.
+**In short.** At each border the two models exchange two numbers, a flow and a pressure. One model gives the flow and receives the pressure, the other does the reverse. A model in three dimensions needs more than these two numbers, and what is missing is an assumption.
 
-## 1. What crosses an interface
+### One value each way
 
-**In short.** Two models meet at a cut through a vessel or at the surface of a heart chamber. The blood that leaves one model must enter the other, and both must agree on the pressure. Each side can therefore be told only one of the two quantities and must return the other. A detailed model also knows how the flow is distributed over the cut, which a simple model does not. This missing information has to be assumed, and some energy of motion gets lost in the account.
+Cut the aorta a few centimetres behind the heart. On one side lies the detailed model, on the other a lumped model of the arteries. Two statements must hold at the cut: what leaves one side enters the other, and both sides see the same pressure.
 
-### Two quantities, one condition per side
+If both numbers were prescribed to the detailed model, nothing would be left for the arteries to say. So each side receives one number and answers with the other. A review states the rule for the usual flows, which are slower than the pressure wave: each model needs one condition on each side [Shi et al. 2011, Multi-scale modelling]. An example in the same review is the filling of a left ventricle. There the lumped model gave the pressure [Shi et al. 2011, Multi-scale modelling], and the detailed model answered with the flow.
 
-At a cut $\Gamma$ a 3D model has a whole field of velocities and tractions. A 0D model has two numbers. They are joined through averages:
+Who gives which number? The simplest choice follows the lumped model. If a store lies at the border, its volume, and with it its pressure, is known at every moment. It then gives the pressure and waits for the flow. If the inertia of a column of blood lies at the border, its flow is known, and it waits for the pressure.
 
-$$
-Q = \int_\Gamma \boldsymbol u\cdot\boldsymbol n\,\mathrm dA, \qquad \bar p = \frac1A\int_\Gamma p\,\mathrm dA .
-$$
+### What one number leaves open
 
-Conservation of mass requires the same $Q$ on both sides. The balance of force requires the same pressure, in a sense made precise below. As long as the blood moves more slowly than the pulse wave (cm3), which is the usual case, one condition has to be set for each side [Shi et al. 2011, Multi-scale modelling]. If the circuit prescribes the pressure, the 3D model returns the flow, and the reverse. In one study of the filling of the left ventricle [Shi et al. 2011, Multi-scale modelling], the circuit supplied the pressure and the 3D model the flow [Shi et al. 2011, Multi-scale modelling].
+For the lumped model, one pressure and one flow are everything. For a model in three dimensions they are little. A flow of 84 mL/s does not say how fast the blood moves in the middle of the vessel and how fast near the wall. A pressure of 90 mmHg does not say whether it is the same over the whole cross-section. The missing part has to be assumed. Usual assumptions are the speeds of a pulsating flow in a long tube [Shi et al. 2011, Multi-scale modelling], or a pressure that is even over the cross-section.
 
-### The missing distribution
+Such an assumption is false near a bend or a branch. It is therefore made at some distance from the place of interest. How long a flow needs to develop in a straight tube is calculated in Lecture 2 §4, and what happens when blood flows back through an open end is explained in Lecture 5 §4.
 
-A flow rate says nothing about the velocity profile, so it is insufficient as a condition for a 2D or 3D model [Shi et al. 2011, Multi-scale modelling]. The condition is called defective. It can be completed in three ways:
+At the wall of a heart chamber the exchange has the same form. The lumped model of the blood gives one pressure for the whole inner surface, and the wall answers with the volume that it encloses. One even pressure is the common choice [Brown et al. 2025, Section 5.2 Mechanical boundary conditions]. The model then knows how much blood the chamber moves, and nothing about how the blood flows inside.
 
-- assume a profile, for which the oscillating profile of a long tube (cm4) is considered admissible [Shi et al. 2011, Multi-scale modelling],
-- enforce the flow rate with a Lagrange multiplier, one of two published approaches [Shi et al. 2011, Multi-scale modelling], which then acts as a uniform traction,
-- prescribe the mean pressure as a uniform traction and let the profile develop (Shi et al. 2011).
+### Which pressure
 
-The third way is the usual one at outlets. It assumes nothing about the profile, and its consequences for inflow are described in cm5.
+A pressure gauge that faces the stream shows more than one that lies along the wall, because it also stops the moving blood. The first shows the *total* pressure, the second the *static* pressure. When two models are joined, both have to mean the same one.
 
-### Static or total pressure
+In the wide aorta of our adult the choice hardly matters. At the peak of the flow the two pressures differ by 0.8 mmHg.Pressure that the motion stands for \| At the peak 367 mL/s through 8.04 cm² gives 0.456 m/s \| ½ × 1060 × 0.456² Pa = 110 Pa = 0.83 mmHg If the same flow has to pass an opening of half the diameter, the difference is 13 mmHg.The same flow at half the diameter \| A quarter of the area, four times the speed: 1.82 m/s \| 4² = 16 times the pressure: 16 × 0.83 = 13 mmHg A border should therefore not lie in a narrow place, such as a valve or a narrowed vessel.
 
-Multiplying the momentum equation by the velocity shows which power a 3D region passes through the cut. For a uniform pressure it is
+At each border one model gives the flow and the other the pressure. Everything else that a detailed model needs there is an assumption, so place the border away from narrow places and away from the region you ask about.
 
-$$
-P = \int_\Gamma \left(p + \tfrac12\rho|\boldsymbol u|^2\right)\boldsymbol u\cdot\boldsymbol n\,\mathrm dA = Q\left(\bar p + \alpha_k\,\tfrac12\rho U^2\right), \qquad U = Q/A .
-$$
+## 2. Exchange step by step
 
-The second form assumes a velocity normal to the cut and leaves out the small work of the viscous stresses. The factor $\alpha_k = \frac1A\int_\Gamma (u_n/U)^3\,\mathrm dA$, with the normal velocity $u_n$, describes the profile. It is 1 for a flat and 2 for a parabolic one (ours). A compartment of a circuit has no kinetic energy and accounts for the power $Q\,\bar p$. If the static pressures agree, the term with $U^2$ leaves the 3D region and enters nothing. If the total pressures agree, $\bar p_{0D} = \bar p + \alpha_k\tfrac12\rho U^2$, the power is preserved.
+**In short.** Two programs can run in turns, each with the last value of the other. The answer then always comes a little late. In the arrangement that we calculate, a time step that is too long makes the calculation fail: each correction is larger than the error that it should remove, and the error grows. In other arrangements a shorter step does not help. For 5 cm of a rigid aorta, with one exchange per step, our calculation gives about 20 ms as the longest step. If the exchange is repeated within each step until both agree, the limit is only half as long, unless the corrections are damped. A stable step can still be an inaccurate one.
 
-| Cut, at a peak flow of 367 mL/s | Mean speed $U$ | $\tfrac12\rho U^2$, flat profile |
-|---------------------------------|--------------------|-----------------------|
-| Ascending aorta, 32 mm          | 0.46 m/s           | 0.83 mmHg             |
-| The same flow through 16 mm     | 1.82 m/s           | 13.2 mmHg             |
+### An example by hand
 
-Kinetic term at an interface (ours). Halving the diameter multiplies it by 16.
-
-In the wide healthy aorta the difference is about 1% of the arterial pressure and can be neglected. At a narrow cut it cannot. Both choices describe a physical situation. Blood that flows from a wide reservoir into a vessel loses static pressure as it speeds up, so the *total* pressure of the reservoir belongs at the inlet. Blood that flows out into a wide space dissipates its kinetic energy there, so the *static* pressure belongs at the outlet. One model of a surgical conduit made this distinction, with the total pressure upstream [Shi et al. 2011, Multi-scale modelling] and the static pressure downstream [Shi et al. 2011, Multi-scale modelling]. The better remedy is a cut at a wide and straight part of the vessel.
-
-### Interfaces with tissue
-
-A heart chamber meets the circuit at the inner surface of its wall. The circuit usually sees the wall only through the volume $V$ of the cavity, and the wall sees the blood as a spatially uniform pressure [Brown et al. 2025, Section 5.2 Mechanical boundary conditions]. The pair of coupling variables is then volume, or its rate, and pressure [Brown et al. 2025, Section 6.3 Circulatory dynamics]:
+Let 5 cm of a rigid aorta stand for the detailed model. Its blood has inertia, and a pressure difference is needed to speed it up. With the flow $Q$, the pressures $p_{\mathrm{in}}$ and $p_{\mathrm{out}}$ at the two ends, the inertance $L$, and a small resistance $R$,
 
 $$
-\frac{\mathrm dV(\boldsymbol d)}{\mathrm dt} = Q_{\mathrm{in}}(p) - Q_{\mathrm{out}}(p),
+L\,\frac{\mathrm dQ}{\mathrm dt} + R\,Q = p_{\mathrm{in}} - p_{\mathrm{out}}, \qquad p_{\mathrm{out}} = Z_c\,Q + p_C .
 $$
 
-where $\boldsymbol d$ is the displacement of the wall. The mass balance of the chamber [Inverse analysis of a 3D–0D closed-loop model, 3D–0D coupled cardiovascular forward model, ‘Coupling conditions’] is the coupling condition, and the unknown $p$ is what enforces it. While all valves of the chamber are closed, the right-hand side is zero. No circuit element then determines the pressure. It takes whatever value keeps the volume constant, which is the role of a Lagrange multiplier.
+The second equation is the lumped model behind the cut, a Windkessel with the entrance resistance $Z_c = 0.05$ mmHg·s/mL and the pressure $p_C$ of its store (see Lecture 3 §2). The inertance of the segment is 0.0005 mmHg·s²/mL,Inertance of the segment \| Density × length ÷ cross-section: 1060 × 0.05 ÷ (8.04 × 10⁻⁴) Pa·s²/m³ \| = 0.0005 mmHg·s²/mL and for $R$ we take 0.001 mmHg·s/mL. The inlet pressure is given.
 
-## 2. Exchange in time
+Now two programs share the work. The first advances the segment by a time step $\Delta t$, always with the flow at the end of the step in its own equation. For $p_{\mathrm{out}}$ it uses what the second program reported last, a value from the step before. This is one exchange per step.
 
-**In short.** Two programs can be run in turn. The flow program computes a flow, the circuit program answers with a pressure, and this pressure is used in the next step. The answer is then always one step late. If the step is too long, the flow overshoots, the pressure corrects too strongly in the opposite direction, and the calculation fails. Solving for both at once removes this limit. It does not remove the error of a long step.
-
-### An example that can be run by hand
-
-Let a rigid segment of the ascending aorta stand in for the 3D model. Only its inertance $L_3$ and its resistance $R_3$ matter for the total flow:
+What happens to a small error $e$ in the flow? The store hardly notices it, so leave $p_C$ alone for the moment. The old error has raised the outlet pressure by $Z_c\,e_{\mathrm{old}}$, and the segment reacts:
 
 $$
-L_3\frac{\mathrm dQ}{\mathrm dt} + R_3 Q = p_{\mathrm{in}} - p_{\mathrm{out}}, \qquad p_{\mathrm{out}} = Z_c Q + p_C .
+\frac{L}{\Delta t}\,(e_{\mathrm{new}} - e_{\mathrm{old}}) + R\,e_{\mathrm{new}} = -Z_c\,e_{\mathrm{old}}
+\quad\Rightarrow\quad
+\frac{e_{\mathrm{new}}}{e_{\mathrm{old}}} = \frac{L/\Delta t - Z_c}{L/\Delta t + R} .
 $$
 
-The right part is the three-element Windkessel of cm2, with its proximal resistance $Z_c$ and the pressure $p_C$ of the compliance $C$. For 5 cm of a 32 mm vessel, $L_3 = \rho\ell/A = 0.0005$ mmHg·s²/mL. The resistance is small, and 0.001 mmHg·s/mL is our choice. $Z_c$ is 0.05 mmHg·s/mL.
+| Time step | $L/\Delta t$ | Factor per step | What the error does                 |
+|:----------|:--------|:----------------|:------------------------------------|
+| 5 ms      | 0.100   | 0.50            | halves in every step                |
+| 10 ms     | 0.050   | 0.00            | disappears at once                  |
+| 15 ms     | 0.033   | −0.49           | changes its sign and shrinks        |
+| 30 ms     | 0.017   | −1.89           | changes its sign and almost doubles |
 
-The inlet pressure is given, and the segment is advanced with an implicit (backward Euler) step. It remains to decide which $p_{\mathrm{out}}$ it receives.
+One exchange per step at the outlet of the rigid segment. Our calculation, without the store.
 
-*Explicit coupling* uses the value of the previous step, $p_{\mathrm{out}} = Z_cQ^n + p_C^n$. Neglect the compliance for the moment, so that $p_C$ is constant. An error in the flow then develops without driving pressure, $L_3(Q^{n+1} - Q^n)/\Delta t + R_3Q^{n+1} = -Z_cQ^n$. Solving for $Q^{n+1}/Q^n$ gives the factor per step
+At 5 ms the outlet pushes back gently.Factor per step at 5 ms \| Inertance ÷ step: 0.0005 ÷ 0.005 = 0.100 \| (0.100 − 0.050) ÷ (0.100 + 0.001) = 0.50 At 30 ms the late answer acts for so long that it turns the error around and makes it larger.Factor per step at 30 ms \| Inertance ÷ step: 0.0005 ÷ 0.030 = 0.0167 \| (0.0167 − 0.050) ÷ (0.0167 + 0.001) = −1.89 After ten such steps it is more than five hundred times as large.
 
-$$
-g = \frac{L_3/\Delta t - Z_c}{L_3/\Delta t + R_3}.
-$$
+### Where the limit lies
 
-| $\Delta t$ | $L_3/\Delta t$ | $g$ | Behaviour of an error |
-|---------|---------|---------|-----------------------|
-| 5 ms    | 0.100   | 0.50    | Decays                |
-| 10 ms   | 0.050   | 0.00    | Removed at once       |
-| 15 ms   | 0.033   | −0.49   | Oscillates and decays |
-| 30 ms   | 0.017   | −1.89   | Oscillates and grows  |
+The error stops shrinking when the factor reaches −1. In our example this happens at a step of about 20 ms.Longest stable step \| The factor is −1 if 0.0005 ÷ step − 0.050 = −(0.0005 ÷ step + 0.001) \| 2 × 0.0005 ÷ (0.050 − 0.001) \| = 0.0204 s = 20.4 ms With the store included the limit is 18 ms.
 
-Explicit coupling without the compliance (ours).
-
-*Implicit coupling* uses $p_{\mathrm{out}} = Z_cQ^{n+1} + p_C^{n+1}$. The resistance of the circuit joins the denominator, $g = (L_3/\Delta t)/(L_3/\Delta t + R_3 + Z_c)$, which lies between 0 and 1 for every step.
-
-### The step limit
-
-Setting $g = -1$ gives $\Delta t < 2L_3/(Z_c - R_3)$ for $Z_c > R_3$, here 20.4 ms, and no limit for $Z_c \le R_3$. This second statement holds only without the compliance. With it (ours, distal resistance neglected),
+The number can be remembered without the formula. It equals the time in which a pulse wave of 5 m/s would run through 5 cm of aorta and back.A pulse wave to the end and back \| 2 × 0.05 m ÷ 5 m/s = 0.02 s In our rigid segment no wave travels. The two times agree because the entrance resistance was chosen to fit an elastic aorta of the same width, as is usual. With inertance and entrance resistance written out, and the small $R$ left out,
 
 $$
-\Delta t_{\max} = C\left[-(Z_c - R_3) + \sqrt{(Z_c - R_3)^2 + 4L_3/C}\,\right].
+\frac{2L}{Z_c} = \frac{2\,\rho\,\ell/A}{\rho\,c/A} = \frac{2\,\ell}{c}\,,
 $$
 
-For the example this is 18.2 ms, and simulations on both sides of the limit confirm the value (Figure 1). For $Z_c = R_3$ the limit is $2\sqrt{L_3C} = 55$ ms. Three consequences follow.
+with the density $\rho$, the length $\ell$, the cross-section $A$, and the wave speed $c$. Two things follow for this arrangement:
 
-- *The limit has a physical meaning.* If $Z_c = \rho c/A$ is the characteristic impedance of the same vessel and $R_3 \approx 0$, then $2L_3/Z_c = 2\ell/c$. This is the time a pulse wave needs to travel through the segment and back, here 20 ms. A segment of 1 cm allows only about 4 ms.
-- *A resistive outlet is worse.* If the outlet is a pure resistance of 1.0 mmHg·s/mL, the whole arterial resistance, the limit falls to 1.0 ms.
-- *Inertia inside helps and resistance outside harms.* This is the reverse of the added-mass problem in cm5. There the fluid load is proportional to the acceleration of the wall, so that the step size cancels. Here the load is proportional to the flow, and a short enough step always works as long as $L_3 > 0$.
+- **A shorter segment needs shorter steps.** It holds less blood, so less inertia resists the late answer. With 1 cm the limit is about 4 ms.
+- **A higher resistance at the outlet needs shorter steps.** If the outlet had no store and carried the whole resistance of the circulation, 1.00 in place of 0.05, the limit would be 1 ms.The whole resistance at the outlet \| 2 × 0.0005 ÷ (1.00 − 0.001) = 0.001 s
 
-The numbers belong to this arrangement: a rigid region with a given inlet pressure, a backward Euler step, and an outlet pressure from the previous step. Extrapolating the outlet pressure from the last two steps lowers the limit from 18 to 6 ms. If the *inflow* is prescribed and there is one outlet, the outlet flow is fixed and this instability cannot occur. With several outlets it acts on the division of the flow. If the exchange is reversed, so that the circuit returns the flow and the 3D model the pressure, short steps are the unstable ones (ours).
+The rule belongs to a rigid segment with a given pressure at its inlet. If the flow at the inlet is given and there is only one outlet, the flow at the outlet is fixed as well, and this error cannot arise. With an elastic wall the limit depends on the grid of the detailed model and can be far shorter, as the box below shows.
 
-**Figure 1.** Explicit coupling fails above a step that the segment and the outlet determine. *Try:* raise the time step in the explicit scheme until the flow starts to alternate and then diverges, and switch to the implicit scheme at the same step. Then shorten the segment. The exact solution is known, because the inlet pressure was computed from it. A rigid segment without spatial resolution and with a given inlet pressure stands in for the 3D model.
+Why does a shorter step help here at all? The late answer is the pressure at a resistance, and its size does not depend on the step. What holds against it is the inertia divided by the step, $L/\Delta t$, and this grows when the step becomes shorter. In other arrangements the late answer is itself an inertia. If the lumped model receives the pressure and returns the flow, a shorter step therefore makes our example worse. If a light vessel wall carries heavy blood, both sides are inertias. For short steps the step then cancels, and only their ratio counts (see Lecture 5 §5).
 
-### Accuracy before stability
+### Repeating the exchange, or solving together
 
-The stable range is not the accurate range. The table compares both schemes with the exact solution of the equations.
+It seems safer to repeat the exchange within each step until both programs agree. For long steps this is so only if the corrections are damped. A repetition starts from the pressure that the other program has just returned. In our example it multiplies the remaining error by $-Z_c/(L/\Delta t + R)$. This number has to stay above −1, and it does so only up to about 10 ms, half the limit of the single exchange.Longest step for the repeated exchange \| One repetition multiplies the error by −0.050 ÷ (0.0005 ÷ step + 0.001) \| Its size is 1 at 0.0005 ÷ (0.050 − 0.001) = 0.0102 s So at a step of 10 ms, with the store included, the single exchange is stable and the repeated one runs away. The usual remedy is to apply only a part of each correction.
 
-| $\Delta t$ | Explicit | Implicit |
-|---------|----------|----------|
-| 1 ms    | 0.4%     | 0.2%     |
-| 5 ms    | 1.8%     | 0.9%     |
-| 10 ms   | 3.7%     | 1.7%     |
-| 15 ms   | 5.9%     | 2.4%     |
+| Way                                        | What happens in one step                               | Longest step in our example |
+|:-------------------------------------------|:-------------------------------------------------------|:----------------------------|
+| One exchange                               | the segment uses the pressure of the step before       | 18 ms                       |
+| Repeated exchange                          | both programs run again until they agree               | 9 ms                        |
+| Repeated exchange, half of each correction | the same, but each new pressure is moved only half-way | just under 24 ms            |
+| Solved together                            | both unknowns stand in one system of equations         | no limit                    |
 
-Error of the flow in per cent of its peak, root mean square over twelve beats (ours). The average includes diastole, when the flow is zero. During ejection alone the explicit values are about 1.6 times and the implicit ones about 1.4 times as large.
+Four ways to join the segment to its outlet, with the store included. Our calculation.
 
-Up to about 10 ms both errors grow in proportion to the step. Close to its limit the explicit one grows faster, to 13% at 18 ms. The largest momentary errors occur where the ejection starts and stops abruptly. At 5 ms they are about 5% of the peak in both schemes. Implicit coupling thus removes the limit and, in this example, about half of the average error. Up to a step of 5 ms it does not reduce the largest momentary error. The error of the first-order step remains.
+If both models are solved together, the late answer disappears, and with it this limit. The price is that one program has to know the equations of the other. For a lumped model this price is small, because within one step its pressure rises in proportion to the new flow. If each outlet has a linear lumped model of its own, two numbers per outlet describe it. A published model of the whole heart is solved as one system with its circulation [Inverse analysis of a 3D–0D closed-loop model, 3D–0D coupled cardiovascular forward model, ‘Discretization and solution’]. Another whole-heart model uses one exchange per step, with flows from the step before [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical scheme for the coupled CFD problem’]. Its step for the flow is 0.1 ms [Zingaro et al. 2023b, Table 1], far below the limit of our example. On a fine mesh the flow in three dimensions often needs steps below a millisecond anyway, because the blood should cross about one cell per step (see Lecture 10 §6).
 
-### Three ways to be implicit
+**Figure 1.** **Above a certain step the late answer makes the error grow.** Flow and outlet pressure over the first beat. The thick grey line is the exact solution. The thin line is computed with one exchange per step (“one old value”) at 17 ms, just below the limit: the flow swings around the solution, and settles. *Try:* go above 18 ms and watch it run away. Go down to 10 ms, where one exchange is calm, and choose “repeated”. Then choose “both together” at a long step: it stays stable, and it still misses the exact curve. *Simplified:* a rigid segment without any detail inside, with a given pressure at its inlet. Our calculation.
 
-*Monolithic.* All unknowns are solved together. For a 0D model connected to several outlets [Hirschvogel et al. 2024, Section 2.3 Preconditioning and Linear Solution, ‘2.3.1 Schur Complement Preconditioner S…], the matrix acquires entries between boundaries that are far apart, which the linear solver has to handle (cm8). A published model of all four heart chambers [Inverse analysis of a 3D–0D closed-loop model, Introduction] with a closed circuit is solved with one monolithic Newton–Raphson scheme [Inverse analysis of a 3D–0D closed-loop model, 3D–0D coupled cardiovascular forward model, ‘Discretization and solution’].
+### Stable is not accurate
 
-*Condensed.* The circuit is eliminated. At the level of one step it is a linear relation $p_{\mathrm{out}} = a\,Q^{n+1} + b$, and the number $a$ is added to the outlet of the 3D model. The circuit’s stiffness contribution is condensed into the fluid matrix [Hirschvogel et al. 2024, Section 1 Introduction]. The pressure and velocity at the outlet then remain unknowns of the solution [Vignon-Clementel et al. 2006, 2.4.2. Impedance boundary condition]. The authors of this approach report that implicit coupling improves convergence, above all with several outlets [Vignon-Clementel et al. 2006, 1. Introduction]. This is experience and not a measurement.
+A stable calculation can still be wrong. In our example the exact flow is known, because we computed the inlet pressure from it. The table compares both ways with it.
 
-*Repeated exchange.* The two programs are called several times within a step until the pressure no longer changes. The result of one exchange is the input of the next, which is a fixed-point iteration. One exchange multiplies the error of the pressure by about $-Z_c\Delta t/(L_3 + R_3\Delta t)$. In the example this has a size below 1 only for $\Delta t < L_3/(Z_c - R_3)$, *half* the limit of explicit coupling, or 9.1 ms with the compliance. At 10 ms the single explicit exchange is stable, and the repeated exchange diverges (ours). Applying only half of each correction, the relaxation of cm5, repairs the example up to 23.9 ms.
+| Time step | One exchange per step | Solved together |
+|:----------|:----------------------|:----------------|
+| 1 ms      | 0.4%                  | 0.2%            |
+| 5 ms      | 1.8%                  | 0.9%            |
+| 10 ms     | 3.7%                  | 1.7%            |
+| 18 ms     | 13%                   | 2.9%            |
 
-With a 0D partner the condensed form costs little, because the circuit reduces to two numbers per outlet, or to a small matrix and a vector if it connects the outlets. With valves these are recomputed in each iteration.
+Error of the flow in per cent of its peak, as the root mean square over twelve beats. Our calculation.
 
-#### Other schemes and arrangements (research level)
+Solving together halves the error at short steps. It does not remove the rest, which comes from the time step of the segment itself. A calculation that runs smoothly at 18 ms is therefore no proof that 18 ms is short enough. Halve the step and see whether the result still changes.
 
-| Step of the segment, outlet pressure         | Limit with compliance | Without |
-|----------------------------------------------|-----------------------|---------|
-| Backward Euler, old value (the example)      | 18.2 ms               | 20.4 ms |
-| Trapezoidal, old value                       | 17.9 ms               | 20.0 ms |
-| Forward Euler, old value                     | 17.6 ms               | 19.6 ms |
-| Second-order backward differences, old value | 33.3 ms               | 40.8 ms |
-| Backward Euler, extrapolated value           | 6.4 ms                | 6.7 ms  |
+An elastic segment, and other ways round
 
-Limit of one explicit exchange per step, for the segment and circuit of the example (ours). The compliance is always advanced implicitly.
+This box shows how far the limit of 20 ms can be carried over to other arrangements. All numbers are ours.
 
-**Relaxation.** With the share $\omega_r$ of each correction, one repeated exchange multiplies the error by $1 - \omega_r\,[1 + Z_c\Delta t/(L_3 + R_3\Delta t)]$, here without the compliance. Its size must stay below 1.
+**Elastic wall.** We gave the segment an elastic wall with the same wave speed, divided it into pieces, and kept one exchange per step.
 
-**Reversed exchange.** The circuit receives the old pressure $p^n$ and returns $Q^{n+1} = (p^n - p_C)/Z_c$, and the segment returns the new pressure. Without the compliance the step matrix has the eigenvalue $-1$ at the same step $2L_3/(Z_c - R_3)$. Now the exchange is stable above this value and unstable below it, as in the added-mass problem.
+| Pieces | Entrance resistance fits the vessel | Entrance resistance twice as large |
+|:-------|:------------------------------------|:-----------------------------------|
+| 1      | about 20 ms                         | about 10 ms                        |
+| 5      | about 15 ms                         | about 2.7 ms                       |
+| 20     | about 11 ms                         | about 0.7 ms                       |
 
-**Given inflow, two outlets.** The inlet pressure adjusts so that the flows of both branches add up to the inflow. Only a disturbance that moves flow from one branch to the other remains. It obeys the equation of the example with the sums of both inertances, resistances, and impedances, so the limit without compliance is twice the sum of the $L_3$ divided by the sum of the $Z_c - R_3$.
+Longest stable step for an elastic segment of 5 cm.
 
-## 3. What to place around a three-dimensional region
+Now a change at the outlet first moves only the blood in the last piece, and the rest of the segment learns of it later. If the outlet fits the vessel, the limit falls slowly. If the outlet resists more, the last piece decides, and a finer grid needs shorter steps. So the time of a wave through the whole segment is a rule for the rigid case only.
 
-**In short.** The surroundings of a detailed region can be a given pressure, a small circuit at each outlet, a model with travelling waves, or a closed circulation with a heart. Each step answers one more question. The small circuit lets the flow distribute itself according to the demand of the organs. The wave model lets the pulse leave the region without an artificial echo. The closed circulation lets the heart react.
+**The other way round.** If the lumped model receives the pressure and returns the flow, our example runs away for all steps shorter than 20 ms. If a joined calculation fails and shorter steps do not help, check which side gives which number.
 
-All surroundings can be written as one relation between the pressure and the flow at the cut:
+**Chambers of the heart.** For these, a review warns that a loose exchange with the circulation can become unstable [Brown et al. 2025, Section 6.3 Circulatory dynamics].
 
-$$
-p_{\mathrm{out}}(t) = \underbrace{Z\,Q(t)}_{\text{immediate}} + \underbrace{p_{\mathrm{past}}(t)}_{\text{history of the same cut}} + \underbrace{p_{\mathrm{others}}(t)}_{\text{other cuts and the heart}} .
-$$
+A limit for the time step belongs to one arrangement of the exchange. Before you carry it over, ask what is given at the inlet, which side returns which number, and whether the wall moves.
 
-| Surroundings   | $Z$ | $p_{\mathrm{past}}$                    | $p_{\mathrm{others}}$                     | What it adds                    |
-|----------------|---------|----------------------------|-----------------------------|---------------------------------|
-| Given pressure | 0       | 0                          | Prescribed                  | Nothing                         |
-| Resistance     | $R$ | 0                          | 0                           | Distribution of the mean flow   |
-| Windkessel     | $Z_c$ | Pressure of the compliance | 0                           | Pulse pressure, diastolic decay |
-| 1D vessel      | $Z_c$ | Waves that return later    | 0                           | Reflections at the right time   |
-| Closed circuit | $Z_c$ | Compartment pressures      | Heart, other outlets, veins | Response of the heart           |
+With one exchange per step, our rigid segment tolerates steps up to about the time in which a wave would run to its end and back. If the exchange is repeated without damping, it tolerates half of that. Neither limit tells you whether the result is accurate.
 
-Models around a 3D region in one common form (ours, for small disturbances in the 1D row).
+## 3. Which surroundings
 
-The immediate part $Z$ in the second column dominates the limit of explicit coupling, so the limit of §2 extends beyond its example. A 1D vessel answers a sudden change of flow with its characteristic impedance until the first reflection returns. For steps shorter than this time, $2\ell_1/c$ for a 1D vessel of length $\ell_1$, the limit $2L_3/(Z_c - R_3)$ of §2 therefore applies to a 1D outlet with the same $Z_c$ as well, in the same arrangement.
+**In short.** The question decides how much of the circulation belongs in the model. A quantity may be prescribed if it is known for the state in question, because it was measured there or because it does not answer to what is changed. If it does answer and its new value is not known, the part that produces it has to be in the model. The heart also touches other tissue, and this contact is a border too.
 
-### From a given pressure to a circuit
+### The question decides
 
-If all outlets have the same pressure, the flow divides according to the resistance of the modelled branches alone [Vignon-Clementel et al. 2006, 1. Introduction]. In reality most of the resistance lies downstream, outside the model. The source calls closed-loop models optimal and 0D or 1D outlet models the simpler approach [Vignon-Clementel et al. 2006, 1. Introduction]. cm2 gives the rule for $Z_c$ and the distal resistance. It also notes that compliance already contained in a moving 3D or 1D wall has to be subtracted from that of the outlet circuit.
+A detailed model can be closed off in several ways. One can prescribe a measured flow, add a Windkessel to each outlet, or close the whole circle with a second heart chamber and the lungs. More surroundings mean more numbers that somebody has to find. A review puts it plainly: no single model suits every application [Shi et al. 2011, Conclusions and Recommendations].
 
-### 3D–1D–0D
+A simple test helps. Name the change you want to study, and ask of every prescribed quantity: would it stay the same? The flow into the aorta stays the same if you only compare two ways to compute the friction at the wall. It does not stay the same if you narrow the arteries behind it.
 
-A 1D vessel between the 3D region and the circuit serves to reduce the cost and to remove the effect of outgoing waves [Shi et al. 2011, Multi-scale modelling]. The conditions at the cut are the same as at a junction of two 1D vessels in cm3: equal flow, equal total pressure (or equal mean pressure), and the information that travels towards the cut inside the 1D vessel. The far end of the 1D vessel receives a Windkessel. The loss of §1 does not carry over to this cut, because a 1D vessel has kinetic energy of its own. With equal mean pressure the power changes only if the area or the velocity profile differs between the two sides.
+| Question                                                                                       | Surroundings that are enough                     | What may be prescribed                        | What goes wrong with less                                       |
+|:-----------------------------------------------------------------------------------------------|:-------------------------------------------------|:----------------------------------------------|:----------------------------------------------------------------|
+| Pattern of the flow in one vessel at rest                                                      | outlets that divide the flow correctly           | measured flow at the inlet                    | a wrong division between the branches (see Lecture 3 §5)        |
+| Pressure in the arteries for a known flow                                                      | a Windkessel at each outlet                      | flow at the inlet                             | the level of the pressure is an input and no result             |
+| Answer of the heart to a new load, heart rate, or strength, as long as the nerves do not react | a closed loop with both ventricles and the lungs | heart rate and amount of blood                | the pump obeys, whatever the load (see Lecture 3 §4)            |
+| Flow in the arteries of the heart muscle                                                       | also the pressure of the contracting muscle      | pressures in aorta and ventricle, if measured | the flow peaks in the wrong part of the beat (see Lecture 3 §5) |
+| Standing up, loss of blood, effort                                                             | also the nerves                                  | the change itself                             | the pressure falls too far (§6)                                 |
+| Weeks to years                                                                                 | also growth                                      | the slow change of the load                   | the wall keeps its size (see Lecture 9)                         |
 
-Such a cut reflects waves if $Z_c$ differs between the two sides, and also if the 3D region is rigid, because it then has inertia and no compliance. A rigid insert of length $\ell$ in a long elastic tube of the same diameter reflects the share
+Questions and the smallest surroundings that can answer them. Each row assumes that the rows above it are fulfilled where they apply.
 
-$$
-|\mathcal R| = \frac{x}{\sqrt{1 + x^2}}, \qquad x = \frac{\pi f\ell}{c}
-$$
+One part of the third row, that a prescribed flow is not enough, can be seen in a calculation from the lecture notes of Formaggia and Veneziani. They computed the pressure waves in 55 arteries twice, once with a prescribed condition at the entrance of the aorta, as is usual, and once with a lumped ventricle. Then they closed some of the arteries. With the prescribed condition, the authors write, the result showed too little of the extra load on the heart [Blood flow lecture notes, Warsaw 2005, 5.3. Coupling 0D and 1D Models]. The heart model could react to the closed arteries, and a prescribed condition cannot. Their model had one ventricle and no closed loop, so it does not show what the right heart and the lungs add. Our own comparison of two loops in §4 gives an idea of it, although their veins differ as well.
 
-of an incoming wave of frequency $f$ (ours, no friction, small waves). For 5 cm and 5 m/s this is 4% at the heart rate and 30% at 10 Hz. A rigid region thus distorts the steep parts of the pulse although all interface conditions are met. The correct description of wave reflection [Shi et al. 2011, Conclusions and Recommendations] belongs to the matching.
+### What lies around the heart
 
-### 3D–0D with a closed loop
+Blood is not the only neighbour of the heart. It lies in a thin, tough bag, the *pericardium*, and next to the lungs, the ribs, and the diaphragm. A model that lets the outer surface of the heart move freely leaves all of them out.
 
-In a closed circuit every outlet pressure depends on every other one through the veins and the heart. A change in one vessel can then alter the stroke volume. An example is a model of one patient’s large arteries, joined to a left heart, arterioles, and veins, without a pulmonary circulation [Tilt test in a coupled 3D–0D model, 2015, Closed-loop model of the systemic circulation]. §6 returns to its results (Tilt test in a coupled 3D–0D model, 2015).
+In one simulated heart with and without this support, the support lowered the highest pressure and the ejection fraction of both ventricles [Brown et al. 2025, Section 5.2 Mechanical boundary conditions, ‘Pericardial BCs’], and helped the atria to fill. In another simulation study it brought the motion of the heart closer to that seen by magnetic resonance imaging (MRI) [Brown et al. 2025, Section 5.2 Mechanical boundary conditions, ‘Pericardial BCs’] than a simulation without it. How stiff the support is at each place mattered less for the pump as a whole in one further simulation study: the local deformation reacted strongly, and the stroke volume hardly did [Brown et al. 2025, Section 5.2 Mechanical boundary conditions, ‘Pericardial BCs’]. We know these three results through a review, which does not say how many hearts the second and the third study simulated (Brown et al. 2025).
 
-No model suits every application [Shi et al. 2011, Conclusions and Recommendations]. Outlet circuits suffice for a local flow pattern at a measured inflow. A 1D part is needed if the timing of reflected waves matters. A closed loop is needed if the intervention can change the output of the heart, as a change of total resistance does.
+There is one more hidden neighbour: the pressure at the moment of the image. A heart in a scanner is filled with blood and already stretched. No image of a living heart shows its shape without load directly [Brown et al. 2025, Section 2 Anatomical model construction]. A model that takes the imaged shape as unloaded, and then applies the pressure, stretches the wall twice. The unloaded shape has to be estimated from the image and the pressure. The result carries the uncertainty of both.
 
-## 4. A ventricle in a closed circulation
+For every quantity that you prescribe, ask whether it would stay the same after the change you study. If not, prescribe a value that was measured after the change, or put the part of the body that produces it into the model.
 
-**In short.** A heart that is connected to a closed circulation no longer pumps a prescribed amount. How much it ejects depends on how much returns to it and on the pressure it has to overcome. After a change, the first beats differ from each other, and the left and the right side of the heart may pump different amounts. The blood then shifts between the lungs and the body until both sides agree. Only the repeating beat at the end is a result of the model.
+## 4. A loop that repeats
 
-### The loop
+**In short.** In a closed loop the calculation starts from a guess and runs beat after beat until every beat looks like the one before. In our loop with both ventricles and the lungs this takes about five beats from our guess, and typically seven from a random start. The pressure can look finished while the two sides of the heart still pump different amounts. The beats correct a wrong distribution of the blood. Without nerves they never correct a wrong amount.
 
-The smallest loop that contains both sides of the heart has six volumes: two ventricles, systemic arteries and veins, and pulmonary arteries and veins. Each volume changes by inflow minus outflow. For the left ventricle, with $(x)_+ = \max(x, 0)$ for a valve that lets blood pass in one direction only,
+### Six stores in a circle
 
-$$
-\frac{\mathrm dV_{lv}}{\mathrm dt} = \frac{(p_{pv} - p_{lv})_+}{R_v} - \frac{(p_{lv} - p_{ao})_+}{R_v}, \qquad p_{lv} = E(t)\,(V_{lv} - V_0) .
-$$
+Lecture 3 §4 closed a loop with one ventricle, the arteries, and the veins. Now the right ventricle and the lungs join, and the circle has six stores: left ventricle, arteries of the body, veins of the body, right ventricle, arteries of the lungs, and veins of the lungs. Each store changes by what flows in minus what flows out. Both ventricles become stiffer and softer in each beat, and four valves let the blood pass in one direction only.
 
-A 3D ventricle replaces the second equation and leaves the rest unchanged. The elastance rises and falls along a double Hill curve [Fu et al. 2020, The Heart, ‘Ventricle’], with its maximum at 0.2 s plus 0.15 periods [Fu et al. 2020, The Heart, ‘Ventricle’], here 0.325 s. This formula comes from a model of patients with a congenital heart defect (Fu et al. 2020). The constants of the curve’s shape [Yusuf et al. 2026, Section 2.1 Deterministic Models, ‘2.1.1 Time-Varying Elastance Model’] are those of a review, as in cm2. The right heart, the lungs, and the blood volume are our choices (§9).
+**The adult in the larger loop.** Left ventricle, arteries, and resistances stay as in Lecture 3. For the right ventricle, the lungs, and the veins we chose values of the usual size. The amount of stressed blood, 640 mL, was then chosen so that the stroke volume is 70 mL. The left ventricle fills to 134 mL and empties to 64 mL, and the pressure in the aorta is 111 over 69 mmHg, with a mean of 90 mmHg.
 
-With them the left ventricle fills to 138 mL and ejects 73 mL, an ejection fraction of 0.53. The aortic pressure is 116 over 72 mmHg with a mean of 94. The ejection lasts 0.25 s and reaches 516 mL/s, shorter and faster than the prescribed flow of the running example (ours).
+These numbers are the settled values of our adult because we chose them so. That they look normal is no success of the model.
 
-### Preload and afterload
+What if the total resistance rises from 1.00 to 1.50, as in Lecture 3? The larger loop answers with a stroke volume of 60 mL and a mean pressure of 112 mmHg.Mean pressure in the larger loop \| 59.6 mL × 1.2 per second = 71.5 mL/s \| Pressure of the veins 5.1 mmHg: 5.1 + 1.50 × 71.5 = 112 mmHg The loop with one ventricle gave 53 mL and 103 mmHg. The left ventricle now fills to 134.5 mL, almost as before, and only empties less, to 75 mL. The blood that the arteries hold back is this time missing in the veins of the body and in the right ventricle. It is not missing in the veins of the lungs, which feed the left ventricle.
 
-Preload is the filling of the ventricle before it contracts, often expressed as the pressure in the atrium [Walley 2016, Classic ventricular function curves]. Afterload is the load against which it ejects. Output rises with preload [Walley 2016, Classic ventricular function curves], and a higher afterload lowers the whole curve [Walley 2016, Modified ventricular function curves]. In a closed loop neither is an input. Both follow from the blood volume, the resistances, the compliances, and the contraction.
+### The first beats
 
-| Change                     | Filled volume (mL) | Emptied volume (mL) | Stroke volume (mL) | Mean pressure (mmHg) |
-|----------------------------|--------------------|---------------------|--------------------|----------------------|
-| Reference                  | 138.4              | 65.0                | 73.3               | 94.2                 |
-| Stressed blood volume +10% | 151.2              | 70.6                | 80.6               | 103.6                |
-| Distal resistance +50%     | 138.9              | 76.0                | 62.9               | 116.7                |
-| Maximal elastance −50%     | 168.2              | 107.0               | 61.2               | 78.9                 |
+A program has to start somewhere. We spread the 640 mL over the six stores by a rough guess and let the loop run.
 
-Periodic states of the six-volume loop, without regulation (ours). The *stressed* volume is the part of the blood that stretches the vessels. Its reference value is 670 mL. All pressures, and all volumes above $V_0$, scale in proportion to it, as the second row shows.
+| Beat | Left ventricle ejects (mL) | Right ventricle ejects (mL) | Mean pressure in the aorta (mmHg) |
+|:-----|:---------------------------|:----------------------------|:----------------------------------|
+| 1    | 45                         | 46                          | 80                                |
+| 2    | 78                         | 70                          | 88                                |
+| 3    | 72                         | 69                          | 90                                |
+| 4    | 71                         | 70                          | 90                                |
+| 6    | 70                         | 70                          | 90                                |
 
-### What a higher resistance does
+The first beats of the larger loop from a guessed start. Our calculation.
 
-With 50% more resistance the stroke volume falls by 10.5 mL. In the six-volume loop the filled volume hardly changes (+0.5 mL), and the emptied volume rises by 10.9 mL. In the one-ventricle loop of cm2, where the systemic veins feed the left ventricle directly, the stroke volume falls by 16.1 mL and the filled volume by 12.2 mL (ours, same arteries and left ventricle, venous compliance 11 instead of 30 mL/mmHg).
+In the first beat both sides eject nearly the same amount, and both amounts are wrong. In the second they differ by 8 mL. This blood stays in the body and is missing in the lungs. This is no sign of disease. The loop is only moving the blood from where we put it to where it belongs. From the third beat on the mean pressure stays within half a per cent of its final value, while the left ventricle still ejects 2 mL more than the right.
 
-These differences of volume do not separate causes. A ventricle that fills less also empties to a smaller volume, and this hides a part of what the higher load does. The effects can be separated by a computation: raise the resistance, and add blood until the old filling is restored.
+So the pressure alone is a poor sign that a loop is finished. We tested this from 100 random distributions of the same blood. We asked when two beats in a row agree, for the mean pressure within 1%, and for each of the six volumes within 0.7 mL, which is 1% of the stroke volume. By this measure the volumes never settled before the pressure, and in 38 of 100 cases they settled later, by one to three beats. The count depends on the measure. If each volume only has to agree within 1% of itself, the volumes settle later in 9 cases and earlier in 7. In 22 cases the stroke volume was still more than 1% away from its final value when the pressure already repeated. It came within 1% after three to nine beats, in the middle case at beat seven, so our guess in the table was a good one. Without leaking valves or holes between the chambers, there is a simple test: left and right stroke volume have to agree, otherwise blood gathers somewhere [Brown et al. 2025, Section 5.1 Mechanical interactions among structures of the heart]. As the first beat shows, one beat of agreement is not enough.
 
-| Loop                                                                 | Change of stroke volume | Higher load at the old filling | Reduced filling |
-|----------------------------------------------------------------------|-------------------------|--------------------------------|-----------------|
-| Six volumes                                                          | −10.5                   | −10.7                          | +0.2            |
-| One ventricle, venous compliance 11                                  | −16.1                   | −10.2                          | −5.9            |
-| One ventricle, venous compliance 30, same stroke volume at the start | −14.3                   | −10.2                          | −4.1            |
+**Figure 2.** **Both sides of the heart agree only after several beats.** First panel: stroke volume of the two ventricles, beat by beat. Second panel: how far the left stroke volume and the mean pressure still are from the end state. *Try:* put more of the blood into the lungs at the start and compare the end state. Then change the amount of blood. Finally start from the end state of a slightly different heart. *Simplified:* six stores, no nerves, constant heart rate. Our calculation.
 
-Effect of 50% more distal resistance in mL, split in two steps (ours). In the opposite order the second row reads −9.2 and −6.9, with the same ranking.
+### What the beats never correct
 
-The direct effect of the load is thus about the same in both loops, 10 to 11 mL, and it is the larger part. The one-ventricle loop adds a loss through reduced filling, which the six-volume loop does not show with these parameters. The smaller venous compliance accounts for a part of this loss. The rest comes with the different path, in which no right heart and lungs lie between the systemic veins and the left ventricle.
+A closed loop without nerves keeps its stressed blood. However it is spread at the start, the end state is the same, and it depends on the amount. With 10% more stressed blood every pressure, every flow, and every stressed volume in our loop is 10% higher at the end, and no number of beats will bring them back. A published model of the whole heart is described as periodic whatever the start [Inverse analysis of a 3D–0D closed-loop model, 3D–0D coupled cardiovascular forward model, ‘Discretization and solution’]. This says that the beat will repeat, and not that every start leads to the same beat. In our loop another distribution leads to the same end state, and another amount of blood to a different one. The amount remains an input, and seldom a measured one.
 
-In the six-volume loop the right ventricle, too, ejects only the smaller stroke volume, and needs less filling to do so (details below).
+How many beats are enough depends on the slowest part. For the muscle and the circulation in a model of the whole heart, one group computed 20 beats and reported the last [Zingaro et al. 2023b, Section 4.1 Computational setup]. In a simulated branch with outlets that remember the past flow, the result repeated after about 6 beats, against 2 with a constant pressure at the outlets [Vignon-Clementel et al. 2006, 3. Results]. With nerves it takes longer still (§6).
 
-Other parameters give a similar picture. In 90% of 233 random variants of this loop the filled volume changed by −5 to +6 mL, and the higher load at the old filling cost 83 to 137% of the lost stroke volume (ours). Reduced filling was thus rarely an important part of the loss in this circuit. A statement such as “the stroke volume fell because the heart filled less” needs both the circuit and the way in which the effects were separated.
+A slow part also deceives the test for repetition, because it changes little from one beat to the next although it still has far to go. In our loop with nerves, after the loss of blood in §6, all volumes repeat within 0.7 mL from beat 16 on. The stroke volume is then 60 mL, and it ends at 63 mL. With slow parts, compare beats that lie further apart than the longest time constant.
 
-**Figure 2.** The same change of resistance lowers the filled volume in one circuit and not in the other. The bars show how much the stroke volume, the filled volume, and the emptied volume change. The first is the second minus the third, and they do not separate causes. *Try:* raise the resistance in the six-volume loop, then switch to the loop with one ventricle, and compare the effect at the old filling given below the plots. Then change the blood volume. Both circuits use the same left ventricle and arteries, and no regulation.
+Because every beat of a detailed heart is expensive (see Lecture 10 §6), it pays to begin near the end. A usual way is to let a small loop with similar numbers run first, and to start the large model from its volumes.
 
-### The periodic state
-
-The state of the loop at the start of a beat determines the state at the start of the next one. A periodic solution is a state that this map leaves unchanged, also called a limit cycle.
-
-Started from an arbitrary distribution of the same blood volume, the example ejects 47.0 mL on the left and 48.0 mL on the right in the first beat, 81.9 and 73.7 mL in the second, and 73.4 and 73.1 mL in the fifth. It needs 4 beats to come within 1% of the final stroke volume and 6 beats for 0.1% (Figure 3). With 10 to 60% of the blood in the lungs at the start it needs 4 to 7 and 6 to 10 beats. The error changes its sign on the way and shrinks near the end by a factor of 0.42 per beat on average. The difference of 8 mL between left and right in the second beat only reflects the wrong start. At the periodic state both must agree in a heart without leaking valves or shunts, since blood would otherwise accumulate [Brown et al. 2025, Section 5.1 Mechanical interactions among structures of the heart].
-
-**Figure 3.** The two sides of the heart agree only after several beats, and the final state depends on the total blood volume and not on its first distribution. *Try:* move the starting blood into the lungs, and compare the final stroke volume. Then change the total volume. Finally start from the periodic state of a slightly different heart. The loop has no regulation, so its transient is shorter than that of a person.
-
-The final state is independent of the initial conditions [Inverse analysis of a 3D–0D closed-loop model, 3D–0D coupled cardiovascular forward model, ‘Discretization and solution’] in the view of one study. This needs a restriction. A closed loop conserves its blood. The distribution is forgotten and the total is not.
-
-### A good start
-
-Two published whole-heart simulations stop after 5 [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver] and 20 beats [Zingaro et al. 2023b, Section 4.1 Computational setup]. The number is a property of the whole model, and slow compartments lengthen it. One remedy is a good start. Replace the 3D ventricle by an elastance, run this 0D loop to its periodic state, and use its volumes. This helps only if the substitute is calibrated. A substitute with errors of 20% in the elastance and 16% in the resistance brought the first beat much closer to the final value, but saved no beats compared with the arbitrary start (ours).
-
-#### Beats to the periodic state (research level)
-
-| Simulation                                                             | Beats or time                                                                                                              |
-|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| Idealised aortic bifurcation with a stenosis, constant outlet pressure | 2 cycles until periodic, in a run of 10 cycles [Vignon-Clementel et al. 2006, 3. Results]                                  |
-| The same with an impedance outlet                                      | About 6 cycles [Vignon-Clementel et al. 2006, 3. Results]                                                                  |
-| Whole heart, anatomy of one patient with heart failure                 | 5 beats, “near-to-steady-state” [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver] |
-| Whole heart, average healthy geometry, muscle and circuit only         | 20 beats, the last one reported [Zingaro et al. 2023b, Section 4.1 Computational setup]                                    |
-
-Transients in four simulations (Vignon-Clementel et al. 2006) (Salvador et al. 2023) (Zingaro et al. 2023b).
-
-**The imperfect substitute.** With 20% too little elastance and 16% too much resistance in the 0D substitute, the example starts with a stroke volume of 78.5 mL instead of 47.0 mL, 7% from the final value. It still needs 4 beats for 1% and 7 for 0.1% (ours). The arbitrary start needs 4 and 6.
-
-#### Where the blood goes in the six-volume loop (research level)
-
-With 50% more resistance the arteries take up 38.5 mL, counted at the start of the beat. The systemic veins give 21.5 mL of it, the right ventricle 13.9 mL, and the pulmonary arteries 3.4 mL. The filled volume of the right ventricle falls from 124 to 109 mL. The left ventricle is filled from the pulmonary veins, whose mean pressure hardly changes (9.1 against 9.3 mmHg), and neither does its filled volume. Storage in the lungs is not the reason for this: with about a tenth of the pulmonary compliances the filled volume of the left ventricle even rises by 3.8 mL (ours).
-
-#### The random variants (research level)
-
-Seven quantities and the blood volume were multiplied by factors between 0.5 and 2, drawn evenly on a logarithmic scale: the compliances of the systemic arteries and veins and of the pulmonary arteries and veins, the pulmonary resistance, and both elastances of the right ventricle. Of 400 draws, the 233 with an output of 3 to 8 L/min and a mean arterial pressure of 60 to 130 mmHg before the change were kept. The 5th percentile, the median, and the 95th percentile were −4.6, +0.9, and +6.1 mL for the change of the filled volume, and 83, 105, and 137% for the share of the lost stroke volume that the higher load cost at the old filling (ours). The left ventricle, the valves, and the heart rate were not varied.
-
-#### Solving for the periodic state (research level)
-
-The periodic state is a root of $\boldsymbol\Phi(\boldsymbol X) - \boldsymbol X = \boldsymbol 0$, where $\boldsymbol X$ contains the volumes at the start of a beat and $\boldsymbol\Phi$ maps them to those one beat later. With the total volume fixed, the six-volume loop has five free unknowns. Newton’s method needs the derivative of $\boldsymbol\Phi$, found by repeating the beat with small changes. From the second beat, two Newton steps reduce the error below $10^{-8}$ mL (ours). They cost 20 additional beats for the derivatives, so nothing is gained in this fast loop. The method pays if the slowest factor is close to 1, or if the derivative is taken from a 0D substitute.
-
-The sum of the six volumes is the same before and after a beat, so $(1, \dots, 1)$ is a left eigenvector of the derivative of $\boldsymbol\Phi$ with the eigenvalue 1. A Newton method on all six unknowns therefore meets a singular matrix.
+Before you read a number from a closed loop, check that the stored volumes repeat over a time longer than its slowest part, and that both sides send the same net volume forward, unless there is a hole between them. Then ask where the amount of blood came from, because a loop without nerves never corrects it.
 
 ## 5. The whole heart
 
-**In short.** A complete heart model joins electricity, muscle, blood, and circulation. Computing all of them together in full detail is rarely done. One common simplification lets the muscle move the blood and ignores the push of the blood on the muscle beyond a single pressure. This saves much work, but the pressure is then unreliable while all valves are closed.
+**In short.** A published model of all four heart chambers with a circulation was tuned until its usual numbers were normal. This shows that the model is able to give such numbers, and not that it predicts them. In one patient a model was fitted to measurements from before an operation and then asked about the time after it, when the outcome was already known. On the right side of the heart the predicted changes had the same direction as those measured later. On the left side some had the opposite direction. In our small loops, closing a leak alone gives the directions that the model predicted, the wrong one included, for five of the six volumes always and for the sixth in most loops. So only the size of the changes tests the fit to the patient. The comparison measurement came 15 months later, so a part of the difference may be due to growth.
 
-The parts form a chain. Electrical activation starts the active stress (cm6), the stress deforms the wall, the wall moves the blood, and the blood pressure loads the wall. The circuit closes the last step. The decision concerns which of these effects also act backwards.
+### Numbers in the normal range
 
-| Coupling                | Passed on                   | Returned                 | Used when                            |
-|-------------------------|-----------------------------|--------------------------|--------------------------------------|
-| Wall and circuit        | Volume of each chamber      | One pressure per chamber | Pump function, pressure–volume loops |
-| Wall to blood, one-way  | Motion of the inner surface | Nothing                  | Flow patterns at a known motion      |
-| Wall and blood, two-way | Velocity of the surface     | Traction at every point  | Valves, filling, local loads (cm5)   |
+What does it take to make such a model behave like a healthy heart? One group describes the path openly. They used the shape of an average healthy heart [Zingaro et al. 2023b, Section 4.1 Computational setup], simulated activation, muscle, and circulation, and compared twelve numbers with ranges from the literature. Then they changed the model of the muscle by hand.
 
-Levels of coupling between muscle and blood. Each row needs the circuit at its inlets and outlets. Here *one-way* refers to wall and blood. In cm6 it refers to electrical activation and deformation.
+| Number, left side of the heart               | Normal range | At the start  | Slower muscle | At the end |
+|:---------------------------------------------|:-------------|:--------------|:--------------|:-----------|
+| Stroke volume (mL)                           | 81 to 137    | 96            | 62, too low   | 85         |
+| Ejection fraction (%)                        | 49 to 73     | 64            | 48, too low   | 56         |
+| Largest flow through the aortic valve (mL/s) | 427 ± 129    | 697, too high | 327           | 399        |
+| Largest pressure in the ventricle (mmHg)     | 119 ± 13     | 154, too high | 100, too low  | 120        |
 
-A published whole-heart simulation shows the first two rows. Its geometry is one average healthy heart from a commercial model [Zingaro et al. 2023b, Section 4.1 Computational setup]. In the first stage, muscle and circuit are coupled in both directions, with the pressures of the four chambers as Lagrange multipliers of the volume constraints [Zingaro et al. 2023b, Section 2.1 The whole-heart electromechanical model]. The numerical scheme still solves the physical parts one after the other [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical methods for the EM model’]. In the second stage the computed motion drives the blood, with no feedback from the fluid to the wall [Zingaro et al. 2023b, Section 1 Introduction]. The circuit and the blood are exchanged separately and explicitly [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical scheme for the coupled CFD problem’], as in §2.
+Four of the twelve numbers at three stages of the tuning, rounded, after table 4 of Zingaro et al. (2023). For the pressure ± is the standard deviation, by another table of the paper. For the flow the paper does not say what it means. Simulation of one average heart.
 
-The one-way step has a price that §1 predicts. While all valves of a ventricle are closed, its volume is fixed by the imposed motion and the pressure is not well defined, so that it oscillates [Zingaro et al. 2023b, Section 5 Discussion, limitations, and further developments]. The valves could then not react to the pressure, and their times of opening and closing had to be prescribed [Zingaro et al. 2023b, Section 5 Discussion, limitations, and further developments]. Two-way coupling may remove this defect [Zingaro et al. 2023b, Section 5 Discussion, limitations, and further developments], according to the authors.
+At the start the stroke volume and the ejection fraction of the left side were normal, and yet the blood shot out far too fast. As the authors put it, the total was physiological and the peak too large [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. A slower muscle cured the flow and spoiled the stroke volume. Only a further change, in how strongly the force falls when the muscle shortens fast, brought all numbers into their ranges [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…].
 
-The same study shows that correct volumes do not guarantee correct flow. With its first muscle parameters the stroke volumes were in the normal range, while the peak flow through the valves was significantly too high [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. The authors then tuned the muscle model by hand. Slower generation of force lowered the peak flow but also the stroke volume, below its range [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. A steeper fall of the force with the speed of shortening [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…], added to this change, brought all quantities into range [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. The peak aortic flow went from 697 to 399 mL/s [Zingaro et al. 2023b, Table 4] and the left stroke volume from 96 to 85 mL [Zingaro et al. 2023b, Table 4]. The targets were values from the literature [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…] and not data of one person, so this agreement is a result of the calibration. In the flow simulation that followed, the mean left atrial pressure was 13.3 mmHg, above the reference range of 2 to 12 [Zingaro et al. 2023b, Table 5].
+This open account shows that two normal numbers prove little. It also shows what the final table is: the ranges were the target of the tuning, so they cannot be its test.
 
-A second model uses the anatomy of one woman of 77 with heart failure [Salvador et al. 2023, Appendix A Four-chamber heart geometry] and couples it to a published closed-loop circuit [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver]. Its calibrations aim at simulated test cases [Salvador et al. 2023, Section 3.3 Robust parameter estimation] and not at measurements of the patient. cm8 gives the cost of such models, which is the reason for the reduced models of cm9.
+The same study then used the computed motion of the walls to calculate the flow of the blood inside the heart. Here some faults remained, and the authors name them. The mean pressure in the left atrium was 13.3 mmHg, with a normal range of 2 to 12 [Zingaro et al. 2023b, Table 5]. The ejection was too slow and the passive filling too fast [Zingaro et al. 2023b, Section 5 Discussion, limitations, and further developments]. While all valves were closed, the computed pressure had no definite value and oscillated [Zingaro et al. 2023b, Section 4.3 Heart physiology and validation against clinical biomarkers].
 
-Of the whole-heart studies read here, one was calibrated to a single patient and then compared with later measurements. The patient was an adult with a repaired congenital heart defect (tetralogy of Fallot) and a leaking pulmonary valve [Inverse analysis of a 3D–0D closed-loop model, Introduction]. Parameters of circuit and muscle were identified [Inverse analysis of a 3D–0D closed-loop model, Inverse analysis framework] from images, flows, and catheter pressures [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements] (cm9). The leak was then removed in the model, and nothing else was changed [Inverse analysis of a 3D–0D closed-loop model, Outcome prediction of a pulmonary valve replacement]. The stroke volume of the right ventricle fell from 76 to 47.2 mL in the model, against 49.1 mL measured [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment] 15 months after the real correction. Other quantities agreed less well. The filled volume of the right ventricle fell by 31.2 mL in the model and by 58.3 mL in the patient [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment]. In the left ventricle the model even missed the direction of some changes. From 59.3 mL before the correction [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’] its emptied volume rose to 74.4 mL in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’] and fell to 50.5 mL in the patient [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’]. Its ejection fraction of 40.5% fell to 38.1% in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’] and rose to 52.1% in the patient [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’]. Of the 14 quantities that the study lists for both ventricles, ten moved in the same direction in model and patient. The other four all belong to the left ventricle (details below).
+The last fault is a problem of the border from §1. The wall gave its motion to the blood, and the blood gave nothing back. As long as a valve is open, this works, because the blood can leave. If the chamber is closed and its volume is prescribed as well, no equation is left that fixes the pressure. For the pressure in this phase the wall has to feel the blood.
 
-The authors state that the size of the change was not predicted accurately for some quantities [Inverse analysis of a 3D–0D closed-loop model, Discussion]. They name growth and remodelling, which the model leaves out, as a possible explanation [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment] for the difference in the right ventricle, and regard the measurements as a qualitative reference only [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment]. After 15 months a difference is not only an error of the model, and an agreement does not confirm it.
+### One patient before and after an operation
 
-#### More on the two models of patients (research level)
+A stricter test fits a model to a person, changes one thing, and compares the answer with a measurement that was not used. One group did this for a woman of 36 years [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient] who was born with a heart defect, the tetralogy of Fallot, and had it repaired as an infant. Her pulmonary valve, between right ventricle and lungs, leaked badly. More than half of the blood that the right ventricle ejected ran back, and the ventricle was enlarged. Later she received a new valve (Inverse analysis of a 3D–0D closed-loop model).
 
-The model of the woman with heart failure solves for the chamber pressures in one monolithic scheme [Salvador et al. 2023, Appendix B Mathematical and numerical modeling of the 3D-0D solver], and the paper varies 43 parameters [Salvador et al. 2023, Section 2 Methods].
+**What was fitted.** Before the operation the group fitted the Windkessels to her arterial pressures, the openings of two valves to the measured flows, and the active stress of the four chambers to their volumes over the beat. The openings of the other two valves were read from her images [Inverse analysis of a 3D–0D closed-loop model, Inverse analysis framework, ‘Identification of 0D submodels parameters’]. Most of the remaining values came from rules or from other people. The volumes from MRI did not agree with the measured flows, and were adjusted to the flows [Inverse analysis of a 3D–0D closed-loop model, Discussion]. Lecture 11 looks at this fit.
 
-The table gives all quantities listed in the study of the repaired heart defect. It shows the right ventricle before the correction [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and 15 months later [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and the left ventricle before [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], in the model [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’], and later [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment, ‘Table 9’].
+**What was predicted.** In the model the leak was closed, and nothing else was changed [Inverse analysis of a 3D–0D closed-loop model, Outcome prediction of a pulmonary valve replacement]. The model then ran until it repeated itself. The group tested its own model, and the case lay in the past [Inverse analysis of a 3D–0D closed-loop model, Results of clinical case study]. The measurements after the operation were not used for the fit [Inverse analysis of a 3D–0D closed-loop model, Results of clinical case study].
 
-| Quantity              | Right: before | Right: model | Right: later | Left: before | Left: model | Left: later |
-|-----------------------|---------------|--------------|--------------|--------------|-------------|-------------|
-| Filled volume (mL)    | 192.3         | 161.1        | 134          | 99.7         | 120.2       | 105.5       |
-| Emptied volume (mL)   | 116.3         | 113.9        | 84.9         | 59.3         | **74.4**    | **50.5**    |
-| Stroke volume (mL)    | 76.0          | 47.2         | 49.1         | 40.4         | 45.8        | 55          |
-| Ejection fraction (%) | 39.5          | 29.3         | 37.3         | 40.5         | **38.1**    | **52.1**    |
-| Forward volume (mL)   | 32.9          | 47.0         | 48.1         | 39.1         | 45.6        | 52          |
-| Backward volume (mL)  | 43.1          | 0.2          | 1            | 1.3          | **0.2**     | **3**       |
-| Backward share (%)    | 56.7          | 0.42         | 2            | 3.2          | **0.44**    | **5.4**     |
+| Volume (mL)    | Measured before | Predicted | Measured 15 months later | Direction of the change       |
+|:---------------|:----------------|:----------|:-------------------------|:------------------------------|
+| Right, filled  | 192             | 161       | 134                      | agrees                        |
+| Right, emptied | 116             | 114       | 85                       | agrees, change much too small |
+| Right, stroke  | 76              | 47        | 49                       | agrees                        |
+| Left, filled   | 100             | 120       | 106                      | agrees, change too large      |
+| Left, emptied  | 59              | 74        | 51                       | opposite                      |
+| Left, stroke   | 40              | 46        | 55                       | agrees, change too small      |
 
-Removal of a leak of the pulmonary valve in one patient: measured before, predicted by the model, and measured 15 months later. Bold: model and patient moved in opposite directions. The version read here lost the units and explains no abbreviations. The volumes of the text are in mL, and the last three rows are read as flow through the outlet valve, because forward and backward volume add up to the stroke volume. The later ejection fraction on the right does not follow from its volumes, which give 36.6% (ours).
+Volumes of both ventricles before and after the new valve, one patient, rounded, after table 9 of the study.
 
-## 6. Fast regulation of the pressure
+### What the comparison shows
 
-**In short.** Sensors in the arteries near the heart and the brain report the blood pressure. If it falls, the nervous system raises the heart rate, the force of the heart, and the resistance of the vessels, and it tightens the veins. This takes seconds to a minute. A model without this reflex exaggerates the response to a change, and a model with it needs more beats before it settles.
+On the right side every listed quantity moved in the direction that was measured later. The stroke volume was predicted at 47 mL and measured at 49 mL [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment]. On the left side the emptied volume and the ejection fraction moved in the opposite direction, and so did the small amount that leaks back through the aortic valve. The authors say both: the prediction correlates well [Inverse analysis of a 3D–0D closed-loop model, Discussion] with the measurements, and the size of some changes was not predicted accurately [Inverse analysis of a 3D–0D closed-loop model, Discussion].
 
-The baroreflex is a feedback loop. The simplest version, used here, compares the mean arterial pressure $\bar p$ of a beat with a set value $p_{\mathrm{set}}$ and changes each regulated parameter $\theta$ with a delay:
+How much of the success belongs to the model? A useful habit is to compare it with a guess that needs no model, or only a very simple one.
 
-$$
-\tau_\theta\frac{\mathrm d\theta}{\mathrm dt} = \theta_0\left(1 + G_\theta\,\frac{p_{\mathrm{set}} - \bar p}{p_{\mathrm{set}}}\right) - \theta .
-$$
+- **Closing the leak and changing nothing else.** Before the operation the right ventricle ejected 76 mL, and 43 mL of it ran back. If the forward part stayed as it was, the new stroke volume would be 33 mL.A leak closed, and nothing else \| Of 76.0 mL ejected, 43.1 mL ran back \| 76.0 − 43.1 = 32.9 mL So the fall of the stroke volume could be foretold without a model. What the model adds is the rise of the forward flow. On the right it goes from 33 to 47 mL, close to the measured 48 mL. On the left it goes from 39 to 46 mL, where 52 mL were measured, so the model finds half of the rise. The size of this rise is uncertain, because the flows measured before the operation do not agree: 33 mL per beat went forward on the right and 39 mL on the left [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient, ‘Table 5’], although both should be equal in a steady state if no blood crosses between the two sides. The difference may come from errors in the measured flows, in the volumes, or in both.
+- **Changing nothing at all.** For the filled and the emptied volume of the left ventricle, and for the ejection fraction on both sides, this guess would have come closer to the later measurement than the model did. For all three volumes on the right and for the left stroke volume the model was closer.
+- **Closing the leak in a small loop that was fitted to nobody.** We gave the loop of §4 a leaking pulmonary valve, varied its stores, elastances, main resistances, and amount of blood at random up to a factor of two, and closed the leak. Of 200 loops, 155 reached a leak of 57%. In all of these the filled volume and the stroke volume on the right fell, and all three volumes on the left rose. The emptied volume on the right fell in 130 of them. These are the six directions of the prediction in the table, with the wrong one for the left emptied volume included. The ejection fraction on the left rose in all 155 loops, as it did in the patient, while the published model lets it fall. So the directions of the volumes follow mostly from the closed leak, and they say little about how well the model fits this patient. Only the sizes can show that.
 
-Published models are richer. One version converts the pressure to nerve activity through S-shaped functions and adds pure delays. Its description is based on experiments on dogs [Tlałka et al. 2024, Background]. We take four time constants from it and choose the gains.
+Two reasons keep this comparison from being a verdict. The second measurement came 15 months after the operation [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment], and in this time a heart changes its size and its walls. The model describes the first beats after the operation and has no growth. It also keeps the heart rate and the amount of blood as before, although nerves and kidneys can change both. The authors therefore accept the later data only as a qualitative reference [Inverse analysis of a 3D–0D closed-loop model, Prediction assessment]. And it is one patient. That growth explains the difference is possible, and the study cannot test it, because no measurement was made in the first days.
 
-| Regulated parameter    | $\tau_\theta$                                                                                  | Gain $G_\theta$ (ours) |
-|------------------------|-------------------------------------------------------------------------------------------|----------------------|
-| Heart period           | 2 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | −1.5                 |
-| Distal resistance      | 6 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | 1.5                  |
-| Maximal elastance      | 8 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]  | 1.0                  |
-| Stressed venous volume | 20 s [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] | 0.4 of the total     |
+Models of this kind have many inputs. How hundreds of simulations of one patient’s heart are used to explore them is told in the lecture on the pumping heart in another series (hc3 §4).
 
-Simplified reflex of the example (Tlałka et al. 2024). The source regulates the *unstressed* venous volume. At fixed total volume a fall of one is an equal rise of the other. Its pure delays of 0.2 to 5 s [Tlałka et al. 2024, Background] and a faster nervous path for the heart period (1.5 s) [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’] are left out here.
+Ask of every result of a whole-heart model whether it was fitted, compared with a range that guided the tuning, or predicted and measured later. For a prediction, also ask how close a guess without the model would have come.
 
-Suppose that 10% of the stressed blood volume is lost at once. Without the reflex the mean pressure falls from 94.2 to 84.7 mmHg and settles there within 7 beats (to 0.1 mmHg). With the reflex it falls to 87.6, recovers to 90.8 mmHg, and needs 36 beats, or 28 s. The heart rate rises from 72 to a maximum of 78 beats per minute. The set value is not reached again, because a correction proportional to the error needs a remaining error (ours, Figure 4).
+## 6. Reflexes
 
-**Figure 4.** At the reference gain the reflex reduces the fall of the pressure by about two thirds and makes the approach to the periodic state longer. *Try:* set the gain to zero, then to its threefold value, and compare the final pressure. The stroke volume ends slightly lower with the reflex than without it (64 against 66 mL). The higher resistance and the faster rate reduce it by more than the recruited venous blood and the stronger contraction raise it. Gains are ours and were not fitted to a person.
+**In short.** Within seconds, nerves answer a change of the arterial pressure. They alter the heart rate, the strength of the heart, the small vessels, and the amount of blood that the veins hold back. In our calculation they bring the pressure back near its old value after a rise of the resistance, but the heart then ejects even less than without them. Whether the nerves deepen the fall of the stroke volume or lessen it depends on how strongly the veins take part, and this strength is poorly known. In all our variants it stays below its value at rest.
 
-A simulation of a tilt from lying to standing used a reflex of this kind together with a 3D model of the large arteries of one patient. Without the reflex, pressures in the upper vessels fell by about 10 mmHg [Tilt test in a coupled 3D–0D model, 2015, Hemodynamics of tilt test: control and no-control cases]. With it, the heart rate rose by up to 15% [Tilt test in a coupled 3D–0D model, 2015, Baroreflex effect on the controlled variables] and the carotid pressures recovered without exceeding the values before the tilt [Tilt test in a coupled 3D–0D model, 2015, Baroreflex effect on the hemodynamics of the systemic circulation]. Those in the descending aorta and the subclavian arteries did exceed them [Tilt test in a coupled 3D–0D model, 2015, Baroreflex effect on the hemodynamics of the systemic circulation]. All these values are simulated. Gravity acted only in the 3D part [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work], which over-estimates the pressures in the upper branches [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work]. The agreement with measured data is described as qualitative [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work].
+### Two directions
 
-A model without regulation thus describes what the mechanics alone would do. A circuit calibrated at rest contains the reflex in its resting parameters, which change with the state.
+Sensors in the wall of the aorta and of the arteries of the neck [Tilt test in a coupled 3D–0D model, 2015, Introduction] report how far the wall is stretched. This control is called the baroreflex. It works in both directions:
 
-#### Limits of the tilt simulation (research level)
+- **If the pressure falls,** the heart beats faster and stronger, the small arteries narrow, and the veins hold less blood without stretching [Tilt test in a coupled 3D–0D model, 2015, Baroreflex response]. More of the blood becomes stressed and returns to the heart.
+- **If the pressure rises,** all of this is reversed [Tilt test in a coupled 3D–0D model, 2015, Baroreflex response]. The heart slows down, and the veins take blood out of the stressed part.
 
-A steady state was not fully reached [Tilt test in a coupled 3D–0D model, 2015, Hemodynamics of tilt test: control and no-control cases, ‘Table 5’]. Heart rate, pressure range, and duration of the recovery differed [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work] from measured data, and validation is left to future work [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work]. The model has no lungs, so the caution of §4 applies to its stroke volume.
+The parts do not act at the same speed. In one model built on experiments with dogs, the time constants are 2 s or less for the heart rate, 6 s for the resistance, 8 s for the strength of the heart, and 20 s for the veins [Tlałka et al. 2024, Mechanical one-chamber model, ‘Parameters of baroreflex model’]. Another model has 3 s for the first three [Tilt test in a coupled 3D–0D model, 2015, Baroreflex response, ‘Table 4’] and 30 s for the veins [Tilt test in a coupled 3D–0D model, 2015, Baroreflex response, ‘Table 4’]. The models agree that the veins are the slowest part, and not on the numbers. We use the first set. In our loop the second one changes the course and not the end state.
 
-## 7. Growth and remodelling
+### The same resistance, four answers
 
-**In short.** Heart muscle and vessel walls renew themselves. If the load stays high for weeks, the wall gains material, and this is called growth. If the new material is laid down in a different state, the resting shape changes, and this is called remodelling. Models usually assume that cells add material when the stress is above a preferred value. In the simplest case a wall under higher pressure then thickens until the stress is normal again. Whether the cavity keeps its size depends on how much of the old material is replaced along the way.
+Let the total resistance of our adult rise from 1.00 to 1.50 once more. Lecture 3 asked two models. Now there are four.
 
-### Two time scales
+For the nerves we took the strengths from a published model of the circulation (Heldt et al. 2002). For each mmHg that the mean pressure lies above its normal value, the time from one beat to the next becomes 18 ms longer, 9 ms through each of two groups of nerves [Heldt et al. 2002, Architecture]. The veins of four regions of the body [Heldt et al. 2002, Tilt-table Simulation] together take 27 mL out of the stressed blood. The resistance behind the entrance falls by 0.3%, and the strength of the ventricles by a little less than 2%. We used the time constants given above, and no delays. The strength for the veins goes back to experiments with dogs, scaled to a person of 75 kg [Heldt et al. 2002, Architecture], and it decides much of what follows.
 
-Let $s$ be the time in days, as opposed to $t$ within a beat. During months of growth the inertia of the tissue is irrelevant, and published models neglect it [Gebauer et al. 2024, Section 2 Mathematical modeling]. At each $s$, the wall carries a representative load with its present mass and structure, and the resulting stress determines how both change.
+| Model                                             | Stroke volume (mL) | Heart rate (per minute) | Mean flow (mL/s) | Mean pressure (mmHg) |
+|:--------------------------------------------------|:-------------------|:------------------------|:-----------------|:---------------------|
+| At rest, resistance 1.00                          | 70                 | 72                      | 84               | 90                   |
+| Imposed flow (see Lecture 3 §2)                   | 70                 | 72                      | 84               | 131                  |
+| One ventricle, arteries, veins (see Lecture 3 §4) | 53                 | 72                      | 64               | 103                  |
+| Both ventricles and the lungs (§4)                | 60                 | 72                      | 72               | 112                  |
+| The same with nerves                              | 53                 | 67                      | 60               | 93                   |
+| The same, but the nerves do not act on the veins  | 64                 | 60                      | 64               | 99                   |
 
-One assumption drives most models. Cells are supposed to keep a preferred mechanical state, the homeostatic state, usually a stress $\sigma_h$. For arteries one review gives about 1.5 Pa for the wall shear stress and 150 kPa for the stress in the wall [Constrained mixture models, twenty years after, 3.5. Constitutive Relations], with other values in other species [Constrained mixture models, twenty years after, 3.5. Constitutive Relations]. It adds that regulation tends towards the set-point and does not necessarily reach it [Constrained mixture models, twenty years after, 2. MECHANOBIOLOGY and HOMEOSTASIS]. For the heart, the quantity that is kept constant remains unclear [Gebauer et al. 2022, Section 4.1 Prestress].
+The answer to a total resistance of 1.50 mmHg·s/mL, once each model repeats itself. The first row is the larger loop. With the imposed flow and 5 mmHg in the veins the mean at rest is 89 mmHg, and with one ventricle it is 93 mmHg. Our calculation.
 
-### Two model families in one form
+With nerves the mean pressure is almost back to normal, 93 in place of 112 mmHg. The price is paid by the flow. The veins take 86 mL out of the stressed blood, so the left ventricle fills only to 121 mL. It ejects 53 mL, less than without nerves.
 
-Consider one family of fibres with mass ratio $M$ (1 at the start) and natural length ratio $\lambda_r$, the length at which a fibre would be in its original state. If the tissue is stretched by $\lambda$, the fibres feel $\lambda_e = \lambda/\lambda_r$ relative to their preferred stretch, and their stress is $\sigma(\lambda_e)$. Two equations describe the slow change:
+This result depends on the veins. The source has a second reflex, which answers to the pressure in the large veins and acts on the veins and the small arteries [Heldt et al. 2002, Architecture]. We left it out, although it works against this loss of filling. In a trial with it the veins take only about 52 mL, and the loop gives 57 mL and 96 mmHg. The stroke volume still falls below 60 mL, but by less than half as much. If the first reflex then acts on the veins with only half its strength, the loop gives 61 mL, slightly more than without nerves. The last row of the table shows the first reflex alone, without any action on the veins. There the direction is reversed clearly: the heart slows to 60 beats per minute, has more time to fill, and ejects 64 mL, more than without nerves.
 
-$$
-\frac{\mathrm dM}{\mathrm ds} = M\,k_\sigma\,\frac{\sigma - \sigma_h}{\sigma_h}, \qquad \frac{\mathrm d\lambda_r}{\mathrm ds} = \frac{\lambda_r}{T}\,\frac{\sigma - \sigma_h}{\beta\,\sigma_h} .
-$$
+So a loop without nerves does not even show in which direction the nerves would move its stroke volume. For the mean pressure and the mean flow the direction is the same in both rows with nerves: both fall. The two rows also show how to read a sentence such as “the reflex raises the stroke volume”. It is incomplete without the change that set it off and the parts that take part.
 
-The first says that mass is gained while the stress is too high, at a rate set by the gain $k_\sigma$. The second describes renewal. Old fibres are removed after a mean life $T$, and new ones are laid down at the preferred stretch. In a wall held at fixed length, a share $\mathrm ds/T$ of the fibres is replaced in each interval. The mean deviation $\ln\lambda_e$ from the preferred stretch then decays at the rate $1/T$, so that $\mathrm d\ln\lambda_r/\mathrm ds = \ln\lambda_e/T$. With the stiffness of the fibre relative to its stress, $\beta = \mathrm d\ln\sigma/\mathrm d\ln\lambda_e$, this deviation is $(\sigma - \sigma_h)/(\beta\sigma_h)$ near the target, which gives the second equation (our linearised form).
+That the last loop but one gives 53 mL, as the small loop does, is a coincidence. The causes differ: there the arteries held the blood back, here the veins do.
 
-| Family                           | Mass                                     | Natural length                                            | Consequence                                                                                 |
-|----------------------------------|------------------------------------------|-----------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| Kinematic growth                 | Grows by a rule, with a chosen direction | Changes only if the rule includes growth along the fibres | The shape follows the rule. With growth across the fibres only, the original radius returns |
-| Constrained mixture, homogenised | First equation, for each constituent     | Second equation, averaged over all deposits               | Fading memory                                                                               |
-| Constrained mixture, classical   | Deposits and removal at every past time  | One for every deposit                                     | Full history is stored                                                                      |
+**Figure 3.** **The same resistance, four answers.** Mean pressure in the aorta and stroke volume for the chosen resistance, in four models. The dashed lines are 90 mmHg and 70 mL, the state at rest. The loop with one ventricle starts from 93 mmHg. *Try:* go from 1.00 to 1.50 and see which model keeps the pressure and which keeps the stroke volume. Then leave the veins out of the answer of the nerves. *Simplified:* the nerves see only the mean pressure of the last beat, and a real change of the resistance is seldom the only change. Our calculation.
 
-Model families in the notation of this section (ours).
+### Standing up
 
-Kinematic growth splits the deformation into a growth part and an elastic part, $\boldsymbol F = \boldsymbol F_e\boldsymbol F_g$. The direction and extent of growth are prescribed [Gebauer et al. 2022, Section 4.2 Mechanobiological stability], and such models have described both thicker and wider hearts [Gebauer et al. 2022, Section 1.3 Mathematical models of cardiac G&R]. The approach rests largely on heuristic definitions of growth [Cyron et al. 2016, Abstract] and does not represent turnover [Cyron et al. 2016, 2.1. Basic Kinematics]. The classical mixture must follow every deposit made at any earlier time [Gebauer et al. 2024, Section 1 Introduction], and the homogenised version avoids this.
+When a person stands up, blood sinks into the legs and the abdomen, and less of it returns to the heart. For the loop this looks like a loss of blood. Take 128 mL, a fifth, out of the stressed blood of our adult. The amount is our choice.
 
-### A worked adaptation
+Without nerves every pressure falls by a fifth, and the mean goes from 90 to 72 mmHg.A fifth less blood, without nerves \| Every pressure and every volume above the volume at zero pressure falls by the same share \| 0.8 × 89.9 = 72 mmHg With nerves the pressure falls for a moment to 77 mmHg and then returns to 87 mmHg. The heart beats 77 times per minute, and the veins have given back 80 mL. The stroke volume stays below its value at rest, 63 in place of 70 mL.
 
-The systolic pressure in a ventricle rises from 120 to 140 mmHg and stays there. The load ratio is $\gamma = 140/120 = 1.167$. A thin sphere stands for the ventricle at the end of systole only. Its fibres are spread evenly in the plane of the wall and follow a collagen law. Muscle cells, active tension, and filling are left out.
+So the model without nerves predicts a lasting fall of the pressure by a fifth, where the model with nerves keeps all but 3 mmHg. The first is not a rough version of the second. It answers a different question, namely what would happen if nothing in the body reacted. A study of this reflex states the point in general: there is no unregulated state in physiology [Tlałka et al. 2024, Introduction]. The numbers fitted to a person at rest already contain the work of the nerves at rest.
 
-*Fixed radius.* If the cavity keeps its size, the stress is $\sigma/\sigma_h = \gamma/M$, and the first equation becomes $\mathrm dM/\mathrm ds = k_\sigma(\gamma - M)$. Its solution is
+### Compared with people
 
-$$
-M(s) = \gamma - (\gamma - 1)\,e^{-k_\sigma s} .
-$$
+One group joined a detailed model of one patient’s large arteries [Tilt test in a coupled 3D–0D model, 2015, Abstract] to a lumped circulation with this reflex and turned the patient upright in the computer. Without the reflex the pressure in the vessels of neck and arms settled about 10 mmHg lower [Tilt test in a coupled 3D–0D model, 2015, Hemodynamics of tilt test: control and no-control cases] than when lying. The authors explain this by the change of position and the missing control [Tilt test in a coupled 3D–0D model, 2015, Hemodynamics of tilt test: control and no-control cases]: the neck now lies higher than the heart. In this model the pressure in the veins hardly changed [Tilt test in a coupled 3D–0D model, 2015, Hemodynamics of tilt test: control and no-control cases], and the cause is another one than the loss of blood that we calculated above. With the reflex, the pressure in the neck recovered to near its value when lying. The model had no lungs and no right heart [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work]. Compared with measured data from another study, and not from this patient, the course was similar only in kind, and heart rate, pressure, and the time to recover differed [Tilt test in a coupled 3D–0D model, 2015, Limitations and future work]. After 10 s upright the slow parts of the reflex had not yet settled.
 
-With $k_\sigma = 1/75$ per day (ours), the wall is 8% thicker after 52 days and approaches 16.7%. The fixed radius was assumed, so the example says nothing about stability.
+The model from which we took the strengths was compared more closely. It is purely lumped, with both ventricles, lungs, and several parts of the body. The authors computed the tilt and a suction on the lower body at several levels, and set the results beside published mean values of groups of people. The simulation was not statistically different from the 39 measured points [Heldt et al. 2002, Statistical Analysis]. Two things belong to this result. The strength of the reflex on the resistance had first been adjusted to such data [Heldt et al. 2002, Matching Experimental Data] for the tilt, and then kept for the suction. And a test that finds no difference is weak support when the measured values scatter widely. For the arterial pressure the authors themselves found the measurements less conclusive [Heldt et al. 2002, Tilt Table Simulation].
 
-*Load at a free radius.* The tissue keeps its density. If the mass grows by the factor $M$ and the radius by $\lambda$, the wall volume $4\pi r^2h$ of the sphere gives $h/h_0 = M/\lambda^2$. Inserted in $\sigma = p\,r/(2h)$, this gives $\sigma/\sigma_h = \gamma\lambda^3/M$. A long cylinder has $h/h_0 = M/\lambda$ and $\sigma/\sigma_h = \gamma\lambda^2/M$. A wider wall is thus loaded more for two reasons, its radius and its smaller thickness.
+The reflex covers seconds to minutes. The same authors limit their model to the first five minutes or so [Heldt et al. 2002, DISCUSSION], because hormones begin to act after that. Over weeks the heart and the vessels change themselves (see Lecture 9).
 
-*Free radius, no renewal.* The higher pressure first stretches the wall by 0.7%. The fibre stress rises by 19%, more than the pressure. Mass is added until $\sigma = \sigma_h$. As the natural length has not changed, the radius returns to its old value. The final state is the same: 16.7% more thickness and no dilatation.
+Before a model may say how a person responds to a change, ask whether the nerves are in it, on which parts they act, and in which direction. A loop without them says only what the heart and the vessels would do if nothing regulated them.
 
-*Free radius with renewal.* We use a published collagen law with exponent 11.2 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], preferred stretch 1.062 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], and a mean life of 15 days [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example]. This gives $\beta = 26.1$ (ours). While the mass is still too small, the fibres are renewed in a stretched state, and the radius creeps outwards. With $k_\sigma T = 0.2$ the sphere ends with a radius 6.4% larger and a wall 24% thicker (ours). This gain is our choice. The published value that belongs to these parameters is 0.1 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], and with it this sphere does not reach an end (§8).
+## 7. Summary
 
-The stress returns to normal in all three cases, and only the third cavity is larger at the end.
+**In short.** A detailed model of the heart needs a circulation around it. At each border one side gives the flow and the other the pressure. If the two sides exchange old values, the calculation can run away, and whether a shorter time step prevents this depends on the way of exchange. A closed loop is finished when its volumes repeat over a time longer than its slowest part. Without nerves the amount of stressed blood remains as it was put in. Models of the whole heart can be tuned to normal numbers. In the one patient described here, the direction of the changes was predicted correctly on the right side of the heart, and only partly on the left. Most of our small loops, which were fitted to nobody, give the directions that the model predicted for the volumes, the wrong one included. For the answer of a person to a sudden change, the nerves belong in the model.
 
-Growth of the heart muscle is called hypertrophy. If both the mass and the wall thickness relative to the diameter increase, it is called concentric [Gebauer et al. 2022, Section 1.1 Phenotypes of cardiac G&R in heart failure]. Added mass at constant relative thickness is called eccentric [Gebauer et al. 2022, Section 1.1 Phenotypes of cardiac G&R in heart failure]. All three examples are concentric by this rule.
+- **The border.** Each side receives one number and answers with the other. The distribution over the cross-section is an assumption. A border should not lie in a narrow place.
+- **The exchange.** For 5 cm of a rigid aorta with a given inlet pressure, one exchange per step is stable up to about 20 ms, and an undamped repeated exchange up to about 10 ms. Solved together there is no such limit. In all cases a long step remains inaccurate. These limits are our calculation for this arrangement.
+- **The surroundings.** Prescribe only what would stay the same after the change you study. The bag around the heart and the unknown shape without load belong to the surroundings as well.
+- **The closed loop.** From our guess the loop needs about five beats, and typically seven from a random start. In 38 of 100 random starts the volumes settled later than the mean pressure, if they have to repeat within 1% of the stroke volume. Without nerves a wrong amount of blood is never corrected.
+- **The whole heart.** Normal numbers after tuning show what a model can do. A prediction needs a measurement that was not used, and a comparison with a guess that needs no model.
+- **The nerves.** For the same rise of the resistance to 1.50, our four models give mean pressures of 131, 103, 112, and 93 mmHg, and stroke volumes of 70, 53, 60, and 53 mL. With nerves that leave the veins alone the stroke volume is 64 mL. The strengths of the nerves come from one published model, and with a much weaker action on the veins the nerves would raise the stroke volume, compared with the loop without nerves, in place of lowering it. In all our variants it stays below the 70 mL at rest.
 
-#### Full history against the homogenised form (research level)
+|                                   | Heart in a closed loop, without nerves                                                                      | The same with nerves                                                                                        |
+|:----------------------------------|:------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
+| **What does it calculate?**       | Volumes, pressures, and flows of all parts, once the beat repeats                                           | Also heart rate, and the course over seconds to minutes after a change                                      |
+| **What does it leave out?**       | Every reaction of the body, waves unless a detailed part contains them                                      | Hormones, local control of organs, growth                                                                   |
+| **Which data does it need?**      | Stiffness of both ventricles in both states, resistances, stores, heart rate, amount of stressed blood      | Also the strengths and speeds of the reflex, which differ between people                                    |
+| **When is a simpler one enough?** | If the flow is known for the state in question and only the pressure in the arteries is asked, a Windkessel | If only a steady state is described and its heart rate and pressures were measured, the loop without nerves |
 
-In one model of two ventricles the full history meant 12,000 stored states per integration point after 2,400 steps [Gebauer et al. 2024, Section 4.3 Results], and the number grows with each step. In a vessel model of a growing aneurysm [Cyron et al. 2016, 3.2. Active enlargement of abdominal aortic aneurysms], the homogenised version gave nearly the same result for moderate deformations [Cyron et al. 2016, 3.2. Active enlargement of abdominal aortic aneurysms]. It can fail when the load changes rapidly [Gebauer et al. 2024, Section 1 Introduction].
+The four questions of the series for the two models of this lecture.
 
-## 8. Does the adaptation end?
+## 8. Open questions
 
-**In short.** A wall that widens has to carry more load at the same pressure. If it adds material quickly enough, the stress falls and the process stops. If old material is replaced faster than new material strengthens the wall, the wall keeps widening. The same model can thus describe a healthy adaptation and an endless dilatation. Which of them occurs depends on rates and on the share of the load carried by material that is not replaced. Both are poorly known for the human heart.
+- **How much stressed blood does a person have?** It decides every pressure in a closed loop and cannot be measured directly. Two models with the same heart and different amounts of blood give different pressures, and neither contains a mistake.
+- **How good is a prediction in the first days after an operation?** In the study of §5 the second measurement came after 15 months. A measurement within days would leave out most of the growth. Heart rate, nerves, and amount of blood would still differ from those in the model, so they have to be measured too.
+- **How strong is the reflex of one particular person?** The strengths used here come from groups and partly from animals. Some of the models adjust them to the data that they then describe.
+- **How does an exchange behave when a valve closes?** The flow then changes within a few milliseconds. Our example with a smooth half wave says nothing about this moment.
+- **How do the nerves act together with the slow growth of the heart?** In the models that we read, one or the other is held fixed.
 
-### A race between two rates
+## 9. Check yourself
 
-Let $S = \ln(\sigma/\sigma_h)$ be the deviation of the stress. By §7, $\sigma \propto p\,r^n/M$, with $n = 3$ for a thin sphere and $n = 2$ for a long cylinder. Differentiating the balance and inserting the two equations of §7 gives, for small deviations (ours),
+**Explain**
 
-$$
-\frac{\mathrm dS}{\mathrm ds} = -\,\frac{k_\sigma T\beta - n}{T\,(\beta - n)}\,S .
-$$
+1.  A lumped model gives the pressure at the outlet of a detailed model. Why can it not give the flow there as well?
+2.  Why does a longer time step make a late answer more dangerous for the rigid segment of §2? Name an arrangement in which a shorter step does not help.
+3.  A closed loop runs for a hundred beats and repeats itself perfectly. Which wrong input could still make all its pressures too high?
 
-The adaptation ends if $\beta > n$ and
+**Estimate**
 
-$$
-k_\sigma T\,\beta > n .
-$$
+4.  A rigid piece of an artery is 2 cm long, and the pulse wave in a vessel of this kind travels at 5 m/s. The inlet pressure is given, and the outlet fits the vessel. Up to which step is one exchange per step stable? What if the exchange is repeated without damping?
+5.  The inertance divided by the time step is 0.04, the entrance resistance 0.05, and the friction zero, all in mmHg·s/mL. What does an error do with one exchange per step, and what with repeated exchange?
+6.  A loop without nerves, in which every pressure is proportional to the stressed volume of its store at each moment of the beat, as in §4, has a mean pressure of 95 mmHg. One removes 10% of its stressed blood. What is the new mean pressure?
 
-The first condition is elastic. The wall must be stiff enough not to burst at once. It follows from the second if $k_\sigma T \le 1$. The second compares the two rates. Within one mean life $T$, growth reduces the stress by an amount proportional to $k_\sigma T$, and renewal lets the radius drift by an amount proportional to $1/\beta$.
+**Diagnose**
 
-If the condition holds, the final state follows as well:
+7.  In the second beat of a simulation the left ventricle ejects 8 mL more than the right. A colleague suspects a hole between the chambers. What do you ask?
+8.  A joined calculation is stable with one exchange per step. To be safe, somebody repeats the exchange until both sides agree, and it runs away. Is there a mistake in the program?
 
-$$
-\frac{r_\infty}{r_0} = \gamma^{1/(k_\sigma T\beta - n)}, \qquad \frac{h_\infty}{h_0} = \gamma\,\frac{r_\infty}{r_0} .
-$$
+**Decide**
 
-| $k_\sigma T$ | $k_\sigma T\beta$ | Radius | Thickness | Time constant (days) |
-|----------|----------|--------|-----------|----------------------|
-| 0.10     | 2.6      | No end | No end    | Grows                |
-| 0.13     | 3.4      | +31%   | +53%      | 881                  |
-| 0.15     | 3.9      | +15%   | +34%      | 379                  |
-| 0.20     | 5.2      | +6.4%  | +24%      | 156                  |
-| 0.30     | 7.8      | +3.0%  | +20%      | 72                   |
+9.  A group wants to know how a drug that narrows the small arteries changes the stroke volume of a person within minutes. They have a loop with both ventricles and the lungs. What is missing, and does it matter for the direction of the result?
+10. A whole-heart model gives a normal stroke volume, a normal ejection fraction, and a normal pressure. Is it validated?
 
-Sphere after a rise from 120 to 140 mmHg (ours). The published gain of the collagen law is 0.10. Radius and thickness are from the nonlinear equations, time constants from the linear theory. The formula for $r_\infty$ overestimates the radius close to the limit, with +48% instead of +31% at 0.13.
+**Research**
 
-The threshold for the sphere is $k_\sigma T = 3/26.1 = 0.115$, and 0.077 for the cylinder (Figure 5). Just above it, at 0.12, the wall recovers its stress only after years and with a radius 73% larger. Stability in this sense is not the same as health.
-
-**Figure 5.** The gain decides whether the wall stops growing, and renewal decides whether the radius returns. *Try:* lower the gain from 0.2 (our choice) to 0.12 and follow the radius, then go to 0.1, the published value. Switch the renewal off: the radius returns at any gain. Switch to the cylinder: the limit moves to 0.077.
-
-### Comparison with a three-dimensional model
-
-A published study followed an idealised left ventricle [Gebauer et al. 2022, Section 3 Numerical examples] with muscle fibres, collagen, and elastin under raised systolic pressure. Its dimensions come from images of one healthy woman of 33 [Gebauer et al. 2022, Section 3 Numerical examples], and all its results are simulated. A higher gain extended the range of pressures with a stable end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. This is the trend of the condition above. The limits themselves do not agree.
-
-| $k_\sigma T$ | Pressure (mmHg) | Study                                                                 | Our sphere |
-|----------|-----------------|-----------------------------------------------------------------------|------------|
-| 0.05     | 135             | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]    | No end     |
-| 0.1      | 140             | End [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]    | No end     |
-| 0.1      | 180             | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | No end     |
-| 0.2      | 225             | No end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] | End        |
-
-Does growth end after a rise from 120 mmHg? Study (Gebauer et al. 2022) against the sphere (ours). *No end* means for the sphere that the radius passes eight times its first value.
-
-A later study by the same group used the same gain of 0.1 [Gebauer et al. 2024, Section 5.3 Computational costs] in two ventricles from images of one healthy woman [Gebauer et al. 2024, Section 4 3D cardiac example]. Its growth, too, was stable at 140 and unstable at 180 mmHg [Gebauer et al. 2024, Section 4.2 Loading scenario].
-
-In our equations the limit does not depend on the pressure, because fibres that are renewed carry the whole load. In the study they do not. Its muscle stress first rose from 22 to 22.9 kPa [Gebauer et al. 2022, Section 3.2 Mechanobiological stability], or 4%, against 19% in the sphere. It contains elastin, which is not renewed, and elastic supports that bear more of the load the stiffer they are [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. Either may explain the disagreement. A test with elastin in the sphere did not settle it (details below).
-
-The condition $k_\sigma T\beta > n$ thus describes the mechanism, a race between growth and renewal. It gives no threshold for a heart. The value 0.115 belongs to a thin sphere with one kind of fibre and a collagen law from vessels.
-
-At 140 mmHg and $k_\sigma T = 0.1$ the study ended with a thinner wall, 9.5 mm or −12% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability], and a wider cavity, 45 mm or +20% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. The authors call this eccentric [Gebauer et al. 2022, Section 4.4 Phenotype], although the relative thickness falls. Our sphere cannot show a thinner wall. It thickens whenever the growth ends, because the stress can return to its target only if $h$ grows with $\gamma\,r$. The two models thus disagree on the shape as well as on the limit.
-
-### Evidence from experiments and patients
-
-The authors note that experiments with an artificially narrowed aorta (species not stated there) typically show a thicker wall within days to weeks [Gebauer et al. 2022, Section 4.4 Phenotype], unlike their model. In patients the pattern is less clear, typically a mixture [Gebauer et al. 2022, Section 4.4 Phenotype], and one survey they cite found the eccentric form more often [Gebauer et al. 2022, Section 4.4 Phenotype]. Other diseases often influence [Gebauer et al. 2022, Section 4.4 Phenotype] these observations. Their model cannot distinguish a pressure from a volume overload [Gebauer et al. 2022, Section 4.4 Phenotype].
-
-None of the texts read here measures the gain $k_\sigma T$ or observes the limit in a person. The authors state that growth is unstable in many patients and progresses to heart failure [Gebauer et al. 2022, Section 4.2 Mechanobiological stability]. For the model this is an interpretation, since its validation would need images taken over time [Gebauer et al. 2022, Section 4.5 Experimental validation]. They also note that a heart can fail at a stable end state [Gebauer et al. 2022, Section 4.7 Limitations and future perspectives], and that unstable growth can be too slow to matter within a lifetime [Gebauer et al. 2022, Section 4.7 Limitations and future perspectives].
-
-### Reversal
-
-If the pressure returns to 120 mmHg after the sphere has adapted ($k_\sigma T = 0.2$), radius and wall thickness end 1.6% below their first values (ours). In the study, too, the return from the stable state was nearly complete [Gebauer et al. 2022, Section 3.3 Reversal]. The cavity ended 1.6% narrower, but the wall 2.0% thicker [Gebauer et al. 2022, Section 3.3 Reversal]. When the pressure was returned to 120 mmHg after 150 days of unstable growth at 180 mmHg, a wall 10% thicker [Gebauer et al. 2022, Section 3.3 Reversal] and a cavity 8% narrower [Gebauer et al. 2022, Section 3.3 Reversal] remained.
-
-Elastin adds a lasting difference in arteries. Its normal half-life is 50 years or more [Constrained mixture models, twenty years after, 3.5. Constitutive Relations], so that adaptation in maturity cannot be perfect [Constrained mixture models, twenty years after, 4.1. Adaptations – Axial Extension, Flow, Pressure].
-
-### Joining the slow and the fast model
-
-The load of the growth equations comes from the beating heart. The consistent scheme alternates:
-
-1.  run the closed loop of §4 to its periodic state, at fixed mass and natural lengths,
-2.  take a representative load, for example the systolic stress or an average over the beat,
-3.  advance the growth equations by a step that is short compared with $T$,
-4.  update the geometry and the stiffness of the heart, and repeat.
-
-The choice in step 2 is a modelling decision. How a tissue under strong cyclic load keeps its preferred stress is poorly understood [Gebauer et al. 2022, Section 2.5 Prestress]. The study above held the loads constant [Gebauer et al. 2022, Section 4.7 Limitations and future perspectives] and treated only the slow scale [Gebauer et al. 2022, Section 4.7 Limitations and future perspectives]. This is a strong assumption: in the loop of §4, a ventricle that loses half of its elastance also lowers its own pressure by 15 mmHg (ours).
-
-#### Derivation of the condition (research level)
-
-Write $l = \ln\lambda$, $l_r = \ln\lambda_r$, $m = \ln M$, and $q = \ln\gamma$. Near the target $S = \beta(l - l_r)$, and the balance gives $S = q + n\,l - m$. The slow equations are $m' = k_\sigma S$ and $l_r' = S/(\beta T)$. Eliminating $l$,
-
-$$
-S\left(1 - \frac n\beta\right) = q + n\,l_r - m, \qquad S'\left(1 - \frac n\beta\right) = \left(\frac{n}{\beta T} - k_\sigma\right)S ,
-$$
-
-which is the equation above. Dividing the two slow equations gives $m = k_\sigma T\beta\,l_r$ at all times. At the end $S = 0$, hence $l = l_r$ and $q + n\,l - m = 0$. This yields $l = q/(k_\sigma T\beta - n)$. The fibre stress has one target and the geometry has two unknowns. The end state is therefore one point on a line of possible equilibria, selected by the path. Without renewal, $T \to \infty$ at fixed $k_\sigma$, so $l_r = 0$ and the radius returns.
-
-The nonlinear check uses $\sigma \propto \xi^2(\xi^2 - 1)\exp(b(\xi^2 - 1)^2)$, with $\xi$ the stretch of a fibre from its stress-free length, the product of $\lambda_e$ and the preferred stretch. In the renewal equation it replaces $\beta$ by the local slope $\mathrm d(\sigma/\sigma_h)/\mathrm d\ln\lambda_e$ and the rate $1/T$ by the deposition rate $\dot M/M + 1/T$, which is the structure of the homogenised model.
-
-**Return to the old pressure.** In the linear theory the return is exact. The deviation of 1.6% arises because the stress rises more steeply with stretch above the target than below it, so that growth and recovery do not follow the same line (ours).
-
-#### The sphere with elastin, and the mean stress in the study (research level)
-
-**Elastin.** The added material is an equibiaxial neo-Hookean sheet of constant mass with the stress $\propto \xi^2 - \xi^{-4}$, where $\xi$ is its stretch from the stress-free state. Close to the start the condition becomes $(1 - f_e)\,k_\sigma T\beta + f_e\beta_e > n$, with the share $f_e$ of the load and the relative stiffness $\beta_e$ of the elastin. A weak prestretch gives a large $\beta_e$, 50 at 1.02 against 2.6 at 1.5, and this value falls as the wall widens. The sphere is then stable after a small rise of the pressure and unstable after a large one.
-
-The first three rows of the table can be matched with $f_e = 0.1$, but only for a prestretch between 1.018 and 1.024, which was found by search. Other shares need other values, 1.009 to 1.012 at 5% and 1.033 to 1.046 at 20% (ours). The fit does not explain the study, for three reasons:
-
-- The study reports a largest elastin prestretch of about 1.5 [Gebauer et al. 2022, Section 3.1 Prestress], with smaller values towards the outer surface [Gebauer et al. 2022, Section 3.1 Prestress]. With 1.5 in the sphere, shares of 5 to 50% give no end at 140 mmHg and a gain of 0.1 (ours).
-- The first rise of the fibre stress stays at 18% in the sphere with 10% elastin and a prestretch of 1.02, against 4% in the study (ours).
-- Elastin with $\beta_e = 50$ is stiffer relative to its stress than the collagen of the example, which does not fit the usual picture of a soft network.
-
-The test shows only that material without renewal can make the limit depend on the pressure. The elastic supports of the study were not tested.
-
-**Mean stress.** By the balance of forces on a closed thick sphere with the dimensions of the study at 140 mmHg, the mean wall stress is about 1.7 times its original value (ours, 1.6 with the thin-wall formula), while the stress of each fibre returned to its target. The share of collagen rose from 10 to 12% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. This, the elastin, the supports, or the replacement of the spheroid by a sphere may account for the difference. We have not separated them.
-
-#### What the mean life does to the answer (research level)
-
-The condition contains only the product $k_\sigma T$. The duration contains $T$ itself. The value of 15 days comes with a parameter set taken from an earlier study [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], which modelled vessels [Gebauer et al. 2022, Section 3 Numerical examples] and not the heart. For collagen of the healthy heart, 0.6% is synthesised per day [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’] according to a source quoted in. In the renewal model this corresponds to a mean life of 167 days and a half-life of 116 days (ours), within the quoted 80 to 120 days [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’]. With this value every time constant in the table is 11 times longer at the same $k_\sigma T$. The same source states that parameters of this model class have not been developed for the heart muscle [Gebauer et al. 2022, Section 3 Numerical examples]. The time axis of such a simulation should therefore be read as a multiple of $T$.
-
-## 9. Parameter values
-
-**In short.** Many numbers of the examples were chosen so that the model gives a plausible resting state, and others were copied from earlier models. They are not measurements of one person. The speed at which tissue is renewed depends on what is meant: muscle cells are hardly replaced, whereas the collagen around them is.
-
-Values marked “ours” were chosen so that the loop gives a plausible resting state. They are not measurements. The segment and the arteries are given in §2 and the introduction, and the time constants and gains of the reflex in §6.
-
-| Quantity                                     | Value                                                                                                                                                                                                                                                | Origin and population                                                                                                         |
-|----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| Left ventricle: $E_{\max}$, $E_{\min}$           | 2.00 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…], 0.06 [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…] mmHg/mL | Copied by the source from a reference that the version read here does not identify, population unknown (Tlałka et al. 2024)   |
-| Pulmonary arterial compliance                | 4.50 mL/mmHg [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…]                                                                                                                        | Given by the source without a reference (Tlałka et al. 2024)                                                                  |
-| Right ventricle: $E_{\max}$, $E_{\min}$          | 0.6, 0.04 mmHg/mL                                                                                                                                                                                                                                    | Ours                                                                                                                          |
-| Pulmonary resistance                         | 0.10 mmHg·s/mL                                                                                                                                                                                                                                       | Ours                                                                                                                          |
-| Venous compliances, systemic and pulmonary   | 30, 10 mL/mmHg                                                                                                                                                                                                                                       | Ours                                                                                                                          |
-| Open valves                                  | 0.01 mmHg·s/mL each, plus 0.005 (tricuspid) and 0.01 (pulmonary) of inflow and outflow tracts                                                                                                                                                        | Ours                                                                                                                          |
-| Stressed blood volume, $V_0$              | 670 mL, 10 mL per ventricle                                                                                                                                                                                                                          | Ours                                                                                                                          |
-| Collagen: exponent, preferred stretch        | 11.2 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 1.062 [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example]                                                                                                            | Copied by the source [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example] from a vascular model, for a tissue patch |
-| Mean life, gain                              | 15 days [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example], 0.1 per mean life [Gebauer et al. 2024, Section 3 Quasi-1D Tissue patch example]                                                                                             | As above (Gebauer et al. 2024). The gain of 0.2 in §7 is ours                                                                 |
-| Renewal of collagen, healthy heart           | 0.6% per day [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’]                                                                                                                                                                | Quoted through a modelling study, species not stated there (Gebauer et al. 2022)                                              |
-| Renewal of heart muscle cells, healthy adult | Below 1% per year [Gebauer et al. 2022, Section 1.2 Fundamentals of G&R, ‘1.2.2 Turnover’]                                                                                                                                                           | Quoted through the same study (Gebauer et al. 2022)                                                                           |
-
-Parameters of the examples.
-
-The last two rows show why the word *turnover* needs a subject. Muscle cells are hardly replaced, whereas their contractile proteins and the surrounding collagen are. A growth model of the heart uses the latter.
-
-## 10. Summary and defaults
-
-**In short.** Two models are joined by handing over one flow and one pressure. The exchange can fail although each model is correct, so check it with a shorter step. Let a closed loop run until the beat repeats itself, and report how much blood it contains. For growth, follow the size of the chamber or vessel as well as the stress in its wall.
-
-- An interface exchanges one flow and one pressure, with one condition per side. The distribution over the cut is an assumption.
-- Place cuts at wide, straight parts. Use the static pressure at outlets. At a narrow inlet fed from a wide space, use the total pressure.
-- Couple 0D circuits implicitly, by adding their resistance to the outlet of the 3D model. If explicit coupling is unavoidable and the inlet pressure is given, keep a backward Euler step well below $2L_3/(Z_c - R_3)$. Other schemes, above all extrapolation, have other limits (§2). Check the error with half the step in either case.
-- Do not repeat an exchange without damping. In the example the limit for undamped repetition is half the limit of a single explicit exchange.
-- Choose the surroundings by the question: outlet circuits for local flow, a 1D part for wave timing, and a closed loop if the output of the heart may change.
-- In a closed loop, set the total blood volume deliberately and report it. Continue until the volumes of two successive beats agree within a stated tolerance, and check that left and right stroke volumes are equal in a heart without leaks or shunts.
-- Start from the periodic state of a *calibrated* 0D substitute. A poorly calibrated one saved no beats in our example.
-- Do not read causes from differences of filled and emptied volume. Restore the old filling to isolate the effect of the load.
-- State whether regulation is included. Without it, results describe the mechanics alone.
-- For growth, report $k_\sigma T$, the stiffness ratio $\beta$, and the share of the load on material without renewal, and follow the radius as well as the stress. The condition $k_\sigma T\beta > n$ explains a mechanism and gives no threshold for a heart.
-
-## 11. Open questions
-
-- *Which load controls growth?* Peak stress, mean stress, and stretch lead to different shapes for the same pressure history. The studies read here choose one and do not compare.
-- *Which parameters apply to the human heart?* No text read here gives a measured gain. The authors of the ventricular study state that data to validate the microstructural features are lacking [Gebauer et al. 2022, Section 4.5 Experimental validation].
-- *Why does the limit of stability depend on the pressure in three dimensions?* Elastin and elastic supports are candidates. A simple test with elastin did not decide it (§8).
-- *How accurate is an explicit 3D–0D exchange near the closing of a valve?* There the flow changes fastest, and our example with a half sine does not contain it.
-- *How should regulation and growth be joined?* The reflex acts within a minute and growth within months. A set value that itself shifts under lasting high pressure would connect them. None of the texts read here models this.
-
-## 12. Check yourself
-
-1.  A circuit prescribes the pressure at an outlet of a 3D model. May it also prescribe the flow there?
-2.  A rigid 3D segment with a given inlet pressure is 2 cm long in a vessel with a wave speed of 5 m/s, and friction is negligible. It is advanced with backward Euler steps. Up to which step is explicit coupling to a matched Windkessel stable? Is this step also accurate?
-3.  In the arrangement of §2 without the compliance, with $L_3/\Delta t = 0.04$, $Z_c = 0.05$, and $R_3 = 0$ mmHg·s/mL, is a single explicit exchange per step stable? Is repeating it until convergence possible without damping?
-4.  In the second beat after the start of a closed-loop simulation, the left ventricle ejects 8 mL more than the right one. Is this a finding?
-5.  Two whole-heart models use the same ventricle and the same arteries but settle at different mean pressures. Neither has an error. Name one parameter that can explain this.
-6.  A thin spherical wall, all of whose load is carried by renewed fibres, has $\beta = 20$ and $k_\sigma T = 0.2$. Does its growth end after a rise of the pressure by 10%? By how much does the radius change according to the linear theory, and by how much without renewal?
+11. Plan a test that would show whether a fitted whole-heart model predicts the effect of a new valve better than a simple guess.
 
 Answers
 
-1.  No. One condition is set per side. If the pressure is prescribed, the flow is a result and is passed to the circuit.
-2.  The limit is $2\ell/c = 8$ ms, slightly less with the compliance included (7.6 ms for the circuit of §2). The error grows fastest close to the limit, so a step well below it is needed. A convergence test with half the step shows the error.
-3.  The factor per step is $(0.04 - 0.05)/0.04 = -0.25$, so the single exchange is stable. One repetition multiplies the error by $-0.05/0.04 = -1.25$, so undamped repetition diverges.
-4.  No. At the periodic state both stroke volumes are equal in a heart without leaks or shunts. The difference measures the distance of the starting state from it.
-5.  The stressed blood volume. A closed loop conserves it, and each value has its own periodic state. Other parts of the circuit, for example the venous compliance, act in the same way.
-6.  Yes. $k_\sigma T\beta = 4 > 3$ and $\beta > 3$. The radius grows by the factor $1.1^{1/(4-3)} = 1.10$, or 10%. Without renewal it returns to its original value. This is a statement about the model and not about a heart.
+1.  The detailed model needs one number at each border and computes the other. If both were given, its own answer to the pressure would be fixed before it is calculated, and the two statements would in general contradict each other (§1).
+2.  The pressure that belongs to the old flow acts during the whole step. The longer it acts, the further it pushes the flow, until the correction is larger than the error. A shorter step does not help if the late answer is itself an inertia: with the roles of the two models exchanged, or with a light wall around heavy blood (§2).
+3.  The amount of stressed blood. A loop without nerves conserves it. Resistances, stores, and the strength of the heart can also be wrong (§4).
+4.  A wave to the end and back needs 2 × 0.02 ÷ 5 = 0.008 s. One exchange per step is stable up to about 8 ms, and slightly less with the store included. The undamped repeated exchange is stable up to about 4 ms (§2).
+5.  One exchange: (0.04 − 0.05) ÷ 0.04 = −0.25. The error changes its sign and falls to a quarter. Repeated exchange: −0.05 ÷ 0.04 = −1.25 per repetition, so it grows (§2).
+6.  0.9 × 95 = 85.5, about 86 mmHg, because all pressures of such a loop follow the amount of stressed blood. In a person the nerves would react, and the fall would be smaller (§§4 and 6).
+7.  Has the loop reached its end state? In the first beats the two sides differ because the blood was put in the wrong place at the start. If the difference stays after the volumes repeat, look for a leaking valve, a hole, or an error in the balance of blood (§4).
+8.  Not necessarily. For a rigid segment the undamped repeated exchange has half the limit of the single exchange. Apply only a part of each correction, shorten the step, or solve both together (§2).
+9.  The nerves. A higher pressure lets them slow the heart, weaken it, and take blood out of the stressed part. In our example the stroke volume falls to 60 mL without nerves, to 53 mL with them, and to 64 mL if they leave the veins alone. All three lie below the 70 mL at rest, but the size of the fall, and whether the nerves deepen it, depend on how strongly each part takes part. The drug may also act on the veins or the heart itself (§6).
+10. It depends on where the numbers come from. If the model was tuned to these ranges, they are its target and no test. Several different models can meet them. Validation needs a measurement that was not used, for the purpose in question (§5, Lecture 12 §5).
+11. One possibility: fit the model in several patients before the operation and write down the predictions before the second measurement. Measure within days, so that growth has little time, and again after months, each time with the heart rate and the pressures, because these change as well. Compare the errors with those of three guesses fixed in advance: nothing changes, only the leak disappears, and the leak is closed in a small loop. Judge the filled and emptied volumes of both sides, and not only the right stroke volume, and state the uncertainty of the measurement. The model is useful if its errors are smaller than those of all three guesses by more than the measurement scatters. One patient cannot show this (§5).
+
+## 10. Limits of the evidence
+
+**In short.** Most numbers of this lecture are our own calculations with small models of a made-up adult. They explain mechanisms and are no evidence about people. Most of the published studies are simulations of one heart or one patient. Three are compared with measurements after a change: the new valve in one patient, and two simulations of tilt, one of them only in kind and the other with the mean values of groups.
+
+- **The time step.** The limits of §2 belong to a rigid segment without any detail inside. In three dimensions other limits come first, and valves add sudden changes that our example does not have.
+- **The loop.** Right heart, lungs, and veins were chosen, and the amount of blood was fitted to a stroke volume of 70 mL. Our loop has no atria and lets the valves open and close at once. With other stores the filling can react differently to a higher resistance.
+- **The nerves.** The strengths come from one published model whose own values have different origins, among them experiments with dogs. We used them in a smaller loop, without delays, and equally in both directions. A real reflex is limited in strength and need not be symmetric.
+- **The patient.** One person, volumes corrected to agree with the flows, and a second measurement after 15 months.
+- **Standing up.** Our loss of a fifth of the stressed blood is a stand-in. It has no legs, no gravity, and no blood that sinks slowly.
+
+Table of evidence
+
+This table lists the main published results on which the lecture rests, with the kind of evidence. Further published numbers stand in the text with their sources.
+
+| Result                                                                                | Source                                          | Kind of evidence                                                                                              | Cases                                                                   |
+|:--------------------------------------------------------------------------------------|:------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------|
+| One condition at each border, no model for all purposes                               | Shi et al. 2011                                 | review                                                                                                        | none                                                                    |
+| A prescribed condition at the aorta hides the extra load on the heart                 | Formaggia and Veneziani 2005                    | simulation, shown in lecture notes                                                                            | 1 tree of 55 arteries                                                   |
+| Support around the heart lowers pressure and ejection fraction, motion closer to MRI  | Brown et al. 2025                               | review of simulations, one of them compared with images                                                       | 1 whole-heart model in the first study, number not given for the others |
+| Normal numbers after tuning by hand, faults of filling and pressure                   | Zingaro et al. 2023                             | simulation compared with ranges                                                                               | 1 average heart                                                         |
+| New valve: direction of the changes agrees on the right side, only partly on the left | the study of a patient with tetralogy of Fallot | fit, prediction, and a later measurement                                                                      | 1 patient                                                               |
+| About 6 beats with remembering outlets, 2 with constant pressure                      | Vignon-Clementel et al. 2006                    | simulation                                                                                                    | 1 idealised branch                                                      |
+| Pressure 10 mmHg lower upright without the reflex                                     | the tilt simulation                             | simulation, compared in kind with data                                                                        | arteries of 1 patient                                                   |
+| Tilt and suction not statistically different from 39 points                           | Heldt et al. 2002                               | lumped simulation against published mean values, after adjusting the strength of the reflex on the resistance | groups of people                                                        |
+| Time constants of the reflex                                                          | the study with several sets of chambers         | values of an earlier model, from dogs                                                                         | none                                                                    |
+| Numbers without a source in the text or in this table                                 | ours                                            | choices, and calculations with lumped models                                                                  | made-up adult                                                           |
+
+A simulation of one heart shows that something can happen. Whether it does happen in people needs more hearts, and measurements that were not used to build the model.
+
+Trust our numbers for the order of effects inside these models. Do not carry them to a person, and least of all where the nerves decide.
+
+## Further reading
+
+- Shi et al. (2011): lumped models and their use around larger ones, broad and readable (Shi et al. 2011).
+- Brown et al. (2025): a review of models of the heart muscle, with chapters on what surrounds the heart and on its circulation (Brown et al. 2025).
+- Zingaro et al. (2023): a whole heart with blood flow, and an open account of its tuning and its faults (Zingaro et al. 2023b).
+- The patient with the new valve: fit, prediction, and later measurement in one paper (Inverse analysis of a 3D–0D closed-loop model).
+- Heldt et al. (2002): a lumped circulation with nerves, compared with groups of people who were tilted (Heldt et al. 2002).
+- Background modules: M2 S2 for steps in time and their stability, M5 S6 for the Windkessel in short form.
+- Related lectures: Lecture 3 for lumped models and the smaller loop, Lecture 5 for the open ends of a model in three dimensions, Lectures 6 and 7 for activation and muscle, Lecture 9 for growth, Lecture 10 §6 for the cost of a beat, and Lecture 11 for the fit of a model to one patient.
 
 ## References
 
+- Blood flow lecture notes, Warsaw 2005. Blood Flow Modelling and Diagnostics (lecture notes). http://bluebox.ippt.pan.pl/~tkowale/bf2005/bf2005_book.pdf
 - Brown et al. 2025. Cardiac mechanics modeling: recent developments and current challenges. https://arxiv.org/abs/2509.07971
-- Constrained mixture models, twenty years after. Constrained Mixture Models of Soft Tissue Growth and Remodeling – Twenty Years After. https://pmc.ncbi.nlm.nih.gov/articles/PMC8415366/
-- Cyron et al. 2016. A homogenized constrained mixture (and mechanical analog) model for growth and remodeling of soft tissue. https://pmc.ncbi.nlm.nih.gov/articles/PMC8378243/
-- Fu et al. 2020. Numerical Simulation of the Effect of Pulmonary Vascular Resistance on the Hemodynamics of Reoperation After Failure of One and a Half Ventricle Repair. https://pmc.ncbi.nlm.nih.gov/articles/PMC7090855/
-- Gebauer et al. 2022. A homogenized constrained mixture model of cardiac growth and remodeling: Analyzing mechanobiological stability and reversal. https://arxiv.org/abs/2203.12615
-- Gebauer et al. 2024. Adaptive integration of history variables in constrained mixture models for organ-scale growth and remodeling. https://arxiv.org/abs/2404.09706
-- Hirschvogel et al. 2024. Effective Block Preconditioners for Fluid Dynamics Coupled to Reduced Models of a Non-Local Nature. https://arxiv.org/abs/2408.13668
+- Heldt et al. 2002. Computational modeling of cardiovascular response to orthostatic stress. https://incci.mit.edu/wp-content/uploads/2024/07/heldt-et-al-2002-computational-modeling-of-cardiovascular-response-to-orthostatic-stress.pdf
 - Inverse analysis of a 3D–0D closed-loop model. Inverse analysis of patient-specific parameters of a 3D–0D closed-loop cardiovascular model with an exemplary application to an adult tetralogy of Fallot case. https://pmc.ncbi.nlm.nih.gov/articles/PMC12618424/
-- Salvador et al. 2023. Real-time whole-heart electromechanical simulations using Latent Neural Ordinary Differential Equations. https://arxiv.org/abs/2306.05321
 - Shi et al. 2011. Review of Zero-D and 1-D Models of Blood Flow in the Cardiovascular System. https://pmc.ncbi.nlm.nih.gov/articles/PMC3103466/
 - Tilt test in a coupled 3D–0D model, 2015. Simulation of short-term pressure regulation during the tilt test in a coupled 3D–0D closed-loop model of the circulation. https://pmc.ncbi.nlm.nih.gov/articles/PMC4490186/
 - Tlałka et al. 2024. Sensitivity analysis of closed-loop one-chamber and four-chamber models with baroreflex. https://pmc.ncbi.nlm.nih.gov/articles/PMC11706439/
 - Vignon-Clementel et al. 2006. Outflow boundary conditions for three-dimensional finite element modeling of blood flow and pressure in arteries. https://bloodflow.engin.umich.edu/wp-content/uploads/sites/165/2014/08/BC-CMAME-2006.pdf
-- Walley 2016. Left ventricular function: time-varying elastance and left ventricular aortic coupling. https://pmc.ncbi.nlm.nih.gov/articles/PMC5018161/
 - Yusuf et al. 2026. Advances in Modeling Techniques for Ventricular Assist Devices: A Comprehensive Review and Future Directions. https://arxiv.org/abs/2609.20518
 - Zingaro et al. 2023b. An electromechanics-driven fluid dynamics model for the simulation of the whole human heart. https://arxiv.org/abs/2301.02148

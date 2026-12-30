@@ -1,451 +1,683 @@
-# Parameter estimation, uncertainty quantification, and reduced-order models
+# Estimation, uncertainty, and reduced models
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm9-estimation-uq-rom/ · Version 0.7 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm9-estimation-uq-rom/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Nolte and Bertoglio 2022, Catheterization (invasive)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Hover to see the passage they rest on. This lecture builds on cm2, cm6, and cm8. The Windkessel models of cm2 are needed throughout.*
+*This lecture explains how the parameters of a model are found from measurements, and how far they can be trusted. It calculates the uncertainty of a resistance by hand, separates noise from a wrong flow and a wrong model, and shows which of them a longer recording removes. It then asks when a wrong parameter still predicts correctly, what a sensitivity index depends on, how a filter follows a patient, how a map of stiffness is estimated, and what a reduced model costs before it saves time. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture builds on Lecture 3, whose model of the arteries is used throughout. Helpful are the background lecture M4 (S1, S2, and S7) for the statistics and Lecture 10 for the cost of a simulation. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
-A model of the circulation contains numbers that nobody can read off a patient: the compliance of the arteries, the resistance of the small vessels, the stiffness of one stretch of wall. They are inferred by adjusting the model until it reproduces what was measured. This lecture asks three questions about that step. Given measurements from one patient, which parameters can be determined? How certain is a prediction made with them? And how can the many model runs this needs be afforded?
+A doctor measures the pressure in an artery and the flow that the heart sends into it. From the two, a model returns numbers that no instrument shows directly: the resistance of the small vessels and the compliance of the arteries, which says how much blood they can store. The earlier lectures assumed that such numbers are known. Here we ask how they are found, how far they can be trusted, and what can still be predicted when they are wrong.
 
-One worked case serves for the first two questions: the three-element Windkessel of cm2, fitted to pressure and flow at the aorta. The patient is synthetic, so the true parameters are known and every answer can be checked. For the third question the unknown becomes a field, the stiffness of an arterial wall along its length, and the number of parameters grows from 3 to 81.
+The answer depends less on the computer than on the measurement. A program that fits a curve always returns numbers, and usually also an interval around them. Both can look convincing when the flow meter reads 10% too high. The main task of this lecture is therefore to separate errors that disappear when one measures longer from errors that stay.
 
-Three words are used for different things in this literature, and the lecture keeps them apart:
+**Running example.** The made-up adult of Lecture 3 returns: 72 beats per minute, 70 mL per beat, and a mean pressure of 89 mmHg, close to 90. The total resistance is 1.00 mmHg·s/mL, of which 0.05 lie at the entrance and 0.95 in the small vessels. The compliance is 1.5 mL/mmHg, and the veins have 5 mmHg. The values are of the usual size and come from different groups of people. Because we made this adult up, we know the true answer and can see how far an estimate misses it.
 
-- **Measurement noise** is an error that changes from sample to sample and averages out.
-- **Calibration error** is an error of the instrument that repeats in every sample, such as a flow meter that reads 10% too high. The word *calibration* alone means the adjustment of model parameters to data. pn5 uses it also for the coverage of intervals.
-- **Model discrepancy** is the difference that remains between the real system and the model with its best parameters.
+**Outline.** §1 calculates how uncertain a resistance is if flow and pressure are. §2 separates three kinds of error and asks which of them a longer recording removes. §3 shows when a wrong parameter still gives the right prediction. §4 asks which input matters most, and how the answer depends on what one assumes. §5 follows a parameter that changes with time. §6 turns to a stiffness that differs from place to place, with one unknown at every point. §7 treats reduced models, which make many repeated calculations affordable, and what they cost before they save anything.
 
-**Overview.** §1 states the fit as a least-squares problem. §2 asks which parameters the data determine, and what is lost when the size of the flow or the venous pressure is not known. §3 compares the three kinds of error. §4 covers sensitivity indices, and §5 the posterior distribution and the interval of a prediction. §6 follows a parameter that changes during the recording. §7 computes gradients for many unknowns, and §8 replaces the full model by a projection onto a few modes. §9 compares the methods by the number of model runs they need.
+marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
 
-**Related lectures.** The Windkessel models belong to cm2, solvers and their cost to cm8, ionic and tissue models to cm6, and the steps from verification to credibility to cm10. Uncertainty in general is treated in pn5, with a single diastolic decay as its example. Discretisation and linear solvers are in M2, weak forms in M1.
+Before you use a fitted number, ask which measurement gave it its size, and how that measurement could be wrong. The fit itself cannot answer this.
 
 ## Background
 
-This section is standard background, not read for this lecture. pn5 gives more detail.
+**In short.** Fitting means choosing the parameters of a model so that its curve lies close to the measured one. The spread of an estimate says how much it would change if the measurement were repeated. An interval is only as good as the description of the errors that went into it.
 
-**Forward and inverse problem.** A model maps parameters $\theta$ to outputs $y(\theta)$, such as a pressure at 100 times. The inverse problem asks which $\theta$ belong to measured outputs $d$.
+**Fitting.** The model turns parameters into a pressure curve. Fitting goes the other way and is therefore called an inverse problem. The usual rule is *least squares*: take the parameters for which the sum of the squared differences between measured and calculated values is smallest. What remains of the differences is the *residual*. In Lecture 10 the same word means what remains of an equation when an approximate solution is put into it.
 
-**Relative errors.** All parameters here are positive, and we work with their natural logarithms: a small standard deviation of 0.02 in $\ln C$ is a relative error of 2% in $C$.
+**Standard deviation.** It describes the size of a random error. If the errors follow a bell curve, about two thirds of them are smaller than one standard deviation, and 95% are smaller than two. “Known to 10%” means in this lecture that the relative error has a standard deviation of 10%.
 
-**Likelihood and least squares.** Suppose $d_i = y_i(\theta) + \varepsilon_i$, where the errors $\varepsilon_i$ are independent and Gaussian with mean zero and standard deviation $\sigma$. Their distribution is a bell curve, with 95% of the values within $1.96\,\sigma$ of the mean. The height of this curve, the probability density of one sample, is proportional to $e^{-(d_i-y_i)^2/2\sigma^2}$. Independent samples multiply, so their exponents add. The density of all data for given parameters, the likelihood, is proportional to $e^{-\chi^2/2}$ with the misfit $\chi^2(\theta) = \sum_i (d_i - y_i(\theta))^2/\sigma^2$. It is largest where $\chi^2$ is smallest, so the most likely parameters are the least-squares fit. For the true parameters each term of $\chi^2$ is one on average, because $\sigma^2$ is the mean squared error. Fitting three parameters to 100 samples absorbs about three terms, which leaves 97 *degrees of freedom* and an expected minimum of 97.
+**Interval.** An estimate with a standard deviation is often given as a 95% interval, about two standard deviations to each side. If the calculation is right, 95 of 100 such intervals contain the true value. This share is called coverage.
 
-**One unknown.** The *standard error* is the standard deviation that an estimate would have over many repeated experiments. In the example of §1 a change of the resistance by 1% moves each of 100 pressure samples by about 0.8 mmHg. One sample with noise of 2 mmHg therefore fixes the resistance only to 2.5%. The mean of $n$ independent samples scatters $\sqrt n$ times less than one sample, so 100 samples give 0.25% (ours). In general, with $J_i = \partial y_i/\partial\ln\theta$, the standard error of $\ln\theta$ is $\sigma/\sqrt{\sum_i J_i^2}$. §1 finds 0.3%, because two more parameters are estimated from the same data. Near its minimum $\chi^2$ rises with the square of the distance, counted in standard errors. A rise of $1.96^2 = 3.84$ therefore corresponds to 1.96 standard errors, the half-width of a 95% interval.
+**Where the rest is explained.** The lecture M4 of the background, on probability and inference, derives the fit from the probability of the data (S1), explains intervals (S2), samplers that draw many plausible parameter sets (S5), and parameters that data cannot fix (S7). From it the reader needs two facts. Least squares is the best fit if the errors are zero on average, independent, equally large, and follow a bell curve. Independent errors that are zero on average shrink in the mean of $n$ samples by $\sqrt n$. The lecture M1 (S9) explains the second problem that gives all derivatives at once, which §6 uses.
 
-**Several unknowns.** Their errors can be linked. The *variance* is the square of the standard deviation, and the *covariance* of two errors is the mean of their product. Divided by the two standard deviations the covariance becomes the *correlation*, between −1 and 1. A correlation near −1 means that one estimate is too high whenever the other is too low. For small errors the matrix of all variances and covariances is approximately $(J^\top J/\sigma^2)^{-1}$, where $J$ has one column per parameter. The matrix in the bracket is the *Fisher information*. For one unknown it is $\sum_i J_i^2/\sigma^2$, one over the squared standard error. Suppose that raising one parameter by 1% and lowering another by 1% leaves every output the same, to first order. The matrix turns this direction into zero, which is what an *eigenvalue* of zero means, and it has no inverse. The data then say nothing about a change in that direction, but they can still determine the product of the two parameters, which it leaves unchanged.
+A 95% interval is a statement about the errors that somebody assumed. Read the assumption together with the interval, because the number alone does not show it.
 
-**Prior and posterior.** The *prior* is a distribution that states what is plausible before the data are seen, for example that a flow meter is right to about 10% (one standard deviation). Bayes’ rule multiplies it by the likelihood and rescales the result to total probability one. This is the posterior distribution of the parameters.
+## 1. A resistance and the flow behind it
 
-**Intervals.** A 95% *credible interval* holds the parameter with 95% probability under the posterior. A 95% *confidence interval* comes from a procedure that is meant to contain the true value in 95% of repeated experiments. The 95% is the *nominal* level. The share that is really reached is the *coverage*. For the fit in this lecture the two kinds of interval nearly coincide (§5).
+**In short.** A resistance is a pressure difference divided by a flow, so an error of the flow goes into it in full. If the flow of our adult is known to 10% and each of the two pressures to 3 mmHg, the resistance is known to 11%. Better pressures cannot bring it below 10%. The compliance is just as uncertain. Only the product of the two is known better, if the pressure in the veins is known.
 
-## 1. The Windkessel as an estimation problem
+### The uncertainty by hand
 
-**In short.** Fitting a model means choosing its parameters so that its output comes as close as possible to the measurement. With pressure and flow over one heartbeat, three numbers that describe the arteries can be recovered to within a few per cent. That holds for a perfect model, an exact flow, and a known pressure in the veins. The rest of the lecture asks what happens when these assumptions fail.
+The mean pressure drives the mean flow through all the small vessels. If $\bar p$ is the mean pressure in the aorta, $p_v$ the pressure in the veins, and $\bar Q$ the mean flow, the total resistance is
 
-The synthetic patient is the running example of cm2, an illustrative adult at rest. The heart beats at 1.2 Hz and ejects 70 mL in 0.30 s as one half sine, which gives a mean flow of 84 mL/s and a peak of 367 mL/s (ours). In the three-element model the pressure is $$
-p(t) = p_v + Z_c\,Q(t) + p_C(t), \qquad C\,\frac{\mathrm d p_C}{\mathrm d t} = Q - \frac{p_C}{R_d},
-$$ where $p_C$ is counted from the venous pressure $p_v = 5$ mmHg, so it is 5 mmHg lower than the $p_C$ of cm2. The other values are the characteristic impedance $Z_c = 0.05$ mmHg·s/mL, the distal resistance $R_d = 0.95$ mmHg·s/mL, and the compliance $C = 1.5$ mL/mmHg. They are the values of cm2, where their sources are given, and not measurements of a person. The resulting pressure is 111/70 mmHg with a mean of 89 (ours).
-
-The measurement consists of 100 pressure samples over one beat with independent noise of $\sigma = 2$ mmHg. The noise level is our choice. It is at the favourable end: a review considers catheter measurements of pressure precise to within a few mmHg [Nolte and Bertoglio 2022, Catheterization (invasive)], but gives 5 mmHg and more for pressure differences (§13). The flow and the venous pressure are taken as exact in this section.
-
-With $\theta = (R_d, C, Z_c)$ the fit minimises $$
-\chi^2(\theta) = \sum_{i=1}^{100} \frac{\bigl(d_i - p(t_i;\theta)\bigr)^2}{\sigma^2} .
-$$ This is the established way to obtain Windkessel parameters from pressure and flow [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. For our first synthetic record the result is:
-
-| Parameter           | True | Fitted | Standard error |
-|---------------------|------|--------|----------------|
-| $R_d$ (mmHg·s/mL) | 0.95 | 0.954  | 0.3%           |
-| $C$ (mL/mmHg)   | 1.5  | 1.52   | 2.1%           |
-| $Z_c$ (mmHg·s/mL) | 0.05 | 0.0499 | 3.1%           |
-
-One beat, 100 samples, noise 2 mmHg, flow and venous pressure known exactly (ours). cm2 gives slightly larger errors for 84 samples.
-
-The resistance is the most certain because it is fixed by the mean pressure, to which all samples contribute, and because the venous pressure is taken as known. The minimum $\chi^2$ is 84 for 97 degrees of freedom. A ratio near one means that the residuals are as large as the assumed noise. Three distant starting points lead to the same minimum, and one fit takes 37 evaluations of the model.
-
-The data need not be whole curves. A study of one patient with repaired tetralogy of Fallot fitted the arterial Windkessels to the extreme pressures, the pressure at the end of the cycle, and the steepest rise. In its model of the whole heart, the parameters of the passive muscle and of its support by the pericardium could not be identified individually [Inverse analysis of a 3D–0D closed-loop model, Limitations].
-
-#### Fitting a whole-heart model in parts (research level)
-
-The authors of this study split a large inverse problem into small, independent, well-posed ones [Inverse analysis of a 3D–0D closed-loop model, Abstract], which was possible because the quantities that couple the parts had been measured [Inverse analysis of a 3D–0D closed-loop model, Abstract]. They report that both fits had a unique minimum [Inverse analysis of a 3D–0D closed-loop model, Results of the inverse analysis framework, ‘Table 8’], one for each of the two arterial Windkessels. The venous parameters were tied to the arterial ones by fixed rules, since the pressures and flows they need could not be measured [Inverse analysis of a 3D–0D closed-loop model, Inverse analysis framework, ‘Identification of 0D submodels parameters’]. The measured volumes and flows were not fully consistent with each other [Inverse analysis of a 3D–0D closed-loop model, Discussion], so the volumes were adjusted.
-
-## 2. Identifiability and the missing flow
-
-**In short.** Some parameters cannot be found, however accurate the measurement. Double the flow, halve both resistances, double the compliance, and the pressure stays exactly the same. Someone who knows the pressure and the shape of the flow, but not its size, cannot tell these two patients apart. If the venous pressure is known as well, one thing remains certain: the product of resistance and compliance, which sets how fast the arteries drain. Someone who knows nothing about the flow cannot determine even that.
-
-A parameter is *structurally* identifiable if perfect data of the planned kind determine it. It is *practically* identifiable if the actual data, with their noise, determine it well enough for the purpose. The first property belongs to the model and the choice of outputs, the second also to the noise and the number of samples.
-
-**A direction without information.** cm2 shows that the pressure of the three-element model does not change when the flow is multiplied by a factor $g$ (there written $k$) and the parameters become $$
-(R_d,\; C,\; Z_c) \;\to\; (R_d/g,\; g\,C,\; Z_c/g) .
-$$ If the flow is known only up to scale, $g$ is a fourth unknown. The Fisher information for the four logarithms has one eigenvalue equal to zero, and no amount of pressure data changes this (ours). What the pressure still determines depends on what else is known:
-
-- **Shape of the flow and venous pressure known.** The two time constants $R_dC$ and $Z_cC$ are determined, and so is the ratio of flow to compliance. For the time constants it is already enough that the inflow is zero while the valve is closed (cm2). A review uses this to detect the end of ejection from the pressure alone, where the estimation reduces to two time constants [Westerhof et al. 2009, Section 4 Use and clinical relevance of the Windkessel].
-- **Venous pressure known to a few mmHg.** The mean pressure fixes only the sum $p_v + (R_d + Z_c)\bar Q$, with the mean flow $\bar Q$. Even with an exact flow, an uncertainty of 3 mmHg in $p_v$ raises the error of $R_d$ from 0.3% to 3.7% and that of $R_dC$ from 2.1% to 4.3%, while that of $C$ stays at 2.1%. If $p_v$ is fitted without prior knowledge, the errors of $R_d$ and $R_dC$ after one beat are about 50%, so neither is determined in practice (ours, see also cm2). An error of this size lies outside the range of the linear estimate and only shows that the data do not suffice. This differs from the unknown scale of the flow: the diastolic decay bends towards $p_v$ and so contains it, and 100 beats of a correct model with a constant $p_v$ would reduce both errors to 5% (ours).
-- **Nothing known about the flow.** None of these quantities is determined, because every set of parameters reproduces the pressure with some inflow (cm2).
-
-The results below belong to the first case, with the size of the flow known to a stated accuracy, unless another error of the venous pressure is given.
-
-**The profile of the misfit.** The *profile likelihood* of $C$ is found by fixing $C$ at a series of values, refitting the other parameters each time, and recording how far $\chi^2$ rises above its minimum. With exact flow the rise is 159 at $C = 1.2$ and 219 at $C = 2.2$ mL/mmHg, where 3.84 marks the 95% interval. With flow of unknown scale the profile is flat: the rise is zero at both, since $R_d$ and $g$ compensate (ours).
-
-**Between the two extremes.** In practice the scale of the flow is known to some accuracy. A relative standard deviation $s$ of the calibration error enters as a prior on $\ln g$.
-
-| Flow scale known to | Error of $R_d$ | Error of $C$ | Error of $R_dC$ |
-|---------------------|------------------|------------------|------------------|
-| Exactly             | 0.3%             | 2.1%             | 2.1%             |
-| 5%                  | 5.0%             | 5.4%             | 2.1%             |
-| 10%                 | 10%              | 10.2%            | 2.1%             |
-| 20%                 | 20%              | 20.1%            | 2.1%             |
-
-Relative standard deviations for one beat with 2 mmHg noise, venous pressure and shape of the flow known (ours, linearised in the logarithms).
-
-With an error of more than a few per cent, the parameters are no better known than the flow itself, and more pressure samples would not help. At 10% the correlation between the errors of $R_d$ and $C$ is −0.98: the estimate slides along a line of constant product, as Figure 1 shows.
-
-**Figure 1.** An uncertain flow scale stretches the estimates of resistance and compliance along a line of constant product, and leaves their product as certain as before. Dots: 300 fits to synthetic beats (ochre). Line: 95% ellipse from the Fisher information and the stated flow error (ink). Dashed: constant $R_dC$ (grey). Cross: true values. *Try:* set the flow error to zero, then raise it to 20%. The cloud grows along the dashed line and not across it. Simplifications: venous pressure and shape of the flow known, correct model, one constant gain per record.
-
-### Identifiability in larger models
-
-In models with many parameters the directions without information are harder to see. A guideline for cardiovascular modelling calls parameters without influence on the output hard or impossible to identify [Colebank et al. 2024, Identifiability], and recommends to assess identifiability and not to interpret estimates that the data do not determine uniquely [Colebank et al. 2024, Identifiability].
-
-The myocardium is an example, described in detail in cm6. One study estimated the Holzapfel–Ogden law of passive heart muscle from 24 regional strains and one cavity volume [Gao et al. 2015, Section 2.3 Study 2: Application to in vivo modelling] of one healthy volunteer. The eight parameters are unlikely to be estimated unambiguously [Gao et al. 2015, Section 2.3.1 Sensitivity analysis], and the filling pressure was assumed to be 8 mmHg [Gao et al. 2015, Section 2.3 Study 2: Application to in vivo modelling]. With assumed pressures up to 16 mmHg [Gao et al. 2015, Section 3.2 In vivo estimation], the fit reproduced volume and strains equally well each time, but with another material: with a higher assumed pressure the fibres were in general stiffer [Gao et al. 2015, Section 3.2 In vivo estimation]. The stress at a stretch of 1.15 along the fibres doubles from 4.5 to 9.1 kPa between 8 and 16 mmHg (ours). At a fixed pressure, different starting values gave different constants but reasonable agreement in the stress–strain curves of the fibres [Gao et al. 2015, Section 3.2 In vivo estimation].
-
-In arteries, surface distances alone do not separate the stiffness of the wall from the support by the surrounding tissue [Nolte and Bertoglio 2022, Discussion and perspectives]. In both cases the remedy is another measurement or a parameter fixed from a source, and not a better optimiser.
-
-#### What sensitivity can and cannot show about identifiability (research level)
-
-A parameter without influence cannot be identified. The converse is false. When the flow is known only up to its scale, $R_d$, $C$, and $g$ all influence the pressure strongly, and none of them is identifiable, because their effects are linearly dependent. A ranking by sensitivity therefore finds candidates to fix, and the eigenvalues of the Fisher information, the profile, or the posterior are needed to find dependent groups.
-
-The Fisher information is local. It describes the curvature at one point and misses a second minimum. Restarting the optimiser from many points is the usual protection. A study of shear tests on pig heart muscle used 30 random starting points per experiment [Balaban et al. 2016, Section 3.3 Parameter estimation with experimental stress data, ‘3.3.2 Material parameter…], and an upper bound on every parameter, without which many fits crashed or ended in poorer local minima [Balaban et al. 2016, Section 3.3 Parameter estimation with experimental stress data, ‘3.3.2 Material parameter…].
-
-## 3. Noise, calibration error, and model discrepancy
-
-**In short.** Measuring for longer removes random noise. It does not correct a flow meter that always reads too high, and it does not correct a model that leaves something out. In both cases a longer recording gives a narrower interval around a wrong value. A wrong model often leaves a pattern in the remaining error. A wrong scale leaves none.
-
-The standard errors of §1 assume independent noise, an exact flow, and a correct model. We now violate one assumption at a time and fit the same three-element model with the same formula for its interval. In the second case the recorded flow is 10% too high. In the third the data come from the parallel four-element model of cm2, with the same total resistance, compliance, and characteristic impedance and an inertance of 0.0075 mmHg·s²/mL. Averaging $N$ beats reduces the noise to $\sigma/\sqrt N$.
-
-| Data contain                              | $C$ from 1 beat | $C$ from 100 beats | Residual after 100 beats | Coverage, 1 beat |
-|-------------------------------------------|---------------------|------------------------|--------------------------|------------------|
-| Noise only                                | 1.45                | 1.489 to 1.501         | 0.18 mmHg, no pattern    | 95%              |
-| Noise and a flow reading 10% high         | 1.60                | 1.64 to 1.65           | 0.18 mmHg, no pattern    | Below 2%         |
-| Noise and an inertance missing in the fit | 2.06                | 2.14 to 2.16           | 0.86 mmHg, clear pattern | 0%               |
-
-Estimates of the compliance, in mL/mmHg, whose true value is 1.5. The ranges are nominal 95% intervals. Coverage is the share of 400 synthetic records whose interval contains the true value (ours).
-
-**Noise** behaves as assumed, provided that its level is right: with $\sigma$ set to half its true value, coverage falls to 68% (ours).
-
-**Calibration error** moves the estimate along the line of constant product of §2, so $C$ comes out 10% too high and $R_d$ 9% too low. The fit is exactly as good as before. Neither the residuals nor the value of $\chi^2$ can reveal the error. Only an independent measurement can, for example of the stroke volume by a second method.
-
-**Model discrepancy** biases $C$ by 43% after 100 beats. cm2 found the same bias without noise. A review reports that the three-element model overestimates compliance, and that the four-element model does not, although its inertance is usually estimated poorly [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance], citing for the first point a study of the pulmonary arteries of dogs and pigs. The size of the bias in the human aorta is not shown there.
-
-After one beat the size of the residual rarely shows the misfit. In the record of the table it is 1.93 mmHg against 1.79 for the correct model, and in only about one record in three does $\chi^2$ alone exceed its 95% limit of 121. A comparison of models is more sensitive, if one suspects which element is missing: the four-element model lowers $\chi^2$ of one beat by 19 on average, where a fall of 3.84 would be significant for one more parameter (ours). After 100 beats the correlation between neighbouring residuals is 0.92, against 0 for the correct model, and $\chi^2$ is about 1,840 where 97 is expected (ours). Figure 2 shows the pattern emerging.
-
-**Figure 2.** With more beats, all three intervals shrink, but only the first around the true value. Upper row: pressure residual of the fit over one beat. Lower row: estimate of the compliance with its nominal 95% interval against the true value (dashed). *Try:* go from 1 to 100 beats. The noise disappears and a pattern remains on the right, where the model lacks an element. In the middle, where the flow reads 10% high, nothing remains to see. Simplifications: identical beats, one random record, constant gain.
-
-### When a biased model predicts well
-
-A biased parameter does not always spoil the prediction. Calibrate the three-element model to 100 beats of the four-element system and change both in the same way:
-
-| Intervention                  | Systolic pressure, predicted and true | Pulse pressure, predicted and true |
-|-------------------------------|---------------------------------------|------------------------------------|
-| None (calibration state)      | 104.5 and 104.0                       | 28.8 and 29.8                      |
-| Total resistance falls by 20% | 87.9 and 87.5                         | 28.9 and 29.9                      |
-| Stroke volume rises by 20 mL  | 133.0 and 132.3                       | 37.0 and 38.3                      |
-| Compliance halves             | 114.8 and 119.0                       | 48.7 and 58.1                      |
-
-Pressures in mmHg. Predicted: three-element model calibrated to 100 beats. True: four-element system (ours).
-
-For the first two changes the effective parameters compensate for the missing element. The error stays below 1 mmHg in the systolic and below 1.5 mmHg in the pulse pressure. Halving the compliance changes the quantity that absorbed the missing physics, and the predicted pulse pressure is 9 mmHg too low, against 1 mmHg in the calibration state. Agreement with the calibration data would not have warned of it. One should therefore keep calibration and validation data separate [Colebank et al. 2024, Model Validation], and choose validation data close to the intended use (cm10).
-
-According to the same guideline, model discrepancy is ignored in most cardiovascular studies [Colebank et al. 2024, Measurement Error and Model Discrepancy].
-
-#### Including the discrepancy in the statistical model (research level)
-
-One can add a correlated error term $\delta(t)$ to the model, $d = y(\theta) + \delta + \varepsilon$, usually a Gaussian process, and estimate it together with $\theta$ (standard background, not read for this lecture). The interval of the parameters then widens, as it should. The price is a new identifiability problem: a flexible $\delta$ can explain part of what $\theta$ should explain, and only prior knowledge of the size and smoothness of $\delta$ separates them. It does not repair the last prediction above either, because $\delta$ was learned in the unchanged state.
-
-## 4. Sensitivity indices
-
-**In short.** A sensitivity index says what share of the spread of an output comes from the spread of one input. It answers the question which measurement would be most worth improving. The answer depends on how uncertain each input was assumed to be. A statement such as “the compliance explains 73% of the variation” is incomplete without the ranges.
-
-Let the inputs $\theta_i$ vary independently over chosen ranges, and let $\mathrm{Var}(y)$ be the resulting variance of an output $y$. The first-order Sobol index $S_i$ is the share of this variance removed on average when $\theta_i$ becomes known. The total index $S_{Ti}$ is the share that remains on average when everything except $\theta_i$ is known. It includes interactions. In formulas, $$
-S_i = \frac{\mathrm{Var}\bigl(\mathrm E[y\mid\theta_i]\bigr)}{\mathrm{Var}(y)}, \qquad S_{Ti} = \frac{\mathrm E\bigl[\mathrm{Var}(y\mid\theta_{\sim i})\bigr]}{\mathrm{Var}(y)},
-$$ where $\theta_{\sim i}$ denotes all inputs except $\theta_i$ (standard background, not read for this lecture).
-
-**An example by hand.** Take the time constant $\tau = RC$ with $R$ uniform on 0.8 to 1.2 mmHg·s/mL and $C$ uniform on 1 to 2 mL/mmHg. With $\xi_1, \xi_2$ uniform on −1 to 1, $$
-\tau = (1 + 0.2\,\xi_1)(1.5 + 0.5\,\xi_2) = 1.5 + 0.3\,\xi_1 + 0.5\,\xi_2 + 0.1\,\xi_1\xi_2 .
-$$ Each $\xi$ has variance 1/3 and the product has variance 1/9. The three terms contribute 27/900, 75/900, and 1/900, so $\mathrm{Var}(\tau) = 103/900 = 0.114$ s². This gives $S_R = 27/103 = 0.262$, $S_C = 75/103 = 0.728$, and an interaction of 0.010. The total indices are 0.272 and 0.738 (ours).
-
-The compliance seems to matter almost three times as much as the resistance, although both enter $\tau$ in the same way. The difference comes only from the ranges, ±20% for $R$ and ±33% for $C$. With ±20% for both, each first-order index is 0.497 (ours).
-
-**Windkessel outputs.** The table gives total indices for the running example under two choices of ranges, and the spread of each output. First-order and total indices differ by less than 0.01 here, so interactions are negligible (ours).
-
-| Output         | Ranges                            | $R_d$ | $C$ | $Z_c$ | Stroke volume | Standard deviation (mmHg) |
-|----------------|-----------------------------------|----------|----------|----------|---------------|---------------------------|
-| Mean pressure  | All ±20%                          | 0.48     | 0.00     | 0.00     | 0.53          | 13.4                      |
-| Pulse pressure | All ±20%                          | 0.00     | 0.29     | 0.07     | 0.63          | 6.0                       |
-| Mean pressure  | $C$ ±40%, stroke volume ±10% | 0.78     | 0.00     | 0.00     | 0.22          | 10.4                      |
-| Pulse pressure | $C$ ±40%, stroke volume ±10% | 0.00     | 0.85     | 0.04     | 0.10          | 7.8                       |
-
-Total sensitivity indices, from 48,000 model runs per output, stable to 0.02 between two random seeds (ours). The inputs are independent and uniform within their ranges. $R_d$ and $Z_c$ vary by ±20% in all rows.
-
-Two features belong to the model and hold for both choices: the mean pressure does not depend on the compliance, and the pulse pressure hardly depends on the distal resistance. The order of the others depends on the ranges. With stroke volume known to ±20%, improving its measurement reduces the spread of the pulse pressure most. With ±10%, the compliance dominates.
-
-Global sensitivities depend on inputs defined by the user [Lazarus et al. 2022, Introduction]. In a simulation study of the passive left ventricle the rankings under two priors broadly agreed [Lazarus et al. 2022, Sensitivity analysis one], with one exception: the filling pressure was significantly less influential under one of them [Lazarus et al. 2022, Sensitivity analysis one]. An index is also relative: a parameter can dominate an output that changes only little [Huang et al. 2025, Section 3.2 Sensitivity analysis, ‘3.2.2 Global sensitivity analysis’].
-
-**Cost.** The usual estimator needs $K(n+2)$ model runs for $n$ parameters and $K$ samples [Tlałka et al. 2024, Global sensitivity analysis (GSA)]. A study of lumped heart models with 36 parameters [Tlałka et al. 2024, Model outputs], each varied by ±10% [Tlałka et al. 2024, Global sensitivity analysis (GSA), ‘A table displaying the parameter dimension, the numbe…], found for its one-chamber model convergence at about 100,000 samples [Tlałka et al. 2024, One-chamber GSA], which is 3.8 million runs (ours). A whole-heart study put the cost of its analysis at 508 years [Salvador et al. 2023, Table 4] for 704,000 simulations of 6 hours and 20 minutes on 512 cores each [Salvador et al. 2023, Table 4], run one after the other, and used a learned surrogate instead. Learned surrogates belong to the pinns and pinn-cardio series.
-
-#### Ways to reduce the cost (research level)
-
-Fitting a polynomial to a set of runs and reading the indices from its coefficients, the method of *polynomial chaos*, reduced the number of runs by an order of magnitude [Guide to uncertainty quantification, 2016, Abstract] for two cardiovascular models, one of them an estimate of arterial compliance.
-
-The learned surrogate of the whole-heart study itself needed 405 of these simulations, or 107 days [Salvador et al. 2023, Table 4].
-
-## 5. Posterior and prediction intervals
-
-**In short.** Often the parameters are not wanted for themselves but for a prediction: the pressure after a drug widens the small vessels, or after the heart ejects more blood. A prediction can be certain although the parameters are not. Whether it is depends on whether the question needs the part that the data left open.
-
-**Sampling the posterior.** With a prior that is flat in the logarithms, the posterior of the Windkessel parameters is proportional to $e^{-\chi^2/2}$. We draw from it with a random-walk Metropolis sampler, the simplest kind of Markov chain Monte Carlo: propose a small random step, accept it always if the misfit falls and with probability $e^{-\Delta\chi^2/2}$ if it rises. Four chains start from different points, and all 20,000 draws are used below. The step follows the inverse Fisher information, and a third of the proposals are accepted.
-
-The number $\hat R$ compares the spread between the chains with that within them and approaches 1 when they agree. Here it is below 1.004. The 20,000 draws are worth at least 1,540 independent ones, and another seed moves the ends of the interval of $C$ by less than 0.006 (ours).
-
-The 95% credible interval is 1.46 to 1.58 mL/mmHg for $C$ and 0.949 to 0.960 mmHg·s/mL for $R_d$. The interval from the standard error in §1 is the same to this precision for $C$, because with 100 samples the posterior is nearly Gaussian. Sampling is worth its cost when it is not, for instance near a bound. A study of the left ventricle used five chains from different starting points and required $\hat R$ below 1.01 [Lazarus et al. 2022, Posterior parameter inference].
-
-**From parameters to a prediction.** Each draw is run through the model under the new condition, and the spread of the outputs is the prediction interval. This interval concerns the true pressure. A new noisy measurement would scatter more. We take the flow scale as uncertain by $s$, the shape of the flow and the venous pressure as known, and ask two questions about the same patient:
-
-- **Vasodilation.** $R_d$ falls by 20% and the flow stays as it is.
-- **Volume.** The stroke volume rises by 20 mL and the arteries stay as they are.
-
-| Flow scale known to | 95% interval of $C$ | Systolic, vasodilation | Systolic, volume |
-|---------------------|--------------------------|------------------------|------------------|
-| Exactly             | 1.46 to 1.58             | 94.7 to 96.4           | 141 to 143       |
-| 10%                 | 1.25 to 1.86             | 94.7 to 96.4           | 136 to 148       |
-| 20%                 | 1.03 to 2.26             | 94.7 to 96.4           | 132 to 156       |
-| True value          | 1.5                      | 95.4                   | 141.5            |
-
-Compliance in mL/mmHg and pressure in mmHg (ours). Between 20 random seeds the ends in the volume column move by up to 0.4 mmHg at 10% and by up to 0.8 mmHg at 20%.
-
-With a known venous pressure the vasodilation is predicted to within 1 mmHg, even when the compliance is uncertain by a factor of two. A relative change of $R_d$ at unchanged flow involves only $R_dC$, $Z_cC$, and the ratio of flow to compliance. None of the three changes with $g$, and the pressure determines them if the venous pressure and the shape of the flow are known (§2). If the venous pressure is known only to 3 mmHg, the 95% interval of the same record widens from 1.7 to 2.9 mmHg, 94 to 97 mmHg, again for every error of the flow scale (ours). The second question adds an absolute volume. Its effect is $1 + 20/(70\,g)$ times the present pressure above venous, so the unknown scale $g$ enters directly. Had the question been a rise by 20 *per cent*, $g$ would cancel, and the answer would be certain again. Figure 3 shows both.
-
-**Figure 3.** The same uncertain parameters give a certain answer to one question and an uncertain answer to another. Left: pressure after a 20% fall of the distal resistance (teal band, 95%). Right: pressure after a 20 mL rise of the stroke volume (magenta band). Dark line: true response. *Try:* raise the error of the flow scale from 0 to 20%. The interval of $C$ widens tenfold, the left band does not change, and the right band opens. Simplifications: correct model, known venous pressure and shape of the flow, constant gain, no reflexes.
-
-An interval should therefore be reported for the quantity of interest. The guideline cited above reports the same for a larger model of both ventricles, calibrated to simulated experiments [Colebank et al. 2024, Output Uncertainty]: outputs that were not part of the calibration remained substantially uncertain [Colebank et al. 2024, Output Uncertainty]. These intervals still assume a correct model. The last row of the second table in §3 showed an error of 9 mmHg that no posterior of the wrong model contains.
-
-#### Checks of the sampler (research level)
-
-| Check                                            | Result                   | Purpose                                                                                   |
-|--------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------------|
-| $\hat R$                                         | Below 1.004              | Compares the spread between chains with that within them. It approaches 1 when they agree |
-| Effective sample size                            | 1,540 to 2,060 of 20,000 | Number of independent draws that would give the same accuracy                             |
-| Ends of the interval of $C$ over five seeds | Vary by less than 0.006  | Result does not depend on the seed                                                        |
-
-Checks of the sampler for the running example (ours). If one chain is displaced by 10% in $C$, $\hat R$ exceeds 1.01.
-
-## 6. Sequential filtering
-
-**In short.** A patient changes while being monitored. A filter processes the measurement as it arrives, corrects its estimate a little at every sample, and can follow a resistance that falls during the recording. It has one setting that matters: how fast the parameter is believed to change. Set too low, the filter reacts late. Set too high, it follows the noise.
-
-The fits so far use the whole record at once. A *sequential* method updates the estimate at each sample, from all observations gathered so far and none from the future [Nolte and Bertoglio 2022, Sequential data assimilation]. The Kalman filter does this with a mean and a covariance in two steps:
-
-1.  **Forecast.** Advance the state by the model over one time step. The covariance follows the model, and the assumed random change adds to it.
-2.  **Update.** Compare the forecast with the measurement. Correct the state by the difference times a gain, which weighs the forecast variance against the noise variance. The covariance shrinks.
-
-To estimate parameters, they are added to the state. Here the state is $(p_C, \ln R_d, \ln C)$, with $Z_c$ and $p_v$ known. The model gives no equation for the parameters, so a *random walk* is assumed, a sum of small independent random steps: $\ln R_d$ changes by a standard deviation $q$ over one second, and by $q\sqrt t$ over $t$ seconds. The compliance is estimated too, but assumed to stay constant. The *unscented* filter handles the nonlinearity by running the model from a few chosen points around the mean, here six, and computing the mean and covariance of the results.
-
-**A resistance that falls.** The record has 30 beats. After beat 10 the distal resistance falls by 30%, from 0.95 to 0.665 mmHg·s/mL.
-
-| Assumed change $q$ per second | Beats until 90% of the fall is seen | Scatter of $R_d$ in the last 10 beats | Spread of the standardised errors |
-|------------------------------------|-------------------------------------|------------------------------------------|-----------------------------------|
-| 0.3%                               | 4.0                                 | 0.2%                                     | 1.48                              |
-| 3%                                 | 0.9                                 | 1%                                       | 1.03                              |
-| 30%                                | 0.3                                 | 6%                                       | 0.99                              |
-
-Unscented filter on synthetic pressure with exact flow, averages over 40 random records (ours). The spread varies by 0.015 (standard deviation) between records.
-
-The last column tests the filter against itself. The difference between each forecast and the measurement, divided by its predicted standard deviation, should have a spread of one. With $q$ too small the spread is 1.48, which is visible without knowing the truth. With $q$ too large the spread stays within 0.02 of one, which a single record hardly resolves. The larger scatter is then the only sign. In a record without a change the spread is one even for $q = 0$ (ours).
-
-**Figure 4.** A filter follows a sudden fall of the resistance with a delay set by the change it was told to expect. Teal: estimate with 95% band. Dashed: true resistance. Grey line: the best constant value for the whole record. *Try:* set the assumed change to 0.3% per second and read the delay, then to 30% and read the scatter. The spread of the standardised errors shows when the setting is too small. Simplifications: one random record, exact flow, known $Z_c$ and venous pressure, one step.
-
-Fitting one constant set of parameters to the same record gives $R_d = 0.75$, which is true at no time, and a compliance of 1.9 instead of 1.5. The residual of 10 mmHg against a noise of 2 shows that something is wrong (ours). The filter has a related weakness. Its simplest form assumes that parameters are constant in time [Nolte and Bertoglio 2022, Estimation of boundary data only], and a random walk expects only as much change as it was told. A quantity that varies within the beat strains this assumption. One study nevertheless estimated a pulsating inflow in this way, and in a flow phantom found good agreement with independent velocity measurements [Nolte and Bertoglio 2022, Estimation of boundary data only].
-
-**In larger models.** For a three-dimensional model the full covariance cannot be stored. A reduced-order filter keeps the uncertainty in the parameters only and needs one model run per parameter plus one [Nolte and Bertoglio 2022, Reduced‐order Kalman filtering (perfect knowledge on X(t \<sub\>0\</sub\>))].
-
-#### Uses of the reduced-order filter (research level)
-
-The runs of this filter can go in parallel. It was used to estimate 27 Windkessel parameters [Nolte and Bertoglio 2022, Sequential approaches] of an aorta with synthetic data, where pressure measurements were crucial when the initial pressure was wrong [Nolte and Bertoglio 2022, Sequential approaches]. Another route estimates in a lumped surrogate and corrects it with a few three-dimensional runs [Nolte and Bertoglio 2022, Sequential approaches].
-
-## 7. Gradients for many unknowns
-
-**In short.** The stiffness of an artery can differ from place to place. The unknown is then a curve and not a number. Changing each point of the curve in turn to see what happens would take one simulation per point. A second, related simulation gives the effect of all points at once. Even so, the data leave fine detail open, and the method must be told to prefer smooth answers.
-
-**The problem.** A carotid segment of 40 mm length and 4 mm radius is stretched by a pulse pressure of $p = 40$ mmHg. The displacement $u(x)$ of its wall satisfies, in a linear model with an assumed axial tension $T_a$, $$
--T_a\,u'' + k(x)\,u = p , \qquad u' = 0 \ \text{at the ends}.
-$$ The stiffness $k$ is the pressure per unit of radial displacement, $\beta/(\sqrt\pi\,r_0^2)$ in the symbols of cm3. By the relation given there it is $k_0 = 2\rho c^2/r_0 = 13.3$ kPa/mm for a wave speed of 5 m/s, and a patch of 10 mm is three times as stiff. The 5 m/s is the round value of this series for the aorta. cm3 finds 6 to 8 m/s for the carotid, which would make the wall 1.4 to 2.6 times as stiff and change the numbers but not the method. $T_a = 80$ N/m is our choice. It sets a length $\sqrt{T_a/k_0} = 2.5$ mm over which the wall smooths differences in stiffness. The displacement is 0.40 mm away from the patch and 0.14 mm on it. We observe it at 81 points with noise of 0.02 mm and look for $k$ at the same 81 points (all ours).
-
-**Regularisation.** With $m = \ln(k/k_0)$ the cost function is $$
-F(m) = \frac12\sum_i \frac{(u_i - d_i)^2}{\sigma_u^2} + \frac{\eta\,\ell}{2}\int_0^{\ell} (m')^2\,\mathrm dx ,
-$$ with segment length $\ell$ and a weight $\eta$. The second term penalises rapid changes. Without it the problem is *ill-posed*, the opposite of well-posed: small errors in $u$ cause large errors in $k$. The equation gives $k = (p + T_a u'')/u$, and a second difference on a grid of spacing $h$ multiplies independent noise by about $\sqrt6/h^2$. With $h = 0.5$ mm the noise of 0.02 mm becomes 0.2 mm⁻¹ in $u''$, and $T_a u''$ is then uncertain by 16 kPa, three times the load of 5.3 kPa (ours). Regularisation is crucial in this case [Nolte and Bertoglio 2022, General mathematical formulation], and the same is stated for the contractility of heart muscle as an unknown field [Pozzi et al. 2024, Section 2.2 The cost functional].
-
-| Weight $\eta$ | Residual over noise | Error of $k/k_0$ | Highest $k/k_0$ (true 3) |
-|-----------------|---------------------|-------------------|---------------------------|
-| 0.001           | 0.66                | 1.67              | 14                        |
-| 1               | 0.99                | 0.18              | 3.3                       |
-| 1000            | 3.9                 | 0.79              | 1.4                       |
-
-Estimates of the stiffness field for three weights and one noise record. Residual and error are root-mean-square values (ours). Over eight other records the error for $\eta = 1$ lies between 0.16 and 0.26, and the highest value for $\eta = 0.001$ between 5 and 18.
-
-With a small weight the curve fits the noise and the stiffness oscillates. With a large one the patch disappears. A useful rule is to raise $\eta$ until the residual equals the noise (the discrepancy principle, standard background, not read for this lecture). The noise level must be known, and the result is slightly too smooth, since the fit absorbs part of the noise. A residual well below the noise is a warning and not a success.
-
-**Figure 5.** The weight of the smoothness term decides between noise and loss of the patch. Upper plot: measured displacement (dots) and fit (teal). Lower plot: estimated stiffness (teal) and true stiffness (dashed). *Try:* move the weight until the residual equals the noise level. The estimate then shows the patch, with rounded edges. Smaller weights fit the dots better and give a worse stiffness. Simplifications: linear wall, static load, synthetic data from the same model.
-
-**The gradient.** Minimising $F$ needs its derivative with respect to all 81 unknowns. Write the discretised model as $A(m)\,u = b$. Changing $m_j$ changes $u$ by $-A^{-1}(\partial A/\partial m_j)u$, and the data term by $$
--\,w^\top A^{-1}\,\frac{\partial A}{\partial m_j}\,u , \qquad w = \frac{u-d}{\sigma_u^2} .
-$$ Read from right to left, this needs one solve for every $j$, as finite differences do, 82 solves in total. Read from left to right, $w^\top A^{-1}$ is the same for all $j$. The adjoint method computes this one vector. One extra solve, $$
-A^\top \lambda = -w, \qquad \frac{\partial F}{\partial m_j} = \lambda^\top \frac{\partial A}{\partial m_j}\,u + \text{(smoothness term)},
-$$ serves all $j$. The gradient costs 2 solves instead of 82. The complete fit with $\eta = 1$ takes 24 gradients, which is 48 solves with the adjoint and 1,968 with one-sided differences (ours).
-
-The gain grows with the number of unknowns: finite differences scale linearly with it [Nolte and Bertoglio 2022, Variational data assimilation], the adjoint method has a cost basically independent of it [Nolte and Bertoglio 2022, Variational data assimilation]. This refers to the solves. The products with $\partial A/\partial m_j$ are still formed for every unknown, but they are cheap.
-
-**Testing a gradient.** A wrong adjoint often still reduces $F$ for a while. Two tests are standard. Compare with central differences at a few points, where ours agree to a relative error below $10^{-6}$. And check that $F(m + \epsilon v) - F(m) - \epsilon\,v^\top\nabla F$ falls with $\epsilon^2$. A study of pig heart muscle used the second test [Balaban et al. 2016, Section 3.1 Verification].
-
-**Do the measurements suffice?** The estimate above uses data that the same model produced, on the same grid, so it is a best case. An experiment came closer to a real test, with the reduced-order filter of §6 in place of an adjoint: the stiffness of ten sub-segments of a silicone tube was estimated from magnetic resonance images [Nolte and Bertoglio 2022, Sequential approaches] and matched a mechanical test [Nolte and Bertoglio 2022, Sequential approaches]. A stiff patch added to one segment was found [Nolte and Bertoglio 2022, Sequential approaches]. In one patient with a repaired narrowing of the aorta, the same approach gave too high a stiffness where the aorta touches other vessels, because that contact was not in the model [Nolte and Bertoglio 2022, Sequential approaches]. This is a model discrepancy in the sense of §3.
-
-#### Time-dependent problems (research level)
-
-For a model that evolves in time the adjoint equation runs backwards from the last time to the first. At each step it needs the forward solution at that time, so the whole trajectory must be stored [Nolte and Bertoglio 2022, Variational data assimilation, ‘General adjoint‐based optimization algorithm’], or recomputed from checkpoints. The backward problem is linear and costs about as much as the forward problem or less [Nolte and Bertoglio 2022, Variational data assimilation, ‘General adjoint‐based optimization algorithm’].
-
-Two orders of work exist. Deriving the adjoint equation first and discretising it afterwards gives a gradient that agrees with the discrete cost function only up to discretisation error. Discretising first and transposing the discrete equations gives the exact gradient of the discrete cost function, which is what the optimiser and both tests above need. The second test is sensitive: a gradient that is wrong by 10% gives a remainder that falls only with $\epsilon$ (ours). Reverse-mode automatic differentiation does the same for a program (standard background, not read for this lecture).
-
-**Filter or adjoint.** For few parameters and a model that is hard to differentiate, a filter or finite differences are simpler: both need one run more than there are parameters [Balaban et al. 2016, Section 1 Introduction], and these runs are independent. The filter needs them once for the whole record, finite differences at every step of the optimiser. For a field, only the adjoint method remains affordable. It returns a best fit and not an uncertainty. An approximate covariance needs the curvature of $F$, hence further solves.
-
-#### Published examples (research level)
-
-For eight parameters of heart muscle, fitted to shear tests on pig tissue, one study estimated the adjoint gradient to be 48 times faster than finite differences [Balaban et al. 2016, Section 4.4 Implications for organ-scale image-based parameter estimation with spatially…]. This is a count and not a timing: each of eight nonlinear solves takes about six linear ones [Balaban et al. 2016, Section 4.3 Computing functional gradients in cardiac mechanics], and the adjoint equation takes one. The forward solution, which both methods need, is left out (Balaban et al. 2016).
-
-A study of flow in an aneurysm estimated the inflow over time and the initial velocity, more than 200,000 unknowns from a dog’s vessel measured outside the body [Nolte and Bertoglio 2022, Estimation of boundary data and initial condition], for which finite differences would be out of the question. To make this solvable the grid was coarse and the viscosity was raised artificially [Nolte and Bertoglio 2022, Estimation of boundary data and initial condition]. The result agreed with the data only qualitatively [Nolte and Bertoglio 2022, Estimation of boundary data and initial condition].
-
-## 8. Projection-based reduced models
-
-**In short.** If all solutions of interest look alike, each can be written as a mixture of a few typical shapes. A reduced model stores these shapes and computes only the mixture. This works well when a parameter changes the strength of a feature. It works poorly when the feature moves, and it can fail for situations that were not among the examples used to build it.
-
-**Construction.** A reduced-order model by projection has two phases:
-
-- **Offline.** Solve the full model for a set of training parameters. Collect the solutions, the *snapshots*, and extract the $r$ shapes that represent them best by proper orthogonal decomposition (POD). These *modes* are the leading left singular vectors of the matrix of snapshots, and the discarded singular values measure what they miss of the training solutions. Let the columns of $V$ be the modes.
-- **Online.** For a new parameter write $u \approx Vz$ with $r$ unknown coefficients $z$, and require that the residual $AVz - b$ is orthogonal to every mode, $V^\top(AVz - b) = 0$. This gives $$
-\bigl(V^\top A(\theta)\,V\bigr)\,z = V^\top b .
+$$
+R_T = \frac{\bar p - p_v}{\bar Q}.
 $$
 
-This is the Galerkin method with modes in place of finite elements. POD alone is not a model [Review of accelerated vascular flow simulation, Proper orthogonal decomposition]: it describes the snapshots, and the projected equations make the prediction. The difference from a learned surrogate is that the equations are kept.
+For our adult this is 84 mmHg divided by 84 mL/s, or 1.00 mmHg·s/mL.Resistance from the mean values \| (89 − 5) mmHg ÷ 84 mL/s \| = 1.00 mmHg·s/mL
 
-**When it works.** We reduce the wall problem of §7 for two families of 41 training solutions each. In the first the patch stays in place and its stiffness varies from 1 to 5 times $k_0$. In the second the stiffness is fixed at 3 and the centre of the patch moves from 10 to 30 mm.
+Each of the three measured numbers has an error. If the errors are small and have nothing to do with each other, their squares add:
 
-| Modes needed for a worst error of | Stiffness varies | Patch moves |
-|-----------------------------------|------------------|-------------|
-| 1%                                | 2                | 8           |
-| 0.1%                              | 3                | 20          |
+$$
+\left(\frac{\sigma_R}{R_T}\right)^2 = \left(\frac{\sigma_Q}{\bar Q}\right)^2 + \frac{\sigma_p^2 + \sigma_v^2}{(\bar p - p_v)^2}.
+$$
 
-Largest relative error of the displacement over 23 parameter values between the training values, in the root-mean-square sense along the segment and against the full discrete solution (ours). At single points on a moving patch the error can be more than three times as large.
+Here $\sigma$ stands for a standard deviation: of the resistance, the flow, the pressure in the aorta, and the pressure in the veins.
 
-Both families have one parameter, so the number of parameters does not decide. A moving feature visits new places, and each needs its own shape.
+Suppose the flow is known to 10%, and the mean pressure and the pressure of the veins to 3 mmHg each. These are assumptions of ours. Then the resistance is known to 11%.Uncertainty of the resistance \| Flow: 10% \| Pressure difference: √(3² + 3²) = 4.2 mmHg of 84 mmHg, which is 5.1% \| Together: √(10² + 5.1²) = 11.2% With perfect pressures it would still be 10%. With the same pressures and a flow known to 5%, it would be 7%.Which measurement to improve \| Perfect pressures, flow known to 10%: 10% \| Same pressures, flow known to 5%: √(5² + 5.1²) = 7.1%
 
-**When it fails.** Train only with patches centred between 10 and 20 mm. A patch at 15.2 mm is reproduced with 6 modes to 0.4%. A patch at 28 mm gives an error of 36%, hardly less than the 38% made by ignoring the patch altogether, and 12 modes still give 33%. The training data do not warn of this: the 6 modes reproduce the training solutions to 0.3% (root mean square).
+Squares make the largest error dominate. The effort therefore belongs to the worst measurement. With the errors assumed here this is the flow.
 
-The failure belongs to the moving feature and not to every extrapolation. The basis for the patch that stays in place, trained up to 5 times $k_0$, still has an error of only 0.4% with 3 modes when the patch is 10 times as stiff as the rest (ours). Without a test one does not know which case applies. Figure 6 shows the moving patch.
+How large are the errors in practice? For the pressure, a review speaks of a precision within a few mmHg [Nolte and Bertoglio 2022, Catheterization (invasive)]. For the difference between two measured pressures, the standard deviation was about 5 mmHg on the bench [Nolte and Bertoglio 2022, Catheterization (invasive)], which is about 3.5 mmHg for each pressure if their errors are equally large and independent (ours). In the living body it is expected to be twice as large [Nolte and Bertoglio 2022, Catheterization (invasive)], which is less favourable. The review does not say how many measurements stand behind these numbers (Nolte and Bertoglio 2022). An error of 10 mmHg in our difference of 84 mmHg would be 12%, more than the 10% assumed for the flow, and the pressures would then have to be improved first. The mean over many beats is known better only if the errors change from beat to beat (§2). For the flow we found no reliable general number in the papers we hold, and the 5 to 20% in this lecture are assumed. One patient shows that errors of this size occur. She had a repaired heart defect, and her blood flow was measured with magnetic resonance imaging behind the right and behind the left ventricle. In a steady state both ventricles must send the same amount forward, if no blood crosses between the two sides. The table of the study gives 32.9 mL [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient, ‘Table 5’] and 39.1 mL [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient, ‘Table 5’] per beat, a difference of 17%.Two flows that should agree \| 39.1 − 32.9 = 6.2 mL \| 6.2 mL ÷ mean of both, 36.0 mL = 17% In both rows of the table, the forward and the returning amount add up exactly to the ejected volume, so one of the three was probably calculated from the other two, and the difference may contain errors of the volumes as well. The authors report themselves that their volumes and flows did not quite fulfil the conservation of mass [Inverse analysis of a 3D–0D closed-loop model, Discussion].
 
-**Figure 6.** For a moving patch a reduced model is accurate where it was trained and wrong outside, and more modes hardly help. Left: error against the number of modes for a patch of varying stiffness (ochre) and a moving patch (teal). Right: full solution (dark) and reduced solution (magenta) for a basis trained with patches centred in the shaded range. *Try:* move the patch beyond 20 mm and add modes. The error hardly falls. Simplifications: a linear, static problem in one dimension, for which no speed-up is claimed.
+Compare the relative errors of the flow and of the pressure difference, and improve the larger one first. In our example this is the flow. If one error is at least twice the other, removing the smaller one completely improves the resistance by about a tenth at most.
 
-**Evidence from cardiovascular models.** Electrical activation of the heart is the moving-feature case, since a front crosses the tissue. The authors of one study state that a single global basis becomes inefficient for moving features such as fronts [Pagani et al. 2017, 1.1. The need of local reduced order models]. For an idealised left ventricle with 31,765 mesh vertices [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle] and a simple ionic model [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle] with two variables, the global basis needed 275 modes for the potential and 1,956 for the nonlinear ionic term [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], and the speed-up was only 3.4 [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle]. Several small bases, one for each group of similar states, raised it to 35.5 [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], and the mean error stayed near 1%, as with the global basis [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle].
+### Resistance and compliance together
 
-For steady inflow into synthetic coronary segments, one straight tube deformed into different shapes [Buoso et al. 2019, Section 2.2 Geometry database], a reduced Navier–Stokes model was about 25 times faster [Buoso et al. 2019, Abstract]. Against the full model, not against measurements, the errors of the pressure drop in the training cases were up to 25% and below 8 mmHg [Buoso et al. 2019, Section 4 Discussion] and mostly underestimates [Buoso et al. 2019, Section 4 Discussion], and those in 25 test cases of the same family were very similar [Buoso et al. 2019, Section 4 Discussion]. Used for estimation, such a systematic error acts as a model discrepancy (§3).
+The whole pressure curve contains more than its mean. Its decay after the closure of the valve gives the product of compliance and the resistance behind the entrance, 1.5 × 0.95 = 1.43 s in our adult. This does not separate the two. Lecture 3 §3 shows why: twice the flow through half the resistance, with twice the compliance, gives exactly the same pressure. An unknown factor on the flow therefore moves resistance and compliance in opposite directions, and their product stays.
 
-**When it pays.** Let the offline phase take $M$ full runs and let the online run be $a$ times faster. The reduced model saves time after $M/(1 - 1/a)$ queries. In the study of the heart the full model took 64 minutes [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle] and the training set had 50 parameter vectors [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], which is 53 hours of training. At a speed-up of 35.5 it saves time from the 52nd query on, at 3.4 from the 71st (ours, without the time to build the basis). A posterior justifies this cost, provided that it stays inside the trained range: 20,000 draws in sequence would take more than two years with the full model (ours).
+**Figure 1.** **An uncertain flow stretches the possible answers along a curve on which resistance times compliance is constant.** Each point is one repetition of the measurement and the fit, and the ellipse is expected to hold 95% of them. *Try:* set the error of the flow to 0. The cloud shrinks to a small spot. *Simplified:* one beat, 100 pressure samples with independent noise of 2 mmHg, a known pressure of the veins, and a flow that is wrong by one factor over the whole beat. Our calculation.
 
-#### The two studies in more detail (research level)
+| Flow known to | Resistance of the small vessels | Compliance | Their product |
+|:--------------|--------------------------------:|-----------:|--------------:|
+| exactly       |                            0.3% |       2.1% |          2.1% |
+| 5%            |                            5.0% |       5.4% |          2.1% |
+| 10%           |                             10% |        10% |          2.1% |
+| 20%           |                             20% |        20% |          2.1% |
 
-**Activation.** The speed-up of 35.5 is the best of four ways of grouping the states (21 to 35.5), and the storage doubled [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle]. In the paper’s other test, a square of tissue in which an ischaemic region changes its place and size [Pagani et al. 2017, 5.1. Test case I: monodomain equation], the gain was smaller: from about 6 with the global basis [Pagani et al. 2017, 5.1.2. Local ROMs] to at most 12.8 [Pagani et al. 2017, 5.1.2. Local ROMs].
+Standard deviations of the estimates from one beat of our adult, with the assumptions of the figure. Our calculation.
 
-**Coronary flow.** Each time step solves for 330 and 282 unknowns for velocity and pressure instead of 225,000 and 75,000 [Buoso et al. 2019, Section 4 Discussion]. The speed-up of about 25 is far less than this reduction in size. The source does not separate the causes. It notes that the reduced matrices are dense [Buoso et al. 2019, Section 4 Discussion], and that the times include the exchange of data with the flow solver [Buoso et al. 2019, Section 4 Discussion].
+The first row is the reason why programs can report very small errors. It holds only if the flow is exact. A guideline for heart and vessel models recommends to avoid interpreting parameters that the data do not fix [Colebank et al. 2024, Identifiability]. In our example the product may be interpreted, and the two factors only as well as the flow is known.
 
-#### Further limits (research level)
+Report the product of resistance and compliance if the flow is doubtful. It does not depend on the size of the flow, but it does depend on the pressure of the veins and on the model. With the inertance that is missing in §2, it is about 40% too high.
 
-- **Nonlinear terms.** Projection does not remove the dependence on the full model when the equations are nonlinear [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with projection], because the nonlinear term is evaluated on the full grid and then projected. *Hyper-reduction* evaluates it at selected points only. It supplied the 1,956 functions above. The same happens for a linear equation if the parameter does not enter $A$ as a sum of fixed matrices with scalar factors. The stiffness of a fixed patch does, the position of a patch does not.
-- **Geometry.** A geometry outside the training data is typically very challenging [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with projection], and anatomies differ between patients in more ways than a few parameters describe.
-- **Stability.** Stability over long times is not guaranteed for unsteady flow [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with projection]. The modes that are dropped are often those that dissipate energy. The review adds that periodically driven flows have given accurate long-term predictions [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with projection].
-- **Access.** Projection needs the implementation of the full solver [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with projection], which commercial software often does not provide.
-- **Error bounds.** For linear problems of the type used here, computable bounds on the reduction error exist (standard background, not read for this lecture). For the nonlinear activation problem the authors of the 2017 study knew of no a posteriori bounds [Pagani et al. 2017, 1.2. The content of this paper and comparison with other existing approaches]. Test solutions then take their place.
-- **Gain in practice.** One run of the coronary model, 0.1 s of flow [Buoso et al. 2019, Section 3.3 ROM training] in 20,000 steps, still takes about 37 minutes instead of 14 hours (ours, from its times per step [Buoso et al. 2019, Section 4 Discussion]). In one stiffness estimation on synthetic data with three moduli and two geometries [Nolte and Bertoglio 2022, Variational approaches], a basis built from solutions at different moduli reduced the number of linear solves only slightly [Nolte and Bertoglio 2022, Variational approaches].
+### The pressure in the veins
 
-## 9. Methods and their cost
+The decay does not end at zero but near the pressure of the veins, which is rarely measured. Suppose the flow is exact and this pressure is known to 3 mmHg. The resistance is then uncertain by 3.7%, and the product, which was safe before, by 4.3%. If nothing at all is known about the pressure of the veins, one beat leaves resistance and product uncertain by about 50%. Even 100 averaged beats leave 5%, and only if the noise is independent. All four values are our calculation for the adult.
 
-**In short.** The methods differ in what they return and in how many simulations they use. A best fit needs tens, an interval for the prediction thousands, a full sensitivity analysis many thousands to millions. How long one simulation takes decides what can be asked.
+The reason is visible in the formula for the resistance. The mean pressure is the sum of the pressure of the veins and of flow times resistance. A steady recording shows the sum. Only the slight bend of the decay tells the two parts apart, and noise hides it. Two steady states with different flows would separate them better, if the veins and the small vessels stay the same in between.
 
-The table lists the methods of this lecture for $n$ unknown parameters.
+State which pressure of the veins was used, and repeat the fit with a value 3 mmHg higher and lower. This shows at once how much of the result rests on the assumption.
 
-| Method                         | Returns                        | Model runs                                                                                           | Suited to                     | Main weakness                       |
-|--------------------------------|--------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------|-------------------------------------|
-| Least squares with differences | Best fit, local errors         | $n+1$ per gradient with one-sided differences, $2n$ with central ones as in §1, tens of steps | Few parameters                | Local, assumes a correct model      |
-| Profile likelihood             | Interval, flat directions      | One fit per point                                                                                    | Few parameters of interest    | One parameter at a time             |
-| Sobol indices                  | Ranking of inputs              | $K(n+2)$, $K$ from thousands to 100,000                                                         | Planning of measurements      | Depends on the ranges               |
-| Metropolis sampling            | Posterior, prediction interval | Thousands, in sequence                                                                               | Fast models                   | Slow for many correlated parameters |
-| Reduced-order filter           | Estimate over time             | $n+1$ in parallel                                                                                 | Parameters that drift         | Needs an assumed rate of change     |
-| Adjoint method                 | Gradient for any $n$      | 2 solves per gradient                                                                                | Fields                        | Derivation, storage, no interval    |
-| Projection                     | Cheaper model                  | Tens to hundreds offline                                                                             | Many queries in a known range | Moving features, new geometry       |
+The numbers at the outlets of a large model
 
-Run counts for a generic problem (ours). Our unscented filter of §6 uses six points for three states, a variant with more points than the minimum.
+This box explains how the parameters at the ends of a detailed artery model are found, a question left open in Lecture 3 §5. Each outlet with three elements needs three numbers. A model of the aorta with nine outlets needs 27. A cuff and a measured flow in every branch give about 11.Known and unknown numbers at nine outlets \| Unknown: 9 × 3 = 27 \| Known: the mean flow, eight shares of it, and two pressures of the cuff: 1 + 8 + 2 = 11 The rest has to come from rules.
 
-A review of vascular flow gives gains of projection methods of one to three orders of magnitude [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with interpolation], and adds that attempts to cover arbitrary geometry have seen either large errors or minimal acceleration [Review of accelerated vascular flow simulation, Proper orthogonal decomposition with interpolation]. Every replacement of the model adds its own error to the list of §3, and that error has to be measured on test solutions and included in the interval.
+A common order is:
 
-## 10. Summary and defaults
+1.  The mean pressure and the total flow give the total resistance.
+2.  The measured share of each branch divides it: a branch that receives a tenth of the flow gets ten times the total resistance.
+3.  The height of the pulse gives the total compliance, which is divided in proportion to the flow: a branch that receives a tenth of the flow gets a tenth of the total compliance. The product of resistance and compliance is then the same in every branch.
+4.  The size of each vessel gives the resistance at its entrance (see Lecture 3 §2).
+5.  The large model runs, its pressures and flows are compared with the measured ones, and the numbers are corrected.
 
-**In short.** Before fitting, ask what the data can determine. After fitting, look at what remains of the error. Report the uncertainty of the answer that is needed, for the ranges and the model that were assumed. Use cheaper models only inside the range in which they were tested.
+Each run of the large model is expensive. A small lumped model often takes its place in step 5, with a few large runs to correct it. In another way, the large model itself is run in every round. A review reports that in a pulmonary artery the pressure differences and flows were matched to 1% after 3 to 5 rounds [Nolte and Bertoglio 2022, Root‐finding]. It does not say from whom the measurements came. This is agreement with the values that were put in and says nothing about their errors. In a test with artificial data for the aorta of one patient, 27 parameters were estimated, and pressures in addition to the flows helped to find them [Nolte and Bertoglio 2022, Sequential approaches].
 
-- **Before the fit.** Compute the Fisher information, or a profile for each parameter, with the planned data. If a direction is flat, add a measurement, fix a parameter with a source, or report only the combination that is determined.
-- **Scale of the flow.** Treat the gain of the flow measurement as an unknown with a stated prior. Resistance and compliance are never more certain than this gain.
-- **Venous pressure.** State the assumed value and its uncertainty. It enters the resistance and the time constant directly.
-- **After the fit.** Plot the residuals over time, and report whether they are independent and identically distributed [Colebank et al. 2024, Measurement Error and Model Discrepancy]. Compare $\chi^2$ with the degrees of freedom, and with that of a model with one more element. Repeat the fit from several starting points.
-- **Discrepancy.** A narrow interval is no evidence for the model. Test it on a change like the one to be predicted.
-- **Sensitivity.** State the ranges and the spread of the output next to every index. Repeat with another seed and other ranges.
-- **Sampling.** Use at least four chains, require $\hat R$ below 1.01, and report effective sample sizes and the variation between seeds.
-- **Filtering.** Choose the smallest assumed rate of change for which the standardised forecast errors have a spread of one. The test detects a rate that is too small, hardly one that is too large.
-- **Fields.** Use the adjoint method, test the gradient, and choose the regularisation so that the residual matches the noise.
-- **Reduced models.** Count the queries first. Test on parameters that were not used for training, and refuse queries outside the trained range, or test there against the full model.
+Ask for each outlet which numbers were measured and which were divided by a rule. The rule decides the result wherever a branch differs from the average.
 
-## 11. Open questions
+## 2. Noise, a wrong flow, and a wrong model
 
-- **Discrepancy in clinical use.** For a patient the true system is not known, and a discrepancy term learned in one state need not hold in another. Which validation data reveal an error that matters for the intended prediction is unsolved in general.
-- **Errors of the flow measurement.** The results of §2 and §5 depend on how well the flow scale is known. We found no figure in the texts read for the gain error of flow measurements in the aorta, and used 5 to 20% as examples.
-- **Uncertainty of fields.** Adjoint methods give a best estimate for thousands of unknowns. Intervals for such fields depend strongly on the regularisation, which acts as a prior that is rarely defended in physical terms.
-- **Reduced models and transport.** Local bases help with moving fronts but multiply storage and training. How to bound the error for nonlinear activation, and for a new anatomy, remains open in the texts read.
+**In short.** A longer recording reduces noise. It does not correct a flow that reads 10% too high, nor a model in which a part is missing. In both cases the interval becomes narrower around a wrong value. Noise lies in between if it lasts: neighbouring samples then repeat each other, and the number of independent samples counts, not the number of samples. If the noise of our example lasts for 0.05 s, intervals that ignore this contain the true compliance in only 48 of 100 cases.
 
-## 12. Check yourself
+### Noise
 
-1.  The pressure waveform of a patient, the venous pressure, and the shape of the flow are known, but not the stroke volume. A fit with an assumed stroke volume of 70 mL gives $R_d = 0.95$ mmHg·s/mL and $C = 1.5$ mL/mmHg. The true stroke volume is 56 mL. What are the true values, and which number from the fit is still correct?
-2.  The interval of the compliance after 100 beats is ten times narrower than after one beat. Why is this no evidence that the estimate is accurate, and which two observations would cast doubt on the model?
-3.  The time constant $\tau = RC$ has $R$ uniform within ±30% and $C$ within ±10%. Neglect the interaction. What share of the variance comes from $R$?
-4.  A prediction interval is narrow although the intervals of all parameters are wide. Is this a mistake?
-5.  A wall model has 5,000 unknown stiffness values. How many solves does one gradient need with one-sided finite differences, and how many with the adjoint method? What does the adjoint method not provide?
-6.  A reduced model was trained with 60 full runs and is 4 times faster. After how many queries does it save time? Name one reason not to use it even then.
+Noise is an error that changes from sample to sample and is zero on average. If the errors of all samples are independent, the error of the mean falls with the square root of their number.
+
+We record the pressure of our adult 100 times in each beat, with a noise of 2 mmHg. The mean pressure is then known to 0.2 mmHg after one beat, and to 0.02 mmHg after 100 beats.Error of the mean pressure, independent noise \| One beat: 2 mmHg ÷ √100 = 0.2 mmHg \| 100 beats: 2 mmHg ÷ √10,000 = 0.02 mmHg
+
+An error of 0.02 mmHg sounds too good for an instrument that is wrong by 2 mmHg each time. It is right only if no error lasts longer than one sample.
+
+### Noise that lasts
+
+Real errors often last. A catheter sways, a patient breathes, an amplifier drifts. If the pressure reads 2 mmHg too high now, it probably still does a hundredth of a second later. The next sample then adds little that is new.
+
+A simple rule tells how many samples count. If the similarity between two errors fades within a time $t_c$, a recording of length $t$ holds about
+
+$$
+n_\text{ind} = \frac{t}{2\,t_c}
+$$
+
+independent samples. More precisely, the similarity is assumed to fall exponentially, to 37% after $t_c$, and the recording to be much longer than $t_c$. The number of samples per second does not appear, but the count is never higher than the number of samples taken. Sampling ten times faster gives ten times as many numbers and hardly any more knowledge.
+
+Let the noise of 2 mmHg last for 0.05 s. One beat then holds only about 8 independent samples and not 100. The mean pressure is known to 0.7 mmHg, and after 100 beats to 0.07 mmHg.Error of the mean pressure, noise that lasts 0.05 s \| Independent samples in a beat: 0.833 s ÷ (2 × 0.05 s) = 8.3 \| 2 mmHg ÷ √8.3 = 0.7 mmHg \| 100 beats: 833 independent samples, 0.07 mmHg If an error drifts slowly and lasts for 5 s, 100 beats hold 8 independent samples together. The mean pressure is known to 0.7 mmHg after almost a minute and a half,Error of the mean pressure, noise that lasts 5 s \| Independent samples in 100 beats: 83.3 s ÷ (2 × 5 s) = 8.3 \| 2 mmHg ÷ √8.3 = 0.7 mmHg and the calculation that takes all samples as independent claims 0.02 mmHg.
+
+The rule does not hold for an error that swings to and fro, such as the regular rise and fall of the pressure with each breath. Such an error cancels in the mean over whole breaths, and after 100 beats much less than 0.7 mmHg remains. For the mean pressure of a single beat it acts almost like an error that never changes.
+
+| Error of 2 mmHg     | Independent samples in 1 and 100 beats | Error of the mean pressure after 1 beat | After 100 beats |
+|:--------------------|---------------------------------------:|----------------------------------------:|----------------:|
+| New in every sample |                         100 and 10,000 |                                0.2 mmHg |       0.02 mmHg |
+| Lasts 0.05 s        |                              9 and 830 |                                0.7 mmHg |       0.07 mmHg |
+| Lasts 5 s           |                                1 and 9 |                                1.9 mmHg |        0.7 mmHg |
+| Never changes       |                                1 and 1 |                                  2 mmHg |          2 mmHg |
+
+The same size of error with four durations. Exact sums for an exponential fading, which is why 9 stands where the rule gives 8. Our calculation.
+
+The fitted compliance suffers in the same way. With noise that lasts 0.05 s, a fit that takes all 100 samples of a beat as independent claims an uncertainty of 2.1%. The true one is 6.3%. The 95% interval then contains the true compliance in 48 of 100 cases, and averaging many beats does not change this share. The estimate improves, and the interval shrinks just as fast. The lecture pn5 of the series on physics-informed learning finds the same for another set of numbers (§3): its 90% interval contains the true value in 46% of the cases, and faster sampling makes this worse. The remedy described there is to fit every beat separately and to take the scatter between the beats. This works if the errors do not last from one beat to the next.
+
+How can one find out how long an error lasts? The residual shows only errors that are short compared with the recording, because the fit absorbs the slow ones. If the noise lasts for 5 s, the residual of a single beat suggests less than 0.1 s. A better way is to divide a long recording into blocks and to calculate the error of the mean from the scatter between the blocks, divided by the square root of their number, first with short and then with longer ones. In our test with 300 beats and noise that lasts for 5 s, blocks of 1, 3, 10, and 30 beats give 0.11, 0.18, 0.28, and 0.35 mmHg. The true value is 0.40. As long as the result grows with the length of the blocks, it is too small.
+
+If an error fades without swinging back, and the recording is much longer than the time for which it lasts, divide the length of the recording by twice this time. This is about the number of independent samples in a mean. If the time is unknown, compare blocks of growing length. If the calculated uncertainty keeps growing with them, report it as a lower limit.
+
+### A wrong flow and a wrong model
+
+Some errors never change. Two of them matter most in practice.
+
+- **The wrong scale.** The flow meter reads 10% too high in every beat.
+- **The wrong model.** Something that acts in the body is missing in the equations. Statistics calls this model discrepancy. As an example, we let the pressure of our adult come from a model with an additional inertance of 0.0075 mmHg·s²/mL beside the entrance and a resistance of 1.00 behind it, and fit the model without it (see Lecture 3 §3).
+
+| Kind of error                  | Compliance after 1 beat | After 100 beats |
+|:-------------------------------|------------------------:|----------------:|
+| Independent noise              |            1.39 to 1.51 |    1.49 to 1.50 |
+| Noise that lasts 0.05 s        |            1.29 to 1.38 |    1.48 to 1.49 |
+| Flow reads 10% too high        |            1.53 to 1.66 |    1.64 to 1.65 |
+| Inertance missing in the model |            1.95 to 2.18 |    2.14 to 2.16 |
+
+95% intervals in mL/mmHg, each calculated as if the noise were independent and nothing else were wrong. The true value is 1.50. One series of random numbers, the same for all rows. Our calculation.
+
+In the first two rows the estimate approaches the truth, although the second interval claims too much. In the last two it approaches a wrong value: 10% too high with the wrong flow, and 43% too high with the wrong model. The interval becomes narrower all the same, because it only knows the noise.
+
+**Figure 2.** **After 100 beats all four intervals are narrow, and two of them are far from the true compliance.** Above: what the fit leaves over, sample by sample. Below: the estimated compliance with its 95% interval, and the true value (dashed). *Try:* go back to one beat and raise the number step by step. The first two estimates move to the dashed line, the last two do not. *Simplified:* the lasting noise fades within 0.05 s and starts anew in every beat, and the size of the missing inertance is our choice. Our calculation.
+
+An error of the numerical method acts like a wrong model. If a damping scheme flattens the pulse, a fit gives the wall less friction than it has, so that the sum is right (see Lecture 10 §5).
+
+### What the residual shows
+
+A look at the residual finds some of these errors and misses others.
+
+- **Independent noise** leaves a residual without a pattern.
+- **Noise that lasts** leaves neighbouring residuals that resemble each other. Their correlation is 0.8 in our example.
+- **The missing inertance** also leaves a pattern, but it is hidden at first. In a single beat, the residual is 1.9 mmHg with the wrong model and 1.8 with the right one. After averaging 100 beats the noise is gone, 0.9 mmHg remain, and the correlation of neighbours is 0.9.
+- **The wrong flow** leaves nothing. The fit is as good as with the right flow, because a wrong resistance and a wrong compliance absorb the error completely.
+
+A pattern therefore says that something is wrong, but not what. Lasting noise and a missing part of the model can look alike. A pattern that returns in the same place in every beat points to an error that is tied to the heartbeat. This can be a missing part of the model, but also an instrument that distorts every beat alike or a measured flow curve with a wrong shape. A pattern that changes from beat to beat points to noise. The absence of a pattern proves little. If the pressure of the veins is assumed 3 mmHg too high, the resistance is wrong by 4%, and only 0.02 mmHg remain in the residual, which even 100 beats do not show. The guideline quoted in §1 notes that discrepancy is ignored in most cardiovascular studies [Colebank et al. 2024, Measurement Error and Model Discrepancy], and asks authors to report whether their residuals are independent.
+
+Record longer against noise. Against a wrong flow use a second method of measuring it. The flow behind the other ventricle, measured with the same device, does not reveal a scale that is wrong in both places. Against a wrong model average many beats and look for what remains, because only then does the pattern stand out from the noise. If nothing remains, the model can still be wrong.
+
+Can the error of the model be fitted as well?
+
+This box describes an extension that is often proposed. One adds an unknown function of time to the model, which takes up whatever the model cannot explain, and estimates it together with the parameters. The interval of the compliance then becomes wider, which is honest.
+
+It does not make the compliance right. The data show only the sum of model and correction. A curve can be explained by a compliance of 2.15 with a small correction or by 1.50 with a larger one, and without further knowledge the fit prefers the small one. The correction becomes useful if something is known about it, for example that it acts only during the ejection.
+
+An added correction describes doubt and does not remove it. To find the true parameter one needs a further measurement or the missing physics.
+
+## 3. Wrong parameters and right predictions
+
+**In short.** A model with wrong parameters can still predict correctly. In our adult, a flow read 10% too low makes the resistance 11% too high. The effect of a drug that lowers the resistance by a given share is nevertheless predicted exactly, if the flow stays as it was. The effect of 20 mL more blood per beat is not. In the first case the change is a share, and the wrong scale of the flow cancels. In the second it is given in millilitres, and the error returns. If a part of the model is missing, a change given as a share can be predicted wrongly as well.
+
+### A harmless case and a harmful one
+
+The flow meter reads 63 mL per beat, and our adult pumps 70. The fit gives a total resistance of 1.11 in place of 1.00 and a compliance of 1.35 in place of 1.50. The calculated pressure is the same as the measured one, at every moment.Our adult with 63 in place of 70 mL per beat \| Mean flow: 63 × 1.2 = 75.6 mL/s \| Total resistance: 84 ÷ 75.6 = 1.11 \| Compliance: 1.5 × 63 ÷ 70 = 1.35 \| Resistance times compliance, and with it the pressure, stay the same
+
+**A drug lowers the resistance of the small vessels by 20%.** The true mean pressure falls from 89 to 73 mmHg. The fitted model says 73 mmHg as well.Resistance of the small vessels 20% lower \| True: 0.05 + 0.8 × 0.95 = 0.81, times 84 mL/s, plus 5 mmHg = 73.0 mmHg \| Fitted: 0.0556 + 0.8 × 1.0556 = 0.90, times 75.6 mL/s, plus 5 mmHg = 73.0 mmHg Its flow is too low, its resistance too high, and only the product of the two enters the pressure. The whole pressure curve agrees, if the flow and the compliance stay as they were. In a closed loop the flow changes with the resistance (see Lecture 3 §4).
+
+**The heart pumps 20 mL more per beat.** The true mean pressure rises to 113 mmHg, and the fitted model predicts 116.The heart pumps 20 mL more per beat \| True: 90 mL × 1.2 per second × 1.00 + 5 = 113 mmHg \| Fitted: 83 mL × 1.2 per second × 1.11 + 5 = 116 mmHg \| Each is a mean over the beat The highest pressure is 142 mmHg in truth and 145 in the model.
+
+The second change is given in millilitres. The fitted model thinks that 20 mL are 32% of the stroke volume, and in truth they are 29%. The error of the flow had been absorbed by the resistance, and now it comes back. If the same change were given as “20% more than before”, the prediction would be exact again: 106 mmHg in both.The heart pumps 20% more per beat \| True: 1.2 × 84 × 1.00 + 5 = 106 mmHg \| Fitted: 1.2 × 75.6 × 1.11 + 5 = 106 mmHg Whether a wrong parameter does harm thus depends on the question and even on the unit in which it is asked.
+
+With a missing part of the model, the harm depends on the question as well. We take the fit of §2 without the inertance, with its compliance of 2.15 in place of 1.50, and change one thing at a time.
+
+| Change                     | Pulse pressure, fitted model |    True |  Error |
+|:---------------------------|-----------------------------:|--------:|-------:|
+| None                       |                      29 mmHg | 30 mmHg | 1 mmHg |
+| Total resistance 20% lower |                      29 mmHg | 30 mmHg | 1 mmHg |
+| 20 mL more per beat        |                      37 mmHg | 38 mmHg | 1 mmHg |
+| Compliance halved          |                      49 mmHg | 58 mmHg | 9 mmHg |
+
+Highest minus lowest pressure of our adult with an inertance beside the entrance, which the fitted model does not have. Our calculation for one size of the inertance.
+
+The compliance was the parameter that had absorbed the missing inertance. Of the changes in the table, only that of the compliance gives a bad prediction. The pulse pressure is then wrong by 9 mmHg, although the original curve was fitted to better than 1 mmHg on average.
+
+It is not enough to ask which parameter has absorbed an error. With the wrong flow it was the resistance, and a drug that acts on the resistance was still predicted exactly, because a common factor cancels in a change that is given as a share. A missing part of the model is no common factor and does not cancel in this way. A better test is to repeat the prediction with other models that fit the same data equally well. It finds only those errors that one has thought of.
+
+Repeat a prediction with other models that fit the data equally well: with a flow 10% higher and 10% lower and all parameters fitted again, and with the part that may be missing. If the predictions differ, the good fit before the change is no argument for any of them. If they agree, this covers only the errors that were tried.
+
+### An interval for the prediction
+
+If a parameter is uncertain, the prediction should not be calculated once but for many parameter sets that all fit the data. The spread of the results is the uncertainty of the prediction. The lecture M4 (S5) explains how such sets are drawn. The figure shows the result for the two changes from above.
+
+**Figure 3.** **The same uncertain flow leaves one prediction sharp and blurs the other.** The coloured bands contain 95% of the predicted pressures, and the line shows the true pressure. *Try:* raise the error of the flow from 0 to 20%. The left band stays narrow, the right one grows. *Simplified:* one beat with independent noise, a known pressure of the veins, and no error of the model itself. Our calculation.
+
+| Flow known to | Compliance (mL/mmHg) | Highest pressure, resistance 20% lower | Highest pressure, 20 mL more |
+|:--------------|---------------------:|---------------------------------------:|-----------------------------:|
+| exactly       |         1.46 to 1.58 |                          95 to 96 mmHg |              141 to 143 mmHg |
+| 10%           |         1.25 to 1.86 |                          95 to 96 mmHg |              136 to 148 mmHg |
+| 20%           |         1.03 to 2.26 |                          95 to 96 mmHg |              132 to 156 mmHg |
+
+95% intervals for our adult. The true values are 95.4 and 141.5 mmHg. Our calculation.
+
+Such an interval covers only the errors that were put in. With the inertance missing, no interval of this kind would contain the true pulse after a halving of the compliance. This can be found only by comparing the model with a measurement that it has not seen. The guideline quoted in §1 recommends to keep data for the test apart from data for the fit [Colebank et al. 2024, Model Validation]. The best test resembles the planned change.
+
+Give the interval of the predicted quantity and not only of the parameters. A poorly known parameter can belong to a well-known answer, and the reverse is possible as well.
+
+### Fitting a heart in parts
+
+A model of the whole heart has dozens of parameters, and fitting all of them at once is slow. The patient of §1 shows another way, which Lecture 8 §5 mentions without details. The authors divided the model at the places where they had measurements (Inverse analysis of a 3D–0D closed-loop model). The arteries were fitted alone, with the measured flow as the given input [Inverse analysis of a 3D–0D closed-loop model, Inverse analysis framework, ‘Identification of 0D submodels parameters’], so that the highest and lowest pressure agreed. The muscle of the chambers was fitted afterwards, so that the volumes agreed.
+
+This has two advantages. Every part is small, and an error in one part does not spread into the others [Inverse analysis of a 3D–0D closed-loop model, Discussion], since each receives measured values and not the results of its neighbour. It also has a price. A wrong measurement at a border enters both sides as if it were the truth, and here the flows behind the two ventricles differed by 17%, a part of which may come from the volumes (§1). The authors gave the flows priority and adjusted the volumes to them [Inverse analysis of a 3D–0D closed-loop model, Discussion].
+
+Not everything could be fitted. For the veins the measurements did not exist [Inverse analysis of a 3D–0D closed-loop model, Inverse analysis framework, ‘Identification of 0D submodels parameters’], and their values were derived from those of the arteries by a rule. The resting stiffness of the muscle and the support by the bag around the heart could not be separated [Inverse analysis of a 3D–0D closed-loop model, Limitations]. How well this model predicted the state after the operation is told in Lecture 8 §5. It is one patient, and the method was tested by those who developed it.
+
+For a model that was fitted in parts, ask which measurement stands at each border. An error there is not visible in either part, because both accept it as given.
+
+## 4. Sensitivity and the assumed ranges
+
+**In short.** A sensitivity index says which input contributes most to the spread of a result. It is not a property of the model alone, but holds for one result and for the assumed ranges. In our calculation, resistance and flow each account for half of the spread of the mean pressure if both may vary by 20%. If the resistance may vary by 40% and the flow by 10%, the resistance accounts for 94%. The model is the same. Only the ranges were chosen differently, and somebody chose them.
+
+### Shares of the spread
+
+A model has several uncertain inputs, and one wants to know which of them should be measured better. Let all inputs vary within ranges, run the model many times, and look at the variance of the result, the square of its standard deviation. The Sobol index of an input is its share of this variance. The *first* index counts what the input does alone. The *total* index adds what it does together with others.
+
+The pressure that drives the blood of our adult through the body is flow times resistance. Let both be equally likely anywhere within 20% of their value. Each then has an index of about 50%.Shares with ±20% for both \| Variance of a factor that is equally likely between 0.8 and 1.2: 0.2² ÷ 3 = 0.0133 \| Variance of the product: 1.0133² − 1 = 0.0268 \| 0.0133 ÷ 0.0268 = 49.7% for each, and 0.7% for both acting together Now let the resistance vary by 40%, because it differs much between people, and the flow by 10%, because it was measured. The index of the resistance is 94% and that of the flow 6%.Shares with ±40% for the resistance and ±10% for the flow \| Variances of the factors: 0.4² ÷ 3 = 0.0533 and 0.1² ÷ 3 = 0.0033 \| Variance of the product: 1.0533 × 1.0033 − 1 = 0.0568 \| 0.0533 ÷ 0.0568 = 94% for the resistance, 0.0033 ÷ 0.0568 = 6% for the flow
+
+For small ranges this follows a simple rule. In a product, the shares of two inputs are to each other as the squares of their relative ranges. An input with four times the range of the other has 16 times its share.
+
+The same happens with the full pressure curve.
+
+| Ranges                                           | Result         | Resistance | Compliance | Stroke volume | Entrance |
+|:-------------------------------------------------|:---------------|-----------:|-----------:|--------------:|---------:|
+| all ±20%                                         | mean pressure  |       0.48 |          0 |          0.53 |        0 |
+|                                                  | pulse pressure |          0 |       0.29 |          0.63 |     0.07 |
+| compliance ±40%, stroke volume ±10%, others ±20% | mean pressure  |       0.78 |          0 |          0.22 |        0 |
+|                                                  | pulse pressure |          0 |       0.85 |          0.10 |     0.04 |
+
+Total indices of the four inputs for our adult, who has a fixed pressure of the veins and a fixed heart rate. Values below 0.01 are given as 0. Our calculation.
+
+With the first choice one would measure the stroke volume better to know the pulse pressure. With the second one would look at the compliance.
+
+Two published studies say the same about their own models. The authors of a whole-heart study note that a wider range gives a larger index [Salvador et al. 2023, Appendix E Global sensitivity analysis], and that their results hold for the ranges that they used. A simulation study of the resting heart muscle calculated the indices for two different distributions of the inputs. The rankings agreed broadly, with one exception [Lazarus et al. 2022, Sensitivity analysis one]: the filling pressure had much less influence with one of them.
+
+Write the ranges beside every sensitivity index, with the reason for each. If a range is a guess, repeat the analysis with half of it and with twice as much while the other ranges stay, and use only the part of the ranking that survives. In a product, scaling all ranges together changes the shares hardly at all and is no test.
+
+### What an index does not say
+
+- **It does not give the size of the effect.** An input can have an index of 0.9 for a result that hardly changes at all. A study of a circulation model warns that the absolute change may be small [Huang et al. 2025, Section 3.2 Sensitivity analysis, ‘3.2.2 Global sensitivity analysis’]. Give the standard deviation of the result as well. In the table it is 13 and 6 mmHg for mean and pulse pressure with the first choice, and 10 and 8 mmHg with the second.
+- **It does not say that an input can be estimated.** Resistance and flow both have large indices for the mean pressure, and the pressure alone cannot separate them (§1). A small index does not exclude an estimate either. The entrance has an index of at most 0.07 in the table, and with an exact flow the fit of §1 still finds it to 3% from one beat, because it uses the whole curve and not one number of it.
+- **It assumes independent inputs.** In people, a large heart goes with a large flow and a low resistance. Independent ranges then describe combinations that do not exist. If flow and resistance vary by 20% each but nearly always in opposite directions (correlation −0.9), their product spreads by 5 mmHg and not by 14, by our calculation, and the shares no longer add up to 100%.
+
+Use an index to decide what is worth measuring. To decide what can be fitted, look at the intervals of §1.
+
+The number of runs
+
+This box counts the runs of the model that a sensitivity analysis needs. A common scheme starts from $K$ samples, each with a value for all $n$ inputs, and needs $K(n+2)$ [Tlałka et al. 2024, Global sensitivity analysis (GSA)] runs. For a small circulation model with 36 inputs [Tlałka et al. 2024, Model outputs], the authors found stable indices at 100,000 samples [Tlałka et al. 2024, One-chamber GSA]. They did not draw the samples at random but spread them evenly over the ranges by a fixed sequence [Tlałka et al. 2024, Global sensitivity analysis (GSA)]. By the formula this is 3.8 million runs.
+
+A model of the whole heart cannot be run so often. In the study named above, one simulation took 6 hours and 20 minutes on 512 cores, and 704,000 simulations would have taken 508 years [Salvador et al. 2023, Table 4]. The authors trained a fast substitute on 405 simulations, which took 107 days [Salvador et al. 2023, Table 4], and analysed the substitute in two hours. The indices are then those of the substitute. §7 asks what this exchange costs.
+
+Changing one input at a time by a few per cent needs only $n+1$ runs. It describes the neighbourhood of one state and misses what inputs do together. For a first selection this is often enough, but it can miss an input whose effect begins slowly. The lasting pressure loss of a narrowing is an example. At a speed of 1 m/s in the open vessel, 5% less area costs 0.01 mmHg, and 50% less costs 4 mmHg, by our calculation.
+
+Start with changes of one input at a time, and include both ends of its range, which takes $2n+1$ runs. Drop the inputs that do nothing there either, and spend the many runs on the rest.
+
+## 5. A parameter that changes with time
+
+**In short.** A patient changes during a treatment, and one constant value then describes neither the state before nor the state after. A filter predicts the next measurement, compares it with the real one, and corrects its parameters by a part of the difference. How large this part is depends on how fast one allows the parameters to change. If the assumed change is too slow, the filter follows late and is sure of itself. If it is too fast, it follows the noise.
+
+### One step by hand
+
+We follow the resistance of our adult from beat to beat. After many beats the filter expects 1.00. A drug has begun to act, and the next beat alone would give 0.80, with a standard deviation of 0.05 from the noise. Which value should the filter take?
+
+It depends on how much change it considers possible. If the resistance may change from one beat to the next by about 0.05, expectation and measurement deserve equal trust, and the new estimate is 0.90.One step of a filter \| Weight of the measurement: 0.05² ÷ (0.05² + 0.05²) = 0.5 \| 1.00 + 0.5 × (0.80 − 1.00) = 0.90 If only a change of 0.01 is considered possible, the measurement gets a weight of 4%, and the estimate stays at 0.99. With 0.20 the weight is 94%, and the estimate is 0.81.The same step with other assumptions \| Spread of the change 0.01: weight 0.0001 ÷ 0.0026 = 0.04, estimate 0.99 \| Spread of the change 0.20: weight 0.0400 ÷ 0.0425 = 0.94, estimate 0.81
+
+This is a Kalman filter with a single unknown. The weight of the measurement is
+
+$$
+K = \frac{\sigma_e^2}{\sigma_e^2 + \sigma_m^2},
+$$
+
+where $\sigma_e$ is the standard deviation of the expectation and $\sigma_m$ that of the measurement. To keep the calculation short, we counted only the assumed change in $\sigma_e$ and left out the remaining uncertainty of the old estimate. With several parameters the numbers become matrices, and the idea is the same.
+
+The assumed speed of change is an input of the filter and not a result. Whoever reports a filtered curve should report this number with it.
+
+### The filter judges its own forecast
+
+The filter offers a check that a single fit does not have. Before each measurement it states what it expects and how far off it may be. If the differences are regularly larger than stated, its assumptions are wrong. In the step above, a filter that allows a change of 0.01 meets a difference four times as large as expected.Size of the surprise \| Expected spread of the difference with 0.01: √(0.01² + 0.05²) = 0.051 \| Seen: 0.20, which is 3.9 times as much \| With 0.05: √(0.05² + 0.05²) = 0.071, and 0.20 is 2.8 times as much By chance, a difference of almost four times the expected size is very rare. A single one can still be a disturbed beat. Several in a row in the same direction show that something in the assumptions is wrong.
+
+**Figure 4.** **The assumed speed of change decides between a late answer and a noisy one.** The resistance of the small vessels falls by 30% after beat 10 (dashed). The line is the estimate, and the band is its 95% interval. *Try:* lower the assumed change to 0.3% per second. The filter needs about four beats, and its narrow band misses the truth on the way. *Simplified:* the flow is exact, the pressure noise is independent, and the model has no missing part. Our calculation.
+
+| Assumed change per second | Beats until 90% of the fall is seen | Scatter afterwards | Forecast errors, seen over expected |
+|--------------------------:|------------------------------------:|-------------------:|------------------------------------:|
+|                      0.3% |                                 4.0 |               0.2% |                                1.48 |
+|                        3% |                                 0.9 |                 1% |                                1.03 |
+|                       30% |                                 0.3 |                 6% |                                0.99 |
+
+Means over 40 artificial records. The last column should be 1. Our calculation.
+
+One constant value for the whole record gives a resistance of 0.75, between 0.95 before and 0.67 after the change. It also leaves a residual of 10 mmHg, five times the noise. The value 1 in the last column is necessary and not sufficient: the filter with 30% also reaches it, although its estimate jumps. The reverse also happens: with a slow change, with a wrong size of the noise, or with noise that lasts, a value close to 1 can belong to a filter whose band does not contain the truth (box “Four tests of the check”).
+
+Two signs together say more than one value. The first is how the value changes when the assumed change is raised: it falls and then stays the same, and the setting at which this begins is the one to take. The second is whether neighbouring forecast errors resemble each other. In a good filter they do not.
+
+One limit remains from the earlier sections. A filter attributes every change to the parameters that it is allowed to change. If the heart pumps 10% less and the flow meter does not notice, the filter reports a resistance that is 10% lower.
+
+Raise the assumed change until the forecast errors, compared with their stated size, become no smaller, and take the slowest setting that reaches this level. Check that the level is close to 1 and that neighbouring errors do not resemble each other. Then ask whether something else than the filtered parameter could have changed.
+
+Four tests of the check
+
+This box shows why the size of the forecast errors alone is a weak guide. How close to 1 is close enough? If the errors are independent, chance moves the value of one record by about $1/\sqrt{2n}$ for $n$ forecasts. Our records have 2,800 without the first two beats, which gives 0.013. The filter with 0.3% therefore fails clearly even in a single record. With 3%, a single record could hardly tell 1.03 from chance. The table gives means over 40 records, which chance moves by only 0.002. The excess of 0.03 is therefore real, and it arises in the beats after the sudden fall, which this filter also follows with a short delay. Four further tests of ours show the limits.
+
+- **A slow change.** If the same fall is spread over 100 beats, a filter with 0.1% per second reaches 1.06. This looks almost right, although it is more than chance explains, and the 95% band contains the true resistance during less than a tenth of the fall.
+- **A wrong size of the noise.** If the filter assumes a noise of 4 mmHg and the true one is 2, the value falls to 0.5 for fast settings. Slow settings can then come close to 1 by accident.
+- **Noise that lasts.** With noise that lasts for 0.05 s and a constant resistance, the filter with 0.3% reaches 0.99, but its band contains the truth in only 74% of the time. Neighbouring forecast errors reveal it, with a correlation of 0.8 in place of 0. A faster filter does not help. The value then keeps falling, and the filter follows the noise.
+- **A missing part of the model.** If the pressure contains the inertance of §2 and the filter does not know it, the value stays at about 1.4, although the size of the noise is right.
+
+If the value stays far from 1, the assumed size of the noise is wrong or the model lacks something. If neighbouring errors resemble each other, the noise lasts or the model lacks something, and the band cannot be trusted at any speed.
+
+Filters for models that are not simple formulas
+
+This box says what a filter needs if the model is a program. The step above assumes that the measurement depends on the parameter in proportion. For other models one runs a few copies side by side, each with slightly different values, and reads the uncertainty from the spread of their results. The figure uses such a filter, called *unscented*, with two running copies for each of three unknowns, six in all. The smallest version needs one run more than there are parameters [Balaban et al. 2016, Section 1 Introduction].
+
+The copies can run at the same time, and the program does not have to be changed. This makes filters attractive for a few parameters of a large model. For thousands of parameters they need thousands of copies, or a reduced description of the unknowns.
+
+Consider a filter if the program cannot deliver derivatives, the unknowns are few, and the data arrive one after another.
+
+## 6. A stiffness that differs from place to place
+
+**In short.** If the stiffness of a wall differs from place to place, the unknown is a curve with one value at every point. Changing one point after the other to see its effect would take one simulation per point. A second, related problem gives the effects of all points at once. This makes the fit affordable. It does not make it well determined: noise and missing parts of the model still appear as stiffness. In one patient the aorta seemed stiffer where it touched its neighbours, because the model did not contain the contact.
+
+### A patch in the wall
+
+A diseased artery is often stiff in some places and soft in others. Images show how far the wall moves, and from this one wants to know where it is stiff.
+
+We take 40 mm of a carotid artery of our adult, with a radius of 4 mm. A pulse of 40 mmHg pushes the wall outwards. The healthy wall moves by 0.40 mm.Displacement of the wall \| Stiffness for a pulse wave of 5 m/s: 2 × 1060 × 5² ÷ 0.004 Pa/m = 13.25 kPa/mm \| 40 mmHg = 5.3 kPa. Healthy wall: 5.3 ÷ 13.25 = 0.40 mm A patch of 10 mm is three times as stiff and moves by 0.14 mm. We measure the movement at 81 points with a noise of 0.02 mm and look for the stiffness at the same 81 points.
+
+In the simplest model the pressure $p$ is carried by the stiffness $k$ of the wall and by a tension $T_a$ along it, which pulls neighbouring points together:
+
+$$
+k(x)\,u(x) - T_a\,\frac{d^2u}{dx^2} = p.
+$$
+
+Here $u$ is the movement of the wall. The tension of 80 N/m is our choice. It is a force per width of the wall, and not the active tension of the muscle in Lecture 7, which has the same symbol. The equation could be solved for $k$ at once. This fails, because the second derivative turns the small noise into large jumps. In our example it creates an uncertainty of 16 kPa, three times the load itself.Why the noise is amplified \| Curvature from three neighbouring points 0.5 mm apart: noise √6 × 0.02 mm ÷ (0.5 mm)² = 0.2 per mm \| Times the tension along the wall, 80 N/m: 16 kPa. The load is 5.3 kPa A problem in which small errors of the data become large errors of the answer is called *ill-posed*.
+
+One therefore adds a wish: neighbouring points should have similar stiffness. The fit then makes the sum of two terms small, the misfit to the data and the roughness of the curve. This is regularisation. A weight decides how much the wish counts.
+
+| Weight of the smoothness | Residual, compared with the noise | Error of the stiffness | Highest stiffness (true 3) |
+|-------------------------:|----------------------------------:|-----------------------:|---------------------------:|
+|                    0.001 |                              0.66 |                   1.67 |                         14 |
+|                        1 |                              0.99 |                   0.18 |                        3.3 |
+|                    1,000 |                               3.9 |                   0.79 |                        1.4 |
+
+Stiffness relative to the healthy wall, for one artificial measurement. In eight others the error with weight 1 lies between 0.16 and 0.26, and the highest stiffness with weight 0.001 between 5 and 18. Our calculation.
+
+With a small weight, the curve follows the noise and invents a wall that is in one place 14 times as stiff as normal. With a large weight, the patch disappears. Our weight of 1 was chosen so that the residual is as large as the noise. The best fit to the data is the worst answer here.
+
+A residual as large as the noise does not prove that the map is right. A patch of 2 mm, also three times as stiff, appears only twice as stiff as the healthy wall with weight 1, and the residual gives no warning: it is about 0.9 of the noise, as with the wide patch (ours). The smoothness removes narrow features, whether they are noise or disease.
+
+**Figure 5.** **The fit that follows the points most closely gives the worst stiffness.** Above: the measured movement (points) and the fit (line). Below: the estimated stiffness (line) and the true one (dashed). Values above 5 are cut off, and the highest one stands below the figure. *Try:* raise the weight to 1, where the patch appears, and then to 1,000, where it is lost. *Simplified:* a wall that reacts in proportion, a constant load, and data from the same model that is fitted, which is the best case. Our calculation.
+
+If a residual is clearly smaller than the noise, the fit has begun to explain the noise, and in a map of stiffness this can look like disease. A residual as large as the noise does not prove the map. Test with artificial data how narrow a stiff region may be before your weight hides it.
+
+When the size of the noise is a bad guide to the weight
+
+This box names two further conditions. To choose the weight by the size of the noise, one needs noise of known size that is independent from point to point, and a model without a missing part. Two tests of ours show what happens otherwise.
+
+- **Noise that lasts.** If the error of the movement lasts along the wall, so that points up to 5 mm apart have similar errors, the residual at weight 1 is only 0.4 of the noise, because the fit follows the slow error. A residual as large as the noise then requires a weight above 10, which makes the map worse.
+- **A missing part.** If something outside supports a healthy wall in the same place, the data are the same as for a stiff patch. The residual is as good, and the patch is false.
+
+### All derivatives with one extra solution
+
+To improve the 81 values, the fit has to know in which direction each of them should move. The simple way changes one value, solves the model again, and compares. This takes 82 solutions for one round. A better way asks the question in reverse: how much would a small extra push at each point of the wall change the misfit? One additional linear problem answers this for all points together. From its solution, the effect of every single stiffness follows by a multiplication. Two solutions replace 82.Solutions of the model for one direction of improvement \| Changing each point in turn: 1 + 81 = 82 \| With the second problem: 1 + 1 = 2
+
+This is the adjoint method. With a weight of 1, the whole fit takes 24 rounds, and thus 48 solutions in place of 1,968.Solutions of the model for the whole fit \| 24 rounds × 2 = 48 \| 24 rounds × 82 = 1,968 The gain grows with the number of unknowns. For the simple way the cost rises in proportion to it [Nolte and Bertoglio 2022, Variational data assimilation], and for the adjoint method it is practically independent of it [Nolte and Bertoglio 2022, Variational data assimilation]. The price is work on the program, which has to deliver the reverse problem. If the model develops in time, the reverse problem runs backwards, and the states of the forward run have to be stored or calculated again.
+
+The method makes the fit faster and not better determined. It finds the same answer as the slow way, with the same dependence on noise, weight, and model.
+
+Use the adjoint method when the unknowns are many and the results to be matched are combined in one number. For a handful of parameters, repeated runs are simpler and need no change of the program.
+
+The adjoint method in formulas, and how to test it
+
+This box derives the second problem for our wall and names two tests. Written for the 81 points, the model is $A(m)\,u = b$, where $m$ holds the logarithms of the stiffness. The misfit to the data $d$ with the noise $\sigma_u$ is $F = \tfrac12\sum_i (u_i - d_i)^2/\sigma_u^2$. If $m_j$ changes, $u$ changes by $-A^{-1}(\partial A/\partial m_j)\,u$, and the misfit by
+
+$$
+\frac{\partial F}{\partial m_j} = -\,w^\top A^{-1}\,\frac{\partial A}{\partial m_j}\,u, \qquad w_i = \frac{u_i - d_i}{\sigma_u^2}.
+$$
+
+Read from the right, this needs one solution for every $j$. Read from the left, the row $w^\top A^{-1}$ is the same for all $j$. One solution of $A^\top\lambda = -w$ delivers it, and then $\partial F/\partial m_j = \lambda^\top(\partial A/\partial m_j)\,u$. The derivative of the smoothness term is added directly. For the general theory see M1 (S9).
+
+A wrong derivative often still improves the fit for a while, so it has to be tested.
+
+- **Comparison with small changes.** At a few points the slow way must give the same number.
+- **Order of the remainder.** Take a step of size $\epsilon$ and subtract the change predicted by the derivative. What is left must fall to a quarter when $\epsilon$ is halved. If the derivative is wrong by 10%, it falls only to a half. A study of pig heart muscle used this test [Balaban et al. 2016, Section 3.1 Verification].
+
+One can first derive the reverse equation and then divide it into steps, or first divide the model into steps and then reverse the program. Only the second way gives the exact derivative of what the computer calculates. The first can cause the search to fail [Nolte and Bertoglio 2022, Variational data assimilation, ‘General adjoint‐based optimization algorithm’], although both are used successfully [Nolte and Bertoglio 2022, Variational data assimilation, ‘General adjoint‐based optimization algorithm’].
+
+Test the derivative before the first fit. The test takes a few runs, and an error found later has already spoiled every result.
+
+### A contact that looked like stiffness
+
+How well does this work outside an artificial example? A review by Nolte and Bertoglio describes two tests of a method that Bertoglio and colleagues had developed. It estimates the stiffness of several segments from the movement of the wall in magnetic resonance images, with a filter like that of §5 (Nolte and Bertoglio 2022).
+
+- **On the bench.** In a silicone tube with ten segments, the estimated stiffness agreed with a mechanical test [Nolte and Bertoglio 2022, Sequential approaches], and a patch that had been added in one place showed as stiffer.
+- **In one patient.** The aorta had been narrowed and repaired, and five regions were estimated. The model followed the images more closely than before. But the wall seemed stiffer where the aorta touches neighbouring vessels, because this contact was not in the model [Nolte and Bertoglio 2022, Sequential approaches].
+
+The explanation is the authors’ own. The review reports no independent measurement of the stiffness of this aorta, so the size of the error is unknown, and one patient does not show how often it occurs. The mechanism is that of §2. The neighbour hinders the movement, the model has no neighbour, and the stiffness absorbs the difference. The review adds that the movement of the surface alone is not enough to separate the wall from its support [Nolte and Bertoglio 2022, Discussion and perspectives].
+
+Two lectures of the series on physics-informed learning treat similar questions: hc3 the stiffness of heart muscle and the filling pressure (§1) and the estimation of stiffness and contraction, so far on simulated blocks (§3), and hc4 (§1) the resistance of the small vessels behind a narrowed coronary artery.
+
+Before a stiff region in a map is called diseased, look in the images at what lies beside it. If a bone or a vessel touches the wall there, repeat the estimate with this contact in the model.
+
+## 7. Reduced models
+
+**In short.** Many plausible parameter sets, sensitivity indices, and repeated fits need hundreds or thousands of runs. A reduced model learns a few typical shapes from finished simulations and calculates only their mixture. In our example, two shapes suffice for an error of 1% if a stiff patch stays in place, and eight are needed if it moves. For a position 8 mm outside the trained range the error is 36%, almost as if the patch had been ignored. The gain in time counts only after the training runs are paid for.
+
+### A mixture of typical shapes
+
+The wall of §6 has 81 unknowns. If only the stiffness of the patch changes, all solutions look alike: flat outside, with a dent whose depth varies. Each can be described as a mixture of a few shapes.
+
+A reduced-order model uses this in two phases.
+
+1.  **Preparation.** The full model is solved for a number of training cases. A standard procedure, proper orthogonal decomposition, extracts the shapes that describe these solutions best. They are called *modes*.
+2.  **Use.** For a new case, the solution is written as a mixture of the modes. The equations of the model, restricted to these modes, determine how much of each is needed.
+
+The equations are kept, and only the freedom of the solution is limited. A learned model that goes directly from input to result does without them. The series on physics-informed learning treats such models in pn2, and compares them there with reduced models (§8).
+
+The reduced equations
+
+This box writes the two phases as formulas. The columns of the matrix $V$ are the $r$ modes, and the solution is $u \approx Vz$ with $r$ unknown numbers $z$. The full equation $Au = b$ is required to hold as seen by the modes:
+
+$$
+\left(V^\top A\,V\right) z = V^\top b.
+$$
+
+For our wall this is a system of 2 or 8 equations in place of 81. If the parameter enters $A$ as a factor, as the stiffness of a fixed patch does, the small matrices can be prepared in advance. If it enters in another way, as the position of the patch does, or if the equations are nonlinear, the small system has to be assembled from the large one again and again, and the dependence on the full model remains [MacRaild et al. 2024, Proper orthogonal decomposition with projection]. Further approximations then evaluate the large model only at selected points.
+
+Few modes do not guarantee a fast model. Ask whether the small system can be built without visiting every point of the large one.
+
+A reduced model is a summary of solutions that already exist. Ask first which cases were in the training, and only then how many modes it has.
+
+### A feature that moves
+
+We build two reduced models of the wall, each from 41 training solutions with one varying parameter. In the first, the patch stays in the middle, and its stiffness varies from 1 to 5 times that of the healthy wall. In the second, the patch is always three times as stiff, and its centre moves from 10 to 30 mm.
+
+| Largest error allowed | Modes, stiffness varies | Modes, patch moves |
+|----------------------:|------------------------:|-------------------:|
+|                    1% |                       2 |                  8 |
+|                  0.1% |                       3 |                 20 |
+
+Tested on 23 cases that lie between the training cases. The error is the mean over the segment, and at single points of the moving patch it is about three times as large. Our calculation.
+
+Both have one parameter, so the number of parameters is not the reason. A dent of varying depth is one shape with a varying factor. A dent that moves is a new shape at every position.
+
+Outside the training it becomes worse. We train a third model only with patches centred between 10 and 20 mm and use six modes.
+
+- **Patch at 15 mm, inside the range.** The error is 0.4%.
+- **Patch at 28 mm, outside.** The error is 36%. Ignoring the patch completely gives 38%. With twelve modes it is still 33%.
+
+The training does not warn of this, because the training cases themselves are reproduced to 0.3%. Not every step outside the range is harmful: the model of the fixed patch, trained up to five times the healthy stiffness, still has an error of 0.4% at ten times, with three modes. The size of the step does not tell which of the two one has. A test does not tell either if the feature did not vary in it: the model of the fixed patch errs by 6% as soon as the patch shifts by 1 mm. For our wall there is a check without a full run. One puts the reduced solution into the full equations and looks at what remains. An exact solution would leave nothing. This is 6% of the load for the patch at 15 mm, 4% for the patch with ten times the stiffness, and 68% for the patch at 28 mm.
+
+**Figure 6.** **Where no patch was in the training, the reduced model puts dents in the wrong places.** Left: the largest error against the number of modes, for a patch of varying stiffness and for a moving one. Right: the full and the reduced solution, with the trained positions shaded. *Try:* move the patch into the shaded region, and outside it raise the number of modes. *Simplified:* one dimension, a constant load, and equations so small that no time is saved. Our calculation.
+
+Test a reduced model with cases beyond the edge of its training and not only between the training cases. If a feature moves, such as a narrowing, a scar, or a wave front, plan the training so that it visits every place that matters.
+
+### Gain and preparation
+
+Two published examples show what can be gained in the heart and in the arteries. Both compare the reduced model with the full one and not with a measurement, and in both the authors tested their own method (sources in the box below the table). For the electrical wave, the states were also sorted into groups, each with its own modes.
+
+|                         | Electrical wave in a ventricle                                                               | Pressure drop in a coronary segment      |
+|:------------------------|:---------------------------------------------------------------------------------------------|:-----------------------------------------|
+| **Full model, one run** | 64 minutes                                                                                   | about 14 hours on one core               |
+| **Reduced model**       | about 2 minutes                                                                              | about 37 minutes                         |
+| **Gain**                | 35.5 times with several groups of modes, 3.4 with one                                        | 23 to 25 times                           |
+| **Error**               | about 1% on average                                                                          | up to 25%, below 8 mmHg                  |
+| **Preparation**         | 50 full runs, 53 hours                                                                       | probably 75 full runs, about 1,000 hours |
+| **Pays from**           | use 52, or use 71 with one group                                                             | use 79 at the earliest                   |
+| **Tested for**          | 30 other sets of conductivity and fibre angle, within the same ranges, in the same ventricle | 25 other shapes of the same kind         |
+
+The times of the reduced models, the two times for the coronary segment, the preparation, and the row “Pays from” are our calculation from the numbers of the two reports. The time to extract the modes is not included, because we found it in neither. For the coronary segments, further runs with the reduced equations, one for each training case [Buoso et al. 2019, Section 3.3 ROM training] belong to the preparation, and their time is not given. The full runs for the test are not included either. With them, time is saved from use 83 and from use 105 on.
+
+The two examples in detail
+
+This box says where the numbers of the table come from.
+
+**The electrical wave** crosses the muscle as a front and is a feature that moves. Pagani et al. studied an idealised left ventricle with a simple model of the cell (Pagani et al. 2017). With one common set of modes, they needed 275 for the voltage and 1,956 for the reaction of the cells [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], and the gain was only 3.4. They then sorted the states into groups and gave each its own modes. This raised the gain to 35.5 [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], the best of four ways of grouping, and roughly doubled the memory. The full model took 64 minutes [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle], and the training used 50 runs, the test 30 others [Pagani et al. 2017, 5.2. Test case II: idealized left ventricle]. The preparation is therefore paid back from use 52 on.When the reduced model of the ventricle pays \| Preparation: 50 × 64 min = 53 h \| One use: 64 ÷ 35.5 = 1.8 min, so each saves 62.2 min \| 3,200 ÷ 62.2 = 51.4, so time is saved from use 52 on \| With a gain of 3.4: from use 71 on
+
+**The coronary segment** is a straight tube of 40 mm that was deformed into many shapes on the computer. Buoso et al. report a gain of about 25 [Buoso et al. 2019, Abstract]. Their times per step, 2.5 and 0.11 seconds [Buoso et al. 2019, Section 4 Discussion], give 23. For the 0.1 seconds of flow that they simulate, the reduced model still needs more than half an hour.Time for one coronary segment \| Full: 20,000 steps × 2.5 s = 14 h \| Reduced: 20,000 steps × 0.11 s = 37 min \| Ratio: 2.5 ÷ 0.11 = 23 The errors of the pressure drop were at most 25% and below 8 mmHg [Buoso et al. 2019, Section 4 Discussion], and the drop was mostly estimated too low. In 25 shapes that were not used in the training, the errors were very similar [Buoso et al. 2019, Section 4 Discussion]. The authors judge their size to be within the range of the errors that the wire itself causes [Buoso et al. 2019, Section 4 Discussion] when the pressure is measured in a patient. The report calls the preparation the most expensive part and gives no time for it. We infer 75 full runs, one for each shape of the training, from the number of stored pictures.Runs for the preparation, inferred \| Stored every 0.0005 s between 0.08 and 0.10 s: 41 times per run \| 6,150 ÷ (75 shapes × 41 times) = 2, the two pressure corrections in each time step \| 75 × 13.9 h = 1,042 h on one core \| Time is saved from use 79 on The authors have applied for a patent.
+
+The gain depends on how the modes are chosen. In neither example is the time for the whole preparation reported.
+
+In the coronary example the pressure drop was mostly estimated too low. An error that mostly has the same sign is not noise. Used in a fit, a model that underestimates the pressure drop acts like the wrong model of §2.
+
+The number of test cases limits what a good test shows. If 25 cases are a random sample of the later use and none of them fails, up to 11% of the later cases may still fail (95% limit, our calculation). Artificial shapes of the same family are no such sample of patients.
+
+**When it pays.** Let the preparation take $M$ full runs, those for the test included, and let one use be $a$ times faster. Time is saved after
+
+$$
+\frac{M}{1 - 1/a}
+$$
+
+uses. For large $a$ this is just $M$. A model that is a hundred times faster still has to be used more often than it was trained. The lecture pn6 (§5) extends the count to learned models, the search for good settings, and the work of people. A thousand runs for one sensitivity analysis justify the preparation easily. A single patient with a single question does not, unless the same reduced model serves the next patient too, and for a new shape of vessel this has to be shown first. A review calls an anatomy outside the training typically very challenging [MacRaild et al. 2024, Proper orthogonal decomposition with projection].
+
+Ask three things about every reported gain: how many full runs came before it, which changes were in the test, and whether your patient lies inside them. The factor alone answers none of these.
+
+## 8. Summary
+
+**In short.** A fitted parameter is as good as the worst measurement behind it, and in our example this is the flow. A longer recording removes noise, more slowly if the noise lasts, and leaves a wrong flow or a wrong model as it was. A wrong parameter can still predict correctly, as long as its error cancels in the planned change. Sensitivity indices, filters, smooth maps, and reduced models all contain a choice that somebody has made: ranges, a speed of change, a weight, or a set of training cases.
+
+- **The flow behind a resistance.** With a flow known to 10% and two pressures known to 3 mmHg, the resistance of our adult is known to 11%. The product of resistance and compliance does not depend on the size of the flow, but it does depend on the pressure of the veins and on the model.
+- **Three kinds of error.** If the noise fades without swinging back, the number of independent samples in a long recording is about its length divided by twice the time for which the noise lasts. A flow that reads 10% too high makes the compliance 10% too high, and a missing inertance of our chosen size makes it 43% too high, after one beat and after a hundred.
+- **Prediction.** In our calculation for the adult, a flow read 10% too low leaves the prediction for a 20% lower resistance exact, if the flow stays as it was. For 20 mL more per beat the calculated mean pressure is 116 in place of 113 mmHg. With the inertance missing, the pulse pressure is wrong by 1 mmHg before the compliance is halved, and by 9 mmHg after it.
+- **Sensitivity.** The share of the resistance in the spread of the mean pressure is 50 or 94% in our calculation, depending only on the assumed ranges.
+- **Changes with time.** A filter compares its forecasts with the measurements. The assumed speed of change decides how late or how noisy its answer is.
+- **Many unknowns.** One extra solution gives the derivatives for all points. In one patient a contact that was missing in the model appeared as stiffness of the aorta.
+- **Reduced models.** Their error is known only for cases like those in the test. In two published examples, both compared with the full model and not with a measurement, it was about 1% on average for the electrical wave and up to 25% for the pressure drop in artificial coronary segments. By our count, the gain begins there with use 52 and with use 79 at the earliest, and later if the runs for the test are counted.
+
+|                                   | Fitting a lumped model                                                   | Mapping a stiffness                                                                                                                                                        | Reduced model                                                              |
+|:----------------------------------|:-------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------|
+| **What does it calculate?**       | A few parameters and their intervals                                     | One value at every point                                                                                                                                                   | The answer of a full model, faster                                         |
+| **What does it leave out?**       | Errors that nobody described: a wrong flow, a missing part               | Fine detail, which the smoothness removes, and everything beside the wall                                                                                                  | Shapes that were not in the training                                       |
+| **Which data does it need?**      | Pressure, flow, and the pressure of the veins, or an assumption about it | Movement of the wall, the load, and the size of the noise                                                                                                                  | Finished runs of the full model over the whole range of use                |
+| **When is a simpler one enough?** | For the total resistance, a division of two mean values                  | If one value for the whole segment is enough, the speed of the pulse (see Lecture 4 §3). It gives no exact average, because stiff places are crossed faster and count less | If fewer runs are needed than training and test would take, the full model |
+
+The four questions of the series for the three tasks of this lecture.
+
+| Task                                       | Runs of the full model, for $n$ unknowns            |
+|:-------------------------------------------|:--------------------------------------------------------|
+| One round of a fit, changing each unknown  | $n+1$                                                 |
+| One round of a fit with the adjoint method | 2, the second one linear                                |
+| Filter with the fewest copies              | $n+1$ side by side                                    |
+| Sensitivity by small changes               | $n+1$                                                 |
+| Sobol indices                              | $K(n+2)$, with $K$ often in the thousands            |
+| Many plausible parameter sets              | thousands to hundreds of thousands, one after the other |
+
+Orders of magnitude for planning. With a run of an hour, only the first four rows are practical without a faster model, and with hundreds of unknowns only the second.
+
+## 9. Open questions
+
+- **How accurate is a measured flow in a patient?** The intervals of this lecture depend on it more than on anything else. We hold no study that compares two methods for the flow in a sufficient number of patients. To measure the same flow twice with two methods, as part of each modelling study, would answer it.
+- **How long does the error of a measured pressure last?** The rule of §2 needs this time. The lecture pn5 (§5) found no measured value in the papers read for it. It could be found from a recording of a steady state.
+- **How can the error of the model be described without hiding it in the parameters?** Proposals exist, but the data alone cannot separate the two (§2). Planned changes, such as a change of posture or a drug with a known effect, would show which parameters are real.
+- **When may a reduced model be used for a new patient?** Tests with other shapes of the same artificial family do not answer this. What is missing is a warning that the present case lies outside the training. The check of §7 with the full equations was tried only on our wall.
+- **Does it help the patient?** Whether a treatment chosen with fitted parameters is better than one chosen without them is a question for trials. The lecture hc9 of the series on physics-informed learning (§6) discusses it for models that accompany a patient over time.
+
+## 10. Check yourself
+
+**Explain**
+
+1.  Why can a better pressure sensor not make a resistance more certain than the flow?
+2.  A recording is sampled 1,000 times per second in place of 100. Why may the estimate hardly improve?
+3.  Why does a flow that reads 10% too high leave no trace in the residual?
+
+**Estimate**
+
+4.  The flow is known to 8%, the mean pressure to 4 mmHg, and the pressure of the veins to 3 mmHg. The pressure difference is 84 mmHg. How well is the resistance known?
+5.  The noise of a pressure sensor is 3 mmHg and lasts for 0.1 s. How well is the mean pressure known after 20 s?
+6.  A reduced model needs 200 full runs for its preparation and is five times faster than the full one. From which use on does it save time?
+7.  A map has 500 unknowns, and the fit takes 30 rounds. How many solutions of the model does it need with and without the adjoint method?
+
+**Diagnose**
+
+8.  Two hospitals publish sensitivity indices for the same model. In one the resistance is the most important input, in the other the stroke volume. Has one of them made an error?
+9.  After averaging 200 beats, the residual shows the same wave at the beginning of each ejection. What does it point to, and what does it say about the interval of the compliance?
+10. A map of the aorta shows a stiff region where it runs along the spine. What do you check?
+11. A filter reports a slow fall of the resistance. Its forecast errors are twice as large as stated, and all have the same sign. What do you change first?
+
+**Decide**
+
+12. A compliance was fitted with a model that lacks an inertance. May it be used to predict the effect of a drug that relaxes the small vessels? And the effect of a stiffer artificial aorta?
+13. You can afford one more measurement for our adult: a pressure sensor with half the error, or a second measurement of the flow with another method. Which one do you choose?
+
+**Research**
+
+14. Plan a test that shows whether a reduced model of a narrowed artery may be used for a new patient.
 
 Answers
 
-1.  The flow is 0.8 times the assumed one. The true values are $R_d = 0.95/0.8 = 1.19$ mmHg·s/mL and $C = 0.8 \times 1.5 = 1.2$ mL/mmHg. The product $R_dC = 1.43$ s is unchanged, as is $Z_cC$ (§2). Both would be wrong if the assumed venous pressure were.
-2.  The width reflects the noise only. A wrong flow scale or a missing element shifts the estimate and leaves the width small. A pattern in the residuals and a $\chi^2$ far above the degrees of freedom point to the model (§3). A wrong flow scale shows in neither.
-3.  The contributions are proportional to $0.3^2$ and $0.1^2$, so 90% comes from $R$. With equal ranges it would be half (§4).
-4.  No. The prediction may depend only on combinations that the data determine, as for the vasodilation in §5. It should still be checked against model discrepancy and an error of the venous pressure.
-5.  5,001 and 2. The adjoint method gives no interval, and it does not remove the need for regularisation (§7).
-6.  After $60/(1 - 1/4) = 80$ queries. The patient’s geometry or parameters may lie outside the trained range (§8).
+1.  The resistance is the pressure difference divided by the flow, so a relative error of the flow goes into it in full. Better pressures remove only the other term (§1).
+2.  If the error lasts for longer than a hundredth of a second, the additional samples repeat what is already known. The length of the recording counts (§2).
+3.  A resistance that is 9% lower and a compliance that is 10% higher absorb it completely. The calculated pressure is identical (§§1 and 2).
+4.  The pressure difference has an error of 5 mmHg, which is 6% of 84. √(8² + 6²) = 10% (§1).
+5.  20 s ÷ (2 × 0.1 s) = 100 independent samples. 3 mmHg ÷ √100 = 0.3 mmHg (§2).
+6.  200 ÷ (1 − 1/5) = 250, so from use 251 on (§7).
+7.  With it, 2 × 30 = 60. Without it, 501 × 30 = 15,030 (§6).
+8.  Not necessarily. The indices belong to one result and to the assumed ranges. Compare first whether both looked at the same result, for example the mean or the pulse pressure, and then the ranges (§4).
+9.  It points to an error that is tied to the heartbeat, because it returns in the same place in every beat. A part that the model lacks is one possibility, and an instrument that distorts every beat alike is another. The interval describes only the noise, and it is too narrow around a value that may be wrong (§2).
+10. Whether the spine hinders the movement and the model contains this. Without the contact, the hindrance is read as stiffness (§6).
+11. The assumed speed of change is probably too small, so raise it and look at the forecast errors again. If their size stays wrong, the assumed noise is wrong or the model lacks something, and if neighbouring errors still resemble each other, the noise lasts or the model lacks something. If both are in order, the resistance need not have changed: a fast filter also turns a drifting pressure sensor or an unnoticed change of the flow into a change of the resistance. This needs a separate measurement (§5).
+12. For the drug probably yes, if the flow stays as it was or is measured again. In our example the pulse pressure stayed within 1 mmHg. If the heart answers with more flow, the pressure falls less than predicted (see Lecture 3 §4). For the artificial aorta no: the model with the inertance fits the same data and predicts another pulse pressure (§3).
+13. The second flow, with the errors assumed in §1. The flow is then the largest error, and a different method also reveals a wrong scale, which a repetition with the same device cannot (§§1 and 2).
+14. Take full simulations of real vessels from patients who were not used in the training, some of them with a narrowing at a place that the training did not contain. Fix the tolerated error of the pressure drop in advance. Report the errors separately for cases inside and outside the training range, the time for the preparation, and whether the model gives a warning in the cases in which it fails. A comparison with measured pressures is a further step (§7).
+
+## 11. Limits of the evidence
+
+**In short.** Most numbers of this lecture come from an adult whom we made up, with errors that we assumed. They show how errors spread, and not how large they are in patients. We hold no comparative study on the accuracy of a measured flow. The published examples are single patients, bench tests, or simulations, mostly reported by those who developed the method.
+
+- **The sizes of the errors are assumed.** This holds for 5 to 20% for the flow, 3 mmHg for the pressures, and 2 mmHg and 0.05 s for the noise. If the flow in your laboratory is known to 2%, the pressures become the limit.
+- **The example is small.** A Windkessel has three parameters. In larger models more parameters can replace each other, so the difficulties shown here are the simplest ones.
+- **The missing inertance is one case.** The error of 43% belongs to one chosen size. A larger inertance would give a smaller error of the compliance (see Lecture 3 §3).
+- **Artificial data are friendly.** In §§5 to 7 the data come from the same model that is fitted. Real data add everything that the model leaves out.
+- **One patient each.** The two flows that disagree come from one woman with a repaired heart defect, and the contact that looked like stiffness from another single patient. Both show that something can happen, and not how often.
+- **Reduced models.** The preparation of 75 runs for the coronary segments is our inference from the number of stored pictures. Different computers were used, so the two columns of the table should not be compared with each other.
+
+Table of evidence
+
+| Result                                                                       | Source                                                | Kind of evidence                                               | Cases                                |
+|:-----------------------------------------------------------------------------|:------------------------------------------------------|:---------------------------------------------------------------|:-------------------------------------|
+| Resistance, kinds of error, predictions, indices, filter, wall, reduced wall | ours                                                  | calculation with artificial data                               | one made-up adult                    |
+| Precision of a pressure measurement                                          | Nolte and Bertoglio 2022                              | statement of a review                                          | not given                            |
+| Two flows that should agree                                                  | study of a patient with a repaired heart defect, 2025 | measurement in a patient                                       | 1                                    |
+| Fit of a heart in parts                                                      | the same study                                        | authors’ own method                                            | 1                                    |
+| Residuals and data for the test                                              | Colebank et al. 2024                                  | guideline                                                      | none                                 |
+| Indices depend on the ranges                                                 | Salvador et al. 2023, and a study of heart muscle     | remarks and one comparison in simulations                      | 1 model each                         |
+| 27 outlet parameters                                                         | Nolte and Bertoglio 2022 on the work of others        | simulation with artificial data                                | 1 aorta                              |
+| Pressure and flow matched to 1%, pulmonary artery                            | Nolte and Bertoglio 2022 on the work of others        | simulation adjusted to measurements whose origin is not stated | not given                            |
+| Stiffness of a tube                                                          | the same review on the authors’ own method            | bench test against a mechanical test                           | 1 tube                               |
+| Stiffness of an aorta, contact                                               | the same review on the authors’ own method            | patient, without a measured stiffness                          | 1                                    |
+| Reduced model of the electrical wave                                         | Pagani et al.                                         | simulation, authors’ own method                                | 1 idealised ventricle, 30 test cases |
+| Reduced model of coronary segments                                           | Buoso et al. 2019                                     | simulation, authors’ own method, patent application            | 25 artificial test shapes            |
+
+None of these rows shows that a fitted parameter improved the treatment of a patient. They show how a parameter is found and how it can mislead.
+
+Use the calculations as a pattern and put in your own errors. The conclusions about what a longer recording can and cannot do remain, but the numbers will change.
+
+## Further reading
+
+- Nolte and Bertoglio (2022): a review of inverse problems in blood flow, from images to outlets and walls (Nolte and Bertoglio 2022).
+- Colebank et al. (2024): a guideline for models of heart and vessels, with sections on parameters that data cannot fix and on residuals (Colebank et al. 2024).
+- Westerhof et al. (2009): the Windkessel and the ways of estimating its compliance (Westerhof et al. 2009).
+- Balaban et al. (2016): a readable example of the adjoint method for heart muscle, with its tests (Balaban et al. 2016).
+- A review of reduced models for blood flow in vessels, with their limits (MacRaild et al. 2024).
+- The background lecture M4 for the statistics, and M1 (S9) for the adjoint method in general.
+- In the series on physics-informed learning, pn5 on uncertainty, pn6 on fair comparisons of fast and full models, and hc9 (§3) on a flow borrowed from a finger cuff.
 
 ## References
 
 - Balaban et al. 2016. Adjoint Multi-Start Based Estimation of Cardiac Hyperelastic Material Parameters using Shear Data. https://arxiv.org/abs/1603.03796
-- Buoso et al. 2019. ORIGINAL PAPER. https://interfacegroup.ch/content/uploads/2025/01/2019_Buoso_BMMB.pdf
-- Colebank et al. 2024. REVIEW. https://cheslerlab.org/wp-content/uploads/2024/10/colebank-et-al-2024-guidelines-for-mechanistic-modeling-and-analysis-in-cardiovascular-research.pdf
-- Gao et al. 2015. Parameter estimation in a Holzapfel-Ogden law for healthy myocardium. https://www.maths.gla.ac.uk/~xl/PE-online.pdf
-- Guide to uncertainty quantification, 2016. A guide to uncertainty quantification and sensitivity analysis for cardiovascular applications. https://cris.maastrichtuniversity.nl/en/publications/a-guide-to-uncertainty-quantification-and-sensitivity-analysis-fo/
+- Buoso et al. 2019. Reduced-order modeling of blood flow for noninvasive functional evaluation of coronary artery disease. https://interfacegroup.ch/content/uploads/2025/01/2019_Buoso_BMMB.pdf
+- Colebank et al. 2024. Guidelines for mechanistic modeling and analysis in cardiovascular research. https://cheslerlab.org/wp-content/uploads/2024/10/colebank-et-al-2024-guidelines-for-mechanistic-modeling-and-analysis-in-cardiovascular-research.pdf
 - Huang et al. 2025. Cardiovascular function changes following lung resection: a computational model to compare afterload increase and contractility loss mechanisms. https://arxiv.org/abs/2505.01264
 - Inverse analysis of a 3D–0D closed-loop model. Inverse analysis of patient-specific parameters of a 3D–0D closed-loop cardiovascular model with an exemplary application to an adult tetralogy of Fallot case. https://pmc.ncbi.nlm.nih.gov/articles/PMC12618424/
 - Lazarus et al. 2022. Sensitivity analysis and inverse uncertainty quantification for the left ventricular passive mechanics. https://pmc.ncbi.nlm.nih.gov/articles/PMC9132878/
+- MacRaild et al. 2024. Accelerated simulation methodologies for computational vascular flow modelling. https://pmc.ncbi.nlm.nih.gov/articles/PMC10864099/
 - Nolte and Bertoglio 2022. Inverse problems in blood flow modeling: A review. https://pmc.ncbi.nlm.nih.gov/articles/PMC9541505/
 - Pagani et al. 2017. MATHICSE Technical Report Nr. 25.2017 November 2017. https://www.epfl.ch/labs/mathicse/wp-content/uploads/2018/10/Report-25.2017_SP_AM_AQ.pdf
-- Pozzi et al. 2024. Reconstruction of the local contractility of the cardiac muscle from deficient apparent kinematics. https://arxiv.org/abs/2404.11137
-- Review of accelerated vascular flow simulation. Accelerated simulation methodologies for computational vascular flow modelling. https://pmc.ncbi.nlm.nih.gov/articles/PMC10864099/
 - Salvador et al. 2023. Real-time whole-heart electromechanical simulations using Latent Neural Ordinary Differential Equations. https://arxiv.org/abs/2306.05321
 - Tlałka et al. 2024. Sensitivity analysis of closed-loop one-chamber and four-chamber models with baroreflex. https://pmc.ncbi.nlm.nih.gov/articles/PMC11706439/
 - Westerhof et al. 2009. The arterial Windkessel. https://link.springer.com/content/pdf/10.1007/s11517-008-0359-2.pdf

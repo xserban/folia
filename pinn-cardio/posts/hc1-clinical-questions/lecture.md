@@ -1,6 +1,6 @@
 # Clinical questions and levels of evidence
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc1-clinical-questions/ · Version 0.10 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc1-clinical-questions/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how to judge a number that a program computes from a patient’s scan. It follows one made-up patient with a narrowed coronary artery, separates what was measured from what was assumed, and defines the levels of evidence for the whole series. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (the same text as Mechanism, because this first lecture has no harder part of its own). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture opens the series on cardiovascular medicine and engineering. It assumes no medical knowledge, and only a general idea of what a neural network is. Nothing in it is medical advice.*

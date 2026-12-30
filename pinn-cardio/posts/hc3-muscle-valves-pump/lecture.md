@@ -1,6 +1,6 @@
 # Heart muscle, valves, and the pumping heart
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.12 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.13 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zakeri and Nabeebaccus 2026, Diagnosis], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what images of the moving heart can say about its muscle, its pumping, and its valves, and what learned models add. It follows one made-up patient who is breathless although her heart ejects a normal share of its blood. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (adds the proof of the main calculation). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture uses the five lines and the kinds of comparison from Lecture 1. Physics-informed networks are explained in pn1, neural operators in pn2, and the laws of heart muscle in cm6. A sentence on each of them is given where it is needed. Nothing in this lecture is medical advice.*
@@ -45,7 +45,7 @@ One beat can be drawn as a closed loop of volume and pressure, as in Figure 1. T
 
 ### One image, two explanations
 
-To compute a stiffness, one assumes a law for the material, which says how much stress a given stretch produces. A common choice for heart muscle is the Holzapfel–Ogden law. It derives the stress from a strain energy function with one part for the tissue as a whole and further parts for the direction of the muscle fibres (see cm6 §1). In its simplest form it has four constants. Two of them, $a$ and $a_f$, are stiffnesses in kPa. The other two, $b$ and $b_f$, are numbers that say how quickly the tissue becomes stiffer when it is stretched further.
+To compute a stiffness, one assumes a law for the material, which says how much stress a given stretch produces. A common choice for heart muscle is the Holzapfel–Ogden law. It derives the stress from a strain energy function with one part for the tissue as a whole and further parts for the direction of the muscle fibres (see cm6 §§1 and 2). In its simplest form it has four constants. Two of them, $a$ and $a_f$, are stiffnesses in kPa. The other two, $b$ and $b_f$, are numbers that say how quickly the tissue becomes stiffer when it is stretched further.
 
 Our model ventricle is a thick-walled sphere. Its wall has a volume of 140 mL, and its material has the constants that a study found for one healthy volunteer (below). We chose its volume without pressure, 80 mL, so that at a filling pressure of 8 mmHg it holds 142 mL, as much as the ventricle of the patient.
 
@@ -238,7 +238,7 @@ The shape of the heart is not an input of the copy. It is contained in the 400 s
 - **New simulations.** One of them takes 6 hours and 20 minutes on 512 processor cores [Salvador et al. 2023, Table 4]. For 405 of them, 107 days pass if they run one after another Simulations for one anatomy \| 405 × 6 h 20 min = 2,565 h \| 2,565 ÷ 24 = 107 days on 512 processor cores. The training afterwards takes ten hours. When the preparation pays, and how such times should be compared, is the subject of pn6 §5.
 - **Measured curves,** to which the parameters are adjusted. The volumes can come from images. A cuff gives the highest pressure in the arteries. The filling pressures of the chambers need a catheter, and without them the stiffness of the relaxed muscle is open, as in §1.
 
-The authors describe a way around the second point, a model that is trained once on many shapes. They have not built it [Salvador et al. 2024 (latent ODE), Discussion] in this work. A simple alternative without a network also exists. A circuit model describes each chamber by a stiffness that changes with time, can be adjusted to a patient in little time, and says nothing about the place of a fault in the wall (see cm2 §5).
+The authors describe a way around the second point, a model that is trained once on many shapes. They have not built it [Salvador et al. 2024 (latent ODE), Discussion] in this work. A simple alternative without a network also exists. A circuit model describes each chamber by a stiffness that changes with time, can be adjusted to a patient in little time, and says nothing about the place of a fault in the wall (see cm2 §4).
 
 For the made-up patient, the copy would be of no use as it stands, because it was trained for the heart of another woman. With new simulations of her own heart, it could show quickly which combinations of stiffness and circulation fit her volumes. By the calculation of §1, combinations with a normal and with an elevated filling pressure would be among them.
 

@@ -1,6 +1,6 @@
 # Arteries of the neck and brain
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc6-neck-brain-arteries/ · Version 0.10 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc6-neck-brain-arteries/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Etminan et al. 2022 (ESO guideline), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture asks what models of flow and shape add to three decisions about arteries of the neck and brain. It follows a made-up patient with an aneurysm found by chance, compares learned models with the place of the aneurysm alone, and calculates how a narrowing after a bleed changes the velocity of the blood. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*

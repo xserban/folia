@@ -1,6 +1,6 @@
 # The aorta: pressure, narrowing, and wall
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc5-aorta-arterial-tree/ · Version 0.9 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc5-aorta-arterial-tree/ · Version 0.10 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Fierley et al. 2026, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains what images of the aorta reveal about the pressure in it, and what they leave open. It follows a made-up patient whose aorta has narrowed again after an operation, calculates three pressure differences for the same narrowing, and compares published flow models with the catheter and with simple cuffs. Shorter parts treat aneurysms, damage of the wall, and models of the whole arterial tree. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
@@ -75,7 +75,7 @@ $$
 \Delta p\,\Delta t = \rho\, c\,\Delta t\,\Delta U.
 $$
 
-Dividing by $\Delta t$ gives the formula. The velocity of the blood was neglected against $c$, and so was friction. This is standard background, and cm3 §4 in the series on computational cardiovascular modelling derives the wave speed from the stiffness.
+Dividing by $\Delta t$ gives the formula. The velocity of the blood was neglected against $c$, and so was friction. This is standard background, and cm3 §3 in the series on computational cardiovascular modelling derives the wave speed from the stiffness.
 
 The formula is Newton’s law for a wave front. It holds for one front running in one direction, in a vessel whose stiffness does not change along the way.
 
@@ -87,7 +87,7 @@ Part of each wave is reflected where the arteries branch or change their stiffne
 
 In the patient, the narrowing itself is the nearest place that sends waves back. If it lies 10 cm further on, the first of them returns after 40 ms, before the velocity has reached its peak. The first returning wave in the patient \| Way to the narrowing and back: 2 × 0.10 m = 0.20 m \| 0.20 m ÷ 5 m/s = 40 ms Suppose that a fifth of the pressure wave has come back at the moment of the peak. The measured velocity of 0.8 m/s then belongs to a pressure rise of 48 mmHg instead of 32. The rise with a returning wave \| Velocity: the wave going forward gives +u, the returning one takes 0.2 u away, and 0.8 u = 0.8 m/s, so u = 1.0 m/s \| Pressure of the wave going forward: 1060 × 5 × 1.0 = 5,300 Pa = 39.8 mmHg \| Pressure of the returning wave: 0.2 × 39.8 = 8.0 mmHg \| Together: 48 mmHg The formula for one wave would be a third too low. The share of a fifth is our choice, to show the direction and the size of the error.
 
-The formula is therefore safe only in the first part of the beat, before the first reflection arrives. For the rest, one needs more than the velocity. One way is a model of the vessel that contains the reflections (cm3 §§6 and 7 in the series on computational cardiovascular modelling). The other is the area of the vessel over the beat, since the wall widens with the pressure whatever the direction of the waves.
+The formula is therefore safe only in the first part of the beat, before the first reflection arrives. For the rest, one needs more than the velocity. One way is a model of the vessel that contains the reflections (cm3 §§4 and 5 in the series on computational cardiovascular modelling). The other is the area of the vessel over the beat, since the wall widens with the pressure whatever the direction of the waves.
 
 Waves that return from a narrowing or a stiffer part raise the pressure and lower the velocity. A pressure peak calculated from the velocity with the simple formula is then too low. After a reflection at a wider part it is too high.
 
@@ -190,7 +190,7 @@ The studies did not compare the same quantity. Goubergrits et al. compared the p
 
 The first line shows how a favourable average can be read for a single patient. If the differences follow a bell curve, about 95% of the patients lie between −7 and +6 mmHg before the treatment, and between −3 and +9 afterwards. Range for single patients from mean and standard deviation \| Before treatment: −0.5 ± 1.96 × 3.33 = −7 to +6 mmHg \| After treatment: 3.0 ± 1.96 × 2.91 = −3 to +9 mmHg With 13 patients, these limits are themselves uncertain. A computed 23 mmHg would then fit a catheter value between about 17 and 30. The published interval of −2.6 to 1.5 mmHg is narrower, because it belongs to the average of the group (see Lecture 1 §5).
 
-The catheter is no perfect reference either. A review states its precision as a few mmHg [Nolte and Bertoglio 2022, Catheterization (invasive)]. For the difference of two readings, it gives a standard deviation of about 5 mmHg in a laboratory model, and expects twice as much in patients [Nolte and Bertoglio 2022, Catheterization (invasive)]. The errors in the thesis scatter by about as much, so a part of this scatter can come from the catheter. Their mean of −9 mmHg cannot be explained in this way, because random errors go in both directions. The review adds, however, that a catheter disturbs the flow and may read too high [Nolte and Bertoglio 2022, Catheterization (invasive)]. This could contribute to the mean, but the review gives no size. The errors in the three abstracts are smaller than the scatter expected in patients, and the abstracts do not explain this. In the thesis, scan, cuffs, and catheter were typically not recorded at the same time [Mercuri (PhD thesis), Section 6.4 Discussion], so the flow could differ as well.
+The catheter is no perfect reference either. A review states its precision as a few mmHg [Nolte and Bertoglio 2022, Catheterization (invasive)]. For the difference of two readings, it gives a standard deviation of about 5 mmHg in a laboratory model, and expects twice as much in the living body [Nolte and Bertoglio 2022, Catheterization (invasive)]. The errors in the thesis scatter by about as much, so a part of this scatter can come from the catheter. Their mean of −9 mmHg cannot be explained in this way, because random errors go in both directions. The review adds, however, that a catheter disturbs the flow and may read too high [Nolte and Bertoglio 2022, Catheterization (invasive)]. This could contribute to the mean, but the review gives no size. The errors in the three abstracts are smaller than the scatter expected in the living body, and the abstracts do not explain this. In the thesis, scan, cuffs, and catheter were typically not recorded at the same time [Mercuri (PhD thesis), Section 6.4 Discussion], so the flow could differ as well.
 
 The thesis also shows how much the definition matters. For its first patient, one and the same simulation gives 1 mmHg as the difference of the two peaks, 9 across the narrow part at the peak of the beat, and 35 as the largest difference at any moment. The catheter showed 32 [Mercuri (PhD thesis), Section 6.3.2 Pressure gradients]. The author concludes that the model is not suitable for clinical use at this stage [Mercuri (PhD thesis), Section 6.5 Conclusion].
 
@@ -286,7 +286,7 @@ Look at the conditions at the ends of the vessel before looking at the flow insi
 
 ### From the shape back to the damage
 
-The wall of the aorta is renewed all the time. If its elastic fibres are damaged, or if the cells no longer sense the load correctly, the vessel widens over months and years. Models of growth and remodelling calculate this widening from a given damage (cm7 §7). Doctors would need the reverse: they see the widened vessel and want to know the damage.
+The wall of the aorta is renewed all the time. If its elastic fibres are damaged, or if the cells no longer sense the load correctly, the vessel widens over months and years. Models of growth and remodelling calculate this widening from a given damage (cm12 §§3 and 5). Doctors would need the reverse: they see the widened vessel and want to know the damage.
 
 Goswami et al. trained operators for this reverse question (Goswami et al. 2022). The inputs are two maps of the vessel surface, its widening and its distensibility, which says how much the vessel stretches in each beat. The output is a map of the damage. All data come from a growth model applied to a cylinder of the size of a mouse aorta. The noise was added only to the test data [Goswami et al. 2022, Table 3] and not to the training data.
 
@@ -452,7 +452,7 @@ Look for the rows with a catheter or a cuff. Apart from the printed models of Na
 - Fierley et al. (2026): routine care of patients with coarctation in numbers, with the rules for a catheter examination (Fierley et al. 2026).
 - Mercuri, thesis: a complete calculation from the scan to the pressure difference, with all values of the single patients (Mercuri (PhD thesis)).
 - Rengier et al. (2014): maps of the pressure difference in patients, with pictures (Rengier et al. 2014).
-- Related lectures: cm3 for pulse waves, cm5 §3 for the flow through a narrowing, cm7 §§7 and 8 for growth, pn1 §7 for the pressure in the artery of the neck, and fm3 §7 for a generated flow in a narrowed aorta.
+- Related lectures: cm3 for pulse waves, cm5 §3 for the flow through a narrowing, cm12 for growth, pn1 §7 for the pressure in the artery of the neck, and fm3 §7 for a generated flow in a narrowed aorta.
 
 ## References
 

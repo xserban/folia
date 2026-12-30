@@ -1,6 +1,6 @@
 # Electrical activation and arrhythmia
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc2-activation-arrhythmia/ · Version 0.11 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc2-activation-arrhythmia/ · Version 0.12 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Stanciulescu and Vatasescu 2024, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
 *This lecture explains how an electrical wave can circle in a scar of the heart, how the place for an ablation is chosen, and what models learned from data contribute to this choice. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with calculations that can be done by hand), or Research (adds the general form of the equations for the fibre direction). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture assumes that you know neural networks and vectors. Medical terms are explained where they are first used. Lecture 1 describes how the evidence for such models is judged, and pn1 and pn2 in the series on physics-informed networks explain the two kinds of learned model in detail.*
@@ -45,7 +45,7 @@ $$
 v\,|\nabla t_a| = 1 .
 $$
 
-Here $\nabla t_a$ is the gradient of the arrival time, in milliseconds per millimetre. With a speed of 0.6 mm/ms, the arrival time increases by 1.7 ms per millimetre. The unit mm/ms equals metres per second. The derivation of both models belongs to cm6 in the series on computational cardiovascular modelling.
+Here $\nabla t_a$ is the gradient of the arrival time, in milliseconds per millimetre. With a speed of 0.6 mm/ms, the arrival time increases by 1.7 ms per millimetre. The unit mm/ms equals metres per second. The derivation of both models belongs to cm11 (§§2 and 4) in the series on computational cardiovascular modelling.
 
 **Two kinds of learned model.** A physics-informed neural network (PINN) is trained for one heart. It has to match the measured points, and it is penalised where it violates an equation (see pn1 in the series on physics-informed networks). A neural operator is trained once on many solved cases, and then computes the answer for a new heart in one evaluation (see pn2 in the same series). The first is used here to infer unknown properties of one patient, the second to replace a slow solver.
 
@@ -559,7 +559,7 @@ Table of evidence
 - Yin et al., DIMON (2024): the method in general form, with two simpler examples before the heart (Yin et al. 2024).
 - Herrera et al., FiberNet (2022): Sections 2 and 3 for the question of what one, two, and three maps determine (Herrera et al. 2022).
 - Sacher et al., InEurHeart (2026): the randomised trial, with its discussion of the number of patients needed (Sacher et al. 2026 (InEurHeart)).
-- Related lectures: cm6 for the equations of the voltage and the arrival times, pn2 §7 for operators on varying shapes, pn4 §7 for the construction of PhysCARD, and fm4 §5 for learned solvers and simplified physics.
+- Related lectures: cm11 for the equations of the voltage and the arrival times, pn2 §7 for operators on varying shapes, pn4 §7 for the construction of PhysCARD, and fm4 §5 for learned solvers and simplified physics.
 
 ## References
 
